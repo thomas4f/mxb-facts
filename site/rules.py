@@ -341,7 +341,7 @@ def scored(A,held=()):
     areas=_areas(ch); score,avg,low=_score(areas)
     openq=sorted((q for q,(_c,_t,o) in ch.items() if o),key=lambda q:(PFX.index(q[0]),int(q[1:])))
     kind='score'
-    why=['Answers not checked or held back count at their highest cost ('+', '.join(openq)+')'] if openq else []
+    why=[]  # A scored card lists its open answers in the line under the score (open), so why only says why there is no score.
     nna=sum(v=='NA' for _m,v in A.values()); mq=GSC['malware']
     if nna: kind='notscored'; why=[f'Its licence forbids analysing it ({nna} of {len(A)} answers not allowed), so it gets no score: what couldn\'t be checked can\'t count for it or against it']
     elif A.get(mq,(None,''))[1]=='NC': kind='notscored'; why=[f'The malware check ({mq}) wasn\'t done, so it gets no score: a number would read as a finding']
