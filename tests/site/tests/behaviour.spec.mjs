@@ -169,7 +169,7 @@ test('every answer shows its mark\'s word, not only a colour or an icon', async 
   await page.goto('pitbox/');
   const words = (await page.locator('[id^="q-"] .v .st').allTextContents()).map((w) => w.trim());
   expect(words.length).toBeGreaterThan(40);
-  for (const w of words) expect(w).toMatch(/^(Good|Note|Concern|Major|Signs of malware|Off by default|On request|Not checked|Held back|Not allowed|Doesn't apply)\b/);
+  for (const w of words) expect(w).toMatch(/^(Good|Note|Concern|Major|Signs of malware|Off by default|On request|Not checked|Held back|Not allowed|Doesn't apply|Not asked yet)\b/);
 });
 
 test('the theme button is on screen on a phone', async ({ page }) => {

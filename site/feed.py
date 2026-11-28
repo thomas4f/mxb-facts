@@ -5,14 +5,14 @@ docs/FEED.md; its shape is rules/feed.schema.json, which every file is checked a
 Usage: from build.py, write_feed(SITE, CARDS) and write_site(SITE, skill, agents_line) after the cards are checked.
 """
 import datetime, json, jsonschema, os, re, subprocess
-from rules import (AREAK, AREAN, CATS, CONCERN, GCOST, GCOVER, GSC, GT, HEADER, HELD, KEYS, MDTXT, MLAB, MLEFT, PMEANS, QCELL, QIDS, QS, RUBRICV,
+from rules import (AREAK, AREAN, CATS, CONCERN, GCOST, GCOVER, GSC, GT, HEADER, HELD, KEYS, MDTXT, MLAB, MLEFT, PMEANS, QCELL, QCHANGE, QCHANGED, QCOVERS, QIDS, QS, RUBRICV,
     SC, SCHEMA as CARD_SCHEMA, STATES, ans_md, concern_span, goodwhen, load_yaml, maxcost, money, qcost, scored, sround, state_of, tagsof, verdict, ROOT, D)
 from cards import COMMIT, CORR, DEMO_GAME, CORRFORM, REQFORM, SITEURL, FOLDNAME, LIMS, MM, REG, REPO, SITES, SLUG, check_card, correction_link, files_table, games, newer_releases, pending_versions
 from badges import BADGES
 from discussions import tool_threads
 
 
-FEED_VERSION='1.9'
+FEED_VERSION='1.10'
 SCHEMA=json.load(open(ROOT+'rules/feed.schema.json'))
 # "What it says vs what it does": each verdict drawn in the style of the mark it reads like (STATES in rules.py), with its own
 # words and meaning, since a verdict isn't a mark and costs nothing; T2 is the answer the score counts. A verdict may add words
@@ -40,7 +40,7 @@ def answer_state(i,A,SETS,held):
     # Major, Off by default, On request, Signs of malware), or a grey state. Every page shows it from the feed.
     if A[i][0]=='!': return state_of(concern_span([i],A,SETS,i[0])[1])
     if A[i][0]: return {'+':'good','~':'note'}[A[i][0]]
-    return {'NC':'held' if i in held else 'nc','NA':'na','DNA':'dna'}[A[i][1]]
+    return {'NC':'held' if i in held else 'nc','NA':'na','DNA':'dna','NY':'ny'}[A[i][1]]
 def answer_cost(i,A,SETS):
     # What the answer takes off its area, as its line shows it: (cost, counted with, open). 0 when another answer of the same
     # behaviour counts it, or a covered or waived cost; an open answer at its highest cost.
@@ -51,7 +51,7 @@ def answer_cost(i,A,SETS):
 
 AREA_ID={ar:AREAK[ar] for ar in AREAN}
 QAREA={i:AREA_ID[a] for i,a,_t in QS}
-VWORD={'Opt':'Yes, not by default','Req':'Yes, on request','NC':'Not checked','NA':'Not allowed','DNA':"Doesn't apply"}
+VWORD={'Opt':'Yes, not by default','Req':'Yes, on request','NC':'Not checked','NA':'Not allowed','DNA':"Doesn't apply",'NY':'Not asked yet'}
 
 def plain(md):
     # Markdown to plain text for lists and apps: links keep their words, code its text, bold goes.
@@ -127,6 +127,13 @@ def rule_note(i,row,state):
     first=rule.split(';')[0].strip().lower()
     if state not in ('good','note','concern','major') or state==first or (state,first)==('major','concern'): return None
     return f'Marked by the rule: {rule}.'
+
+def asked_note(i,asked,state):
+    # A question asked more widely since the card's analysis (rules/scoring.yaml, changed): the answer covers the question as it
+    # was asked then, and says so until the tool's next re-check (rules/questions.md, "When a question is added").
+    n=QCHANGED.get(i,0)
+    if n<=int(asked[1:]) or state in ('ny','na'): return None
+    return f'Answered before rubric v{n} {QCHANGE[i]}; the next re-check answers it as it is asked now.'
 
 def cost_note(i,A,SETS):
     # Why an answer's cost is what it is, in words, where the number alone doesn't say: null, or one line.
@@ -205,8 +212,8 @@ def write_feed(SITE,CARDS):
         ans=[]
         for i,_a,qt in QS:
             v=A[i][1]; x=d['answers'][i]; cost,cw,op=answer_cost(i,A,SETS); st=answer_state(i,A,SETS,held)
-            ans.append({'id':i,'area':QAREA[i],'question':qt,'verdict':VWORD.get(v,v),'state':st,
-                        'cost':cost,'counted_with':cw,'open':op,'cost_note':cost_note(i,A,SETS),'rule_note':rule_note(i,C['rows'][i],st),
+            ans.append({'id':i,'area':QAREA[i],'question':qt,'covers':QCOVERS.get(i),'verdict':VWORD.get(v,v),'state':st,
+                        'cost':cost,'counted_with':cw,'open':op,'cost_note':cost_note(i,A,SETS),'rule_note':rule_note(i,C['rows'][i],st),'asked_note':asked_note(i,d['asked'],st),
                         'text':x['text'],'text_plain':plain(x['text']),
                         # A held-back answer's evidence is published with the details (rule 9), as its line on the card says.
                         'evidence':'Published with the details.' if st=='held' else x['evidence'],
@@ -234,7 +241,7 @@ def write_feed(SITE,CARDS):
         card={**base,'ai_note':note,'card':cid,'tool':slug,'name':C['name'],'version':C['ver'],'latest':latest,'games':games(h),'category':h['Category'],
               'summary':plain(h['In one line']),'author':REG[slug]['author'],'analysed':h['Analysed on'],'analysed_iso':iso(h['Analysed on']),'method':h['Method'],
               'page':page,'yaml':f'{SITEURL}cards/{f}','badges':badges,'card_image':image,'result':res,'tags':tags,'files':files,
-              'key_answers':key,'answers':ans,'sections':sections_out(d['sections']),'history':hist,'corrections':raw.get('corrections',[]),
+              'asked':d['asked'],'key_answers':key,'answers':ans,'sections':sections_out(d['sections']),'history':hist,'corrections':raw.get('corrections',[]),
               'facts':facts(h,slug),'header':[{'label':k,'text':h[k]} for k in HEADER if k in h and k not in TOP],'files_note':raw.get('files_note',''),
               'areas':[{'id':AREA_ID[ar],'name':ar,'summary':d['areas'][ar]} for ar in AREAN],
               'tested_in':[{'game':DEMO_GAME[x['game']],'version':x['version'],'name':x['name'],'sha256':x['sha256'],'url':x['url']} for x in C['demos']],
@@ -337,7 +344,7 @@ def write_site(SITE,skill,agents_line):
           'template':sections(doc(MDTXT['template.md'],'rules/template.md')),
           'scores':sections(doc(MDTXT['scores.md'],'rules/scores.md')),
           'prompt':{'intro':sections(doc(prm.split('\n## The prompt\n',1)[0],'prompts/analyse-tool.md')),'text':doc('## The prompt\n'+prm.split('\n## The prompt\n',1)[1],'prompts/analyse-tool.md')},
-          'questions':[{'id':i,'area':QAREA[i],'question':qt,'good_when':goodwhen(i),'marks':QCELL[i],'max_cost':maxcost(i) if i in GCOST else 0} for i,_a,qt in QS],
+          'questions':[{'id':i,'area':QAREA[i],'question':qt,'covers':QCOVERS.get(i),'added':SC['questions'][i].get('added'),'changed':SC['questions'][i].get('changed'),'change':SC['questions'][i].get('change'),'good_when':goodwhen(i),'marks':QCELL[i],'max_cost':maxcost(i) if i in GCOST else 0} for i,_a,qt in QS],
           'key_questions':[{'id':k,'question':q,'short':s,'from':src} for k,q,s,src in KEYS],
           'authors_check':{'path':'.claude/skills/mxb-facts-check/SKILL.md','download':SITEURL+'authors/mxb-facts-check/SKILL.md','text':skill,'agents_line':agents_line},
           'links':{'request':REQFORM,'question':REPO+'issues/new?template=question.yml','comment':REPO+'issues/new?template=correction.yml','discuss':NEWTHREAD,'discussions':REPO+'discussions/categories/tools','discuss_site':REPO+'discussions/categories/general','source':REPO[:-1],'conflict':REPO[:-1]+'#conflict-of-interest','maintainer':'https://github.com/thomas4f','support':'https://ko-fi.com/thomas4f','visits':'https://mxb-facts.goatcounter.com/'}}

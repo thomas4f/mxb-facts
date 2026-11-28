@@ -73,7 +73,7 @@ def gen_tables():
     return {'questions.md':{
         'keys':['| Key | Key question | Short | From | Mark |','|---|---|---|---|---|']+[row(k,x['question'],x['short'],', '.join(x['from']),x['mark'].capitalize()) for k,x in SC['keys'].items()],
         'p1':['| P1 | When |','|---|---|','| No | no engine flagged any release file |',f'| Partly | fewer than 1 in {n} engines flagged a file |',f'| Yes | 1 in {n} or more flagged a file |'],
-        'questions':['| ID | Area | Question | Yes | No | Partly |','|---|---|---|---|---|---|']+[row(i,ar[i[0]]['name'],x['text'],yes_cell(x),x['no_mark'],partly_cell(x)) for i,x in q.items()],
+        'questions':['| ID | Area | Question | Yes | No | Partly |','|---|---|---|---|---|---|']+[row(i,ar[i[0]]['name'],x['text']+(' *'+x['covers']+'*' if x.get('covers') else '')+(f' (added in rubric {x["added"]})' if x.get('added') else '')+(f' (rubric {x["changed"]} {x["change"]})' if x.get('changed') else ''),yes_cell(x),x['no_mark'],partly_cell(x)) for i,x in q.items()],
         'tags':['| From | Answer | Tag | Kind | Icon | What it means |','|---|---|---|---|---|---|']+[row(x['from'],x['answer'],x['tag']+(f' (not when {" or ".join(w.replace(" yes"," is Yes").replace(" no"," is No") for w in x["unless"])})' if 'unless' in x else ''),x['kind'],x.get('icon',''),x.get('means','')) for x in SC['tags']]},
       'template.md':{
         'header':['| | |','|---|---|']+[hrow(k) for k in HEADER],
@@ -113,13 +113,13 @@ AREAK={x['name']:x['anchor'] for x in SC['areas'].values()}
 CONCERN=[x['name'] for k,x in SC['areas'].items() if k!=MONEY['area']]
 def verdict(ans):
     # The mark and the verdict of one answer. "Opt" is "Yes, not by default", "Req" is "Yes, on request"; neither costs points.
-    for w,v in (('Not checked','NC'),('Not allowed','NA'),("Doesn't apply",'DNA')):
+    for w,v in (('Not checked','NC'),('Not allowed','NA'),("Doesn't apply",'DNA'),('Not asked yet','NY')):
         if ans.startswith(w): return None,v
     m=re.match(r'\{(.)\} (Yes, not by default|Yes, on request|Yes|No|Partly)\b',ans)
     return m.group(1),{'Yes, not by default':'Opt','Yes, on request':'Req'}.get(m.group(2),m.group(2))
 QS=[];QMARK={};QCELL={};ONREQ=set();MK={'Good':'+','Note':'~','Concern':'!'}
 for _i,_x in SC['questions'].items():
-    assert re.fullmatch(r'[A-Z]\d+',_i) and _i[0] in SC['areas'] and set(_x)<={'text','yes_mark','no_mark','partly','partly_means','doesnt_apply','note_on_request','second_check'} and _x.get('partly') in (None,'concern','never'), 'rules/scoring.yaml: question '+_i+' is malformed'
+    assert re.fullmatch(r'[A-Z]\d+',_i) and _i[0] in SC['areas'] and set(_x)<={'text','covers','added','changed','change','yes_mark','no_mark','partly','partly_means','doesnt_apply','note_on_request','second_check'} and _x.get('partly') in (None,'concern','never'), 'rules/scoring.yaml: question '+_i+' is malformed'
     QS.append((_i,SC['areas'][_i[0]]['name'],_x['text']))
     QCELL[_i]={'Yes':yes_cell(_x),'No':_x['no_mark']}
     QMARK[_i]={v:{MK[w] for w in re.findall(r'Good|Note|Concern',c)} for v,c in QCELL[_i].items()}
@@ -131,6 +131,7 @@ for _i,_x in SC['questions'].items():
 PARTLYC={i for i,x in SC['questions'].items() if x.get('partly')=='concern'}
 # What Partly means on a question, where scoring.yaml gives it: shown beside every Partly answer on that question.
 PMEANS={i:x['partly_means'] for i,x in SC['questions'].items() if x.get('partly_means')}
+QCOVERS={i:x['covers'] for i,x in SC['questions'].items() if x.get('covers')}  # what a question takes in, shown under it
 # second_check: a Yes needs a second check with another method, named with its evidence on the answer.
 SECOND={i for i,x in SC['questions'].items() if x.get('second_check')}
 for q in PARTLYC: QMARK[q]['Partly']={'!'}
@@ -167,7 +168,7 @@ QIDS=[q[0] for q in QS]; QTXT={q[0]:q[2] for q in QS}
 NOPARTLY={i for i,x in SC['questions'].items() if x.get('partly')=='never'}; DNA={i for i,x in SC['questions'].items() if x.get('doesnt_apply')}
 QAREA={q:AREAN[PFX.index(q[0])] for q in QIDS}
 assert len(QIDS)==len(set(QIDS)) and QIDS, 'rules/scoring.yaml: no questions, or a question listed twice'
-ANS=re.compile(r'^(\{[+~!]\} (Yes, not by default\. |Yes, on request\. |Yes\b|No\b|Partly\b)|(Not checked|Not allowed|Doesn\'t apply)\. \S)')
+ANS=re.compile(r'^(\{[+~!]\} (Yes, not by default\. |Yes, on request\. |Yes\b|No\b|Partly\b)|(Not checked|Not allowed|Doesn\'t apply|Not asked yet)\. \S)')
 RANK={'!':3,'~':2,'+':1}
 # Cards are data (cards/*.yaml, checked against rules/card.schema.json). The page is made from Markdown rendered
 # from that data, so every check below reads one format. Scores, the Money label and key-question marks are worked out here, never written by hand.
@@ -175,7 +176,7 @@ SYM={'good':'+','note':'~','concern':'!'}
 def mark_md(d): return '{'+SYM[d['mark']]+'} ' if d.get('mark') else ''
 def ans_md(a):
     v=a['verdict']
-    if v in ('Not checked','Not allowed',"Doesn't apply"): return f'{v}. {a["text"]}'
+    if v in ('Not checked','Not allowed',"Doesn't apply",'Not asked yet'): return f'{v}. {a["text"]}'
     return mark_md(a)+v+('. '+a['text'] if a.get('text') else '')+(' Second check: '+a['second_check'] if a.get('second_check') else '')
 # Front-page tags: each from one answer, by the tags in rules/scoring.yaml, never picked by hand.
 TAGS=[(x['from'],x['answer'],x['tag'],x['kind']) for x in SC['tags']]
@@ -206,7 +207,8 @@ def tagsof(card):
     A=card['answers']; crit=[]; opt=[]; pos=[]
     AV={q:verdict(ans_md(x)) for q,x in A.items()}
     for q,v,label,kind in TAGS:
-        if kind=='None' or ((q,v) in UNLESS and UNLESS[(q,v)](AV)): continue
+        # A question added after the card's analysis isn't answered yet (site/cards.py: "Not asked yet"), so it gives no tag.
+        if kind=='None' or q not in A or ((q,v) in UNLESS and UNLESS[(q,v)](AV)): continue
         mk=A[q].get('mark'); verd=A[q]['verdict']
         if kind=='Critical' and verd==v and (mk=='concern' or v=='Partly'): crit.append((label,q))
         elif kind=='Critical' and mk=='concern' and v=='Yes' and verd in ('Yes, not by default','Yes, on request'): opt.append((label,q))
@@ -215,7 +217,7 @@ def tagsof(card):
     # Every Concern by default shows: its own critical tag, or one its "None" row names as covering it.
     shown={l for l,_q in crit}
     for q,v,label,kind in TAGS:
-        if kind=='None' and A[q].get('mark')=='concern' and A[q]['verdict']==v:
+        if kind=='None' and q in A and A[q].get('mark')=='concern' and A[q]['verdict']==v:
             assert shown&set(re.findall(r'"([^"]+)"',label)), q+' '+v+' is a Concern, but none of the tags its row names ('+label+') shows'
     return uniq(crit),uniq(opt),uniq(pos)
 HELD=r'(\d+) items? \(rule 9\): ([A-Z]\d+(?:, [A-Z]\d+)*)$'  # "<n> item(s) (rule 9): <question IDs>"; the dates are kept privately, not in the repository
@@ -239,6 +241,7 @@ STATES={
     'held':('Held back','none held','eye-off','Withheld for now under rule 9; counts at its highest cost until it is published'),
     'na':('Not allowed','none na','ban','The licence forbids analysing this, so the tool gets no score'),
     'dna':("Doesn't apply",'none dna','circle-minus',"The question doesn't apply to this tool; costs nothing"),
+    'ny':('Not asked yet','none ny','calendar-plus','The question was added after this analysis; costs nothing until the tool\'s next re-check answers it'),
     'malware':('Signs of malware','malware','shield-alert','A confirmed P9 finding, with a second check; replaces the score'),
     'notscored':('Not scored','notscored','circle-slash','No number is given: the licence forbids the analysis, or the malware check (P9) wasn\'t done'),
 }
@@ -303,6 +306,19 @@ assert [q for q,c in GSC['costs'].items() if c=='malware']==[GSC['malware']], 'r
 GWAIVE=GSC.get('waived',{}); GCOVER=GSC.get('covered',{})
 assert all(q in GCOST and all(w in GCOST for w in ws) for q,ws in GCOVER.items()), 'rules/scoring.yaml: scores, covered, names an unknown question'
 assert all(q in GCOST and all(w in QIDS for w in ws) for q,ws in GWAIVE.items()), 'rules/scoring.yaml: scores, waived, names an unknown question'
+# When a question was added or last asked more widely (scoring.yaml, added and changed): the rubric version, as a number. A card
+# says which version's questions it was asked (its "asked" field); site/cards.py shows a question added after that as
+# "Not asked yet", costing nothing, and says on an answer to a question changed after it that it was asked more narrowly.
+def rubric_n(v,what):
+    assert isinstance(v,str) and re.fullmatch(r'v\d+',v), what+': a rubric version reads v and a number ("v5"), not '+repr(v)
+    return int(v[1:])
+RUBRICN=rubric_n(RUBRICV,'rules/scoring.yaml: scores, version')
+QADDED={i:rubric_n(x['added'],'rules/scoring.yaml: '+i+', added') for i,x in SC['questions'].items() if 'added' in x}
+QCHANGED={i:rubric_n(x['changed'],'rules/scoring.yaml: '+i+', changed') for i,x in SC['questions'].items() if 'changed' in x}
+assert all(1<n<=RUBRICN for n in list(QADDED.values())+list(QCHANGED.values())), 'rules/scoring.yaml: a question\'s added or changed version is after the current rubric ('+RUBRICV+') or before v2'
+QCHANGE={i:x['change'] for i,x in SC['questions'].items() if 'changed' in x}
+assert all(('changed' in x)==bool(x.get('change')) for x in SC['questions'].values()), 'rules/scoring.yaml: a changed question says how in change, and only a changed one'
+assert not set(QADDED)&set(QCHANGED) or all(QCHANGED[q]>QADDED[q] for q in set(QADDED)&set(QCHANGED)), 'rules/scoring.yaml: a question is changed only after it was added'
 def maxcost(q):
     c=GCOST.get(q,0); return max(c.values()) if isinstance(c,dict) else c
 def charges(A,held=(),open_=True):
@@ -342,6 +358,8 @@ def scored(A,held=()):
     openq=sorted((q for q,(_c,_t,o) in ch.items() if o),key=lambda q:(PFX.index(q[0]),int(q[1:])))
     kind='score'
     why=['Answers not checked or held back count at their highest cost ('+', '.join(openq)+')'] if openq else []
+    nyq=[q for q in QIDS if q in A and A[q][1]=='NY']
+    if nyq: why.append('Questions added after this analysis aren\'t asked yet and cost nothing until its next re-check ('+', '.join(nyq)+')')
     nna=sum(v=='NA' for _m,v in A.values()); mq=GSC['malware']
     if nna: kind='notscored'; why=[f'Its licence forbids analysing it ({nna} of {len(A)} answers not allowed), so it gets no score: what couldn\'t be checked can\'t count for it or against it']
     elif A.get(mq,(None,''))[1]=='NC': kind='notscored'; why=[f'The malware check ({mq}) wasn\'t done, so it gets no score: a number would read as a finding']

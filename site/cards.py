@@ -6,7 +6,7 @@ lookups (vt/results.json).
 import datetime, importlib.util, json, jsonschema, os, re, subprocess, urllib.parse
 from rules import (
     ANS, AREAN, DNA, HEADER, HELD, KEYS, KMODE, KNAMES, NOPARTLY, ONREQ, QIDS, QMARK, QTXT, RANK, ROOT, SECOND,
-    SCHEMA, SECTIONS, SYM, WITHHELD_EV, WITHHELD_LIM, ans_md, charges, concern_span, heldq, money, verdict, withheld_error)
+    QADDED, RUBRICN, SCHEMA, SECTIONS, SYM, WITHHELD_EV, WITHHELD_LIM, ans_md, charges, concern_span, heldq, money, verdict, withheld_error)
 def glance(A,G,held=()):
     # What each area shows: a scored area's score (rules/scores.md), and the Money label from M1 and M2. A tool that isn't
     # scored, or shows signs of malware, gets no numbers at all, its areas included.
@@ -41,9 +41,18 @@ def answer_rows(f,d,held):
     # Every answer as one line: its mark, verdict and text ({question: line}), in the order the areas show them, checked
     # against the rules.
     rows={}
-    missing=[q for q in QIDS if q not in d['answers']]; extra=[q for q in d['answers'] if q not in QTXT]
+    # The card answers the questions of the rubric version it was asked (rules/questions.md, "When a question is added"): one
+    # added since is "Not asked yet" until the tool's next re-check, and costs nothing; every other question is answered.
+    asked=int(d['asked'][1:])
+    assert asked<=RUBRICN, f+': asked '+d['asked']+', a rubric version after the current one'
+    later=[q for q in QIDS if QADDED.get(q,0)>asked]
+    missing=[q for q in QIDS if q not in d['answers'] and q not in later]; extra=[q for q in d['answers'] if q not in QTXT]
     assert not missing, f+': unanswered '+', '.join(missing)
     assert not extra, f+': unknown question '+', '.join(extra)
+    early=[q for q in later if q in d['answers']]
+    assert not early, f+': answers '+', '.join(early)+', added after the questions it was asked ('+d['asked']+'); once every question is answered, raise asked'
+    for q in later:
+        d['answers'][q]={'verdict':'Not asked yet','text':f'Added to the questions in rubric v{QADDED[q]}, after this analysis; the tool\'s next re-check answers it.','evidence':'-'}
     for i in [q for k in SECTIONS.values() if k for q in QIDS if q[0]==k]:
         x=d['answers'][i]; ev=x['evidence']
         e=withheld_error(i,x); assert not e, f+': '+e

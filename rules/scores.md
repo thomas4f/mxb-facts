@@ -35,7 +35,7 @@ Each question that can be a Concern has one cost:
 <!-- rules/scoring.yaml: score_costs. Written by site/build.py; edit rules/scoring.yaml instead. -->
 | ID | Area | Concern by default | Cost |
 |---|---|---|---|
-| P1 | Your PC and files | Do antivirus engines flag the release files (VirusTotal hash lookups)? | 15 |
+| P1 | Your PC and files | Do antivirus engines flag the release files? | 15 |
 | P2 | Your PC and files | Does it install updates without asking? | 15 |
 | P3 | Your PC and files | Are updates checked before they are installed? | No: 40, Partly: 15 |
 | P4 | Your PC and files | Can it delete or overwrite files that aren't its own? | 40 |
@@ -43,23 +43,25 @@ Each question that can be a Concern has one cost:
 | P6 | Your PC and files | Does it change Windows settings or the registry beyond its own entries? | 25 |
 | P7 | Your PC and files | Does it write into the game's folders beyond its own plugin and settings? | 10 |
 | P8 | Your PC and files | Does uninstalling leave changes behind? | 5 |
-| P9 | Your PC and files | Did the analysis find signs of malware: code that is hidden, disguised, or does something the tool doesn't show you? | 100 |
-| D2 | Your data | Is anything about you or your game sent (not counting a plain update check)? | 15 |
-| D3 | Your data | Is an identifier sent (install ID, machine ID, Steam ID, GUID)? | 40 |
+| P9 | Your PC and files | Did the analysis find signs of malware? | 100 |
+| P10 | Your PC and files | Does it ask Windows for administrator rights, or install a service or driver? | 15 |
+| P11 | Your PC and files | Are mods it downloads for you checked before they are installed? | No: 15, Partly: 5 |
+| D2 | Your data | Is anything about you or your game sent? | 15 |
+| D3 | Your data | Is an identifier sent? | 40 |
 | D4 | Your data | Is other players' data sent? | 40 |
-| D5 | Your data | Does it run a local web server that any website open in your browser can read? | 40 |
+| D5 | Your data | Can a website or another device connect to it? | Yes: 40, Partly: 15 |
 | D6 | Your data | Does it read other programs' files or data on your PC? | 10 |
 | D7 | Your data | Is data about its users published? | 25 |
 | D8 | Your data | Can every connection it makes be switched off? | 25 |
 | D9 | Your data | Does it need, or create, an online account? | 5 |
 | D10 | Your data | Does it share your game data with other programs on your PC? | 5 |
 | G1 | Your game | Does it inject code into the game from another program? | 25 |
-| G2 | Your game | Does it change the game's code or memory (hooks, patches, pointer swaps, writing records)? | 25 |
+| G2 | Your game | Does it change the game's code or memory? | Yes: 25, Partly: 10 |
 | G3 | Your game | Does it change the game while you're on online servers? | Yes: 40, Partly: 10 |
 | G5 | Your game | Does it take over the game window's input, or press keys for you? | 15 |
 | G6 | Your game | Does it change other plugins or tools, their files or their memory? | 25 |
 | G9 | Your game | Does it start with Windows? | 5 |
-| G12 | Your game | Does it get around a check or protection in the game itself (an integrity or version check, anti-cheat, or the game's own Steam or licence check)? | 40 |
+| G12 | Your game | Does it get around a check or protection in the game itself? | 40 |
 | C1 | Creators' content | Does it decrypt protected content? | 25 |
 | C2 | Creators' content | Does it save copies of other people's models or textures as files? | 25 |
 | C3 | Creators' content | Does it share other people's content with the protection removed? | 40 |
@@ -109,6 +111,7 @@ A lack of evidence must never look like evidence. So:
 
 - An answer not checked or held back is charged its highest cost until it is answered, so less analysis never gives a higher score. A line under the score says how many answers are still open, and each of them says "Not checked" or "Held back" with its reason. "Not checked" is only for what genuinely can't be checked here; a gap in our own setup is closed rather than left open (the analysis prompt, step 7).
 - An answer not allowed by the licence counts the same way, and the tool isn't scored: what couldn't be checked can't count for it or against it, and a no-analysis clause never reads as a better result. The card quotes the clause (its "Licence clause" row); a clause added in a later release applies from that release on, and the card for an earlier release keeps its score (rule 2).
+- A question added after a card's analysis is the one answer that costs nothing while it is open: the card shows it as "Not asked yet", because the analysis didn't skip it, the question didn't exist yet. Charging it would lower every earlier card at once for something nobody had asked. It lasts only until the tool's re-check answers it, and a card analysed after the question was added must answer it ([questions.md](questions.md#when-a-question-is-added-or-changed)).
 - If the malware check (P9) wasn't done, the tool isn't scored either: a number with Your PC and files at 0 would read as a finding, and "Signs of malware" needs one.
 
 ## Where the numbers come from
@@ -131,3 +134,4 @@ Each card gets six badges, shown under "For the tool's author" on its page, each
 | 23 Nov 2026 | v2: G3 gains a Partly answer, for a tool that changes only what you see on your own screen while you're online (not physics, timing, lap data or what the game sends); it costs 10 (low), a Yes still costs 40 (severe), and both are counted with G1 and G2. Scores: FIXXER's Controller Rumble 1.0 85 → 85, MaXHUD 2.2.7 85 → 85, MXB Damage 1.3.0 69 → 78, MXB Discord RPC 2024-10-06 71 → 71, MXB FPS Booster V1 85 → 85. |
 | 23 Nov 2026 | v3: P7 is a Concern by default only when the tool adds content you didn't pick. Changing the game's own files is a Note on P7, because P4 (deleting or overwriting files that aren't the tool's own) already counts it; before, one file change cost both. Scores: FIXXER's Controller Rumble 1.0 85 → 85, MaXHUD 2.2.7 85 → 85, MX Dirt Mod 1.7.1 83 → 83, MX Dirt Mod Alt 1.7.1-alt.1 85 → 85, MXB Damage 1.3.0 78 → 78, MXB Discord RPC 2024-10-06 71 → 71, MXB FPS Booster V1 85 → 85, MXBFix 0.1.8 62 → 68. |
 | 26 Nov 2026 | v4: P4 and G6 count a file that is copied before it is changed like one that is moved and kept: Partly, a Note, when for each file the latest version that anything other than the tool wrote is kept. Before, a move was Partly and a backup with a rewrite was Yes, so the same outcome was answered two ways. This was chosen over keeping every version something else wrote, which differs when a player replaces a file the tool set and the tool then backs up the player's version over an earlier copy: that rule would answer such a tool Yes, this one Partly. A run showed that Suspension Tuner keeps only its first copy, so it is Yes under both. T2 is a Note when every line of the docs that the code doesn't do describes riskier behaviour than the code has; docs that overstate the risk no longer cost points. Scores: Dirt Gear 1.1.1 97 → 97, Dirt Gear 1.2.0 82 → 82, Dirt Gear 1.2.1 97 → 97, FIXXER's Controller Rumble 1.0 85 → 85, HoleShot HUD 0.24.0 70 → 70, HoleShot HUD 0.24.2 97 → 97, MaXHUD 2.2.7 85 → 85, MX Bikes Setup Duper 0.1.8674.29660 97 → 97, MX Dirt Mod 1.7.1 83 → 83, MX Dirt Mod Alt 1.7.1-alt.1 85 → 85, MXB Damage 1.3.0 78 → 78, MXB Discord RPC 2024-10-06 71 → 71, MXB DualSense Support 1.1.0 85 → 85, MXB FPS Booster V1 85 → 85, MXB Ragdoll 1.0 62 → 62, mxbfix 0.1.8 68 → 68, Pitbox 3.0.4 38 → 40, ProjectGPB2 v2 67 → 67, Suspension Tuner 1.4.1 56 → 56, TrackRelief 1.2.2 85 → 85. |
+| 28 Nov 2026 | v5: two new questions and three asked more widely, each card showing them until its re-check. P10 (asks Windows for administrator rights, or installs a service or driver): a Concern that costs 15 (medium), like installing updates without asking (P2), since both widen what the tool can reach without changing anything themselves; only its installer or uninstaller asking is Partly, a Note, and asking only when you choose ("Yes, on request") is a Note. P11 (mods it downloads for you are checked before they are installed), P3's twin for other people's mods: No costs 15 (medium), Partly (some sources checked, or the only hash from the same place as the file) costs 5 (small), and a tool that downloads no mods answers "Doesn't apply". D5 also counts other devices that can connect, and websites that send the tool something it acts on: only devices on your own network is Partly, a Concern that costs 15 (medium); a website or the internet stays a Yes that costs 40. G2 is Partly, a Concern that costs 10 (low) instead of 25, when before every change it checks that what it changes is what it expects and leaves the game alone where it differs. C4 covers assets as well as code, and still costs nothing. Every card was asked v4, so P10 and P11 show as "Not asked yet" and cost nothing, and D5, G2 and C4 keep their answers until each re-check. Scores: Dirt Gear 1.1.1 97 → 97, Dirt Gear 1.2.0 82 → 82, Dirt Gear 1.2.1 97 → 97, FIXXER's Controller Rumble 1.0 85 → 85, Graphics Overhaul 2.4.0 65 → 65, HoleShot HUD 0.24.0 70 → 70, HoleShot HUD 0.24.2 97 → 97, Knee Down 0.1.8 56 → 56, MaXHUD 2.2.7 85 → 85, MX Bikes Setup Duper 0.1.8674.29660 97 → 97, MX Dirt Mod 1.7.1 83 → 83, MX Dirt Mod Alt 1.7.1-alt.1 85 → 85, MXB Damage 1.3.0 78 → 78, MXB Discord RPC 2024-10-06 71 → 71, MXB DualSense Support 1.1.0 85 → 85, MXB FPS Booster V1 85 → 85, MXB Ragdoll 1.0 62 → 62, mxbfix 0.1.8 68 → 68, MXBMRP3 1.35.0 62 → 62, MXBMRP3 1.36.0 87 → 87, MXRP Ragdoll 3.2 36 → 36, MXRP Ragdoll 3.3 44 → 44, Pitbox 3.0.4 40 → 40, ProjectGPB2 v2 67 → 67, Suspension Tuner 1.4.1 59 → 59, TrackRelief 1.2.2 85 → 85; Heightmap Studio 26.11.7 and MXB Studio 1.0.1 stay Not scored. |

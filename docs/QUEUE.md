@@ -15,6 +15,10 @@ Requested tools and releases, oldest first. Link the issue; remove the line when
 |---|---|---|---|
 | GP Bikes Content Manager (GP Bikes) | The newest when it runs | Requested by the maintainer, 20 Nov 2026 | [gpb-mods.com page](https://gpb-mods.com/gp-bikes-content-manager-by-fixxer-1001/), by FIXXER 1001. A large desktop app (C#/WPF). Registry `gpb-content-manager`. On hold: too big for now (the maintainer's choice) |
 
+## Re-checks for new questions
+
+A card asked an older rubric than the current one (its `asked` field) shows the questions added since as "Not asked yet" ([rules/questions.md](../rules/questions.md#when-a-question-is-added-or-changed)); every build lists those cards. Each gets a re-check in place: the questions added or changed since, answered from its own evidence or a new check, then `asked` raised. Order: the maintainer's choice; until one is set here, each tool's newest card first.
+
 ## To analyse
 
 In the order the maintainer chose (24 Nov 2026): by its weight, the downloads its mods-site page shows, halved for each full year since the page was last updated, so a popular tool comes first and one nobody has updated in years drops back. **Next** overrides the order. Counts and dates read 24 Nov 2026; the licence is read when the tool is analysed. Remove a line when its card is published.
