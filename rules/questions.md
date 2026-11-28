@@ -79,7 +79,7 @@ Areas, and the questions within each area, are listed most critical first: what 
 | D2 | Your data | Is anything about you or your game sent? *A plain update check that carries nothing about you doesn't count.* | Concern | Good | Note |
 | D3 | Your data | Is an identifier sent? *An install ID, a machine ID, a Steam ID or a GUID.* | Concern; Note if the only identifier is a random install ID the tool makes itself | Good | Note |
 | D4 | Your data | Is other players' data sent? | Concern | Good | Note |
-| D5 | Your data | Can a website or another device connect to it? *Through a port it opens on your PC or your router. A website counts when it can read what the tool shares, or send it something the tool acts on.* (rubric v5 widened it to other devices and your router, and to websites that send it something) | Concern | Good | Concern: only devices on your own network can connect (it listens on every network interface, unless a firewall stops them), not a website or the internet |
+| D5 | Your data | Does it accept connections from other devices or the internet? *Through a port it opens on your PC or your router. A port only your PC can reach counts too when any website open in your browser can read from it or send it something the tool acts on.* (rubric v5 widened it from websites in your browser to any connection from outside your PC) | Concern | Good | Concern: only devices on your own network can connect (it listens on every network interface, unless a firewall stops them), not the internet or a website in your browser |
 | D6 | Your data | Does it read other programs' files or data on your PC? | Note; Concern if it reads other people's data | Good | Note |
 | D7 | Your data | Is data about its users published? | Concern | Good | Note |
 | D8 | Your data | Can every connection it makes be switched off? | Good | Concern; Note if what has no switch carries nothing about you | Note |
@@ -145,8 +145,8 @@ The front page shows each tool as a row of tags instead of its ten answers, so a
 | D2 | Yes | Sends your data | Critical | send | Something about you or your game leaves your PC; the answer says what and to whom. |
 | D3 | Yes | Sends an identifier | Critical | fingerprint | An identifier is sent that can link your sessions together over time, beyond a random install ID the tool makes itself. |
 | D4 | Yes | Sends other players' data | Critical | users | Data about other riders in your session leaves your PC, without them having chosen this tool. |
-| D5 | Yes | Reachable from outside | Critical | server | A website open in your browser, or someone on the internet, can connect to it while it runs: read what it shares, or send it something it acts on. |
-| D5 | Partly | Open to your network | Critical | network | Other devices on your own network can connect to it while it runs, unless a firewall stops them; websites and the internet can't. |
+| D5 | Yes | Reachable from outside | Critical | server | Someone on the internet, or any website open in your browser, can connect to it while it runs: read what it shares, or send it something it acts on. |
+| D5 | Partly | Open to your network | Critical | network | Other devices on your own network can connect to it while it runs, unless a firewall stops them; the internet and websites can't. |
 | D6 | Yes | Reads other people's data | Critical | file-search | It reads other people's data on your PC, such as from other programs' files. |
 | D7 | Yes | Publishes riders' data | Critical | megaphone | Data about its users is made public, where anyone can see it. |
 | D8 | No | No off switch | Critical | power-off | At least one connection that carries something about you can't be turned off; you can only stop using the tool. |
