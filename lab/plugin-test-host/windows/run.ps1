@@ -47,7 +47,9 @@ $dotnet = if ($cfg.apps) {
 }
 
 # The release files, downloaded by the workflow's fetch job (tools/fetch_release.py, which also reads MEGA links) and
-# listed in release.json, checked again against their SHA-256 and unpacked (zip, 7z, rar) into rel\<file name>\.
+# listed in release.json, checked again against their SHA-256 and unpacked (zip, 7z, rar) into rel\<file name>\. An NSIS
+# installer is kept as it is (an app run starts it) and also unpacked into rel\<file name>\unpacked\, with the archives
+# inside it (an Electron app's app-64.7z), so plugins that ship only inside the installer still reach the game.
 $rel = New-Item -ItemType Directory -Force "$work\rel"
 $fileLines = foreach ($f in @(Get-Content (Join-Path $Release 'release.json') -Raw | ConvertFrom-Json)) {
   $name = $f.name; $file = Join-Path $Release $name
@@ -55,6 +57,10 @@ $fileLines = foreach ($f in @(Get-Content (Join-Path $Release 'release.json') -R
   if ($h -ne $f.sha256) { throw "$name has SHA-256 $h, expected $($f.sha256)" }
   $dest = New-Item -ItemType Directory -Force (Join-Path $rel $name)
   if ($name -match '\.(zip|7z|rar)$') { 7z x -y "-o$dest" $file | Out-Null } else { Copy-Item -LiteralPath $file $dest }
+  if ($name -match '\.exe$' -and ((7z l -slt $file) -match '^Type = Nsis$')) {
+    7z x -y "-o$dest\unpacked" $file | Out-Null
+    Get-ChildItem "$dest\unpacked" -Recurse -File -Include *.7z, *.zip | ForEach-Object { 7z x -y "-o$($_.DirectoryName)\$($_.BaseName)" $_.FullName | Out-Null }
+  }
   "$h  $name"
 }
 

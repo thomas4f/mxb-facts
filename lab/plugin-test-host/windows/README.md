@@ -44,6 +44,8 @@ only its evidence leaves it. Cloud sessions run both under Wine (`../README.md`,
   (`https://mega.nz/file/<id>#<key>`) as the tool's page gives it, or a file in a MEGA folder
   (`https://mega.nz/folder/<id>#<key>/file/<handle>`, as `tools/fetch_release.py list <folder link>` prints it). Each is saved under its name (a MEGA file under its
   own), with characters other than letters, digits, spaces and `._+()-` replaced by `_`; `rel\<that name>\` holds it unpacked.
+  An NSIS installer stays as it is there (an app run starts it), and `rel\<that name>\unpacked\` holds what 7-Zip
+  unpacks from it, with the `.7z` and `.zip` inside unpacked too, so a plugin that ships only inside the installer still runs.
 - `realgame`: a run of the plugins in the real game per sensible way to use them: ride for `ride` seconds (10 to 300)
   and press each key (xdotool's names, as `games.json` uses them) at its second. The bare demo runs first as `baseline`,
   a name no run may take. At most 4.
