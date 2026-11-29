@@ -4,7 +4,7 @@ docs/FEED.md; its shape is rules/feed.schema.json, which every file is checked a
 
 Usage: from build.py, write_feed(SITE, CARDS) and write_site(SITE, skill, agents_line) after the cards are checked.
 """
-import datetime, json, jsonschema, os, re, subprocess
+import datetime, json, jsonschema, os, re, subprocess, urllib.parse
 from rules import (AREAK, AREAN, CATS, CONCERN, GCOST, GCOVER, GSC, GT, HEADER, HELD, KEYS, MDTXT, MLAB, MLEFT, PMEANS, QCELL, QCHANGE, QCHANGED, QIDS, QS, RUBRICV,
     SC, SCHEMA as CARD_SCHEMA, STATES, ans_md, concern_span, goodwhen, load_yaml, maxcost, money, qcost, scored, sround, state_of, tagsof, verdict, ROOT, D)
 from cards import COMMIT, CORR, DEMO_GAME, CORRFORM, REQFORM, SITEURL, FOLDNAME, LIMS, MM, REG, REPO, SITES, SLUG, check_card, correction_link, files_table, games, newer_releases, pending_versions
@@ -12,7 +12,7 @@ from badges import BADGES
 from discussions import tool_threads
 
 
-FEED_VERSION='1.10'
+FEED_VERSION='1.11'
 SCHEMA=json.load(open(ROOT+'rules/feed.schema.json'))
 # "What it says vs what it does": each verdict drawn in the style of the mark it reads like (STATES in rules.py), with its own
 # words and meaning, since a verdict isn't a mark and costs nothing; T2 is the answer the score counts. A verdict may add words
@@ -188,6 +188,12 @@ def add(d,k,v):
     if v not in d.setdefault(k,[]): d[k].append(v)
 
 NEWTHREAD=None  # set by write_feed, read by write_site
+def tool_links(name,thread):
+    """Where a tool's buttons lead, worked out once here for every page and the feed: its discussion (or a new one with its name as
+    the title, which is how the build finds it), and the issues already sent about it, so nobody opens a copy of one."""
+    q=lambda s: REPO+'issues?'+urllib.parse.urlencode({'q':s})
+    return {'discuss':thread['url'] if thread else NEWTHREAD+'&'+urllib.parse.urlencode({'title':name}),
+            'corrections':q(f'is:issue label:correction in:title "{name}"'),'requests':q(f'is:issue label:analyse in:title "{name}"')}
 def write_feed(SITE,CARDS):
     # The commit's date, not the clock, so the same commit always writes the same files.
     when=subprocess.run(['git','-C',ROOT,'log','-1','--format=%cI'],capture_output=True,text=True).stdout.strip() or '1970-01-01T00:00:00+00:00'
@@ -254,7 +260,7 @@ def write_feed(SITE,CARDS):
         # one release (docs/FEED.md, "Showing a card").
         t=tools.setdefault(slug,{'id':slug,'name':C['name'],'author':reg['author'],'games':games(h),'github':reg['github'],'homepage':reg['homepage'],
                                  'mods_sites':mods,'card_image':f'{SITEURL}badge/{slug}/card.png','releases':[None]*len(order),
-                                 'discussion':THREADS.get(C['name'])})
+                                 'discussion':THREADS.get(C['name']),'links':tool_links(C['name'],THREADS.get(C['name']))})
         # Newest release first, in the registry's order (rule 2: every card stays).
         t['releases'][len(order)-1-order.index(f)]=rel
         # How many answers are still open, by why, and how many comments are under review: the counts the tools list shows beside the tags.
