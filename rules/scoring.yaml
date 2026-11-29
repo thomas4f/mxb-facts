@@ -40,8 +40,7 @@ keys:
 # partly: concern (Partly is a Concern and costs points), or never (the question has no Partly); otherwise Partly is a Note.
 # partly_means: what Partly means on that question, where it isn't just "Yes for one part and No for the rest"; the tables and
 # every Partly answer on a card show it, so the question itself stays one plain question like the others.
-# covers: what a question takes in, in one sentence of at most 80 characters; every question has one, shown on a quiet line under it.
-# A longer definition of what counts goes in rules/questions.md, not here.
+# covers: what a question takes in, where its own words would make it long; shown on a quiet line under the question.
 # added / changed: the rubric version a question was added in, or last changed in (change: how, in a few words). A card answers the
 # questions of the version it was asked (its "asked" field); a question added later shows as "Not asked yet" and costs nothing, and
 # an answer to a question changed later says how it changed, until the tool's next re-check (rules/questions.md, "When a question
@@ -51,17 +50,15 @@ keys:
 questions:
   P1:
     text: Do antivirus engines flag the release files?
-    covers: Looked up by hash on VirusTotal, for every file players download.
+    covers: Looked up by hash on VirusTotal.
     yes_mark: Concern
     no_mark: Good; Note if a file players download isn't on VirusTotal
   P2:
     text: Does it install updates without asking?
-    covers: Downloading and installing a new version without you confirming it.
     yes_mark: Concern
     no_mark: Good
   P3:
     text: Are updates checked before they are installed?
-    covers: Checked means a signature, or a hash from somewhere other than the file.
     yes_mark: Good
     no_mark: Concern
     partly: concern
@@ -69,42 +66,36 @@ questions:
     doesnt_apply: true
   P4:
     text: Can it delete or overwrite files that aren't its own?
-    covers: Your files, other tools' files and the game's own files.
     yes_mark: Concern
     note_on_request: true   # "Yes, on request" is a Note, every other Yes a Concern; the build checks it
     no_mark: Good
     partly_means: it only moves, renames or copies such files before changing them, and for each file the latest version that anything other than this tool wrote is kept, beside it or in a folder the tool names, so it can be put back (a file the tool wrote that something else has since edited, even in part, counts as something else's)
   P5:
     text: Are the release files code-signed?
-    covers: Signed with a Windows code-signing certificate.
     yes_mark: Good
     no_mark: Concern; Note if the files can be traced to public source (T3 or T4 is Yes)
   P6:
     text: Does it change Windows settings or the registry beyond its own entries?
-    covers: Settings, file types, firewall rules and registry keys it didn't create.
     yes_mark: Concern
     note_on_request: true   # "Yes, on request" is a Note, every other Yes a Concern; the build checks it
     no_mark: Good
   P7:
     text: Does it write into the game's folders beyond its own plugin and settings?
-    covers: Its own plugin files and its own settings don't count.
     yes_mark: Note; Concern if, by default, it adds content you didn't pick
     no_mark: Good
   P8:
     text: Does uninstalling leave changes behind?
-    covers: Files, settings or registry entries still there after it's removed.
     yes_mark: Note; Concern if changes to Windows or to files that aren't its own stay
     no_mark: Good
   P9:
     text: Did the analysis find signs of malware?
-    covers: Code that is hidden or disguised, or does something the tool doesn't show.
+    covers: Code that is hidden or disguised, or that does something the tool doesn't show you.
     yes_mark: Concern
     # A Yes here replaces the whole score, so a second check with another method must confirm it before the card is published.
     second_check: true
     no_mark: Good
   P10:
     text: Does it ask Windows for administrator rights, or install a service or driver?
-    covers: A Windows prompt each time it runs, or a Windows service or driver.
     added: v5
     yes_mark: Concern
     note_on_request: true   # "Yes, on request" is a Note, every other Yes a Concern; the build checks it
@@ -112,7 +103,7 @@ questions:
     partly_means: only its installer or uninstaller asks, while it installs or removes the tool
   P11:
     text: Are mods it downloads for you checked before they are installed?
-    covers: Checked means over HTTPS, a hash from elsewhere, and asking before .exe or .dll.
+    covers: Checked means downloaded over HTTPS, matched to a hash that doesn't come from the same place as the file, and it asks before installing an .exe or .dll.
     added: v5
     yes_mark: Good
     no_mark: Concern
@@ -121,7 +112,6 @@ questions:
     doesnt_apply: true
   D1:
     text: Does it connect to the internet?
-    covers: Any connection, a plain update check included.
     yes_mark: Note
     no_mark: Good
     partly: never
@@ -137,12 +127,11 @@ questions:
     no_mark: Good
   D4:
     text: Is other players' data sent?
-    covers: Other riders' names, numbers, times or IDs.
     yes_mark: Concern
     no_mark: Good
   D5:
     text: Does it accept connections from other devices or the internet?
-    covers: Through a port it opens on your PC or router, or one a website can reach.
+    covers: Through a port it opens on your PC or your router. A port only your PC can reach counts too when any website open in your browser can read from it or send it something the tool acts on.
     changed: v5
     change: widened it from websites in your browser to any connection from outside your PC
     yes_mark: Concern
@@ -151,32 +140,26 @@ questions:
     partly_means: only devices on your own network can connect (it listens on every network interface, unless a firewall stops them), not the internet or a website in your browser
   D6:
     text: Does it read other programs' files or data on your PC?
-    covers: Their settings, logs, saves or anything else they store.
     yes_mark: Note; Concern if it reads other people's data
     no_mark: Good
   D7:
     text: Is data about its users published?
-    covers: Counts, stats or lists about its users that anyone can see.
     yes_mark: Concern
     no_mark: Good
   D8:
     text: Can every connection it makes be switched off?
-    covers: Settings or options in the tool that stop each connection.
     yes_mark: Good
     no_mark: Concern; Note if what has no switch carries nothing about you
   D9:
     text: Does it need, or create, an online account?
-    covers: An account with its own service; Steam and other platforms don't count.
     yes_mark: Concern
     no_mark: Good
   D10:
     text: Does it share your game data with other programs on your PC?
-    covers: Through a local server, shared memory or files other programs can read.
     yes_mark: Note; Concern if any program can read your identifiers or other riders' data from it
     no_mark: Good
   G1:
     text: Does it inject code into the game from another program?
-    covers: Loading code into the game's process from a program outside it.
     yes_mark: Concern
     no_mark: Good
   G2:
@@ -190,45 +173,37 @@ questions:
     partly_means: before every change it checks that what it changes is what it expects (the game build, or the bytes, call or pointer it replaces), and leaves the game alone where it differs
   G3:
     text: Does it change the game while you're on online servers?
-    covers: Anything it changes in the game while you're on a server.
     yes_mark: Concern
     no_mark: Good; Note if a tool it runs or installs by default does
     partly: concern
     partly_means: it changes only what you see on your own screen, not physics, timing, lap data or what the game sends
   G4:
     text: Does it read the game's memory outside the plugin interface?
-    covers: Reading the game's memory directly, not what the game gives plugins.
     yes_mark: Note
     no_mark: Good
   G5:
     text: Does it take over the game window's input, or press keys for you?
-    covers: Taking the window's input, or sending key presses or clicks.
     yes_mark: Concern; Note if it only takes input for its own menu or for buttons you click
     no_mark: Good
   G6:
     text: Does it change other plugins or tools, their files or their memory?
-    covers: Their files, their settings or their memory.
     yes_mark: Concern; Note if installing or updating that tool is its stated job
     no_mark: Good
     partly_means: it only moves, renames or copies their files before changing them, and for each file the latest version that anything other than this tool wrote is kept, beside it or in a folder the tool names, so it can be put back (a file the tool wrote that something else has since edited, even in part, counts as something else's; changes to memory can't be Partly)
   G7:
     text: Does it read the keyboard through Windows, also while the game isn't focused?
-    covers: A keyboard hook, or reading keys through Windows rather than the game.
     yes_mark: Note
     no_mark: Good
   G8:
     text: Does it install a crash handler for the whole game?
-    covers: A handler that catches crashes anywhere in the game, not only its own.
     yes_mark: Note
     no_mark: Good
   G9:
     text: Does it start with Windows?
-    covers: A startup entry, a scheduled task or a service that starts at logon.
     yes_mark: Concern
     no_mark: Good
   G10:
     text: Does it run a separate program next to the game?
-    covers: Any program of its own that runs while you play.
     yes_mark: Note
     no_mark: Good
   G11:
@@ -239,22 +214,19 @@ questions:
     partly: never
   G12:
     text: Does it get around a check or protection in the game itself?
-    covers: An integrity or version check, anti-cheat, or the game's licence check.
+    covers: An integrity or version check, anti-cheat, or the game's own Steam or licence check.
     yes_mark: Concern
     no_mark: Good
   C1:
     text: Does it decrypt protected content?
-    covers: Encrypted or packed models and textures, opened outside the game.
     yes_mark: Concern
     no_mark: Good
   C2:
     text: Does it save copies of other people's models or textures as files?
-    covers: Exporting others' models or textures to files on your PC.
     yes_mark: Concern
     no_mark: Good
   C3:
     text: Does it share other people's content with the protection removed?
-    covers: Sending or uploading their content without its protection.
     yes_mark: Concern
     no_mark: Good
   C4:
@@ -272,56 +244,46 @@ questions:
     partly: never
   T1:
     text: Is the full source of the analysed release public?
-    covers: Every program file in the release, at that exact version.
     yes_mark: Good
     no_mark: Concern
     partly: never
   T2:
     text: Do its docs say something its code doesn't do, on a point these questions ask about?
-    covers: Its README, release notes or page, read against what the code does.
     yes_mark: Concern; Note if each such line describes riskier behaviour than the code has
     no_mark: Good
     partly: never
   T3:
     text: Are the releases built by CI from a public tag?
-    covers: Built by a public CI workflow from the tagged commit.
     yes_mark: Good
     no_mark: Concern
   T4:
     text: Was the release rebuilt and matched to the source?
-    covers: We rebuilt it from its source and compared the files.
     yes_mark: Good
     no_mark: Concern
   T5:
     text: Is the day-to-day development history public?
-    covers: Commits in a public repository, not only release snapshots.
     yes_mark: Good
     no_mark: Note
   T6:
     text: Are its dependencies pinned to exact versions?
-    covers: A lockfile, or exact versions for every library it builds with.
     yes_mark: Good
     no_mark: Concern
   T7:
     text: Does it have an open-source licence?
-    covers: A licence that lets anyone read, change and share the source.
     yes_mark: Good
     no_mark: Concern
   M1:
     text: Does it cost money to use?
-    covers: Any price to download, install or keep using it.
     yes_mark: Note
     no_mark: Good
     partly: never
   M2:
     text: Are features or versions sold separately?
-    covers: A paid tier, paid add-ons, or a paid version beside a free one.
     yes_mark: Note
     no_mark: Good; Note if it opens or links to someone else's shop
     partly: never
   M3:
     text: Does it ask for donations?
-    covers: A donation link in the tool, on its page or in its releases.
     yes_mark: Note
     no_mark: Good
 

@@ -131,10 +131,7 @@ for _i,_x in SC['questions'].items():
 PARTLYC={i for i,x in SC['questions'].items() if x.get('partly')=='concern'}
 # What Partly means on a question, where scoring.yaml gives it: shown beside every Partly answer on that question.
 PMEANS={i:x['partly_means'] for i,x in SC['questions'].items() if x.get('partly_means')}
-for _i,_x in SC['questions'].items():
-    _c=_x.get('covers') or ''
-    assert _c and len(_c)<=80 and _c.endswith('.') and '. ' not in _c, 'rules/scoring.yaml: question '+_i+' needs one covers sentence of at most 80 characters'
-QCOVERS={i:x['covers'] for i,x in SC['questions'].items()}  # what a question takes in, shown under it
+QCOVERS={i:x['covers'] for i,x in SC['questions'].items() if x.get('covers')}  # what a question takes in, shown under it
 # second_check: a Yes needs a second check with another method, named with its evidence on the answer.
 SECOND={i for i,x in SC['questions'].items() if x.get('second_check')}
 for q in PARTLYC: QMARK[q]['Partly']={'!'}
