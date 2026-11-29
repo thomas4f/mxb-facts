@@ -1,6 +1,6 @@
 tool: Suspension Tuner
 version: 1.4.1
-asked: v4
+asked: v5
 summary: >-
   A Windows app that listens for the ride data MX Bikes' own proxy_udp plugin sends, analyses your laps and writes a new
   `.stp` suspension setup into the game's setups folder. With its default settings it switches the game's proxy_udp plugin
@@ -179,6 +179,10 @@ sections:
     blocks:
       - limits:
           - text: >-
+              Whether Windows Firewall lets other devices reach its socket wasn't checked: on a PC where it blocks the port, they
+              can't. The answer reads the bind in its code, not what a firewall does.
+            questions: [D5]
+          - text: >-
               The runs were on a Windows Server machine with no GPU and software OpenGL (Mesa llvmpipe), not Windows on a real
               GPU, without the game or Steam, so no game data was received, and nothing was clicked. A later run under Wine 9
               (not Windows) with a test game folder and no network clicked only Start listening (`lab/results/suspension-tuner-1.4.1/backup-wine/log.txt`); Finish &
@@ -281,6 +285,17 @@ answers:
       `proxy_udp.ini`, and check GitHub for a version; they hold no code to start programs, open other processes or press
       keys.
     evidence: '`lab/evidence/suspension-tuner-1.4.1/launcher.txt`, `lab/evidence/suspension-tuner-1.4.1/absent.txt`, `lab/evidence/suspension-tuner-1.4.1/network.txt`, `lab/evidence/suspension-tuner-1.4.1/blocks.txt`; `lab/results/suspension-tuner-1.4.1/launcher-windows/procmon.txt`.'
+  P10:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      Only if you pick "Install for all users" in the installer's first dialog; by default it installs for you alone and asks for no rights. Both programs run with your own rights (`asInvoker`); nothing installs a service or driver.
+    evidence: '`lab/evidence/suspension-tuner-1.4.1/privileges.txt`, `lab/evidence/suspension-tuner-1.4.1/setup-rights.txt`.'
+  P11:
+    verdict: Doesn't apply
+    text: >-
+      It downloads no mods or other files made by other people; its connections are listed under D1.
+    evidence: '`lab/results/suspension-tuner-1.4.1/app-direct-windows/network.txt`; `lab/evidence/suspension-tuner-1.4.1/update.txt`, `lab/evidence/suspension-tuner-1.4.1/network.txt`.'
   D1:
     verdict: 'Yes'
     mark: note
@@ -306,10 +321,13 @@ answers:
     text: It reads only your own bike's data from the game and sends nothing about other players.
     evidence: '`lab/evidence/suspension-tuner-1.4.1/telemetry.txt`, `lab/evidence/suspension-tuner-1.4.1/network.txt`.'
   D5:
-    verdict: 'No'
-    mark: good
-    text: It runs no web server; its only listener is the UDP socket for the game's data (see "Also found").
-    evidence: '`lab/evidence/suspension-tuner-1.4.1/udp.txt`, `lab/evidence/suspension-tuner-1.4.1/network.txt`.'
+    verdict: Partly
+    mark: concern
+    text: >-
+      From Start listening, its UDP socket for the game's data (port 30001) is bound to every network interface
+      (`0.0.0.0`), not only to your own PC, so another device on your network could send it data that ends up in the
+      analysis, unless a firewall stops it; the game's plugin sends to `127.0.0.1`. It runs no web server.
+    evidence: '`lab/evidence/suspension-tuner-1.4.1/udp.txt`, `lab/evidence/suspension-tuner-1.4.1/network.txt`, `lab/evidence/suspension-tuner-1.4.1/proxy-ini.txt`.'
   D6:
     verdict: 'Yes'
     mark: note
@@ -424,8 +442,9 @@ answers:
     mark: note
     text: >-
       Tk's licence terms ship with Tk's files (`app\tk\license.terms`); nothing credits Python, Pillow, customtkinter,
-      darkdetect, OpenSSL, Tcl or Nuitka, and the repository has only a README.
-    evidence: '`lab/evidence/suspension-tuner-1.4.1/thirdparty.txt`, `lab/evidence/suspension-tuner-1.4.1/versions.txt`, `lab/evidence/suspension-tuner-1.4.1/ui-claims.txt`.'
+      darkdetect, OpenSSL, Tcl or Nuitka, and the repository has only a README. The Roboto fonts and the icon
+      customtkinter ships in its folder come without customtkinter's licence or Roboto's.
+    evidence: '`lab/evidence/suspension-tuner-1.4.1/thirdparty.txt`, `lab/evidence/suspension-tuner-1.4.1/versions.txt`, `lab/evidence/suspension-tuner-1.4.1/ui-claims.txt`, `lab/evidence/suspension-tuner-1.4.1/assets.txt`.'
   C5:
     verdict: 'No'
     mark: good
@@ -525,3 +544,15 @@ history:
   - date: 26 Nov 2026
     change: >-
       K5 and the Your game line say it changes nothing in the game's code or memory, since it does change the game's `proxy_udp.ini`. No score change.
+  - date: 29 Nov 2026
+    change: >-
+      P10 answered for rubric v5, from this card's evidence: Yes, on request, which costs nothing. No score change.
+  - date: 29 Nov 2026
+    change: >-
+      P11 answered for rubric v5, from this card's evidence: Doesn't apply. No score change.
+  - date: 29 Nov 2026
+    change: >-
+      D5 re-answered for rubric v5, which asks it more widely, from this card's evidence: Partly, Concern. Score 59 → 57.
+  - date: 29 Nov 2026
+    change: >-
+      C4 re-answered for rubric v5, which asks it more widely, from this card's evidence: Partly, Note. No score change.

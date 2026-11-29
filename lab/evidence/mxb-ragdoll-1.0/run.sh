@@ -50,3 +50,12 @@ dis mxb_ragdoll.dlo 18007b9f0 18007ba54
 dis mxb_ragdoll.dlo 18007c0f7 18007c10c
 # The shipped settings' defaults that G3 and G5 name: online use off, get back on (the respawn hold-back) on.
 ev ini-defaults "grep -nE '^(online|get_back_on) =' 'MXB-Ragdoll-v1.0/Manual Install/plugins/mxb_ragdoll.ini'"
+# P10: what the release asks of Windows in rights: each program's manifest, the service and driver calls, and every place a file asks
+# for administrator rights or checks for them (privileges.py unpacks the release files itself, into a scratch folder).
+ev privileges "privileges.py MXB-Ragdoll-v1.0.zip"
+# C4: the fonts, images, sounds and models the release ships, what each says about who made it, and the files that credit
+# or license them (assets.py unpacks the release files itself, into a scratch folder).
+ev assets "assets.py MXB-Ragdoll-v1.0.zip"
+# P11: IID_IZoneIdentifier in the setup is one of the interface IDs the MinGW uuid library brings along as symbols; no instruction
+# refers to it (its address is section 2, .rdata at 0x140072000, plus 0xa810).
+ev zone-symbol "objdump -t MXB-Ragdoll-Setup.exe | grep -c ' IID_'; objdump -t MXB-Ragdoll-Setup.exe | grep -i zoneidentifier; objdump -h MXB-Ragdoll-Setup.exe | grep -E '^ +1 \\.rdata'; objdump -d MXB-Ragdoll-Setup.exe | grep -c 14007c810"

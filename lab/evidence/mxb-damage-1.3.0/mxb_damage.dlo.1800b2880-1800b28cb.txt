@@ -1,0 +1,23 @@
+$ objdump -d 'mxb_damage.dlo' | awk -v a=1800b2880 -v b=1800b28cb '$1 ~ /^[0-9a-f]+:$/ { x = substr($1, 1, length($1) - 1); p = length(x) == length(a) && x >= a && x <= b } p'
+   1800b2880:	48 8b 33             	mov    (%rbx),%rsi
+   1800b2883:	48 8b 06             	mov    (%rsi),%rax
+   1800b2886:	48 3b 43 10          	cmp    0x10(%rbx),%rax
+   1800b288a:	75 57                	jne    0x1800b28e3
+   1800b288c:	4c 8b 73 08          	mov    0x8(%rbx),%r14
+   1800b2890:	4c 8d 4c 24 34       	lea    0x34(%rsp),%r9
+   1800b2895:	ba 08 00 00 00       	mov    $0x8,%edx
+   1800b289a:	41 b8 04 00 00 00    	mov    $0x4,%r8d
+   1800b28a0:	48 8b ce             	mov    %rsi,%rcx
+   1800b28a3:	ff 15 ef da 05 00    	call   *0x5daef(%rip)        # 0x180110398
+   1800b28a9:	85 c0                	test   %eax,%eax
+   1800b28ab:	75 04                	jne    0x1800b28b1
+   1800b28ad:	32 c9                	xor    %cl,%cl
+   1800b28af:	eb 1c                	jmp    0x1800b28cd
+   1800b28b1:	4c 87 36             	xchg   %r14,(%rsi)
+   1800b28b4:	4c 8d 4d 8f          	lea    -0x71(%rbp),%r9
+   1800b28b8:	44 8b 44 24 34       	mov    0x34(%rsp),%r8d
+   1800b28bd:	ba 08 00 00 00       	mov    $0x8,%edx
+   1800b28c2:	48 8b ce             	mov    %rsi,%rcx
+   1800b28c5:	ff 15 cd da 05 00    	call   *0x5dacd(%rip)        # 0x180110398
+   1800b28cb:	b1 01                	mov    $0x1,%cl
+(exit 0)

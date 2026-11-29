@@ -1,6 +1,6 @@
 tool: MX Dirt Mod
 version: 1.7.1
-asked: v4
+asked: v5
 summary: >-
   Two MX Bikes plugins that simulate track wear (ruts, bumps, berms, a loose top layer) and write it into the game's own
   terrain by hooking and patching the game's code in memory, plus PowerShell scripts that install it and change its settings.
@@ -339,6 +339,18 @@ answers:
       No malware found. A rebuild from the public source gives the release's code byte for byte; the plugins' imports and text
       match that source, and the scripts are the same files as in the repository.
     evidence: '`lab/evidence/mx-dirt-mod-1.7.1/rebuild.txt`, `lab/evidence/mx-dirt-mod-1.7.1/same-as-source.txt`, `lab/evidence/mx-dirt-mod-1.7.1/mx_dirt.dlo.iat.txt`, `lab/evidence/mx-dirt-mod-1.7.1/mx_dirt_render.dlo.iat.txt`.'
+  P10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Its install, uninstall and launcher scripts ask for no administrator rights (no `-Verb RunAs`, no admin check)
+      and the plugin runs inside the game with the game's rights; nothing installs a service or driver.
+    evidence: '`lab/evidence/mx-dirt-mod-1.7.1/privileges.txt`.'
+  P11:
+    verdict: Doesn't apply
+    text: >-
+      It downloads no mods or other files made by other people; its connections are listed under D1.
+    evidence: '`lab/evidence/mx-dirt-mod-1.7.1/imports-absent.txt`, `lab/evidence/mx-dirt-mod-1.7.1/strings-urls.txt`; `lab/results/mx-dirt-mod-1.7.1/ride-windows/network.txt`, `lab/results/mx-dirt-mod-1.7.1/ride-launcher-key-windows/network.txt`; [MXDirtLauncher.ps1 line 214](https://github.com/kadenball/mx-dirt-mod/blob/5c300cccd92f533e415b7258ee084feb2d35fc97/launcher/MXDirtLauncher.ps1#L214).'
   D1:
     verdict: 'No'
     mark: good
@@ -416,20 +428,21 @@ answers:
     text: Both run as plugins the game loads; nothing writes into the game from another program.
     evidence: '`lab/evidence/mx-dirt-mod-1.7.1/imports-absent.txt` (no WriteProcessMemory, CreateRemoteThread or OpenProcess).'
   G2:
-    verdict: 'Yes'
+    verdict: Partly
     mark: concern
     text: >-
-      On a Testing track, by default: the simulation plugin rewrites two instruction sites of the game's terrain code, redirects
-      the wheel-force, scheduler, track-close and network-receive calls to itself, suppresses the game's own tyre digging, and
-      writes its ruts into the game's terrain deformation, which the bike rides. The look plugin redirects the terrain draw call
-      and three of the game's OpenGL pointers. Each checks the exact bytes first and puts them back at track close (table above).
+      On a Testing track, by default, the simulation plugin rewrites two sites of the game's terrain code, redirects several game calls to itself and writes its ruts into the terrain; the look plugin redirects the terrain draw call, one site of its surface code (`raised_dirt_surface`) and three OpenGL pointers. Each code change checks the exact bytes first and is put back at track close; all of it, the terrain writes included, runs only when `mxbikes.exe` is the one Steam build they are made for.
     evidence: >-
       [mxdirt_patches.c lines 7-107](https://github.com/kadenball/mx-dirt-mod/blob/5c300cccd92f533e415b7258ee084feb2d35fc97/src/core/mxdirt_patches.c#L7-L107),
       [mx_dirt.c lines 1026-1031](https://github.com/kadenball/mx-dirt-mod/blob/5c300cccd92f533e415b7258ee084feb2d35fc97/src/core/mx_dirt.c#L1026-L1031),
-      [mxdirt_bootstrap.inc lines 82-97](https://github.com/kadenball/mx-dirt-mod/blob/5c300cccd92f533e415b7258ee084feb2d35fc97/src/core/mxdirt_bootstrap.inc#L82-L97),
+      [mx_dirt.c lines 789-811](https://github.com/kadenball/mx-dirt-mod/blob/5c300cccd92f533e415b7258ee084feb2d35fc97/src/core/mx_dirt.c#L789-L811),
+      [mxdirt_bootstrap.inc lines 18-31](https://github.com/kadenball/mx-dirt-mod/blob/5c300cccd92f533e415b7258ee084feb2d35fc97/src/core/mxdirt_bootstrap.inc#L18-L31),
+      [mxdirt_transport.c lines 59-69](https://github.com/kadenball/mx-dirt-mod/blob/5c300cccd92f533e415b7258ee084feb2d35fc97/src/core/mxdirt_transport.c#L59-L69),
+      [mxdirt_render_host.c lines 221-222](https://github.com/kadenball/mx-dirt-mod/blob/5c300cccd92f533e415b7258ee084feb2d35fc97/src/render/mxdirt_render_host.c#L221-L222),
       [mxdirt_render_host.c lines 1-12](https://github.com/kadenball/mx-dirt-mod/blob/5c300cccd92f533e415b7258ee084feb2d35fc97/src/render/mxdirt_render_host.c#L1-L12),
       [mxdirt_render_host.c lines 119-133](https://github.com/kadenball/mx-dirt-mod/blob/5c300cccd92f533e415b7258ee084feb2d35fc97/src/render/mxdirt_render_host.c#L119-L133);
       VirtualProtect and FlushInstructionCache imported by both (`lab/evidence/mx-dirt-mod-1.7.1/imports-core.txt`, `lab/evidence/mx-dirt-mod-1.7.1/imports-render.txt`).
+      The hash checks: [mx_dirt.c lines 979-982](https://github.com/kadenball/mx-dirt-mod/blob/5c300cccd92f533e415b7258ee084feb2d35fc97/src/core/mx_dirt.c#L979-L982), [mxdirt_render_host.c lines 351-362](https://github.com/kadenball/mx-dirt-mod/blob/5c300cccd92f533e415b7258ee084feb2d35fc97/src/render/mxdirt_render_host.c#L351-L362).
   G3:
     verdict: Yes, not by default
     mark: concern
@@ -539,9 +552,9 @@ answers:
     verdict: 'No'
     mark: note
     text: >-
-      The release credits no third-party code. The source has none, but the plugins carry Zig's MinGW-w64 C runtime, built in, which
-      isn't named.
-    evidence: '`lab/evidence/mx-dirt-mod-1.7.1/strings-thirdparty.txt`, `lab/evidence/mx-dirt-mod-1.7.1/deps.txt`.'
+      The release credits no third-party code. The source has none, but the plugins carry Zig's MinGW-w64 C runtime,
+      built in, which isn't named. It ships no fonts, images, sounds or models as files of their own.
+    evidence: '`lab/evidence/mx-dirt-mod-1.7.1/strings-thirdparty.txt`, `lab/evidence/mx-dirt-mod-1.7.1/deps.txt`, `lab/evidence/mx-dirt-mod-1.7.1/assets.txt`.'
   C5:
     verdict: 'Yes'
     mark: note
@@ -615,3 +628,18 @@ answers:
 history:
   - date: 23 Nov 2026
     change: First card, for release 1.7.1.
+  - date: 29 Nov 2026
+    change: >-
+      P10 answered for rubric v5, from this card's evidence: No, Good. No score change.
+  - date: 29 Nov 2026
+    change: >-
+      P11 answered for rubric v5, from this card's evidence: Doesn't apply. No score change.
+  - date: 29 Nov 2026
+    change: >-
+      G2 re-answered for rubric v5, which gives it a middle level, from this card's evidence: Partly, Concern. Score 83 → 92.
+  - date: 29 Nov 2026
+    change: >-
+      C4 re-answered for rubric v5, which asks it more widely, from this card's evidence: No, Note. No score change.
+  - date: 29 Nov 2026
+    change: >-
+      G2 text corrected after an independent review of the evidence: the terrain writes are covered by the build check, not put back, and the look plugin's surface site is named; links now point at each byte check. Partly, Concern. No score change.

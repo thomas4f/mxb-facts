@@ -55,3 +55,12 @@ ev repo-files "cd \"\$SRC\" && git ls-files | grep -iE '^LICENSE|THIRD_PARTY'; h
 ev strings-thirdparty "grep -nE '^#+ ' zip/THIRD_PARTY_LICENSES.md | head -40; for f in THIRD_PARTY_LICENSES.md LICENSE; do cmp -s <(tr -d '\\r' < zip/\$f) <(tr -d '\\r' < \"\$SRC/\$f\") && echo \"zip/\$f = \$f at the commit, apart from line endings\" || echo \"DIFFERENT: \$f\"; done"
 ev donations "cd \"\$SRC\" && cat .github/FUNDING.yml; grep -nE 'ko-fi.com' mxbmrp3/hud/settings/settings_links.cpp README.md; grep -nE 'no paid tier|thanks links on the About page' docs/what-it-does.md | cut -c1-220"
 money zip/mxbmrp3.dlo zip/README.txt
+# P10: what the release asks of Windows in rights: each program's manifest, an MSI's summary (whether Windows asks for
+# administrator rights to install it), the service and driver calls, and every place a file asks for administrator rights
+# or checks for them (privileges.py unpacks the release files itself, into a scratch folder).
+ev privileges "privileges.py mxbmrp3-Setup.exe mxbmrp3.zip"
+# C4: the fonts, images, sounds and models the release ships, what each says about who made it, and the files that credit
+# or license them (assets.py unpacks the release files itself, into a scratch folder).
+ev assets "assets.py mxbmrp3-Setup.exe mxbmrp3.zip"
+# D5: the web overlay's bind address, a setting in the settings file, and the comment the plugin writes beside it.
+ev strings-bind "{ strings -n 6 zip/mxbmrp3.dlo; strings -el -n 6 zip/mxbmrp3.dlo; } | grep -nE 'webServerBindAddress|Bind address|^127\\.0\\.0\\.1\$'"

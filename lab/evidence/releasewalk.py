@@ -1,5 +1,5 @@
 #!/usr/bin/env -S python3 -I
-"""Unpacks a release the way the cards' run.sh scripts do, for the scanners beside it (privileges.py, downloadmark.py,
+"""Unpacks a release the way the cards' run.sh scripts do, for the scanners beside it (privileges.py and
 assets.py): zip (and a PyInstaller program's payload.zip), NSIS and 7z with 7-Zip, PyInstaller programs with
 tools/carchive.py, Electron app.asar with asar.py, .NET single-file bundles with netbundle.py. Nothing is run.
 

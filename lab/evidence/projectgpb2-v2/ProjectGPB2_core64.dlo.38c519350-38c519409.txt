@@ -1,0 +1,52 @@
+$ objdump -d 'ProjectGPB2_core64.dlo' | awk -v a=38c519350 -v b=38c519409 '$1 ~ /^[0-9a-f]+:$/ { x = substr($1, 1, length($1) - 1); p = length(x) == length(a) && x >= a && x <= b } p'
+   38c519350:	31 c0                	xor    %eax,%eax
+   38c519352:	c3                   	ret
+   38c519353:	81 ec f8 04 00 00    	sub    $0x4f8,%esp
+   38c519359:	41 b8 d0 04 00 00    	mov    $0x4d0,%r8d
+   38c51935f:	48 89 cb             	mov    %rcx,%rbx
+   38c519362:	89 d6                	mov    %edx,%esi
+   38c519364:	48 8d 4c 24 20       	lea    0x20(%rsp),%rcx
+   38c519369:	31 d2                	xor    %edx,%edx
+   38c51936b:	e8 88 15 06 00       	call   38c57a8f8 <memset>
+   38c519370:	c7 44 24 50 10 00 10 	movl   $0x100010,0x50(%rsp)
+   38c519377:	00 
+   38c519378:	40 84 f6             	test   %sil,%sil
+   38c51937b:	75 43                	jne    38c5193c0 <watch_thread+0x70>
+   38c51937d:	48 89 d9             	mov    %rbx,%rcx
+   38c519380:	ff 15 c2 78 0f 00    	call   *0xf78c2(%rip)        # 38c610c48 <__imp_SuspendThread>
+   38c519386:	83 f8 ff             	cmp    $0xffffffff,%eax
+   38c519389:	b8 00 00 00 00       	mov    $0x0,%eax
+   38c51938e:	74 1d                	je     38c5193ad <watch_thread+0x5d>
+   38c519390:	48 8d 54 24 20       	lea    0x20(%rsp),%rdx
+   38c519395:	48 89 d9             	mov    %rbx,%rcx
+   38c519398:	ff 15 82 77 0f 00    	call   *0xf7782(%rip)        # 38c610b20 <__imp_GetThreadContext>
+   38c51939e:	85 c0                	test   %eax,%eax
+   38c5193a0:	75 7e                	jne    38c519420 <watch_thread+0xd0>
+   38c5193a2:	48 89 d9             	mov    %rbx,%rcx
+   38c5193a5:	ff 15 45 78 0f 00    	call   *0xf7845(%rip)        # 38c610bf0 <__imp_ResumeThread>
+   38c5193ab:	89 f0                	mov    %esi,%eax
+   38c5193ad:	48 81 c4 f8 04 00 00 	add    $0x4f8,%rsp
+   38c5193b4:	5b                   	pop    %rbx
+   38c5193b5:	5e                   	pop    %rsi
+   38c5193b6:	c3                   	ret
+   38c5193b7:	66 0f 1f 84 00 00 00 	nopw   0x0(%rax,%rax,1)
+   38c5193be:	00 00 
+   38c5193c0:	48 8d 54 24 20       	lea    0x20(%rsp),%rdx
+   38c5193c5:	48 89 d9             	mov    %rbx,%rcx
+   38c5193c8:	ff 15 52 77 0f 00    	call   *0xf7752(%rip)        # 38c610b20 <__imp_GetThreadContext>
+   38c5193ce:	85 c0                	test   %eax,%eax
+   38c5193d0:	74 db                	je     38c5193ad <watch_thread+0x5d>
+   38c5193d2:	31 c9                	xor    %ecx,%ecx
+   38c5193d4:	ff 15 16 77 0f 00    	call   *0xf7716(%rip)        # 38c610af0 <__imp_GetModuleHandleA>
+   38c5193da:	48 8d 54 24 20       	lea    0x20(%rsp),%rdx
+   38c5193df:	48 89 d9             	mov    %rbx,%rcx
+   38c5193e2:	48 05 08 dd f3 00    	add    $0xf3dd08,%rax
+   38c5193e8:	48 89 44 24 68       	mov    %rax,0x68(%rsp)
+   38c5193ed:	48 8b 84 24 90 00 00 	mov    0x90(%rsp),%rax
+   38c5193f4:	00 
+   38c5193f5:	48 25 fc ff f0 ff    	and    $0xfffffffffff0fffc,%rax
+   38c5193fb:	48 0d 01 00 0d 00    	or     $0xd0001,%rax
+   38c519401:	48 89 84 24 90 00 00 	mov    %rax,0x90(%rsp)
+   38c519408:	00 
+   38c519409:	ff 15 21 78 0f 00    	call   *0xf7821(%rip)        # 38c610c30 <__imp_SetThreadContext>
+(exit 0)

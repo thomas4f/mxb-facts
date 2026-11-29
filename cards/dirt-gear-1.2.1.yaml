@@ -1,6 +1,6 @@
 tool: Dirt Gear
 version: 1.2.1
-asked: v4
+asked: v5
 summary: >-
   A Windows editor that turns a creator's rider-gear PSD template into a paint (`.pnt`) for MX Bikes, with your colours,
   logos, name and number. Its public source matches the release, under an "All rights reserved" licence; it checks GitHub
@@ -378,6 +378,19 @@ answers:
       `lab/evidence/dirt-gear-1.2.1/same-as-source.txt`, `lab/evidence/dirt-gear-1.2.1/bootloader.txt`,
       `lab/evidence/dirt-gear-1.2.1/src-absent.txt`, `lab/evidence/dirt-gear-1.2.1/src-network.txt`,
       `lab/evidence/dirt-gear-1.2.1/src-premium.txt`; `lab/results/dirt-gear-1.2.1/setup-update-windows/procmon.txt`.
+  P10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Neither the setup nor `Dirt Gear.exe` asks for administrator rights: both manifests request `asInvoker`, the
+      app's code holds no `runas`, and nothing installs a service or driver. The setup installs for your Windows user
+      only (its Installed apps entry is under `HKCU`, P6).
+    evidence: '`lab/evidence/dirt-gear-1.2.1/privileges.txt`.'
+  P11:
+    verdict: Doesn't apply
+    text: >-
+      It downloads no mods or other files made by other people; its connections are listed under D1.
+    evidence: '[updater.py lines 25-27](https://github.com/Dirt-Graphic-Studios/Dirt-Gear/blob/3755d76a1fb6441a84acf932da7d96dfb92f29ce/source/updater.py#L25-L27), [updater.py lines 98-134](https://github.com/Dirt-Graphic-Studios/Dirt-Gear/blob/3755d76a1fb6441a84acf932da7d96dfb92f29ce/source/updater.py#L98-L134), [app.js line 222](https://github.com/Dirt-Graphic-Studios/Dirt-Gear/blob/3755d76a1fb6441a84acf932da7d96dfb92f29ce/source/static/app.js#L222); `lab/evidence/dirt-gear-1.2.1/src-network.txt`; `lab/results/dirt-gear-1.2.1/setup-update-windows/network.txt`.'
   D1:
     verdict: 'Yes'
     mark: note
@@ -549,13 +562,15 @@ answers:
       no PSD.
     evidence: '`lab/evidence/dirt-gear-1.2.1/src-network.txt`, `lab/evidence/dirt-gear-1.2.1/src-files.txt`.'
   C4:
-    verdict: 'Yes'
-    mark: good
+    verdict: Partly
+    mark: note
     text: >-
       `THIRD-PARTY-NOTICES.txt` in the program folder names each package it packs with its version and licence text,
-      Python 3.12.10 (naming the OpenSSL and libffi it bundles), PyInstaller and Microsoft's WebView2 SDK files; the brand
-      font and Racing Sans One come with their OFL, and `FONTS.md` lists the fonts. The About box links to the three.
-    evidence: '`lab/evidence/dirt-gear-1.2.1/thirdparty.txt`, `lab/evidence/dirt-gear-1.2.1/versions.txt`, `lab/evidence/dirt-gear-1.2.1/fonts.txt`.'
+      Python 3.12.10 (naming the OpenSSL and libffi it bundles), PyInstaller and Microsoft's WebView2 SDK files, and
+      the brand font comes with its OFL; the About box links to them. Of the 47 fonts in `_internal\fonts`, only
+      Racing Sans One comes with a licence; the 46 BYD and MxFont files name no maker or licence, and `FONTS.md` lists
+      them as community fonts without naming who made them.
+    evidence: '`lab/evidence/dirt-gear-1.2.1/thirdparty.txt`, `lab/evidence/dirt-gear-1.2.1/versions.txt`, `lab/evidence/dirt-gear-1.2.1/fonts.txt`, `lab/evidence/dirt-gear-1.2.1/assets.txt`.'
   C5:
     verdict: Yes, on request
     mark: note
@@ -660,3 +675,12 @@ answers:
 history:
   - date: 25 Nov 2026
     change: First card, for 1.2.1.
+  - date: 29 Nov 2026
+    change: >-
+      P10 answered for rubric v5, from this card's evidence: No, Good. No score change.
+  - date: 29 Nov 2026
+    change: >-
+      P11 answered for rubric v5, from this card's evidence: Doesn't apply. No score change.
+  - date: 29 Nov 2026
+    change: >-
+      C4 re-answered for rubric v5, which asks it more widely, from this card's evidence: Partly, Note. No score change.

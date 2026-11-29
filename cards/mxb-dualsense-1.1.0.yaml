@@ -1,6 +1,6 @@
 tool: MXB DualSense Support
 version: 1.1.0
-asked: v4
+asked: v5
 summary: >-
   A Windows app that reads the ride data MX Bikes' own proxy_udp plugin sends and turns it into PS5 DualSense
   adaptive-trigger effects through the separate program DSX, all over 127.0.0.1. On request it edits the game's
@@ -270,6 +270,18 @@ answers:
     evidence: >-
       `lab/evidence/mxb-dualsense-1.1.0/imports.txt`, `lab/evidence/mxb-dualsense-1.1.0/absent.txt`, `lab/evidence/mxb-dualsense-1.1.0/network.txt`,
       `lab/evidence/mxb-dualsense-1.1.0/pyz.txt`, `lab/evidence/mxb-dualsense-1.1.0/carchive.txt`, `lab/evidence/mxb-dualsense-1.1.0/mxbds_hud64.dlo.iat.txt`.
+  P10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      `MXB-DualSense-Support.exe` requests `asInvoker` and its code holds no `runas`; the HUD plugin runs inside the
+      game with the game's rights, and nothing installs a service or driver.
+    evidence: '`lab/evidence/mxb-dualsense-1.1.0/privileges.txt`.'
+  P11:
+    verdict: Doesn't apply
+    text: >-
+      It downloads no mods or other files made by other people; its connections are listed under D1.
+    evidence: '`lab/results/mxb-dualsense-1.1.0/control-center-windows/network.txt`, `lab/results/mxb-dualsense-1.1.0/console-windows/network.txt`; `lab/evidence/mxb-dualsense-1.1.0/network.txt`, `lab/evidence/mxb-dualsense-1.1.0/urls.txt`.'
   D1:
     verdict: 'Yes'
     mark: note
@@ -429,9 +441,10 @@ answers:
     verdict: 'Yes'
     mark: good
     text: >-
-      `CREDITS.txt` credits DSX's packet format, TriggerEffectGenerator (with its MIT text), the Inter font, Python, pywebview
-      and its packages, WebView2 and PyInstaller, and the zip carries the licence texts of the packed packages.
-    evidence: '`lab/evidence/mxb-dualsense-1.1.0/thirdparty.txt`, `lab/evidence/mxb-dualsense-1.1.0/versions.txt`.'
+      `CREDITS.txt` credits DSX's packet format, TriggerEffectGenerator (with its MIT text), the Inter font, Python,
+      pywebview and its packages, WebView2 and PyInstaller, and the zip carries the licence texts of the packed
+      packages.
+    evidence: '`lab/evidence/mxb-dualsense-1.1.0/thirdparty.txt`, `lab/evidence/mxb-dualsense-1.1.0/versions.txt`, `lab/evidence/mxb-dualsense-1.1.0/assets.txt`.'
   C5:
     verdict: 'No'
     mark: good
@@ -503,3 +516,12 @@ history:
   - date: 26 Nov 2026
     change: >-
       G6 is No: the proxy_udp plugin ships with the game, so rewriting its settings file is a change to the game's own files, counted under P4, as on MXB Ragdoll's card; before, G6 was "Yes, on request". No score change.
+  - date: 29 Nov 2026
+    change: >-
+      P10 answered for rubric v5, from this card's evidence: No, Good. No score change.
+  - date: 29 Nov 2026
+    change: >-
+      P11 answered for rubric v5, from this card's evidence: Doesn't apply. No score change.
+  - date: 29 Nov 2026
+    change: >-
+      C4 re-answered for rubric v5, which asks it more widely, from this card's evidence: Yes, Good. No score change.

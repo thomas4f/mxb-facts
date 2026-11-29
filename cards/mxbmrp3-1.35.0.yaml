@@ -1,6 +1,6 @@
 tool: MXBMRP3
 version: 1.35.0
-asked: v4
+asked: v5
 summary: A plugin that draws HUDs, a settings menu and many optional extras (spotter, rumble, web overlay, stream chat) in MX Bikes
   and GP Bikes through the game's plugin interface. Its source is public under the MIT licence and the release is built by GitHub Actions
   with signed build records; by default it sends a usage survey with a random install ID and, in a Steam copy, your track and server
@@ -341,6 +341,19 @@ answers:
       the runs showed nothing the source doesn't do.
     evidence: '`lab/evidence/mxbmrp3-1.35.0/attestation.txt`, `lab/evidence/mxbmrp3-1.35.0/release-api.txt`, `lab/evidence/mxbmrp3-1.35.0/imports-dlo.txt`,
       `lab/evidence/mxbmrp3-1.35.0/virtualprotect.txt`, `lab/evidence/mxbmrp3-1.35.0/strings-urls.txt`, `lab/evidence/mxbmrp3-1.35.0/src-memory.txt`.'
+  P10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Setup and the uninstaller it writes request `asInvoker`: Windows starts them with your own rights and asks for none. The plugins run inside the game with the game's rights, and nothing installs a service or driver.
+    evidence: >-
+      `lab/evidence/mxbmrp3-1.35.0/privileges.txt`.
+  P11:
+    verdict: Doesn't apply
+    text: >-
+      It downloads no mods or other files made by other people: its only download is its own update (P3); online records and chat are text. Its connections are listed under D1.
+    evidence: >-
+      `lab/evidence/mxbmrp3-1.35.0/src-network.txt`, `lab/evidence/mxbmrp3-1.35.0/src-update.txt`, `lab/evidence/mxbmrp3-1.35.0/strings-urls.txt`.
   D1:
     verdict: 'Yes'
     mark: note
@@ -385,13 +398,10 @@ answers:
   D5:
     verdict: Yes, not by default
     mark: concern
-    text: 'With the web overlay on (off by default), it runs a server on `127.0.0.1:8080` whose answers carry `Access-Control-Allow-Origin:
-      *`, so any website open in your browser can read its live session data: standings with riders'' names and race numbers, times
-      and gaps. Fixed in 1.36.0, which answers only requests whose Host and Origin are its own.'
-    evidence: '[http_server.cpp line 53](https://github.com/thomas4f/mxbmrp3/blob/64f3f33db2bb3e0df41649159bceae309a2a0b68/mxbmrp3/core/http_server.cpp#L53),
-      [http_server.cpp lines 418-428](https://github.com/thomas4f/mxbmrp3/blob/64f3f33db2bb3e0df41649159bceae309a2a0b68/mxbmrp3/core/http_server.cpp#L418-L428),
-      [http_server.h lines 187-188](https://github.com/thomas4f/mxbmrp3/blob/64f3f33db2bb3e0df41649159bceae309a2a0b68/mxbmrp3/core/http_server.h#L187-L188);
-      `lab/evidence/mxbmrp3-1.35.0/src-network.txt`. The fix: [1.36.0''s http_server.cpp lines 355-363](https://github.com/thomas4f/mxbmrp3/blob/bab7bfa6d547527b8f95af2dde654afdb9dea111/mxbmrp3/core/http_server.cpp#L355-L363).'
+    text: >-
+      With the web overlay on (off by default), it runs a server on `127.0.0.1:8080` whose answers carry `Access-Control-Allow-Origin: *`, so any website open in your browser can read its live session data: standings with riders' names and race numbers, times and gaps. Fixed in 1.36.0, which answers only requests whose Host and Origin are its own. If you set `webServerBindAddress` in its settings file to `0.0.0.0`, as the file's comment offers for network access, devices on your network can connect to it too.
+    evidence: >-
+      [http_server.cpp line 53](https://github.com/thomas4f/mxbmrp3/blob/64f3f33db2bb3e0df41649159bceae309a2a0b68/mxbmrp3/core/http_server.cpp#L53), [http_server.cpp lines 418-428](https://github.com/thomas4f/mxbmrp3/blob/64f3f33db2bb3e0df41649159bceae309a2a0b68/mxbmrp3/core/http_server.cpp#L418-L428), [http_server.h lines 187-188](https://github.com/thomas4f/mxbmrp3/blob/64f3f33db2bb3e0df41649159bceae309a2a0b68/mxbmrp3/core/http_server.h#L187-L188); `lab/evidence/mxbmrp3-1.35.0/src-network.txt`, `lab/evidence/mxbmrp3-1.35.0/strings-bind.txt`. The fix: [1.36.0's http_server.cpp lines 355-363](https://github.com/thomas4f/mxbmrp3/blob/bab7bfa6d547527b8f95af2dde654afdb9dea111/mxbmrp3/core/http_server.cpp#L355-L363).
   D6:
     verdict: 'Yes'
     mark: concern
@@ -528,7 +538,7 @@ answers:
     mark: good
     text: '`THIRD_PARTY_LICENSES.md` (in the zip and in Setup''s data folder) credits the code it builds in (nlohmann/json, miniz, cpp-httplib),
       Gamepad Viewer''s artwork, Font Awesome and each font, with their licence texts.'
-    evidence: '`lab/evidence/mxbmrp3-1.35.0/strings-thirdparty.txt`, `lab/evidence/mxbmrp3-1.35.0/deps.txt`.'
+    evidence: '`lab/evidence/mxbmrp3-1.35.0/strings-thirdparty.txt`, `lab/evidence/mxbmrp3-1.35.0/deps.txt`, `lab/evidence/mxbmrp3-1.35.0/assets.txt`.'
   C5:
     verdict: 'No'
     mark: good
@@ -598,3 +608,12 @@ by_maintainer: true
 history:
 - date: 27 Nov 2026
   change: First card, for release v1.35.0.
+- date: 29 Nov 2026
+  change: >-
+    P10 answered for rubric v5, from this card's evidence: No, Good. No score change.
+- date: 29 Nov 2026
+  change: >-
+    P11 answered for rubric v5, from this card's evidence: Doesn't apply. No score change.
+- date: 29 Nov 2026
+  change: >-
+    D5 re-answered for rubric v5, which asks it more widely, from this card's evidence: Yes, not by default, Concern, which costs nothing. No score change.

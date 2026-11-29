@@ -1,6 +1,6 @@
 tool: Knee Down
 version: 0.1.8
-asked: v4
+asked: v5
 summary: >-
   A GP Bikes launcher that lists your installed bikes, tracks, riders and paints, keeps presets, and starts a practice
   session through Steam. At each start it writes its own files into the game's mods folder, and it checks GitHub for a
@@ -180,6 +180,10 @@ sections:
     blocks:
       - limits:
           - text: >-
+              The installer ran silently, so whether its window offers an install for all users, which would ask for
+              administrator rights, wasn't seen.
+            questions: [P10]
+          - text: >-
               The run was on a Windows Server machine with no GPU and software OpenGL (Mesa llvmpipe), not Windows on a real
               GPU, without the game or Steam, with the internet blocked. The installer ran silently and installed, but the
               app (`KneeDown.exe`) didn't start in that run, so its first start, update check, mods scan and previews weren't
@@ -282,6 +286,20 @@ answers:
       are `reg query`, `tasklist` and Steam; it has no code that loads code from the internet or opens other processes.
       In the install run, the installer started only `cmd.exe` (with `tasklist` and `findstr`) and PowerShell.
     evidence: '`lab/evidence/knee-down-0.1.8/absent.txt`, `lab/evidence/knee-down-0.1.8/urls.txt`, `lab/evidence/knee-down-0.1.8/network.txt`; `lab/results/knee-down-0.1.8/install-and-start-windows/procmon.txt`.'
+  P10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The installer, the uninstaller and `KneeDown.exe` request `asInvoker`, and in the run the installer installed
+      for the Windows user only (its Installed apps entry under `HKCU`) and started no `elevate.exe`. It carries
+      NSIS's UAC plugin and electron-builder's `elevate.exe`, the helpers an install for all users would use; nothing
+      installs a service or driver.
+    evidence: '`lab/evidence/knee-down-0.1.8/privileges.txt`, `lab/results/knee-down-0.1.8/install-and-start-windows/registry.txt`.'
+  P11:
+    verdict: Doesn't apply
+    text: >-
+      It downloads no mods or other files made by other people; its connections are listed under D1.
+    evidence: '`lab/evidence/knee-down-0.1.8/update.txt`, `lab/evidence/knee-down-0.1.8/network.txt`, `lab/evidence/knee-down-0.1.8/urls.txt`; `lab/results/knee-down-0.1.8/install-and-start-windows/network.txt`.'
   D1:
     verdict: 'Yes'
     mark: note
@@ -312,8 +330,8 @@ answers:
     verdict: 'No'
     mark: good
     text: >-
-      It runs no web server. Its `local-file:` address scheme works only inside its own window and serves only preview
-      pictures from the mods folder.
+      It opens no port: its main code has no `createServer` or `listen`, and its `local-file:` address scheme works
+      only inside its own window and serves only preview pictures from the mods folder.
     evidence: '`lab/evidence/knee-down-0.1.8/network.txt`.'
   D6:
     verdict: 'Yes'
@@ -431,9 +449,10 @@ answers:
     verdict: Partly
     mark: note
     text: >-
-      Electron's and Chromium's licences ship beside the program, and the packages in `app.asar` keep their licence files;
-      React and the other packages built into the window's code ship no licence or credit.
-    evidence: '`lab/evidence/knee-down-0.1.8/thirdparty.txt`, `lab/evidence/knee-down-0.1.8/versions.txt`.'
+      Electron's and Chromium's licences ship beside the program, and the packages in `app.asar` keep their licence
+      files; React and the other packages built into the window's code ship no licence or credit. Its Orbitron font
+      (`out/renderer/assets`) comes with no licence or credit.
+    evidence: '`lab/evidence/knee-down-0.1.8/thirdparty.txt`, `lab/evidence/knee-down-0.1.8/versions.txt`, `lab/evidence/knee-down-0.1.8/assets.txt`.'
   C5:
     verdict: 'Yes'
     mark: note
@@ -511,3 +530,15 @@ corrections: []
 history:
   - date: 26 Nov 2026
     change: First card, for 0.1.8.
+  - date: 29 Nov 2026
+    change: >-
+      P10 answered for rubric v5, from this card's evidence: No, Good. No score change.
+  - date: 29 Nov 2026
+    change: >-
+      P11 answered for rubric v5, from this card's evidence: Doesn't apply. No score change.
+  - date: 29 Nov 2026
+    change: >-
+      D5 re-answered for rubric v5, which asks it more widely, from this card's evidence: No, Good. No score change.
+  - date: 29 Nov 2026
+    change: >-
+      C4 re-answered for rubric v5, which asks it more widely, from this card's evidence: Partly, Note. No score change.

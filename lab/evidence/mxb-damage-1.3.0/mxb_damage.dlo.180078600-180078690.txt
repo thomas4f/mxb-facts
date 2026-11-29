@@ -1,0 +1,36 @@
+$ objdump -d 'mxb_damage.dlo' | awk -v a=180078600 -v b=180078690 '$1 ~ /^[0-9a-f]+:$/ { x = substr($1, 1, length($1) - 1); p = length(x) == length(a) && x >= a && x <= b } p'
+   180078605:	48 85 c0             	test   %rax,%rax
+   180078608:	0f 84 9a 01 00 00    	je     0x1800787a8
+   18007860e:	48 8b 54 24 70       	mov    0x70(%rsp),%rdx
+   180078613:	48 03 54 24 58       	add    0x58(%rsp),%rdx
+   180078618:	4c 8b c6             	mov    %rsi,%r8
+   18007861b:	48 3b d6             	cmp    %rsi,%rdx
+   18007861e:	4c 0f 42 c2          	cmovb  %rdx,%r8
+   180078622:	4c 89 44 24 40       	mov    %r8,0x40(%rsp)
+   180078627:	81 7c 24 78 00 10 00 	cmpl   $0x1000,0x78(%rsp)
+   18007862e:	00 
+   18007862f:	0f 85 67 01 00 00    	jne    0x18007879c
+   180078635:	8b 44 24 7c          	mov    0x7c(%rsp),%eax
+   180078639:	a8 0e                	test   $0xe,%al
+   18007863b:	0f 84 5b 01 00 00    	je     0x18007879c
+   180078641:	0f ba e0 08          	bt     $0x8,%eax
+   180078645:	0f 82 51 01 00 00    	jb     0x18007879c
+   18007864b:	48 83 c5 07          	add    $0x7,%rbp
+   18007864f:	48 83 e5 f8          	and    $0xfffffffffffffff8,%rbp
+   180078653:	4c 8d 7d 08          	lea    0x8(%rbp),%r15
+   180078657:	4d 3b f8             	cmp    %r8,%r15
+   18007865a:	0f 87 3c 01 00 00    	ja     0x18007879c
+   180078660:	48 39 7d 00          	cmp    %rdi,0x0(%rbp)
+   180078664:	0f 85 1c 01 00 00    	jne    0x180078786
+   18007866a:	48 8b 4b 10          	mov    0x10(%rbx),%rcx
+   18007866e:	48 8b 7b 08          	mov    0x8(%rbx),%rdi
+   180078672:	48 3b f9             	cmp    %rcx,%rdi
+   180078675:	74 0d                	je     0x180078684
+   180078677:	48 89 2f             	mov    %rbp,(%rdi)
+   18007867a:	48 83 43 08 08       	addq   $0x8,0x8(%rbx)
+   18007867f:	e9 fa 00 00 00       	jmp    0x18007877e
+   180078684:	48 8b 03             	mov    (%rbx),%rax
+   180078687:	48 8b f7             	mov    %rdi,%rsi
+   18007868a:	48 2b f0             	sub    %rax,%rsi
+   18007868d:	48 c1 fe 03          	sar    $0x3,%rsi
+(exit 0)

@@ -64,3 +64,12 @@ ev strings-thirdparty "grep -nE '^#+ ' zip/THIRD_PARTY_LICENSES.md | head -40"
 # The Windows runs, read against the bare demo: connections, files written in the game folder, registry writes beyond
 # the baseline's, and the bystander plugin's checks in the test host.
 ev runs "cd \"\$RES\" && for d in baseline-windows ride-defaults-windows ride-hotkeys-windows hotkeys-crash-windows helmet-windows installer-windows; do echo \"== \$d\"; cat \$d/network.txt; echo; cat \$d/files.diff; grep -oE 'mxbikes.exe +Reg(SetValue|CreateKey|DeleteValue) +HKCU[^ ]*Speech[^ ]*' \$d/registry.txt; grep -E 'mxbmrp3|MXBMRP3' \$d/outside.txt \$d/registry.txt | grep -vE 'PiBoSo.MX Bikes.mxbmrp3' | head -12; grep -cE 'untouched' \$d/host.log 2>/dev/null; grep -E 'changed|PATCHED|hooked' \$d/host.log | head -3; done"
+# P10: what the release asks of Windows in rights: each program's manifest, an MSI's summary (whether Windows asks for
+# administrator rights to install it), the service and driver calls, and every place a file asks for administrator rights
+# or checks for them (privileges.py unpacks the release files itself, into a scratch folder).
+ev privileges "privileges.py mxbmrp3-Setup.exe mxbmrp3-Setup.msi mxbmrp3.zip"
+# C4: the fonts, images, sounds and models the release ships, what each says about who made it, and the files that credit
+# or license them (assets.py unpacks the release files itself, into a scratch folder).
+ev assets "assets.py mxbmrp3-Setup.exe mxbmrp3-Setup.msi mxbmrp3.zip"
+# D5: the web overlay's bind address, a setting in the settings file, and the comment the plugin writes beside it.
+ev strings-bind "{ strings -n 6 zip/mxbmrp3.dlo; strings -el -n 6 zip/mxbmrp3.dlo; } | grep -nE 'webServerBindAddress|Bind address|^127\\.0\\.0\\.1\$'"

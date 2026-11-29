@@ -79,3 +79,17 @@ dis MXRP_Ragdoll.dlo 2e3a76678 2e3a766b9
 # (0x2e3ae8d34) is renamed "<folder>\MXRP_Ragdoll<suffix>" (0x2e3ae8d46) when it exists (GetFileAttributesA).
 ev rename-old-names "ptrtable.py MXRP_Ragdoll.dlo 2e3ae9e00 5 8; iat.py MXRP_Ragdoll.dlo | grep -E '0x2e5fcb(8d0|990) '"
 dis MXRP_Ragdoll.dlo 2e3a752b0 2e3a75332
+# P10: what the release asks of Windows in rights: each program's manifest, the service and driver calls, and every place a file asks
+# for administrator rights or checks for them (privileges.py unpacks the release files itself, into a scratch folder).
+ev privileges "privileges.py MXRP_Beta_3.3.zip MXRP_Beta_3.3_manual.zip MXRP_Ragdoll_1.8.203.dlo MXRP_Ragdoll_Installer.exe"
+# C4: the fonts, images, sounds and models the release ships, what each says about who made it, and the files that credit
+# or license them (assets.py unpacks the release files itself, into a scratch folder).
+ev assets "assets.py MXRP_Beta_3.3.zip MXRP_Beta_3.3_manual.zip MXRP_Ragdoll_1.8.203.dlo MXRP_Ragdoll_Installer.exe"
+# D5: the plugin's UDP socket. 2e3aa83c2-2e3aa83f3 takes the port (47731, 0xba73, unless reseau_port gives another) and notes whether
+# reseau_ip is empty (the default); 2e3aa8414-2e3aa84ae makes the socket (socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP)) and binds it with
+# sin_addr = htonl(0), INADDR_ANY: every network interface, so other devices can send to it. With reseau_ip empty it first takes
+# the branch at 2e3aa86d8, which turns on SO_BROADCAST (setsockopt SOL_SOCKET 0xffff, option 0x20) and comes back to the bind.
+# (0x2e5fcbe90 socket, 0x2e5fcbe38 htonl, 0x2e5fcbe40 htons, 0x2e5fcbe88 setsockopt, 0x2e5fcbe18 bind.)
+dis MXRP_Ragdoll.dlo 2e3aa83c2 2e3aa83f3
+dis MXRP_Ragdoll.dlo 2e3aa8414 2e3aa84ae
+dis MXRP_Ragdoll.dlo 2e3aa86d8 2e3aa8705

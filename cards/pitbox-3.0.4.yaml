@@ -1,6 +1,6 @@
 tool: Pitbox
 version: 3.0.4
-asked: v4
+asked: v5
 summary: >-
   A GP Bikes launcher (online rooms, mod installs, a world lap ranking) with an in-game HUD and Setup Assistant plugin.
   To use it you must sign in with Steam, link Discord and share your lap times and lap telemetry publicly; updates are
@@ -318,6 +318,24 @@ answers:
     evidence: >-
       `lab/evidence/pitbox-3.0.4/urls.txt`, `lab/evidence/pitbox-3.0.4/processes.txt`, `lab/evidence/pitbox-3.0.4/imports-absent.txt`,
       `lab/evidence/pitbox-3.0.4/strings-plugins.txt`, `lab/evidence/pitbox-3.0.4/strings-urls.txt`.
+  P10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Its programs (the bundled `python.exe` and `pythonw.exe`, and `7z.exe`) request `asInvoker`, its Python code and
+      start scripts hold no `runas` or admin check, and the plugins run inside the game with the game's rights;
+      nothing installs a service or driver.
+    evidence: '`lab/evidence/pitbox-3.0.4/privileges.txt`.'
+  P11:
+    verdict: Partly
+    mark: concern
+    text: >-
+      It downloads other people's mods only when you ask. A mod from Pitbox's own catalogue is checked against the size and
+      SHA-256 its server lists, which doesn't come from where the file does; a mod from gpb-mods.com is installed from the
+      links on its page as they are, a plain `http://` link included, with no hash check. Neither source refuses a plain
+      `http://` link or asks before installing an .exe or .dll. It unpacks only into the mods folder, refuses archives that
+      link elsewhere, and asks before replacing a mod.
+    evidence: '`lab/evidence/pitbox-3.0.4/mod-downloads.txt`, `lab/evidence/pitbox-3.0.4/urls.txt`.'
   D1:
     verdict: 'Yes'
     mark: note
@@ -357,13 +375,11 @@ answers:
       to alert you about friends, and a bug report strips your friends' nicknames before it is sent.
     evidence: '`lab/evidence/pitbox-3.0.4/sends.txt`, `lab/evidence/pitbox-3.0.4/presence.txt`, `lab/evidence/pitbox-3.0.4/report.txt`.'
   D5:
-    verdict: 'No'
-    mark: good
+    verdict: Yes, on request
+    mark: concern
     text: >-
-      Its local servers listen on `127.0.0.1` only: pywebview's, which serves the app's own page files; one that serves your
-      chosen background image under a random path and only to a `127.0.0.1` or `localhost` Host; and, during a Steam or
-      Discord sign-in, one that takes the browser's return and closes. None serves your data to another website.
-    evidence: '`lab/evidence/pitbox-3.0.4/servers.txt`; `lab/results/pitbox-3.0.4/pitbox-app-windows/network.txt` (only WebView2 connected to the local port).'
+      Only when you start a room in "Mi sala": it asks your router through UPnP to forward the room's port, so devices on the internet can connect to it. Its own servers listen only on `127.0.0.1` and serve none of your data to another website.
+    evidence: '`lab/evidence/pitbox-3.0.4/upnp.txt`, `lab/evidence/pitbox-3.0.4/servers.txt`; `lab/results/pitbox-3.0.4/pitbox-app-windows/network.txt` (only WebView2 connected to the local port).'
   D6:
     verdict: 'Yes'
     mark: note
@@ -507,9 +523,9 @@ answers:
     verdict: Partly
     mark: note
     text: >-
-      It ships the licences of Python, 7-Zip, its two fonts (OFL) and each Python library (in their `.dist-info` folders), and
-      its page names pywebview. The runtime built into the plugins isn't named.
-    evidence: '`lab/evidence/pitbox-3.0.4/thirdparty.txt`, `lab/evidence/pitbox-3.0.4/vp-hud.txt`.'
+      It ships the licences of Python, 7-Zip, its two fonts (OFL) and each Python library (in their `.dist-info`
+      folders), and its page names pywebview. The runtime built into the plugins isn't named.
+    evidence: '`lab/evidence/pitbox-3.0.4/thirdparty.txt`, `lab/evidence/pitbox-3.0.4/vp-hud.txt`, `lab/evidence/pitbox-3.0.4/assets.txt`.'
   C5:
     verdict: 'Yes'
     mark: note
@@ -589,3 +605,15 @@ history:
   - date: 26 Nov 2026
     change: >-
       D9's evidence now points to the lines that show the rider profile. No score change.
+  - date: 29 Nov 2026
+    change: >-
+      P10 answered for rubric v5, from this card's evidence: No, Good. No score change.
+  - date: 29 Nov 2026
+    change: >-
+      P11 answered for rubric v5, from this card's evidence: Partly, Concern. No score change.
+  - date: 29 Nov 2026
+    change: >-
+      D5 re-answered for rubric v5, which asks it more widely, from this card's evidence: Yes, on request, which costs nothing. No score change.
+  - date: 29 Nov 2026
+    change: >-
+      C4 re-answered for rubric v5, which asks it more widely, from this card's evidence: Partly, Note. No score change.

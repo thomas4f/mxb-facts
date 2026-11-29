@@ -1,6 +1,6 @@
 tool: Graphics Overhaul
 version: 2.4.0
-asked: v4
+asked: v5
 summary: >-
   An MX Bikes plugin that redraws the game with its own lighting, weather and camera effects, by swapping the game's OpenGL
   function pointers for its own, also inside other loaded plugins. It makes no internet connection; its effects run the same on
@@ -261,6 +261,19 @@ answers:
       `lab/evidence/graphics-overhaul-2.4.0/overhaul64.dlo.iat.txt`, `lab/evidence/graphics-overhaul-2.4.0/callers.txt`,
       `lab/evidence/graphics-overhaul-2.4.0/symbols.txt`, `lab/evidence/graphics-overhaul-2.4.0/shaders-pak.txt`,
       `lab/evidence/graphics-overhaul-2.4.0/imports-absent.txt`.
+  P10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Its release is a zip you unpack yourself, with no installer or program: the plugin runs inside the game with the game's rights. No file asks for administrator rights, and nothing installs a service or driver.
+    evidence: >-
+      `lab/evidence/graphics-overhaul-2.4.0/privileges.txt`.
+  P11:
+    verdict: Doesn't apply
+    text: >-
+      It downloads nothing: the plugin imports no network function (D1).
+    evidence: >-
+      `lab/evidence/graphics-overhaul-2.4.0/imports-absent.txt`; `lab/results/graphics-overhaul-2.4.0/ride-defaults-windows/network.txt`.
   D1:
     verdict: 'No'
     mark: good
@@ -334,18 +347,12 @@ answers:
     text: It runs as a plugin the game loads; it imports nothing that writes into another process.
     evidence: '`lab/evidence/graphics-overhaul-2.4.0/imports-absent.txt`.'
   G2:
-    verdict: 'Yes'
+    verdict: Partly
     mark: concern
     text: >-
-      At start-up, and again when the game asks for more OpenGL functions, it looks for the pointers to 61 OpenGL functions in the
-      game's import table and writable memory and overwrites those it finds (32 in the demo) with its own (`VirtualProtect`, `swap_pointers`), so every draw call
-      goes through it. Through those hooks it swaps the game's material shaders for patched copies while the game draws. In the test host
-      15 of the game's 16 checked OpenGL entries were redirected to it.
+      At start-up, and again when the game asks for more OpenGL functions, it looks for the pointers to 61 OpenGL functions in the game's import table and writable memory and swaps those it finds (32 in the demo) for its own, so every draw call goes through it; through those hooks it swaps the game's material shaders for patched copies, inside its own OpenGL functions, not in the game's code. It overwrites a slot only after checking that it holds that function's address (`swap_pointers`), on any game build. In the test host 15 of the game's 16 checked OpenGL entries were redirected to it.
     evidence: >-
-      Log "hook glDrawElements: 1 pointer(s) swapped" and "materials: game program 3 -> patched program 219"
-      (`lab/results/graphics-overhaul-2.4.0/ride-defaults-windows/overhaul-overhaul.log`); "REDIRECTED to overhaul64.dlo"
-      (`lab/results/graphics-overhaul-2.4.0/hotkeys-windows/host.log`); `lab/evidence/graphics-overhaul-2.4.0/overhaul64.dlo.38c5824a0-38c5829d0.txt`
-      (which memory it scans), `lab/evidence/graphics-overhaul-2.4.0/overhaul64.dlo.38c582330-38c5823d0.txt` (the swap).
+      Log "hook glDrawElements: 1 pointer(s) swapped" and "materials: game program 3 -> patched program 219" (`lab/results/graphics-overhaul-2.4.0/ride-defaults-windows/overhaul-overhaul.log`); "REDIRECTED to overhaul64.dlo" (`lab/results/graphics-overhaul-2.4.0/hotkeys-windows/host.log`); `lab/evidence/graphics-overhaul-2.4.0/overhaul64.dlo.38c5824a0-38c5829d0.txt` (which memory it scans), `lab/evidence/graphics-overhaul-2.4.0/overhaul64.dlo.38c582330-38c5823d0.txt` (the swap: the compare at 38c58237a, before VirtualProtect and the write), `lab/evidence/graphics-overhaul-2.4.0/callers.txt` (its other VirtualProtect calls are the runtime's own, on its sections), `lab/evidence/graphics-overhaul-2.4.0/symbols.txt` (its shader swap, `materials::on_use_program`, and its `hk_` OpenGL functions).
   G3:
     verdict: Partly
     mark: concern
@@ -462,10 +469,9 @@ answers:
     verdict: 'No'
     mark: note
     text: >-
-      The release credits the two rain sounds, with their sources and licences, but no code. The plugin carries the GCC 16.2 MinGW-w64
-      runtime (libgcc, libstdc++, winpthreads) built in, which isn't named; no other library's name was found.
+      The release credits the two rain sounds, with their sources and licences, but no code. The plugin carries the GCC 16.2 MinGW-w64 runtime (libgcc, libstdc++, winpthreads) built in, which isn't named; no other library's name was found. The game's rider meshes it ships in `rig_default_mx.bin` are C2.
     evidence: >-
-      `CREDITS.txt` (SHA-256 80fd6d1137af7964e9cf7b51f654430b8e1dd56ba38610eb714c052fcde2ec3e); `lab/evidence/graphics-overhaul-2.4.0/strings-thirdparty.txt`.
+      `CREDITS.txt` (SHA-256 80fd6d1137af7964e9cf7b51f654430b8e1dd56ba38610eb714c052fcde2ec3e); `lab/evidence/graphics-overhaul-2.4.0/strings-thirdparty.txt`, `lab/evidence/graphics-overhaul-2.4.0/assets.txt`.
   C5:
     verdict: 'Yes'
     mark: note
@@ -535,3 +541,18 @@ answers:
 history:
   - date: 27 Nov 2026
     change: First card, for 2.4.0.
+  - date: 29 Nov 2026
+    change: >-
+      P10 answered for rubric v5, from this card's evidence: No, Good. No score change.
+  - date: 29 Nov 2026
+    change: >-
+      P11 answered for rubric v5, from this card's evidence: Doesn't apply. No score change.
+  - date: 29 Nov 2026
+    change: >-
+      G2 re-answered for rubric v5, which gives it a middle level, from this card's evidence: Partly, Concern. Score 65 → 74.
+  - date: 29 Nov 2026
+    change: >-
+      C4 re-answered for rubric v5, which asks it more widely, from this card's evidence: No, Note. No score change.
+  - date: 29 Nov 2026
+    change: >-
+      G2 evidence completed after an independent review: `symbols.txt` names its shader swap and OpenGL functions. No score change.
