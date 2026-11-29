@@ -54,6 +54,14 @@ def _post(h):
 
 
 
+def costs_to_authors(text):
+    # How it works shows how a score adds up, not the cost of every question: that list is For authors' "What earns a Good
+    # answer" (same costs, from rules/scoring.yaml), so the generated per-question table that ends
+    # rules/scores.md's "Area scores" is left out here, and how.html links that list in its place.
+    t, n = re.subn(r'Each question that can be a Concern has one cost:\n\n\| ID \| Area \| Concern by default \| Cost \|\n(?:\|.*\|\n?)+',
+                   '', text)
+    assert n == 1, 'rules/scores.md: the per-question cost table moved; update costs_to_authors()'
+    return t
 def md(text):
     _MD.reset()
     return Markup(_post(_MD.convert(text or '')))
@@ -93,7 +101,7 @@ def write_pages(SITE):
 
     env = Environment(loader=FileSystemLoader(HERE + 'templates'), autoescape=select_autoescape(['html']), undefined=StrictUndefined,
                       trim_blocks=True, lstrip_blocks=True)
-    env.filters.update(md=md, mdi=mdi)
+    env.filters.update(md=md, mdi=mdi, costs_to_authors=costs_to_authors)
 
     def mark(state, words=None, cost=None, tip=None, said=False, icon_only=False):
         # One mark: the state's colour and icon, and its words. The state always comes from the feed; nothing is mapped here.
