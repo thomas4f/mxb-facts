@@ -5,7 +5,7 @@ docs/FEED.md; its shape is rules/feed.schema.json, which every file is checked a
 Usage: from build.py, write_feed(SITE, CARDS) and write_site(SITE, skill, agents_line) after the cards are checked.
 """
 import datetime, json, jsonschema, os, re, subprocess
-from rules import (AREAK, AREAN, CATS, CONCERN, GCOST, GCOVER, GSC, GT, HEADER, HELD, KEYS, MDTXT, MLAB, MLEFT, PMEANS, QCELL, QCHANGE, QCHANGED, QCOVERS, QIDS, QS, RUBRICV,
+from rules import (AREAK, AREAN, CATS, CONCERN, GCOST, GCOVER, GSC, GT, HEADER, HELD, KEYS, MDTXT, MLAB, MLEFT, PMEANS, QCELL, QCHANGE, QCHANGED, QIDS, QS, RUBRICV,
     SC, SCHEMA as CARD_SCHEMA, STATES, ans_md, concern_span, goodwhen, load_yaml, maxcost, money, qcost, scored, sround, state_of, tagsof, verdict, ROOT, D)
 from cards import COMMIT, CORR, DEMO_GAME, CORRFORM, REQFORM, SITEURL, FOLDNAME, LIMS, MM, REG, REPO, SITES, SLUG, check_card, correction_link, files_table, games, newer_releases, pending_versions
 from badges import BADGES
@@ -212,7 +212,7 @@ def write_feed(SITE,CARDS):
         ans=[]
         for i,_a,qt in QS:
             v=A[i][1]; x=d['answers'][i]; cost,cw,op=answer_cost(i,A,SETS); st=answer_state(i,A,SETS,held)
-            ans.append({'id':i,'area':QAREA[i],'question':qt,'covers':QCOVERS.get(i),'verdict':VWORD.get(v,v),'state':st,
+            ans.append({'id':i,'area':QAREA[i],'question':qt,'verdict':VWORD.get(v,v),'state':st,
                         'cost':cost,'counted_with':cw,'open':op,'cost_note':cost_note(i,A,SETS),'rule_note':rule_note(i,C['rows'][i],st),'asked_note':asked_note(i,d['asked'],st),
                         'text':x['text'],'text_plain':plain(x['text']),
                         # A held-back answer's evidence is published with the details (rule 9), as its line on the card says.
@@ -344,7 +344,7 @@ def write_site(SITE,skill,agents_line):
           'template':sections(doc(MDTXT['template.md'],'rules/template.md')),
           'scores':sections(doc(MDTXT['scores.md'],'rules/scores.md')),
           'prompt':{'intro':sections(doc(prm.split('\n## The prompt\n',1)[0],'prompts/analyse-tool.md')),'text':doc('## The prompt\n'+prm.split('\n## The prompt\n',1)[1],'prompts/analyse-tool.md')},
-          'questions':[{'id':i,'area':QAREA[i],'question':qt,'covers':QCOVERS.get(i),'added':SC['questions'][i].get('added'),'changed':SC['questions'][i].get('changed'),'change':SC['questions'][i].get('change'),'good_when':goodwhen(i),'marks':QCELL[i],'max_cost':maxcost(i) if i in GCOST else 0} for i,_a,qt in QS],
+          'questions':[{'id':i,'area':QAREA[i],'question':qt,'added':SC['questions'][i].get('added'),'changed':SC['questions'][i].get('changed'),'change':SC['questions'][i].get('change'),'good_when':goodwhen(i),'marks':QCELL[i],'max_cost':maxcost(i) if i in GCOST else 0} for i,_a,qt in QS],
           'key_questions':[{'id':k,'question':q,'short':s,'from':src} for k,q,s,src in KEYS],
           'authors_check':{'path':'.claude/skills/mxb-facts-check/SKILL.md','download':SITEURL+'authors/mxb-facts-check/SKILL.md','text':skill,'agents_line':agents_line},
           'links':{'request':REQFORM,'question':REPO+'issues/new?template=question.yml','comment':REPO+'issues/new?template=correction.yml','discuss':NEWTHREAD,'discussions':REPO+'discussions/categories/tools','discuss_site':REPO+'discussions/categories/general','source':REPO[:-1],'conflict':REPO[:-1]+'#conflict-of-interest','maintainer':'https://github.com/thomas4f','support':'https://ko-fi.com/thomas4f','visits':'https://mxb-facts.goatcounter.com/'}}

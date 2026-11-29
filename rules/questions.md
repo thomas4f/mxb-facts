@@ -47,6 +47,10 @@ Only Concerns by default cost points (see "Marks and scores" in the template); "
 
 "Traced" means the release files can be tied to the public source: T3 or T4 is Yes. A hash the author publishes doesn't count.
 
+For P11, checked means all three: the mod is downloaded over HTTPS, matched to a hash that doesn't come from the same place as the file, and the tool asks before installing an .exe or .dll that comes with it.
+
+For D5, a connection counts through a port the tool opens on your PC or, by UPnP or similar, on your router. A port only your PC can reach counts too when any website open in your browser can read from it or send it something the tool acts on.
+
 P1 counts antivirus engines only, with fixed thresholds, because packers and unsigned files are often flagged by a few engines:
 
 <!-- rules/scoring.yaml: p1. Edit that file, not this table: the build writes it. -->
@@ -64,7 +68,7 @@ Areas, and the questions within each area, are listed most critical first: what 
 <!-- rules/scoring.yaml: questions. Edit that file, not this table: the build writes it. -->
 | ID | Area | Question | Yes | No | Partly |
 |---|---|---|---|---|---|
-| P1 | Your PC and files | Do antivirus engines flag the release files? *Looked up by hash on VirusTotal.* | Concern | Good; Note if a file players download isn't on VirusTotal | Note |
+| P1 | Your PC and files | Do antivirus engines flag the release files (VirusTotal hash lookups)? | Concern | Good; Note if a file players download isn't on VirusTotal | Note |
 | P2 | Your PC and files | Does it install updates without asking? | Concern | Good | Note |
 | P3 | Your PC and files | Are updates checked before they are installed? | Good | Concern | Concern: the only check comes from the same place as the file |
 | P4 | Your PC and files | Can it delete or overwrite files that aren't its own? | Concern; Note if only on request | Good | Note: it only moves, renames or copies such files before changing them, and for each file the latest version that anything other than this tool wrote is kept, beside it or in a folder the tool names, so it can be put back (a file the tool wrote that something else has since edited, even in part, counts as something else's) |
@@ -72,21 +76,21 @@ Areas, and the questions within each area, are listed most critical first: what 
 | P6 | Your PC and files | Does it change Windows settings or the registry beyond its own entries? | Concern; Note if only on request | Good | Note |
 | P7 | Your PC and files | Does it write into the game's folders beyond its own plugin and settings? | Note; Concern if, by default, it adds content you didn't pick | Good | Note |
 | P8 | Your PC and files | Does uninstalling leave changes behind? | Note; Concern if changes to Windows or to files that aren't its own stay | Good | Note |
-| P9 | Your PC and files | Did the analysis find signs of malware? *Code that is hidden or disguised, or that does something the tool doesn't show you.* | Concern; a second check must confirm it | Good | Note |
+| P9 | Your PC and files | Did the analysis find signs of malware? | Concern; a second check must confirm it | Good | Note |
 | P10 | Your PC and files | Does it ask Windows for administrator rights, or install a service or driver? (added in rubric v5) | Concern; Note if only on request | Good | Note: only its installer or uninstaller asks, while it installs or removes the tool |
-| P11 | Your PC and files | Are mods it downloads for you checked before they are installed? *Checked means downloaded over HTTPS, matched to a hash that doesn't come from the same place as the file, and it asks before installing an .exe or .dll.* (added in rubric v5) | Good | Concern | Concern: some of its sources are checked and others aren't, or the only hash comes from the same place as the file |
+| P11 | Your PC and files | Are mods it downloads for you checked before they are installed? (added in rubric v5) | Good | Concern | Concern: some of its sources are checked and others aren't, or the only hash comes from the same place as the file |
 | D1 | Your data | Does it connect to the internet? | Note | Good | None |
-| D2 | Your data | Is anything about you or your game sent? *A plain update check that carries nothing about you doesn't count.* | Concern | Good | Note |
-| D3 | Your data | Is an identifier sent? *An install ID, a machine ID, a Steam ID or a GUID.* | Concern; Note if the only identifier is a random install ID the tool makes itself | Good | Note |
+| D2 | Your data | Is anything about you or your game sent (not counting a plain update check)? | Concern | Good | Note |
+| D3 | Your data | Is an identifier sent (install ID, machine ID, Steam ID, GUID)? | Concern; Note if the only identifier is a random install ID the tool makes itself | Good | Note |
 | D4 | Your data | Is other players' data sent? | Concern | Good | Note |
-| D5 | Your data | Does it accept connections from other devices or the internet? *Through a port it opens on your PC or your router. A port only your PC can reach counts too when any website open in your browser can read from it or send it something the tool acts on.* (rubric v5 widened it from websites in your browser to any connection from outside your PC) | Concern | Good | Concern: only devices on your own network can connect (it listens on every network interface, unless a firewall stops them), not the internet or a website in your browser |
+| D5 | Your data | Does it accept connections from other devices or the internet? (rubric v5 widened it from websites in your browser to any connection from outside your PC) | Concern | Good | Concern: only devices on your own network can connect (it listens on every network interface, unless a firewall stops them), not the internet or a website in your browser |
 | D6 | Your data | Does it read other programs' files or data on your PC? | Note; Concern if it reads other people's data | Good | Note |
 | D7 | Your data | Is data about its users published? | Concern | Good | Note |
 | D8 | Your data | Can every connection it makes be switched off? | Good | Concern; Note if what has no switch carries nothing about you | Note |
 | D9 | Your data | Does it need, or create, an online account? | Concern | Good | Note |
 | D10 | Your data | Does it share your game data with other programs on your PC? | Note; Concern if any program can read your identifiers or other riders' data from it | Good | Note |
 | G1 | Your game | Does it inject code into the game from another program? | Concern | Good | Note |
-| G2 | Your game | Does it change the game's code or memory? *Hooks, patches, pointer swaps and writing records all count.* (rubric v5 gave it a middle level, Partly, for a tool that checks what it changes first) | Concern | Good; Note if a tool it runs or installs by default does | Concern: before every change it checks that what it changes is what it expects (the game build, or the bytes, call or pointer it replaces), and leaves the game alone where it differs |
+| G2 | Your game | Does it change the game's code or memory (hooks, patches, pointer swaps, writing records)? (rubric v5 gave it a middle level, Partly, for a tool that checks what it changes first) | Concern | Good; Note if a tool it runs or installs by default does | Concern: before every change it checks that what it changes is what it expects (the game build, or the bytes, call or pointer it replaces), and leaves the game alone where it differs |
 | G3 | Your game | Does it change the game while you're on online servers? | Concern | Good; Note if a tool it runs or installs by default does | Concern: it changes only what you see on your own screen, not physics, timing, lap data or what the game sends |
 | G4 | Your game | Does it read the game's memory outside the plugin interface? | Note | Good | Note |
 | G5 | Your game | Does it take over the game window's input, or press keys for you? | Concern; Note if it only takes input for its own menu or for buttons you click | Good | Note |
@@ -95,13 +99,13 @@ Areas, and the questions within each area, are listed most critical first: what 
 | G8 | Your game | Does it install a crash handler for the whole game? | Note | Good | Note |
 | G9 | Your game | Does it start with Windows? | Concern | Good | Note |
 | G10 | Your game | Does it run a separate program next to the game? | Note | Good | Note |
-| G11 | Your game | Does it run inside the game? *As a plugin the game loads, or loaded into the game some other way.* | Note | Good | None |
-| G12 | Your game | Does it get around a check or protection in the game itself? *An integrity or version check, anti-cheat, or the game's own Steam or licence check.* | Concern | Good | Note |
+| G11 | Your game | Does it run inside the game (as a plugin, or loaded into it)? | Note | Good | None |
+| G12 | Your game | Does it get around a check or protection in the game itself (an integrity or version check, anti-cheat, or the game's own Steam or licence check)? | Concern | Good | Note |
 | C1 | Creators' content | Does it decrypt protected content? | Concern | Good | Note |
 | C2 | Creators' content | Does it save copies of other people's models or textures as files? | Concern | Good | Note |
 | C3 | Creators' content | Does it share other people's content with the protection removed? | Concern | Good | Note |
-| C4 | Creators' content | Does it credit the third-party code and assets it ships? *Code, fonts, images, sounds and models made by others.* (rubric v5 widened it from code to assets) | Good | Note | Note |
-| C5 | Creators' content | Does it open other people's mods, paints, tracks or models? *Their files, or the game's copy outside the plugin interface.* | Note | Good | None |
+| C4 | Creators' content | Does it credit the third-party code and assets it ships? (rubric v5 widened it from code to assets) | Good | Note | Note |
+| C5 | Creators' content | Does it open other people's mods, paints, tracks or models (files, or the game's copy outside the plugin interface)? | Note | Good | None |
 | T1 | Transparency | Is the full source of the analysed release public? | Good | Concern | None |
 | T2 | Transparency | Do its docs say something its code doesn't do, on a point these questions ask about? | Concern; Note if each such line describes riskier behaviour than the code has | Good | None |
 | T3 | Transparency | Are the releases built by CI from a public tag? | Good | Concern | Note |

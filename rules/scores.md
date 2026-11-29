@@ -35,7 +35,7 @@ Each question that can be a Concern has one cost:
 <!-- rules/scoring.yaml: score_costs. Written by site/build.py; edit rules/scoring.yaml instead. -->
 | ID | Area | Concern by default | Cost |
 |---|---|---|---|
-| P1 | Your PC and files | Do antivirus engines flag the release files? | 15 |
+| P1 | Your PC and files | Do antivirus engines flag the release files (VirusTotal hash lookups)? | 15 |
 | P2 | Your PC and files | Does it install updates without asking? | 15 |
 | P3 | Your PC and files | Are updates checked before they are installed? | No: 40, Partly: 15 |
 | P4 | Your PC and files | Can it delete or overwrite files that aren't its own? | 40 |
@@ -46,8 +46,8 @@ Each question that can be a Concern has one cost:
 | P9 | Your PC and files | Did the analysis find signs of malware? | 100 |
 | P10 | Your PC and files | Does it ask Windows for administrator rights, or install a service or driver? | 15 |
 | P11 | Your PC and files | Are mods it downloads for you checked before they are installed? | No: 15, Partly: 5 |
-| D2 | Your data | Is anything about you or your game sent? | 15 |
-| D3 | Your data | Is an identifier sent? | 40 |
+| D2 | Your data | Is anything about you or your game sent (not counting a plain update check)? | 15 |
+| D3 | Your data | Is an identifier sent (install ID, machine ID, Steam ID, GUID)? | 40 |
 | D4 | Your data | Is other players' data sent? | 40 |
 | D5 | Your data | Does it accept connections from other devices or the internet? | Yes: 40, Partly: 15 |
 | D6 | Your data | Does it read other programs' files or data on your PC? | 10 |
@@ -56,12 +56,12 @@ Each question that can be a Concern has one cost:
 | D9 | Your data | Does it need, or create, an online account? | 5 |
 | D10 | Your data | Does it share your game data with other programs on your PC? | 5 |
 | G1 | Your game | Does it inject code into the game from another program? | 25 |
-| G2 | Your game | Does it change the game's code or memory? | Yes: 25, Partly: 10 |
+| G2 | Your game | Does it change the game's code or memory (hooks, patches, pointer swaps, writing records)? | Yes: 25, Partly: 10 |
 | G3 | Your game | Does it change the game while you're on online servers? | Yes: 40, Partly: 10 |
 | G5 | Your game | Does it take over the game window's input, or press keys for you? | 15 |
 | G6 | Your game | Does it change other plugins or tools, their files or their memory? | 25 |
 | G9 | Your game | Does it start with Windows? | 5 |
-| G12 | Your game | Does it get around a check or protection in the game itself? | 40 |
+| G12 | Your game | Does it get around a check or protection in the game itself (an integrity or version check, anti-cheat, or the game's own Steam or licence check)? | 40 |
 | C1 | Creators' content | Does it decrypt protected content? | 25 |
 | C2 | Creators' content | Does it save copies of other people's models or textures as files? | 25 |
 | C3 | Creators' content | Does it share other people's content with the protection removed? | 40 |

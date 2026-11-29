@@ -73,7 +73,7 @@ def gen_tables():
     return {'questions.md':{
         'keys':['| Key | Key question | Short | From | Mark |','|---|---|---|---|---|']+[row(k,x['question'],x['short'],', '.join(x['from']),x['mark'].capitalize()) for k,x in SC['keys'].items()],
         'p1':['| P1 | When |','|---|---|','| No | no engine flagged any release file |',f'| Partly | fewer than 1 in {n} engines flagged a file |',f'| Yes | 1 in {n} or more flagged a file |'],
-        'questions':['| ID | Area | Question | Yes | No | Partly |','|---|---|---|---|---|---|']+[row(i,ar[i[0]]['name'],x['text']+(' *'+x['covers']+'*' if x.get('covers') else '')+(f' (added in rubric {x["added"]})' if x.get('added') else '')+(f' (rubric {x["changed"]} {x["change"]})' if x.get('changed') else ''),yes_cell(x),x['no_mark'],partly_cell(x)) for i,x in q.items()],
+        'questions':['| ID | Area | Question | Yes | No | Partly |','|---|---|---|---|---|---|']+[row(i,ar[i[0]]['name'],x['text']+(f' (added in rubric {x["added"]})' if x.get('added') else '')+(f' (rubric {x["changed"]} {x["change"]})' if x.get('changed') else ''),yes_cell(x),x['no_mark'],partly_cell(x)) for i,x in q.items()],
         'tags':['| From | Answer | Tag | Kind | Icon | What it means |','|---|---|---|---|---|---|']+[row(x['from'],x['answer'],x['tag']+(f' (not when {" or ".join(w.replace(" yes"," is Yes").replace(" no"," is No") for w in x["unless"])})' if 'unless' in x else ''),x['kind'],x.get('icon',''),x.get('means','')) for x in SC['tags']]},
       'template.md':{
         'header':['| | |','|---|---|']+[hrow(k) for k in HEADER],
@@ -119,7 +119,7 @@ def verdict(ans):
     return m.group(1),{'Yes, not by default':'Opt','Yes, on request':'Req'}.get(m.group(2),m.group(2))
 QS=[];QMARK={};QCELL={};ONREQ=set();MK={'Good':'+','Note':'~','Concern':'!'}
 for _i,_x in SC['questions'].items():
-    assert re.fullmatch(r'[A-Z]\d+',_i) and _i[0] in SC['areas'] and set(_x)<={'text','covers','added','changed','change','yes_mark','no_mark','partly','partly_means','doesnt_apply','note_on_request','second_check'} and _x.get('partly') in (None,'concern','never'), 'rules/scoring.yaml: question '+_i+' is malformed'
+    assert re.fullmatch(r'[A-Z]\d+',_i) and _i[0] in SC['areas'] and set(_x)<={'text','added','changed','change','yes_mark','no_mark','partly','partly_means','doesnt_apply','note_on_request','second_check'} and _x.get('partly') in (None,'concern','never'), 'rules/scoring.yaml: question '+_i+' is malformed'
     QS.append((_i,SC['areas'][_i[0]]['name'],_x['text']))
     QCELL[_i]={'Yes':yes_cell(_x),'No':_x['no_mark']}
     QMARK[_i]={v:{MK[w] for w in re.findall(r'Good|Note|Concern',c)} for v,c in QCELL[_i].items()}
@@ -131,7 +131,6 @@ for _i,_x in SC['questions'].items():
 PARTLYC={i for i,x in SC['questions'].items() if x.get('partly')=='concern'}
 # What Partly means on a question, where scoring.yaml gives it: shown beside every Partly answer on that question.
 PMEANS={i:x['partly_means'] for i,x in SC['questions'].items() if x.get('partly_means')}
-QCOVERS={i:x['covers'] for i,x in SC['questions'].items() if x.get('covers')}  # what a question takes in, shown under it
 # second_check: a Yes needs a second check with another method, named with its evidence on the answer.
 SECOND={i for i,x in SC['questions'].items() if x.get('second_check')}
 for q in PARTLYC: QMARK[q]['Partly']={'!'}
