@@ -139,8 +139,8 @@ for q in PARTLYC: QMARK[q]['Partly']={'!'}
 def goodwhen(q):
     g=[(v,c) for v,c in QCELL[q].items() if c.startswith('Good')]
     assert len(g)==1, 'rules/scoring.yaml: '+q+' needs exactly one mark cell that starts with Good, for the For authors page'
-    v,c=g[0]; rest=c[len('Good'):].lstrip('; ')
-    return v+(' ('+rest+')' if rest else '')
+    # Only the verdict: a cell's conditions ("Note if ...") stay in rules/questions.md, so the For authors table reads Yes or No.
+    return g[0][0]
 def unless(ws):
     # A tag's "unless" (["T1 no", "T4 yes"]): any of these answers leaves the tag out.
     cs=[cond(w,'a tag\'s unless') for w in ws]

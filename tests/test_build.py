@@ -190,7 +190,7 @@ check('each area has one name: its report section is named after it', all(B['SEC
 
 # For authors: the "Good when" column comes from the mark table, with the condition that makes a Good answer a Note.
 check('Good when P3 is "Yes"', B['goodwhen']('P3') == 'Yes')
-check('Good when P1 keeps its Note condition', B['goodwhen']('P1') == "No (Note if a file players download isn't on VirusTotal)", B['goodwhen']('P1'))
+check('Good when P1 is just the verdict, its Note condition stays in the questions table', B['goodwhen']('P1') == 'No', B['goodwhen']('P1'))
 check('every question has a Good answer for authors', all(B['goodwhen'](q) for q in B['QIDS']))
 
 
