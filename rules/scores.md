@@ -43,7 +43,7 @@ Each question that can be a Concern has one cost:
 | P6 | Your PC and files | Does it change Windows settings or the registry beyond its own entries? | 25 |
 | P7 | Your PC and files | Does it write into the game's folders beyond its own plugin and settings? | 10 |
 | P8 | Your PC and files | Does uninstalling leave changes behind? | 5 |
-| P9 | Your PC and files | Did the analysis find signs of malware? | 100 |
+| P9 | Your PC and files | Did the analysis find signs of malware: code that is hidden, disguised, or does something the tool doesn't show you? | 100 |
 | P10 | Your PC and files | Does it ask Windows for administrator rights, or install a service or driver? | 15 |
 | P11 | Your PC and files | Are mods it downloads for you checked before they are installed? | No: 15, Partly: 5 |
 | D2 | Your data | Is anything about you or your game sent (not counting a plain update check)? | 15 |

@@ -76,7 +76,7 @@ Areas, and the questions within each area, are listed most critical first: what 
 | P6 | Your PC and files | Does it change Windows settings or the registry beyond its own entries? | Concern; Note if only on request | Good | Note |
 | P7 | Your PC and files | Does it write into the game's folders beyond its own plugin and settings? | Note; Concern if, by default, it adds content you didn't pick | Good | Note |
 | P8 | Your PC and files | Does uninstalling leave changes behind? | Note; Concern if changes to Windows or to files that aren't its own stay | Good | Note |
-| P9 | Your PC and files | Did the analysis find signs of malware? | Concern; a second check must confirm it | Good | Note |
+| P9 | Your PC and files | Did the analysis find signs of malware: code that is hidden, disguised, or does something the tool doesn't show you? | Concern; a second check must confirm it | Good | Note |
 | P10 | Your PC and files | Does it ask Windows for administrator rights, or install a service or driver? (added in rubric v5) | Concern; Note if only on request | Good | Note: only its installer or uninstaller asks, while it installs or removes the tool |
 | P11 | Your PC and files | Are mods it downloads for you checked before they are installed? (added in rubric v5) | Good | Concern | Concern: some of its sources are checked and others aren't, or the only hash comes from the same place as the file |
 | D1 | Your data | Does it connect to the internet? | Note | Good | None |
