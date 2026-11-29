@@ -5,7 +5,7 @@ Which tools get a card:
 - every tool someone requests (an issue), in the order requested: that part is a rule;
 - beyond requests, every other tool on mxb-mods.com and gpb-mods.com that runs on a player's PC (a plugin, an app, an installer), in the order the maintainer picks: that part is a choice, and this file shows it.
 
-Every tool here has an entry in `registry/tools.json` (its slug is the Registry column), so the weekly "Update inventory" run follows its page and its newest release, and "Analyse a tool" offers it. Authors aren't told before their tool's card is published, except about a security problem (rule 9). They can send a correction afterwards, like anyone else.
+Every tool here has an entry in `registry/tools.json` (its slug is the Registry column), so the daily "Update inventory" run follows its page and its newest release, and "Analyse a tool" offers it. Authors aren't told before their tool's card is published, except about a security problem (rule 9). They can send a correction afterwards, like anyone else.
 
 ## Requests
 

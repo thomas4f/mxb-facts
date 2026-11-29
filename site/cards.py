@@ -112,7 +112,7 @@ def bare_version(v):
     return v[1:] if v[:1] in 'vV' and v[1:2].isdigit() else v
 
 def pending_versions(card_versions, newest_card_iso, sources):
-    # The releases the weekly inventory has seen (registry/releases.json, one entry per place the tool publishes) that are newer
+    # The releases the daily inventory has seen (registry/releases.json, one entry per place the tool publishes) that are newer
     # than the tool's newest card and have no card yet, under the version as published and without its leading v. A source
     # without a date, or dated on or before the newest card's analysis, is not "newer": an old or lagging entry gets nothing.
     out=set()
@@ -124,8 +124,8 @@ def pending_versions(card_versions, newest_card_iso, sources):
         out|={v,bare_version(v)}
     return sorted(out)
 def newer_releases(card_versions, card_hashes, newest_card_iso, sources):
-    # The releases the weekly inventory has seen that are newer than the tool's newest card, for the "newer release" notice on
-    # its pages: one per place it publishes, newest first. Newer by the weekly run's own rule (tools/releases_fetch.py): none
+    # The releases the daily inventory has seen that are newer than the tool's newest card, for the "newer release" notice on
+    # its pages: one per place it publishes, newest first. Newer by the daily run's own rule (tools/releases_fetch.py): none
     # of its files is one a card lists, and its version is none a card has; and, as for the badges, dated after the newest
     # card's analysis, so an old or lagging entry gets nothing. A mods-site post names no version: its file's SHA-256 decides,
     # and a place with neither a version nor a hash (Mega, Drive) can't show anything.

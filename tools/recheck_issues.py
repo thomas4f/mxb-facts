@@ -34,7 +34,7 @@ def main(path):
         if title in titles:
             print('already open: ' + title)
             continue
-        body = (f'The weekly "Update inventory" run found a release of **{n["name"]}** that none of the files on its newest card '
+        body = (f'The daily "Update inventory" run found a release of **{n["name"]}** that none of the files on its newest card '
                 f'(`cards/{n["card"]}`, version {n["card_version"]}) match.\n\n'
                 f'- Where: {n["place"]}\n- Version or file: {n["version"]}\n' + (f'- Date: {n["date"]}\n' if n['date'] else '')
                 + (f'- Link: {n["url"]}\n' if n['url'] else '')

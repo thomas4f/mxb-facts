@@ -265,13 +265,13 @@ def write_feed(SITE,CARDS):
             if k in reg and reg[k]['post']: add(found['mods_post'],f'{k}:{reg[k]["post"]}',slug)
         hashes.setdefault(slug,set()).update(x['sha256'].lower() for x in files)
         for x in files: add(found['sha256'],x['sha256'],{'tool':slug,'card':cid,'version':C['ver'],'latest':latest,'file':x['name'],'inside':x['inside'],'note':x['note']})
-    # Releases the weekly inventory has seen that are newer than the tool's newest card and have none yet, as published
+    # Releases the daily inventory has seen that are newer than the tool's newest card and have none yet, as published
     # (cards.pending_versions, as the "Not analysed yet" badges): the newest card image says so.
     rel_seen=json.load(open(ROOT+'registry/releases.json'))['tools']
     for slug,t in tools.items():
         src=rel_seen.get(slug,{}); pub={x.get('version') for x in src.values() if isinstance(x,dict)}
         t['not_analysed']=[v for v in pending_versions({r['version'] for r in t['releases']},max(r['analysed_iso'] for r in t['releases']),src) if v in pub]
-        # The same seen releases by the weekly run's rule, with where and when, for the "newer release" notice on its pages
+        # The same seen releases by the daily run's rule, with where and when, for the "newer release" notice on its pages
         # (cards.newer_releases): a mods-site post names no version, so its file's hash decides.
         t['newer']=newer_releases({r['version'] for r in t['releases']},hashes.get(slug,set()),max(r['analysed_iso'] for r in t['releases']),src)
     index={**base,'site':SITEURL,'ai_note':note,

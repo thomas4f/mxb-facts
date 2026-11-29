@@ -29,7 +29,7 @@ card are compared with the previous run only. The result goes to the run's summa
 release changed, so a tool's "seen" date is when that release was first seen. With NEWER_OUT set,
 the releases newer than their card are also written there as JSON, for tools/recheck_issues.py.
 
-The "Update inventory" workflow runs it every Monday, after tools/mxbmods_fetch.py.
+The "Update inventory" workflow runs it every day, after tools/mxbmods_fetch.py.
 By hand:  python3 -I tools/releases_fetch.py
 
 With --latest <tool>, it only looks up that tool's latest GitHub release, at the time it runs, and prints

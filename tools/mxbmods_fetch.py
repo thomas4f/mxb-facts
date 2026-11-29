@@ -10,7 +10,7 @@ the questions that check a tool's claims against its code, never shown as a fact
 It also checks that the post (its body, attached files or public page) still holds the "tied_by" text (a GitHub link, a file name
 or a hash) that ties it to the tool; a post that no longer does is kept but marked.
 
-The "Update inventory" workflow runs it every Monday and commits any change to main.
+The "Update inventory" workflow runs it every day and commits any change to main.
 By hand:  python3 -I tools/mxbmods_fetch.py
 A file is only rewritten when a page changed, so its "fetched" date is when the text was
 last seen to change. Exits 1 when a page no longer holds its tie, so the workflow fails.

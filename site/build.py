@@ -158,7 +158,7 @@ for _a,(_name,_ver,_G,_date,_t,_l) in GR.items():
     os.makedirs(SITE+'badge/'+_t,exist_ok=True)
     for _suf,_lab,_draw in BADGES: open(SITE+f'badge/{_t}/{_ver}{_suf}.svg','w').write(_draw(_G,btitle(_name,_ver,_G,_date),'')+'\n')
     open(SITE+f'badge/{_t}/{_ver}.json','w').write(badge_json(_ver,_G)+'\n')
-# A release the weekly inventory has seen (registry/releases.json) that has no card yet gets the same badges, saying "Not analysed
+# A release the daily inventory has seen (registry/releases.json) that has no card yet gets the same badges, saying "Not analysed
 # yet", so an author who moves a badge to the new version before its card is published shows that, not a broken image. Under the
 # version as published (v1.2.0) and without its leading v (1.2.0), the two ways a badge address is written.
 # Only a release dated after the tool's newest card (cards.pending_versions).
