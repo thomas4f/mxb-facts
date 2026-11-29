@@ -165,6 +165,8 @@ assert list(SCHEMA['properties']['key']['properties'])==list(SC['keys']) and SCH
 assert list(SCHEMA['properties']['areas']['properties'])==[x['name'] for x in SC['areas'].values()], 'card.schema.json: "areas" must list the areas of rules/scoring.yaml, in order'
 QIDS=[q[0] for q in QS]; QTXT={q[0]:q[2] for q in QS}
 NOPARTLY={i for i,x in SC['questions'].items() if x.get('partly')=='never'}; DNA={i for i,x in SC['questions'].items() if x.get('doesnt_apply')}
+_dna=re.search(r"\*\*Doesn't apply\.\*\* only where a question allows it: ([^*]*)\*\*", MDTXT['questions.md'])
+assert _dna and set(re.findall(r'\b[A-Z]\d+\b', _dna.group(1)))==DNA, 'rules/questions.md: the "Doesn\'t apply" line must name exactly the questions with doesnt_apply in rules/scoring.yaml: '+', '.join(sorted(DNA))
 QAREA={q:AREAN[PFX.index(q[0])] for q in QIDS}
 assert len(QIDS)==len(set(QIDS)) and QIDS, 'rules/scoring.yaml: no questions, or a question listed twice'
 ANS=re.compile(r'^(\{[+~!]\} (Yes, not by default\. |Yes, on request\. |Yes\b|No\b|Partly\b)|(Not checked|Not allowed|Doesn\'t apply|Not asked yet)\. \S)')

@@ -19,6 +19,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)) + '/'
 FOLDERS = {'api', 'assets', 'authors', 'badge', 'cards', 'compare', 'how'}
 # A mark's words: a marked answer shows its verdict (Yes, No, Partly ...), every other state its label.
 VERDICT_STATES = ('good', 'note', 'concern', 'major', 'malware')
+# The order How it works lists the marks and states in; it must hold every state in STATES, so a new one can't be left off the page.
+LEGEND_ORDER = ('good', 'note', 'concern', 'major', 'off', 'req', 'dna', 'ny', 'nc', 'held', 'na', 'malware', 'notscored')
 
 
 class _NoHTML(markdown.Extension):
@@ -96,6 +98,7 @@ def write_pages(SITE):
     SITEJ = json.load(open(feed + 'site.json'))
     CARDS = {f[:-5]: json.load(open(feed + 'cards/' + f)) for f in sorted(os.listdir(feed + 'cards'))}
     STATES = {s['id']: s for s in IX['states']}
+    assert set(LEGEND_ORDER) == set(STATES), 'site/render.py: LEGEND_ORDER must list every state in the feed once: ' + ', '.join(sorted(set(STATES) ^ set(LEGEND_ORDER)))
     AREAS = IX['areas']
     assert not FOLDERS & {t['id'] for t in IX['tools']}, 'a tool id is also a folder name of the site: ' + ', '.join(FOLDERS & {t['id'] for t in IX['tools']})
 
@@ -188,7 +191,7 @@ def write_pages(SITE):
     ver = {f: digest(open(HERE + 'static/' + f, 'rb').read()) for f in ('site.css', 'site.js')}
     ver['icons.css'] = digest(icons_css.encode())
     env.globals['asset'] = lambda f: f'assets/{f}?v={ver[f]}'
-    env.globals.update(copy_block=copy_block, WORDMARK=Markup(wordmark_html()), HERO_LOGO=Markup(hero_html()), DARK=DARK, mark=mark, answer_mark=answer_mark, changed_marks=changed_marks, tag=tag, IX=IX, SITE=SITEJ, STATES=STATES, AREAS=AREAS,
+    env.globals.update(copy_block=copy_block, WORDMARK=Markup(wordmark_html()), HERO_LOGO=Markup(hero_html()), DARK=DARK, mark=mark, answer_mark=answer_mark, changed_marks=changed_marks, tag=tag, IX=IX, SITE=SITEJ, STATES=STATES, LEGEND_ORDER=LEGEND_ORDER, AREAS=AREAS,
                        area_name={a['id']: a['name'] for a in AREAS}, money={m['label']: m for m in IX['money']})
 
     out = SITE

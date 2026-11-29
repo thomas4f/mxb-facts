@@ -15,13 +15,13 @@
 <h2 class="h2" id="marks">Reading a card</h2>
 <div class="box pad"><div class="prose"><h3>Marks</h3><p>{{ SITE.marks_legend }}.</p></div>
 <dl class="legend">
-  {% for k in ['good', 'note', 'concern', 'major', 'off', 'req', 'dna', 'ny', 'nc', 'held', 'na', 'malware', 'notscored'] %}
+  {% for k in LEGEND_ORDER %}
   <dt>{{ mark(k) }}</dt><dd>{{ IX.legend[k] if k in IX.legend else STATES[k].meaning }}.</dd>
   {% endfor %}
   <dt><span class="st rv">Under review</span></dt><dd>{{ SITE.under_review }}.</dd>
   <dt><span class="tag nw">1.2.0 out, not analysed</span></dt><dd>{{ SITE.newer_release }}.</dd>
 </dl>
-<div class="prose"><p>Money isn't scored, because paying for a tool isn't a risk in itself: its label says Free, Paid extras or Paid. No card calls a tool "safe": "No malware found" means nothing hidden or deceptive turned up in what was checked. How every mark is set, shown and corrected: <a href="{{ SITE.repo }}blob/main/rules/template.md#marks-and-scores">rules/template.md</a>.</p></div>
+<div class="prose"><p>Money has a label instead of a score: {% set ml = IX.money | rejectattr('grey') | map(attribute='label') | list %}{{ ml[:-1] | join(', ') }} or {{ ml[-1] }}. How every mark is set, shown and corrected: <a href="{{ SITE.repo }}blob/main/rules/template.md#marks-and-scores">rules/template.md</a>.</p></div>
 </div>
 <div class="stack tight">{% call fold('tags', 'Tags', note=(IX.tags | length) ~ ' tags') %}<div class="prose pad"><p>{{ SITE.tags_legend }}.</p></div>
 {# Three columns, as the site's other tables: the tag, what it means for a player, and the answer it comes from. On a phone each row stacks. #}
