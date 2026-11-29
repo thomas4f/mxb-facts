@@ -76,3 +76,7 @@ dis ProjectGPB2_core64.dlo 38c556db0 38c556e5f
 dis ProjectGPB2_cam64.dlo 1ee015070 1ee01511f
 dis ProjectGPB2_fx64.dlo 1f1142d90 1f1142e3f
 ev hook-functions "objdump -d -C ProjectGPB2_core64.dlo | grep -E '^[0-9a-f]+ <.*hk_use_program'"
+# watch_thread in the core plugin: its first two instructions (xor %eax,%eax; ret) return at once, so the rest, which would
+# take the game's render thread's context and set a hardware watchpoint (DR0 = gpbikes.exe+0xf3dd08, DR7 |= 0xd0001) with
+# SetThreadContext, never runs.
+dis ProjectGPB2_core64.dlo 38c519350 38c519409

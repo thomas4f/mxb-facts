@@ -368,16 +368,16 @@ answers:
       function that writes into another process.
     evidence: '`lab/evidence/mxb-damage-1.3.0/updater.iat.txt`, `lab/evidence/mxb-damage-1.3.0/imports-absent.txt`.'
   G2:
-    verdict: Partly
+    verdict: 'Yes'
     mark: concern
     text: >-
-      At every event it swaps four of the game's OpenGL pointers and its glDrawElements import for its own code, to draw the bike bent and dirty, and puts them back when unloaded. It finds each pointer by the address it holds and the import by its name, and swaps or restores a slot only while it holds what it expects, on any game build.
+      At every event it swaps four of the game's OpenGL pointers and its glDrawElements import for its own code, to draw the bike bent and dirty, and puts them back when unloaded. It finds each pointer by the address it holds and the import by its name, and restores a slot only while it still holds its own pointer. When another plugin later takes one of those slots, it takes it back (up to 3 times an event) after checking only that the new value points to code, and calls that plugin's code on, on any game build.
     evidence: >-
       Log "hooks: glDrawRangeElementsEXT: 1 pointer(s) in the game redirected … at mxbikes.exe+0x398ca0" and the lines after it
       (`lab/results/mxb-damage-1.3.0/ride-defaults-windows/mxb_damage-logs-log_20261122_210349.txt`); the test host found glDrawElements and
       glDrawRangeElements "REDIRECTED to mxb_damage.dlo" after the frames and untouched after unload
       (`lab/results/mxb-damage-1.3.0/menu-crash-windows/host.log`).
-      The scan, the redirect, the import, the put-back and the check of its own slots (`lab/evidence/mxb-damage-1.3.0/mxb_damage.dlo.180078600-180078690.txt`, `mxb_damage.dlo.1800834f3-180083567.txt`, `mxb_damage.dlo.180085f35-180085fa5.txt`, `mxb_damage.dlo.1800b2880-1800b28cb.txt`, `mxb_damage.dlo.18008420f-18008434e.txt`, `strings-g2.txt` in the same folder).
+      The scan, the redirect, the import, the put-back and the taking back of a slot another plugin took (`lab/evidence/mxb-damage-1.3.0/mxb_damage.dlo.180078600-180078690.txt`, `mxb_damage.dlo.1800834f3-180083567.txt`, `mxb_damage.dlo.180085f35-180085fa5.txt`, `mxb_damage.dlo.1800b2880-1800b28cb.txt`, `mxb_damage.dlo.18008420f-18008434e.txt`, `strings-g2.txt` in the same folder); every VirtualProtect call (`lab/evidence/mxb-damage-1.3.0/virtualprotect.txt`, the plugin's own page: `mxb_damage.dlo.1800fe622-1800fe672.txt`, `mxb_damage.dlo.1800fe9fc-1800fea1c.txt`).
   G3:
     verdict: Partly
     mark: concern
@@ -570,7 +570,7 @@ history:
       P11 answered for rubric v5, from this card's evidence: Doesn't apply. No score change.
   - date: 29 Nov 2026
     change: >-
-      G2 re-answered for rubric v5, which gives it a middle level, from this card's evidence: Partly, Concern. Score 78 → 80.
+      G2 re-answered for rubric v5, which gives it a middle level, from this card's evidence: Yes, Concern, because it takes back a slot another plugin took after checking only that it points to code. No score change.
   - date: 29 Nov 2026
     change: >-
       C4 re-answered for rubric v5, which asks it more widely, from this card's evidence: No, Note. No score change.

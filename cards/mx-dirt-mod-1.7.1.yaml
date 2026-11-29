@@ -431,11 +431,14 @@ answers:
     verdict: Partly
     mark: concern
     text: >-
-      On a Testing track, by default, the simulation plugin rewrites two sites of the game's terrain code, redirects several game calls to itself and writes its ruts into the terrain; the look plugin redirects the terrain draw call and three OpenGL pointers. Each checks the exact bytes first and puts them back at track close, and both stay off unless `mxbikes.exe` is the one Steam build they are made for.
+      On a Testing track, by default, the simulation plugin rewrites two sites of the game's terrain code, redirects several game calls to itself and writes its ruts into the terrain; the look plugin redirects the terrain draw call, one site of its surface code (`raised_dirt_surface`) and three OpenGL pointers. Each code change checks the exact bytes first and is put back at track close; all of it, the terrain writes included, runs only when `mxbikes.exe` is the one Steam build they are made for.
     evidence: >-
       [mxdirt_patches.c lines 7-107](https://github.com/kadenball/mx-dirt-mod/blob/5c300cccd92f533e415b7258ee084feb2d35fc97/src/core/mxdirt_patches.c#L7-L107),
       [mx_dirt.c lines 1026-1031](https://github.com/kadenball/mx-dirt-mod/blob/5c300cccd92f533e415b7258ee084feb2d35fc97/src/core/mx_dirt.c#L1026-L1031),
-      [mxdirt_bootstrap.inc lines 82-97](https://github.com/kadenball/mx-dirt-mod/blob/5c300cccd92f533e415b7258ee084feb2d35fc97/src/core/mxdirt_bootstrap.inc#L82-L97),
+      [mx_dirt.c lines 789-811](https://github.com/kadenball/mx-dirt-mod/blob/5c300cccd92f533e415b7258ee084feb2d35fc97/src/core/mx_dirt.c#L789-L811),
+      [mxdirt_bootstrap.inc lines 18-31](https://github.com/kadenball/mx-dirt-mod/blob/5c300cccd92f533e415b7258ee084feb2d35fc97/src/core/mxdirt_bootstrap.inc#L18-L31),
+      [mxdirt_transport.c lines 59-69](https://github.com/kadenball/mx-dirt-mod/blob/5c300cccd92f533e415b7258ee084feb2d35fc97/src/core/mxdirt_transport.c#L59-L69),
+      [mxdirt_render_host.c lines 221-222](https://github.com/kadenball/mx-dirt-mod/blob/5c300cccd92f533e415b7258ee084feb2d35fc97/src/render/mxdirt_render_host.c#L221-L222),
       [mxdirt_render_host.c lines 1-12](https://github.com/kadenball/mx-dirt-mod/blob/5c300cccd92f533e415b7258ee084feb2d35fc97/src/render/mxdirt_render_host.c#L1-L12),
       [mxdirt_render_host.c lines 119-133](https://github.com/kadenball/mx-dirt-mod/blob/5c300cccd92f533e415b7258ee084feb2d35fc97/src/render/mxdirt_render_host.c#L119-L133);
       VirtualProtect and FlushInstructionCache imported by both (`lab/evidence/mx-dirt-mod-1.7.1/imports-core.txt`, `lab/evidence/mx-dirt-mod-1.7.1/imports-render.txt`).
@@ -637,3 +640,6 @@ history:
   - date: 29 Nov 2026
     change: >-
       C4 re-answered for rubric v5, which asks it more widely, from this card's evidence: No, Note. No score change.
+  - date: 29 Nov 2026
+    change: >-
+      G2 text corrected after an independent review of the evidence: the terrain writes are covered by the build check, not put back, and the look plugin's surface site is named; links now point at each byte check. Partly, Concern. No score change.

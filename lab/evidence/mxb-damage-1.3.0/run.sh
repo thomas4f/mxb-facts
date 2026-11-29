@@ -65,3 +65,8 @@ dis mxb_damage.dlo 180085f35 180085fa5
 dis mxb_damage.dlo 18008420f 18008434e
 dis mxb_damage.dlo 1800b2880 1800b28cb
 ev strings-g2 "objdump -s -j .rdata --start-address=0x180114548 --stop-address=0x1801145d8 mxb_damage.dlo; strings -n 6 mxb_damage.dlo | grep -E '^hooks: '"
+# G2: every call of VirtualProtect (0x180110398 in the import table). Eight are in the five functions the G2 answer names;
+# the other three (1800fe641, 1800fe672, 1800fea1c) change the protection of the plugin's own page at 0x180178000.
+ev virtualprotect "iat.py mxb_damage.dlo | grep ' KERNEL32.dll!VirtualProtect\$'; objdump -d mxb_damage.dlo | grep -E '# 0x180110398\$'"
+dis mxb_damage.dlo 1800fe622 1800fe672
+dis mxb_damage.dlo 1800fe9fc 1800fea1c

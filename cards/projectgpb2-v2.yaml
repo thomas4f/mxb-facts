@@ -255,8 +255,13 @@ sections:
       - text: >-
           Also found: the core plugin runs a watch thread that, when the game draws no new frame for two seconds, suspends the
           game's render thread, reads where it stopped and writes that to `ProjGPB2.log` ("FREEZE: no new frame for 2.2 s - render
-          thread ... at gpbikes.exe+0x186955") (`lab/evidence/projectgpb2-v2/callsites.txt`, `hang_watch` and `watch_thread`;
+          thread ... at gpbikes.exe+0x186955") (`lab/evidence/projectgpb2-v2/callsites.txt`, `hang_watch`;
           `lab/results/projectgpb2-v2/ride-defaults-windows/ProjGPB2-ProjGPB2.log`).
+        mark: note
+      - text: >-
+          Also found: the core plugin holds a function, `watch_thread`, that would set a hardware watchpoint on a game address
+          (gpbikes.exe+0xf3dd08) with SetThreadContext, but it returns at its first instruction, so none of it runs
+          (`lab/evidence/projectgpb2-v2/ProjectGPB2_core64.dlo.38c519350-38c519409.txt`).
         mark: note
       - text: >-
           Also found: about a third of the core plugin's code, the plugin functions GetInterfaceVersion, RunTelemetry and EventInit
@@ -514,8 +519,8 @@ answers:
       render thread's state and stack.
     evidence: >-
       `lab/evidence/projectgpb2-v2/ProjectGPB2_fx64.dlo.1f1262910-1f12629a5.txt`, `lab/evidence/projectgpb2-v2/strings-exhaust.txt` ("exhaust table %d - bike position at
-      +0x%x", "game version not known (image 0x%x)"); ReadProcessMemory and GetThreadContext in `hang_watch` and
-      `watch_thread` (`lab/evidence/projectgpb2-v2/callsites.txt`).
+      +0x%x", "game version not known (image 0x%x)"); ReadProcessMemory and GetThreadContext in `hang_watch`
+      (`lab/evidence/projectgpb2-v2/callsites.txt`).
   G5:
     verdict: Yes, on request
     mark: note
@@ -685,3 +690,6 @@ history:
   - date: 29 Nov 2026
     change: >-
       C4 re-answered for rubric v5, which asks it more widely, from this card's evidence: Partly, Note. No score change.
+  - date: 29 Nov 2026
+    change: >-
+      G4 evidence corrected after an independent review: the freeze watch's reads are in `hang_watch`; `watch_thread` returns at its first instruction, now an "Also found" line with its disassembly. No score change.

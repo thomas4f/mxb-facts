@@ -352,7 +352,7 @@ answers:
     text: >-
       At start-up, and again when the game asks for more OpenGL functions, it looks for the pointers to 61 OpenGL functions in the game's import table and writable memory and swaps those it finds (32 in the demo) for its own, so every draw call goes through it; through those hooks it swaps the game's material shaders for patched copies, inside its own OpenGL functions, not in the game's code. It overwrites a slot only after checking that it holds that function's address (`swap_pointers`), on any game build. In the test host 15 of the game's 16 checked OpenGL entries were redirected to it.
     evidence: >-
-      Log "hook glDrawElements: 1 pointer(s) swapped" and "materials: game program 3 -> patched program 219" (`lab/results/graphics-overhaul-2.4.0/ride-defaults-windows/overhaul-overhaul.log`); "REDIRECTED to overhaul64.dlo" (`lab/results/graphics-overhaul-2.4.0/hotkeys-windows/host.log`); `lab/evidence/graphics-overhaul-2.4.0/overhaul64.dlo.38c5824a0-38c5829d0.txt` (which memory it scans), `lab/evidence/graphics-overhaul-2.4.0/overhaul64.dlo.38c582330-38c5823d0.txt` (the swap: the compare at 38c58237a, before VirtualProtect and the write), `lab/evidence/graphics-overhaul-2.4.0/callers.txt` (its other VirtualProtect calls are the runtime's own, on its sections).
+      Log "hook glDrawElements: 1 pointer(s) swapped" and "materials: game program 3 -> patched program 219" (`lab/results/graphics-overhaul-2.4.0/ride-defaults-windows/overhaul-overhaul.log`); "REDIRECTED to overhaul64.dlo" (`lab/results/graphics-overhaul-2.4.0/hotkeys-windows/host.log`); `lab/evidence/graphics-overhaul-2.4.0/overhaul64.dlo.38c5824a0-38c5829d0.txt` (which memory it scans), `lab/evidence/graphics-overhaul-2.4.0/overhaul64.dlo.38c582330-38c5823d0.txt` (the swap: the compare at 38c58237a, before VirtualProtect and the write), `lab/evidence/graphics-overhaul-2.4.0/callers.txt` (its other VirtualProtect calls are the runtime's own, on its sections), `lab/evidence/graphics-overhaul-2.4.0/symbols.txt` (its shader swap, `materials::on_use_program`, and its `hk_` OpenGL functions).
   G3:
     verdict: Partly
     mark: concern
@@ -553,3 +553,6 @@ history:
   - date: 29 Nov 2026
     change: >-
       C4 re-answered for rubric v5, which asks it more widely, from this card's evidence: No, Note. No score change.
+  - date: 29 Nov 2026
+    change: >-
+      G2 evidence completed after an independent review: `symbols.txt` names its shader swap and OpenGL functions. No score change.
