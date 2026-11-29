@@ -19,6 +19,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)) + '/'
 FOLDERS = {'api', 'assets', 'authors', 'badge', 'cards', 'compare', 'how'}
 # A mark's words: a marked answer shows its verdict (Yes, No, Partly ...), every other state its label.
 VERDICT_STATES = ('good', 'note', 'concern', 'major', 'malware')
+# The order How it works lists the marks and states in; it must hold every state in STATES, so a new one can't be left off the page.
+LEGEND_ORDER = ('good', 'note', 'concern', 'major', 'off', 'req', 'dna', 'ny', 'nc', 'held', 'na', 'malware', 'notscored')
 
 
 class _NoHTML(markdown.Extension):
@@ -52,11 +54,16 @@ def _post(h):
     return h.replace('<table>', '<div class="tw"><table class="t">').replace('</table>', '</table></div>')
 
 
-def rule_titles(text):
-    # The numbered rules' bold titles alone ("1. **Only provable facts.** …" gives "Only provable facts"), for the one-line list.
-    return [t.rstrip('.') for t in re.findall(r'^\d+\. \*\*(.+?)\*\*', text or '', re.M)]
 
 
+def costs_to_authors(text):
+    # How it works shows how a score adds up, not the cost of every question: that list is For authors' "What earns a Good
+    # answer" (same costs, from rules/scoring.yaml), so the generated per-question table that ends
+    # rules/scores.md's "Area scores" is left out here, and how.html links that list in its place.
+    t, n = re.subn(r'Each question that can be a Concern has one cost:\n\n\| ID \| Area \| Concern by default \| Cost \|\n(?:\|.*\|\n?)+',
+                   '', text)
+    assert n == 1, 'rules/scores.md: the per-question cost table moved; update costs_to_authors()'
+    return t
 def md(text):
     _MD.reset()
     return Markup(_post(_MD.convert(text or '')))
@@ -91,12 +98,13 @@ def write_pages(SITE):
     SITEJ = json.load(open(feed + 'site.json'))
     CARDS = {f[:-5]: json.load(open(feed + 'cards/' + f)) for f in sorted(os.listdir(feed + 'cards'))}
     STATES = {s['id']: s for s in IX['states']}
+    assert set(LEGEND_ORDER) == set(STATES), 'site/render.py: LEGEND_ORDER must list every state in the feed once: ' + ', '.join(sorted(set(STATES) ^ set(LEGEND_ORDER)))
     AREAS = IX['areas']
     assert not FOLDERS & {t['id'] for t in IX['tools']}, 'a tool id is also a folder name of the site: ' + ', '.join(FOLDERS & {t['id'] for t in IX['tools']})
 
     env = Environment(loader=FileSystemLoader(HERE + 'templates'), autoescape=select_autoescape(['html']), undefined=StrictUndefined,
                       trim_blocks=True, lstrip_blocks=True)
-    env.filters.update(md=md, mdi=mdi, rule_titles=rule_titles)
+    env.filters.update(md=md, mdi=mdi, costs_to_authors=costs_to_authors)
 
     def mark(state, words=None, cost=None, tip=None, said=False, icon_only=False):
         # One mark: the state's colour and icon, and its words. The state always comes from the feed; nothing is mapped here.
@@ -183,7 +191,7 @@ def write_pages(SITE):
     ver = {f: digest(open(HERE + 'static/' + f, 'rb').read()) for f in ('site.css', 'site.js')}
     ver['icons.css'] = digest(icons_css.encode())
     env.globals['asset'] = lambda f: f'assets/{f}?v={ver[f]}'
-    env.globals.update(copy_block=copy_block, WORDMARK=Markup(wordmark_html()), HERO_LOGO=Markup(hero_html()), DARK=DARK, mark=mark, answer_mark=answer_mark, changed_marks=changed_marks, tag=tag, IX=IX, SITE=SITEJ, STATES=STATES, AREAS=AREAS,
+    env.globals.update(copy_block=copy_block, WORDMARK=Markup(wordmark_html()), HERO_LOGO=Markup(hero_html()), DARK=DARK, mark=mark, answer_mark=answer_mark, changed_marks=changed_marks, tag=tag, IX=IX, SITE=SITEJ, STATES=STATES, LEGEND_ORDER=LEGEND_ORDER, AREAS=AREAS,
                        area_name={a['id']: a['name'] for a in AREAS}, money={m['label']: m for m in IX['money']})
 
     out = SITE

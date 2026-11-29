@@ -5,7 +5,7 @@ Which tools get a card:
 - every tool someone requests (an issue), in the order requested: that part is a rule;
 - beyond requests, every other tool on mxb-mods.com and gpb-mods.com that runs on a player's PC (a plugin, an app, an installer), in the order the maintainer picks: that part is a choice, and this file shows it.
 
-Every tool here has an entry in `registry/tools.json` (its slug is the Registry column), so the weekly "Update inventory" run follows its page and its newest release, and "Analyse a tool" offers it. Authors aren't told before their tool's card is published, except about a security problem (rule 9). They can send a correction afterwards, like anyone else.
+Every tool here has an entry in `registry/tools.json` (its slug is the Registry column), so the daily "Update inventory" run follows its page and its newest release, and "Analyse a tool" offers it. Authors aren't told before their tool's card is published, except about a security problem (rule 9). They can send a correction afterwards, like anyone else.
 
 ## Requests
 
@@ -14,6 +14,10 @@ Requested tools and releases, oldest first. Link the issue; remove the line when
 | Tool | Version | Issue | Note |
 |---|---|---|---|
 | GP Bikes Content Manager (GP Bikes) | The newest when it runs | Requested by the maintainer, 20 Nov 2026 | [gpb-mods.com page](https://gpb-mods.com/gp-bikes-content-manager-by-fixxer-1001/), by FIXXER 1001. A large desktop app (C#/WPF). Registry `gpb-content-manager`. On hold: too big for now (the maintainer's choice) |
+
+## Re-checks for new questions
+
+A card asked an older rubric than the current one (its `asked` field) shows the questions added since as "Not asked yet" ([rules/questions.md](../rules/questions.md#when-a-question-is-added-or-changed)); every build lists those cards. Each gets a re-check in place: the questions added or changed since, answered from its own evidence or a new check, then `asked` raised. Order: the maintainer's choice; until one is set here, each tool's newest card first.
 
 ## To analyse
 

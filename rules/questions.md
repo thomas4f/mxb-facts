@@ -1,14 +1,20 @@
 # Same questions for every tool
 
-Every card answers every question below, each in its area's section of the card's answers and evidence. The page build stops if a card misses one, so nothing checked on one tool goes unchecked on another.
+Every card answers every question below, each in its area's section of the card's answers and evidence. The page build stops if a card misses one, so nothing checked on one tool goes unchecked on another. The one exception is a question added after a card's analysis, below.
 
 The tables on this page are written by the build from [`scoring.yaml`](scoring.yaml), the one file that holds every question, mark, cost, tag, threshold and Money label; a change is made there, never in the tables.
 
-When a new check is made on any tool, it is added as a new question first, and then answered for every card before the page is published again.
+When a new check is made on any tool, it is added as a new question first.
+
+### When a question is added or changed
+
+A question comes in a rubric version (its table row says which), and each card names the version whose questions it was asked (its `asked` field). Every card analysed from then on answers the new question. A card analysed before shows it as **Not asked yet**, in grey, and it costs nothing, because the analysis didn't skip it: it didn't exist yet. Its score stays what that analysis gave. A question asked more widely, or given a middle level, keeps the answers it has, and each says under its mark how the question changed since. Each such card is re-checked: the re-check answers what's missing from the card's own evidence, or with a new check where that doesn't settle it, gives each answer a Card history row, and raises `asked`. The build refuses an answer to a question added after the card's `asked` version, and a missing answer to any other.
+
+A question that is only reworded, with no answer changing, is neither: the wording is fixed and nothing else moves (rules/template.md, "How a comment is decided", step 3).
 
 ## Key questions
 
-Most players won't read every question, so each card starts with ten key questions, ordered by the highest cost among the answers they come from (`rules/scores.md`), and by area where two are equal. They aren't separate checks: each one is answered from the full questions it lists below. Its mark is the strongest mark among those answers (Concern before Note before Good), except where the Mark column says Best: there any one good answer settles it, so the best mark counts. "Not checked", "Not allowed" and "Doesn't apply" don't count. The build refuses a key answer whose sources or mark don't match. Where one key question covers different behaviours, a source that is a Concern must be named in its answer: K5's answer says "gets around" whenever G12 is a Concern, so a tool that gets around a game check doesn't read like one that only changes game memory. The full answers stay on the card, in the area sections of the full report.
+Most players won't read every question, so each card starts with ten key questions, ordered by the highest cost among the answers they come from (`rules/scores.md`), and by area where two are equal. They aren't separate checks: each one is answered from the full questions it lists below. Its mark is the strongest mark among those answers (Concern before Note before Good), except where the Mark column says Best: there any one good answer settles it, so the best mark counts. "Not checked", "Not allowed", "Doesn't apply" and "Not asked yet" don't count. The build refuses a key answer whose sources or mark don't match. Where one key question covers different behaviours, a source that is a Concern must be named in its answer: K5's answer says "gets around" whenever G12 is a Concern, so a tool that gets around a game check doesn't read like one that only changes game memory. The full answers stay on the card, in the area sections of the full report.
 
 <!-- rules/scoring.yaml: keys. Edit that file, not this table: the build writes it. -->
 | Key | Key question | Short | From | Mark |
@@ -32,14 +38,18 @@ Each answer starts with a mark, then one of these verdicts, then a short reason.
 - **Yes** or **No**: with the tool's default settings, as it installs. "By default" means without any choice you make: no setting you turn on, no folder you pick, no button you click.
 - **Yes, not by default.** It happens only after a choice that isn't the default: a setting you turn on, a folder you pick, a mode you start. The answer names the choice. So a question never says "by default" itself: the verdict does.
 - **Yes, on request.** It happens only when you start that very action, each time: a button you click, a dialog you confirm.
-- **Partly**: Yes for one part of what the question asks and No for the rest, with default settings; the answer names both parts. The table's Partly column gives its mark: a Note, or a Concern on P3 and G3, where it costs points. Where the column also says what Partly means on that question (P3, P4, G3, G6), Partly means exactly that, and every Partly answer on a card shows it. Where the column says None, the question has no Partly: a tool connects, runs in the game, opens other people's content or costs money, or it doesn't; any part of the release whose source isn't public makes T1 No, and any claim its code contradicts makes T2 Yes. For T1, prebuilt program files (executables, libraries, plugins, native modules) in the release or the repository count as public source only when their source at that exact version is public (the tool's own source at the commit, or a named open-source project and version, such as an Electron or NSIS release), or when they are the runtime of the platform the tool runs on (Windows, Steam, the game), named on the line. Any other prebuilt file makes T1 No. The T1 answer lists every prebuilt file found and where its source is; data files such as images and fonts aren't program files.
-- **Not checked.** or **Not allowed.** with the reason, when we didn't check, or the tool's licence forbids the analysis. **Doesn't apply.** only for P3, when there is no updater.
+- **Partly**: Yes for one part of what the question asks and No for the rest, with default settings; the answer names both parts. The table's Partly column gives its mark: a Note, or a Concern, where it costs points. Where the column also says what Partly means on that question, Partly means exactly that, and every Partly answer on a card shows it. Where the column says None, the question has no Partly: a tool connects, runs in the game, opens other people's content or costs money, or it doesn't; any part of the release whose source isn't public makes T1 No, and any claim its code contradicts makes T2 Yes. For T1, prebuilt program files (executables, libraries, plugins, native modules) in the release or the repository count as public source only when their source at that exact version is public (the tool's own source at the commit, or a named open-source project and version, such as an Electron or NSIS release), or when they are the runtime of the platform the tool runs on (Windows, Steam, the game), named on the line. Any other prebuilt file makes T1 No. The T1 answer lists every prebuilt file found and where its source is; data files such as images and fonts aren't program files.
+- **Not checked.** or **Not allowed.** with the reason, when we didn't check, or the tool's licence forbids the analysis. **Doesn't apply.** only where a question allows it: P3, when there is no updater, and P11, when it downloads no mods. **Not asked yet.** is never written on a card: the build shows it for a question added after the card's analysis (below).
 
-The mark comes from the table, not from judgement, so the same answer gets the same mark on every card. The Yes and No columns give the mark for that verdict; where a cell names a condition, the first mark applies unless the condition holds. "Yes, not by default" and "Yes, on request" take the Yes column's mark; where a cell says "Note if only on request", "Yes, on request" is a Note and every other Yes a Concern, and the build checks that. For the other conditions the card's answer says why the condition holds, and the build checks only that the mark is one the cell allows. **Partly** takes the mark in its column. "Not checked", "Not allowed" and "Doesn't apply" carry no mark.
+The mark comes from the table, not from judgement, so the same answer gets the same mark on every card. The Yes and No columns give the mark for that verdict; where a cell names a condition, the first mark applies unless the condition holds. "Yes, not by default" and "Yes, on request" take the Yes column's mark; where a cell says "Note if only on request", "Yes, on request" is a Note and every other Yes a Concern, and the build checks that. For the other conditions the card's answer says why the condition holds, and the build checks only that the mark is one the cell allows. **Partly** takes the mark in its column. "Not checked", "Not allowed", "Doesn't apply" and "Not asked yet" carry no mark.
 
-Only Concerns by default cost points (see "Marks and scores" in the template); "Yes, not by default" and "Yes, on request" never do, and Partly does only on P3 and G3.
+Only Concerns by default cost points (see "Marks and scores" in the template); "Yes, not by default" and "Yes, on request" never do, and Partly does only where its column says Concern.
 
 "Traced" means the release files can be tied to the public source: T3 or T4 is Yes. A hash the author publishes doesn't count.
+
+For P11, checked means all three: the mod is downloaded over HTTPS, matched to a hash that doesn't come from the same place as the file, and the tool asks before installing an .exe or .dll that comes with it.
+
+For D5, a connection counts through a port the tool opens on your PC or, by UPnP or similar, on your router. A port only your PC can reach counts too when any website open in your browser can read from it or send it something the tool acts on.
 
 P1 counts antivirus engines only, with fixed thresholds, because packers and unsigned files are often flagged by a few engines:
 
@@ -67,18 +77,20 @@ Areas, and the questions within each area, are listed most critical first: what 
 | P7 | Your PC and files | Does it write into the game's folders beyond its own plugin and settings? | Note; Concern if, by default, it adds content you didn't pick | Good | Note |
 | P8 | Your PC and files | Does uninstalling leave changes behind? | Note; Concern if changes to Windows or to files that aren't its own stay | Good | Note |
 | P9 | Your PC and files | Did the analysis find signs of malware: code that is hidden, disguised, or does something the tool doesn't show you? | Concern; a second check must confirm it | Good | Note |
+| P10 | Your PC and files | Does it ask Windows for administrator rights, or install a service or driver? (added in rubric v5) | Concern; Note if only on request | Good | Note: only its installer or uninstaller asks, while it installs or removes the tool |
+| P11 | Your PC and files | Are mods it downloads for you checked before they are installed? (added in rubric v5) | Good | Concern | Concern: some of its sources are checked and others aren't, or the only hash comes from the same place as the file |
 | D1 | Your data | Does it connect to the internet? | Note | Good | None |
 | D2 | Your data | Is anything about you or your game sent (not counting a plain update check)? | Concern | Good | Note |
 | D3 | Your data | Is an identifier sent (install ID, machine ID, Steam ID, GUID)? | Concern; Note if the only identifier is a random install ID the tool makes itself | Good | Note |
 | D4 | Your data | Is other players' data sent? | Concern | Good | Note |
-| D5 | Your data | Does it run a local web server that any website open in your browser can read? | Concern | Good | Note |
+| D5 | Your data | Does it accept connections from other devices or the internet? (rubric v5 widened it from websites in your browser to any connection from outside your PC) | Concern | Good | Concern: only devices on your own network can connect (it listens on every network interface, unless a firewall stops them), not the internet or a website in your browser |
 | D6 | Your data | Does it read other programs' files or data on your PC? | Note; Concern if it reads other people's data | Good | Note |
 | D7 | Your data | Is data about its users published? | Concern | Good | Note |
 | D8 | Your data | Can every connection it makes be switched off? | Good | Concern; Note if what has no switch carries nothing about you | Note |
 | D9 | Your data | Does it need, or create, an online account? | Concern | Good | Note |
 | D10 | Your data | Does it share your game data with other programs on your PC? | Note; Concern if any program can read your identifiers or other riders' data from it | Good | Note |
 | G1 | Your game | Does it inject code into the game from another program? | Concern | Good | Note |
-| G2 | Your game | Does it change the game's code or memory (hooks, patches, pointer swaps, writing records)? | Concern | Good; Note if a tool it runs or installs by default does | Note |
+| G2 | Your game | Does it change the game's code or memory (hooks, patches, pointer swaps, writing records)? (rubric v5 gave it a middle level, Partly, for a tool that checks what it changes first) | Concern | Good; Note if a tool it runs or installs by default does | Concern: before every change it checks that what it changes is what it expects (the game build, or the bytes, call or pointer it replaces), and leaves the game alone where it differs |
 | G3 | Your game | Does it change the game while you're on online servers? | Concern | Good; Note if a tool it runs or installs by default does | Concern: it changes only what you see on your own screen, not physics, timing, lap data or what the game sends |
 | G4 | Your game | Does it read the game's memory outside the plugin interface? | Note | Good | Note |
 | G5 | Your game | Does it take over the game window's input, or press keys for you? | Concern; Note if it only takes input for its own menu or for buttons you click | Good | Note |
@@ -92,7 +104,7 @@ Areas, and the questions within each area, are listed most critical first: what 
 | C1 | Creators' content | Does it decrypt protected content? | Concern | Good | Note |
 | C2 | Creators' content | Does it save copies of other people's models or textures as files? | Concern | Good | Note |
 | C3 | Creators' content | Does it share other people's content with the protection removed? | Concern | Good | Note |
-| C4 | Creators' content | Does it credit third-party code it ships? | Good | Note | Note |
+| C4 | Creators' content | Does it credit the third-party code and assets it ships? (rubric v5 widened it from code to assets) | Good | Note | Note |
 | C5 | Creators' content | Does it open other people's mods, paints, tracks or models (files, or the game's copy outside the plugin interface)? | Note | Good | None |
 | T1 | Transparency | Is the full source of the analysed release public? | Good | Concern | None |
 | T2 | Transparency | Do its docs say something its code doesn't do, on a point these questions ask about? | Concern; Note if each such line describes riskier behaviour than the code has | Good | None |
@@ -131,10 +143,14 @@ The front page shows each tool as a row of tags instead of its ten answers, so a
 | P6 | Yes | Changes Windows settings | Critical | monitor-cog | It changes how Windows is set up beyond its own entries, which can affect other programs and may stay after you remove it. |
 | P7 | Yes | Changes game files | Critical | folder-pen | By default it adds content to the game's folders that you didn't pick. |
 | P8 | Yes | Leaves changes behind | Critical | footprints | Removing it doesn't undo everything it did; the answer lists what stays. |
+| P10 | Yes | Runs as administrator | Critical | user-cog | It asks Windows for administrator rights each time it runs, or installs a service or driver, so whatever it does can reach all of Windows, not only your own files and settings. |
+| P11 | No | Unchecked mod downloads | Critical | package-x | Mods it downloads for you are installed without a check that they are the files their authors published, so a tampered download, or a program inside one, would not be caught. |
+| P11 | Partly | Mod downloads partly checked | Critical | package-search | Mods it downloads are checked for some sources or in some ways but not all, so some tampering would not be caught; the answer says which part is missing. |
 | D2 | Yes | Sends your data | Critical | send | Something about you or your game leaves your PC; the answer says what and to whom. |
 | D3 | Yes | Sends an identifier | Critical | fingerprint | An identifier is sent that can link your sessions together over time, beyond a random install ID the tool makes itself. |
 | D4 | Yes | Sends other players' data | Critical | users | Data about other riders in your session leaves your PC, without them having chosen this tool. |
-| D5 | Yes | Open local web server | Critical | server | Any website open in your browser can read what the local server shares while the tool runs. |
+| D5 | Yes | Reachable from outside | Critical | server | Someone on the internet, or any website open in your browser, can connect to it while it runs: read what it shares, or send it something it acts on. |
+| D5 | Partly | Open to your network | Critical | network | Other devices on your own network can connect to it while it runs, unless a firewall stops them; the internet and websites can't. |
 | D6 | Yes | Reads other people's data | Critical | file-search | It reads other people's data on your PC, such as from other programs' files. |
 | D7 | Yes | Publishes riders' data | Critical | megaphone | Data about its users is made public, where anyone can see it. |
 | D8 | No | No off switch | Critical | power-off | At least one connection that carries something about you can't be turned off; you can only stop using the tool. |
@@ -142,6 +158,7 @@ The front page shows each tool as a row of tags instead of its ten answers, so a
 | D10 | Yes | Shares identifiers locally | Critical | share-2 | Any program on your PC can read your identifiers or other riders' data from it. |
 | G1 | Yes | Injects into the game | Critical | syringe | Another program puts code into the running game, rather than the game loading it as a plugin. |
 | G2 | Yes | Changes game memory | Critical | memory-stick | It changes the game's own code or memory while it runs, beyond what the plugin interface offers. |
+| G2 | Partly | Changes game memory after a check | Critical | cpu | It changes the game's own code or memory, but before each change checks that it finds exactly what it expects, and leaves the game alone where it doesn't. |
 | G3 | Yes | Changes the game online | Critical | globe | It changes how the game behaves on online servers, in physics, timing or what the game sends, which can affect the other riders on the server. |
 | G3 | Partly | Changes what you see online | Critical | scan-eye | It changes only what you see on your own screen while you're online, not physics, timing or what the game sends. |
 | G12 | Yes | Gets around a game check | Critical | shield-off | It gets around a check the game makes, such as a version or licence check or anti-cheat. |

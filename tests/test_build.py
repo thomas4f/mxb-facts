@@ -97,9 +97,11 @@ A = with_(D3=('!', 'Yes'))
 sp = B['concern_span'](['D3'], A, B['charges'](A), 'D')
 check('a severe Concern is filled', sp and 'bad hi' in sp[1], sp)
 
-# Partly on P3 and G3 is a Concern; other Partly answers are Notes.
-check('P3 and G3 Partly can only be a Concern', B['QMARK']['P3']['Partly'] == {'!'} and B['QMARK']['G3']['Partly'] == {'!'})
-check('other Partly answers are Notes', all(B['QMARK'][q]['Partly'] == {'~'} for q in B['QIDS'] if q not in ('P3', 'G3')))
+# Partly is a Concern where scoring.yaml says "partly: concern" (P3, G3 and since v5 P11, D5, G2); other Partly answers are Notes.
+check('P3, G3, P11, D5 and G2 Partly can only be a Concern', all(B['QMARK'][q]['Partly'] == {'!'} for q in ('P3', 'G3', 'P11', 'D5', 'G2')))
+check('other Partly answers are Notes', all(B['QMARK'][q]['Partly'] == {'~'} for q in B['QIDS'] if q not in B['PARTLYC']))
+check('a checked game patch (G2 Partly) costs 10 and a plain one 25', B['qcost']('G2', 'Partly') == 10 and B['qcost']('G2', 'Yes') == 25)
+check('a port only your network reaches (D5 Partly) costs 15, a website 40', B['qcost']('D5', 'Partly') == 15 and B['qcost']('D5', 'Yes') == 40)
 
 # A choice you make never costs points (rule 5), but shows as an optional tag.
 A = with_(G2=('!', 'Opt'), P4=('~', 'Req'))
@@ -188,7 +190,7 @@ check('each area has one name: its report section is named after it', all(B['SEC
 
 # For authors: the "Good when" column comes from the mark table, with the condition that makes a Good answer a Note.
 check('Good when P3 is "Yes"', B['goodwhen']('P3') == 'Yes')
-check('Good when P1 keeps its Note condition', B['goodwhen']('P1') == "No (Note if a file players download isn't on VirusTotal)", B['goodwhen']('P1'))
+check('Good when P1 is just the verdict, its Note condition stays in the questions table', B['goodwhen']('P1') == 'No', B['goodwhen']('P1'))
 check('every question has a Good answer for authors', all(B['goodwhen'](q) for q in B['QIDS']))
 
 
@@ -218,7 +220,7 @@ def made_up_card():
     for q in B['QIDS']:
         v = next(v for v, c in B['QCELL'][q].items() if c.startswith('Good'))
         answers[q] = {'verdict': v, 'mark': 'good', 'text': 'Made up.', 'evidence': 'https://example.com/evidence'}
-    return {'tool': 'Example', 'version': '1.0', 'summary': 'A made-up tool for the tests.',
+    return {'tool': 'Example', 'version': '1.0', 'asked': B['RUBRICV'], 'summary': 'A made-up tool for the tests.',
             'header': {'What it is': 'A made-up tool.', 'In one line': 'A made-up tool', 'Category': B['CATS'][0], 'Author': 'Nobody (made up)',
                        'Game': 'MX Bikes', 'mxb-mods.com': 'None found', 'Homepage': 'None found', 'GitHub': 'None found',
                        'Version analysed': '1.0', 'Analysed on': '1 Jan 2026', 'Method': 'Made up: `claude-example`, medium effort.'},
@@ -228,6 +230,33 @@ def made_up_card():
 
 
 check('a made-up card with every answer Good passes the card checks', bool(B['check_card']('t.yaml', made_up_card())))
+
+
+# A question added after a card's analysis (rules/questions.md, "When a question is added or changed"): the card was asked an
+# older rubric, so it shows that question as "Not asked yet", which costs nothing; every other question it must answer.
+def asked_card(asked, drop=(), keep=True):
+    d = made_up_card()
+    d['asked'] = asked
+    for q in drop:
+        del d['answers'][q]
+    try:
+        return B['check_card']('t.yaml', d)
+    except AssertionError as e:
+        return str(e)
+
+
+_new = sorted(B['QADDED'])
+_prev = 'v' + str(B['RUBRICN'] - 1)
+_c = asked_card(_prev, _new)
+check('a card asked an older rubric may leave out the questions added since', isinstance(_c, dict), _c)
+check('...and shows each as "Not asked yet", with no mark', isinstance(_c, dict) and all(_c['A'][q] == (None, 'NY') and _c['rows'][q].startswith('Not asked yet. ') for q in _new))
+check('...which costs nothing and isn\'t open', isinstance(_c, dict) and not set(_new) & set(_c['SETS']))
+check('...and adds no notice under the score: each such answer shows Not asked yet itself', isinstance(_c, dict) and B['scored'](_c['A'])['why'] == [])
+check('a card asked the current rubric must answer every question', 'unanswered' in str(asked_card(B['RUBRICV'], _new[:1])))
+check('a card asked an older rubric must still answer the questions it was asked', 'unanswered' in str(asked_card(_prev, _new + ['P1'])))
+check('a card can\'t answer a question added after the rubric it was asked; it raises asked', 'raise asked' in str(asked_card(_prev)))
+check('a card can\'t be asked a rubric after the current one', 'after the current' in str(asked_card('v' + str(B['RUBRICN'] + 1))))
+check('every question added or changed says in which rubric, and a changed one how', all(1 < n <= B['RUBRICN'] for n in list(B['QADDED'].values()) + list(B['QCHANGED'].values())) and set(B['QCHANGE']) == set(B['QCHANGED']))
 
 # A Yes on P9 (signs of malware) is confirmed by a second check, and only such an answer has one.
 def second_refused(p9):

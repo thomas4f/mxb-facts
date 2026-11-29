@@ -6,7 +6,7 @@ lookups (vt/results.json).
 import datetime, importlib.util, json, jsonschema, os, re, subprocess, urllib.parse
 from rules import (
     ANS, AREAN, DNA, HEADER, HELD, KEYS, KMODE, KNAMES, NOPARTLY, ONREQ, QIDS, QMARK, QTXT, RANK, ROOT, SECOND,
-    SCHEMA, SECTIONS, SYM, WITHHELD_EV, WITHHELD_LIM, ans_md, charges, concern_span, heldq, money, verdict, withheld_error)
+    QADDED, RUBRICN, SCHEMA, SECTIONS, SYM, WITHHELD_EV, WITHHELD_LIM, ans_md, charges, concern_span, heldq, money, verdict, withheld_error)
 def glance(A,G,held=()):
     # What each area shows: a scored area's score (rules/scores.md), and the Money label from M1 and M2. A tool that isn't
     # scored, or shows signs of malware, gets no numbers at all, its areas included.
@@ -41,9 +41,18 @@ def answer_rows(f,d,held):
     # Every answer as one line: its mark, verdict and text ({question: line}), in the order the areas show them, checked
     # against the rules.
     rows={}
-    missing=[q for q in QIDS if q not in d['answers']]; extra=[q for q in d['answers'] if q not in QTXT]
+    # The card answers the questions of the rubric version it was asked (rules/questions.md, "When a question is added"): one
+    # added since is "Not asked yet" until the tool's next re-check, and costs nothing; every other question is answered.
+    asked=int(d['asked'][1:])
+    assert asked<=RUBRICN, f+': asked '+d['asked']+', a rubric version after the current one'
+    later=[q for q in QIDS if QADDED.get(q,0)>asked]
+    missing=[q for q in QIDS if q not in d['answers'] and q not in later]; extra=[q for q in d['answers'] if q not in QTXT]
     assert not missing, f+': unanswered '+', '.join(missing)
     assert not extra, f+': unknown question '+', '.join(extra)
+    early=[q for q in later if q in d['answers']]
+    assert not early, f+': answers '+', '.join(early)+', added after the questions it was asked ('+d['asked']+'); once every question is answered, raise asked'
+    for q in later:
+        d['answers'][q]={'verdict':'Not asked yet','text':f'Added to the questions in rubric v{QADDED[q]}, after this analysis; the tool\'s next re-check answers it.','evidence':'-'}
     for i in [q for k in SECTIONS.values() if k for q in QIDS if q[0]==k]:
         x=d['answers'][i]; ev=x['evidence']
         e=withheld_error(i,x); assert not e, f+': '+e
@@ -103,7 +112,7 @@ def bare_version(v):
     return v[1:] if v[:1] in 'vV' and v[1:2].isdigit() else v
 
 def pending_versions(card_versions, newest_card_iso, sources):
-    # The releases the weekly inventory has seen (registry/releases.json, one entry per place the tool publishes) that are newer
+    # The releases the daily inventory has seen (registry/releases.json, one entry per place the tool publishes) that are newer
     # than the tool's newest card and have no card yet, under the version as published and without its leading v. A source
     # without a date, or dated on or before the newest card's analysis, is not "newer": an old or lagging entry gets nothing.
     out=set()
@@ -115,8 +124,8 @@ def pending_versions(card_versions, newest_card_iso, sources):
         out|={v,bare_version(v)}
     return sorted(out)
 def newer_releases(card_versions, card_hashes, newest_card_iso, sources):
-    # The releases the weekly inventory has seen that are newer than the tool's newest card, for the "newer release" notice on
-    # its pages: one per place it publishes, newest first. Newer by the weekly run's own rule (tools/releases_fetch.py): none
+    # The releases the daily inventory has seen that are newer than the tool's newest card, for the "newer release" notice on
+    # its pages: one per place it publishes, newest first. Newer by the daily run's own rule (tools/releases_fetch.py): none
     # of its files is one a card lists, and its version is none a card has; and, as for the badges, dated after the newest
     # card's analysis, so an old or lagging entry gets nothing. A mods-site post names no version: its file's SHA-256 decides,
     # and a place with neither a version nor a hash (Mega, Drive) can't show anything.

@@ -169,7 +169,7 @@ test('every answer shows its mark\'s word, not only a colour or an icon', async 
   await page.goto('pitbox/');
   const words = (await page.locator('[id^="q-"] .v .st').allTextContents()).map((w) => w.trim());
   expect(words.length).toBeGreaterThan(40);
-  for (const w of words) expect(w).toMatch(/^(Good|Note|Concern|Major|Signs of malware|Off by default|On request|Not checked|Held back|Not allowed|Doesn't apply)\b/);
+  for (const w of words) expect(w).toMatch(/^(Good|Note|Concern|Major|Signs of malware|Off by default|On request|Not checked|Held back|Not allowed|Doesn't apply|Not asked yet)\b/);
 });
 
 test('the theme button is on screen on a phone', async ({ page }) => {
@@ -270,7 +270,7 @@ test('the home page says how scores read beside the count, and points to the mar
 test('the footer has its two groups of links and the licence line', async ({ page }) => {
   await page.goto('');
   const f = page.locator('footer');
-  for (const n of ['Suggest a correction', 'Discuss a tool', 'Discuss the site', 'Request a tool', 'Suggest a question', 'Source on GitHub', 'Data feed']) await expect(f.getByRole('link', { name: n })).toBeVisible();
+  for (const n of ['Request a tool', 'Suggest a question', 'Discuss the site', 'Source on GitHub', 'Data feed']) await expect(f.getByRole('link', { name: n })).toBeVisible();
   await expect(f).toContainText('Cards and data CC BY 4.0');
 });
 

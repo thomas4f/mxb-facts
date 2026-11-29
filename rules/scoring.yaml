@@ -40,6 +40,10 @@ keys:
 # partly: concern (Partly is a Concern and costs points), or never (the question has no Partly); otherwise Partly is a Note.
 # partly_means: what Partly means on that question, where it isn't just "Yes for one part and No for the rest"; the tables and
 # every Partly answer on a card show it, so the question itself stays one plain question like the others.
+# added / changed: the rubric version a question was added in, or last changed in (change: how, in a few words). A card answers the
+# questions of the version it was asked (its "asked" field); a question added later shows as "Not asked yet" and costs nothing, and
+# an answer to a question changed later says how it changed, until the tool's next re-check (rules/questions.md, "When a question
+# is added or changed").
 # doesnt_apply: true lets the answer be "Doesn't apply". note_on_request: true makes "Yes, on request" a Note and every other Yes a Concern.
 # Text may hold Markdown (`code`, links); the build escapes | and < for the tables.
 questions:
@@ -87,6 +91,21 @@ questions:
     # A Yes here replaces the whole score, so a second check with another method must confirm it before the card is published.
     second_check: true
     no_mark: Good
+  P10:
+    text: Does it ask Windows for administrator rights, or install a service or driver?
+    added: v5
+    yes_mark: Concern
+    note_on_request: true   # "Yes, on request" is a Note, every other Yes a Concern; the build checks it
+    no_mark: Good
+    partly_means: only its installer or uninstaller asks, while it installs or removes the tool
+  P11:
+    text: Are mods it downloads for you checked before they are installed?
+    added: v5
+    yes_mark: Good
+    no_mark: Concern
+    partly: concern
+    partly_means: some of its sources are checked and others aren't, or the only hash comes from the same place as the file
+    doesnt_apply: true
   D1:
     text: Does it connect to the internet?
     yes_mark: Note
@@ -105,9 +124,13 @@ questions:
     yes_mark: Concern
     no_mark: Good
   D5:
-    text: Does it run a local web server that any website open in your browser can read?
+    text: Does it accept connections from other devices or the internet?
+    changed: v5
+    change: widened it from websites in your browser to any connection from outside your PC
     yes_mark: Concern
     no_mark: Good
+    partly: concern
+    partly_means: only devices on your own network can connect (it listens on every network interface, unless a firewall stops them), not the internet or a website in your browser
   D6:
     text: Does it read other programs' files or data on your PC?
     yes_mark: Note; Concern if it reads other people's data
@@ -134,8 +157,12 @@ questions:
     no_mark: Good
   G2:
     text: Does it change the game's code or memory (hooks, patches, pointer swaps, writing records)?
+    changed: v5
+    change: gave it a middle level, Partly, for a tool that checks what it changes first
     yes_mark: Concern
     no_mark: Good; Note if a tool it runs or installs by default does
+    partly: concern
+    partly_means: before every change it checks that what it changes is what it expects (the game build, or the bytes, call or pointer it replaces), and leaves the game alone where it differs
   G3:
     text: Does it change the game while you're on online servers?
     yes_mark: Concern
@@ -193,7 +220,9 @@ questions:
     yes_mark: Concern
     no_mark: Good
   C4:
-    text: Does it credit third-party code it ships?
+    text: Does it credit the third-party code and assets it ships?
+    changed: v5
+    change: widened it from code to assets
     yes_mark: Good
     no_mark: Note
   C5:
@@ -275,10 +304,14 @@ tags:
   - {from: P6, answer: "Yes", tag: Changes Windows settings, kind: Critical, icon: monitor-cog, means: "It changes how Windows is set up beyond its own entries, which can affect other programs and may stay after you remove it."}
   - {from: P7, answer: "Yes", tag: Changes game files, kind: Critical, icon: folder-pen, means: "By default it adds content to the game's folders that you didn't pick."}
   - {from: P8, answer: "Yes", tag: Leaves changes behind, kind: Critical, icon: footprints, means: "Removing it doesn't undo everything it did; the answer lists what stays."}
+  - {from: P10, answer: "Yes", tag: Runs as administrator, kind: Critical, icon: user-cog, means: "It asks Windows for administrator rights each time it runs, or installs a service or driver, so whatever it does can reach all of Windows, not only your own files and settings."}
+  - {from: P11, answer: "No", tag: Unchecked mod downloads, kind: Critical, icon: package-x, means: "Mods it downloads for you are installed without a check that they are the files their authors published, so a tampered download, or a program inside one, would not be caught."}
+  - {from: P11, answer: "Partly", tag: Mod downloads partly checked, kind: Critical, icon: package-search, means: "Mods it downloads are checked for some sources or in some ways but not all, so some tampering would not be caught; the answer says which part is missing."}
   - {from: D2, answer: "Yes", tag: Sends your data, kind: Critical, icon: send, means: "Something about you or your game leaves your PC; the answer says what and to whom."}
   - {from: D3, answer: "Yes", tag: Sends an identifier, kind: Critical, icon: fingerprint, means: "An identifier is sent that can link your sessions together over time, beyond a random install ID the tool makes itself."}
   - {from: D4, answer: "Yes", tag: Sends other players' data, kind: Critical, icon: users, means: "Data about other riders in your session leaves your PC, without them having chosen this tool."}
-  - {from: D5, answer: "Yes", tag: Open local web server, kind: Critical, icon: server, means: "Any website open in your browser can read what the local server shares while the tool runs."}
+  - {from: D5, answer: "Yes", tag: Reachable from outside, kind: Critical, icon: server, means: "Someone on the internet, or any website open in your browser, can connect to it while it runs: read what it shares, or send it something it acts on."}
+  - {from: D5, answer: "Partly", tag: Open to your network, kind: Critical, icon: network, means: "Other devices on your own network can connect to it while it runs, unless a firewall stops them; the internet and websites can't."}
   - {from: D6, answer: "Yes", tag: Reads other people's data, kind: Critical, icon: file-search, means: "It reads other people's data on your PC, such as from other programs' files."}
   - {from: D7, answer: "Yes", tag: Publishes riders' data, kind: Critical, icon: megaphone, means: "Data about its users is made public, where anyone can see it."}
   - {from: D8, answer: "No", tag: No off switch, kind: Critical, icon: power-off, means: "At least one connection that carries something about you can't be turned off; you can only stop using the tool."}
@@ -286,6 +319,7 @@ tags:
   - {from: D10, answer: "Yes", tag: Shares identifiers locally, kind: Critical, icon: share-2, means: "Any program on your PC can read your identifiers or other riders' data from it."}
   - {from: G1, answer: "Yes", tag: Injects into the game, kind: Critical, icon: syringe, means: "Another program puts code into the running game, rather than the game loading it as a plugin."}
   - {from: G2, answer: "Yes", tag: Changes game memory, kind: Critical, icon: memory-stick, means: "It changes the game's own code or memory while it runs, beyond what the plugin interface offers."}
+  - {from: G2, answer: "Partly", tag: Changes game memory after a check, kind: Critical, icon: cpu, means: "It changes the game's own code or memory, but before each change checks that it finds exactly what it expects, and leaves the game alone where it doesn't."}
   - {from: G3, answer: "Yes", tag: Changes the game online, kind: Critical, icon: globe, means: "It changes how the game behaves on online servers, in physics, timing or what the game sends, which can affect the other riders on the server."}
   - {from: G3, answer: "Partly", tag: Changes what you see online, kind: Critical, icon: scan-eye, means: "It changes only what you see on your own screen while you're online, not physics, timing or what the game sends."}
   - {from: G12, answer: "Yes", tag: Gets around a game check, kind: Critical, icon: shield-off, means: "It gets around a check the game makes, such as a version or licence check or anti-cheat."}
@@ -312,7 +346,7 @@ tags:
 # in a group counts. A change to any number here is a new version: it rescores every card at once, and rules/scores.md,
 # "Changes to this rubric", gets a row.
 scores:
-  version: v4
+  version: v5
   # The tiers, set first; every cost below is one of them.
   tiers: {small: 5, low: 10, medium: 15, large: 25, severe: 40, malware: 100}
   # What a Concern by default costs, by question (by verdict where it differs). Every question that can be a Concern has one.
@@ -326,17 +360,19 @@ scores:
     P7: low
     P8: small
     P9: malware
+    P10: medium
+    P11: {"No": medium, Partly: small}
     D2: medium
     D3: severe
     D4: severe
-    D5: severe
+    D5: {"Yes": severe, Partly: medium}
     D6: low
     D7: large
     D8: large
     D9: small
     D10: small
     G1: large
-    G2: large
+    G2: {"Yes": large, Partly: low}
     G3: {"Yes": severe, Partly: low}
     G5: medium
     G6: large

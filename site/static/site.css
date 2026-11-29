@@ -110,7 +110,7 @@ small.of { font-size: max(12px, .42em); font-weight: 700; color: var(--muted); l
 .st.good { color: var(--good); background: var(--good-bg) } .st.note { color: var(--note); background: var(--note-bg) }
 .st.concern { color: var(--concern); background: var(--concern-bg) } .st.major { color: var(--major); background: var(--major-bg) }
 .st.malware { color: var(--danger); background: var(--danger-bg) }
-.st.off, .st.req, .st.nc, .st.held, .st.na, .st.dna, .st.notscored { color: var(--grey); background: var(--grey-bg); border-color: var(--line) }
+.st.off, .st.req, .st.nc, .st.held, .st.na, .st.dna, .st.ny, .st.notscored { color: var(--grey); background: var(--grey-bg); border-color: var(--line) }
 /* Off by default and On request cost nothing (rule 5): dashed, like their tags, so they don't read as Not checked, which counts in full. */
 .st.off, .st.req { border-style: dashed }
 .st .c { font: 600 12px var(--f-mono) }
@@ -218,6 +218,8 @@ details.fold > .body { border-top: 1px solid var(--line) }
 table.t { border-collapse: collapse; width: 100%; font-size: 14px }
 table.t th, table.t td { padding: var(--s2) var(--s3); border-bottom: 1px solid var(--line); text-align: left; vertical-align: top }
 table.t th { color: var(--muted); font-weight: 600; font-size: 13px }
+/* The "What earns a Good answer" tables share one set of column widths, so the six areas line up whatever their longest line. */
+table.t-good { table-layout: fixed } table.t-good .c-good { width: 7.5em } table.t-good .c-cost { width: 7.5em }
 /* A table of three columns or more stacks on a phone, as Compare does: each row reads top to bottom, its first cell as the
    title and every other cell under its column's heading (data-l, set by the build), so a long address or hash gets the full
    width instead of breaking every few letters in a narrow column. */
@@ -293,7 +295,6 @@ table.cmp .mini { display: grid; gap: var(--s1); min-width: 110px } table.cmp .m
 .prose th { color: var(--muted); font-weight: 600 }
 .prose h2, .prose h3 { font: var(--t-sub); margin-top: var(--s2) }
 /* The ten rules as one line each on How it works; the full text folds below them. */
-.rules { margin: 0; padding-left: var(--s5); display: grid; gap: var(--s1) }
 .steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s3) }
 .steps li { counter-increment: s; display: grid; grid-template-columns: 34px minmax(0, var(--w-text)); gap: var(--s3); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: var(--s3) var(--s4) }
 .steps li::before { content: counter(s); font: var(--t-sub); color: var(--accent) }
@@ -406,7 +407,7 @@ details.fold > summary h3.ft { font: inherit }
 
 /* Width (the tokens are in :root): running text stops at --w-text wherever it stands; what it sits in still spans the page. A
    table, a grid of cards and a picture are not running text and keep the full width; a legend is (a term, then its sentence). */
-:is(.hero p, .thead .sum, .wrap > p:not(.ainote, .notice), .fabout, .measure, .prose > :not(table), .box > p:not(.lead), .pad > p:not(.lead), .legend, .row .rb, .also p, .lims li, .rules li, .chg li, .facts dd, .emb > p, .copy) { max-width: var(--w-text) }
+:is(.hero p, .thead .sum, .wrap > p:not(.ainote, .notice), .fabout, .measure, .prose > :not(table), .box > p:not(.lead), .pad > p:not(.lead), .legend, .row .rb, .also p, .lims li, .chg li, .facts dd, .emb > p, .copy) { max-width: var(--w-text) }
 /* A lead line and a note are framed across the page (a rule under it, a box round it), so their text stops at the measure
    through their padding instead. tests/site/tests/layout.spec.mjs fails on running text wider than --w-text on any page. */
 .lead, .notice, .wrap > .ainote { padding-right: max(var(--s4), calc(100% - var(--w-text))) }

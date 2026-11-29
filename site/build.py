@@ -138,6 +138,10 @@ for f,slug in CARDS:
             'answers':{q:f'costs {x[0]}'+(' (open)' if x[2] else '')+(f', counted with {x[1]}' if x[1] else '') for q,x in charges(V,HELDQ).items()},
             'keys':{k:MW[x[0]] or 'no mark' for k,x in ka.items()},
             'tags':sorted(l for l,_q in _crit)+sorted(l+' (off by default)' for l,_q in _opt)+sorted(l for l,_q in _pos)}
+# The cards still to re-check for questions added or changed since they were analysed (rules/questions.md, "When a question is
+# added or changed"): listed on every build, so the queue for those re-checks can't be forgotten.
+_old=sorted(f for f,_t in CARDS if load_yaml(D+f)['asked']!=RUBRICV)
+if _old: print(f'{len(_old)} of {len(CARDS)} cards were asked an older rubric than {RUBRICV}; each re-check answers what was added or changed since: '+', '.join(x[:-len(".yaml")] for x in _old))
 # For authors: made from the rules, so it can't drift from them. The drop-in check is authors/mxb-facts-check/SKILL.md, pinned to this commit.
 SKILLP='authors/mxb-facts-check/SKILL.md'
 skill=open(ROOT+SKILLP).read()
@@ -154,7 +158,7 @@ for _a,(_name,_ver,_G,_date,_t,_l) in GR.items():
     os.makedirs(SITE+'badge/'+_t,exist_ok=True)
     for _suf,_lab,_draw in BADGES: open(SITE+f'badge/{_t}/{_ver}{_suf}.svg','w').write(_draw(_G,btitle(_name,_ver,_G,_date),'')+'\n')
     open(SITE+f'badge/{_t}/{_ver}.json','w').write(badge_json(_ver,_G)+'\n')
-# A release the weekly inventory has seen (registry/releases.json) that has no card yet gets the same badges, saying "Not analysed
+# A release the daily inventory has seen (registry/releases.json) that has no card yet gets the same badges, saying "Not analysed
 # yet", so an author who moves a badge to the new version before its card is published shows that, not a broken image. Under the
 # version as published (v1.2.0) and without its leading v (1.2.0), the two ways a badge address is written.
 # Only a release dated after the tool's newest card (cards.pending_versions).
