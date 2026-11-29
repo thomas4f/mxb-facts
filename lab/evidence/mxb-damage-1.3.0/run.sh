@@ -43,3 +43,25 @@ dis mxb_damage.dlo 1800925d0 180092658
 dis mxb_damage.dlo 180090b60 180090bf4
 # Crash handler: every call of SetUnhandledExceptionFilter (0x180110208) passes 0, right before UnhandledExceptionFilter.
 ev crash-filter "objdump -d mxb_damage.dlo | grep -B3 '# 0x180110208'"
+# P10: what the release asks of Windows in rights: each program's manifest, the service and driver calls, and every place a file asks
+# for administrator rights or checks for them (privileges.py unpacks the release files itself, into a scratch folder).
+ev privileges "privileges.py MXB-Damage-Setup.exe mxb_damage_1.3.0.zip mxb_damage_1.3.0.pkg"
+# The setup's "Retry as administrator": its text, the one ShellExecuteW call with the runas verb (0x14004c220 holds
+# L"runas"), and the window procedure's left-button-up branch that calls the function holding it, after a hit test.
+ev setup-admin "strings -el -n 6 MXB-Damage-Setup.exe | grep -nE 'administrator|protected|Could not write'; strings -el -n 5 MXB-Damage-Setup.exe | grep -n -x runas"
+dis MXB-Damage-Setup.exe 140016c28 140016c5e
+dis MXB-Damage-Setup.exe 14002061f 14002062d
+dis MXB-Damage-Setup.exe 140020708 140020730
+# C4: the fonts, images, sounds and models the release ships, what each says about who made it, and the files that credit
+# or license them (assets.py unpacks the release files itself, into a scratch folder).
+ev assets "assets.py MXB-Damage-Setup.exe mxb_damage_1.3.0.zip mxb_damage_1.3.0.pkg"
+# G2: how it finds what it changes. The scan: committed pages only (VirtualQuery), then each 8-byte slot compared with the
+# OpenGL function's address; the redirect: each slot found, swapped (xchg) between two VirtualProtect calls; the glDrawElements
+# import, found by name (GetModuleHandleA "opengl32.dll", GetProcAddress "glDrawElements"); the put-back, only where the slot
+# still holds this plugin's pointer; and the check of its own slots when another plugin rewrote them.
+dis mxb_damage.dlo 180078600 180078690
+dis mxb_damage.dlo 1800834f3 180083567
+dis mxb_damage.dlo 180085f35 180085fa5
+dis mxb_damage.dlo 18008420f 18008434e
+dis mxb_damage.dlo 1800b2880 1800b28cb
+ev strings-g2 "objdump -s -j .rdata --start-address=0x180114548 --stop-address=0x1801145d8 mxb_damage.dlo; strings -n 6 mxb_damage.dlo | grep -E '^hooks: '"

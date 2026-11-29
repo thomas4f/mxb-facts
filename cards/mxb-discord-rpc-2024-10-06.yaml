@@ -1,6 +1,6 @@
 tool: MXB Discord RPC
 version: '2024-10-06'
-asked: v4
+asked: v5
 summary: >-
   An MX Bikes plugin that shows your track, bike, session and lap as your Discord status, through Discord's own Game SDK
   library. Its source is public, it has no settings, and in the runs here it didn't load, because the zip's layout leaves
@@ -209,6 +209,19 @@ answers:
       No malware found. The plugin's exports are the game's plugin functions, its only import beyond Windows' basics and the C++
       runtime is `DiscordCreate`, and its text is the status words in its source.
     evidence: '`lab/evidence/mxb-discord-rpc-2024-10-06/discord-rpc.dlo.objdump-p.txt`, `lab/evidence/mxb-discord-rpc-2024-10-06/imports-dlls.txt`, `lab/evidence/mxb-discord-rpc-2024-10-06/strings-status.txt`, `lab/evidence/mxb-discord-rpc-2024-10-06/strings-urls.txt`.'
+  P10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The release has no program of its own, only the game plugin (`discord-rpc.dlo`) and its files (Discord's `discord_game_sdk.dll`, which it loads): the plugin
+      runs inside the game with the game's rights, nothing in the release asks for administrator rights, and it
+      installs no service or driver.
+    evidence: '`lab/evidence/mxb-discord-rpc-2024-10-06/privileges.txt`.'
+  P11:
+    verdict: Doesn't apply
+    text: >-
+      It downloads no mods or other files made by other people; its connections are listed under D1.
+    evidence: '[rpc.cpp lines 90-101](https://github.com/starsssy/mxb-discord-rpc/blob/92fbd333129d47e96d0aaed10d11e89931824b8a/mxb-plugin/rpc.cpp#L90-L101), [rpc.cpp lines 117-171](https://github.com/starsssy/mxb-discord-rpc/blob/92fbd333129d47e96d0aaed10d11e89931824b8a/mxb-plugin/rpc.cpp#L117-L171); `lab/evidence/mxb-discord-rpc-2024-10-06/imports-absent.txt`, `lab/evidence/mxb-discord-rpc-2024-10-06/strings-urls.txt`.'
   D1:
     verdict: 'Yes'
     mark: note
@@ -356,9 +369,9 @@ answers:
     verdict: Partly
     mark: note
     text: >-
-      The source keeps tinyformat's licence header (Boost Software License) and names the Discord SDK download it uses; the
-      release credits neither.
-    evidence: '`lab/evidence/mxb-discord-rpc-2024-10-06/thirdparty.txt`.'
+      The source keeps tinyformat's licence header (Boost Software License) and names the Discord SDK download it
+      uses; the release credits neither. It ships no fonts, images, sounds or models as files of their own.
+    evidence: '`lab/evidence/mxb-discord-rpc-2024-10-06/thirdparty.txt`, `lab/evidence/mxb-discord-rpc-2024-10-06/assets.txt`.'
   C5:
     verdict: 'No'
     mark: good
@@ -424,3 +437,12 @@ answers:
 history:
   - date: 23 Nov 2026
     change: First card, for the download of 6 Oct 2024.
+  - date: 29 Nov 2026
+    change: >-
+      P10 answered for rubric v5, from this card's evidence: No, Good. No score change.
+  - date: 29 Nov 2026
+    change: >-
+      P11 answered for rubric v5, from this card's evidence: Doesn't apply. No score change.
+  - date: 29 Nov 2026
+    change: >-
+      C4 re-answered for rubric v5, which asks it more widely, from this card's evidence: Partly, Note. No score change.

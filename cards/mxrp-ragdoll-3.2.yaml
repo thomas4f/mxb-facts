@@ -1,6 +1,6 @@
 tool: MXRP Ragdoll
 version: '3.2'
-asked: v4
+asked: v5
 summary: >-
   An MX Bikes plugin that turns your crash into a physics ragdoll and lets you walk back to the bike, place cones, bales and FMX ramps,
   and play this online with other users of the plugin, by patching the game's code and its network calls. By default it checks GitHub
@@ -170,6 +170,10 @@ sections:
     blocks:
       - limits:
           - text: >-
+              Whether Windows Firewall lets other devices reach its socket wasn't checked: on a PC where it blocks the port, they
+              can't. The answer reads the bind in its code, not what a firewall does.
+            questions: [D5]
+          - text: >-
               The runs were on a Windows Server machine with software OpenGL (Mesa llvmpipe), not Windows on a real GPU, in the MX Bikes
               demo, offline behind a firewall block. Frame times say nothing about real performance.
             questions: []
@@ -299,6 +303,20 @@ answers:
       `lab/evidence/mxrp-ragdoll-3.2/MXRP_Ragdoll.dlo.iat.txt`, `lab/evidence/mxrp-ragdoll-3.2/installer.exe.iat.txt`,
       `lab/evidence/mxrp-ragdoll-3.2/payload.txt`, `lab/evidence/mxrp-ragdoll-3.2/strings-network.txt`,
       `lab/evidence/mxrp-ragdoll-3.2/strings-update.txt`.
+  P10:
+    verdict: Partly
+    mark: note
+    text: >-
+      Its installer (`MXRP Beta 3.2.exe`, the same file as `MXRP_Ragdoll_Installer.exe`) requests
+      `requireAdministrator`, so Windows asks for administrator rights each time it runs, also when the plugin's
+      update opens it because it can't write `plugins`. The plugin runs inside the game with the game's rights, and
+      nothing installs a service or driver.
+    evidence: '`lab/evidence/mxrp-ragdoll-3.2/privileges.txt`.'
+  P11:
+    verdict: Doesn't apply
+    text: >-
+      It downloads no mods or other files made by other people; its connections are listed under D1.
+    evidence: '`lab/results/mxrp-ragdoll-3.2/ride-long-windows/network.txt`, `lab/results/mxrp-ragdoll-3.2/on-foot-windows/network.txt`, `lab/results/mxrp-ragdoll-3.2/settings-menu-windows/network.txt` against `lab/results/mxrp-ragdoll-3.2/baseline-windows/network.txt`; `lab/evidence/mxrp-ragdoll-3.2/strings-update.txt`, `lab/evidence/mxrp-ragdoll-3.2/strings-network.txt`.'
   D1:
     verdict: 'Yes'
     mark: note
@@ -339,11 +357,11 @@ answers:
       several riders using the plugin (the real game online), which can't be reached here, and the packet layout wasn't decoded.
     evidence: '`lab/evidence/mxrp-ragdoll-3.2/strings-network.txt`, `lab/evidence/mxrp-ragdoll-3.2/strings-online.txt`.'
   D5:
-    verdict: 'No'
-    mark: good
+    verdict: Partly
+    mark: concern
     text: >-
-      It listens only on UDP port 47731 for other plugins, which a website can't reach; it imports no TCP `listen` or `accept`.
-    evidence: '`lab/evidence/mxrp-ragdoll-3.2/imports-present.txt`, `lab/evidence/mxrp-ragdoll-3.2/imports-absent.txt`; `lab/evidence/mxrp-ragdoll-3.2/ini-defaults.txt`.'
+      By default its UDP port 47731 listens on every network interface, so a device on your network can send it data, taken as other players' moves, unless a firewall stops it; no website can reach it. Over the internet only if you host and open the port in your router yourself.
+    evidence: '`lab/evidence/mxrp-ragdoll-3.2/MXRP_Ragdoll.dlo.2e3aa5822-2e3aa5853.txt`, `lab/evidence/mxrp-ragdoll-3.2/MXRP_Ragdoll.dlo.2e3aa5874-2e3aa590e.txt`, `lab/evidence/mxrp-ragdoll-3.2/MXRP_Ragdoll.dlo.2e3aa5b38-2e3aa5b65.txt`, `lab/evidence/mxrp-ragdoll-3.2/imports-present.txt`, `lab/evidence/mxrp-ragdoll-3.2/imports-absent.txt`, `lab/evidence/mxrp-ragdoll-3.2/ini-defaults.txt`.'
   D6:
     verdict: 'Yes'
     mark: note
@@ -395,9 +413,7 @@ answers:
     verdict: 'Yes'
     mark: concern
     text: >-
-      It finds code in the game by byte patterns and patches it (VirtualProtect and WriteProcessMemory, 35 call sites): calls in the rider
-      skeleton and camera, the game's `sendto` and `recvfrom`, its file opening (so the game reads its menus copy), and the wheels' surface
-      lookup, so its ramps join the track's collision meshes. It writes your rider's bones and physics, and calls the game's own kick.
+      It patches game code it finds by byte patterns (35 call sites): the rider skeleton and camera, the game's network send and receive, its file opening and the wheels' surface lookup. It writes your rider's bones and physics and calls the game's own kick. It checks some call sites before patching, but a check isn't shown for every change.
     evidence: >-
       `lab/evidence/mxrp-ragdoll-3.2/strings-game.txt`, `lab/evidence/mxrp-ragdoll-3.2/strings-network.txt`,
       `lab/evidence/mxrp-ragdoll-3.2/strings-online.txt`; `lab/evidence/mxrp-ragdoll-3.2/imports-present.txt`; the game reading
@@ -505,12 +521,12 @@ answers:
       It shares no one's content: what it sends is its own state and the objects it ships (cones, bales, ramps).
     evidence: '`lab/evidence/mxrp-ragdoll-3.2/strings-network.txt`, `lab/evidence/mxrp-ragdoll-3.2/strings-online.txt`.'
   C4:
-    verdict: 'No'
+    verdict: Partly
     mark: note
     text: >-
-      The release credits no third-party code. The programs carry the GCC 13 MinGW-w64 runtime, built in, which isn't named; no other
-      library's name was found. The guide credits the walking animation and the ramp models.
-    evidence: '`lab/evidence/mxrp-ragdoll-3.2/strings-thirdparty.txt`; `lab/evidence/mxrp-ragdoll-3.2/guide.txt`.'
+      The guide credits the walking animation and the ramp models it ships. The release credits no third-party code:
+      the programs carry the GCC 13 MinGW-w64 runtime, built in, which isn't named; no other library's name was found.
+    evidence: '`lab/evidence/mxrp-ragdoll-3.2/strings-thirdparty.txt`; `lab/evidence/mxrp-ragdoll-3.2/guide.txt`, `lab/evidence/mxrp-ragdoll-3.2/assets.txt`.'
   C5:
     verdict: 'Yes'
     mark: note
@@ -573,3 +589,18 @@ answers:
 history:
   - date: 26 Nov 2026
     change: First card, for Beta 3.2 (v3.2).
+  - date: 29 Nov 2026
+    change: >-
+      P10 answered for rubric v5, from this card's evidence: Partly, Note. No score change.
+  - date: 29 Nov 2026
+    change: >-
+      P11 answered for rubric v5, from this card's evidence: Doesn't apply. No score change.
+  - date: 29 Nov 2026
+    change: >-
+      D5 re-answered for rubric v5, which asks it more widely, from this card's evidence: Partly, Concern. Score 36 → 27.
+  - date: 29 Nov 2026
+    change: >-
+      G2 re-answered for rubric v5, which gives it a middle level, from this card's evidence: Yes, Concern. No score change.
+  - date: 29 Nov 2026
+    change: >-
+      C4 re-answered for rubric v5, which asks it more widely, from this card's evidence: Partly, Note. No score change.

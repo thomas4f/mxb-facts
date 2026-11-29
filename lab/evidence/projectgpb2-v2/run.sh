@@ -64,3 +64,15 @@ ev strings-files "for f in $P; do echo \"== \$f\"; { strings -n 5 \$f; strings -
 money $P README.txt
 # The rider ragdoll: it looks for the player's rider among the vertex buffers the game draws.
 ev strings-ragdoll "strings -n 6 ProjectGPB2_core64.dlo | grep -E '^ragdoll: |rider rig|riders found'"
+# P10: what the release asks of Windows in rights: each program's manifest, the service and driver calls, and every place a file asks
+# for administrator rights or checks for them (privileges.py unpacks the release files itself, into a scratch folder).
+ev privileges "privileges.py 1794501261-projectgpb2-v2.zip"
+# C4: the fonts, images, sounds and models the release ships, what each says about who made it, and the files that credit
+# or license them (assets.py unpacks the release files itself, into a scratch folder).
+ev assets "assets.py 1794501261-projectgpb2-v2.zip"
+# G2: each plugin swaps a pointer only in the slots that hold the expected value (cmp, then mov, in swap_pointers), and the
+# shader programs are swapped in its own glUseProgram functions (hk_use_program), not in the game's code.
+dis ProjectGPB2_core64.dlo 38c556db0 38c556e5f
+dis ProjectGPB2_cam64.dlo 1ee015070 1ee01511f
+dis ProjectGPB2_fx64.dlo 1f1142d90 1f1142e3f
+ev hook-functions "objdump -d -C ProjectGPB2_core64.dlo | grep -E '^[0-9a-f]+ <.*hk_use_program'"

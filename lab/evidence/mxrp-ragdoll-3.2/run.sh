@@ -60,3 +60,17 @@ ev strings-money "for f in MXRP_Ragdoll.dlo installer.exe MXRP_Ragdoll/MXRP_Ragd
 ev guide "sed -n '1,90p' MXRP_Ragdoll/MXRP_Ragdoll_LISEZ-MOI_README.txt | grep -nE 'removes old|Automatic:|UPDATES|downloads it|Ask before|kicked|ON/OFF button is not enough|plugin is still loaded|talk through|Every player needs|send Documents|Walking animation|FMX ramps:|RAGDOLL is added'"
 # The installer's payload: the plugin, the guide and the settings file of the manual zip are inside it, byte for byte (offsets).
 ev payload "python3 -I -c 'import sys; f=open(sys.argv[1],\"rb\").read(); [print(p, \"found at offset\", f.find(open(p,\"rb\").read())) for p in sys.argv[2:]]' installer.exe MXRP_Ragdoll/plugins/MXRP_Ragdoll.dlo MXRP_Ragdoll/MXRP_Ragdoll_LISEZ-MOI_README.txt MXRP_Ragdoll/plugins/MXRP_Ragdoll.ini"
+# P10: what the release asks of Windows in rights: each program's manifest, the service and driver calls, and every place a file asks
+# for administrator rights or checks for them (privileges.py unpacks the release files itself, into a scratch folder).
+ev privileges "privileges.py MXRP_Beta_3.2.zip MXRP_Beta_3.2_manual.zip MXRP_Ragdoll_1.8.177.dlo MXRP_Ragdoll_Installer.exe"
+# C4: the fonts, images, sounds and models the release ships, what each says about who made it, and the files that credit
+# or license them (assets.py unpacks the release files itself, into a scratch folder).
+ev assets "assets.py MXRP_Beta_3.2.zip MXRP_Beta_3.2_manual.zip MXRP_Ragdoll_1.8.177.dlo MXRP_Ragdoll_Installer.exe"
+# D5: the plugin's UDP socket. 2e3aa5822-2e3aa5853 takes the port (47731, 0xba73, unless reseau_port gives another) and notes whether
+# reseau_ip is empty (the default); 2e3aa5874-2e3aa590e makes the socket (socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP)) and binds it with
+# sin_addr = htonl(0), INADDR_ANY: every network interface, so other devices can send to it. With reseau_ip empty it first takes
+# the branch at 2e3aa5b38, which turns on SO_BROADCAST (setsockopt SOL_SOCKET 0xffff, option 0x20) and comes back to the bind.
+# (0x2e5d2be50 socket, 0x2e5d2bdf8 htonl, 0x2e5d2be00 htons, 0x2e5d2be48 setsockopt, 0x2e5d2bdd8 bind.)
+dis MXRP_Ragdoll.dlo 2e3aa5822 2e3aa5853
+dis MXRP_Ragdoll.dlo 2e3aa5874 2e3aa590e
+dis MXRP_Ragdoll.dlo 2e3aa5b38 2e3aa5b65

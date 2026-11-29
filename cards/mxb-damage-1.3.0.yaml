@@ -1,6 +1,6 @@
 tool: MXB Damage
 version: 1.3.0
-asked: v4
+asked: v5
 summary: >-
   An MX Bikes plugin that draws crash damage and dirt on your bike by redirecting the game's OpenGL draw pointers to its own code.
   By default it updates itself from GitHub when the game closes, after checking a signed manifest, and saves a copy of each new bike's
@@ -286,6 +286,17 @@ answers:
       `lab/evidence/mxb-damage-1.3.0/mxb_damage.dlo.iat.txt`, `lab/evidence/mxb-damage-1.3.0/updater.iat.txt`,
       `lab/evidence/mxb-damage-1.3.0/MXB-Damage-Setup.exe.iat.txt`, `lab/evidence/mxb-damage-1.3.0/strings-urls.txt`,
       `lab/results/mxb-damage-1.3.0/ride-defaults-windows/mxb_damage-logs-log_20261122_210349.txt`.
+  P10:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      Only when a write is refused: the setup runs with your own rights, and when a file in the game's folder is protected it offers a "Retry as administrator" button, which starts it again with administrator rights. The updater runs with your own rights; nothing installs a service or driver.
+    evidence: '`lab/evidence/mxb-damage-1.3.0/privileges.txt`, `lab/evidence/mxb-damage-1.3.0/setup-admin.txt`, `lab/evidence/mxb-damage-1.3.0/MXB-Damage-Setup.exe.140016c28-140016c5e.txt`, `lab/evidence/mxb-damage-1.3.0/MXB-Damage-Setup.exe.14002061f-14002062d.txt`, `lab/evidence/mxb-damage-1.3.0/MXB-Damage-Setup.exe.140020708-140020730.txt`.'
+  P11:
+    verdict: Doesn't apply
+    text: >-
+      It downloads no mods or other files made by other people; its connections are listed under D1.
+    evidence: '`lab/results/mxb-damage-1.3.0/ride-defaults-windows/network.txt`, `lab/results/mxb-damage-1.3.0/menu-q-windows/network.txt`; the bare demo tried none (`lab/results/mxb-damage-1.3.0/baseline-windows/network.txt`).'
   D1:
     verdict: 'Yes'
     mark: note
@@ -357,17 +368,16 @@ answers:
       function that writes into another process.
     evidence: '`lab/evidence/mxb-damage-1.3.0/updater.iat.txt`, `lab/evidence/mxb-damage-1.3.0/imports-absent.txt`.'
   G2:
-    verdict: 'Yes'
+    verdict: Partly
     mark: concern
     text: >-
-      At every event it redirects the game's OpenGL draw and buffer pointers (glDrawRangeElementsEXT, glDrawRangeElementsBaseVertex,
-      glBufferDataARB, glBufferSubDataARB, in `mxbikes.exe`) and the game's glDrawElements import to its own code, and draws the bike bent
-      and dirty from there. It puts them back when the game unloads it.
+      At every event it swaps four of the game's OpenGL pointers and its glDrawElements import for its own code, to draw the bike bent and dirty, and puts them back when unloaded. It finds each pointer by the address it holds and the import by its name, and swaps or restores a slot only while it holds what it expects, on any game build.
     evidence: >-
       Log "hooks: glDrawRangeElementsEXT: 1 pointer(s) in the game redirected … at mxbikes.exe+0x398ca0" and the lines after it
       (`lab/results/mxb-damage-1.3.0/ride-defaults-windows/mxb_damage-logs-log_20261122_210349.txt`); the test host found glDrawElements and
       glDrawRangeElements "REDIRECTED to mxb_damage.dlo" after the frames and untouched after unload
       (`lab/results/mxb-damage-1.3.0/menu-crash-windows/host.log`).
+      The scan, the redirect, the import, the put-back and the check of its own slots (`lab/evidence/mxb-damage-1.3.0/mxb_damage.dlo.180078600-180078690.txt`, `mxb_damage.dlo.1800834f3-180083567.txt`, `mxb_damage.dlo.180085f35-180085fa5.txt`, `mxb_damage.dlo.1800b2880-1800b28cb.txt`, `mxb_damage.dlo.18008420f-18008434e.txt`, `strings-g2.txt` in the same folder).
   G3:
     verdict: Partly
     mark: concern
@@ -480,8 +490,9 @@ answers:
     verdict: 'No'
     mark: note
     text: >-
-      The release credits no third-party code. The programs show Microsoft's C/C++ runtime built in and no names of other libraries.
-    evidence: '`lab/evidence/mxb-damage-1.3.0/strings-thirdparty.txt`.'
+      The release credits no third-party code. The programs show Microsoft's C/C++ runtime built in and no names of
+      other libraries. It ships no fonts, images, sounds or models as files of their own.
+    evidence: '`lab/evidence/mxb-damage-1.3.0/strings-thirdparty.txt`, `lab/evidence/mxb-damage-1.3.0/assets.txt`.'
   C5:
     verdict: 'Yes'
     mark: note
@@ -551,3 +562,15 @@ history:
   - date: 26 Nov 2026
     change: >-
       K1 ends at "No malware found" and the VirusTotal count; it also said nothing in the release files was hidden or disguised, which is more than the analysis showed. No score change.
+  - date: 29 Nov 2026
+    change: >-
+      P10 answered for rubric v5, from this card's evidence: Yes, on request, which costs nothing. No score change.
+  - date: 29 Nov 2026
+    change: >-
+      P11 answered for rubric v5, from this card's evidence: Doesn't apply. No score change.
+  - date: 29 Nov 2026
+    change: >-
+      G2 re-answered for rubric v5, which gives it a middle level, from this card's evidence: Partly, Concern. Score 78 → 80.
+  - date: 29 Nov 2026
+    change: >-
+      C4 re-answered for rubric v5, which asks it more widely, from this card's evidence: No, Note. No score change.

@@ -1,6 +1,6 @@
 tool: MXBMRP3
 version: 1.36.0
-asked: v4
+asked: v5
 by_maintainer: true
 summary: >-
   A HUD plugin that draws standings, timing, a map, widgets and decks inside MX Bikes and GP Bikes through the plugin
@@ -377,6 +377,19 @@ answers:
       `lab/evidence/mxbmrp3-1.36.0/release-api.txt`, `lab/evidence/mxbmrp3-1.36.0/same-dlo.txt`,
       `lab/evidence/mxbmrp3-1.36.0/imports-dlo.txt`, `lab/evidence/mxbmrp3-1.36.0/virtualprotect.txt`,
       `lab/evidence/mxbmrp3-1.36.0/strings-urls.txt`, `lab/evidence/mxbmrp3-1.36.0/runs.txt`.
+  P10:
+    verdict: Partly
+    mark: note
+    text: >-
+      The Windows Installer package (`mxbmrp3-Setup.msi`) installs for all users, so Windows asks for administrator rights while it installs. `mxbmrp3-Setup.exe` requests `asInvoker` and asks for none. The plugins run inside the game with the game's rights, and nothing installs a service or driver.
+    evidence: >-
+      `lab/evidence/mxbmrp3-1.36.0/privileges.txt`.
+  P11:
+    verdict: Doesn't apply
+    text: >-
+      It downloads no mods or other files made by other people: its only download is its own update (P3); online records and chat are text. Its connections are listed under D1.
+    evidence: >-
+      `lab/evidence/mxbmrp3-1.36.0/src-network.txt`, `lab/evidence/mxbmrp3-1.36.0/src-update.txt`, `lab/evidence/mxbmrp3-1.36.0/strings-urls.txt`.
   D1:
     verdict: 'Yes'
     mark: note
@@ -427,17 +440,12 @@ answers:
       [steam_friends_manager.cpp lines 633-639](https://github.com/thomas4f/mxbmrp3/blob/bab7bfa6d547527b8f95af2dde654afdb9dea111/mxbmrp3/core/steam_friends_manager.cpp#L633-L639);
       `lab/evidence/mxbmrp3-1.36.0/src-analytics.txt`, `lab/evidence/mxbmrp3-1.36.0/src-network.txt`.
   D5:
-    verdict: 'No'
-    mark: good
+    verdict: Yes, not by default
+    mark: concern
     text: >-
-      With the web overlay on (off by default), it serves `127.0.0.1:8080`. It answers another website in your browser with
-      403: a request whose Host isn't `localhost` or an IP address, or whose Origin isn't the server's own, is refused, and its
-      answers carry no header that lets another site read them.
+      With the web overlay on (off by default), it serves `127.0.0.1:8080`, which only your PC reaches; another website in your browser gets 403 (a request whose Host isn't `localhost` or an IP address, or whose Origin isn't the server's own, is refused), and its answers carry no header that lets another site read them. If you set `webServerBindAddress` in its settings file to `0.0.0.0`, as the file's comment offers for network access, devices on your network can connect to it by its IP address.
     evidence: >-
-      [http_server.cpp lines 355-366](https://github.com/thomas4f/mxbmrp3/blob/bab7bfa6d547527b8f95af2dde654afdb9dea111/mxbmrp3/core/http_server.cpp#L355-L366),
-      [http_server_internal.h lines 84-144](https://github.com/thomas4f/mxbmrp3/blob/bab7bfa6d547527b8f95af2dde654afdb9dea111/mxbmrp3/core/http_server_internal.h#L84-L144),
-      [http_server.h lines 187-188](https://github.com/thomas4f/mxbmrp3/blob/bab7bfa6d547527b8f95af2dde654afdb9dea111/mxbmrp3/core/http_server.h#L187-L188);
-      `lab/evidence/mxbmrp3-1.36.0/src-network.txt`.
+      [http_server.cpp lines 355-366](https://github.com/thomas4f/mxbmrp3/blob/bab7bfa6d547527b8f95af2dde654afdb9dea111/mxbmrp3/core/http_server.cpp#L355-L366), [http_server_internal.h lines 84-144](https://github.com/thomas4f/mxbmrp3/blob/bab7bfa6d547527b8f95af2dde654afdb9dea111/mxbmrp3/core/http_server_internal.h#L84-L144), [http_server.h lines 187-188](https://github.com/thomas4f/mxbmrp3/blob/bab7bfa6d547527b8f95af2dde654afdb9dea111/mxbmrp3/core/http_server.h#L187-L188); `lab/evidence/mxbmrp3-1.36.0/src-network.txt`, `lab/evidence/mxbmrp3-1.36.0/strings-bind.txt`.
   D6:
     verdict: 'Yes'
     mark: note
@@ -593,7 +601,7 @@ answers:
     text: >-
       The release carries `THIRD_PARTY_LICENSES.md`, which names the libraries built in (nlohmann/json, cpp-httplib, miniz),
       the fonts and the icons with their licences.
-    evidence: '`lab/evidence/mxbmrp3-1.36.0/strings-thirdparty.txt`, `lab/evidence/mxbmrp3-1.36.0/deps.txt`.'
+    evidence: '`lab/evidence/mxbmrp3-1.36.0/strings-thirdparty.txt`, `lab/evidence/mxbmrp3-1.36.0/deps.txt`, `lab/evidence/mxbmrp3-1.36.0/assets.txt`.'
   C5:
     verdict: 'No'
     mark: good
@@ -667,3 +675,12 @@ answers:
 history:
   - date: 27 Nov 2026
     change: First card, for release v1.36.0.
+  - date: 29 Nov 2026
+    change: >-
+      P10 answered for rubric v5, from this card's evidence: Partly, Note. No score change.
+  - date: 29 Nov 2026
+    change: >-
+      P11 answered for rubric v5, from this card's evidence: Doesn't apply. No score change.
+  - date: 29 Nov 2026
+    change: >-
+      D5 re-answered for rubric v5, which asks it more widely, from this card's evidence: Yes, not by default, Concern, which costs nothing. No score change.

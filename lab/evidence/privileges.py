@@ -15,7 +15,8 @@ text that asks for or checks administrator rights (the runas verb, PowerShell's 
 RequestExecutionLevel, Inno's PrivilegesRequired, electron-builder's perMachine, sc create, schtasks /RL HIGHEST,
 New-Service), with the line, or for a program file the text found (ASCII and UTF-16), also inside a PyInstaller PYZ archive's
 compressed modules. And every driver file (.sys, .inf) shipped. A file is printed only with a program's manifest line or a
-match; the last line counts the files read.
+match; the last line counts the files read. For a Windows Installer package (.msi), its summary's Word Count, whose bit 3
+says whether Windows asks for administrator rights to install it (7-Zip reads the package's streams).
 """
 import os
 import re
@@ -127,8 +128,28 @@ def strings(d):
         yield m.group().decode('utf-16-le')
 
 
+def msi_word_count(path):
+    """The Word Count (PID 15) of a Windows Installer package's summary information stream, or None."""
+    r = subprocess.run(['7z', 'e', '-so', '-tCompound', '-r-', path, '[5]SummaryInformation'], capture_output=True)
+    d = r.stdout
+    if r.returncode or len(d) < 48:
+        return None
+    sec = struct.unpack_from('<I', d, 44)[0]
+    count = struct.unpack_from('<I', d, sec + 4)[0]
+    for i in range(count):
+        pid, o = struct.unpack_from('<II', d, sec + 8 + 8 * i)
+        if pid == 15 and struct.unpack_from('<I', d, sec + o)[0] == 3:  # VT_I4
+            return struct.unpack_from('<i', d, sec + o + 4)[0]
+    return None
+
+
 def scan(path, shown, d):
     lines = []
+    if d[:8] == bytes.fromhex('d0cf11e0a1b11ae1') and path.lower().endswith('.msi'):
+        wc = msi_word_count(path)
+        if wc is not None:
+            lines.append(f'msi summary Word Count: {wc} (bit 3 ' + ('set: installs without administrator rights)' if wc & 8 else
+                                                               'clear: Windows asks for administrator rights to install it)'))
     info = pe_info(d)
     if info:
         is_dll, manifests, levels, imports = info

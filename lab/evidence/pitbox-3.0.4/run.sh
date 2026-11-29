@@ -62,3 +62,12 @@ ev strings-plugins "for f in $HUD $AS; do echo \"== \$f\"; strings -n 6 \$f | gr
 ev strings-urls "for f in $HUD $AS; do { strings -n 5 \$f; strings -el -n 5 \$f; } | grep -niE 'https?://|www\\.|\\.(com|net|org|io)\\b|ws2_32|wininet|winhttp|socket'; done"
 # «Mi sala» (your own online room, on request): the router is asked through UPnP to forward the room's port.
 ev upnp "grep -n -i 'upnp' $G/sala_propia.py | head -20"
+# P10: what the release asks of Windows in rights: each program's manifest, the service and driver calls, and every place a file asks
+# for administrator rights or checks for them (privileges.py unpacks the release files itself, into a scratch folder).
+ev privileges "privileges.py Pitbox-Windows-3.0.4.zip"
+# C4: the fonts, images, sounds and models the release ships, what each says about who made it, and the files that credit
+# or license them (assets.py unpacks the release files itself, into a scratch folder).
+ev assets "assets.py Pitbox-Windows-3.0.4.zip"
+# P11: installing a mod from gpb-mods.com takes the download links from the mod's page and installs what they give, with no
+# check of the file; a mod from Pitbox's own catalogue is checked against the size and SHA-256 its server lists for it.
+ev mod-downloads "sed -n '362,363p;379,396p;410,424p' $G/engine.py; grep -n 'confirm_downloads = True' $G/webapp.py; grep -n -iE 'sha256|hashlib|digest' $G/engine.py $G/catalog.py $G/hosts/*.py; echo '== mods_pitbox.py'; sed -n '386,392p;518,535p' $G/mods_pitbox.py; echo '== https and unpacking'; grep -n 'https\\?://' $G/hosts/*.py; sed -n '119,142p' $G/archive.py; sed -n '478,487p;553,554p' $G/engine.py"

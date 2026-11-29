@@ -1,6 +1,6 @@
 tool: ProjectGPB2
 version: v2
-asked: v4
+asked: v5
 summary: >-
   Three GP Bikes plugins that redraw the game's graphics, add a rider's-eye camera and add exhaust, dust and weather effects,
   set in a menu on F6. They make no internet connection; to do their work they redirect the game's OpenGL functions and
@@ -400,6 +400,19 @@ answers:
     evidence: >-
       `lab/evidence/projectgpb2-v2/ProjectGPB2_core64.dlo.iat.txt`, `lab/evidence/projectgpb2-v2/imports-absent.txt`, `lab/evidence/projectgpb2-v2/gpb2tx-strings.txt`, `lab/evidence/projectgpb2-v2/callsites.txt`,
       `lab/evidence/projectgpb2-v2/strings-files.txt`.
+  P10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The release has no program of its own, only its three game plugins (`ProjectGPB2_core64.dlo`, `ProjectGPB2_cam64.dlo`, `ProjectGPB2_fx64.dlo`) and their files: they run
+      inside the game with the game's rights, nothing in the release asks for administrator rights, and it installs no
+      service or driver.
+    evidence: '`lab/evidence/projectgpb2-v2/privileges.txt`.'
+  P11:
+    verdict: Doesn't apply
+    text: >-
+      It downloads no mods or other files made by other people; its connections are listed under D1.
+    evidence: '`lab/evidence/projectgpb2-v2/imports-absent.txt`, `lab/evidence/projectgpb2-v2/strings-urls.txt`, `lab/evidence/projectgpb2-v2/gpb2tx-strings.txt`; `lab/results/projectgpb2-v2/ride-defaults-windows/network.txt`, `lab/results/projectgpb2-v2/menu-toggle-reload-windows/network.txt`, `lab/results/projectgpb2-v2/effects-on-windows/network.txt`, `lab/results/projectgpb2-v2/hotkeys-windows/network.txt`.'
   D1:
     verdict: 'No'
     mark: good
@@ -470,17 +483,16 @@ answers:
     text: It runs only as plugins the game loads; it imports nothing that writes into or starts another process.
     evidence: '`lab/evidence/projectgpb2-v2/imports-absent.txt`.'
   G2:
-    verdict: 'Yes'
+    verdict: Partly
     mark: concern
     text: >-
-      By default, at start each plugin swaps the game's pointers to OpenGL functions (glDrawElements, SwapBuffers,
-      wglGetProcAddress, glUniform... and others, 33 in all in the run's logs) for its own code, changing memory protection to do it, and the core
-      plugin replaces the game's shader programs with patched ones ("game program 65 -> patched program 201").
+      At start each plugin swaps the game's pointers to OpenGL functions (33 in the run's logs) for its own code, and the core plugin replaces the game's shader programs with patched ones. It swaps a pointer only in a slot it has checked holds that function, and swaps shaders inside its own OpenGL functions, not in the game's code, on any game build.
     evidence: >-
       Logs "hook glDrawElements: 1 pointer(s) swapped" and "materials: game program ... -> patched program ..."
       (`lab/results/projectgpb2-v2/ride-defaults-windows/ProjGPB2-ProjGPB2.log`); the test host found all 16 OpenGL pointers it checks in the game
       "REDIRECTED" to the plugins after the frames (`lab/results/projectgpb2-v2/bystander-windows/host.log`); VirtualProtect only in `swap_pointers` and the runtime's
       own section fix-up (`lab/evidence/projectgpb2-v2/callsites.txt`); `lab/evidence/projectgpb2-v2/strings-hooks.txt`.
+      `swap_pointers` in each plugin (`lab/evidence/projectgpb2-v2/ProjectGPB2_core64.dlo.38c556db0-38c556e5f.txt`, `ProjectGPB2_cam64.dlo.1ee015070-1ee01511f.txt`, `ProjectGPB2_fx64.dlo.1f1142d90-1f1142e3f.txt`); `hk_use_program` (`lab/evidence/projectgpb2-v2/hook-functions.txt`).
   G3:
     verdict: Partly
     mark: concern
@@ -586,12 +598,12 @@ answers:
     text: It shares nothing; it has no network code.
     evidence: '`lab/evidence/projectgpb2-v2/imports-absent.txt`.'
   C4:
-    verdict: 'No'
+    verdict: Partly
     mark: note
     text: >-
-      The README credits only the two rain sounds (with their licences). The GCC and MinGW-w64 runtime built into the plugins
-      (libstdc++, libgcc, winpthreads) isn't named; no other library's name was found.
-    evidence: '`lab/evidence/projectgpb2-v2/readme-claims.txt`, `lab/evidence/projectgpb2-v2/compiler.txt`, `lab/evidence/projectgpb2-v2/strings-thirdparty.txt`.'
+      The README credits the two rain sounds it ships (with their licences), but no code: the GCC and MinGW-w64
+      runtime built into the plugins (libstdc++, libgcc, winpthreads) isn't named; no other library's name was found.
+    evidence: '`lab/evidence/projectgpb2-v2/readme-claims.txt`, `lab/evidence/projectgpb2-v2/compiler.txt`, `lab/evidence/projectgpb2-v2/strings-thirdparty.txt`, `lab/evidence/projectgpb2-v2/assets.txt`.'
   C5:
     verdict: 'Yes'
     mark: note
@@ -661,3 +673,15 @@ answers:
 history:
   - date: 24 Nov 2026
     change: First card, for v2.
+  - date: 29 Nov 2026
+    change: >-
+      P10 answered for rubric v5, from this card's evidence: No, Good. No score change.
+  - date: 29 Nov 2026
+    change: >-
+      P11 answered for rubric v5, from this card's evidence: Doesn't apply. No score change.
+  - date: 29 Nov 2026
+    change: >-
+      G2 re-answered for rubric v5, which gives it a middle level, from this card's evidence: Partly, Concern. Score 67 → 76.
+  - date: 29 Nov 2026
+    change: >-
+      C4 re-answered for rubric v5, which asks it more widely, from this card's evidence: Partly, Note. No score change.

@@ -1,6 +1,6 @@
 tool: MX Dirt Mod Alt
 version: 1.7.1-alt.1
-asked: v4
+asked: v5
 summary: >-
   Two MX Bikes plugins that simulate the soil under your tyres, wear ruts and bumps into the track while you ride and shade the
   worn ground, by patching and hooking fixed places in one Steam build of the game. Its source is public under GPL-3.0 and the
@@ -268,6 +268,18 @@ answers:
       No malware found. The code that patches the game is in the public source, described in its docs, and the release is that
       source rebuilt; the plugins have no network code and start no program by default.
     evidence: '`lab/evidence/mx-dirt-mod-alt-1.7.1-alt.1/rebuild.txt`, `lab/evidence/mx-dirt-mod-alt-1.7.1-alt.1/imports-absent.txt`, `lab/evidence/mx-dirt-mod-alt-1.7.1-alt.1/imports-notable.txt`, `lab/evidence/mx-dirt-mod-alt-1.7.1-alt.1/src-codewrites.txt`, `lab/evidence/mx-dirt-mod-alt-1.7.1-alt.1/readme-claims.txt`.'
+  P10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Its install, uninstall and launcher scripts ask for no administrator rights (no `-Verb RunAs`, no admin check)
+      and the plugin runs inside the game with the game's rights; nothing installs a service or driver.
+    evidence: '`lab/evidence/mx-dirt-mod-alt-1.7.1-alt.1/privileges.txt`.'
+  P11:
+    verdict: Doesn't apply
+    text: >-
+      It downloads no mods or other files made by other people; its connections are listed under D1.
+    evidence: '`lab/evidence/mx-dirt-mod-alt-1.7.1-alt.1/imports-absent.txt`, `lab/evidence/mx-dirt-mod-alt-1.7.1-alt.1/src-network.txt`; `lab/results/mx-dirt-mod-alt-1.7.1-alt.1/ride-windows/network.txt`, `lab/results/mx-dirt-mod-alt-1.7.1-alt.1/f8-menu-windows/network.txt`.'
   D1:
     verdict: 'No'
     mark: good
@@ -335,14 +347,10 @@ answers:
     text: Both run as plugins the game loads; nothing writes into the game from another program.
     evidence: '`lab/evidence/mx-dirt-mod-alt-1.7.1-alt.1/imports-absent.txt`; `lab/results/mx-dirt-mod-alt-1.7.1-alt.1/ride-windows/loaded.txt`.'
   G2:
-    verdict: 'Yes'
+    verdict: Partly
     mark: concern
     text: >-
-      On the one Steam build it accepts, by default, at each track load in Testing: the core plugin rewrites two instruction
-      sequences in the game's terrain code (offsets 0x1f61e6 and 0x1f1f65, put back when the track closes), hooks the game's
-      terrain hand-over calls and writes the worn heights into the game's terrain grid; the render plugin redirects the game's
-      terrain draw call and three OpenGL function pointers the game keeps to its own code (wrapping another plugin's pointer if
-      one is already there). `enabled=0` in each plugin's `.ini` turns it off.
+      At each Testing track load, by default, the core plugin rewrites two sites of the game's terrain code, hooks its terrain calls and writes worn heights into the terrain; the render plugin redirects the terrain draw call and three OpenGL pointers. Each plugin stays off unless `mxbikes.exe` is the one Steam build it accepts, and each rewrite or swap first checks what it replaces. `enabled=0` in each `.ini` turns it off.
     evidence: >-
       [mxdirt_patches.c lines 7-10](https://github.com/FMilesi-Cloud/mx-dirt-mod-alt/blob/c5ed04c72bdbab7b00fd594ce7525e7a1914f797/src/core/mxdirt_patches.c#L7-L10),
       [lines 58-108](https://github.com/FMilesi-Cloud/mx-dirt-mod-alt/blob/c5ed04c72bdbab7b00fd594ce7525e7a1914f797/src/core/mxdirt_patches.c#L58-L108),
@@ -353,6 +361,7 @@ answers:
       [lines 116-131](https://github.com/FMilesi-Cloud/mx-dirt-mod-alt/blob/c5ed04c72bdbab7b00fd594ce7525e7a1914f797/src/render/mxdirt_render_host.c#L116-L131),
       [lines 161-192](https://github.com/FMilesi-Cloud/mx-dirt-mod-alt/blob/c5ed04c72bdbab7b00fd594ce7525e7a1914f797/src/render/mxdirt_render_host.c#L161-L192);
       `lab/evidence/mx-dirt-mod-alt-1.7.1-alt.1/src-codewrites.txt`, `lab/evidence/mx-dirt-mod-alt-1.7.1-alt.1/imports-notable.txt`.
+      The hash checks: [mx_dirt.c line 1024](https://github.com/FMilesi-Cloud/mx-dirt-mod-alt/blob/c5ed04c72bdbab7b00fd594ce7525e7a1914f797/src/core/mx_dirt.c#L1024), [mxdirt_render_host.c lines 352-393](https://github.com/FMilesi-Cloud/mx-dirt-mod-alt/blob/c5ed04c72bdbab7b00fd594ce7525e7a1914f797/src/render/mxdirt_render_host.c#L352-L393).
   G3:
     verdict: Yes, not by default
     mark: concern
@@ -439,8 +448,9 @@ answers:
     verdict: 'Yes'
     mark: good
     text: >-
-      Its README and NOTICE credit kadenball's MX Dirt Mod (GPL-3.0), whose code it ships; no other third-party code was found.
-    evidence: '`lab/evidence/mx-dirt-mod-alt-1.7.1-alt.1/thirdparty.txt`.'
+      Its README and NOTICE credit kadenball's MX Dirt Mod (GPL-3.0), whose code it ships; no other third-party code
+      was found.
+    evidence: '`lab/evidence/mx-dirt-mod-alt-1.7.1-alt.1/thirdparty.txt`, `lab/evidence/mx-dirt-mod-alt-1.7.1-alt.1/assets.txt`.'
   C5:
     verdict: 'Yes'
     mark: note
@@ -509,3 +519,15 @@ answers:
 history:
   - date: 23 Nov 2026
     change: First card, for v1.7.1-alt.1.
+  - date: 29 Nov 2026
+    change: >-
+      P10 answered for rubric v5, from this card's evidence: No, Good. No score change.
+  - date: 29 Nov 2026
+    change: >-
+      P11 answered for rubric v5, from this card's evidence: Doesn't apply. No score change.
+  - date: 29 Nov 2026
+    change: >-
+      G2 re-answered for rubric v5, which gives it a middle level, from this card's evidence: Partly, Concern. Score 85 → 94.
+  - date: 29 Nov 2026
+    change: >-
+      C4 re-answered for rubric v5, which asks it more widely, from this card's evidence: Yes, Good. No score change.

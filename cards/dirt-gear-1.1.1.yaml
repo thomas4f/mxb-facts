@@ -1,6 +1,6 @@
 tool: Dirt Gear
 version: 1.1.1
-asked: v4
+asked: v5
 summary: >-
   A Windows editor that turns a creator's rider-gear PSD template into a paint (`.pnt`) for MX Bikes, with your colours,
   logos, name and number. Its open source matches the release; it checks GitHub for a new version when its window opens
@@ -315,6 +315,19 @@ answers:
       `lab/evidence/dirt-gear-1.1.1/same-as-source.txt`, `lab/evidence/dirt-gear-1.1.1/bootloader.txt`,
       `lab/evidence/dirt-gear-1.1.1/src-absent.txt`, `lab/evidence/dirt-gear-1.1.1/src-network.txt`;
       `lab/results/dirt-gear-1.1.1/install-and-start-windows/procmon.txt`.
+  P10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Neither the setup nor `Dirt Gear.exe` asks for administrator rights: both manifests request `asInvoker`, the
+      app's code holds no `runas`, and nothing installs a service or driver. The setup installs for your Windows user
+      only (its Installed apps entry is under `HKCU`, P6).
+    evidence: '`lab/evidence/dirt-gear-1.1.1/privileges.txt`.'
+  P11:
+    verdict: Doesn't apply
+    text: >-
+      It downloads no mods or other files made by other people; its connections are listed under D1.
+    evidence: '[updater.py lines 25-27](https://github.com/Dirt-Graphic-Studios/Dirt-Gear/blob/e407acd9e39393d7a7d1ddc295fe00056f9df7d5/source/updater.py#L25-L27), [updater.py lines 98-134](https://github.com/Dirt-Graphic-Studios/Dirt-Gear/blob/e407acd9e39393d7a7d1ddc295fe00056f9df7d5/source/updater.py#L98-L134), [app.js line 214](https://github.com/Dirt-Graphic-Studios/Dirt-Gear/blob/e407acd9e39393d7a7d1ddc295fe00056f9df7d5/source/static/app.js#L214); `lab/evidence/dirt-gear-1.1.1/src-network.txt`; `lab/results/dirt-gear-1.1.1/install-and-start-windows/network.txt`.'
   D1:
     verdict: 'Yes'
     mark: note
@@ -482,9 +495,11 @@ answers:
     mark: note
     text: >-
       The licence files of the packages pip installs with one (Flask, Werkzeug, NumPy, SciPy, scikit-image, psd-tools,
-      cryptography and others) are copied into `_internal`, and the brand font has its OFL; nothing credits Python, Pillow,
-      pywebview, pythonnet, aggdraw, OpenSSL or PyInstaller, and the repository has no credits file.
-    evidence: '`lab/evidence/dirt-gear-1.1.1/thirdparty.txt`, `lab/evidence/dirt-gear-1.1.1/versions.txt`.'
+      cryptography and others) are copied into `_internal`, and the brand font has its OFL; nothing credits Python,
+      Pillow, pywebview, pythonnet, aggdraw, OpenSSL or PyInstaller, and the repository has no credits file. None of
+      the 58 fonts in `_internal\fonts` comes with a licence or credit: 12 name their makers in their own files (among
+      them House Industries and Sub Communications), and 5 are marked demo or personal use.
+    evidence: '`lab/evidence/dirt-gear-1.1.1/thirdparty.txt`, `lab/evidence/dirt-gear-1.1.1/versions.txt`, `lab/evidence/dirt-gear-1.1.1/assets.txt`.'
   C5:
     verdict: Yes, on request
     mark: note
@@ -577,3 +592,12 @@ answers:
 history:
   - date: 24 Nov 2026
     change: First card, for 1.1.1.
+  - date: 29 Nov 2026
+    change: >-
+      P10 answered for rubric v5, from this card's evidence: No, Good. No score change.
+  - date: 29 Nov 2026
+    change: >-
+      P11 answered for rubric v5, from this card's evidence: Doesn't apply. No score change.
+  - date: 29 Nov 2026
+    change: >-
+      C4 re-answered for rubric v5, which asks it more widely, from this card's evidence: Partly, Note. No score change.

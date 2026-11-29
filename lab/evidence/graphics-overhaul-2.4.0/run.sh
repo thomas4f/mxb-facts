@@ -68,3 +68,9 @@ ev strings-thirdparty "{ strings -n 6 overhaul64.dlo; } | grep -iE 'GCC: |mingw-
 # The rig file against the game's own default rider: the demo's rider.pkz (is any entry encrypted?), then each mesh's vertices
 # looked up in the default rider's model files.
 ev rig-vs-game "sha256sum mxbikes-beta21f.exe; 7z x -y -o\$W mxbikes-beta21f.exe rider.pkz > /dev/null; (cd \$W && sha256sum rider.pkz); echo \"encrypted entries: \$(7z l -slt \$W/rider.pkz | grep -c 'Encrypted = +')\"; 7z x -y -o\$W/r \$W/rider.pkz 'rider/riders/default_mx/*.edf' > /dev/null; (cd \$W/r && sha256sum rider/riders/default_mx/*.edf && rigcmp.py \"\$OLDPWD/plugins/overhaul/rig_default_mx.bin\" rider/riders/default_mx/rider.edf rider/riders/default_mx/c_rider.edf rider/riders/default_mx/rider_s.edf)"
+# P10: what the release asks of Windows in rights: each program's manifest, the service and driver calls, and every place a file asks
+# for administrator rights or checks for them (privileges.py unpacks the release files itself, into a scratch folder).
+ev privileges "privileges.py 1794860747-graphics-overhaul.zip"
+# C4: the fonts, images, sounds and models the release ships, what each says about who made it, and the files that credit
+# or license them (assets.py unpacks the release files itself, into a scratch folder).
+ev assets "assets.py 1794860747-graphics-overhaul.zip"

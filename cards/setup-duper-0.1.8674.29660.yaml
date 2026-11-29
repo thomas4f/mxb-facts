@@ -1,6 +1,6 @@
 tool: MX Bikes Setup Duper
 version: 0.1.8674.29660
-asked: v4
+asked: v5
 summary: >-
   A small Windows app that copies one of your saved MX Bikes setups to another track, or to every track you have,
   inside your own profile. Its public source rebuilds to the same program; it asks GitHub for a newer version when it
@@ -236,6 +236,18 @@ answers:
       `lab/evidence/setup-duper-0.1.8674.29660/rebuild.txt`, `lab/evidence/setup-duper-0.1.8674.29660/apphost.txt`,
       `lab/evidence/setup-duper-0.1.8674.29660/nuget-libs.txt`, `lab/evidence/setup-duper-0.1.8674.29660/src-absent.txt`,
       `lab/evidence/setup-duper-0.1.8674.29660/src-network.txt`.
+  P10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      `MX_Bikes_Setup_Duper.exe` requests `asInvoker` and its code holds no `runas` or admin check; nothing installs a
+      service or driver.
+    evidence: '`lab/evidence/setup-duper-0.1.8674.29660/privileges.txt`.'
+  P11:
+    verdict: Doesn't apply
+    text: >-
+      It downloads no mods or other files made by other people; its connections are listed under D1.
+    evidence: '[MainWindow.xaml.cs lines 32-43](https://github.com/dmkrtz/MXBikesSetupDuperWPF/blob/2e030e0873b043e5eab485ce9902761f999b9edf/MXBikesSetupDuperWPF/MainWindow.xaml.cs#L32-L43), [line 143](https://github.com/dmkrtz/MXBikesSetupDuperWPF/blob/2e030e0873b043e5eab485ce9902761f999b9edf/MXBikesSetupDuperWPF/MainWindow.xaml.cs#L143); `lab/evidence/setup-duper-0.1.8674.29660/src-network.txt`; `lab/results/setup-duper-0.1.8674.29660/setup-duper-windows/network.txt`.'
   D1:
     verdict: 'Yes'
     mark: note
@@ -387,9 +399,10 @@ answers:
     verdict: 'No'
     mark: note
     text: >-
-      It packs ModernWpf (ModernWpfUI 0.9.6) and Newtonsoft.Json 13.0.3, both under the MIT licence, which asks for its
-      notice to be included; neither the program, its window nor the repository has their licence or a credit.
-    evidence: '`lab/evidence/setup-duper-0.1.8674.29660/thirdparty.txt`, `lab/evidence/setup-duper-0.1.8674.29660/nuget-libs.txt`.'
+      It packs ModernWpf (ModernWpfUI 0.9.6) and Newtonsoft.Json 13.0.3, both under the MIT licence, which asks for
+      its notice to be included; neither the program, its window nor the repository has their licence or a credit. It
+      ships no fonts, images, sounds or models as files of their own.
+    evidence: '`lab/evidence/setup-duper-0.1.8674.29660/thirdparty.txt`, `lab/evidence/setup-duper-0.1.8674.29660/nuget-libs.txt`, `lab/evidence/setup-duper-0.1.8674.29660/assets.txt`.'
   C5:
     verdict: 'No'
     mark: good
@@ -476,3 +489,12 @@ answers:
 history:
   - date: 24 Nov 2026
     change: First card, for 0.1.8674.29660.
+  - date: 29 Nov 2026
+    change: >-
+      P10 answered for rubric v5, from this card's evidence: No, Good. No score change.
+  - date: 29 Nov 2026
+    change: >-
+      P11 answered for rubric v5, from this card's evidence: Doesn't apply. No score change.
+  - date: 29 Nov 2026
+    change: >-
+      C4 re-answered for rubric v5, which asks it more widely, from this card's evidence: No, Note. No score change.

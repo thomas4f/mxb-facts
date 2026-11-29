@@ -1,0 +1,17 @@
+$ objdump -d 'MXRP_Ragdoll.dlo' | awk -v a=2e3aa83c2 -v b=2e3aa83f3 '$1 ~ /^[0-9a-f]+:$/ { x = substr($1, 1, length($1) - 1); p = length(x) == length(a) && x >= a && x <= b } p'
+   2e3aa83c2:	8d 43 ff             	lea    -0x1(%rbx),%eax
+   2e3aa83c5:	3d ff ff 00 00       	cmp    $0xffff,%eax
+   2e3aa83ca:	b8 73 ba 00 00       	mov    $0xba73,%eax
+   2e3aa83cf:	0f 43 d8             	cmovae %eax,%ebx
+   2e3aa83d2:	31 c0                	xor    %eax,%eax
+   2e3aa83d4:	89 1d 26 b1 03 00    	mov    %ebx,0x3b126(%rip)        # 0x2e3ae3500
+   2e3aa83da:	45 85 e4             	test   %r12d,%r12d
+   2e3aa83dd:	75 14                	jne    0x2e3aa83f3
+   2e3aa83df:	b8 01 00 00 00       	mov    $0x1,%eax
+   2e3aa83e4:	4d 85 ed             	test   %r13,%r13
+   2e3aa83e7:	74 0a                	je     0x2e3aa83f3
+   2e3aa83e9:	31 c0                	xor    %eax,%eax
+   2e3aa83eb:	41 80 7d 00 00       	cmpb   $0x0,0x0(%r13)
+   2e3aa83f0:	0f 94 c0             	sete   %al
+   2e3aa83f3:	89 05 ab d5 30 02    	mov    %eax,0x230d5ab(%rip)        # 0x2e5db59a4
+(exit 0)
