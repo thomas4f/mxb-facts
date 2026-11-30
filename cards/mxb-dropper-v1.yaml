@@ -31,7 +31,7 @@ header:
     bytecode with `lab/evidence/pyinst.py`, without running it. Every command is in `lab/evidence/mxb-dropper-v1/run.sh`. Under Wine 9 (not
     Windows) in a bubblewrap sandbox with no network (`lab/sandbox.sh`), the program was started once for 240 s under
     strace with nothing dropped on it (`lab/results/mxb-dropper-v1/app-wine/run.sh`): its window opened, showing the mods folder it found. It was not run
-    on Windows. VirusTotal: not looked up (see Limits); nothing uploaded.
+    on Windows. VirusTotal: hash lookups on 30 Nov 2026 (P1); nothing uploaded.
 files:
   - name: MXBdropper.exe
     sha256: a952915f9728387ce8a8c84233cb861529fc2b8603887e4e6b0b2976b5a68ae7
@@ -41,7 +41,7 @@ files:
 files_note: >-
   `MXBdropper.exe` isn't code-signed (`lab/evidence/mxb-dropper-v1/signature.txt`).
 key:
-  K1: 'Not checked. No malware found in its code; the file wasn''t looked up on VirusTotal.'
+  K1: 'No malware found. 2 of 71 engines flag `MXBdropper.exe`.'
   K2: 'No. It has no updater and makes no connection.'
   K3: >-
     Yes, on request. It copies the mods you drop into your mods folder; if you pick Replace, it deletes the file or folder
@@ -92,19 +92,18 @@ sections:
     blocks:
       - limits:
           - text: >-
-              The release file wasn't looked up on VirusTotal: this cloud session couldn't reach the VirusTotal API. Nothing
-              was uploaded.
-            questions: [P1]
-          - text: >-
               In the Wine run nothing was dropped on the window, so an install and the Replace step weren't seen; what they do
               rests on reading its code, which was read in full. It was run under Wine 9, not Windows.
             questions: [P4, P7]
 answers:
   P1:
-    verdict: Not checked
+    verdict: Partly
+    mark: note
     text: >-
-      The release file wasn't looked up on VirusTotal: this cloud session couldn't reach it (Limits). Nothing was uploaded.
-    evidence: '`lab/evidence/mxb-dropper-v1/files.txt` (the hash to look up).'
+      2 of 71 engines flagged `MXBdropper.exe` (last scanned 19 Apr 2026: APEX, Bkav). Hash lookups on 30 Nov 2026;
+      nothing uploaded.
+    evidence: >-
+      [MXBdropper.exe](https://www.virustotal.com/gui/file/a952915f9728387ce8a8c84233cb861529fc2b8603887e4e6b0b2976b5a68ae7)
   P2:
     verdict: 'No'
     mark: good

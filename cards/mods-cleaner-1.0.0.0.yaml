@@ -35,8 +35,7 @@ header:
     command is in `lab/evidence/mods-cleaner-1.0.0.0/run.sh`. Under Wine 9 (not Windows) in a bubblewrap sandbox with no
     network (`lab/sandbox.sh`), the program was started once for 60 s under strace
     (`lab/results/mods-cleaner-1.0.0.0/app-wine/run.sh`); Python started, and the program stopped at its Qt import ("DLL
-    load failed while importing QtCore"; Wine 9 lacks what Qt 6.10 needs), so its window wasn't seen (Limits). It was not run on Windows. VirusTotal: not looked up (see
-    Limits); nothing uploaded.
+    load failed while importing QtCore"; Wine 9 lacks what Qt 6.10 needs), so its window wasn't seen (Limits). It was not run on Windows. VirusTotal: hash lookups on 30 Nov 2026 (P1); nothing uploaded.
 files:
   - name: MXBModsCleaner.zip
     sha256: 3a3eb5d8b092db722cb772f68bb3d7ecf6c676303a97326a0b164d1bf4e88215
@@ -51,7 +50,7 @@ files_note: >-
   `MXBModsCleaner.exe` isn't code-signed; of the files packed in it, only Microsoft's and Qt's libraries carry their makers'
   signatures (`lab/evidence/mods-cleaner-1.0.0.0/signature.txt`).
 key:
-  K1: 'Not checked. No malware found in its code; the file wasn''t looked up on VirusTotal.'
+  K1: 'No malware found. 3 of 66 engines flag `MXBModsCleaner.exe`.'
   K2: 'No. It has no updater and makes no connection.'
   K3: >-
     Yes, on request. It deletes the track and paint files you leave ticked in its list, after two confirmations, for good.
@@ -108,21 +107,20 @@ sections:
     blocks:
       - limits:
           - text: >-
-              The release file wasn't looked up on VirusTotal: this cloud session couldn't reach the VirusTotal API. Nothing
-              was uploaded.
-            questions: [P1]
-          - text: >-
               Under Wine 9 (not Windows) the program stopped at its Qt import ("DLL load failed while importing QtCore", a
               library Wine 9 can't load), so its window, a preview and a delete weren't seen; what it does rests on reading its code,
               which was read in full. A Windows run could show this.
             questions: [P4, P6, P8, D1]
 answers:
   P1:
-    verdict: Not checked
+    verdict: Partly
+    mark: note
     text: >-
-      The release files weren't looked up on VirusTotal: this cloud session couldn't reach it (Limits). Nothing was
-      uploaded.
-    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/files.txt` (the hashes to look up).'
+      3 of 66 engines flagged `MXBModsCleaner.exe` (last scanned 7 Aug 2026: APEX, Bkav, CrowdStrike). 0 of 69 flagged
+      `MXBModsCleaner.zip`. Hash lookups on 30 Nov 2026; nothing uploaded.
+    evidence: >-
+      [MXBModsCleaner.zip](https://www.virustotal.com/gui/file/3a3eb5d8b092db722cb772f68bb3d7ecf6c676303a97326a0b164d1bf4e88215),
+      [MXBModsCleaner.exe](https://www.virustotal.com/gui/file/1c781ef80736dd539c4429ce34cdba1db6f3a50f1a65e740dc426e9c480ef5a5)
   P2:
     verdict: 'No'
     mark: good

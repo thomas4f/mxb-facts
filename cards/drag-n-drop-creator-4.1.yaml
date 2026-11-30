@@ -34,7 +34,7 @@ header:
     was read in full as bytecode with `lab/evidence/pyinst.py`, without running it. Every command is in
     `lab/evidence/drag-n-drop-creator-4.1/run.sh`. Under Wine 9 (not Windows) in a bubblewrap sandbox with no network (`lab/sandbox.sh`), the program was
     started once under strace (`lab/results/drag-n-drop-creator-4.1/app-wine/run.sh`); Python started, and the program's own script stopped on its second
-    line with "No module named 'PIL'" (Pillow isn't packed in it), so its window wasn't seen (Limits). It was not run on Windows. VirusTotal: not looked up (see Limits);
+    line with "No module named 'PIL'" (Pillow isn't packed in it), so its window wasn't seen (Limits). It was not run on Windows. VirusTotal: hash lookups on 30 Nov 2026 (P1);
     nothing uploaded.
 files:
   - name: bh5oDragnDrop_Creator_V4.1.zip
@@ -50,7 +50,7 @@ files_note: >-
   `bh5oDragnDrop Creator V4.1.exe` isn't code-signed; of the files packed in it, only Microsoft's and Python's libraries carry
   their makers' signatures (`lab/evidence/drag-n-drop-creator-4.1/signature.txt`).
 key:
-  K1: 'Not checked. No malware found in its code; the file wasn''t looked up on VirusTotal.'
+  K1: 'No malware found. 7 of 70 engines flag `bh5oDragnDrop Creator V4.1.exe`, and up to 1 flag its other files.'
   K2: 'No. It has no updater and makes no connection.'
   K3: >-
     Yes, on request. It copies the files you pick into the folders it makes, replacing same-named files there, and deletes
@@ -65,7 +65,7 @@ key:
 areas:
   Your PC and files: >-
     One program, nothing installed; it makes folders and copies files you pick under a folder you choose (your Desktop by
-    default), replacing same-named files; not code-signed.
+    default), replacing same-named files; not code-signed; 7 of 70 antivirus engines flag the program.
   Your data: Makes no connection.
   Your game: A separate program that makes mod folders; it changes nothing in the game unless you pick its folder.
   Creators' content: Copies the paint files you pick without opening them; ships 28 brand logos without credits.
@@ -97,10 +97,6 @@ sections:
     blocks:
       - limits:
           - text: >-
-              The release file wasn't looked up on VirusTotal: this cloud session couldn't reach the VirusTotal API. Nothing
-              was uploaded.
-            questions: [P1]
-          - text: >-
               Under Wine 9 (not Windows) the program's own script stopped on its second line with "No module named 'PIL'"
               (`lab/results/drag-n-drop-creator-4.1/app-wine/shot.png`): its code imports Pillow there, and Pillow isn't
               packed in the program (`lab/evidence/drag-n-drop-creator-4.1/pil.txt`). So its window, a folder build, a copy
@@ -114,11 +110,16 @@ sections:
             questions: [P8]
 answers:
   P1:
-    verdict: Not checked
+    verdict: 'Yes'
+    mark: concern
     text: >-
-      The release files weren't looked up on VirusTotal: this cloud session couldn't reach it (Limits). Nothing was
-      uploaded.
-    evidence: '`lab/evidence/drag-n-drop-creator-4.1/files.txt` (the hashes to look up).'
+      7 of 70 engines flagged `bh5oDragnDrop Creator V4.1.exe` (last scanned 15 Sep 2026: APEX, Bkav, CrowdStrike,
+      Cylance, DeepInstinct and 2 more). 1 of 57 engines flagged `bh5oDragnDrop_Creator_V4.1.zip` (last scanned 18 Apr
+      2026: DeepInstinct). Hash lookups on 30 Nov 2026; nothing uploaded.
+    evidence: >-
+      [bh5oDragnDrop_Creator_V4.1.zip](https://www.virustotal.com/gui/file/74841842d57443251146652e0900d0a19d5fd3663e3bc201a865401b8fd43717),
+      [bh5oDragnDrop Creator
+      V4.1.exe](https://www.virustotal.com/gui/file/94ce9f8aa1a9b7fe02e0e7deeb89b0d1121ee6ca516f59a974ff2166a845cd45)
   P2:
     verdict: 'No'
     mark: good

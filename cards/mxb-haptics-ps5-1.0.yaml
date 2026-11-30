@@ -33,8 +33,7 @@ header:
     Every command is in `lab/evidence/mxb-haptics-ps5-1.0/run.sh`. Under Wine 9 (not Windows) in a bubblewrap sandbox with no network
     (`lab/sandbox.sh`) and no controller, the program was started once for 240 s under strace with nothing clicked (its
     window opened), and its `--setup` (what "Set up telemetry" runs) was run twice on a stand-in game folder
-    (`lab/results/mxb-haptics-ps5-1.0/app-wine/run.sh`). It was not run on Windows, with a controller or with the game. VirusTotal: not looked up (see
-    Limits); nothing uploaded.
+    (`lab/results/mxb-haptics-ps5-1.0/app-wine/run.sh`). It was not run on Windows, with a controller or with the game. VirusTotal: hash lookups on 30 Nov 2026 (P1); nothing uploaded.
 files:
   - name: MX Bikes DualSense Haptics v1.0.zip
     sha256: eacfc9bcb196dc42f4235b8ed49c7b933fa1852175de0613b64b855d744921f9
@@ -52,7 +51,7 @@ files:
 files_note: >-
   `mxb_dualsense.exe` isn't code-signed (`lab/evidence/mxb-haptics-ps5-1.0/signature.txt`); its README says so too.
 key:
-  K1: 'Not checked. No malware found in its code; the files weren''t looked up on VirusTotal.'
+  K1: 'No malware found. 5 of 58 engines flag `mxb_dualsense.exe`, and up to 5 flag its other files.'
   K2: 'No. It has no updater and makes no internet connection.'
   K3: >-
     Yes, on request. "Set up telemetry" asks, then rewrites the game's `proxy_udp.ini`; the copy it keeps is of the
@@ -102,20 +101,24 @@ sections:
     blocks:
       - limits:
           - text: >-
-              The release files weren't looked up on VirusTotal: this cloud session couldn't reach the VirusTotal API. Nothing
-              was uploaded.
-            questions: [P1]
-          - text: >-
               It was run under Wine 9 (not Windows) with no controller and without the game, so its feedback while riding
               and its controller test weren't seen; they rest on its code, which was read in full. A Windows run with a
               DualSense and the game could show them.
             questions: [D1, G5]
 answers:
   P1:
-    verdict: Not checked
+    verdict: Partly
+    mark: note
     text: >-
-      The release files weren't looked up on VirusTotal: this cloud session couldn't reach it (Limits). Nothing was uploaded.
-    evidence: '`lab/evidence/mxb-haptics-ps5-1.0/files.txt` (the hashes to look up).'
+      5 of 58 engines flagged `mxb_dualsense.exe` (last scanned 31 Aug 2026: APEX, Bkav, Cylance, DeepInstinct,
+      alibabacloud). 5 of 67 engines flagged `MX Bikes DualSense Haptics v1.0.zip` (last scanned 15 Jun 2026: Bkav, Cynet,
+      F-Secure, Gridinsoft, Panda). 0 of 60 flagged `README-for-players.txt`. Hash lookups on 30 Nov 2026; nothing
+      uploaded.
+    evidence: >-
+      [MX Bikes DualSense Haptics
+      v1.0.zip](https://www.virustotal.com/gui/file/eacfc9bcb196dc42f4235b8ed49c7b933fa1852175de0613b64b855d744921f9),
+      [mxb_dualsense.exe](https://www.virustotal.com/gui/file/70d74d86df11b3b1db5f7d70df8e6e8759cc4f2fcc0ea61eb9e4b48d8060ac21),
+      [README-for-players.txt](https://www.virustotal.com/gui/file/1c3febf61f2f5a4b34561a8024dccc71855d661ba0fb285378a7eb6f0cdb3942)
   P2:
     verdict: 'No'
     mark: good

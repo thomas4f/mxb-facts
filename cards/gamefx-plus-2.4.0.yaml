@@ -34,7 +34,7 @@ header:
     Windows, no GPU: Mesa llvmpipe software OpenGL), offline, in a bubblewrap sandbox (`lab/sandbox.sh`), the plugin ran in the
     MX Bikes demo (beta21g): the bare demo as baseline, and a 60 s ride on a track pressing F4 twice; then in the plugin test host,
     400 frames pressing F4 twice, with the bystander plugin's checks (`lab/results/gamefx-plus-2.4.0/runs.sh`). The real game
-    online was not run. VirusTotal: not looked up (see Limits); nothing uploaded.
+    online was not run. VirusTotal: hash lookups on 30 Nov 2026 (P1); nothing uploaded.
 files:
   - name: 1794860691-gamefx-plus.zip
     sha256: be8d47440409b902acac3d1304609271ac89276e7d687b443bb441fd5bcea339
@@ -54,7 +54,7 @@ files_note: >-
   The plugin isn't code-signed (`lab/evidence/gamefx-plus-2.4.0/signature.txt`). The runs checked the zip's hash before
   unpacking it (`lab/results/gamefx-plus-2.4.0/runs.sh`), and every hash is in `lab/evidence/gamefx-plus-2.4.0/files.txt`.
 key:
-  K1: 'Not checked. No malware found in its files; they weren''t looked up on VirusTotal.'
+  K1: 'No malware found. 1 of 70 engines flag `gamefx64.dlo`.'
   K2: 'No updater. The plugin has no network code, so nothing is updated.'
   K3: 'No. It writes its own files in `plugins\overhaul\` and `plugins\presets\`, and renames effects files its older versions left in the game folder.'
   K4: 'No. It makes no internet connection.'
@@ -122,10 +122,6 @@ sections:
     blocks:
       - limits:
           - text: >-
-              The release files weren't looked up on VirusTotal: this cloud session couldn't reach the VirusTotal API.
-              Nothing was uploaded.
-            questions: [P1]
-          - text: >-
               The runs were under Wine 9 on Linux with software OpenGL (Mesa llvmpipe), not Windows on a real GPU, in the MX Bikes
               demo (beta21g), offline. Frame times say nothing about real performance.
             questions: []
@@ -146,10 +142,15 @@ sections:
             questions: [P4, P7, D6, G5]
 answers:
   P1:
-    verdict: Not checked
+    verdict: Partly
+    mark: note
     text: >-
-      The release files weren't looked up on VirusTotal: this cloud session couldn't reach it (Limits). Nothing was uploaded.
-    evidence: '`lab/evidence/gamefx-plus-2.4.0/files.txt` (the hashes to look up).'
+      1 of 70 engines flagged `gamefx64.dlo` (last scanned 26 Nov 2026: Skyhigh). No engine flagged the other 2 files
+      looked up. Not on VirusTotal: `shaders_fx.pak`. Hash lookups on 30 Nov 2026; nothing uploaded.
+    evidence: >-
+      [1794860691-gamefx-plus.zip](https://www.virustotal.com/gui/file/be8d47440409b902acac3d1304609271ac89276e7d687b443bb441fd5bcea339),
+      [gamefx64.dlo](https://www.virustotal.com/gui/file/20ef9a1df92d1e25c5242bb9ada83c3a76b944d499846b3b5f75dac34dd7edf0),
+      [README.txt](https://www.virustotal.com/gui/file/afa7f7c34043ea2f7d110f788ac134b8a88714e00e2b8d1c04748006809dc5ab)
   P2:
     verdict: 'No'
     mark: good

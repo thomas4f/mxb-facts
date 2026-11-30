@@ -32,7 +32,7 @@ header:
     `lab/evidence/mxb-server-configurator-0.9a/run.sh`. Under Wine 9 (not Windows) with Wine Mono, in a bubblewrap
     sandbox with no network (`lab/sandbox.sh`), it was started once for 150 s with nothing clicked
     (`lab/results/mxb-server-configurator-0.9a/app-wine/run.sh`): its window opened. It was not run on Windows, and no game
-    was set in it. VirusTotal: not looked up (see Limits); nothing uploaded.
+    was set in it. VirusTotal: hash lookups on 30 Nov 2026 (P1); nothing uploaded.
 files:
   - name: MXBSC_0.9a.zip
     sha256: 37dad3c2c6f7758d2cafed07124a4cdda66fdefa69c62bd5fdb209689f88006b
@@ -52,7 +52,7 @@ files:
 files_note: >-
   The program isn't code-signed (`lab/evidence/mxb-server-configurator-0.9a/signature.txt`).
 key:
-  K1: 'Not checked. No malware found in its code; the file wasn''t looked up on VirusTotal.'
+  K1: 'No malware found. 1 of 69 engines flag `MX Bikes Server Configurator.exe`.'
   K2: 'No. It has no updater.'
   K3: 'Yes, on request. Save rewrites the config file you opened; New Config empties the file you pick.'
   K4: 'No. It only loads a forum page; nothing about you or your game is sent.'
@@ -114,10 +114,6 @@ sections:
     blocks:
       - limits:
           - text: >-
-              The release file wasn't looked up on VirusTotal: this cloud session couldn't reach the VirusTotal API.
-              Nothing was uploaded.
-            questions: [P1]
-          - text: >-
               The run was under Wine 9 with Wine Mono, offline, not Windows. With nothing clicked it tried DNS lookups 13 s
               after start, which the sandbox refused, so the page it loads wasn't seen; that the lookups were for the forum
               page rests on its code, which sets that address when the window is built. Windows' own browser control may
@@ -125,10 +121,17 @@ sections:
             questions: [D1, D8, P4]
 answers:
   P1:
-    verdict: Not checked
+    verdict: Partly
+    mark: note
     text: >-
-      The release file wasn't looked up on VirusTotal: this cloud session couldn't reach it (Limits). Nothing was uploaded.
-    evidence: '`lab/evidence/mxb-server-configurator-0.9a/files.txt` (the hash to look up).'
+      1 of 69 engines flagged `MX Bikes Server Configurator.exe` (last scanned 8 May 2021: APEX). No engine flagged the
+      other 3 files looked up. Hash lookups on 30 Nov 2026; nothing uploaded.
+    evidence: >-
+      [MXBSC_0.9a.zip](https://www.virustotal.com/gui/file/37dad3c2c6f7758d2cafed07124a4cdda66fdefa69c62bd5fdb209689f88006b),
+      [MX Bikes Server
+      Configurator.exe](https://www.virustotal.com/gui/file/78710a75824eb8d36a2db338eece6375eb6f4303e5b0acc5e3693ef2df61a0e6),
+      [readme.txt](https://www.virustotal.com/gui/file/02bda5c10d76dcbabb2290fdda7646c7f0f83007e4e40395662ba9d731527062),
+      [server.ini](https://www.virustotal.com/gui/file/b7e248cbb0ed2a691f967b01ea64d9f2e9bd0e13d1706763e4f1ec0865f58f6b)
   P2:
     verdict: 'No'
     mark: good

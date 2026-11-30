@@ -36,8 +36,7 @@ header:
     (`lab/sandbox.sh`), in a fresh Wine prefix, the installer ran silently, the app was started once for 60 s with nothing
     clicked, under strace, and opened its window, and the uninstaller ran silently
     (`lab/results/mx-bike-mod-manager-1.0.0/install-start-uninstall-wine/run.sh`, which says which Wine workarounds it
-    needed). It was not run on Windows, and no mod was dropped on it. No game plugin, so no run in the game. VirusTotal: not
-    looked up (see Limits); nothing uploaded.
+    needed). It was not run on Windows, and no mod was dropped on it. No game plugin, so no run in the game. VirusTotal: hash lookups on 30 Nov 2026 (P1); nothing uploaded.
 files:
   - name: MX Bikes Mod Manager-Setup-1.0.0.exe
     sha256: e667dad09b7323ca7297380c4e3219c15bb3780d81540f90ec598643b36db12b
@@ -69,7 +68,7 @@ files_note: >-
   (`lab/evidence/mx-bike-mod-manager-1.0.0/signature.txt`). The hashes of the five files in `app.asar` are in
   `lab/evidence/mx-bike-mod-manager-1.0.0/files.txt`.
 key:
-  K1: 'Not checked. No malware found in its code; the files weren''t looked up on VirusTotal.'
+  K1: 'No malware found. No engine flags its files.'
   K2: 'No. It has no updater and makes no connection.'
   K3: >-
     Yes, on request. When you drop a mod on it, it copies the files into your mods folder and replaces files of the same
@@ -135,10 +134,6 @@ sections:
     blocks:
       - limits:
           - text: >-
-              The release files weren't looked up on VirusTotal: this cloud session couldn't reach the VirusTotal API.
-              Nothing was uploaded.
-            questions: [P1]
-          - text: >-
               The installer, the app and the uninstaller ran under Wine 9 in a sandbox with no network, not on Windows, and
               the app was started with Chromium's `--no-sandbox --disable-gpu` (without them Chromium stops under Wine);
               nothing was dropped on it, so what it writes into a mods folder comes from its code, which was read in full.
@@ -146,11 +141,20 @@ sections:
             questions: [P4, P6, P7, P8, D1]
 answers:
   P1:
-    verdict: Not checked
+    verdict: 'No'
+    mark: good
     text: >-
-      The release files weren't looked up on VirusTotal: this cloud session couldn't reach it (Limits). Nothing was
-      uploaded.
-    evidence: '`lab/evidence/mx-bike-mod-manager-1.0.0/files.txt` (the hashes to look up).'
+      No engine flagged any of the 5 files looked up. Not on VirusTotal: `resources\app.asar`. Hash lookups on 30 Nov
+      2026; nothing uploaded.
+    evidence: >-
+      [MX Bikes Mod
+      Manager-Setup-1.0.0.exe](https://www.virustotal.com/gui/file/e667dad09b7323ca7297380c4e3219c15bb3780d81540f90ec598643b36db12b),
+      [app-64.7z](https://www.virustotal.com/gui/file/ed787815490767fb25646b15b8cdcdc1290a27c15b00143c56c8f06865ee5e88),
+      [Uninstall MX Bikes Mod
+      Manager.exe](https://www.virustotal.com/gui/file/5eaf87e00f6a4174c029efe30691effed07698c8060f3b35cd2cf67d362215ad),
+      [MX Bikes Mod
+      Manager.exe](https://www.virustotal.com/gui/file/524b30d4daf6bfaf5ca1e7361e5604a4ab3174c3ac40e89d2958b78f95aff863),
+      [resources\elevate.exe](https://www.virustotal.com/gui/file/9b1fbf0c11c520ae714af8aa9af12cfd48503eedecd7398d8992ee94d1b4dc37)
   P2:
     verdict: 'No'
     mark: good

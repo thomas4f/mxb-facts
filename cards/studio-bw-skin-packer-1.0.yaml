@@ -34,7 +34,7 @@ header:
     `lab/evidence/studio-bw-skin-packer-1.0/run.sh`. Under Wine 9 (not Windows) on Wine Mono 8.1.0, in a bubblewrap sandbox
     with no network (`lab/sandbox.sh`), it was started once with nothing clicked under strace, then closed with the window's
     close message (`lab/results/studio-bw-skin-packer-1.0/app-wine/run.sh`); its window opened. Packing wasn't run: it needs
-    a Painted.exe and PowerShell (Limits). It was not run on Windows. VirusTotal: not looked up (see Limits); nothing
+    a Painted.exe and PowerShell (Limits). It was not run on Windows. VirusTotal: hash lookups on 30 Nov 2026 (P1); nothing
     uploaded.
 files:
   - name: StudioBW-SkinPacker.zip
@@ -54,7 +54,7 @@ files:
 files_note: >-
   `StudioBW-SkinPacker.exe` isn't code-signed (`lab/evidence/studio-bw-skin-packer-1.0/signature.txt`).
 key:
-  K1: 'Not checked. No malware found in its code; the file wasn''t looked up on VirusTotal.'
+  K1: 'No malware found. 27 of 69 engines flag `StudioBW-SkinPacker.exe`, and up to 14 flag its other files.'
   K2: 'No. It has no updater and makes no connection.'
   K3: >-
     Yes. When it closes it deletes `bikes.json` and `inject.ps1` next to itself, also ones that were there before it; packing
@@ -69,7 +69,7 @@ key:
 areas:
   Your PC and files: >-
     One program, nothing installed; it deletes two files of its names next to itself when it closes, also ones it didn't
-    write; it starts PowerShell to pack; not code-signed.
+    write; it starts PowerShell to pack; not code-signed; 27 of 69 antivirus engines flag the program.
   Your data: Makes no connection.
   Your game: A separate program that packs paints; it changes nothing in the game.
   Creators' content: Packs the textures you pick; Newtonsoft.Json is merged in without its licence.
@@ -103,10 +103,6 @@ sections:
     blocks:
       - limits:
           - text: >-
-              The release files weren't looked up on VirusTotal: this cloud session couldn't reach the VirusTotal API.
-              Nothing was uploaded.
-            questions: [P1]
-          - text: >-
               Under Wine 9 (not Windows) its window opened, and it wrote `bikes.json` and `inject.ps1` next to itself and
               deleted them when it closed. Packing wasn't run: it needs PiBoSo's Painted.exe and Windows PowerShell, neither
               of which is in the sandbox, so what packing does rests on reading its code and script, which were read in full.
@@ -114,11 +110,16 @@ sections:
             questions: [P4, P8]
 answers:
   P1:
-    verdict: Not checked
+    verdict: 'Yes'
+    mark: concern
     text: >-
-      The release files weren't looked up on VirusTotal: this cloud session couldn't reach it (Limits). Nothing was
+      27 of 69 engines flagged `StudioBW-SkinPacker.exe` (last scanned 12 Oct 2026: APEX, AVG, AhnLab-V3, Antiy-AVL, Avast
+      and 22 more). 14 of 50 engines flagged `StudioBW-SkinPacker.zip` (last scanned 16 Jun 2025: AhnLab-V3, Antiy-AVL,
+      CAT-QuickHeal, Elastic, Fortinet and 9 more). Not on VirusTotal: `License.txt`. Hash lookups on 30 Nov 2026; nothing
       uploaded.
-    evidence: '`lab/evidence/studio-bw-skin-packer-1.0/files.txt` (the hashes to look up).'
+    evidence: >-
+      [StudioBW-SkinPacker.zip](https://www.virustotal.com/gui/file/c26a7416b58c8c24e9a1d37e4c374868583a79f0d4083ae449c3d1320c836996),
+      [StudioBW-SkinPacker.exe](https://www.virustotal.com/gui/file/ecad91745fa0284893f5aee13916731950b023fb919380b8507e9e9244fb7f79)
   P2:
     verdict: 'No'
     mark: good

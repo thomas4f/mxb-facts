@@ -33,8 +33,7 @@ header:
     `lab/evidence/mx-ctrl-2026-06-04/run.sh`. Under Wine 9 (not Windows) in a bubblewrap sandbox with no network
     (`lab/sandbox.sh`), it was started once with nothing clicked and no controller under strace
     (`lab/results/mx-ctrl-2026-06-04/app-wine/run.sh`); Python started, and the program stopped in NumPy at a C
-    runtime function Wine 9 lacks (`crealf`), so its window wasn't seen (Limits). It was not run on Windows. VirusTotal: not looked up
-    (see Limits); nothing uploaded.
+    runtime function Wine 9 lacks (`crealf`), so its window wasn't seen (Limits). It was not run on Windows. VirusTotal: hash lookups on 30 Nov 2026 (P1); nothing uploaded.
 files:
   - name: MXCtrl.exe
     sha256: 9145548fcf6f12bef21aed60d7b452b414354fecd9486e288df095cb6f1572dd
@@ -45,7 +44,7 @@ files:
 files_note: >-
   `MXCtrl.exe` isn't code-signed (`lab/evidence/mx-ctrl-2026-06-04/signature.txt`).
 key:
-  K1: 'Not checked. No malware found in its code; the file wasn''t looked up on VirusTotal.'
+  K1: 'No malware found. 2 of 67 engines flag `MXCtrl.exe`.'
   K2: 'No. It has no updater and makes no connection.'
   K3: 'No. It writes only its own `settings.json` next to itself.'
   K4: 'No. It sends nothing; it makes no connection.'
@@ -108,20 +107,19 @@ sections:
     blocks:
       - limits:
           - text: >-
-              The release file wasn't looked up on VirusTotal: this cloud session couldn't reach the VirusTotal API. Nothing
-              was uploaded.
-            questions: [P1]
-          - text: >-
               Under Wine 9 (not Windows) the program stopped in NumPy at a C runtime function Wine 9 lacks (`crealf`), and no controller was connected, so its window, mouse mode, its clicks and its Esc press
               weren't seen; they rest on its code, which was read in full. A run with a controller on Windows could show
               them.
             questions: [G5, P4, D1]
 answers:
   P1:
-    verdict: Not checked
+    verdict: Partly
+    mark: note
     text: >-
-      The release file wasn't looked up on VirusTotal: this cloud session couldn't reach it (Limits). Nothing was uploaded.
-    evidence: '`lab/evidence/mx-ctrl-2026-06-04/files.txt` (the hash to look up).'
+      2 of 67 engines flagged `MXCtrl.exe` (last scanned 18 Jul 2026: Bkav, VirIT). Hash lookups on 30 Nov 2026; nothing
+      uploaded.
+    evidence: >-
+      [MXCtrl.exe](https://www.virustotal.com/gui/file/9145548fcf6f12bef21aed60d7b452b414354fecd9486e288df095cb6f1572dd)
   P2:
     verdict: 'No'
     mark: good

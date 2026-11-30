@@ -41,7 +41,7 @@ header:
     sandbox with no network (`lab/sandbox.sh`), the installer was run silently, the program started once for 240 s under
     strace with nothing clicked, and the uninstaller run
     (`lab/results/dazteamracing-server-manager-2.4.36/install-start-uninstall-wine/run.sh`). It was not run on Windows. No
-    server was started and no game was set in it. VirusTotal: not looked up (see Limits); nothing uploaded.
+    server was started and no game was set in it. VirusTotal: hash lookups on 30 Nov 2026 (P1); nothing uploaded.
 files:
   - name: MXGPBikesServerManager-Setup-v2.4.36.zip
     sha256: a1ea47a2a1757d01f353200c33a8b0b454e0459cf47c9246741202923e4127ce
@@ -64,7 +64,7 @@ files:
 files_note: >-
   None of the three programs is code-signed (`lab/evidence/dazteamracing-server-manager-2.4.36/signature.txt`).
 key:
-  K1: 'Not checked. No malware found in its code; the files weren''t looked up on VirusTotal.'
+  K1: 'No malware found. 2 of 68 engines flag `MXGPBikesServerManager.exe`, and up to 2 flag its other files.'
   K2: 'No. It has no updater.'
   K3: >-
     Yes, on request. Starting a server rewrites the mods line in the game's core.ini, keeping no copy; Clean up, after
@@ -138,10 +138,6 @@ sections:
     blocks:
       - limits:
           - text: >-
-              The release files weren't looked up on VirusTotal: this cloud session couldn't reach the VirusTotal API.
-              Nothing was uploaded.
-            questions: [P1]
-          - text: >-
               Under Wine no server was started, no game program was set, and Discord and the web dashboard weren't turned
               on, so writing core.ini, the server files, the links in the mods folder, the commands typed into the server
               window and every connection rest on reading its code, which was read for each of them. It ran under Wine 9,
@@ -154,11 +150,18 @@ sections:
             questions: [P8]
 answers:
   P1:
-    verdict: Not checked
+    verdict: Partly
+    mark: note
     text: >-
-      The release files weren't looked up on VirusTotal: this cloud session couldn't reach it (Limits). Nothing was
-      uploaded.
-    evidence: '`lab/evidence/dazteamracing-server-manager-2.4.36/files.txt` (the hashes to look up).'
+      2 of 68 engines flagged `MXGPBikesServerManager.exe` (last scanned 30 Nov 2026: APEX, Paloalto). 2 of 69 engines
+      flagged `MXGPBikesServerManager-Setup-v2.4.36.exe` (last scanned 24 Nov 2026: APEX, Skyhigh). No engine flagged the
+      other 2 files looked up. Not on VirusTotal: `MXGPBikesServerManager-Setup-v2.4.36.zip`. Hash lookups on 30 Nov 2026;
+      nothing uploaded.
+    evidence: >-
+      [MXGPBikesServerManager-Setup-v2.4.36.exe](https://www.virustotal.com/gui/file/1ac073d07127662315db5399d612ae1f43a19791eebf120768da5035f0bba7f6),
+      [MXGPBikesServerManager.exe](https://www.virustotal.com/gui/file/b33a90c9eef42216d37ef78d9a2c162fdb25a52ee33b8d6d2676deb9b9bf875b),
+      [LISEZ-MOI.txt](https://www.virustotal.com/gui/file/8f657506927f4f3639c4053154cc8e9233ec33dc06498b599ca5ab9c1032b897),
+      [unins000.exe](https://www.virustotal.com/gui/file/ee25ab2856c002a017a685d6336e7fadad1c27fbed692650ba611570ed413ce4)
   P2:
     verdict: 'No'
     mark: good

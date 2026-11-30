@@ -46,7 +46,7 @@ header:
     (`lab/sandbox.sh`), in a fresh Wine prefix, the installer ran with its two dialogs clicked, the app was started for 90 s
     under strace with nothing clicked, and the uninstaller ran with its two dialogs clicked
     (`lab/results/performance-lab-3.0.0/install-start-uninstall-wine/run.sh`, which says which Wine workarounds it needed).
-    It wasn't run on Windows or beside the game. VirusTotal: not looked up (see Limits); nothing uploaded.
+    It wasn't run on Windows or beside the game. VirusTotal: hash lookups on 30 Nov 2026 (P1); nothing uploaded.
 files:
   - name: Performance.Lab.v3.0.0.exe
     sha256: 95a835458a7eda9ffaeeed26baab59120e507ddd77781c553420221961f31560
@@ -76,7 +76,7 @@ files_note: >-
   (`lab/evidence/performance-lab-3.0.0/signature.txt`). Every program file in the release, with its SHA-256, is in
   `lab/evidence/performance-lab-3.0.0/bundled.txt`.
 key:
-  K1: 'Not checked. No malware found in its code; the files weren''t looked up on VirusTotal.'
+  K1: 'No malware found. No engine flags its files.'
   K2: >-
     No. It checks GitHub at every start and installs only when you click. On first start it downloads and runs
     an AI program and model without asking.
@@ -169,10 +169,6 @@ sections:
     blocks:
       - limits:
           - text: >-
-              The release files weren't looked up on VirusTotal: this cloud session couldn't reach the VirusTotal API.
-              Nothing was uploaded.
-            questions: [P1]
-          - text: >-
               The installer, the app and the uninstaller ran under Wine 9 in a sandbox with no network, not on Windows. Under
               Wine the app's window stayed black, the AI download and the update check couldn't connect, and the
               uninstaller said it was done but its files stayed; what they write and remove on Windows comes from their
@@ -189,11 +185,15 @@ sections:
             questions: [T6]
 answers:
   P1:
-    verdict: Not checked
+    verdict: 'No'
+    mark: note
     text: >-
-      The release files weren't looked up on VirusTotal: this cloud session couldn't reach it (Limits). Nothing was
-      uploaded.
-    evidence: '`lab/evidence/performance-lab-3.0.0/files.txt` (the hashes to look up).'
+      No engine flagged any of the 2 files looked up. Not on VirusTotal: `Performance.Lab.v3.0.0.exe`, `Performance Lab by
+      LMG x JCD.exe`, `Uninstall Performance Lab by LMG x JCD.exe`, `runtime\resources\app.asar`. Hash lookups on 30 Nov
+      2026; nothing uploaded.
+    evidence: >-
+      [runtime\PerformanceLabRuntime.exe](https://www.virustotal.com/gui/file/691ea330b386c24b0f1f98f5ee0848b4d69e53b13ec18cd05ea9741c844c87b2),
+      [runtime\resources\app.asar.unpacked\node_modules\@koromix\koffi-win32-x64\win32_x64\koffi.node](https://www.virustotal.com/gui/file/3298715574ebf4dc7d7527c5b89ee1d3a439622ea3f3cd01be495c0e12a46b5b)
   P2:
     verdict: 'No'
     mark: good
