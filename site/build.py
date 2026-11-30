@@ -48,6 +48,7 @@ CARDS=[  # (card file, tool in registry/tools.json), alphabetical
     ('mxb-haptics-ps5-1.0.yaml', 'mxb-haptics-ps5'),
     ('mxb-ragdoll-1.0.yaml', 'mxb-ragdoll'),
     ('mxb-server-configurator-0.9a.yaml', 'mxb-server-configurator'),
+    ('mxb-studio-1.0.0.yaml', 'mxb-studio'),
     ('mxb-studio-1.0.1.yaml', 'mxb-studio'),
     ('mxbfix-0.1.8.yaml', 'mxbfix'),
     ('mxbmrp3-1.35.0.yaml', 'mxbmrp3'),
