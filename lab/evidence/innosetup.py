@@ -1,6 +1,7 @@
 #!/usr/bin/env -S python3 -I
-"""Reads the setup header of an Inno Setup 6.7 installer, which innoextract 1.9 (its newest release) can't read: the
-installer's name and version strings, its default folder, and the rights it asks Windows for (PrivilegesRequired and
+"""Reads the setup header of an Inno Setup 6.7 or 7.0 installer, which innoextract 1.9 (its newest release) can't read: the
+installer's name and version strings, its default folder, the sizes of its licence and information pages (a licence page
+must be read before the installer is run, rule 6), and, for 6.7, the rights it asks Windows for (PrivilegesRequired and
 PrivilegesRequiredOverridesAllowed, P10). Nothing is run.
 
 usage: innosetup.py <setup.exe>
@@ -9,7 +10,9 @@ The loader's offset table (marked "rDlPtS", revision 2) gives where the setup da
 "Inno Setup Setup Data (6.7.0)" and Inno's encryption header, comes a compressed block: a CRC32 over its size (8 bytes)
 and its compressed flag, then 4096-byte chunks, each after its own CRC32, holding LZMA data (5 bytes of properties, then
 the raw stream). Unpacked, it starts with TSetupHeader: 39 String and 4 AnsiString fields, each a 32-bit length then its
-bytes, then the fixed fields. The layout is Inno Setup 6.7.0's own, from Projects/Src/Shared.Struct.pas at its tag is-6_7_0
+bytes (the four AnsiStrings are LicenseText, InfoBeforeText, InfoAfterText and CompiledCodeText), then the fixed fields.
+7.0.0.3 keeps the same strings, which the CRCs and their readable values confirm; its fixed fields weren't checked against
+its source, so for 7.0 the rights aren't read. The layout is Inno Setup 6.7.0's own, from Projects/Src/Shared.Struct.pas at its tag is-6_7_0
 (https://github.com/jrsoftware/issrc/blob/is-6_7_0/Projects/Src/Shared.Struct.pas, TSetupHeader); every CRC is checked.
 """
 import lzma
@@ -26,7 +29,9 @@ STRINGS = ('AppName AppVerName AppId AppCopyright AppPublisher AppPublisherURL A
            'UsePreviousUserInfo').split()
 ANSI = 4
 PRIVILEGES = ('none', 'poweruser', 'admin', 'lowest')
-SHOWN = ('AppName', 'AppVersion', 'DefaultDirName', 'UsePreviousAppDir')
+SHOWN = ('AppName', 'AppVersion', 'AppPublisher', 'DefaultDirName', 'UsePreviousAppDir')
+TEXTS = ('LicenseText', 'InfoBeforeText', 'InfoAfterText')
+IDS = ('Inno Setup Setup Data (6.7.0)', 'Inno Setup Setup Data (7.0.0.3)')
 
 
 def main():
@@ -39,8 +44,8 @@ def main():
     i = struct.unpack_from('<Q', d, j + 40)[0]
     sid = d[i:i + 64].rstrip(b'\0').decode('latin-1')
     print(f'setup data at {i}: {sid}')
-    if sid != 'Inno Setup Setup Data (6.7.0)':
-        sys.exit('not Inno Setup 6.7.0 setup data; this layout is 6.7.0\'s')
+    if sid not in IDS:
+        sys.exit('not Inno Setup 6.7.0 or 7.0.0.3 setup data')
     for p in range(i + 64, i + 256):
         if zlib.crc32(d[p + 4:p + 13]) == struct.unpack_from('<I', d, p)[0]:
             break
@@ -64,9 +69,16 @@ def main():
         n = struct.unpack_from('<I', h, o)[0]
         if k < len(STRINGS):
             values[STRINGS[k]] = h[o + 4:o + 4 + n].decode('utf-16-le')
+        elif k - len(STRINGS) < len(TEXTS):
+            values[TEXTS[k - len(STRINGS)]] = h[o + 4:o + 4 + n].decode('latin-1')
         o += 4 + n
     for k in SHOWN:
         print(f'{k}: {values[k]!r}')
+    for k in TEXTS:
+        print(f'{k}: {len(values[k])} bytes' + (f', starting {values[k][:200]!r}' if values[k] else ''))
+    if sid != IDS[0]:
+        print('PrivilegesRequired: not read (7.0\'s fixed fields weren\'t checked against its source)')
+        return
     # The fixed fields, in TSetupHeader's order, up to the two this reads.
     o += 17 * 4            # NumLanguageEntries .. NumUninstallRunEntries
     o += 2 * 10            # MinVersion, OnlyBelowVersion (TSetupVersionData: 2 Cardinal, 1 Word)

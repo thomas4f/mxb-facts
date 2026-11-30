@@ -1,0 +1,37 @@
+$ cd "$OUT"; grep -nE '_resolve_target|LOAD_CONST .(tracks|bikes|rider|bike paints|rider paints|\.pkz|\.pnt).|rglob|st_mtime|_is_within_mods_root|relative_to|unlink|Refused|Missing file' cleaner.txt | cut -c1-240; echo '== main.py: the folder check, the default folder and the confirmations'; grep -nE 'Documents|Piboso|LOAD_CONST .mods.|must be exactly|Confirm|confirm_delete|Delete |question|QMessageBox.Yes|delete_files|checked_full_paths' main.txt | cut -c1-240
+22:  21: LOAD_CONST ('mod_type', 'str', 'return', 'tuple[Path, str]') | LOAD_CONST <code ModsCleaner._resolve_target> | MAKE_FUNCTION annotations | STORE_NAME _resolve_target
+24:  66: LOAD_CONST ('p', 'Path', 'return', 'bool') | LOAD_CONST <code ModsCleaner._is_within_mods_root> | MAKE_FUNCTION annotations | STORE_NAME _is_within_mods_root
+29:=== ModsCleaner._resolve_target (line 21)
+31:  23: LOAD_FAST t | LOAD_CONST 'tracks' | COMPARE_OP == | POP_JUMP_FORWARD_IF_FALSE to 114
+32:  24: LOAD_FAST self | LOAD_ATTR mods_root | LOAD_CONST 'tracks' | BINARY_OP / | LOAD_CONST '.pkz' | BUILD_TUPLE | RETURN_VALUE
+33:  25: LOAD_FAST t | LOAD_CONST 'bike paints' | COMPARE_OP == | POP_JUMP_FORWARD_IF_FALSE to 150
+34:  26: LOAD_FAST self | LOAD_ATTR mods_root | LOAD_CONST 'bikes' | BINARY_OP / | LOAD_CONST '.pnt' | BUILD_TUPLE | RETURN_VALUE
+35:  27: LOAD_FAST t | LOAD_CONST 'rider paints' | COMPARE_OP == | POP_JUMP_FORWARD_IF_FALSE to 186
+36:  28: LOAD_FAST self | LOAD_ATTR mods_root | LOAD_CONST 'rider' | BINARY_OP / | LOAD_CONST '.pnt' | BUILD_TUPLE | RETURN_VALUE
+39:  32: LOAD_FAST self | LOAD_METHOD _resolve_target | LOAD_FAST mod_type | PRECALL | CALL | UNPACK_SEQUENCE | STORE_FAST base_dir | STORE_FAST ext
+50:  47: LOAD_GLOBAL NULL + datetime | LOAD_ATTR fromtimestamp | LOAD_FAST st | LOAD_ATTR st_mtime | PRECALL | CALL | STORE_FAST m
+52:  50: LOAD_GLOBAL NULL + str | LOAD_FAST p | LOAD_METHOD relative_to | LOAD_FAST self | LOAD_ATTR mods_root | PRECALL | CALL | PRECALL | CALL | STORE_FAST rel | JUMP_FORWARD to 612 | PUSH_EXC_INFO
+68:=== ModsCleaner._is_within_mods_root (line 66)
+71:  73: LOAD_FAST p_resolved | LOAD_METHOD relative_to | LOAD_FAST root_resolved | PRECALL | CALL
+80:  84: LOAD_FAST self | LOAD_METHOD _is_within_mods_root | LOAD_FAST c | LOAD_ATTR full_path | PRECALL | CALL | POP_JUMP_FORWARD_IF_TRUE to 132
+81:  85: LOAD_FAST errors | LOAD_METHOD append | LOAD_FAST c | LOAD_ATTR relative_path | FORMAT_VALUE | LOAD_CONST '  Refused because path is outside mods folder' | BUILD_STRING | PRECALL | CALL
+84:  89: LOAD_FAST errors | LOAD_METHOD append | LOAD_FAST c | LOAD_ATTR relative_path | FORMAT_VALUE | LOAD_CONST '  Missing file' | BUILD_STRING | PRECALL | CALL
+86:  92: LOAD_FAST c | LOAD_ATTR full_path | LOAD_METHOD unlink | PRECALL | CALL
+95:  101: LOAD_FAST base_dir | LOAD_METHOD rglob | LOAD_CONST '*' | PRECALL | CALL | GET_ITER | FOR_ITER to 200 | STORE_FAST p
+== main.py: the folder check, the default folder and the confirmations
+28:  18: LOAD_GLOBAL NULL + Path | LOAD_ATTR home | PRECALL | CALL | LOAD_CONST 'Documents' | BINARY_OP / | LOAD_CONST 'Piboso' | BINARY_OP / | LOAD_CONST 'MX Bikes' | BINARY_OP / | LOAD_CONST 'mods' | BINARY_OP / | RETURN_VALUE
+49:  47: LOAD_FAST p | LOAD_METHOD is_dir | PRECALL | CALL | JUMP_IF_FALSE_OR_POP to 130 | LOAD_FAST p | LOAD_ATTR name | LOAD_METHOD lower | PRECALL | CALL | LOAD_CONST 'mods' | COMPARE_OP == | RETURN_VALUE | PUSH_EXC_INFO
+99:  99: LOAD_FAST self | LOAD_ATTR ui | LOAD_ATTR confirm_delete | LOAD_ATTR stateChanged | LOAD_METHOD connect | LOAD_FAST self | LOAD_ATTR on_any_state_change | PRECALL | CALL
+112:  117: LOAD_CONST 'Please select the MX Bikes mods folder.\n\nThe folder name must be exactly: mods'
+134:  142: LOAD_CONST 'Please select the MX Bikes mods folder.\n\nThe folder name must be exactly: mods'
+151:  173: LOAD_FAST self | LOAD_ATTR ui | LOAD_ATTR confirm_delete | LOAD_METHOD isChecked | PRECALL | CALL | STORE_FAST confirmed
+166:  188: LOAD_FAST self | LOAD_ATTR ui | LOAD_ATTR confirm_delete | LOAD_METHOD setChecked | LOAD_CONST False | PRECALL | CALL
+201:  230: LOAD_FAST self | LOAD_ATTR ui | LOAD_ATTR confirm_delete | LOAD_METHOD isChecked | PRECALL | CALL | POP_JUMP_FORWARD_IF_TRUE to 172
+202:  231: LOAD_GLOBAL NULL + QMessageBox | LOAD_ATTR warning | LOAD_FAST self | LOAD_ATTR ui | LOAD_CONST 'Confirmation required' | LOAD_CONST "Please check 'Confirm deletion' before deleting." | PRECALL | CALL
+204:  234: LOAD_GLOBAL NULL + set | LOAD_FAST self | LOAD_ATTR ui | LOAD_METHOD checked_full_paths | PRECALL | CALL | PRECALL | CALL | STORE_DEREF checked_paths
+215:  248: LOAD_GLOBAL NULL + QMessageBox | LOAD_ATTR question
+217:  250: LOAD_CONST 'Confirm delete'
+218:  251: LOAD_CONST 'Delete ' | LOAD_FAST checked_count | FORMAT_VALUE | LOAD_CONST ' selected file(s) totalling ' | LOAD_GLOBAL NULL + human_size | LOAD_FAST checked_bytes | PRECALL | CALL | FORMAT_VALUE | LOAD_CONST ' now?' | BUILD_STRI
+223:  257: LOAD_FAST self | LOAD_ATTR cleaner | LOAD_METHOD delete_files | LOAD_FAST to_delete | PRECALL | CALL | UNPACK_SEQUENCE | STORE_FAST deleted | STORE_FAST errors
+225:  260: LOAD_FAST self | LOAD_ATTR ui | LOAD_ATTR confirm_delete | LOAD_METHOD setChecked | LOAD_CONST False | PRECALL | CALL
+(exit 0)

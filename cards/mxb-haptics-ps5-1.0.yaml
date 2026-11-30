@@ -1,0 +1,388 @@
+tool: MXB_Haptics_PS5
+version: '1.0'
+asked: v6
+summary: >-
+  A closed-source Windows app that turns MX Bikes' telemetry into rumble and trigger feedback on a PS5 DualSense. It
+  makes no internet connection: it listens on your own PC for the telemetry the game's own UDP plugin sends. Its "Set up
+  telemetry" button, after asking, rewrites the game's `proxy_udp.ini`, keeping a copy of the file it first replaced.
+header:
+  What it is: >-
+    A Windows desktop app (Python 3.14 with Tk and pydualsense, packed into one `.exe` by PyInstaller). It receives the
+    telemetry MX Bikes' own `proxy_udp` plugin sends to `127.0.0.1:54321` and drives the DualSense's two rumble motors
+    and adaptive triggers from it, with sliders and profiles you can save. It is not a plugin and needs no installer; it
+    keeps its settings, profiles and log next to itself.
+  In one line: App that turns MX Bikes telemetry into DualSense rumble and trigger feedback
+  Category: Controllers
+  Author: Sixze (the name on its mxb-mods.com page)
+  Game: MX Bikes
+  mxb-mods.com: '[MXB_Haptics_PS5](https://mxb-mods.com/mxb_haptics_ps5/), published 12 Jun 2026, updated 15 Jun 2026'
+  Homepage: None found
+  GitHub: None found
+  Version analysed: >-
+    1.0: `MX Bikes DualSense Haptics v1.0.zip`, the download its mxb-mods.com page links to (Google Drive), downloaded
+    from that link on 30 Nov 2026; the program's file and product version read 1.0.0. The inventory recorded no version
+    (`registry/releases.json`).
+  Source commit: None. No source is public.
+  Analysed on: 30 Nov 2026
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-5`, medium effort, from the published prompt (prompts/analyse-tool.md),
+    in a Claude Code cloud session rather than the "Analyse a tool" workflow. No licence for the tool was found (none in the
+    zip, the program or its page), so nothing forbids the analysis; closed source, so the release files were examined. Its
+    PyInstaller archive was unpacked with `tools/carchive.py`, and the tool's own code (one script, compiled Python 3.14)
+    was read in full as bytecode with `lab/evidence/pyinst.py`, without running it; pydualsense ships as readable source.
+    Every command is in `lab/evidence/mxb-haptics-ps5-1.0/run.sh`. Under Wine 9 (not Windows) in a bubblewrap sandbox with no network
+    (`lab/sandbox.sh`) and no controller, the program was started once for 240 s under strace with nothing clicked (its
+    window opened), and its `--setup` (what "Set up telemetry" runs) was run twice on a stand-in game folder
+    (`lab/results/mxb-haptics-ps5-1.0/app-wine/run.sh`). It was not run on Windows, with a controller or with the game. VirusTotal: hash lookups on 30 Nov 2026 (P1); nothing uploaded.
+files:
+  - name: MX Bikes DualSense Haptics v1.0.zip
+    sha256: eacfc9bcb196dc42f4235b8ed49c7b933fa1852175de0613b64b855d744921f9
+    note: The release download, holding a folder with `mxb_dualsense.exe` and `README-for-players.txt`.
+  - name: mxb_dualsense.exe
+    sha256: 70d74d86df11b3b1db5f7d70df8e6e8759cc4f2fcc0ea61eb9e4b48d8060ac21
+    inside: MX Bikes DualSense Haptics v1.0.zip
+    note: >-
+      The program: a PyInstaller one-file program holding the tool's compiled Python code, Python 3.14.5 with Tcl/Tk,
+      pydualsense 0.7.5 with `hidapi.dll`, cffi, and OpenSSL (`lab/evidence/mxb-haptics-ps5-1.0/carchive.txt`, `lab/evidence/mxb-haptics-ps5-1.0/versions.txt`).
+  - name: README-for-players.txt
+    sha256: 1c3febf61f2f5a4b34561a8024dccc71855d661ba0fb285378a7eb6f0cdb3942
+    inside: MX Bikes DualSense Haptics v1.0.zip
+    note: The player's guide (`lab/evidence/mxb-haptics-ps5-1.0/readme.txt`).
+files_note: >-
+  `mxb_dualsense.exe` isn't code-signed (`lab/evidence/mxb-haptics-ps5-1.0/signature.txt`); its README says so too.
+key:
+  K1: 'No malware found. 5 of 58 engines flag `mxb_dualsense.exe`, and up to 5 flag its other files.'
+  K2: 'No. It has no updater and makes no internet connection.'
+  K3: >-
+    Yes, on request. "Set up telemetry" asks, then rewrites the game's `proxy_udp.ini`; the copy it keeps is of the
+    first file it replaced, not a later one.
+  K4: 'No. It sends nothing; it only listens on your own PC for the game''s telemetry.'
+  K5: 'No. It changes no game code or memory; it reads the telemetry the game''s own plugin sends.'
+  K6: 'No. It never opens mod files.'
+  K7: 'No. Only the compiled program is published, with no licence.'
+  K8: 'Yes, as far as checked.'
+  K9: 'No. Not code-signed, and there is no public source to trace it to.'
+  K10: 'No. It makes no internet connection.'
+areas:
+  Your PC and files: >-
+    One program, nothing installed; settings, profiles and a log next to itself; on request it rewrites the game's
+    `proxy_udp.ini`, which stays changed; not code-signed.
+  Your data: Makes no internet connection; listens only on your own PC.
+  Your game: A separate program that reads the game's own telemetry; it changes nothing in the game but `proxy_udp.ini`.
+  Creators' content: Never opens mod files.
+  Transparency: Closed source with no licence and no public history.
+  Money: Free; no shop or donation link.
+sections:
+  - title: Your PC and files
+    blocks: []
+  - title: Your data
+    blocks: []
+  - title: Your game
+    blocks: []
+  - title: Creators' content
+    blocks: []
+  - title: Transparency
+    blocks: []
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: '"It does NOT modify the game. It runs alongside MX Bikes and only writes one small telemetry-enable file" (its README)'
+            Verdict: Matches
+            Evidence: >-
+              The only file it writes in the game's folder is `proxy_udp.ini` (and its `.bak`), on request; everything else
+              it writes sits next to itself (`lab/evidence/mxb-haptics-ps5-1.0/files-written.txt`, `lab/results/mxb-haptics-ps5-1.0/app-wine/setup.txt`).
+          - Claim: '"This app is built with PyInstaller and isn''t code-signed" (its README)'
+            Verdict: Matches
+            Evidence: '`lab/evidence/mxb-haptics-ps5-1.0/carchive.txt`, `lab/evidence/mxb-haptics-ps5-1.0/signature.txt`.'
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              It was run under Wine 9 (not Windows) with no controller and without the game, so its feedback while riding
+              and its controller test weren't seen; they rest on its code, which was read in full. A Windows run with a
+              DualSense and the game could show them.
+            questions: [D1, G5]
+answers:
+  P1:
+    verdict: Partly
+    mark: note
+    text: >-
+      5 of 58 engines flagged `mxb_dualsense.exe` (last scanned 31 Aug 2026: APEX, Bkav, Cylance, DeepInstinct,
+      alibabacloud). 5 of 67 engines flagged `MX Bikes DualSense Haptics v1.0.zip` (last scanned 15 Jun 2026: Bkav, Cynet,
+      F-Secure, Gridinsoft, Panda). 0 of 60 flagged `README-for-players.txt`. Hash lookups on 30 Nov 2026; nothing
+      uploaded.
+    evidence: >-
+      [MX Bikes DualSense Haptics
+      v1.0.zip](https://www.virustotal.com/gui/file/eacfc9bcb196dc42f4235b8ed49c7b933fa1852175de0613b64b855d744921f9),
+      [mxb_dualsense.exe](https://www.virustotal.com/gui/file/70d74d86df11b3b1db5f7d70df8e6e8759cc4f2fcc0ea61eb9e4b48d8060ac21),
+      [README-for-players.txt](https://www.virustotal.com/gui/file/1c3febf61f2f5a4b34561a8024dccc71855d661ba0fb285378a7eb6f0cdb3942)
+  P2:
+    verdict: 'No'
+    mark: good
+    text: It has no updater and makes no internet connection.
+    evidence: '`lab/evidence/mxb-haptics-ps5-1.0/imports.txt`, `lab/evidence/mxb-haptics-ps5-1.0/absent.txt`.'
+  P3:
+    verdict: Doesn't apply
+    text: There is no updater (P2).
+    evidence: '`lab/evidence/mxb-haptics-ps5-1.0/imports.txt`.'
+  P4:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      "Set up telemetry" (or `--setup`) finds MX Bikes, asks "This writes proxy_udp.ini (any existing one is backed up
+      first). Continue?", then rewrites the game's `proxy_udp.ini` with its own five lines. It moves the old file to
+      `proxy_udp.ini.bak` only when no `.bak` is there yet; run again after something else changed the file, it
+      overwrites that version without a copy (shown in the run: the `.bak` kept "original", the later "edited by another
+      tool" was lost). Delete removes only the profile you pick, its own file.
+    evidence: '`lab/evidence/mxb-haptics-ps5-1.0/setup.txt`, `lab/evidence/mxb-haptics-ps5-1.0/files-written.txt`; `lab/results/mxb-haptics-ps5-1.0/app-wine/setup.txt`.'
+  P5:
+    verdict: 'No'
+    mark: concern
+    text: '`mxb_dualsense.exe` isn''t code-signed, and it can''t be traced to public source.'
+    evidence: 'Empty Security Directory (`lab/evidence/mxb-haptics-ps5-1.0/signature.txt`).'
+  P6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Its own code has no registry or Windows-settings call; pydualsense only reads HidGuardian's key, to tell you if the
+      controller is hidden. The run under Wine changed no registry value of its own.
+    evidence: '`lab/evidence/mxb-haptics-ps5-1.0/absent.txt`, `lab/evidence/mxb-haptics-ps5-1.0/pydualsense.txt`; `lab/results/mxb-haptics-ps5-1.0/app-wine/registry.txt` (only Wine''s own device entries).'
+  P7:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      On request it writes `proxy_udp.ini` and `proxy_udp.ini.bak` in the game's folder (P4). Nothing is written there
+      when you only start it.
+    evidence: '`lab/evidence/mxb-haptics-ps5-1.0/setup.txt`; `lab/results/mxb-haptics-ps5-1.0/app-wine/setup.txt`, `lab/results/mxb-haptics-ps5-1.0/app-wine/files.txt`.'
+  P8:
+    verdict: Yes, on request
+    mark: concern
+    text: >-
+      There is nothing to uninstall: you delete its folder. If you used "Set up telemetry", the changed `proxy_udp.ini`
+      stays (with the `.bak` next to it to put back by hand), so the game keeps sending telemetry to `127.0.0.1:54321`.
+    evidence: '`lab/evidence/mxb-haptics-ps5-1.0/setup.txt`; `lab/results/mxb-haptics-ps5-1.0/app-wine/setup.txt`.'
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. Its code, read in full, does what its README describes: read the game's telemetry on your own PC
+      and drive the controller. It imports Tk, pydualsense and Python's file, text, socket and thread modules, and has no
+      code to connect out, start programs, open other processes or change the registry.
+    evidence: '`lab/evidence/mxb-haptics-ps5-1.0/main.txt`, `lab/evidence/mxb-haptics-ps5-1.0/imports.txt`, `lab/evidence/mxb-haptics-ps5-1.0/absent.txt`, `lab/evidence/mxb-haptics-ps5-1.0/pydualsense.txt`.'
+  P10:
+    verdict: 'No'
+    mark: good
+    text: '`mxb_dualsense.exe` requests `asInvoker` (your own rights); nothing installs a service or driver.'
+    evidence: '`lab/evidence/mxb-haptics-ps5-1.0/privileges.txt`.'
+  P11:
+    verdict: Doesn't apply
+    text: It downloads nothing.
+    evidence: '`lab/evidence/mxb-haptics-ps5-1.0/imports.txt`.'
+  D1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It makes no internet connection: its one socket is a UDP socket bound to `127.0.0.1:54321` that only receives. In
+      the run under Wine it made no connection beyond Wine's own start-up (a local printer-service probe).
+    evidence: '`lab/evidence/mxb-haptics-ps5-1.0/socket.txt`, `lab/evidence/mxb-haptics-ps5-1.0/imports.txt`; `lab/results/mxb-haptics-ps5-1.0/app-wine/network.txt`.'
+  D2:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sent.
+    evidence: '`lab/evidence/mxb-haptics-ps5-1.0/socket.txt`.'
+  D3:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sent.
+    evidence: '`lab/evidence/mxb-haptics-ps5-1.0/socket.txt`.'
+  D4:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sent.
+    evidence: '`lab/evidence/mxb-haptics-ps5-1.0/socket.txt`.'
+  D5:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Its only open port, UDP `127.0.0.1:54321` while it runs (after Start), is on your own PC only; other devices can't
+      reach it.
+    evidence: '`lab/evidence/mxb-haptics-ps5-1.0/socket.txt`.'
+  D6:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      To find the game it reads Steam's `libraryfolders.vdf`; pydualsense reads HidGuardian's registry key. None of it
+      is other people's data.
+    evidence: '`lab/evidence/mxb-haptics-ps5-1.0/setup.txt`, `lab/evidence/mxb-haptics-ps5-1.0/pydualsense.txt`.'
+  D7:
+    verdict: 'No'
+    mark: good
+    text: It publishes nothing.
+    evidence: '`lab/evidence/mxb-haptics-ps5-1.0/socket.txt`.'
+  D8:
+    verdict: 'Yes'
+    mark: good
+    text: It makes no internet connection, so there is nothing to switch off.
+    evidence: '`lab/evidence/mxb-haptics-ps5-1.0/socket.txt`.'
+  D9:
+    verdict: 'No'
+    mark: good
+    text: No account.
+    evidence: '`lab/evidence/mxb-haptics-ps5-1.0/imports.txt`, `lab/evidence/mxb-haptics-ps5-1.0/main.txt`.'
+  D10:
+    verdict: 'No'
+    mark: good
+    text: It shares no game data with other programs; it only receives the telemetry the game sends it.
+    evidence: '`lab/evidence/mxb-haptics-ps5-1.0/socket.txt`.'
+  G1:
+    verdict: 'No'
+    mark: good
+    text: It doesn't open or write into the game's process.
+    evidence: '`lab/evidence/mxb-haptics-ps5-1.0/absent.txt`.'
+  G2:
+    verdict: 'No'
+    mark: good
+    text: It doesn't touch the game's code or memory.
+    evidence: '`lab/evidence/mxb-haptics-ps5-1.0/absent.txt`.'
+  G3:
+    verdict: 'No'
+    mark: good
+    text: It changes nothing in the game (G2), so it changes nothing online either; it only reads the telemetry.
+    evidence: '`lab/evidence/mxb-haptics-ps5-1.0/absent.txt`, `lab/evidence/mxb-haptics-ps5-1.0/socket.txt`.'
+  G4:
+    verdict: 'No'
+    mark: good
+    text: It doesn't read the game's memory; it reads the telemetry the game's own plugin sends.
+    evidence: '`lab/evidence/mxb-haptics-ps5-1.0/absent.txt`, `lab/evidence/mxb-haptics-ps5-1.0/socket.txt`.'
+  G5:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It reads the controller's state and sends it rumble and trigger effects; it doesn't block the game's input or press
+      keys.
+    evidence: '`lab/evidence/mxb-haptics-ps5-1.0/absent.txt`, `lab/evidence/mxb-haptics-ps5-1.0/pydualsense.txt`.'
+  G6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It changes no other plugin or tool. The proxy_udp plugin whose `proxy_udp.ini` it rewrites ships with the game, so
+      that is a change to the game's own files, counted under P4.
+    evidence: '`lab/evidence/mxb-haptics-ps5-1.0/setup.txt`.'
+  G7:
+    verdict: 'No'
+    mark: good
+    text: It reads no keys through Windows.
+    evidence: '`lab/evidence/mxb-haptics-ps5-1.0/absent.txt`.'
+  G8:
+    verdict: 'No'
+    mark: good
+    text: It doesn't run in the game, so it sets no crash handler there.
+    evidence: '`lab/evidence/mxb-haptics-ps5-1.0/file.txt`.'
+  G9:
+    verdict: 'No'
+    mark: good
+    text: Nothing is added to Windows start-up; it installs nothing and its code writes no registry value.
+    evidence: '`lab/evidence/mxb-haptics-ps5-1.0/absent.txt`.'
+  G10:
+    verdict: 'Yes'
+    mark: note
+    text: The tool is a separate program you start yourself and keep open while you ride.
+    evidence: '`lab/evidence/mxb-haptics-ps5-1.0/readme.txt`.'
+  G11:
+    verdict: 'No'
+    mark: good
+    text: It ships no plugin; it uses the game's own proxy_udp plugin.
+    evidence: '`lab/evidence/mxb-haptics-ps5-1.0/carchive.txt`, `lab/evidence/mxb-haptics-ps5-1.0/setup.txt`.'
+  G12:
+    verdict: 'No'
+    mark: good
+    text: No integrity, version, licence or anti-cheat check of the game is got around.
+    evidence: '`lab/evidence/mxb-haptics-ps5-1.0/absent.txt`.'
+  C1:
+    verdict: 'No'
+    mark: good
+    text: It decrypts nothing; it never opens mod files.
+    evidence: '`lab/evidence/mxb-haptics-ps5-1.0/files-written.txt`, `lab/evidence/mxb-haptics-ps5-1.0/imports.txt`.'
+  C2:
+    verdict: 'No'
+    mark: good
+    text: It saves no model or texture.
+    evidence: '`lab/evidence/mxb-haptics-ps5-1.0/files-written.txt`.'
+  C3:
+    verdict: 'No'
+    mark: good
+    text: It shares nothing.
+    evidence: '`lab/evidence/mxb-haptics-ps5-1.0/socket.txt`.'
+  C4:
+    verdict: Partly
+    mark: note
+    text: >-
+      It packs Python 3.14.5 with Tcl/Tk, pydualsense 0.7.5 with `hidapi.dll`, cffi, OpenSSL, setuptools and PyInstaller's
+      start-up code. pydualsense's MIT licence and Tk's licence ship inside the program; there are no credits or licence
+      texts for the others (hidapi and OpenSSL among them). Its pictures are its own icon and Tk's own images.
+    evidence: '`lab/evidence/mxb-haptics-ps5-1.0/thirdparty.txt`, `lab/evidence/mxb-haptics-ps5-1.0/carchive.txt`, `lab/evidence/mxb-haptics-ps5-1.0/versions.txt`, `lab/evidence/mxb-haptics-ps5-1.0/assets.txt`.'
+  C5:
+    verdict: 'No'
+    mark: good
+    text: It never opens or changes mod files.
+    evidence: '`lab/evidence/mxb-haptics-ps5-1.0/files-written.txt`.'
+  T1:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      The source isn't public. Prebuilt program file: `mxb_dualsense.exe` (PE32+ PyInstaller one-file program), holding the
+      tool's compiled Python code (no public source), Python 3.14.5 with Tcl/Tk, pydualsense 0.7.5 and `hidapi.dll`.
+    evidence: '`lab/evidence/mxb-haptics-ps5-1.0/file.txt`, `lab/evidence/mxb-haptics-ps5-1.0/carchive.txt`, `lab/evidence/mxb-haptics-ps5-1.0/bundled.txt`.'
+  T2:
+    verdict: 'No'
+    mark: good
+    text: No claim on a point these questions ask about reads "Doesn't match" ("What it says vs what it does").
+    evidence: '`lab/evidence/mxb-haptics-ps5-1.0/readme.txt`, `lab/evidence/mxb-haptics-ps5-1.0/mxb-mods.txt`.'
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: The release is a zip on Google Drive, linked from its mxb-mods.com page; there is no public source or build.
+    evidence: '[Its mxb-mods.com page](https://mxb-mods.com/mxb_haptics_ps5/), `lab/evidence/mxb-haptics-ps5-1.0/mxb-mods.txt`.'
+  T4:
+    verdict: 'No'
+    mark: concern
+    text: There is no public source to rebuild from.
+    evidence: '`lab/evidence/mxb-haptics-ps5-1.0/carchive.txt`.'
+  T5:
+    verdict: 'No'
+    mark: note
+    text: No development history is public; its page offers only this zip.
+    evidence: '`lab/evidence/mxb-haptics-ps5-1.0/mxb-mods.txt`.'
+  T6:
+    verdict: Not checked
+    text: >-
+      No source or build files are public, so how its dependencies are pinned can't be read; the release packs Python
+      3.14.5 and pydualsense 0.7.5.
+    evidence: '`lab/evidence/mxb-haptics-ps5-1.0/versions.txt`.'
+  T7:
+    verdict: 'No'
+    mark: concern
+    text: No licence for the tool was found in the zip, the program or its page.
+    evidence: '`lab/evidence/mxb-haptics-ps5-1.0/files.txt`, `lab/evidence/mxb-haptics-ps5-1.0/thirdparty.txt`, `lab/evidence/mxb-haptics-ps5-1.0/mxb-mods.txt`.'
+  M1:
+    verdict: 'No'
+    mark: good
+    text: Free to download and use; no payment or key is asked for.
+    evidence: '`lab/evidence/mxb-haptics-ps5-1.0/money.txt`, `lab/evidence/mxb-haptics-ps5-1.0/mxb-mods.txt`.'
+  M2:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sold or unlocked.
+    evidence: '`lab/evidence/mxb-haptics-ps5-1.0/money.txt`.'
+  M3:
+    verdict: 'No'
+    mark: good
+    text: It asks for no donations; its page has no donation link either.
+    evidence: '`lab/evidence/mxb-haptics-ps5-1.0/money.txt`, `lab/evidence/mxb-haptics-ps5-1.0/mxb-mods.txt`.'
+corrections: []
+history:
+  - date: 30 Nov 2026
+    change: First card, for 1.0.

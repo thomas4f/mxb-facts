@@ -1,0 +1,457 @@
+tool: MX/GP Bikes Server Manager
+version: 2.4.36
+asked: v6
+summary: >-
+  A closed-source Windows app for running MX Bikes and GP Bikes dedicated servers: it writes their settings, starts and
+  watches the game's own server program, and can send results and bans to Discord, run a Discord bot and offer a web
+  dashboard. It always asks for administrator rights. It connects only to Discord, and only once you set that up; the web
+  dashboard is off until you turn it on, and then listens on every network interface behind a key. Starting a server
+  rewrites the mods line in the game's core.ini without keeping a copy.
+header:
+  What it is: >-
+    A Windows desktop app (.NET Framework, installed by an Inno Setup installer into Program Files). You pick the PiBoSo
+    standalone game program, build server profiles (track, bikes, sessions, weather, rotation) and start them; it writes the
+    server's settings next to the game, starts the game's dedicated server and types the commands you click into its window.
+    Optional: Discord webhooks for results and bans, a Discord bot that runs server commands, and a web dashboard for remote
+    control. It is not a plugin.
+  In one line: App that sets up and runs MX Bikes and GP Bikes dedicated servers
+  Category: Social
+  Author: DazTeamRacing (the name on its mxb-mods.com and gpb-mods.com pages and in its installer)
+  Game: MX Bikes; GP Bikes
+  mxb-mods.com: >-
+    [MX/GP Bikes Server Manager By DazTeamRacing](https://mxb-mods.com/mx-gp-bikes-server-manager-by-dazteamracing/),
+    published 24 Aug 2026, updated 4 Sep 2026
+  gpb-mods.com: >-
+    [MX/GP Bikes Server Manager by DazTeamRacing](https://gpb-mods.com/mx-gp-bikes-server-manager-by-dazteamracing/),
+    published 24 Aug 2026, updated 4 Sep 2026; it links the same Mega file
+  Homepage: None found
+  GitHub: None found
+  Version analysed: >-
+    2.4.36: `MXGPBikesServerManager-Setup-v2.4.36.zip`, the download both pages link to (Mega), downloaded from that link on
+    30 Nov 2026. The installer names itself 2.4.36 (`lab/evidence/dazteamracing-server-manager-2.4.36/setup.txt`).
+  Source commit: None. No source is public.
+  Analysed on: 30 Nov 2026
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-5`, medium effort, from the published prompt (prompts/analyse-tool.md),
+    in a Claude Code cloud session rather than the "Analyse a tool" workflow. No licence was found (none in the installer,
+    the program or on its pages), so nothing forbids the analysis; closed source, so the release files were examined. The
+    installer's header was read with `lab/evidence/innosetup.py`; the program (.NET, not obfuscated) was decompiled with
+    ilspycmd and its code read for every question. Every command is in
+    `lab/evidence/dazteamracing-server-manager-2.4.36/run.sh`. Under Wine 9 (not Windows) with Wine Mono, in a bubblewrap
+    sandbox with no network (`lab/sandbox.sh`), the installer was run silently, the program started once for 240 s under
+    strace with nothing clicked, and the uninstaller run
+    (`lab/results/dazteamracing-server-manager-2.4.36/install-start-uninstall-wine/run.sh`). It was not run on Windows. No
+    server was started and no game was set in it. VirusTotal: hash lookups on 30 Nov 2026 (P1); `MXGPBikesServerManager-Setup-v2.4.36.zip` uploaded by hand on 30 Nov 2026.
+files:
+  - name: MXGPBikesServerManager-Setup-v2.4.36.zip
+    sha256: a1ea47a2a1757d01f353200c33a8b0b454e0459cf47c9246741202923e4127ce
+    note: The release download; it holds the installer only.
+  - name: MXGPBikesServerManager-Setup-v2.4.36.exe
+    sha256: 1ac073d07127662315db5399d612ae1f43a19791eebf120768da5035f0bba7f6
+    note: >-
+      The installer (Inno Setup 7.0, no licence page), from the zip (`lab/evidence/dazteamracing-server-manager-2.4.36/setup.txt`).
+  - name: MXGPBikesServerManager.exe
+    sha256: b33a90c9eef42216d37ef78d9a2c162fdb25a52ee33b8d6d2676deb9b9bf875b
+    note: >-
+      The program, as the installer puts it in `Program Files\MX-GP Bikes Server Manager`: a .NET Framework program, nearly
+      all of its code in one class (`lab/evidence/dazteamracing-server-manager-2.4.36/decompile.txt`).
+  - name: LISEZ-MOI.txt
+    sha256: 8f657506927f4f3639c4053154cc8e9233ec33dc06498b599ca5ab9c1032b897
+    note: Its readme, in French, installed beside the program (`lab/evidence/dazteamracing-server-manager-2.4.36/readme.txt`).
+  - name: unins000.exe
+    sha256: ee25ab2856c002a017a685d6336e7fadad1c27fbed692650ba611570ed413ce4
+    note: The uninstaller the installer writes.
+files_note: >-
+  None of the three programs is code-signed (`lab/evidence/dazteamracing-server-manager-2.4.36/signature.txt`).
+key:
+  K1: 'No malware found. 2 of 68 engines flag `MXGPBikesServerManager.exe`, and up to 2 flag its other files.'
+  K2: 'No. It has no updater.'
+  K3: >-
+    Yes, on request. Starting a server rewrites the mods line in the game's core.ini, keeping no copy; Clean up, after
+    asking, deletes its own server files and the game server's logs older than 7 days.
+  K4: >-
+    Off by default. Once you turn it on, only to Discord: results you export, ban messages with a player's name and GUID,
+    and the bot's replies.
+  K5: 'No. It doesn''t run in the game; it starts the game''s own dedicated server and types the commands you click into its window.'
+  K6: 'No. It reads track and bike names, small bike settings and track maps from mods, and shows them; it saves none of them.'
+  K7: 'No. Only the installer is published, with no licence.'
+  K8: 'Yes, as far as checked.'
+  K9: 'No. Not code-signed, and there is no public source to trace it to.'
+  K10: >-
+    Off by default. Discord and the web dashboard are each off until you set them up; the dashboard then listens on every
+    network interface, behind a key.
+areas:
+  Your PC and files: >-
+    Installs into Program Files and always asks for administrator rights; rewrites the mods line in the game's core.ini when
+    a server starts, keeping no copy; not code-signed.
+  Your data: >-
+    Connects only to Discord, and only once you set it up; an optional web dashboard listens on every network interface,
+    behind a key.
+  Your game: >-
+    A separate program that starts the game's own dedicated server and types the server commands you click into its window.
+  Creators' content: Reads track and bike names, small bike settings and track maps from mods to show them; saves none.
+  Transparency: Closed source with no licence and no public history.
+  Money: Free; no shop or donation link.
+sections:
+  - title: Your PC and files
+    blocks: []
+  - title: Your data
+    blocks: []
+  - title: Your game
+    blocks: []
+  - title: Creators' content
+    blocks: []
+  - title: Transparency
+    blocks: []
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: >-
+              "L'application demande les droits administrateur, nécessaires pour écrire core.ini et les configurations
+              gpbsm_*.ini dans Program Files" (the application asks for administrator rights, needed to write core.ini and
+              the gpbsm_*.ini settings in Program Files; its readme)
+            Verdict: Matches
+            Evidence: >-
+              The program's manifest asks for `requireAdministrator` (`lab/evidence/dazteamracing-server-manager-2.4.36/privileges.txt`),
+              and it writes `core.ini` and `gpbsm_*.ini` next to the game program you pick
+              (`lab/evidence/dazteamracing-server-manager-2.4.36/core-ini.txt`, `lab/evidence/dazteamracing-server-manager-2.4.36/file-calls.txt`).
+          - Claim: >-
+              "Au lancement du serveur, l'application inscrit automatiquement le dossier choisi dans la section [mods] du
+              fichier core.ini du jeu actif" (when the server starts, the application writes the chosen folder into the
+              [mods] section of the game's core.ini; its readme)
+            Verdict: Matches
+            Evidence: >-
+              It sets the `folder =` line under `[mods]`, adding the section if it is missing, and writes the file back
+              (`lab/evidence/dazteamracing-server-manager-2.4.36/core-ini.txt`).
+          - Claim: >-
+              "Son token est chiffré pour le compte Windows et l'accès est limité au rôle Discord configuré" (the bot's
+              token is encrypted for the Windows account and access is limited to the configured Discord role; its readme)
+            Verdict: Matches
+            Evidence: >-
+              The token, the webhook addresses and the dashboard key are stored with Windows' DPAPI for your user
+              (`ProtectedData`, `lab/evidence/dazteamracing-server-manager-2.4.36/discord.txt`); the bot checks the role
+              or the users you gave a server profile before running a command (`lab/evidence/dazteamracing-server-manager-2.4.36/discord-access.txt`).
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              Under Wine no server was started, no game program was set, and Discord and the web dashboard weren't turned
+              on, so writing core.ini, the server files, the links in the mods folder, the commands typed into the server
+              window and every connection rest on reading its code, which was read for each of them. It ran under Wine 9,
+              not Windows, where the user is an administrator, so its request for administrator rights raised no prompt.
+              Neither game was run with it.
+            questions: [P4, P7, D1, D5, G5]
+          - text: >-
+              Under Wine the uninstaller stopped at its own question (whether to delete the manager's data too), which a
+              silent uninstall doesn't answer, so the uninstall wasn't finished; what it removes wasn't seen.
+            questions: [P8]
+answers:
+  P1:
+    verdict: 'Partly'
+    mark: note
+    text: >-
+      2 of 68 engines flagged `MXGPBikesServerManager.exe` (last scanned 30 Nov 2026: APEX, Paloalto). 2 of 69 engines flagged `MXGPBikesServerManager-Setup-v2.4.36.exe` (last scanned 24 Nov 2026: APEX, Skyhigh). No engine flagged the other 3 files looked up. Hash lookups on 30 Nov 2026; the maintainer uploaded `MXGPBikesServerManager-Setup-v2.4.36.zip` by hand on 30 Nov 2026, as VirusTotal had no record of it.
+    evidence: >-
+      [MXGPBikesServerManager-Setup-v2.4.36.zip](https://www.virustotal.com/gui/file/a1ea47a2a1757d01f353200c33a8b0b454e0459cf47c9246741202923e4127ce), [MXGPBikesServerManager-Setup-v2.4.36.exe](https://www.virustotal.com/gui/file/1ac073d07127662315db5399d612ae1f43a19791eebf120768da5035f0bba7f6), [MXGPBikesServerManager.exe](https://www.virustotal.com/gui/file/b33a90c9eef42216d37ef78d9a2c162fdb25a52ee33b8d6d2676deb9b9bf875b), [LISEZ-MOI.txt](https://www.virustotal.com/gui/file/8f657506927f4f3639c4053154cc8e9233ec33dc06498b599ca5ab9c1032b897), [unins000.exe](https://www.virustotal.com/gui/file/ee25ab2856c002a017a685d6336e7fadad1c27fbed692650ba611570ed413ce4)
+  P2:
+    verdict: 'No'
+    mark: good
+    text: It has no updater; it connects only to Discord, and only to the places you set up.
+    evidence: '`lab/evidence/dazteamracing-server-manager-2.4.36/network.txt`.'
+  P3:
+    verdict: Doesn't apply
+    text: There is no updater (P2).
+    evidence: '`lab/evidence/dazteamracing-server-manager-2.4.36/network.txt`.'
+  P4:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      Starting a server rewrites the `folder =` line under `[mods]` in the game's `core.ini` (next to the game program you
+      picked) to the mods folder you chose, and keeps no copy of the old line. The Clean up button asks first, then deletes
+      its own `gpbsm_*.ini` and whitelist files for stopped servers and the game server's `dedicated_*.log` files older than
+      7 days. For a server limited to some tracks it makes its own `.gpbsm_server_mx` or `.gpbsm_server_gp` folder of links
+      in your mods folder and replaces links there.
+    evidence: >-
+      `lab/evidence/dazteamracing-server-manager-2.4.36/core-ini.txt`, `lab/evidence/dazteamracing-server-manager-2.4.36/cleanup.txt`,
+      `lab/evidence/dazteamracing-server-manager-2.4.36/links.txt`, `lab/evidence/dazteamracing-server-manager-2.4.36/file-calls.txt`.
+  P5:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      Neither the installer, the program nor the uninstaller is code-signed, and they can't be traced to public source.
+    evidence: 'Empty Security Directory (`lab/evidence/dazteamracing-server-manager-2.4.36/signature.txt`).'
+  P6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Its code has no registry, firewall or Windows-settings call. The installer adds a Start menu entry, a desktop shortcut
+      for all users and the usual uninstall entry.
+    evidence: >-
+      `lab/evidence/dazteamracing-server-manager-2.4.36/absent.txt`; `lab/results/dazteamracing-server-manager-2.4.36/install-start-uninstall-wine/install-files.txt`,
+      `lab/results/dazteamracing-server-manager-2.4.36/install-start-uninstall-wine/app-registry.txt` (the run added no registry value of its own).
+  P7:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      When you start a server it writes in the game's folder: the `[mods]` line of `core.ini`, a `gpbsm_*.ini` settings file
+      and whitelist per server, and live-timing files; in the mods folder, its own folder of links for track-limited
+      servers. It does this only for the game program and folders you set in it.
+    evidence: >-
+      `lab/evidence/dazteamracing-server-manager-2.4.36/core-ini.txt`, `lab/evidence/dazteamracing-server-manager-2.4.36/file-calls.txt`,
+      `lab/evidence/dazteamracing-server-manager-2.4.36/links.txt`.
+  P8:
+    verdict: Yes, on request
+    mark: concern
+    text: >-
+      Its uninstaller removes the program but can't undo what it wrote in the game: the changed `[mods]` line in `core.ini`
+      stays, and so do the `gpbsm_*` files in the game folder unless Clean up was run first. The uninstaller asks whether
+      to delete the manager's own data too.
+    evidence: >-
+      `lab/evidence/dazteamracing-server-manager-2.4.36/core-ini.txt`, `lab/evidence/dazteamracing-server-manager-2.4.36/cleanup.txt`;
+      `lab/results/dazteamracing-server-manager-2.4.36/install-start-uninstall-wine/uninstall-shot.png`.
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. Its code does what its pages and readme describe: writing server settings, starting the game's
+      dedicated server, and the Discord and web-dashboard features you set up. It starts only the game's server, `cmd.exe`
+      to make its folder links, Notepad, Explorer and links you click.
+    evidence: >-
+      `lab/evidence/dazteamracing-server-manager-2.4.36/processes.txt`, `lab/evidence/dazteamracing-server-manager-2.4.36/network.txt`,
+      `lab/evidence/dazteamracing-server-manager-2.4.36/absent.txt`.
+  P10:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      `MXGPBikesServerManager.exe` asks for administrator rights (`requireAdministrator`) every time it starts; its readme
+      says this is to write `core.ini` and the `gpbsm_*.ini` files in Program Files. Its installer installs into Program
+      Files for all users. Nothing installs a service or driver.
+    evidence: >-
+      `lab/evidence/dazteamracing-server-manager-2.4.36/privileges.txt`, `lab/evidence/dazteamracing-server-manager-2.4.36/setup.txt`,
+      `lab/evidence/dazteamracing-server-manager-2.4.36/readme.txt`.
+  P11:
+    verdict: Doesn't apply
+    text: It downloads nothing.
+    evidence: '`lab/evidence/dazteamracing-server-manager-2.4.36/network.txt`.'
+  D1:
+    verdict: Yes, not by default
+    mark: note
+    text: >-
+      It connects only to Discord: the webhooks you enter (results exports and ban messages) and, if you turn the bot on,
+      Discord's gateway and API. All are off until you set them up. In the run under Wine it made no connection.
+    evidence: >-
+      `lab/evidence/dazteamracing-server-manager-2.4.36/network.txt`, `lab/evidence/dazteamracing-server-manager-2.4.36/discord.txt`;
+      `lab/results/dazteamracing-server-manager-2.4.36/install-start-uninstall-wine/network.txt`.
+  D2:
+    verdict: Yes, not by default
+    mark: concern
+    text: >-
+      To the Discord webhooks you enter: the results you export, and a message for each ban or unban with the player's name,
+      GUID and the game. The bot sends Discord the replies to its commands (servers, profiles, riders).
+    evidence: '`lab/evidence/dazteamracing-server-manager-2.4.36/discord.txt`.'
+  D3:
+    verdict: Yes, not by default
+    mark: concern
+    text: >-
+      Ban and unban messages to your Discord webhook carry the player's GUID, the game's identifier for that player.
+    evidence: '`lab/evidence/dazteamracing-server-manager-2.4.36/discord.txt`.'
+  D4:
+    verdict: Yes, not by default
+    mark: concern
+    text: >-
+      Other riders' names and GUIDs (ban messages) and their results (exports) go to the Discord webhooks you set up.
+    evidence: '`lab/evidence/dazteamracing-server-manager-2.4.36/discord.txt`.'
+  D5:
+    verdict: Yes, not by default
+    mark: concern
+    text: >-
+      Remote management is off until you turn it on. Then it listens for web requests on port 8765 (you can change it) on
+      every network interface (`http://+:<port>`), and needs a 64-character key for its routes to show status, start, stop,
+      restart and message servers. Its readme says to use Tailscale and not to open the port in your router.
+    evidence: '`lab/evidence/dazteamracing-server-manager-2.4.36/remote.txt`, `lab/evidence/dazteamracing-server-manager-2.4.36/readme.txt`.'
+  D6:
+    verdict: Yes, on request
+    mark: concern
+    text: >-
+      While a server you started runs, it reads the game server's `dedicated_*.log` and live-timing files, which hold the
+      names, GUIDs and results of the riders on it, to show riders, results and bans. It also lists track and bike names
+      from your mods.
+    evidence: '`lab/evidence/dazteamracing-server-manager-2.4.36/file-calls.txt`, `lab/evidence/dazteamracing-server-manager-2.4.36/mods.txt`.'
+  D7:
+    verdict: 'No'
+    mark: good
+    text: It publishes nothing itself; what goes to Discord goes only to the webhooks and bot you set up.
+    evidence: '`lab/evidence/dazteamracing-server-manager-2.4.36/network.txt`.'
+  D8:
+    verdict: 'Yes'
+    mark: good
+    text: Every connection is off until you set it up, and each can be switched off again.
+    evidence: '`lab/evidence/dazteamracing-server-manager-2.4.36/discord.txt`, `lab/evidence/dazteamracing-server-manager-2.4.36/remote.txt`.'
+  D9:
+    verdict: 'No'
+    mark: good
+    text: No account of its own; a Discord bot or webhook is yours, and optional.
+    evidence: '`lab/evidence/dazteamracing-server-manager-2.4.36/discord.txt`.'
+  D10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It shares no game data with other programs on your PC; the web dashboard, when on, answers only requests with its key.
+    evidence: '`lab/evidence/dazteamracing-server-manager-2.4.36/remote.txt`.'
+  G1:
+    verdict: 'No'
+    mark: good
+    text: It doesn't open or write into the game's process.
+    evidence: '`lab/evidence/dazteamracing-server-manager-2.4.36/absent.txt`.'
+  G2:
+    verdict: 'No'
+    mark: good
+    text: It doesn't touch the game's code or memory.
+    evidence: '`lab/evidence/dazteamracing-server-manager-2.4.36/absent.txt`.'
+  G3:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It doesn't run with the game you play; it starts the game's own dedicated server with the settings you chose.
+    evidence: '`lab/evidence/dazteamracing-server-manager-2.4.36/processes.txt`.'
+  G4:
+    verdict: 'No'
+    mark: good
+    text: It doesn't read the game's memory; it reads the server's log and live-timing files.
+    evidence: '`lab/evidence/dazteamracing-server-manager-2.4.36/absent.txt`, `lab/evidence/dazteamracing-server-manager-2.4.36/file-calls.txt`.'
+  G5:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      To run a server command you click (a message, kick, ban or the like), it puts the command in the input box of the
+      dedicated server window it started and sends Enter there (`SendMessage` and `PostMessage`). It sends no keys to the
+      game you play.
+    evidence: '`lab/evidence/dazteamracing-server-manager-2.4.36/absent.txt`, `lab/evidence/dazteamracing-server-manager-2.4.36/processes.txt`.'
+  G6:
+    verdict: 'No'
+    mark: good
+    text: It changes no other plugin or tool.
+    evidence: '`lab/evidence/dazteamracing-server-manager-2.4.36/file-calls.txt`.'
+  G7:
+    verdict: 'No'
+    mark: good
+    text: It reads no keys through Windows.
+    evidence: '`lab/evidence/dazteamracing-server-manager-2.4.36/absent.txt`.'
+  G8:
+    verdict: 'No'
+    mark: good
+    text: It doesn't run in the game, so it sets no crash handler there.
+    evidence: '`lab/evidence/dazteamracing-server-manager-2.4.36/file.txt`.'
+  G9:
+    verdict: 'No'
+    mark: good
+    text: Nothing is added to Windows start-up; its code writes no registry value and the installer adds only shortcuts.
+    evidence: >-
+      `lab/evidence/dazteamracing-server-manager-2.4.36/absent.txt`;
+      `lab/results/dazteamracing-server-manager-2.4.36/install-start-uninstall-wine/install-files.txt`.
+  G10:
+    verdict: 'Yes'
+    mark: note
+    text: The tool is a separate program you open yourself; it needs the PiBoSo standalone game to start servers.
+    evidence: '`lab/evidence/dazteamracing-server-manager-2.4.36/file.txt`, `lab/evidence/dazteamracing-server-manager-2.4.36/readme.txt`.'
+  G11:
+    verdict: 'No'
+    mark: good
+    text: It ships no plugin and loads nothing into the game.
+    evidence: '`lab/results/dazteamracing-server-manager-2.4.36/install-start-uninstall-wine/install-files.txt`.'
+  G12:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No integrity, version, licence or anti-cheat check of the game is got around; it runs the game's own dedicated server.
+    evidence: '`lab/evidence/dazteamracing-server-manager-2.4.36/absent.txt`, `lab/evidence/dazteamracing-server-manager-2.4.36/processes.txt`.'
+  C1:
+    verdict: 'No'
+    mark: good
+    text: It decrypts nothing; `.pkz` files are opened as plain zip files.
+    evidence: '`lab/evidence/dazteamracing-server-manager-2.4.36/mods.txt`.'
+  C2:
+    verdict: 'No'
+    mark: good
+    text: It saves no model or texture; a track map is shown without being written to disk.
+    evidence: '`lab/evidence/dazteamracing-server-manager-2.4.36/mods.txt`, `lab/evidence/dazteamracing-server-manager-2.4.36/file-calls.txt`.'
+  C3:
+    verdict: 'No'
+    mark: good
+    text: It shares no mod content; links in its mods folder point at your own track files.
+    evidence: '`lab/evidence/dazteamracing-server-manager-2.4.36/links.txt`.'
+  C4:
+    verdict: 'No'
+    mark: note
+    text: >-
+      It uses only .NET Framework parts that come with Windows, so it packs no one else's code; its pictures are its own
+      icon and logos. No credits ship, and none are needed for that.
+    evidence: '`lab/evidence/dazteamracing-server-manager-2.4.36/thirdparty.txt`, `lab/evidence/dazteamracing-server-manager-2.4.36/assets.txt`.'
+  C5:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It opens `.pkz` files and track folders in your mods to list track and bike names, read the small bike settings, and
+      show a track's map picture when you ask; it saves none of it.
+    evidence: '`lab/evidence/dazteamracing-server-manager-2.4.36/mods.txt`, `lab/evidence/dazteamracing-server-manager-2.4.36/readme.txt`.'
+  T1:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      The source isn't public. Prebuilt program files: the installer, `MXGPBikesServerManager.exe` (.NET Framework) and
+      `unins000.exe`.
+    evidence: '`lab/evidence/dazteamracing-server-manager-2.4.36/file.txt`, `lab/evidence/dazteamracing-server-manager-2.4.36/decompile.txt`.'
+  T2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No claim on a point these questions ask about reads "Doesn't match" ("What it says vs what it does").
+    evidence: '`lab/evidence/dazteamracing-server-manager-2.4.36/readme.txt`, `lab/evidence/dazteamracing-server-manager-2.4.36/mxb-mods.txt`.'
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: The release is a zip on Mega, linked from its mxb-mods.com and gpb-mods.com pages; there is no public source or build.
+    evidence: '[Its mxb-mods.com page](https://mxb-mods.com/mx-gp-bikes-server-manager-by-dazteamracing/), `lab/evidence/dazteamracing-server-manager-2.4.36/mxb-mods.txt`, `lab/evidence/dazteamracing-server-manager-2.4.36/gpb-mods.txt`.'
+  T4:
+    verdict: 'No'
+    mark: concern
+    text: There is no public source to rebuild from.
+    evidence: '`lab/evidence/dazteamracing-server-manager-2.4.36/decompile.txt`.'
+  T5:
+    verdict: 'No'
+    mark: note
+    text: >-
+      No development history is public. The program has a changelog of its own versions built in, but there is no public
+      source or earlier release.
+    evidence: '`lab/evidence/dazteamracing-server-manager-2.4.36/mxb-mods.txt`, `lab/evidence/dazteamracing-server-manager-2.4.36/mods.txt`.'
+  T6:
+    verdict: Not checked
+    text: No source or build files are public, so how its dependencies are pinned can't be read; it uses only .NET Framework.
+    evidence: '`lab/evidence/dazteamracing-server-manager-2.4.36/thirdparty.txt`.'
+  T7:
+    verdict: 'No'
+    mark: concern
+    text: No licence for the tool was found in the installer, the program or on its pages.
+    evidence: '`lab/evidence/dazteamracing-server-manager-2.4.36/setup.txt`, `lab/evidence/dazteamracing-server-manager-2.4.36/thirdparty.txt`, `lab/evidence/dazteamracing-server-manager-2.4.36/mxb-mods.txt`.'
+  M1:
+    verdict: 'No'
+    mark: good
+    text: Free to download and use; no payment or key is asked for.
+    evidence: '`lab/evidence/dazteamracing-server-manager-2.4.36/money.txt`, `lab/evidence/dazteamracing-server-manager-2.4.36/mxb-mods.txt`.'
+  M2:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sold or unlocked.
+    evidence: '`lab/evidence/dazteamracing-server-manager-2.4.36/money.txt`.'
+  M3:
+    verdict: 'No'
+    mark: good
+    text: It asks for no donations; its only link of its own is an invite to the DazTeamRacing Discord server.
+    evidence: '`lab/evidence/dazteamracing-server-manager-2.4.36/money.txt`.'
+corrections: []
+history:
+  - date: 30 Nov 2026
+    change: First card, for 2.4.36.

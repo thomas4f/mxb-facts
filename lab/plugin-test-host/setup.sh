@@ -15,6 +15,7 @@ command -v x86_64-w64-mingw32-g++ >/dev/null || need+=(g++-mingw-w64-x86-64)
 command -v xvfb-run >/dev/null || need+=(xvfb xauth)
 command -v strace >/dev/null || need+=(strace)
 command -v unshare >/dev/null || need+=(util-linux)
+command -v bwrap >/dev/null || need+=(bubblewrap)
 if [ ${#need[@]} -gt 0 ]; then
   $SUDO apt-get update -q
   DEBIAN_FRONTEND=noninteractive $SUDO apt-get install -y -q --no-install-recommends "${need[@]}"
@@ -39,6 +40,6 @@ if ! sha256sum --check --status "$hashes" 2>/dev/null; then
   rm -rf "$B/run/smoke-gpb"; mkdir -p "$B/run/smoke-gpb"
   GAME=gpbikes S="$B" bash "$H/src/runcase.sh" smoke-gpb --frames 60 victim.dlo
   grep -q '^host: clean exit' "$B/run/smoke-gpb/host.log" || { echo "plugin test host: GP Bikes smoke test failed, see $B/run/smoke-gpb/host.log" >&2; exit 1; }
-  sha256sum "$H/setup.sh" "$H/src/build.sh" "$H/src/host.cpp" "$H/src/victim.cpp" "$H/src/runcase.sh" > "$hashes"
+  sha256sum "$H/setup.sh" "$H/src/build.sh" "$H/src/host.cpp" "$H/src/victim.cpp" "$H/src/runcase.sh" "$H/../sandbox.sh" > "$hashes"
 fi
 echo "plugin test host ready: $B (run a case with: S=$B $H/src/runcase.sh <case> <host args>)"

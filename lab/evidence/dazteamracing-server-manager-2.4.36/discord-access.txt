@@ -1,0 +1,24 @@
+$ sed -n '/private void HandleDiscordInteraction/,/ExecuteDiscordCommand(text,/p' $W/dec/GPBServerManager/MainForm.cs
+	private void HandleDiscordInteraction(Dictionary<string, object> interaction)
+	{
+		string interactionId = DiscordValue(interaction, "id");
+		string interactionToken = DiscordValue(interaction, "token");
+		Dictionary<string, object> dictionary = DiscordDictionary(interaction, "data");
+		string text = DiscordValue(dictionary, "name");
+		Dictionary<string, object> dictionary2 = DiscordDictionary(interaction, "member");
+		Dictionary<string, object> values = DiscordDictionary(dictionary2, "user");
+		string text2 = DiscordValue(values, "username");
+		string text3 = DiscordValue(values, "id");
+		bool flag = DiscordMemberHasRole(dictionary2, discordRoleId);
+		RestrictedAccess restrictedAccess = (flag ? null : AccessForDiscord(text3));
+		if (!flag && restrictedAccess == null)
+		{
+			string text4 = "⛔ Aucun profil serveur ne t’est attribué.";
+			DiscordInteractionReply(interactionId, interactionToken, text4);
+			RemoteAudit("DISCORD", "REFUS " + text, text2 + " (" + text3 + ")");
+			PublishDiscordCommandLog(text2, text3, text, new Dictionary<string, string>(), text4);
+			return;
+		}
+		Dictionary<string, string> dictionary3 = DiscordOptions(dictionary);
+		string text5 = ExecuteDiscordCommand(text, dictionary3, restrictedAccess);
+(exit 0)

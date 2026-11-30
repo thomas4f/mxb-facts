@@ -1,0 +1,468 @@
+tool: Rider POV+
+version: 2.4.0
+asked: v6
+summary: >-
+  An MX Bikes plugin that makes the first-person camera move like a rider's head, by swapping the game's OpenGL function pointers
+  for its own, also inside other loaded plugins. It makes no internet connection, and its camera works the same on online servers,
+  where it changes only what you see.
+header:
+  What it is: >-
+    A closed-source plugin (`camera64.dlo`) for the game's `plugins` folder, in a zip from its mxb-mods.com page. In the helmet view
+    it moves the camera like a head (leaning, jolts on landings, shaking over bumps) or puts it on your chest, with a settings menu
+    on F6.
+  In one line: Plugin that moves the helmet camera like a head by redirecting the game's OpenGL calls
+  Category: Gameplay and visuals
+  Author: Finner24 (the name in its menu and on its mxb-mods.com page)
+  Game: MX Bikes
+  mxb-mods.com: '[Rider POV+](https://mxb-mods.com/rider-pov-2/), published 31 Oct 2026, updated 16 Nov 2026'
+  Homepage: None found
+  GitHub: None found
+  Version analysed: >-
+    Rider POV+ 2.4.0 (the version in its README and its log): `1794860628-rider-pov-plus.zip`, the file on its mxb-mods.com page; the
+    newest release in the inventory (`registry/releases.json`, from that page, dated 16 Nov 2026). There are no tags or commits:
+    the source isn't public.
+  Source commit: None. No source is public.
+  Analysed on: 30 Nov 2026
+  Tested in: MX Bikes beta21g (demo), installer SHA-256 `757d0c5ebfcbfe0d1a82784df93d93760d86a7f5ab6181662e698a81b20c4972`
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-5`, medium effort, from the published prompt (prompts/analyse-tool.md),
+    in a Claude Code cloud session rather than the "Analyse a tool" workflow. Closed source, and neither the release nor its
+    mxb-mods.com page carries a licence or a clause against analysis, so the release files were examined: imports, exports and
+    code-signing entry (`objdump -p`), text (`strings`, `strings -el`), the plugin's own function names (it ships with them) and
+    chosen functions and call sites (`objdump -d`); every
+    command is in `lab/evidence/rider-pov-plus-2.4.0/run.sh`. The release was not rebuilt (no public source). Under Wine 9 (not
+    Windows, no GPU: Mesa llvmpipe software OpenGL), offline, in a bubblewrap sandbox (`lab/sandbox.sh`), the plugin ran in the
+    MX Bikes demo (beta21g): the bare demo as baseline, and a 60 s ride on a track pressing F6 twice; then in the plugin test host,
+    400 frames pressing F6 twice, with the bystander plugin's checks (`lab/results/rider-pov-plus-2.4.0/runs.sh`). The real game
+    online was not run. VirusTotal: hash lookups on 30 Nov 2026 (P1); nothing uploaded.
+files:
+  - name: 1794860628-rider-pov-plus.zip
+    sha256: 33e88a83734304b9543d5682b04404a73902ed63bc363b8ba866a4d9964a74b0
+    note: The only download.
+  - name: camera64.dlo
+    inside: 1794860628-rider-pov-plus.zip
+    sha256: fa7f1cf021e69be36cbfa58bb132ddd15515d64a8b2edf0a7b06211a43e210b5
+    note: The plugin, in `plugins\`.
+  - name: README.txt
+    inside: 1794860628-rider-pov-plus.zip
+    sha256: a8c6d533296e7d7336b286ff4f6f6ae93860b7a7398517f0bf68b789c7b007d5
+files_note: >-
+  The plugin isn't code-signed (`lab/evidence/rider-pov-plus-2.4.0/signature.txt`). The runs checked the zip's hash before
+  unpacking it (`lab/results/rider-pov-plus-2.4.0/runs.sh`), and every hash is in `lab/evidence/rider-pov-plus-2.4.0/files.txt`.
+key:
+  K1: 'No malware found. No engine flags its files.'
+  K2: 'No updater. The plugin has no network code, so nothing is updated.'
+  K3: 'No. It writes only its own files, in `plugins\overhaul\` and `plugins\presets\`.'
+  K4: 'No. It makes no internet connection.'
+  K5: 'Yes, changes game memory; it swaps the game''s OpenGL function pointers for its own at start-up, and its camera works the same on servers, where it changes only what you see.'
+  K6: 'No. It ships, opens and shares no one else''s content.'
+  K7: 'No. The plugin has no public source.'
+  K8: 'Yes. No line of its README or mxb-mods.com page was found that its code contradicts.'
+  K9: 'No. Not code-signed, and there is no public source to trace it to.'
+  K10: 'No. No network code, and no connection was tried in any run.'
+areas:
+  Your PC and files: No updater; writes only its own files in the game's `plugins` folder, and deleting the plugin, as its README says, leaves its folder; not code-signed.
+  Your data: Makes no internet connection; reads the titles of browser-style windows to find Spotify's, and its preset browser lists your folders and reads a file you pick.
+  Your game: Swaps the game's OpenGL function pointers for its own at start-up, also in other loaded plugins' memory, takes keys for its menu, and with a setting that is off by default writes a wider view into the game's memory.
+  Creators' content: Ships, opens and shares no one else's content.
+  Transparency: Closed source with no licence; its docs' claims that could be checked match its code.
+  Money: Free; no payment, store or donation link was found.
+sections:
+  - title: Your PC and files
+    blocks: []
+  - title: Your data
+    blocks: []
+  - title: Your game
+    blocks:
+      - text: >-
+          Also found: when the game unloads it, the pointers it redirected still point into it ("after unload" in
+          `lab/results/rider-pov-plus-2.4.0/hotkeys-wine/host.log`). The game unloads plugins only as it exits.
+        mark: note
+      - text: >-
+          Also found: the settings file it writes is the one the author's other plugins share (`plugins\overhaul\overhaul.ini`, with
+          sections for Graphics Overhaul and others), and its menu has Spotify and lyrics settings, the lyrics needing "the internet
+          to find them"; this plugin has no network code (`lab/results/rider-pov-plus-2.4.0/ride-wine/overhaul.ini`,
+          `lab/evidence/rider-pov-plus-2.4.0/strings-spotify.txt`, `lab/evidence/rider-pov-plus-2.4.0/imports-absent.txt`).
+        mark: note
+  - title: Creators' content
+    blocks: []
+  - title: Transparency
+    blocks: []
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: '"A first-person camera that moves like your head: leans, jolts on landings, shakes over bumps." (README.txt)'
+            Verdict: Matches
+            Evidence: 'In the ride, in the helmet view, it logged "helmet camera on, shake 1.00" and "camera: view is now first person" (`lab/results/rider-pov-plus-2.4.0/ride-wine/camera.log`); its camera functions are in `lab/evidence/rider-pov-plus-2.4.0/symbols.txt` (`camera::update`, `camera::rotation`, `camera::noise`).'
+          - Claim: '"Can also sit on your chest." (README.txt)'
+            Verdict: Not checked
+            Evidence: 'The chest setting wasn''t switched on in the runs; its settings name it (`chest` in `lab/evidence/rider-pov-plus-2.4.0/fov-default.txt`, the `[camera]` section).'
+          - Claim: '"F6 settings (change them while you ride)" (README.txt)'
+            Verdict: Matches
+            Evidence: 'F6 on the track opened and closed its menu ("panel: font 14px", "0 changed setting(s) saved to overhaul.ini", `lab/results/rider-pov-plus-2.4.0/ride-wine/camera.log`, `lab/results/rider-pov-plus-2.4.0/ride-wine/shot_key-F6.png`).'
+          - Claim: '"UNINSTALL: Delete plugins\camera64.dlo" (README.txt)'
+            Verdict: Partly
+            Evidence: 'That stops it, but leaves `plugins\overhaul\` (its settings and log) and any presets in `plugins\presets\` (P8; `lab/results/rider-pov-plus-2.4.0/ride-wine/written.txt`).'
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              The runs were under Wine 9 on Linux with software OpenGL (Mesa llvmpipe), not Windows on a real GPU, in the MX Bikes
+              demo (beta21g), offline. Frame times say nothing about real performance.
+            questions: []
+          - text: >-
+              The real game on an online server can't be reached here (the demo has no online play). That its hooks and camera run
+              the same there rests on the code: they are made at start-up, and no text or check about servers or online play was
+              found.
+            questions: [G3]
+          - text: >-
+              Auto FOV boost (`fov_boost`) is off unless its settings file turns it on, and no run turned it on, so its search of the
+              game's memory and its write there were read from its code and log texts, not seen.
+            questions: [G2, G4]
+          - text: >-
+              Its Spotify reader runs only when one of two settings is on (`panel::nowp::update` checks both before it starts the
+              reader); whether either is on by default wasn't traced, and neither run's log has a Spotify line. No Spotify was
+              running in the runs.
+            questions: [D6]
+          - text: >-
+              The menu's preset browser, import, export, rename, delete and Discord share, and its Spotify player, weren't clicked;
+              what they do was read from their code and texts.
+            questions: [P4, D6, G5]
+answers:
+  P1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No engine flagged any of the 3 files looked up. Hash lookups on 30 Nov 2026; nothing uploaded.
+    evidence: >-
+      [1794860628-rider-pov-plus.zip](https://www.virustotal.com/gui/file/33e88a83734304b9543d5682b04404a73902ed63bc363b8ba866a4d9964a74b0),
+      [camera64.dlo](https://www.virustotal.com/gui/file/fa7f1cf021e69be36cbfa58bb132ddd15515d64a8b2edf0a7b06211a43e210b5),
+      [README.txt](https://www.virustotal.com/gui/file/a8c6d533296e7d7336b286ff4f6f6ae93860b7a7398517f0bf68b789c7b007d5)
+  P2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      There is no updater: the plugin imports no network function, and its only web addresses are two Discord links, which its menu
+      opens in your browser when you click them.
+    evidence: '`lab/evidence/rider-pov-plus-2.4.0/imports-absent.txt`, `lab/evidence/rider-pov-plus-2.4.0/strings-urls.txt`.'
+  P3:
+    verdict: Doesn't apply
+    text: There is no updater.
+    evidence: '`lab/evidence/rider-pov-plus-2.4.0/strings-urls.txt`.'
+  P4:
+    verdict: 'No'
+    mark: good
+    text: >-
+      In the runs it wrote only its own files in `plugins\overhaul\` (`overhaul.ini`, `keybinds.ini`, `camera.log`). At start-up it
+      moves presets from `plugins\overhaul\presets\` to `plugins\presets\` without replacing any file there. The menu deletes or
+      renames a preset in `plugins\presets\` only when you pick that.
+    evidence: >-
+      `lab/results/rider-pov-plus-2.4.0/ride-wine/files.diff` against `lab/results/rider-pov-plus-2.4.0/baseline-wine/files.diff`,
+      `lab/results/rider-pov-plus-2.4.0/ride-wine/written.txt`; `lab/evidence/rider-pov-plus-2.4.0/callers.txt` (MoveFileExA,
+      DeleteFileA, RemoveDirectoryA), `lab/evidence/rider-pov-plus-2.4.0/camera64.dlo.make_presets_dir.txt`,
+      `lab/evidence/rider-pov-plus-2.4.0/strings-files.txt`.
+  P5:
+    verdict: 'No'
+    mark: concern
+    text: The plugin carries no code signature, and it can't be traced to public source.
+    evidence: Empty Security Directory (`lab/evidence/rider-pov-plus-2.4.0/signature.txt`).
+  P6:
+    verdict: 'No'
+    mark: good
+    text: The plugin imports no registry function (no `advapi32.dll`).
+    evidence: '`lab/evidence/rider-pov-plus-2.4.0/imports-absent.txt`, `lab/evidence/rider-pov-plus-2.4.0/camera64.dlo.objdump-p.txt`.'
+  P7:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Everything it writes in the game folder is its own, in `plugins\overhaul\` (its settings, key bindings and log) and
+      `plugins\presets\` (the presets you save or import).
+    evidence: >-
+      `lab/results/rider-pov-plus-2.4.0/ride-wine/files.diff`, `lab/results/rider-pov-plus-2.4.0/hotkeys-wine/files.diff`;
+      `lab/evidence/rider-pov-plus-2.4.0/strings-files.txt`, `lab/evidence/rider-pov-plus-2.4.0/startup-calls.txt`.
+  P8:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      Its README's uninstall is "Delete plugins\camera64.dlo": that leaves `plugins\overhaul\` (its settings and log) and any
+      presets in `plugins\presets\`. They are its own files; nothing in Windows is changed.
+    evidence: >-
+      `README.txt` (SHA-256 a8c6d533296e7d7336b286ff4f6f6ae93860b7a7398517f0bf68b789c7b007d5), "UNINSTALL";
+      `lab/results/rider-pov-plus-2.4.0/ride-wine/written.txt`.
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. The plugin ships with its function names, and its imports and text match what it shows and logs (its OpenGL
+      hooks, camera, menu and Spotify player); it has no network code.
+    evidence: >-
+      `lab/evidence/rider-pov-plus-2.4.0/camera64.dlo.iat.txt`, `lab/evidence/rider-pov-plus-2.4.0/callers.txt`,
+      `lab/evidence/rider-pov-plus-2.4.0/symbols.txt`, `lab/evidence/rider-pov-plus-2.4.0/imports-absent.txt`.
+  P10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Its release is a zip you unpack yourself, with no installer or program: the plugin runs inside the game with the game's
+      rights. No file asks for administrator rights, and nothing installs a service or driver.
+    evidence: '`lab/evidence/rider-pov-plus-2.4.0/privileges.txt`.'
+  P11:
+    verdict: Doesn't apply
+    text: 'It downloads nothing: the plugin imports no network function (D1).'
+    evidence: '`lab/evidence/rider-pov-plus-2.4.0/imports-absent.txt`; `lab/results/rider-pov-plus-2.4.0/ride-wine/network.txt`.'
+  D1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The plugin imports no network function. In the ride the only connections tried were the game's own name lookups, which the
+      bare demo makes too. Its Discord links are opened in your browser when you click them in its menu.
+    evidence: >-
+      `lab/evidence/rider-pov-plus-2.4.0/imports-absent.txt`, `lab/evidence/rider-pov-plus-2.4.0/callers.txt` (ShellExecuteA in
+      `share_preset`); `lab/results/rider-pov-plus-2.4.0/ride-wine/network.txt` against
+      `lab/results/rider-pov-plus-2.4.0/baseline-wine/network.txt`.
+  D2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Nothing is sent; there is no network code. "Share" on a preset copies its settings to your clipboard and opens the Discord
+      channel, where you paste it yourself.
+    evidence: '`lab/evidence/rider-pov-plus-2.4.0/imports-absent.txt`; `lab/evidence/rider-pov-plus-2.4.0/strings-money.txt` ("copied: paste it in #presets").'
+  D3:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sent, so no identifier is.
+    evidence: '`lab/evidence/rider-pov-plus-2.4.0/imports-absent.txt`.'
+  D4:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sent. It uses the game data it gets through the plugin interface for your camera only.
+    evidence: '`lab/evidence/rider-pov-plus-2.4.0/imports-absent.txt`; exports RaceVehicleData and RaceTrackPosition (`lab/evidence/rider-pov-plus-2.4.0/camera64.dlo.objdump-p.txt`).'
+  D5:
+    verdict: 'No'
+    mark: good
+    text: It imports no Winsock or other network library, so it can't listen for connections.
+    evidence: '`lab/evidence/rider-pov-plus-2.4.0/imports-absent.txt`, `lab/evidence/rider-pov-plus-2.4.0/camera64.dlo.objdump-p.txt`.'
+  D6:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      For its Spotify player, a thread of its own lists the windows on your desktop every so often, reads the title of each whose class
+      starts with "Chrome_WidgetWin" (browsers, Discord, Spotify and other apps built the same way), and keeps the title only when
+      the window belongs to `Spotify.exe`: that title is the song playing. It runs only when one of two settings is on (Limits). Its
+      preset browser, when you open it, lists your drives, `Desktop`, `Documents`, `Downloads` and `OneDrive`, and copies an `.ini`
+      you pick into `plugins\presets\`; Ctrl+V in its menu reads text from your clipboard as a preset.
+    evidence: >-
+      `lab/evidence/rider-pov-plus-2.4.0/camera64.dlo.nowp_find_cb.txt` (GetClassNameA, the "Chrome_WidgetWin" compare, GetWindowTextA,
+      then the owner program and the "Spotify.exe" compare), `lab/evidence/rider-pov-plus-2.4.0/camera64.dlo.nowp_poll_thread.txt`
+      (EnumWindows), `lab/evidence/rider-pov-plus-2.4.0/camera64.dlo.nowp_update.txt` (the two settings it checks),
+      `lab/evidence/rider-pov-plus-2.4.0/strings-spotify.txt`; `lab/evidence/rider-pov-plus-2.4.0/callers.txt` (GetLogicalDrives in
+      `fb_list`, CopyFileA, GetClipboardData in `import_clipboard`).
+  D7:
+    verdict: 'No'
+    mark: good
+    text: Nothing about its users is sent, so nothing is published.
+    evidence: '`lab/evidence/rider-pov-plus-2.4.0/imports-absent.txt`.'
+  D8:
+    verdict: 'Yes'
+    mark: good
+    text: It makes no connection, so there is nothing to switch off.
+    evidence: '`lab/results/rider-pov-plus-2.4.0/ride-wine/network.txt`, `lab/evidence/rider-pov-plus-2.4.0/imports-absent.txt`.'
+  D9:
+    verdict: 'No'
+    mark: good
+    text: No account; it makes no connection.
+    evidence: '`lab/evidence/rider-pov-plus-2.4.0/imports-absent.txt`.'
+  D10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It shares no game data. It makes one 32-byte shared memory block, `Local\OverhaulPanels_<process id>`, which other programs in
+      your session could open; the author's plugins use it to show one menu at a time.
+    evidence: >-
+      `lab/evidence/rider-pov-plus-2.4.0/camera64.dlo.bus.txt` (CreateFileMappingA, size 0x20),
+      `lab/evidence/rider-pov-plus-2.4.0/bus-strings.txt`.
+  G1:
+    verdict: 'No'
+    mark: good
+    text: It runs as a plugin the game loads; it imports nothing that writes into another process.
+    evidence: '`lab/evidence/rider-pov-plus-2.4.0/imports-absent.txt`.'
+  G2:
+    verdict: Partly
+    mark: concern
+    text: >-
+      At start-up, and again when the game asks for more OpenGL functions, it looks for the pointers to 18 OpenGL functions in the
+      game's import table and writable memory and swaps those it finds (16 in the demo) for its own, so the game's matrix, draw and
+      frame calls go through it; it moves the camera inside those calls, not in the game's code. It overwrites a slot only after
+      checking that it holds that function's address (`swap_pointers`), on any game build. Not by default: with Auto FOV boost
+      (`fov_boost`) turned on in its settings, it searches the game's memory for the game's field of view and writes a wider one there
+      ("fov boost: the game's FOV is at mxbikes.exe+0x…"), and puts your own back when it stops.
+    evidence: >-
+      Log "hook glDrawElements: 1 pointer(s) swapped" and the other hook lines (`lab/results/rider-pov-plus-2.4.0/ride-wine/camera.log`);
+      "REDIRECTED to camera64.dlo" (`lab/results/rider-pov-plus-2.4.0/hotkeys-wine/host.log`);
+      `lab/evidence/rider-pov-plus-2.4.0/camera64.dlo.scan_ranges.txt` (which memory it scans),
+      `lab/evidence/rider-pov-plus-2.4.0/camera64.dlo.swap_pointers.txt` (the compare before VirtualProtect and the write),
+      `lab/evidence/rider-pov-plus-2.4.0/callers.txt` (its other VirtualProtect calls are the runtime's own, on its sections),
+      `lab/evidence/rider-pov-plus-2.4.0/symbols.txt` (its `hk_` OpenGL functions, `camera::boost_restore`);
+      `lab/evidence/rider-pov-plus-2.4.0/strings-fov.txt`, `lab/evidence/rider-pov-plus-2.4.0/camera64.dlo.camera_update.txt`,
+      `lab/evidence/rider-pov-plus-2.4.0/fov-default.txt` (`fov_boost` read with the default 0).
+  G3:
+    verdict: Partly
+    mark: concern
+    text: >-
+      Its hooks are made at start-up with no online condition, and no text or check about servers or online play was found, so on a
+      server it moves your helmet camera as it does offline. No write into the game's physics, timing or what the game sends was
+      found. Not seen online (see Limits).
+    evidence: >-
+      `lab/evidence/rider-pov-plus-2.4.0/startup-calls.txt` (hooks_install in Startup), `lab/evidence/rider-pov-plus-2.4.0/strings-online.txt`;
+      `lab/evidence/rider-pov-plus-2.4.0/camera64.dlo.swap_pointers.txt`.
+  G4:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It reads the game's writable memory and import table to find the OpenGL pointers it swaps. With Auto FOV boost on (off by
+      default), it also searches the game's memory for its field of view.
+    evidence: >-
+      `lab/evidence/rider-pov-plus-2.4.0/camera64.dlo.scan_ranges.txt`, `lab/evidence/rider-pov-plus-2.4.0/hook-strings.txt`,
+      `lab/evidence/rider-pov-plus-2.4.0/strings-fov.txt` ("fov boost: game FOV %.1f, %d place(s) to try").
+  G5:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      While its menu is open it takes the game window's messages (typing, Esc, Enter) for the menu, through a window hook that hands
+      them on when the menu is closed. Clicking the arrows of the Spotify player in its menu presses Windows' media keys (next,
+      previous, play/pause). It presses no key in the game.
+    evidence: >-
+      `lab/evidence/rider-pov-plus-2.4.0/camera64.dlo.panel_proc.txt`; `lab/evidence/rider-pov-plus-2.4.0/callers.txt` (SetWindowLongPtrA in
+      `panel::on_swap`, keybd_event in `send_media` and the menu); `lab/evidence/rider-pov-plus-2.4.0/media-keys.txt`.
+  G6:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      Its pointer swap also covers every other loaded plugin (`.dlo`) that isn't one of the author's own (those export
+      `OverhaulHookFor`): it overwrites the OpenGL pointers in their writable memory. In the test host, the bystander plugin's pointers
+      to glOrtho, glFrustum, glLoadIdentity, glDrawElements and glReadPixels were redirected to it.
+    evidence: >-
+      "bystander plugin (victim.dlo) pointer table … REDIRECTED to …camera64.dlo" (`lab/results/rider-pov-plus-2.4.0/hotkeys-wine/host.log`);
+      `lab/evidence/rider-pov-plus-2.4.0/camera64.dlo.scan_ranges.txt` and `lab/evidence/rider-pov-plus-2.4.0/scan-strings.txt` (the `.dlo`
+      and `OverhaulHookFor` checks).
+  G7:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It reads keys with GetAsyncKeyState, but its frame hook and its menu do so only after checking that the window in front belongs
+      to the game.
+    evidence: >-
+      Every use (`lab/evidence/rider-pov-plus-2.4.0/keys-callsites.txt`); the check in front of them
+      (`lab/evidence/rider-pov-plus-2.4.0/camera64.dlo.hk_SwapBuffers.txt`).
+  G8:
+    verdict: 'No'
+    mark: good
+    text: It sets no crash handler (no AddVectoredExceptionHandler or SetUnhandledExceptionFilter) and watches no other thread.
+    evidence: >-
+      `lab/evidence/rider-pov-plus-2.4.0/imports-absent.txt`; `lab/evidence/rider-pov-plus-2.4.0/callers.txt` (SuspendThread and
+      GetThreadContext only in the threads runtime's `pthread_cancel`).
+  G9:
+    verdict: 'No'
+    mark: good
+    text: Nothing is added to Windows start-up; it doesn't write the registry.
+    evidence: '`lab/evidence/rider-pov-plus-2.4.0/imports-absent.txt`.'
+  G10:
+    verdict: 'No'
+    mark: good
+    text: It starts no program; its only ShellExecuteA calls open its Discord links in your browser when you click them in its menu.
+    evidence: '`lab/evidence/rider-pov-plus-2.4.0/imports-absent.txt` (no CreateProcess), `lab/evidence/rider-pov-plus-2.4.0/callers.txt`.'
+  G11:
+    verdict: 'Yes'
+    mark: note
+    text: '`camera64.dlo` is a game plugin, loaded by the game from `plugins`.'
+    evidence: 'Exports Startup, RunTelemetry, RaceVehicleData and the other plugin functions (`lab/evidence/rider-pov-plus-2.4.0/camera64.dlo.objdump-p.txt`).'
+  G12:
+    verdict: 'No'
+    mark: good
+    text: No integrity, licence or anti-cheat check was found being got around; its changes are to OpenGL calls.
+    evidence: '`lab/evidence/rider-pov-plus-2.4.0/symbols.txt`, `lab/evidence/rider-pov-plus-2.4.0/strings-online.txt`.'
+  C1:
+    verdict: 'No'
+    mark: good
+    text: It decrypts no one else's content.
+    evidence: '`lab/evidence/rider-pov-plus-2.4.0/strings-files.txt`, `lab/evidence/rider-pov-plus-2.4.0/symbols.txt`.'
+  C2:
+    verdict: 'No'
+    mark: good
+    text: It saves no model, texture or picture, and its release ships only its plugin and its README.
+    evidence: '`lab/evidence/rider-pov-plus-2.4.0/file.txt`, `lab/evidence/rider-pov-plus-2.4.0/strings-files.txt`; `lab/results/rider-pov-plus-2.4.0/ride-wine/written.txt`.'
+  C3:
+    verdict: 'No'
+    mark: good
+    text: It shares nothing; it has no network code.
+    evidence: '`lab/evidence/rider-pov-plus-2.4.0/imports-absent.txt`.'
+  C4:
+    verdict: 'No'
+    mark: note
+    text: >-
+      The release credits nothing. The plugin carries the GCC 16.2 MinGW-w64 runtime (libgcc, libstdc++, winpthreads) built in, which
+      isn't named; no other library's name was found, and it ships no font, image, sound or model.
+    evidence: '`lab/evidence/rider-pov-plus-2.4.0/strings-thirdparty.txt`, `lab/evidence/rider-pov-plus-2.4.0/assets.txt`.'
+  C5:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It opens no mod, paint, track or model. It reads the game's camera matrices and field of view as the game hands them to
+      OpenGL, to move the camera.
+    evidence: '`lab/evidence/rider-pov-plus-2.4.0/symbols.txt` (`camera::begin_view`, `camera::head_candidate`), `lab/evidence/rider-pov-plus-2.4.0/strings-files.txt`.'
+  T1:
+    verdict: 'No'
+    mark: concern
+    text: 'Prebuilt program file: `camera64.dlo` (64-bit plugin); no source is public for it.'
+    evidence: '`lab/evidence/rider-pov-plus-2.4.0/file.txt`.'
+  T2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No line of its README or mxb-mods.com page was found that its code contradicts; one claim wasn't checked, see "What it says
+      vs what it does".
+    evidence: '`README.txt` (SHA-256 a8c6d533296e7d7336b286ff4f6f6ae93860b7a7398517f0bf68b789c7b007d5); `lab/results/rider-pov-plus-2.4.0/ride-wine/camera.log`.'
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: There is no public repository or build workflow; the zip is a file on the mxb-mods.com page.
+    evidence: '`lab/evidence/rider-pov-plus-2.4.0/file.txt`; its [mxb-mods.com page](https://mxb-mods.com/rider-pov-2/) links only the download.'
+  T4:
+    verdict: 'No'
+    mark: concern
+    text: There is no public source to rebuild from.
+    evidence: '`lab/evidence/rider-pov-plus-2.4.0/file.txt`.'
+  T5:
+    verdict: 'No'
+    mark: note
+    text: No development history is public; the README lists only what is new in 2.4.0.
+    evidence: '`README.txt` (SHA-256 a8c6d533296e7d7336b286ff4f6f6ae93860b7a7398517f0bf68b789c7b007d5); no repository is named in the README, the plugin or its mxb-mods.com page (`lab/evidence/rider-pov-plus-2.4.0/strings-urls.txt`).'
+  T6:
+    verdict: Not checked
+    text: No source or build files are public, so its dependencies can't be read.
+    evidence: '`lab/evidence/rider-pov-plus-2.4.0/file.txt`.'
+  T7:
+    verdict: 'No'
+    mark: concern
+    text: The zip has no licence file and its README names none.
+    evidence: '`lab/evidence/rider-pov-plus-2.4.0/file.txt`; `README.txt` (SHA-256 a8c6d533296e7d7336b286ff4f6f6ae93860b7a7398517f0bf68b789c7b007d5).'
+  M1:
+    verdict: 'No'
+    mark: good
+    text: This plugin costs nothing to download or use; nothing in it asks for payment or a key.
+    evidence: '`lab/evidence/rider-pov-plus-2.4.0/strings-money.txt`.'
+  M2:
+    verdict: 'No'
+    mark: good
+    text: No paid version, store or paid feature is named in the plugin, its README or its menu texts.
+    evidence: '`lab/evidence/rider-pov-plus-2.4.0/strings-money.txt`, `lab/evidence/rider-pov-plus-2.4.0/strings-urls.txt`.'
+  M3:
+    verdict: 'No'
+    mark: good
+    text: No donation link or request was found in the plugin or its README.
+    evidence: '`lab/evidence/rider-pov-plus-2.4.0/strings-money.txt`, `lab/evidence/rider-pov-plus-2.4.0/strings-urls.txt`.'
+history:
+  - date: 30 Nov 2026
+    change: First card, for 2.4.0.

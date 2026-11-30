@@ -1,0 +1,116 @@
+$ cd "$OUT"; sed -n '/^=== documents_path/,/^=== __annotate__ (line 242)/p' main.txt
+=== documents_path (line 115)
+  116: LOAD_GLOBAL os | LOAD_ATTR path | LOAD_ATTR join | LOAD_GLOBAL os | LOAD_ATTR path | LOAD_ATTR expanduser | LOAD_CONST '~' | CALL | LOAD_CONST 'Documents' | CALL | RETURN_VALUE
+=== mxb_root (line 119)
+  120: LOAD_GLOBAL os | LOAD_ATTR path | LOAD_ATTR join | LOAD_GLOBAL documents_path | CALL | LOAD_CONST 'PiBoSo' | LOAD_CONST 'MX Bikes' | CALL | RETURN_VALUE
+=== mxb_mods_root (line 123)
+  124: LOAD_GLOBAL os | LOAD_ATTR path | LOAD_ATTR join | LOAD_GLOBAL mxb_root | CALL | LOAD_CONST 'mods' | CALL | RETURN_VALUE
+=== __annotate__ (line 127)
+  127: LOAD_FAST_BORROW format | LOAD_SMALL_INT | COMPARE_OP > | POP_JUMP_IF_FALSE to L1 | LOAD_COMMON_CONSTANT NotImplementedError | RAISE_VARARGS | LOAD_CONST 'path' | LOAD_GLOBAL str | BUILD_MAP | RETURN_VALUE
+=== safe_mkdir (line 127)
+  128: LOAD_GLOBAL os | LOAD_ATTR makedirs | LOAD_FAST_BORROW path | LOAD_CONST True | LOAD_CONST ('exist_ok',) | CALL_KW | LOAD_CONST None | RETURN_VALUE
+=== __annotate__ (line 131)
+  131: LOAD_FAST_BORROW format | LOAD_SMALL_INT | COMPARE_OP > | POP_JUMP_IF_FALSE to L1 | LOAD_COMMON_CONSTANT NotImplementedError | RAISE_VARARGS | LOAD_CONST 'dest_path' | LOAD_GLOBAL str | LOAD_CONST 'return' | LOAD_GLOBAL str | BUILD_MAP | RETURN_VALUE
+=== get_non_conflicting_path (line 131)
+  132: LOAD_GLOBAL os | LOAD_ATTR path | LOAD_ATTR exists | LOAD_FAST_BORROW dest_path | CALL | POP_JUMP_IF_TRUE to L1
+  133: LOAD_FAST_BORROW dest_path | RETURN_VALUE
+  135: LOAD_GLOBAL os | LOAD_ATTR path | LOAD_ATTR dirname | LOAD_FAST_BORROW dest_path | CALL | STORE_FAST folder
+  136: LOAD_GLOBAL os | LOAD_ATTR path | LOAD_ATTR splitext | LOAD_GLOBAL os | LOAD_ATTR path | LOAD_ATTR basename | LOAD_FAST_BORROW dest_path | CALL | CALL | UNPACK_SEQUENCE | STORE_FAST_STORE_FAST name, ext
+  137: LOAD_SMALL_INT | STORE_FAST i
+  139: LOAD_GLOBAL os | LOAD_ATTR path | LOAD_ATTR join | LOAD_FAST_BORROW_LOAD_FAST_BORROW folder, name | FORMAT_SIMPLE | LOAD_CONST ' (' | LOAD_FAST_BORROW i | FORMAT_SIMPLE | LOAD_CONST ')' | LOAD_FAST_BORROW ext | FORMAT_SIMPLE | BUILD_STRING | CALL | STORE_FAST cand
+  140: LOAD_GLOBAL os | LOAD_ATTR path | LOAD_ATTR exists | LOAD_FAST_BORROW cand | CALL | POP_JUMP_IF_TRUE to L3
+  141: LOAD_FAST_BORROW cand | RETURN_VALUE
+  142: LOAD_FAST_BORROW i | LOAD_SMALL_INT | BINARY_OP += | STORE_FAST i | JUMP_BACKWARD to L2
+=== __annotate__ (line 145)
+  145: LOAD_FAST_BORROW format | LOAD_SMALL_INT | COMPARE_OP > | POP_JUMP_IF_FALSE to L1 | LOAD_COMMON_CONSTANT NotImplementedError | RAISE_VARARGS | LOAD_CONST 'dest_path' | LOAD_GLOBAL str | BUILD_MAP | RETURN_VALUE
+=== ask_conflict_action (line 145)
+  None: MAKE_CELL choose | MAKE_CELL result | MAKE_CELL win
+  146: LOAD_GLOBAL tk | LOAD_ATTR Toplevel | LOAD_GLOBAL root | CALL | STORE_DEREF win
+  147: LOAD_DEREF win | LOAD_ATTR title | LOAD_CONST 'File already exists' | CALL
+  148: LOAD_DEREF win | LOAD_ATTR configure | LOAD_GLOBAL BG | LOAD_CONST ('bg',) | CALL_KW
+  149: LOAD_DEREF win | LOAD_ATTR resizable | LOAD_CONST False | LOAD_CONST False | CALL
+  150: LOAD_DEREF win | LOAD_ATTR transient | LOAD_GLOBAL root | CALL
+  151: LOAD_DEREF win | LOAD_ATTR grab_set | CALL
+  153: LOAD_GLOBAL tk | LOAD_ATTR Label
+  154: LOAD_DEREF win
+  155: LOAD_CONST 'This file already exists at the destination:'
+  156: LOAD_GLOBAL BG
+  157: LOAD_GLOBAL FG
+  158: LOAD_CONST ('Arial', 11, 'bold')
+  153: LOAD_CONST ('text', 'bg', 'fg', 'font') | CALL_KW
+  159: LOAD_ATTR pack | LOAD_SMALL_INT | LOAD_CONST (16, 8) | LOAD_CONST ('padx', 'pady') | CALL_KW
+  161: LOAD_GLOBAL tk | LOAD_ATTR Label
+  162: LOAD_DEREF win
+  163: LOAD_FAST_BORROW dest_path
+  164: LOAD_GLOBAL BG
+  165: LOAD_GLOBAL MUTED_FG
+  166: LOAD_CONST ('Arial', 10)
+  167: LOAD_CONST 500
+  168: LOAD_CONST 'left'
+  161: LOAD_CONST ('text', 'bg', 'fg', 'font', 'wraplength', 'justify') | CALL_KW
+  169: LOAD_ATTR pack | LOAD_SMALL_INT | LOAD_CONST (0, 14) | LOAD_CONST ('padx', 'pady') | CALL_KW
+  171: LOAD_CONST 'value' | LOAD_CONST None | BUILD_MAP | STORE_DEREF result
+  173: LOAD_GLOBAL tk | LOAD_ATTR Frame | LOAD_DEREF win | LOAD_GLOBAL BG | LOAD_CONST ('bg',) | CALL_KW | STORE_FAST btn_frame
+  174: LOAD_FAST_BORROW btn_frame | LOAD_ATTR pack | LOAD_CONST (0, 16) | LOAD_CONST ('pady',) | CALL_KW
+  176: LOAD_FAST_BORROW result | LOAD_FAST_BORROW win | BUILD_TUPLE | LOAD_CONST <code ask_conflict_action.<locals>.choose> | MAKE_FUNCTION | SET_FUNCTION_ATTRIBUTE closure | STORE_DEREF choose
+  180: LOAD_GLOBAL tk | LOAD_ATTR Button | LOAD_FAST_BORROW btn_frame | LOAD_CONST 'Replace' | LOAD_SMALL_INT | LOAD_FAST_BORROW choose | BUILD_TUPLE | LOAD_CONST <code ask_conflict_action.<locals>.<lambda>> | MAKE_FUNCTION | SET_FUNCTION_ATTRIBUTE closure | LOAD_CONST ('text', 'width', 'command') | CALL_KW | STORE_FAST btn_replace
+  181: LOAD_GLOBAL tk | LOAD_ATTR Button | LOAD_FAST_BORROW btn_frame | LOAD_CONST 'Create copy' | LOAD_SMALL_INT | LOAD_FAST_BORROW choose | BUILD_TUPLE | LOAD_CONST <code ask_conflict_action.<locals>.<lambda>> | MAKE_FUNCTION | SET_FUNCTION_ATTRIBUTE closure | LOAD_CONST ('text', 'width', 'command') | CALL_KW | STORE_FAST btn_copy
+  182: LOAD_GLOBAL tk | LOAD_ATTR Button | LOAD_FAST_BORROW btn_frame | LOAD_CONST 'Cancel' | LOAD_SMALL_INT | LOAD_FAST_BORROW choose | BUILD_TUPLE | LOAD_CONST <code ask_conflict_action.<locals>.<lambda>> | MAKE_FUNCTION | SET_FUNCTION_ATTRIBUTE closure | LOAD_CONST ('text', 'width', 'command') | CALL_KW | STORE_FAST btn_cancel
+  184: LOAD_FAST_BORROW_LOAD_FAST_BORROW btn_replace, btn_copy | LOAD_FAST_BORROW btn_cancel | BUILD_TUPLE | GET_ITER | FOR_ITER to L3 | STORE_FAST b
+  186: LOAD_GLOBAL apply_button_style | LOAD_FAST_BORROW b | CALL
+  189: LOAD_FAST_BORROW b | LOAD_ATTR pack | LOAD_CONST 'left' | LOAD_SMALL_INT | LOAD_CONST ('side', 'padx') | CALL_KW | JUMP_BACKWARD to L1
+  191: LOAD_DEREF win | LOAD_ATTR update_idletasks | CALL
+  192: LOAD_GLOBAL center_window | LOAD_DEREF win | LOAD_CONST 620 | LOAD_SMALL_INT | CALL
+  194: LOAD_GLOBAL root | LOAD_ATTR wait_window | LOAD_DEREF win | CALL
+  195: LOAD_DEREF result | LOAD_CONST 'value' | BINARY_OP [] | RETURN_VALUE | PUSH_EXC_INFO
+  187: LOAD_GLOBAL Exception | CHECK_EXC_MATCH | POP_JUMP_IF_FALSE to L4
+  188: JUMP_BACKWARD_NO_INTERRUPT to L2
+  187: RERAISE | RERAISE
+=== ask_conflict_action.<locals>.choose (line 176)
+  None: COPY_FREE_VARS
+  177: LOAD_FAST_BORROW val | LOAD_DEREF result | LOAD_CONST 'value' | STORE_SUBSCR
+  178: LOAD_DEREF win | LOAD_ATTR destroy | CALL | LOAD_CONST None | RETURN_VALUE
+=== ask_conflict_action.<locals>.<lambda> (line 180)
+  None: COPY_FREE_VARS
+  180: LOAD_DEREF choose | LOAD_CONST 'replace' | CALL | RETURN_VALUE
+=== ask_conflict_action.<locals>.<lambda> (line 181)
+  None: COPY_FREE_VARS
+  181: LOAD_DEREF choose | LOAD_CONST 'copy' | CALL | RETURN_VALUE
+=== ask_conflict_action.<locals>.<lambda> (line 182)
+  None: COPY_FREE_VARS
+  182: LOAD_DEREF choose | LOAD_CONST 'cancel' | CALL | RETURN_VALUE
+=== __annotate__ (line 198)
+  198: LOAD_FAST_BORROW format | LOAD_SMALL_INT | COMPARE_OP > | POP_JUMP_IF_FALSE to L1 | LOAD_COMMON_CONSTANT NotImplementedError | RAISE_VARARGS | LOAD_CONST 'src' | LOAD_GLOBAL str | LOAD_CONST 'dest_folder' | LOAD_GLOBAL str | BUILD_MAP | RETURN_VALUE
+=== copy_any (line 198)
+  199: LOAD_GLOBAL safe_mkdir | LOAD_FAST_BORROW dest_folder | CALL
+  201: LOAD_GLOBAL os | LOAD_ATTR path | LOAD_ATTR isdir | LOAD_FAST_BORROW src | CALL | EXTENDED_ARG | POP_JUMP_IF_FALSE to L5
+  202: LOAD_GLOBAL os | LOAD_ATTR path | LOAD_ATTR basename | LOAD_FAST_BORROW src | LOAD_ATTR rstrip | LOAD_CONST '\\/' | CALL | CALL | STORE_FAST folder_name
+  203: LOAD_GLOBAL os | LOAD_ATTR path | LOAD_ATTR join | LOAD_FAST_BORROW_LOAD_FAST_BORROW dest_folder, folder_name | CALL | STORE_FAST dest
+  205: LOAD_GLOBAL os | LOAD_ATTR path | LOAD_ATTR exists | LOAD_FAST_BORROW dest | CALL | POP_JUMP_IF_FALSE to L4
+  206: LOAD_GLOBAL ask_conflict_action | LOAD_FAST_BORROW dest | CALL | STORE_FAST action
+  208: LOAD_FAST_BORROW action | LOAD_CONST 'cancel' | COMPARE_OP bool(==) | POP_JUMP_IF_FALSE to L1
+  209: LOAD_CONST None | RETURN_VALUE
+  210: LOAD_FAST_BORROW action | LOAD_CONST 'copy' | COMPARE_OP bool(==) | POP_JUMP_IF_FALSE to L2
+  211: LOAD_GLOBAL get_non_conflicting_path | LOAD_FAST_BORROW dest | CALL | STORE_FAST dest | JUMP_FORWARD to L4
+  212: LOAD_FAST_BORROW action | LOAD_CONST 'replace' | COMPARE_OP bool(==) | POP_JUMP_IF_FALSE to L4
+  213: LOAD_GLOBAL os | LOAD_ATTR path | LOAD_ATTR isdir | LOAD_FAST_BORROW dest | CALL | POP_JUMP_IF_FALSE to L3
+  214: LOAD_GLOBAL shutil | LOAD_ATTR rmtree | LOAD_FAST_BORROW dest | CALL | JUMP_FORWARD to L4
+  216: LOAD_GLOBAL os | LOAD_ATTR remove | LOAD_FAST_BORROW dest | CALL
+  218: LOAD_GLOBAL shutil | LOAD_ATTR copytree | LOAD_FAST_BORROW_LOAD_FAST_BORROW src, dest | CALL
+  219: LOAD_FAST_BORROW dest | RETURN_VALUE
+  222: LOAD_GLOBAL os | LOAD_ATTR path | LOAD_ATTR basename | LOAD_FAST_BORROW src | CALL | STORE_FAST file_name
+  223: LOAD_GLOBAL os | LOAD_ATTR path | LOAD_ATTR join | LOAD_FAST_BORROW_LOAD_FAST_BORROW dest_folder, file_name | CALL | STORE_FAST dest
+  225: LOAD_GLOBAL os | LOAD_ATTR path | LOAD_ATTR exists | LOAD_FAST_BORROW dest | CALL | POP_JUMP_IF_FALSE to L9
+  226: LOAD_GLOBAL ask_conflict_action | LOAD_FAST_BORROW dest | CALL | STORE_FAST action
+  228: LOAD_FAST_BORROW action | LOAD_CONST 'cancel' | COMPARE_OP bool(==) | POP_JUMP_IF_FALSE to L6
+  229: LOAD_CONST None | RETURN_VALUE
+  230: LOAD_FAST_BORROW action | LOAD_CONST 'copy' | COMPARE_OP bool(==) | POP_JUMP_IF_FALSE to L7
+  231: LOAD_GLOBAL get_non_conflicting_path | LOAD_FAST_BORROW dest | CALL | STORE_FAST dest | JUMP_FORWARD to L9
+  232: LOAD_FAST_BORROW action | LOAD_CONST 'replace' | COMPARE_OP bool(==) | POP_JUMP_IF_FALSE to L9
+  233: LOAD_GLOBAL os | LOAD_ATTR path | LOAD_ATTR isdir | LOAD_FAST_BORROW dest | CALL | POP_JUMP_IF_FALSE to L8
+  234: LOAD_GLOBAL shutil | LOAD_ATTR rmtree | LOAD_FAST_BORROW dest | CALL | JUMP_FORWARD to L9
+  236: LOAD_GLOBAL os | LOAD_ATTR remove | LOAD_FAST_BORROW dest | CALL
+  238: LOAD_GLOBAL shutil | LOAD_ATTR copy2 | LOAD_FAST_BORROW_LOAD_FAST_BORROW src, dest | CALL
+  239: LOAD_FAST_BORROW dest | RETURN_VALUE
+=== __annotate__ (line 242)
+(exit 0)

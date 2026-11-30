@@ -10,11 +10,12 @@ H="$(cd "$(dirname "$0")/.." && pwd)"
 S="${S:-$H/build}"
 c=$1; slug=$2
 R="$S/run/$c"; O="$H/../results/$slug/$c"
+"$H/../copy-out-check.sh" "$R" host.log strace.log wine.log before.lst after.lst "*.bmp" "*.dlo" "plugins/*.dlo"
 mkdir -p "$O"
 cp "$R/host.log" "$O/"
 mkdir -p "$O/raw"; for f in strace.log wine.log; do gzip -9 -n -c "$R/$f" > "$O/raw/$f.gz"; done
 diff "$R/before.lst" "$R/after.lst" | grep '^[<>]' | grep -v -E '\./(before|after)\.lst|\./(host|wine|strace)\.log|\./shot_[0-9]+\.bmp' > "$O/files.diff" || true
-grep -E 'AF_INET6?' "$R/strace.log" > "$O/network.txt" || echo "No internet sockets (AF_INET or AF_INET6) in the trace. The run had no network (unshare -n), so this shows attempts, not traffic." > "$O/network.txt"
+grep -E 'AF_INET6?' "$R/strace.log" > "$O/network.txt" || echo "No internet sockets (AF_INET or AF_INET6) in the trace. The run had no network (the sandbox), so this shows attempts, not traffic." > "$O/network.txt"
 cat "$R/host.log" "$R/wine.log" | grep -o 'Loaded L"[^"]*"' | sed 's/\\\\/\\/g' | sort -u > "$O/loaded.txt" || true
 python3 -I - "$R" "$O" <<'PY' 2>/dev/null || true
 import sys,glob,os

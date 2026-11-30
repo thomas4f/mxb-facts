@@ -1,0 +1,383 @@
+tool: MX Bikes Mods Cleaner
+version: 1.0.0.0
+asked: v6
+summary: >-
+  A small closed-source Windows app that lists the track files (.pkz) or bike or rider paints (.pnt) in your mods folder
+  changed between two dates, and deletes the ones you leave ticked after two confirmations, for good (not to the Recycle
+  Bin). It makes no internet connection and installs nothing.
+header:
+  What it is: >-
+    A Windows desktop app (Python 3.11 with Qt, packed into one `.exe` by PyInstaller). It opens with
+    `Documents\Piboso\MX Bikes\mods` picked if that folder exists, or a folder named `mods` that you pick; you choose a
+    kind (Tracks, Bike paints or Rider paints) and two dates, and Preview lists the matching files with their size and
+    date. Delete removes the ticked ones once "Confirm deletion" is ticked and you answer Yes. It is not a plugin and needs
+    no installer.
+  In one line: App that deletes old tracks and paints you pick from your MX Bikes mods folder
+  Category: Mod managers
+  Author: >-
+    nikomouk (the name on its mxb-mods.com page); the program and the page name its maker "Virtual MX"
+  Game: MX Bikes
+  mxb-mods.com: '[MX Bikes Mods Cleaner](https://mxb-mods.com/mx-bikes-mods-cleaner/), published 24 Dec 2025, updated 26 Dec 2025'
+  Homepage: None found
+  GitHub: None found
+  Version analysed: >-
+    1.0.0.0: the zip its mxb-mods.com page links to (MediaFire), `MXBModsCleaner.zip`, downloaded from that link on 30 Nov
+    2026; the program's file and product version read 1.0.0.0, and the file inside the zip is dated 26 Dec 2025, the date
+    of the page's one changelog entry. The inventory recorded no version (`registry/releases.json`).
+  Source commit: None. No source is public.
+  Analysed on: 30 Nov 2026
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-5`, medium effort, from the published prompt (prompts/analyse-tool.md),
+    in a Claude Code cloud session rather than the "Analyse a tool" workflow. No licence was found (none in the zip, the
+    program or its page), so nothing forbids the analysis; closed source, so the release file was examined. Its PyInstaller
+    archive was unpacked with `tools/carchive.py`, and the tool's own code (`main.py` and the modules `mxb_mods_cleaner` and
+    `ui_main`, compiled Python 3.11) was read in full as bytecode with `lab/evidence/pyinst.py`, without running it. Every
+    command is in `lab/evidence/mods-cleaner-1.0.0.0/run.sh`. Under Wine 9 (not Windows) in a bubblewrap sandbox with no
+    network (`lab/sandbox.sh`), the program was started once for 60 s under strace
+    (`lab/results/mods-cleaner-1.0.0.0/app-wine/run.sh`); Python started, and the program stopped at its Qt import ("DLL
+    load failed while importing QtCore"; Wine 9 lacks what Qt 6.10 needs), so its window wasn't seen (Limits). It was not run on Windows. VirusTotal: hash lookups on 30 Nov 2026 (P1); nothing uploaded.
+files:
+  - name: MXBModsCleaner.zip
+    sha256: 3a3eb5d8b092db722cb772f68bb3d7ecf6c676303a97326a0b164d1bf4e88215
+    note: The release download, holding only `MXBModsCleaner.exe`.
+  - name: MXBModsCleaner.exe
+    sha256: 1c781ef80736dd539c4429ce34cdba1db6f3a50f1a65e740dc426e9c480ef5a5
+    inside: MXBModsCleaner.zip
+    note: >-
+      The program: a PyInstaller one-file program holding the tool's compiled Python code, Python 3.11.9, PySide6 with Qt
+      6.10.1, and Microsoft's C runtime (`lab/evidence/mods-cleaner-1.0.0.0/carchive.txt`).
+files_note: >-
+  `MXBModsCleaner.exe` isn't code-signed; of the files packed in it, only Microsoft's and Qt's libraries carry their makers'
+  signatures (`lab/evidence/mods-cleaner-1.0.0.0/signature.txt`).
+key:
+  K1: 'No malware found. 3 of 66 engines flag `MXBModsCleaner.exe`.'
+  K2: 'No. It has no updater and makes no connection.'
+  K3: >-
+    Yes, on request. It deletes the track and paint files you leave ticked in its list, after two confirmations, for good.
+  K4: 'No. It sends nothing; it makes no connection.'
+  K5: 'No. It doesn''t run in or touch the game; it deletes mod files you pick.'
+  K6: 'No. It reads only the names, sizes and dates of mod files, not what is in them.'
+  K7: 'No. Only the compiled program is published, with no licence.'
+  K8: 'Yes, as far as checked; it accepts any folder named "mods", not only the game''s.'
+  K9: 'No. Not code-signed, and there is no public source to trace it to.'
+  K10: 'No. It makes no connection.'
+areas:
+  Your PC and files: >-
+    One program, nothing installed and no settings kept; it deletes the mod files you tick, for good, after two
+    confirmations; not code-signed.
+  Your data: Makes no connection.
+  Your game: A separate program that deletes mod files you pick; it changes nothing in the game.
+  Creators' content: Reads only the names, sizes and dates of mod files.
+  Transparency: Closed source with no licence and no public history.
+  Money: Free; no shop or donation link.
+sections:
+  - title: Your PC and files
+    blocks: []
+  - title: Your data
+    blocks: []
+  - title: Your game
+    blocks: []
+  - title: Creators' content
+    blocks: []
+  - title: Transparency
+    blocks: []
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: '"Deletion only allowed inside the official mods folder" (its mxb-mods.com page)'
+            Verdict: Partly
+            Evidence: >-
+              It deletes only files whose real path is inside the folder you picked, and refuses others ("Refused because
+              path is outside mods folder"); but it accepts any folder whose name is `mods`, not only the game's
+              (`lab/evidence/mods-cleaner-1.0.0.0/delete.txt`).
+          - Claim: '"Folder must be explicitly named “mods”" (its mxb-mods.com page)'
+            Verdict: Matches
+            Evidence: >-
+              A folder with another name is refused: "The folder name must be exactly: mods"
+              (`lab/evidence/mods-cleaner-1.0.0.0/delete.txt`).
+          - Claim: '"Preview all files before deletion" (its mxb-mods.com page)'
+            Verdict: Matches
+            Evidence: >-
+              Delete works only on files listed by Preview and left ticked, once "Confirm deletion" is ticked and you answer
+              Yes to "Delete N selected file(s) totalling … now?" (`lab/evidence/mods-cleaner-1.0.0.0/delete.txt`).
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              Under Wine 9 (not Windows) the program stopped at its Qt import ("DLL load failed while importing QtCore", a
+              library Wine 9 can't load), so its window, a preview and a delete weren't seen; what it does rests on reading its code,
+              which was read in full. A Windows run could show this.
+            questions: [P4, P6, P8, D1]
+answers:
+  P1:
+    verdict: Partly
+    mark: note
+    text: >-
+      3 of 66 engines flagged `MXBModsCleaner.exe` (last scanned 7 Aug 2026: APEX, Bkav, CrowdStrike). 0 of 69 flagged
+      `MXBModsCleaner.zip`. Hash lookups on 30 Nov 2026; nothing uploaded.
+    evidence: >-
+      [MXBModsCleaner.zip](https://www.virustotal.com/gui/file/3a3eb5d8b092db722cb772f68bb3d7ecf6c676303a97326a0b164d1bf4e88215),
+      [MXBModsCleaner.exe](https://www.virustotal.com/gui/file/1c781ef80736dd539c4429ce34cdba1db6f3a50f1a65e740dc426e9c480ef5a5)
+  P2:
+    verdict: 'No'
+    mark: good
+    text: It has no updater and makes no connection.
+    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/imports.txt`, `lab/evidence/mods-cleaner-1.0.0.0/absent.txt`.'
+  P3:
+    verdict: Doesn't apply
+    text: There is no updater (P2).
+    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/imports.txt`.'
+  P4:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      It deletes the files you leave ticked in its preview: `.pkz` files under `mods\tracks`, or `.pnt` files under
+      `mods\bikes` or `mods\rider`, changed between the two dates you set. Delete works only once "Confirm deletion" is
+      ticked and you answer Yes; it skips a file whose real path is outside the folder you picked. The files are removed for
+      good (`Path.unlink`), not moved to the Recycle Bin. It writes no file.
+    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/delete.txt`, `lab/evidence/mods-cleaner-1.0.0.0/cleaner.txt`, `lab/evidence/mods-cleaner-1.0.0.0/absent.txt`.'
+  P5:
+    verdict: 'No'
+    mark: concern
+    text: '`MXBModsCleaner.exe` isn''t code-signed, and it can''t be traced to public source.'
+    evidence: 'Empty Security Directory (`lab/evidence/mods-cleaner-1.0.0.0/signature.txt`).'
+  P6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Its code has no registry or Windows-settings call; its one Windows call names its taskbar group
+      (`SetCurrentProcessExplicitAppUserModelID`, "VirtualMX.MXBModsCleaner") while it runs.
+    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/absent.txt`, `lab/evidence/mods-cleaner-1.0.0.0/imports.txt`.'
+  P7:
+    verdict: 'No'
+    mark: good
+    text: It writes nothing into the game's folders; it only deletes the mod files you tick (P4).
+    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/absent.txt`, `lab/evidence/mods-cleaner-1.0.0.0/delete.txt`.'
+  P8:
+    verdict: 'No'
+    mark: good
+    text: >-
+      There is nothing to uninstall: deleting `MXBModsCleaner.exe` removes it. Its code keeps no settings and writes no
+      file or registry value.
+    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/absent.txt`, `lab/evidence/mods-cleaner-1.0.0.0/main.txt`.'
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. Its code, read in full, does what its page and window describe: list mod files by kind and date
+      and delete the ones you confirm. It imports only Qt's window libraries and Python's file, path and date modules, and
+      has no code to connect, start programs, open other processes or change the registry.
+    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/main.txt`, `lab/evidence/mods-cleaner-1.0.0.0/cleaner.txt`, `lab/evidence/mods-cleaner-1.0.0.0/ui.txt`, `lab/evidence/mods-cleaner-1.0.0.0/imports.txt`, `lab/evidence/mods-cleaner-1.0.0.0/absent.txt`.'
+  P10:
+    verdict: 'No'
+    mark: good
+    text: '`MXBModsCleaner.exe` requests `asInvoker` (your own rights); nothing installs a service or driver.'
+    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/privileges.txt`.'
+  P11:
+    verdict: Doesn't apply
+    text: It downloads nothing.
+    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/imports.txt`.'
+  D1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It makes no connection: its code imports no network module (Qt's network library ships in the bundle, unused by its
+      code). In the run under Wine it opened no internet socket.
+    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/imports.txt`, `lab/evidence/mods-cleaner-1.0.0.0/absent.txt`; `lab/results/mods-cleaner-1.0.0.0/app-wine/network.txt`.'
+  D2:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sent.
+    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/imports.txt`.'
+  D3:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sent.
+    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/imports.txt`.'
+  D4:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sent.
+    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/imports.txt`.'
+  D5:
+    verdict: 'No'
+    mark: good
+    text: It opens no port; its code has no socket.
+    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/imports.txt`, `lab/evidence/mods-cleaner-1.0.0.0/absent.txt`.'
+  D6:
+    verdict: 'No'
+    mark: good
+    text: It reads only the names, sizes and dates of the mod files under the folder you picked.
+    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/cleaner.txt`.'
+  D7:
+    verdict: 'No'
+    mark: good
+    text: It publishes nothing.
+    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/imports.txt`.'
+  D8:
+    verdict: 'Yes'
+    mark: good
+    text: It makes no connection, so there is nothing to switch off.
+    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/imports.txt`.'
+  D9:
+    verdict: 'No'
+    mark: good
+    text: No account.
+    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/imports.txt`, `lab/evidence/mods-cleaner-1.0.0.0/ui.txt`.'
+  D10:
+    verdict: 'No'
+    mark: good
+    text: It has no game data and shares nothing with other programs.
+    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/imports.txt`, `lab/evidence/mods-cleaner-1.0.0.0/absent.txt`.'
+  G1:
+    verdict: 'No'
+    mark: good
+    text: It doesn't open or write into the game's process.
+    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/absent.txt`.'
+  G2:
+    verdict: 'No'
+    mark: good
+    text: It doesn't touch the game's code or memory.
+    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/absent.txt`.'
+  G3:
+    verdict: 'No'
+    mark: good
+    text: It doesn't run with the game; it only deletes mod files you pick.
+    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/delete.txt`.'
+  G4:
+    verdict: 'No'
+    mark: good
+    text: It doesn't read the game's memory.
+    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/absent.txt`.'
+  G5:
+    verdict: 'No'
+    mark: good
+    text: It takes input only in its own window; it has no code to press keys.
+    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/absent.txt`.'
+  G6:
+    verdict: 'No'
+    mark: good
+    text: It changes no other plugin or tool; it touches only `.pkz` and `.pnt` files under the mods folder.
+    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/delete.txt`.'
+  G7:
+    verdict: 'No'
+    mark: good
+    text: It reads no keys through Windows.
+    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/absent.txt`.'
+  G8:
+    verdict: 'No'
+    mark: good
+    text: It doesn't run in the game, so it sets no crash handler there.
+    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/file.txt`.'
+  G9:
+    verdict: 'No'
+    mark: good
+    text: Nothing is added to Windows start-up; it installs nothing and its code writes no registry value.
+    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/absent.txt`.'
+  G10:
+    verdict: 'Yes'
+    mark: note
+    text: The tool is a separate program you open yourself; it doesn't need the game running.
+    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/file.txt`.'
+  G11:
+    verdict: 'No'
+    mark: good
+    text: It ships no plugin and loads nothing into the game.
+    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/carchive.txt`.'
+  G12:
+    verdict: 'No'
+    mark: good
+    text: No integrity, version, licence or anti-cheat check of the game is got around.
+    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/absent.txt`.'
+  C1:
+    verdict: 'No'
+    mark: good
+    text: It decrypts nothing; it doesn't open the mod files.
+    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/cleaner.txt`, `lab/evidence/mods-cleaner-1.0.0.0/imports.txt`.'
+  C2:
+    verdict: 'No'
+    mark: good
+    text: It saves no model or texture.
+    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/absent.txt`.'
+  C3:
+    verdict: 'No'
+    mark: good
+    text: It shares nothing; it makes no connection.
+    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/imports.txt`.'
+  C4:
+    verdict: 'No'
+    mark: note
+    text: >-
+      It packs Python 3.11.9, PySide6 and Qt 6.10.1 (Qt under the LGPL), Microsoft's C runtime and PyInstaller's start-up
+      code; the release has no credits or licence texts for them. Its only picture is its own icon.
+    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/thirdparty.txt`, `lab/evidence/mods-cleaner-1.0.0.0/carchive.txt`, `lab/evidence/mods-cleaner-1.0.0.0/versions.txt`, `lab/evidence/mods-cleaner-1.0.0.0/assets.txt`.'
+  C5:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It doesn't open mod files: it lists `.pkz` and `.pnt` files by name, size and date, and deletes the ones you confirm
+      (P4).
+    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/cleaner.txt`.'
+  T1:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      The source isn't public. Prebuilt program file: `MXBModsCleaner.exe` (PE32+ PyInstaller one-file program), holding the
+      tool's compiled Python code (no public source), Python 3.11.9, PySide6 and Qt 6.10.1, and Microsoft's C runtime.
+    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/file.txt`, `lab/evidence/mods-cleaner-1.0.0.0/carchive.txt`, `lab/evidence/mods-cleaner-1.0.0.0/bundled.txt`.'
+  T2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No claim on a point these questions ask about reads "Doesn't match". Its page says deletion is "only allowed inside
+      the official mods folder"; it is allowed in any folder named `mods` you pick, so that claim reads Partly ("What it says
+      vs what it does").
+    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/mxb-mods.txt`, `lab/evidence/mods-cleaner-1.0.0.0/delete.txt`.'
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: The release is a zip on MediaFire, linked from its mxb-mods.com page; there is no public source or build.
+    evidence: '[Its mxb-mods.com page](https://mxb-mods.com/mx-bikes-mods-cleaner/), `lab/evidence/mods-cleaner-1.0.0.0/mxb-mods.txt`.'
+  T4:
+    verdict: 'No'
+    mark: concern
+    text: There is no public source to rebuild from.
+    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/carchive.txt`.'
+  T5:
+    verdict: 'No'
+    mark: note
+    text: No development history is public; its page has one changelog entry (26 Dec 2025) and offers only the newest zip.
+    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/mxb-mods.txt`.'
+  T6:
+    verdict: Not checked
+    text: >-
+      No source or build files are public, so how its dependencies are pinned can't be read; the release packs PySide6 and
+      Qt 6.10.1 and Python 3.11.9.
+    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/versions.txt`.'
+  T7:
+    verdict: 'No'
+    mark: concern
+    text: No licence was found in the zip, the program or its page.
+    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/file.txt`, `lab/evidence/mods-cleaner-1.0.0.0/thirdparty.txt`, `lab/evidence/mods-cleaner-1.0.0.0/mxb-mods.txt`.'
+  M1:
+    verdict: 'No'
+    mark: good
+    text: Free to download and use; no payment or key is asked for.
+    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/money.txt`, `lab/evidence/mods-cleaner-1.0.0.0/mxb-mods.txt`.'
+  M2:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sold or unlocked.
+    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/money.txt`.'
+  M3:
+    verdict: 'No'
+    mark: good
+    text: It asks for no donations; its page has no donation link either.
+    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/money.txt`, `lab/evidence/mods-cleaner-1.0.0.0/mxb-mods.txt`.'
+corrections: []
+history:
+  - date: 30 Nov 2026
+    change: First card, for 1.0.0.0.

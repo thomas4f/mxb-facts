@@ -1,0 +1,55 @@
+$ sed -n '/string path = Path.Combine(Path.GetDirectoryName(model.GpbExe), "core.ini");/,/catch (Exception ex)/p' $W/dec/GPBServerManager/MainForm.cs
+		string path = Path.Combine(Path.GetDirectoryName(model.GpbExe), "core.ini");
+		try
+		{
+			List<string> list = (File.Exists(path) ? new List<string>(File.ReadAllLines(path)) : new List<string>());
+			int num = -1;
+			int index = list.Count;
+			int num2 = -1;
+			for (int i = 0; i < list.Count; i++)
+			{
+				string text = list[i].Trim();
+				if (string.Equals(text, "[mods]", StringComparison.OrdinalIgnoreCase))
+				{
+					num = i;
+					index = list.Count;
+					continue;
+				}
+				if (num >= 0 && i > num && text.StartsWith("[") && text.EndsWith("]"))
+				{
+					index = i;
+					break;
+				}
+				if (num >= 0 && i > num && Regex.IsMatch(text, "^folder\\s*=", RegexOptions.IgnoreCase))
+				{
+					num2 = i;
+				}
+			}
+			string runtimeRoot = model.ModsFolder;
+			if ((!string.IsNullOrWhiteSpace(model.ServerOnlyTrack) || (model.RotationEnabled && model.ServerOnlyRotationTracks != null && model.ServerOnlyRotationTracks.Count > 0)) && !PrepareServerOnlyModsRoot(out runtimeRoot))
+			{
+				return false;
+			}
+			string text2 = "folder = " + runtimeRoot;
+			if (num < 0)
+			{
+				if (list.Count > 0 && list[list.Count - 1].Length > 0)
+				{
+					list.Add("");
+				}
+				list.Add("[mods]");
+				list.Add(text2);
+			}
+			else if (num2 >= 0)
+			{
+				list[num2] = text2;
+			}
+			else
+			{
+				list.Insert(index, text2);
+			}
+			File.WriteAllLines(path, list.ToArray(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+			return true;
+		}
+		catch (Exception ex)
+(exit 0)

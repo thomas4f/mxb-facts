@@ -1,0 +1,401 @@
+tool: MX Bikes Server Configurator
+version: 0.9a
+asked: v6
+summary: >-
+  A small closed-source Windows app that fills in an MX Bikes dedicated-server config file through a form: you point it at
+  `mxbikes.exe`, create or open a config, change the settings and save. It lists your tracks and bikes by their folder and
+  file names. Its "Config Explanation" tab is a built-in web page, the PiBoSo forum's dedicated-server topic over plain
+  http, which it loads when it starts; it makes no other connection.
+header:
+  What it is: >-
+    A Windows desktop app (.NET Framework 4.6.1, one `.exe`, no installer) with a sample `server.ini` and a readme. It reads
+    the game's mods folder setting from `mxbikes.ini` or `Documents\PiBoSo\MX Bikes\global.ini`, lists the track and bike
+    names in your mods folder for its drop-downs, and writes the server config file you create or open. It is not a plugin
+    and doesn't start the server.
+  In one line: App that edits MX Bikes dedicated-server config files through a form
+  Category: Social
+  Author: insane (the name on its mxb-mods.com page; its readme says "made by iNsane")
+  Game: MX Bikes
+  mxb-mods.com: '[MX Bikes Server Configurator](https://mxb-mods.com/mx-bikes-server-configurator/), published 15 Jul 2019, updated 7 Nov 2020'
+  Homepage: None found
+  GitHub: None found
+  Version analysed: >-
+    v0.9a: `MXBSC_0.9a.zip`, the direct download on its mxb-mods.com page, downloaded on 30 Nov 2026. The program carries
+    only the default version 1.0.0.0; "v0.9a" is the name in its readme, its window and the zip.
+  Source commit: None. No source is public.
+  Analysed on: 30 Nov 2026
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-5`, medium effort, from the published prompt (prompts/analyse-tool.md),
+    in a Claude Code cloud session rather than the "Analyse a tool" workflow. No licence was found (none in the zip or on
+    its page), so nothing forbids the analysis; closed source, so the release file was examined. The program (.NET, not
+    obfuscated) was decompiled with ilspycmd and its code read for every question; every command is in
+    `lab/evidence/mxb-server-configurator-0.9a/run.sh`. Under Wine 9 (not Windows) with Wine Mono, in a bubblewrap
+    sandbox with no network (`lab/sandbox.sh`), it was started once for 150 s with nothing clicked
+    (`lab/results/mxb-server-configurator-0.9a/app-wine/run.sh`): its window opened. It was not run on Windows, and no game
+    was set in it. VirusTotal: hash lookups on 30 Nov 2026 (P1); nothing uploaded.
+files:
+  - name: MXBSC_0.9a.zip
+    sha256: 37dad3c2c6f7758d2cafed07124a4cdda66fdefa69c62bd5fdb209689f88006b
+    note: The release download.
+  - name: MX Bikes Server Configurator.exe
+    sha256: 78710a75824eb8d36a2db338eece6375eb6f4303e5b0acc5e3693ef2df61a0e6
+    inside: MXBSC_0.9a.zip
+    note: The program (.NET Framework 4.6.1, 64-bit), nearly all of its code in one form (`lab/evidence/mxb-server-configurator-0.9a/decompile.txt`).
+  - name: readme.txt
+    sha256: 02bda5c10d76dcbabb2290fdda7646c7f0f83007e4e40395662ba9d731527062
+    inside: MXBSC_0.9a.zip
+    note: How to use it, credits and its update history (`lab/evidence/mxb-server-configurator-0.9a/readme.txt`).
+  - name: server.ini
+    sha256: b7e248cbb0ed2a691f967b01ea64d9f2e9bd0e13d1706763e4f1ec0865f58f6b
+    inside: MXBSC_0.9a.zip
+    note: A sample server config.
+files_note: >-
+  The program isn't code-signed (`lab/evidence/mxb-server-configurator-0.9a/signature.txt`).
+key:
+  K1: 'No malware found. 1 of 69 engines flag `MX Bikes Server Configurator.exe`.'
+  K2: 'No. It has no updater.'
+  K3: 'Yes, on request. Save rewrites the config file you opened; New Config empties the file you pick.'
+  K4: 'No. It only loads a forum page; nothing about you or your game is sent.'
+  K5: 'No. It doesn''t run in or touch the game; it writes server config files.'
+  K6: 'No. It reads only track and bike file and folder names, not what is in them.'
+  K7: 'No. Only the program is published, with no licence.'
+  K8: 'Yes, as far as checked.'
+  K9: 'No. Not code-signed, and there is no public source to trace it to.'
+  K10: 'No. It opens no port.'
+areas:
+  Your PC and files: >-
+    One program, nothing installed; it writes the server config files you create or open and keeps the game's path in its
+    own settings; not code-signed.
+  Your data: >-
+    Loads the PiBoSo forum's dedicated-server topic over plain http into its "Config Explanation" tab when it starts,
+    with no switch; sends nothing else.
+  Your game: A separate program that writes server config files; it changes nothing in the game.
+  Creators' content: Lists track and bike names from your mods folder without opening the files.
+  Transparency: Closed source with no licence and no public history beyond its readme.
+  Money: Free; no shop or donation link.
+sections:
+  - title: Your PC and files
+    blocks: []
+  - title: Your data
+    blocks: []
+  - title: Your game
+    blocks: []
+  - title: Creators' content
+    blocks: []
+  - title: Transparency
+    blocks: []
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: >-
+              "the tool checks the mxbikes.ini first, if there's no mod folder entry, it'll check the global.ini in
+              documents (recommended to use), if still empty, it'll use the standard path (documents)" (its readme, v0.5)
+            Verdict: Matches
+            Evidence: >-
+              It reads `[mods] folder` from `mxbikes.ini` next to the `mxbikes.exe` you pick, then from
+              `Documents\PiBoSo\MX Bikes\global.ini`, then uses `Documents\PiBoSo\MX Bikes\mods`
+              (`lab/evidence/mxb-server-configurator-0.9a/file-calls.txt`).
+          - Claim: >-
+              "the configurator should read all .PKZs from your mods\bikes\ folder and list it below" (its readme, v0.9)
+            Verdict: Matches
+            Evidence: >-
+              It lists the names of the `.pkz` files in `mods\bikes`, and the track folders and `.pkz` names under
+              `mods\tracks`, without opening them (`lab/evidence/mxb-server-configurator-0.9a/mods.txt`).
+          - Claim: >-
+              "After you finished setting up the server, hit the Save button and the config has been stored." (its readme)
+            Verdict: Matches
+            Evidence: >-
+              Save writes every setting to the config file you created or opened
+              (`lab/evidence/mxb-server-configurator-0.9a/save.txt`).
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              The run was under Wine 9 with Wine Mono, offline, not Windows. With nothing clicked it tried DNS lookups 13 s
+              after start, which the sandbox refused, so the page it loads wasn't seen; that the lookups were for the forum
+              page rests on its code, which sets that address when the window is built. Windows' own browser control may
+              load it differently, for example only when you open the tab. No config was created or saved.
+            questions: [D1, D8, P4]
+answers:
+  P1:
+    verdict: Partly
+    mark: note
+    text: >-
+      1 of 69 engines flagged `MX Bikes Server Configurator.exe` (last scanned 8 May 2021: APEX). No engine flagged the
+      other 3 files looked up. Hash lookups on 30 Nov 2026; nothing uploaded.
+    evidence: >-
+      [MXBSC_0.9a.zip](https://www.virustotal.com/gui/file/37dad3c2c6f7758d2cafed07124a4cdda66fdefa69c62bd5fdb209689f88006b),
+      [MX Bikes Server
+      Configurator.exe](https://www.virustotal.com/gui/file/78710a75824eb8d36a2db338eece6375eb6f4303e5b0acc5e3693ef2df61a0e6),
+      [readme.txt](https://www.virustotal.com/gui/file/02bda5c10d76dcbabb2290fdda7646c7f0f83007e4e40395662ba9d731527062),
+      [server.ini](https://www.virustotal.com/gui/file/b7e248cbb0ed2a691f967b01ea64d9f2e9bd0e13d1706763e4f1ec0865f58f6b)
+  P2:
+    verdict: 'No'
+    mark: good
+    text: It has no updater; its only connection is the forum page in its "Config Explanation" tab (D1).
+    evidence: '`lab/evidence/mxb-server-configurator-0.9a/network.txt`.'
+  P3:
+    verdict: Doesn't apply
+    text: There is no updater (P2).
+    evidence: '`lab/evidence/mxb-server-configurator-0.9a/network.txt`.'
+  P4:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      Save rewrites the whole config file you created or opened, from the settings it read and the ones you changed. New
+      Config creates the file you pick in a save dialog, emptying it if it already exists. It deletes no file and writes
+      nothing else but its own settings.
+    evidence: '`lab/evidence/mxb-server-configurator-0.9a/save.txt`, `lab/evidence/mxb-server-configurator-0.9a/file-calls.txt`, `lab/evidence/mxb-server-configurator-0.9a/absent.txt`.'
+  P5:
+    verdict: 'No'
+    mark: concern
+    text: '`MX Bikes Server Configurator.exe` isn''t code-signed, and it can''t be traced to public source.'
+    evidence: 'Empty Security Directory (`lab/evidence/mxb-server-configurator-0.9a/signature.txt`).'
+  P6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Its code has no registry or Windows-settings call. In the Wine run, the browser control set up Internet Explorer's own
+      cookie and proxy entries for your account, as any program using it does.
+    evidence: >-
+      `lab/evidence/mxb-server-configurator-0.9a/absent.txt`; `lab/results/mxb-server-configurator-0.9a/app-wine/registry.txt`,
+      `lab/results/mxb-server-configurator-0.9a/app-wine/files.txt`.
+  P7:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It writes only the config file you create or open, wherever you put it; it reads the game's `mxbikes.ini` and
+      `global.ini` and writes neither.
+    evidence: '`lab/evidence/mxb-server-configurator-0.9a/file-calls.txt`.'
+  P8:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      There is nothing to uninstall: deleting the program removes it. Its own settings (the path of `mxbikes.exe` and your
+      mods folder), saved by .NET in your AppData folder once you pick the game, stay; the config files you saved stay too,
+      as you meant them to.
+    evidence: '`lab/evidence/mxb-server-configurator-0.9a/file-calls.txt` (Settings.Default.Save).'
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. Its code, read in full, does what its page and readme describe: read the mods folder setting, list
+      track and bike names, and write the server config. It starts nothing but the forum link you click, and has no
+      registry, process or key code.
+    evidence: '`lab/evidence/mxb-server-configurator-0.9a/decompile.txt`, `lab/evidence/mxb-server-configurator-0.9a/processes.txt`, `lab/evidence/mxb-server-configurator-0.9a/absent.txt`.'
+  P10:
+    verdict: 'No'
+    mark: good
+    text: 'It has no manifest, so it runs with your own rights (`asInvoker`); nothing installs a service or driver.'
+    evidence: '`lab/evidence/mxb-server-configurator-0.9a/privileges.txt`.'
+  P11:
+    verdict: Doesn't apply
+    text: It downloads nothing but the forum page it shows.
+    evidence: '`lab/evidence/mxb-server-configurator-0.9a/network.txt`.'
+  D1:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      Its "Config Explanation" tab is a web browser control (Internet Explorer's engine) whose address is set when the
+      window is built: `http://forum.mx-bikes.com/index.php?topic=197.msg6104`, the PiBoSo forum's dedicated-server topic,
+      over plain http. In the run, with nothing clicked, it tried to look up a name 13 s after it started; a .NET app
+      without such a control made no lookup in the same setup. That is its only connection.
+    evidence: >-
+      `lab/evidence/mxb-server-configurator-0.9a/browser.txt`, `lab/evidence/mxb-server-configurator-0.9a/network.txt`;
+      `lab/results/mxb-server-configurator-0.9a/app-wine/network.txt` against
+      `lab/results/dazteamracing-server-manager-2.4.36/install-start-uninstall-wine/network.txt`.
+  D2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Nothing about you or your game is sent; the forum page is requested as a browser would request it.
+    evidence: '`lab/evidence/mxb-server-configurator-0.9a/browser.txt`, `lab/evidence/mxb-server-configurator-0.9a/network.txt`.'
+  D3:
+    verdict: 'No'
+    mark: good
+    text: It sends no identifier of its own.
+    evidence: '`lab/evidence/mxb-server-configurator-0.9a/network.txt`.'
+  D4:
+    verdict: 'No'
+    mark: good
+    text: Nothing about other players is sent.
+    evidence: '`lab/evidence/mxb-server-configurator-0.9a/network.txt`.'
+  D5:
+    verdict: 'No'
+    mark: good
+    text: It opens no port.
+    evidence: '`lab/evidence/mxb-server-configurator-0.9a/network.txt`.'
+  D6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It reads only the game's `mxbikes.ini` and `global.ini` (for the mods folder setting) and the names of the files and
+      folders in your mods folder.
+    evidence: '`lab/evidence/mxb-server-configurator-0.9a/file-calls.txt`.'
+  D7:
+    verdict: 'No'
+    mark: good
+    text: It publishes nothing.
+    evidence: '`lab/evidence/mxb-server-configurator-0.9a/network.txt`.'
+  D8:
+    verdict: 'No'
+    mark: note
+    text: >-
+      There is no switch for the forum page it loads; the request carries nothing about you beyond what any page request
+      does.
+    evidence: '`lab/evidence/mxb-server-configurator-0.9a/browser.txt`.'
+  D9:
+    verdict: 'No'
+    mark: good
+    text: No account.
+    evidence: '`lab/evidence/mxb-server-configurator-0.9a/network.txt`.'
+  D10:
+    verdict: 'No'
+    mark: good
+    text: It has no game data and shares nothing with other programs.
+    evidence: '`lab/evidence/mxb-server-configurator-0.9a/absent.txt`.'
+  G1:
+    verdict: 'No'
+    mark: good
+    text: It doesn't open or write into the game's process.
+    evidence: '`lab/evidence/mxb-server-configurator-0.9a/absent.txt`.'
+  G2:
+    verdict: 'No'
+    mark: good
+    text: It doesn't touch the game's code or memory.
+    evidence: '`lab/evidence/mxb-server-configurator-0.9a/absent.txt`.'
+  G3:
+    verdict: 'No'
+    mark: good
+    text: It doesn't run with the game; the dedicated server reads the config you save, as it would one written by hand.
+    evidence: '`lab/evidence/mxb-server-configurator-0.9a/save.txt`.'
+  G4:
+    verdict: 'No'
+    mark: good
+    text: It doesn't read the game's memory.
+    evidence: '`lab/evidence/mxb-server-configurator-0.9a/absent.txt`.'
+  G5:
+    verdict: 'No'
+    mark: good
+    text: It takes input only in its own window; it has no code to press keys.
+    evidence: '`lab/evidence/mxb-server-configurator-0.9a/absent.txt`.'
+  G6:
+    verdict: 'No'
+    mark: good
+    text: It changes no other plugin or tool.
+    evidence: '`lab/evidence/mxb-server-configurator-0.9a/file-calls.txt`.'
+  G7:
+    verdict: 'No'
+    mark: good
+    text: It reads no keys through Windows.
+    evidence: '`lab/evidence/mxb-server-configurator-0.9a/absent.txt`.'
+  G8:
+    verdict: 'No'
+    mark: good
+    text: It doesn't run in the game, so it sets no crash handler there.
+    evidence: '`lab/evidence/mxb-server-configurator-0.9a/file.txt`.'
+  G9:
+    verdict: 'No'
+    mark: good
+    text: Nothing is added to Windows start-up; it installs nothing and writes no registry value.
+    evidence: '`lab/evidence/mxb-server-configurator-0.9a/absent.txt`.'
+  G10:
+    verdict: 'Yes'
+    mark: note
+    text: The tool is a separate program you open yourself; it doesn't need the game running.
+    evidence: '`lab/evidence/mxb-server-configurator-0.9a/file.txt`.'
+  G11:
+    verdict: 'No'
+    mark: good
+    text: It ships no plugin and loads nothing into the game.
+    evidence: '`lab/evidence/mxb-server-configurator-0.9a/file.txt`.'
+  G12:
+    verdict: 'No'
+    mark: good
+    text: No integrity, version, licence or anti-cheat check of the game is got around.
+    evidence: '`lab/evidence/mxb-server-configurator-0.9a/absent.txt`.'
+  C1:
+    verdict: 'No'
+    mark: good
+    text: It decrypts nothing; it opens no `.pkz` file, it lists their names.
+    evidence: '`lab/evidence/mxb-server-configurator-0.9a/mods.txt`, `lab/evidence/mxb-server-configurator-0.9a/absent.txt`.'
+  C2:
+    verdict: 'No'
+    mark: good
+    text: It saves no model or texture.
+    evidence: '`lab/evidence/mxb-server-configurator-0.9a/file-calls.txt`.'
+  C3:
+    verdict: 'No'
+    mark: good
+    text: It shares no mod content.
+    evidence: '`lab/evidence/mxb-server-configurator-0.9a/network.txt`.'
+  C4:
+    verdict: Partly
+    mark: note
+    text: >-
+      Its readme thanks Cody for help with the targa code and Resolute Kraken for help with the pkz files. Its code includes
+      a Targa image reader under a namespace other than its own (`Paloma`), which nothing in it uses any more, and an INI
+      file class; neither names an author or a licence. It ships no pictures beyond its icon.
+    evidence: '`lab/evidence/mxb-server-configurator-0.9a/thirdparty.txt`, `lab/evidence/mxb-server-configurator-0.9a/readme.txt`, `lab/evidence/mxb-server-configurator-0.9a/assets.txt`.'
+  C5:
+    verdict: 'No'
+    mark: good
+    text: It doesn't open mod files; it lists the names of track folders and `.pkz` files.
+    evidence: '`lab/evidence/mxb-server-configurator-0.9a/mods.txt`.'
+  T1:
+    verdict: 'No'
+    mark: concern
+    text: 'The source isn''t public. Prebuilt program file: `MX Bikes Server Configurator.exe` (.NET Framework).'
+    evidence: '`lab/evidence/mxb-server-configurator-0.9a/file.txt`, `lab/evidence/mxb-server-configurator-0.9a/decompile.txt`.'
+  T2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No claim on a point these questions ask about reads "Doesn't match" ("What it says vs what it does").
+    evidence: '`lab/evidence/mxb-server-configurator-0.9a/readme.txt`, `lab/evidence/mxb-server-configurator-0.9a/mxb-mods.txt`.'
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: The release is a zip on mxb-mods.com; there is no public source or build.
+    evidence: '[Its mxb-mods.com page](https://mxb-mods.com/mx-bikes-server-configurator/), `lab/evidence/mxb-server-configurator-0.9a/mxb-mods.txt`.'
+  T4:
+    verdict: 'No'
+    mark: concern
+    text: There is no public source to rebuild from.
+    evidence: '`lab/evidence/mxb-server-configurator-0.9a/decompile.txt`.'
+  T5:
+    verdict: 'No'
+    mark: note
+    text: No code history is public; its readme has an update history from v0.1 to v0.9a (7 Nov 2020).
+    evidence: '`lab/evidence/mxb-server-configurator-0.9a/readme.txt`.'
+  T6:
+    verdict: Not checked
+    text: No source or build files are public, so how its dependencies are pinned can't be read; it uses only .NET Framework.
+    evidence: '`lab/evidence/mxb-server-configurator-0.9a/decompile.txt`.'
+  T7:
+    verdict: 'No'
+    mark: concern
+    text: No licence for the tool was found in the zip or on its page.
+    evidence: '`lab/evidence/mxb-server-configurator-0.9a/readme.txt`, `lab/evidence/mxb-server-configurator-0.9a/mxb-mods.txt`.'
+  M1:
+    verdict: 'No'
+    mark: good
+    text: Free to download and use; no payment or key is asked for.
+    evidence: '`lab/evidence/mxb-server-configurator-0.9a/money.txt`, `lab/evidence/mxb-server-configurator-0.9a/mxb-mods.txt`.'
+  M2:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sold or unlocked.
+    evidence: '`lab/evidence/mxb-server-configurator-0.9a/money.txt`.'
+  M3:
+    verdict: 'No'
+    mark: good
+    text: It asks for no donations; its page has no donation link either.
+    evidence: '`lab/evidence/mxb-server-configurator-0.9a/money.txt`, `lab/evidence/mxb-server-configurator-0.9a/mxb-mods.txt`.'
+corrections: []
+history:
+  - date: 30 Nov 2026
+    change: First card, for v0.9a.

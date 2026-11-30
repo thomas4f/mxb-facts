@@ -1,0 +1,121 @@
+$ sed -n '21776,21782p;21800,21810p;21860,21960p' asar/dist-native/main.cjs
+var LOCAL_AI_RUNTIME_URL = "https://github.com/ggml-org/llama.cpp/releases/download/b10988/llama-b10988-bin-win-cpu-x64.zip";
+var LOCAL_AI_MODEL_URL = "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf?download=true";
+var LOCAL_AI_MODEL_FILE = "qwen2.5-1.5b-instruct-q4_k_m.gguf";
+var LOCAL_AI_PORT = 18181;
+function sleepAi(ms) {
+  return new Promise((resolve2) => setTimeout(resolve2, ms));
+}
+function runAiProcess(file, args) {
+  return new Promise((resolve2, reject) => {
+    const child = import_node_child_process_ai.spawn(file, args, { windowsHide: true, stdio: ["ignore", "ignore", "pipe"] });
+    let err = "";
+    child.stderr?.on("data", (chunk) => err += chunk.toString());
+    child.once("error", reject);
+    child.once("exit", (code) => code === 0 ? resolve2() : reject(new Error(err.trim() || `${import_node_path_ai.basename(file)} exited with code ${code}.`)));
+  });
+}
+function sanitizeAIValue(value, depth = 0) {
+  if (depth > 7) return "[trimmed]";
+  async download(url, destination, fromPct, toPct, label) {
+    await import_promises_ai.mkdir(import_node_path_ai.dirname(destination), { recursive: true });
+    const part = destination + ".part";
+    await import_promises_ai.rm(part, { force: true }).catch(() => {});
+    this.setState("installing", label, fromPct);
+    const response = await fetch(url, { redirect: "follow", signal: AbortSignal.timeout(30 * 60 * 1e3) });
+    if (!response.ok || !response.body) throw new Error(`AI download failed (${response.status}).`);
+    const total = Number(response.headers.get("content-length")) || 0;
+    const file = await import_promises_ai.open(part, "w");
+    let received = 0;
+    try {
+      const reader = response.body.getReader();
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (!value?.byteLength) continue;
+        await file.write(value);
+        received += value.byteLength;
+        const fraction = total ? received / total : Math.min(0.96, received / (1.2 * 1024 * 1024 * 1024));
+        this.setState("installing", label, fromPct + (toPct - fromPct) * fraction);
+      }
+    } finally {
+      await file.close();
+    }
+    await import_promises_ai.rename(part, destination);
+    this.setState("installing", label, toPct);
+  }
+  async ensureRuntime() {
+    let exe = await findAiExecutable(this.runtimeDir);
+    if (exe) {
+      this.runtimeExe = exe;
+      return;
+    }
+    const zip = import_node_path_ai.join(this.baseDir, "llama-runtime.zip");
+    await this.download(LOCAL_AI_RUNTIME_URL, zip, 2, 10, "Installing local AI engine");
+    await import_promises_ai.rm(this.runtimeDir, { recursive: true, force: true }).catch(() => {});
+    await import_promises_ai.mkdir(this.runtimeDir, { recursive: true });
+    const esc = (v) => v.replace(/'/g, "''");
+    await runAiProcess("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", `Expand-Archive -LiteralPath '${esc(zip)}' -DestinationPath '${esc(this.runtimeDir)}' -Force`]);
+    await import_promises_ai.rm(zip, { force: true }).catch(() => {});
+    exe = await findAiExecutable(this.runtimeDir);
+    if (!exe) throw new Error("The built-in AI engine did not install correctly.");
+    this.runtimeExe = exe;
+  }
+  async ensureModel() {
+    const existing = await import_promises_ai.stat(this.modelPath).catch(() => null);
+    if (existing?.isFile() && existing.size > 900 * 1024 * 1024) return;
+    await import_promises_ai.rm(this.modelPath, { force: true }).catch(() => {});
+    await this.download(LOCAL_AI_MODEL_URL, this.modelPath, 10, 92, "Installing Ricky intelligence · first launch only");
+    const model = await import_promises_ai.stat(this.modelPath).catch(() => null);
+    if (!model || model.size < 900 * 1024 * 1024) throw new Error("The Ricky model download was incomplete.");
+  }
+  async health() {
+    try {
+      const response = await fetch(`http://127.0.0.1:${LOCAL_AI_PORT}/health`, { signal: AbortSignal.timeout(1500) });
+      return response.ok;
+    } catch {
+      return false;
+    }
+  }
+  async startServer() {
+    if (await this.health()) {
+      this.setState("ready", "Ricky AI ready", 100);
+      return;
+    }
+    if (!this.runtimeExe) this.runtimeExe = await findAiExecutable(this.runtimeDir);
+    if (!this.runtimeExe) throw new Error("Built-in AI runtime is missing.");
+    if (this.server && !this.server.killed) this.server.kill();
+    const threads = Math.max(2, Math.min(14, (import_node_os_ai.cpus()?.length ?? 6) - 1));
+    this.setState("loading", "Loading Ricky AI", 95);
+    this.server = import_node_child_process_ai.spawn(this.runtimeExe, ["-m", this.modelPath, "--host", "127.0.0.1", "--port", String(LOCAL_AI_PORT), "-c", "8192", "-t", String(threads), "-ngl", "0"], { windowsHide: true, stdio: ["ignore", "ignore", "ignore"] });
+    this.server.on("exit", () => {
+      if (this.state === "ready") this.setState("starting", "Restarting Ricky AI", 95);
+    });
+    for (let i = 0; i < 120; i++) {
+      if (await this.health()) {
+        this.setState("ready", "Ricky AI ready", 100);
+        return;
+      }
+      await sleepAi(500);
+    }
+    throw new Error("Ricky AI took too long to start.");
+  }
+  async installAndStart() {
+    if (process.platform !== "win32") throw new Error("Built-in Ricky AI is packaged for Windows.");
+    await import_promises_ai.mkdir(this.baseDir, { recursive: true });
+    await this.ensureRuntime();
+    await this.ensureModel();
+    await this.startServer();
+  }
+  async ensure() {
+    if (this.state === "ready" && await this.health()) return;
+    if (this.ensureTask) return this.ensureTask;
+    this.ensureTask = this.installAndStart().catch((e) => {
+      this.state = "error";
+      this.error = e.message;
+      this.detail = "Built-in AI could not finish installing";
+      throw e;
+    }).finally(() => this.ensureTask = null);
+    return this.ensureTask;
+  }
+(exit 0)

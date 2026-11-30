@@ -1,0 +1,54 @@
+$ "$PY" -I "$OUT/../pyinst.py" code pkg/main.pyc_raw
+=== <module> (line 1)
+  1: LOAD_CONST 0 | LOAD_CONST None | IMPORT_NAME sys | STORE_NAME sys
+  2: LOAD_CONST 0 | LOAD_CONST None | IMPORT_NAME os | STORE_NAME os
+  3: LOAD_CONST 0 | LOAD_CONST None | IMPORT_NAME subprocess | STORE_NAME subprocess
+  4: LOAD_CONST 0 | LOAD_CONST None | IMPORT_NAME pygame | STORE_NAME pygame
+  6: LOAD_CONST '1' | LOAD_NAME os | LOAD_ATTR environ | LOAD_CONST 'QT_ENABLE_HIGHDPI_SCALING' | STORE_SUBSCR
+  8: LOAD_CONST 0 | LOAD_CONST ('QApplication',) | IMPORT_NAME PySide6.QtWidgets | IMPORT_FROM QApplication | STORE_NAME QApplication
+  9: LOAD_CONST 0 | LOAD_CONST ('Qt', 'QTimer') | IMPORT_NAME PySide6.QtCore | IMPORT_FROM Qt | STORE_NAME Qt | IMPORT_FROM QTimer | STORE_NAME QTimer
+  11: LOAD_CONST 0 | LOAD_CONST ('load_settings', 'find_mxbikes_exe') | IMPORT_NAME config.settings | IMPORT_FROM load_settings | STORE_NAME load_settings | IMPORT_FROM find_mxbikes_exe | STORE_NAME find_mxbikes_exe
+  12: LOAD_CONST 0 | LOAD_CONST ('OverlayWindow',) | IMPORT_NAME gui.main_window | IMPORT_FROM OverlayWindow | STORE_NAME OverlayWindow
+  15: LOAD_CONST <code _launch_mxbikes> | MAKE_FUNCTION | STORE_NAME _launch_mxbikes
+  28: LOAD_CONST <code main> | MAKE_FUNCTION | STORE_NAME main
+  57: LOAD_NAME __name__ | LOAD_CONST '__main__' | COMPARE_OP bool(==) | POP_JUMP_IF_FALSE to L1
+  58: LOAD_NAME main | CALL | RETURN_CONST None
+  57: RETURN_CONST None
+=== _launch_mxbikes (line 15)
+  16: LOAD_FAST settings | LOAD_ATTR mxbikes_path | STORE_FAST path
+  17: LOAD_FAST path | POP_JUMP_IF_FALSE to L1 | LOAD_GLOBAL os | LOAD_ATTR path | LOAD_ATTR isfile | LOAD_FAST path | CALL | POP_JUMP_IF_TRUE to L2
+  18: LOAD_GLOBAL find_mxbikes_exe | CALL | STORE_FAST path
+  19: LOAD_FAST path | POP_JUMP_IF_FALSE to L2
+  20: LOAD_FAST_LOAD_FAST path, settings | STORE_ATTR mxbikes_path
+  21: LOAD_FAST path | POP_JUMP_IF_FALSE to L4 | LOAD_GLOBAL os | LOAD_ATTR path | LOAD_ATTR isfile | LOAD_FAST path | CALL | POP_JUMP_IF_FALSE to L3
+  23: LOAD_GLOBAL subprocess | LOAD_ATTR Popen | LOAD_FAST path | BUILD_LIST | LOAD_GLOBAL os | LOAD_ATTR path | LOAD_ATTR dirname | LOAD_FAST path | CALL | LOAD_CONST ('cwd',) | CALL_KW | RETURN_CONST None
+  21: RETURN_CONST None | RETURN_CONST None | PUSH_EXC_INFO
+  24: LOAD_GLOBAL Exception | CHECK_EXC_MATCH | POP_JUMP_IF_FALSE to L5
+  25: RETURN_CONST None
+  24: RERAISE | RERAISE
+=== main (line 28)
+  None: MAKE_CELL settings
+  29: LOAD_GLOBAL pygame | LOAD_ATTR init | CALL
+  31: LOAD_GLOBAL QApplication | LOAD_ATTR setHighDpiScaleFactorRoundingPolicy
+  32: LOAD_GLOBAL Qt | LOAD_ATTR HighDpiScaleFactorRoundingPolicy | LOAD_ATTR PassThrough
+  31: CALL
+  34: LOAD_GLOBAL QApplication | LOAD_GLOBAL sys | LOAD_ATTR argv | CALL | STORE_FAST app
+  35: LOAD_FAST app | LOAD_ATTR setApplicationName | LOAD_CONST 'MXCtrl' | CALL
+  36: LOAD_FAST app | LOAD_ATTR setOrganizationName | LOAD_CONST 'MXCtrl' | CALL
+  37: LOAD_FAST app | LOAD_ATTR setQuitOnLastWindowClosed | LOAD_CONST False | CALL
+  39: LOAD_GLOBAL load_settings | CALL | STORE_DEREF settings
+  42: LOAD_CONST 0 | LOAD_CONST None | IMPORT_NAME ctypes | STORE_FAST ctypes
+  43: LOAD_CONST 'mxshortcuts.app.1' | STORE_FAST app_id
+  44: LOAD_FAST ctypes | LOAD_ATTR windll | LOAD_ATTR shell32 | LOAD_ATTR SetCurrentProcessExplicitAppUserModelID | LOAD_FAST app_id | CALL
+  48: LOAD_GLOBAL OverlayWindow | LOAD_DEREF settings | CALL | STORE_FAST window
+  49: LOAD_FAST window | LOAD_ATTR show | CALL
+  51: LOAD_DEREF settings | LOAD_ATTR launch_mxbikes | POP_JUMP_IF_FALSE to L2
+  52: LOAD_GLOBAL QTimer | LOAD_ATTR singleShot | LOAD_CONST 500 | LOAD_FAST settings | BUILD_TUPLE | LOAD_CONST <code main.<locals>.<lambda>> | MAKE_FUNCTION | SET_FUNCTION_ATTRIBUTE closure | CALL
+  54: LOAD_GLOBAL sys | LOAD_ATTR exit | LOAD_FAST app | LOAD_ATTR exec | CALL | CALL | RETURN_CONST None | PUSH_EXC_INFO
+  45: LOAD_GLOBAL Exception | CHECK_EXC_MATCH | POP_JUMP_IF_FALSE to L3
+  46: JUMP_BACKWARD_NO_INTERRUPT to L1
+  45: RERAISE | RERAISE
+=== main.<locals>.<lambda> (line 52)
+  None: COPY_FREE_VARS
+  52: LOAD_GLOBAL _launch_mxbikes | LOAD_DEREF settings | CALL | RETURN_VALUE
+(exit 0)

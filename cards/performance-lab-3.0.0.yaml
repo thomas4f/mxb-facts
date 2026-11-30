@@ -1,0 +1,478 @@
+tool: Performance Lab by LMG x JCD
+version: 3.0.0
+asked: v6
+summary: >-
+  A Windows app that records your riding from MX Bikes' own telemetry, recommends suspension changes, exports setups and
+  has an AI chat. On its first start it downloads an AI program and model from GitHub and Hugging Face without checking
+  them, and every second it reads the standings of MXBMRP3 and FrostMod when they run. Its code ships readable; no source
+  is public.
+header:
+  What it is: >-
+    A Windows desktop app built with Electron (a web page in its own window), installed by its own installer, a Go program.
+    It reads MX Bikes' telemetry (the game's UDP output and its proxy shared memory, which its Configure button turns on in
+    the game's `proxy.ini` and `proxy_udp.ini`) and your controller, recommends suspension changes, exports `.stp` setups
+    into your MX Bikes profile, and has "Ricky", an AI chat run by a local AI program and model it downloads on first start.
+    It has levels, prestiges and a shop paid in "Moto Coins" earned in the app. It is not a game plugin.
+  In one line: Telemetry, setup and AI coaching app for MX Bikes
+  Category: Setup and coaching
+  Author: >-
+    JahRacing (GitHub); "Jah | LMG x JCD" in the app's `package.json`, "Jah Rookie" on its mxb-mods.com page
+  Game: MX Bikes
+  mxb-mods.com: >-
+    [Performance Lab by LMG x JCD](https://mxb-mods.com/performance-lab-by-lmg-x-jcd/), published 24 Sep 2026, updated 24
+    Sep 2026; its download link leads to the GitHub release v2.9.0
+  Homepage: None found
+  GitHub: >-
+    [JahRacing/Performance-Lab-by-LMG-x-JCD](https://github.com/JahRacing/Performance-Lab-by-LMG-x-JCD) (a README and
+    releases)
+  Version analysed: >-
+    3.0.0: `Performance.Lab.v3.0.0.exe` from its GitHub release
+    [v3.0.0](https://github.com/JahRacing/Performance-Lab-by-LMG-x-JCD/releases/tag/v3.0.0), downloaded on 30 Nov 2026,
+    which matches the release's `Performance.Lab.v3.0.0.exe.sha256` (`lab/evidence/performance-lab-3.0.0/files.txt`). The app's
+    `package.json` says 3.0.0.
+  Source commit: >-
+    None. The repository holds one commit,
+    [216cadbf](https://github.com/JahRacing/Performance-Lab-by-LMG-x-JCD/tree/216cadbf887c295d3775b26d468d9dab375f5827)
+    ("Initial commit", a two-line README), which every release tag points to (T1).
+  Analysed on: 30 Nov 2026
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-5`, medium effort, from the published prompt
+    (prompts/analyse-tool.md), in a Claude Code cloud session rather than the "Analyse a tool" workflow. Its `package.json`
+    says "UNLICENSED" and nothing in the release forbids analysis. The app is appended to the installer as a zip, unpacked
+    with unzip, and its code (`app.asar`) with `lab/evidence/asar.py`: one esbuild bundle for its main process
+    (`main.cjs`, 26,686 lines, not minified), four helpers beside it and its window code, read where the questions ask; the
+    Go installer, launcher and uninstaller were read through their text. Every command is in
+    `lab/evidence/performance-lab-3.0.0/run.sh`. Under Wine 9 (not Windows) in a bubblewrap sandbox with no network
+    (`lab/sandbox.sh`), in a fresh Wine prefix, the installer ran with its two dialogs clicked, the app was started for 90 s
+    under strace with nothing clicked, and the uninstaller ran with its two dialogs clicked
+    (`lab/results/performance-lab-3.0.0/install-start-uninstall-wine/run.sh`, which says which Wine workarounds it needed).
+    It wasn't run on Windows or beside the game. VirusTotal: hash lookups on 30 Nov 2026 (P1); `Performance.Lab.v3.0.0.exe` uploaded by hand on 30 Nov 2026.
+files:
+  - name: Performance.Lab.v3.0.0.exe
+    sha256: 95a835458a7eda9ffaeeed26baab59120e507ddd77781c553420221961f31560
+    note: The release's download, its own installer (a Go program, PE32+), with the app appended as a zip.
+  - name: Performance Lab by LMG x JCD.exe
+    sha256: 2f52991b86f075518fb3817ef9d4d660c0d6522ebbe76e8264b75d1705c25dae
+    inside: Performance.Lab.v3.0.0.exe
+    note: The launcher (Go) the shortcuts start; it checks `app.asar` against `app.asar.sha256` and starts the app.
+  - name: Uninstall Performance Lab by LMG x JCD.exe
+    sha256: e11b0414c105b26a7cc58725d9b62988be544eb02116f7f38376c0a08724a412
+    inside: Performance.Lab.v3.0.0.exe
+    note: The uninstaller (Go).
+  - name: runtime\PerformanceLabRuntime.exe
+    sha256: 691ea330b386c24b0f1f98f5ee0848b4d69e53b13ec18cd05ea9741c844c87b2
+    inside: Performance.Lab.v3.0.0.exe
+    note: Electron 44.3.0's program, renamed; it runs the app's code in `resources\app.asar`.
+  - name: runtime\resources\app.asar
+    sha256: 232f4eeb81978aabd9c95408a7a5c6c9731459423ac8e5908da6a09e89519b76
+    inside: Performance.Lab.v3.0.0.exe
+    note: The app's code (`dist-native\*.cjs`, `dist\`) and koffi 3.3.0.
+  - name: runtime\resources\app.asar.unpacked\node_modules\@koromix\koffi-win32-x64\win32_x64\koffi.node
+    sha256: 3298715574ebf4dc7d7527c5b89ee1d3a439622ea3f3cd01be495c0e12a46b5b
+    inside: Performance.Lab.v3.0.0.exe
+    note: koffi's native module, which lets the app's code call Windows libraries (kernel32, XInput, winmm).
+files_note: >-
+  None of the installer, launcher, uninstaller or `PerformanceLabRuntime.exe` is code-signed
+  (`lab/evidence/performance-lab-3.0.0/signature.txt`). Every program file in the release, with its SHA-256, is in
+  `lab/evidence/performance-lab-3.0.0/bundled.txt`.
+key:
+  K1: 'No malware found. 4 of 68 engines flag `Uninstall Performance Lab by LMG x JCD.exe`, and up to 3 flag its other files.'
+  K2: >-
+    No. It checks GitHub at every start and installs only when you click. On first start it downloads and runs
+    an AI program and model without asking.
+  K3: >-
+    Yes, on request. Its Configure button rewrites the game's proxy.ini and proxy_udp.ini, copying each first; Export
+    writes new setup files.
+  K4: >-
+    No. Nothing about you is sent; it reads the standings MXBMRP3 and FrostMod keep on your PC, other riders included.
+  K5: 'No. A separate program that reads the game''s telemetry; it doesn''t touch the game''s code or memory.'
+  K6: 'No. It opens no one''s mods; it reads your own setup files.'
+  K7: 'No. Its code ships readable as a bundle, but no source is public.'
+  K8: 'Yes, as far as checked.'
+  K9: 'No. Not code-signed, and no public build to trace it to.'
+  K10: 'Partly. The update check at every start and the first-start AI download have no switch.'
+areas:
+  Your PC and files: >-
+    Downloads and runs an AI program and a model at first start without checking them; rewrites the game's telemetry
+    settings on request, after a copy; not code-signed.
+  Your data: >-
+    Sends nothing about you; reads other riders' names and laps from MXBMRP3 and FrostMod every second while they run.
+  Your game: A separate program that reads the game's own telemetry output and your controller; it doesn't change the game.
+  Creators' content: Opens no one's mods; credits the code and fonts it ships.
+  Transparency: >-
+    Its code ships readable as a bundle under "UNLICENSED"; the repository holds only a README, so there is no source,
+    history or public build.
+  Money: Free; its in-app shop is paid in Moto Coins earned in the app.
+sections:
+  - title: Your PC and files
+    blocks:
+      - mark: note
+        text: >-
+          Also found: at every start the app runs its local AI (`localAIManager.ensure()`, with no setting). When it isn't
+          there yet, it downloads the llama.cpp program for Windows (`llama-b10988-bin-win-cpu-x64.zip`) from GitHub and the
+          Qwen2.5 1.5B model (`qwen2.5-1.5b-instruct-q4_k_m.gguf`, about 1 GB, from the `resolve/main` link, which serves
+          whatever file is newest there) from Hugging Face, checks neither against a hash (the model only for a size over
+          900 MB), unpacks the program with `powershell.exe -ExecutionPolicy Bypass Expand-Archive`, and runs its
+          `llama-server.exe` on 127.0.0.1 port 18181. Nothing asks you first; its window shows "Installing local AI
+          engine". `lab/evidence/performance-lab-3.0.0/startup.txt`, `lab/evidence/performance-lab-3.0.0/local-ai.txt`
+      - mark: note
+        text: >-
+          Also found: the installer installs for the Windows user only, into
+          `%LOCALAPPDATA%\Programs\Performance Lab by LMG x JCD`, and starts the app when it is done; it names Start Menu
+          and Desktop shortcuts and runs PowerShell to stop programs running from its own install folder. Under Wine it made
+          no shortcut and no uninstall entry (Wine's PowerShell is a stub). The launcher checks `app.asar` against the
+          `app.asar.sha256` beside it before it starts the app.
+          `lab/evidence/performance-lab-3.0.0/installer.txt`,
+          `lab/results/performance-lab-3.0.0/install-start-uninstall-wine/install-files.txt`,
+          `lab/results/performance-lab-3.0.0/install-start-uninstall-wine/shot-install-5-1.png`
+  - title: Your data
+    blocks:
+      - mark: note
+        text: >-
+          Also found: "Ricky", its AI chat, runs on the local model above. Its code also has a client for OpenAI's API
+          (`AIChief`, `api.openai.com`), but nothing creates it: the app makes only `LocalCrewChief` and `EmbeddedAIChief`,
+          which talks to the local model. `lab/evidence/performance-lab-3.0.0/openai.txt`
+  - title: Your game
+    blocks: []
+  - title: Creators' content
+    blocks: []
+  - title: Transparency
+    blocks: []
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: >-
+              "There are no files to copy into your MX Bikes folder and no game plugin to install." (its mxb-mods.com
+              page)
+            Verdict: Matches
+            Evidence: >-
+              It ships no plugin; it reads the game's own telemetry output, which its Configure button turns on in the
+              game's `proxy.ini` and `proxy_udp.ini` (`lab/evidence/performance-lab-3.0.0/game-config.txt`,
+              `lab/evidence/performance-lab-3.0.0/capture.txt`).
+          - Claim: >-
+              "Reviewing advice and exporting are separate steps, so you decide what goes into the game." (its mxb-mods.com
+              page)
+            Verdict: Matches
+            Evidence: >-
+              A setup is written into your profile only by its Export, as a new file
+              (`lab/evidence/performance-lab-3.0.0/stp-export.txt`).
+          - Claim: '"Ricky is an AI model you can actually have a conversation with." (its mxb-mods.com page)'
+            Verdict: Matches
+            Evidence: >-
+              The chat runs on a Qwen2.5 1.5B model the app downloads on first start and runs on your PC
+              (`lab/evidence/performance-lab-3.0.0/local-ai.txt`, `lab/evidence/performance-lab-3.0.0/openai.txt`); the
+              page doesn't say it is downloaded.
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              The installer, the app and the uninstaller ran under Wine 9 in a sandbox with no network, not on Windows. Under
+              Wine the app's window stayed black, the AI download and the update check couldn't connect, and the
+              uninstaller said it was done but its files stayed; what they write and remove on Windows comes from their
+              code and text, not a run. Wine's PowerShell is a stub, so neither the installer's PowerShell steps nor the
+              app's unpacking of the AI program ran.
+            questions: [P2, P6, P8, D1, G9]
+          - text: >-
+              It wasn't run beside the game or MXBMRP3 or FrostMod; what it reads from them comes from its code (and, in the
+              run, its connection attempts to 127.0.0.1 port 8080 every second).
+            questions: [D6, G4, G6]
+          - text: >-
+              Its code is an esbuild bundle of source that isn't public; the packages bundled into it carry no manifest of
+              their own.
+            questions: [T6]
+answers:
+  P1:
+    verdict: 'Partly'
+    mark: note
+    text: >-
+      4 of 68 engines flagged `Uninstall Performance Lab by LMG x JCD.exe` (last scanned 30 Nov 2026: Bkav, CrowdStrike, Cylance, DeepInstinct). 3 of 68 engines flagged `Performance Lab by LMG x JCD.exe` (last scanned 30 Nov 2026: Bkav, CrowdStrike, Cylance). No engine flagged the other 3 files looked up. Not on VirusTotal: `runtime\resources\app.asar`. Hash lookups on 30 Nov 2026; the maintainer uploaded `Performance.Lab.v3.0.0.exe` by hand on 30 Nov 2026, as VirusTotal had no record of it.
+    evidence: >-
+      [Performance.Lab.v3.0.0.exe](https://www.virustotal.com/gui/file/95a835458a7eda9ffaeeed26baab59120e507ddd77781c553420221961f31560), [Performance Lab by LMG x JCD.exe](https://www.virustotal.com/gui/file/2f52991b86f075518fb3817ef9d4d660c0d6522ebbe76e8264b75d1705c25dae), [Uninstall Performance Lab by LMG x JCD.exe](https://www.virustotal.com/gui/file/e11b0414c105b26a7cc58725d9b62988be544eb02116f7f38376c0a08724a412), [runtime\PerformanceLabRuntime.exe](https://www.virustotal.com/gui/file/691ea330b386c24b0f1f98f5ee0848b4d69e53b13ec18cd05ea9741c844c87b2), [runtime\resources\app.asar.unpacked\node_modules\@koromix\koffi-win32-x64\win32_x64\koffi.node](https://www.virustotal.com/gui/file/3298715574ebf4dc7d7527c5b89ee1d3a439622ea3f3cd01be495c0e12a46b5b)
+  P2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Its own updates install only when you click: 4.5 s after its window opens it asks GitHub's API for the newest release,
+      and downloads it and starts the new installer only from its update buttons. Separately, its first start downloads
+      and runs an AI program without asking ("Your PC and files").
+    evidence: '`lab/evidence/performance-lab-3.0.0/updater.txt`, `lab/evidence/performance-lab-3.0.0/startup.txt`.'
+  P3:
+    verdict: Partly
+    mark: concern
+    text: >-
+      An update is checked against the SHA-256 in a `.sha256` file from the same GitHub release, and deleted if it doesn't
+      match; it refuses a release without one. The hash comes from the same place as the file.
+    evidence: '`lab/evidence/performance-lab-3.0.0/updater.txt`.'
+  P4:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      Its Configure button rewrites the game's `proxy.ini` and `proxy_udp.ini` (telemetry on, sent to 127.0.0.1:30001), after
+      copying each to `<name>.lmg-backup-<time>` beside it. Its Save dialogs write the file you choose, which may replace one
+      there. Exported setups are new files only (flag `wx`).
+    evidence: '`lab/evidence/performance-lab-3.0.0/game-config.txt`, `lab/evidence/performance-lab-3.0.0/file-writes.txt`, `lab/evidence/performance-lab-3.0.0/stp-export.txt`.'
+  P5:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      Neither the installer, the launcher, the uninstaller nor `PerformanceLabRuntime.exe` is code-signed, and the release
+      isn't built in public (T3).
+    evidence: Empty Security Directory for each (`lab/evidence/performance-lab-3.0.0/signature.txt`).
+  P6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The app's code has no registry call. The installer's text names only its own install folder, shortcuts and uninstaller;
+      under Wine it added no registry entry of its own.
+    evidence: '`lab/evidence/performance-lab-3.0.0/absent.txt`, `lab/evidence/performance-lab-3.0.0/installer.txt`; `lab/results/performance-lab-3.0.0/install-start-uninstall-wine/install-registry.txt`.'
+  P7:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      On request only: Configure rewrites `proxy.ini` and `proxy_udp.ini` in the game's folder (P4), and Export writes a new
+      `.stp` setup into `Documents\PiBoSo\MX Bikes\profiles\<profile>\setups\<track>\<bike>`. It adds nothing by default.
+    evidence: '`lab/evidence/performance-lab-3.0.0/game-config.txt`, `lab/evidence/performance-lab-3.0.0/stp-export.txt`.'
+  P8:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      Its uninstaller says your "rider profile, progression, Rider DNA, Track DNA, and settings will be kept": its data
+      folder, `%APPDATA%\LMG Performance Lab`, which is also where the AI program and its 1 GB model are downloaded. The
+      `.lmg-backup-*` copies and exported setups stay in the game's folders.
+    evidence: '`lab/results/performance-lab-3.0.0/install-start-uninstall-wine/shot-uninstall-1-1.png`, `lab/results/performance-lab-3.0.0/install-start-uninstall-wine/shot-uninstall-2-1.png`, `lab/evidence/performance-lab-3.0.0/startup.txt`, `lab/evidence/performance-lab-3.0.0/local-ai.txt`.'
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. Its code, readable in the release, does what its window and page describe; what it downloads and
+      runs (the AI program and model) is named in its code and shown in its window, and the programs it starts are that AI
+      server, the game, PowerShell to unpack the AI program, and a new installer you chose.
+    evidence: '`lab/evidence/performance-lab-3.0.0/absent.txt`, `lab/evidence/performance-lab-3.0.0/local-ai.txt`, `lab/evidence/performance-lab-3.0.0/network.txt`.'
+  P10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The launcher, the uninstaller and the app request `asInvoker`, and the installer has no manifest; it installs for the
+      Windows user only, into `%LOCALAPPDATA%`. Nothing installs a service or driver.
+    evidence: '`lab/evidence/performance-lab-3.0.0/privileges.txt`, `lab/results/performance-lab-3.0.0/install-start-uninstall-wine/install-files.txt`.'
+  P11:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      On its first start it downloads the llama.cpp program from GitHub and a 1 GB AI model from Hugging Face over HTTPS,
+      checks neither against a hash (the model only for a size over 900 MB), and runs the program without asking. The
+      model link serves whatever file is newest there.
+    evidence: '`lab/evidence/performance-lab-3.0.0/local-ai.txt`, `lab/evidence/performance-lab-3.0.0/startup.txt`'
+  D1:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      At every start it asks GitHub's API for its newest release; on first start it downloads the llama.cpp program from
+      GitHub and the AI model from Hugging Face. Under Wine, with no network, it tried DNS only. Its OpenAI client is never
+      created ("Your data").
+    evidence: '`lab/evidence/performance-lab-3.0.0/network.txt`, `lab/evidence/performance-lab-3.0.0/updater.txt`, `lab/evidence/performance-lab-3.0.0/local-ai.txt`; `lab/results/performance-lab-3.0.0/install-start-uninstall-wine/network.txt`.'
+  D2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Nothing about you is sent: the update check and the downloads are plain requests with a fixed User-Agent, and the AI
+      chat runs on your PC.
+    evidence: '`lab/evidence/performance-lab-3.0.0/updater.txt`, `lab/evidence/performance-lab-3.0.0/local-ai.txt`, `lab/evidence/performance-lab-3.0.0/openai.txt`.'
+  D3:
+    verdict: 'No'
+    mark: good
+    text: No identifier is sent.
+    evidence: '`lab/evidence/performance-lab-3.0.0/network.txt`, `lab/evidence/performance-lab-3.0.0/updater.txt`.'
+  D4:
+    verdict: 'No'
+    mark: good
+    text: Other riders' data it reads (D6) stays on your PC.
+    evidence: '`lab/evidence/performance-lab-3.0.0/external.txt`, `lab/evidence/performance-lab-3.0.0/network.txt`.'
+  D5:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It listens only on your own PC: UDP 127.0.0.1:30001 for the game's telemetry, and its AI server on 127.0.0.1:18181.
+    evidence: '`lab/evidence/performance-lab-3.0.0/capture.txt`, `lab/evidence/performance-lab-3.0.0/local-ai.txt`; `lab/results/performance-lab-3.0.0/install-start-uninstall-wine/network.txt`.'
+  D6:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      From its start, every second, it reads MXBMRP3's local web page `http://127.0.0.1:8080/api/state` (the session and the
+      standings: every rider's name, best, last and ideal lap) and FrostMod's shared memory `Local\FrostModSession` (rider,
+      server and track), when they run, with no setting to stop it. It also reads Steam's `libraryfolders.vdf` to find the
+      game, and your saved `.stp` setups. In the run it tried 127.0.0.1:8080 every second.
+    evidence: '`lab/evidence/performance-lab-3.0.0/external.txt`, `lab/evidence/performance-lab-3.0.0/game-config.txt`, `lab/evidence/performance-lab-3.0.0/stp-export.txt`; `lab/results/performance-lab-3.0.0/install-start-uninstall-wine/network.txt`.'
+  D7:
+    verdict: 'No'
+    mark: good
+    text: It publishes nothing.
+    evidence: '`lab/evidence/performance-lab-3.0.0/network.txt`.'
+  D8:
+    verdict: 'No'
+    mark: note
+    text: >-
+      The update check at every start and the first-start AI download have no switch; neither carries anything about you.
+    evidence: '`lab/evidence/performance-lab-3.0.0/startup.txt`, `lab/evidence/performance-lab-3.0.0/updater.txt`.'
+  D9:
+    verdict: 'No'
+    mark: good
+    text: No account.
+    evidence: '`lab/evidence/performance-lab-3.0.0/network.txt`.'
+  D10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It shares no game data with other programs; it sends its context only to its own AI server on 127.0.0.1.
+    evidence: '`lab/evidence/performance-lab-3.0.0/local-ai.txt`, `lab/evidence/performance-lab-3.0.0/network.txt`.'
+  G1:
+    verdict: 'No'
+    mark: good
+    text: It doesn't open or write into the game's process; it starts the game only from its Launch button.
+    evidence: '`lab/evidence/performance-lab-3.0.0/absent.txt`, `lab/evidence/performance-lab-3.0.0/game-config.txt`.'
+  G2:
+    verdict: 'No'
+    mark: good
+    text: It doesn't touch the game's code or memory.
+    evidence: '`lab/evidence/performance-lab-3.0.0/absent.txt`.'
+  G3:
+    verdict: 'No'
+    mark: good
+    text: It changes nothing in the game; it reads the telemetry the game puts out.
+    evidence: '`lab/evidence/performance-lab-3.0.0/capture.txt`, `lab/evidence/performance-lab-3.0.0/game-config.txt`.'
+  G4:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It reads the game's own proxy telemetry, the shared memory `Local\MXBProxyObject` the game publishes when `proxy.ini`
+      turns it on, and the game's UDP output; no other game memory.
+    evidence: '`lab/evidence/performance-lab-3.0.0/capture.txt`.'
+  G5:
+    verdict: 'No'
+    mark: good
+    text: It reads your controller (XInput, or Windows' joystick calls) and presses nothing.
+    evidence: '`lab/evidence/performance-lab-3.0.0/capture.txt`, `lab/evidence/performance-lab-3.0.0/absent.txt`.'
+  G6:
+    verdict: 'No'
+    mark: good
+    text: It only reads what MXBMRP3 and FrostMod publish (D6); it changes neither.
+    evidence: '`lab/evidence/performance-lab-3.0.0/external.txt`.'
+  G7:
+    verdict: 'No'
+    mark: good
+    text: It sets no global shortcut and reads no keyboard through Windows; F11 works only in its own window.
+    evidence: '`lab/evidence/performance-lab-3.0.0/absent.txt`, `lab/evidence/performance-lab-3.0.0/startup.txt`.'
+  G8:
+    verdict: 'No'
+    mark: good
+    text: It doesn't run in the game, so it sets no crash handler there.
+    evidence: '`lab/evidence/performance-lab-3.0.0/file.txt`.'
+  G9:
+    verdict: 'No'
+    mark: good
+    text: 'Nothing is added to Windows start-up: its code sets no login item, and the installer names only shortcuts.'
+    evidence: '`lab/evidence/performance-lab-3.0.0/absent.txt`, `lab/evidence/performance-lab-3.0.0/installer.txt`.'
+  G10:
+    verdict: 'Yes'
+    mark: note
+    text: The tool is a separate program you open yourself, beside the game.
+    evidence: '`lab/evidence/performance-lab-3.0.0/file.txt`; `lab/results/performance-lab-3.0.0/install-start-uninstall-wine/log.txt`.'
+  G11:
+    verdict: 'No'
+    mark: good
+    text: It ships no plugin and loads nothing into the game.
+    evidence: '`lab/evidence/performance-lab-3.0.0/bundled.txt`.'
+  G12:
+    verdict: 'No'
+    mark: good
+    text: No check or protection of the game is got around.
+    evidence: '`lab/evidence/performance-lab-3.0.0/absent.txt`, `lab/evidence/performance-lab-3.0.0/game-config.txt`.'
+  C1:
+    verdict: 'No'
+    mark: good
+    text: It decrypts nothing.
+    evidence: '`lab/evidence/performance-lab-3.0.0/absent.txt`.'
+  C2:
+    verdict: 'No'
+    mark: good
+    text: It saves no one's models or textures.
+    evidence: '`lab/evidence/performance-lab-3.0.0/file-writes.txt`.'
+  C3:
+    verdict: 'No'
+    mark: good
+    text: It shares nothing.
+    evidence: '`lab/evidence/performance-lab-3.0.0/network.txt`.'
+  C4:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      `THIRD-PARTY-NOTICES.txt` credits React, React DOM, zod and koffi with their licences, its two fonts ship with their
+      OFL licences, Electron's and Chromium's licences ship beside the program, and `LOCAL-AI-LICENSES.txt` names llama.cpp
+      and the Qwen model it downloads.
+    evidence: '`lab/evidence/performance-lab-3.0.0/thirdparty.txt`.'
+  C5:
+    verdict: 'No'
+    mark: good
+    text: It opens no mods; the only game files it reads are your own setups.
+    evidence: '`lab/evidence/performance-lab-3.0.0/stp-export.txt`, `lab/evidence/performance-lab-3.0.0/file-writes.txt`.'
+  T1:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      No source is public: the repository holds only a two-line README. The release ships its code as an esbuild bundle
+      (`main.cjs`, built from `src/` files that aren't published) and window scripts, readable but not the source.
+    evidence: '`lab/evidence/performance-lab-3.0.0/file.txt`, `lab/evidence/performance-lab-3.0.0/versions.txt`.'
+  T2:
+    verdict: 'No'
+    mark: good
+    text: Nothing its page says on these questions differs from its code ("What it says vs what it does").
+    evidence: '`lab/evidence/performance-lab-3.0.0/mxb-mods.txt`.'
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: The repository has no build workflow and no source; the release files were uploaded, not built in public.
+    evidence: '[The repository](https://github.com/JahRacing/Performance-Lab-by-LMG-x-JCD/tree/216cadbf887c295d3775b26d468d9dab375f5827).'
+  T4:
+    verdict: 'No'
+    mark: concern
+    text: There is no source to rebuild from (T1).
+    evidence: '`lab/evidence/performance-lab-3.0.0/file.txt`.'
+  T5:
+    verdict: 'No'
+    mark: note
+    text: No development history is public; the repository has one commit.
+    evidence: '[The repository](https://github.com/JahRacing/Performance-Lab-by-LMG-x-JCD/tree/216cadbf887c295d3775b26d468d9dab375f5827).'
+  T6:
+    verdict: Not checked
+    text: >-
+      Its `package.json` names one dependency at an exact version (koffi 3.3.0) and no lockfile ships; the packages built
+      into its bundle (zod, React) come with no manifest, so how they were pinned can't be seen (Limits).
+    evidence: '`lab/evidence/performance-lab-3.0.0/versions.txt`.'
+  T7:
+    verdict: 'No'
+    mark: concern
+    text: Its `package.json` says "UNLICENSED", and the release and repository have no licence of their own.
+    evidence: '`lab/evidence/performance-lab-3.0.0/versions.txt`, `lab/evidence/performance-lab-3.0.0/thirdparty.txt`.'
+  M1:
+    verdict: 'No'
+    mark: good
+    text: Free to download and use; its page calls it "a free companion app".
+    evidence: '`lab/evidence/performance-lab-3.0.0/mxb-mods.txt`, `lab/evidence/performance-lab-3.0.0/money.txt`.'
+  M2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Nothing is sold for money: its "Moto Shop" unlocks titles and themes for Moto Coins earned by using the app.
+    evidence: '`lab/evidence/performance-lab-3.0.0/money.txt`.'
+  M3:
+    verdict: 'No'
+    mark: good
+    text: It asks for no donations; its page has no donation link either.
+    evidence: '`lab/evidence/performance-lab-3.0.0/money.txt`, `lab/evidence/performance-lab-3.0.0/mxb-mods.txt`.'
+corrections: []
+history:
+  - date: 30 Nov 2026
+    change: First card, for 3.0.0.

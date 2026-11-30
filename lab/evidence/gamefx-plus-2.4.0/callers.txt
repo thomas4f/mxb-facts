@@ -1,0 +1,106 @@
+$ for i in VirtualProtect K32EnumProcessModules OpenProcess QueryFullProcessImageNameA EnumWindows GetWindowTextA GetClassNameA SuspendThread GetThreadContext SetProcessAffinityMask SetThreadPriority keybd_event SetWindowLongPtrA GetAsyncKeyState GetForegroundWindow ShellExecuteA CreateFileMappingA MoveFileExA DeleteFileA CopyFileA RemoveDirectoryA CreateDirectoryA GetLogicalDrives GetVolumeInformationA GetClipboardData SetClipboardData PlaySoundA LoadLibraryA; do echo "== $i"; objdump -d gamefx64.dlo | awk -v i="<__imp_$i>" '/^[0-9a-f]+ <.*>:$/{fn=$2} index($0, i){print fn}' | c++filt | sort | uniq -c; done
+== VirtualProtect
+      1 <(anonymous namespace)::swap_pointers(std::vector<(anonymous namespace)::Range, std::allocator<(anonymous namespace)::Range> > const&, void*, void*)>:
+      1 <VirtualProtect>:
+      1 <mark_section_writable>:
+      1 <restore_modified_sections>:
+== K32EnumProcessModules
+      1 <K32EnumProcessModules>:
+== OpenProcess
+      1 <OpenProcess>:
+      1 <panel::nowp::find_cb(HWND__*, long long)>:
+      1 <sched_getscheduler>:
+      1 <sched_setscheduler>:
+== QueryFullProcessImageNameA
+      1 <QueryFullProcessImageNameA>:
+      1 <panel::nowp::find_cb(HWND__*, long long)>:
+== EnumWindows
+      1 <EnumWindows>:
+      1 <panel::nowp::poll_thread()>:
+== GetWindowTextA
+      1 <GetWindowTextA>:
+      1 <panel::nowp::find_cb(HWND__*, long long)>:
+== GetClassNameA
+      1 <GetClassNameA>:
+      1 <panel::nowp::find_cb(HWND__*, long long)>:
+== SuspendThread
+      1 <SuspendThread>:
+      1 <pthread_cancel>:
+== GetThreadContext
+      1 <GetThreadContext>:
+      1 <pthread_cancel>:
+== SetProcessAffinityMask
+      1 <SetProcessAffinityMask>:
+      1 <pthread_set_num_processors_np>:
+== SetThreadPriority
+      1 <SetThreadPriority>:
+      1 <pthread_create>:
+      1 <pthread_setschedparam>:
+== keybd_event
+      1 <keybd_event>:
+      3 <panel::(anonymous namespace)::draw(int, int, bool)>:
+== SetWindowLongPtrA
+      1 <SetWindowLongPtrA>:
+      1 <panel::on_swap()>:
+== GetAsyncKeyState
+      1 <(anonymous namespace)::hk_SwapBuffers(HDC__*)>:
+      1 <GetAsyncKeyState>:
+      1 <panel::(anonymous namespace)::draw(int, int, bool)>:
+      1 <panel::(anonymous namespace)::pressed(int, bool)>:
+      2 <panel::on_swap()>:
+== GetForegroundWindow
+      1 <(anonymous namespace)::hk_SwapBuffers(HDC__*)>:
+      1 <GetForegroundWindow>:
+      1 <panel::on_swap()>:
+== ShellExecuteA
+      1 <ShellExecuteA>:
+      2 <panel::(anonymous namespace)::share_preset(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)>:
+== CreateFileMappingA
+      1 <CreateFileMappingA>:
+      1 <panel::(anonymous namespace)::bus()>:
+== MoveFileExA
+      1 <MoveFileExA>:
+      1 <Startup>:
+      1 <make_presets_dir()>:
+      1 <panel::(anonymous namespace)::rename_commit()>:
+== DeleteFileA
+      1 <DeleteFileA>:
+      1 <panel::(anonymous namespace)::draw(int, int, bool)>:
+== CopyFileA
+      1 <CopyFileA>:
+      1 <panel::(anonymous namespace)::import_clipboard()>:
+      1 <panel::on_swap()>:
+== RemoveDirectoryA
+      1 <RemoveDirectoryA>:
+      1 <make_presets_dir()>:
+== CreateDirectoryA
+      1 <CreateDirectoryA>:
+      1 <Startup>:
+      1 <make_presets_dir()>:
+      1 <panel::(anonymous namespace)::browse_start()>:
+      1 <panel::(anonymous namespace)::export_preset()>:
+      1 <panel::(anonymous namespace)::import_clipboard()>:
+      1 <panel::on_swap()>:
+== GetLogicalDrives
+      1 <GetLogicalDrives>:
+      1 <panel::(anonymous namespace)::fb_list()>:
+== GetVolumeInformationA
+      1 <GetVolumeInformationA>:
+      1 <panel::(anonymous namespace)::fb_list()>:
+== GetClipboardData
+      1 <GetClipboardData>:
+      1 <panel::(anonymous namespace)::import_clipboard()>:
+      1 <panel::(anonymous namespace)::panel_proc(HWND__*, unsigned int, unsigned long long, long long)>:
+== SetClipboardData
+      1 <SetClipboardData>:
+      1 <panel::(anonymous namespace)::export_preset()>:
+      1 <panel::(anonymous namespace)::share_preset(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)>:
+== PlaySoundA
+      1 <PlaySoundA>:
+      1 <exhaust::emit_for(exhaust::(anonymous namespace)::Src&, bike::State const&, bool, bool, float)>:
+== LoadLibraryA
+      1 <LoadLibraryA>:
+      1 <__gcc_register_frame>:
+      1 <panel::(anonymous namespace)::draw(int, int, bool)>:
+      2 <panel::(anonymous namespace)::user_dir(char const*)>:
+(exit 0)

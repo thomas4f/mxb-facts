@@ -1,0 +1,80 @@
+$ sed -n '/private void InitializeRemoteControl/,/private void ApplyRemoteSettings/p;/private void StartRemoteApi/,/private void StopRemoteApi/p' $W/dec/GPBServerManager/MainForm.cs; grep -noE 'text == "/api/[a-z]+"' $W/dec/GPBServerManager/MainForm.cs | sort -u; grep -nE 'X-MXGPBSM-Key' $W/dec/GPBServerManager/MainForm.cs | cut -c1-200
+	private void InitializeRemoteControl()
+	{
+		remoteSettingsPath = Path.Combine(appDir, "remote-settings.txt");
+		remoteTokenPath = Path.Combine(appDir, "remote-token.dat");
+		remoteAuditPath = Path.Combine(appDir, "remote-audit.log");
+		bool flag = false;
+		int result = 8765;
+		try
+		{
+			if (File.Exists(remoteSettingsPath))
+			{
+				string[] array = File.ReadAllText(remoteSettingsPath).Split(new char[1] { '|' });
+				flag = array.Length > 0 && array[0] == "1";
+				if (array.Length > 1)
+				{
+					int.TryParse(array[1], out result);
+				}
+			}
+		}
+		catch
+		{
+		}
+		result = Math.Max(1024, Math.Min(65535, result));
+		remoteEnabled.Checked = flag;
+		remotePort.Value = result;
+		((Control)remoteToken).Text = LoadRemoteToken();
+		if (((Control)remoteToken).Text.Length < 32)
+		{
+			((Control)remoteToken).Text = GenerateRemoteToken();
+			SaveRemoteToken(((Control)remoteToken).Text);
+		}
+		UpdateRemoteAddress();
+		if (flag)
+		{
+			StartRemoteApi();
+		}
+		else
+		{
+			UpdateRemoteStatus(active: false, "Service arrêté");
+		}
+	}
+
+	private void ApplyRemoteSettings()
+	private void StartRemoteApi()
+	{
+		//IL_013f: Unknown result type (might be due to invalid IL or missing references)
+		if (remoteListener != null && remoteListener.IsListening)
+		{
+			return;
+		}
+		try
+		{
+			remoteStopping = false;
+			remoteListener = new HttpListener();
+			remoteListener.Prefixes.Add("http://+:" + (int)remotePort.Value + "/");
+			remoteListener.Start();
+			remoteThread = new Thread(RemoteListenLoop);
+			remoteThread.IsBackground = true;
+			remoteThread.Name = "MXGPBSM Remote API";
+			remoteThread.Start();
+			UpdateRemoteStatus(active: true, "Service actif sur le port TCP " + (int)remotePort.Value);
+			RemoteAudit("LOCAL", "START API", "port " + (int)remotePort.Value);
+		}
+		catch (Exception ex)
+		{
+			UpdateRemoteStatus(active: false, "Échec : " + ex.Message);
+			MessageBox.Show(Tr("Impossible de démarrer la gestion distante :\n") + ex.Message + "\n\nVérifie que le port n’est pas déjà utilisé et lance le manager en administrateur.", Tr("Gestion distante"), (MessageBoxButtons)0, (MessageBoxIcon)16);
+		}
+	}
+
+	private void StopRemoteApi()
+12805:text == "/api/status"
+12809:text == "/api/start"
+12817:text == "/api/stop"
+12824:text == "/api/restart"
+12831:text == "/api/message"
+12853:		string text = request.Headers["X-MXGPBSM-Key"] ?? "";
+12882:			return AccessForWebKey(request.Headers["X-MXGPBSM-Key"] ?? "");
+(exit 0)

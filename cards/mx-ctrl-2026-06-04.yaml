@@ -1,0 +1,384 @@
+tool: MX Ctrl
+version: '2026-06-04'
+asked: v6
+summary: >-
+  A small closed-source Windows app that lets a controller work the mouse in menus: holding LB+RB (L1+R1 on a DualSense)
+  switches its mouse mode on, presses Esc once, and then the right stick moves the pointer and pressing it clicks. Mouse mode
+  starts off. It makes no internet connection, installs nothing, and keeps its settings next to itself.
+header:
+  What it is: >-
+    A Windows desktop app (Python 3.13 with Qt and pygame, packed into one `.exe` by PyInstaller). It shows a small window
+    that stays on top, with a tray icon, reads your controller through pygame, and while its mouse mode is on sends the
+    mouse moves and clicks to Windows. Its settings set the button combo, speed, deadzone, the window, and an option, off by
+    default, to start MX Bikes with it. It is not a plugin and needs no installer.
+  In one line: App that turns your controller into a mouse for menus
+  Category: Controllers
+  Author: itswillyferret (the name on its mxb-mods.com page and in the app's tray tooltip)
+  Game: MX Bikes
+  mxb-mods.com: '[MX Ctrl](https://mxb-mods.com/mx-ctrl/), published 1 Jun 2026, updated 4 Jun 2026'
+  Homepage: None found
+  GitHub: None found
+  Version analysed: >-
+    The download of 4 Jun 2026 (no version number in the program or on its page): `MXCtrl.exe`, the MediaFire download its
+    mxb-mods.com page links to, downloaded from that link on 30 Nov 2026. The page's one changelog entry is dated 4 Jun 2026,
+    and the features it lists are in the program. The inventory recorded no version (`registry/releases.json`).
+  Source commit: None. No source is public.
+  Analysed on: 30 Nov 2026
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-5`, medium effort, from the published prompt (prompts/analyse-tool.md),
+    in a Claude Code cloud session rather than the "Analyse a tool" workflow. No licence was found (none in the program or
+    its page), so nothing forbids the analysis; closed source, so the release file was examined. Its PyInstaller archive was
+    unpacked with `tools/carchive.py`, and the tool's own code (the script `main` and six modules, compiled Python 3.13) was
+    read in full as bytecode with `lab/evidence/pyinst.py`, without running it. Every command is in
+    `lab/evidence/mx-ctrl-2026-06-04/run.sh`. Under Wine 9 (not Windows) in a bubblewrap sandbox with no network
+    (`lab/sandbox.sh`), it was started once with nothing clicked and no controller under strace
+    (`lab/results/mx-ctrl-2026-06-04/app-wine/run.sh`); Python started, and the program stopped in NumPy at a C
+    runtime function Wine 9 lacks (`crealf`), so its window wasn't seen (Limits). It was not run on Windows. VirusTotal: hash lookups on 30 Nov 2026 (P1); nothing uploaded.
+files:
+  - name: MXCtrl.exe
+    sha256: 9145548fcf6f12bef21aed60d7b452b414354fecd9486e288df095cb6f1572dd
+    note: >-
+      The release download: a PyInstaller one-file program holding the tool's compiled Python code, Python 3.13.11, PySide6
+      with Qt 6.11.0, pygame 2.6.1 with SDL 2.28.4, NumPy 2.4.4 and Microsoft's C runtime
+      (`lab/evidence/mx-ctrl-2026-06-04/carchive.txt`, `lab/evidence/mx-ctrl-2026-06-04/versions.txt`).
+files_note: >-
+  `MXCtrl.exe` isn't code-signed (`lab/evidence/mx-ctrl-2026-06-04/signature.txt`).
+key:
+  K1: 'No malware found. 2 of 67 engines flag `MXCtrl.exe`.'
+  K2: 'No. It has no updater and makes no connection.'
+  K3: 'No. It writes only its own `settings.json` next to itself.'
+  K4: 'No. It sends nothing; it makes no connection.'
+  K5: >-
+    Yes, on request. While its mouse mode is on (off at start, switched by a controller combo) it moves and clicks the
+    mouse and presses Esc once, in whatever window is in front, the game too.
+  K6: 'No. It opens no mods.'
+  K7: 'No. Only the compiled program is published, with no licence.'
+  K8: 'Partly; it moves the pointer and left-clicks, with no right-click or scrolling, so "fully functional mouse" is more than it does.'
+  K9: 'No. Not code-signed, and there is no public source to trace it to.'
+  K10: 'No. It makes no connection.'
+areas:
+  Your PC and files: One program, nothing installed; it writes only its own settings next to itself; not code-signed.
+  Your data: Makes no connection; reads Steam's library list only to find the game when you ask.
+  Your game: >-
+    A separate program; while its mouse mode is on, it moves and clicks the mouse and presses Esc once in the window in front.
+  Creators' content: Opens no mods; NumPy's licences ship, the others' don't.
+  Transparency: Closed source with no licence and no public history.
+  Money: Free; no shop or donation link.
+sections:
+  - title: Your PC and files
+    blocks: []
+  - title: Your data
+    blocks: []
+  - title: Your game
+    blocks: []
+  - title: Creators' content
+    blocks: []
+  - title: Transparency
+    blocks: []
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: '"It turns your controller into a fully functional mouse, letting you navigate menus" (its mxb-mods.com page)'
+            Verdict: Partly
+            Evidence: >-
+              With mouse mode on, the right stick moves the pointer and pressing it (button 9) left-clicks; its code never
+              right-clicks or scrolls (a right-click function is there but never called)
+              (`lab/evidence/mx-ctrl-2026-06-04/input.txt`, `lab/evidence/mx-ctrl-2026-06-04/core.controller.txt`).
+          - Claim: >-
+              "Launch MX Bikes on start – … Includes Steam auto-discovery that searches the registry and parses
+              `libraryfolders.vdf` across all Steam library folders" (its changelog)
+            Verdict: Matches
+            Evidence: >-
+              It reads `HKCU\Software\Valve\Steam` (SteamPath) and `steamapps\libraryfolders.vdf`, looks for
+              `steamapps\common\MX Bikes\mxbikes.exe` in each library, and starts it only with the option ticked
+              (`lab/evidence/mx-ctrl-2026-06-04/game.txt`).
+          - Claim: >-
+              "PS5 (DualSense) support auto-detects controller type" and "Auto combo switch … automatically switches to PS5
+              default (L1+R1)" (its changelog)
+            Verdict: Matches
+            Evidence: >-
+              A controller whose name holds "dualsense", "ps5", "sony" or "playstation" gets the PS5 button names, and the
+              combo switches from buttons 4+5 to 9+10 when it is still the Xbox default
+              (`lab/evidence/mx-ctrl-2026-06-04/config.settings.txt`, `lab/evidence/mx-ctrl-2026-06-04/core.controller.txt`).
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              Under Wine 9 (not Windows) the program stopped in NumPy at a C runtime function Wine 9 lacks (`crealf`), and no controller was connected, so its window, mouse mode, its clicks and its Esc press
+              weren't seen; they rest on its code, which was read in full. A run with a controller on Windows could show
+              them.
+            questions: [G5, P4, D1]
+answers:
+  P1:
+    verdict: Partly
+    mark: note
+    text: >-
+      2 of 67 engines flagged `MXCtrl.exe` (last scanned 18 Jul 2026: Bkav, VirIT). Hash lookups on 30 Nov 2026; nothing
+      uploaded.
+    evidence: >-
+      [MXCtrl.exe](https://www.virustotal.com/gui/file/9145548fcf6f12bef21aed60d7b452b414354fecd9486e288df095cb6f1572dd)
+  P2:
+    verdict: 'No'
+    mark: good
+    text: It has no updater and makes no connection.
+    evidence: '`lab/evidence/mx-ctrl-2026-06-04/imports.txt`, `lab/evidence/mx-ctrl-2026-06-04/absent.txt`.'
+  P3:
+    verdict: Doesn't apply
+    text: There is no updater (P2).
+    evidence: '`lab/evidence/mx-ctrl-2026-06-04/imports.txt`.'
+  P4:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The only file it writes is its own `settings.json` next to the program, when you save its settings and when you quit.
+      It deletes nothing.
+    evidence: '`lab/evidence/mx-ctrl-2026-06-04/files-written.txt`, `lab/evidence/mx-ctrl-2026-06-04/absent.txt`.'
+  P5:
+    verdict: 'No'
+    mark: concern
+    text: '`MXCtrl.exe` isn''t code-signed, and it can''t be traced to public source.'
+    evidence: 'Empty Security Directory (`lab/evidence/mx-ctrl-2026-06-04/signature.txt`).'
+  P6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It only reads the registry (Steam's folder) and writes nothing there. Its other Windows calls set its own window's
+      blur and its taskbar group while it runs.
+    evidence: '`lab/evidence/mx-ctrl-2026-06-04/game.txt`, `lab/evidence/mx-ctrl-2026-06-04/gui.main_window.txt`, `lab/evidence/mx-ctrl-2026-06-04/main.txt`, `lab/evidence/mx-ctrl-2026-06-04/absent.txt`.'
+  P7:
+    verdict: 'No'
+    mark: good
+    text: It writes nothing into the game's folders.
+    evidence: '`lab/evidence/mx-ctrl-2026-06-04/files-written.txt`.'
+  P8:
+    verdict: 'No'
+    mark: good
+    text: >-
+      There is nothing to uninstall: deleting the program and the `settings.json` next to it removes it. It writes nothing to
+      the registry or elsewhere.
+    evidence: '`lab/evidence/mx-ctrl-2026-06-04/files-written.txt`, `lab/evidence/mx-ctrl-2026-06-04/absent.txt`.'
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. Its code, read in full, does what its page and window describe: read the controller and, in mouse
+      mode, move and click the mouse. It imports Qt, pygame and Python's standard library; the one program it can start is
+      `mxbikes.exe`, with the option you tick, and it has no code to connect, open other processes or change the registry.
+    evidence: '`lab/evidence/mx-ctrl-2026-06-04/imports.txt`, `lab/evidence/mx-ctrl-2026-06-04/input.txt`, `lab/evidence/mx-ctrl-2026-06-04/game.txt`, `lab/evidence/mx-ctrl-2026-06-04/absent.txt`.'
+  P10:
+    verdict: 'No'
+    mark: good
+    text: '`MXCtrl.exe` requests `asInvoker` (your own rights); nothing installs a service or driver.'
+    evidence: '`lab/evidence/mx-ctrl-2026-06-04/privileges.txt`.'
+  P11:
+    verdict: Doesn't apply
+    text: It downloads nothing.
+    evidence: '`lab/evidence/mx-ctrl-2026-06-04/imports.txt`.'
+  D1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It makes no connection: its code imports no network module. In the run under Wine it opened no internet socket.
+    evidence: '`lab/evidence/mx-ctrl-2026-06-04/imports.txt`, `lab/evidence/mx-ctrl-2026-06-04/absent.txt`; `lab/results/mx-ctrl-2026-06-04/app-wine/network.txt`.'
+  D2:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sent.
+    evidence: '`lab/evidence/mx-ctrl-2026-06-04/imports.txt`.'
+  D3:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sent.
+    evidence: '`lab/evidence/mx-ctrl-2026-06-04/imports.txt`.'
+  D4:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sent.
+    evidence: '`lab/evidence/mx-ctrl-2026-06-04/imports.txt`.'
+  D5:
+    verdict: 'No'
+    mark: good
+    text: It opens no port; its code has no socket.
+    evidence: '`lab/evidence/mx-ctrl-2026-06-04/imports.txt`, `lab/evidence/mx-ctrl-2026-06-04/absent.txt`.'
+  D6:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      To find the game, when you click Auto-detect or start it with Launch MX Bikes on and no path set, it reads Steam's
+      folder from the registry and Steam's `libraryfolders.vdf`. None of it is other people's data.
+    evidence: '`lab/evidence/mx-ctrl-2026-06-04/game.txt`.'
+  D7:
+    verdict: 'No'
+    mark: good
+    text: It publishes nothing.
+    evidence: '`lab/evidence/mx-ctrl-2026-06-04/imports.txt`.'
+  D8:
+    verdict: 'Yes'
+    mark: good
+    text: It makes no connection, so there is nothing to switch off.
+    evidence: '`lab/evidence/mx-ctrl-2026-06-04/imports.txt`.'
+  D9:
+    verdict: 'No'
+    mark: good
+    text: No account.
+    evidence: '`lab/evidence/mx-ctrl-2026-06-04/config.settings.txt`.'
+  D10:
+    verdict: 'No'
+    mark: good
+    text: It has no game data and shares nothing with other programs.
+    evidence: '`lab/evidence/mx-ctrl-2026-06-04/imports.txt`, `lab/evidence/mx-ctrl-2026-06-04/absent.txt`.'
+  G1:
+    verdict: 'No'
+    mark: good
+    text: It doesn't open or write into the game's process.
+    evidence: '`lab/evidence/mx-ctrl-2026-06-04/absent.txt`.'
+  G2:
+    verdict: 'No'
+    mark: good
+    text: It doesn't touch the game's code or memory.
+    evidence: '`lab/evidence/mx-ctrl-2026-06-04/absent.txt`.'
+  G3:
+    verdict: 'No'
+    mark: good
+    text: It changes nothing in the game; its mouse input reaches the game like a mouse's, online too.
+    evidence: '`lab/evidence/mx-ctrl-2026-06-04/input.txt`.'
+  G4:
+    verdict: 'No'
+    mark: good
+    text: It doesn't read the game's memory.
+    evidence: '`lab/evidence/mx-ctrl-2026-06-04/absent.txt`.'
+  G5:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      Mouse mode starts off. Holding the combo (LB+RB, or L1+R1 on a DualSense) switches it on and presses Esc once; then the
+      right stick moves the pointer and pressing it left-clicks, all through Windows' `SendInput`, in whatever window is in
+      front, the game included. The combo again switches it off.
+    evidence: '`lab/evidence/mx-ctrl-2026-06-04/input.txt`, `lab/evidence/mx-ctrl-2026-06-04/core.controller.txt`, `lab/evidence/mx-ctrl-2026-06-04/core.input_sender.txt`.'
+  G6:
+    verdict: 'No'
+    mark: good
+    text: It changes no other plugin or tool.
+    evidence: '`lab/evidence/mx-ctrl-2026-06-04/files-written.txt`.'
+  G7:
+    verdict: 'No'
+    mark: good
+    text: It reads no keys; it reads the controller through pygame (SDL), also while the game is in front.
+    evidence: '`lab/evidence/mx-ctrl-2026-06-04/core.controller.txt`, `lab/evidence/mx-ctrl-2026-06-04/absent.txt`.'
+  G8:
+    verdict: 'No'
+    mark: good
+    text: It doesn't run in the game, so it sets no crash handler there.
+    evidence: '`lab/evidence/mx-ctrl-2026-06-04/file.txt`.'
+  G9:
+    verdict: 'No'
+    mark: good
+    text: Nothing is added to Windows start-up; it installs nothing and its code writes no registry value.
+    evidence: '`lab/evidence/mx-ctrl-2026-06-04/absent.txt`, `lab/evidence/mx-ctrl-2026-06-04/game.txt`.'
+  G10:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      The tool is a separate program you keep open next to the game. With "Launch MX Bikes on start" ticked (off by default)
+      it also starts `mxbikes.exe`.
+    evidence: '`lab/evidence/mx-ctrl-2026-06-04/main.txt`, `lab/evidence/mx-ctrl-2026-06-04/game.txt`.'
+  G11:
+    verdict: 'No'
+    mark: good
+    text: It ships no plugin and loads nothing into the game.
+    evidence: '`lab/evidence/mx-ctrl-2026-06-04/carchive.txt`.'
+  G12:
+    verdict: 'No'
+    mark: good
+    text: No integrity, version, licence or anti-cheat check of the game is got around.
+    evidence: '`lab/evidence/mx-ctrl-2026-06-04/absent.txt`.'
+  C1:
+    verdict: 'No'
+    mark: good
+    text: It decrypts nothing; it opens no mods.
+    evidence: '`lab/evidence/mx-ctrl-2026-06-04/files-written.txt`, `lab/evidence/mx-ctrl-2026-06-04/imports.txt`.'
+  C2:
+    verdict: 'No'
+    mark: good
+    text: It saves no model or texture.
+    evidence: '`lab/evidence/mx-ctrl-2026-06-04/files-written.txt`.'
+  C3:
+    verdict: 'No'
+    mark: good
+    text: It shares nothing; it makes no connection.
+    evidence: '`lab/evidence/mx-ctrl-2026-06-04/imports.txt`.'
+  C4:
+    verdict: Partly
+    mark: note
+    text: >-
+      NumPy's and importlib_metadata's licences ship with them inside the program; nothing credits Python, PySide6 and Qt
+      (LGPL), pygame and SDL, or the FreeSans font pygame ships. Its logo is credited to YokelSquad on its page.
+    evidence: '`lab/evidence/mx-ctrl-2026-06-04/thirdparty.txt`, `lab/evidence/mx-ctrl-2026-06-04/assets.txt`, `lab/evidence/mx-ctrl-2026-06-04/versions.txt`, `lab/evidence/mx-ctrl-2026-06-04/mxb-mods.txt`.'
+  C5:
+    verdict: 'No'
+    mark: good
+    text: It opens no mods, paints, tracks or models.
+    evidence: '`lab/evidence/mx-ctrl-2026-06-04/files-written.txt`, `lab/evidence/mx-ctrl-2026-06-04/game.txt`.'
+  T1:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      The source isn't public. Prebuilt program file: `MXCtrl.exe` (PE32+ PyInstaller one-file program), holding the tool's
+      compiled Python code, Python 3.13.11, PySide6 and Qt 6.11.0, pygame 2.6.1 and SDL 2.28.4, NumPy 2.4.4 and Microsoft's C
+      runtime.
+    evidence: '`lab/evidence/mx-ctrl-2026-06-04/file.txt`, `lab/evidence/mx-ctrl-2026-06-04/carchive.txt`, `lab/evidence/mx-ctrl-2026-06-04/bundled.txt`.'
+  T2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No claim on a point these questions ask about reads "Doesn't match". Its page calls it a "fully functional mouse"; it
+      moves and left-clicks only, so that claim reads Partly ("What it says vs what it does").
+    evidence: '`lab/evidence/mx-ctrl-2026-06-04/mxb-mods.txt`, `lab/evidence/mx-ctrl-2026-06-04/input.txt`.'
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: The release is a program on MediaFire, linked from its mxb-mods.com page; there is no public source or build.
+    evidence: '[Its mxb-mods.com page](https://mxb-mods.com/mx-ctrl/), `lab/evidence/mx-ctrl-2026-06-04/mxb-mods.txt`.'
+  T4:
+    verdict: 'No'
+    mark: concern
+    text: There is no public source to rebuild from.
+    evidence: '`lab/evidence/mx-ctrl-2026-06-04/carchive.txt`.'
+  T5:
+    verdict: 'No'
+    mark: note
+    text: No development history is public; its page has one changelog entry (4 Jun 2026) and offers only the newest program.
+    evidence: '`lab/evidence/mx-ctrl-2026-06-04/mxb-mods.txt`.'
+  T6:
+    verdict: Not checked
+    text: >-
+      No source or build files are public, so how its dependencies are pinned can't be read; the release packs PySide6 with
+      Qt 6.11.0, pygame 2.6.1 and Python 3.13.11.
+    evidence: '`lab/evidence/mx-ctrl-2026-06-04/versions.txt`.'
+  T7:
+    verdict: 'No'
+    mark: concern
+    text: No licence was found in the program or on its page.
+    evidence: '`lab/evidence/mx-ctrl-2026-06-04/thirdparty.txt`, `lab/evidence/mx-ctrl-2026-06-04/mxb-mods.txt`.'
+  M1:
+    verdict: 'No'
+    mark: good
+    text: Free to download and use; no payment or key is asked for.
+    evidence: '`lab/evidence/mx-ctrl-2026-06-04/money.txt`, `lab/evidence/mx-ctrl-2026-06-04/mxb-mods.txt`.'
+  M2:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sold or unlocked.
+    evidence: '`lab/evidence/mx-ctrl-2026-06-04/money.txt`.'
+  M3:
+    verdict: 'No'
+    mark: good
+    text: It asks for no donations; its page has no donation link either.
+    evidence: '`lab/evidence/mx-ctrl-2026-06-04/money.txt`, `lab/evidence/mx-ctrl-2026-06-04/mxb-mods.txt`.'
+corrections: []
+history:
+  - date: 30 Nov 2026
+    change: First card, for the release of 4 Jun 2026.

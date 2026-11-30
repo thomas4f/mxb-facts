@@ -1,0 +1,365 @@
+tool: MXB Dropper
+version: V1
+asked: v6
+summary: >-
+  A small closed-source Windows app that installs the mod files or folders you drop on it (.pkz, .pnt, folders) into the
+  right place under your MX Bikes mods folder, after you pick where in a few steps. When a file of the same name is
+  already there it asks you to replace it, make a copy or cancel. It makes no internet connection and installs nothing.
+header:
+  What it is: >-
+    A Windows desktop app (Python 3.14 with Tk, packed into one `.exe` by PyInstaller). You drop a file or folder on its
+    window; it asks what kind of mod it is and where it goes (a track type, one of your installed bikes, a rider-gear
+    folder or tyres) and copies it into `Documents\PiBoSo\MX Bikes\mods`. It is not a plugin and needs no installer.
+  In one line: App that copies mods you drop on it into the right MX Bikes mods folder
+  Category: Mod managers
+  Author: KST Design (the name on its mxb-mods.com page)
+  Game: MX Bikes
+  mxb-mods.com: '[MXB Dropper V1](https://mxb-mods.com/mxb-dropper-v1/), published 7 Mar 2026, updated 7 Mar 2026'
+  Homepage: None found
+  GitHub: None found
+  Version analysed: >-
+    V1: `MXBdropper.exe`, the download its mxb-mods.com page links to (MediaFire), downloaded from that link on 30 Nov
+    2026. The program carries no version resource; "V1" is the name on its page and in its window title. The inventory
+    recorded no version (`registry/releases.json`).
+  Source commit: None. No source is public.
+  Analysed on: 30 Nov 2026
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-5`, medium effort, from the published prompt (prompts/analyse-tool.md),
+    in a Claude Code cloud session rather than the "Analyse a tool" workflow. No licence was found (none in the program or
+    on its page), so nothing forbids the analysis; closed source, so the release file was examined. Its PyInstaller archive
+    was unpacked with `tools/carchive.py`, and the tool's own code (one script, compiled Python 3.14) was read in full as
+    bytecode with `lab/evidence/pyinst.py`, without running it. Every command is in `lab/evidence/mxb-dropper-v1/run.sh`. Under Wine 9 (not
+    Windows) in a bubblewrap sandbox with no network (`lab/sandbox.sh`), the program was started once for 240 s under
+    strace with nothing dropped on it (`lab/results/mxb-dropper-v1/app-wine/run.sh`): its window opened, showing the mods folder it found. It was not run
+    on Windows. VirusTotal: hash lookups on 30 Nov 2026 (P1); nothing uploaded.
+files:
+  - name: MXBdropper.exe
+    sha256: a952915f9728387ce8a8c84233cb861529fc2b8603887e4e6b0b2976b5a68ae7
+    note: >-
+      The release download and the program: a PyInstaller one-file program holding the tool's compiled Python code, Python
+      3.14.3 with Tcl/Tk, and tkdnd 2.9.4 (drag and drop) through tkinterdnd2 (`lab/evidence/mxb-dropper-v1/carchive.txt`, `lab/evidence/mxb-dropper-v1/versions.txt`).
+files_note: >-
+  `MXBdropper.exe` isn't code-signed (`lab/evidence/mxb-dropper-v1/signature.txt`).
+key:
+  K1: 'No malware found. 2 of 71 engines flag `MXBdropper.exe`.'
+  K2: 'No. It has no updater and makes no connection.'
+  K3: >-
+    Yes, on request. It copies the mods you drop into your mods folder; if you pick Replace, it deletes the file or folder
+    of the same name there first.
+  K4: 'No. It sends nothing; it makes no connection.'
+  K5: 'No. It doesn''t run in or touch the game; it copies mod files into the mods folder.'
+  K6: 'No. It reads only file and folder names, not what is in the mods.'
+  K7: 'No. Only the compiled program is published, with no licence.'
+  K8: 'Yes, as far as checked.'
+  K9: 'No. Not code-signed, and there is no public source to trace it to.'
+  K10: 'No. It makes no connection.'
+areas:
+  Your PC and files: >-
+    One program, nothing installed and no settings kept; it copies mods you drop into the mods folder and, if you pick
+    Replace, deletes the same-named one first; not code-signed.
+  Your data: Makes no connection.
+  Your game: A separate program that copies mod files into the game's mods folder; it changes nothing else in the game.
+  Creators' content: Copies the mods you drop as they are, without opening them.
+  Transparency: Closed source with no licence and no public history.
+  Money: Free; no shop or donation link.
+sections:
+  - title: Your PC and files
+    blocks: []
+  - title: Your data
+    blocks: []
+  - title: Your game
+    blocks: []
+  - title: Creators' content
+    blocks: []
+  - title: Transparency
+    blocks: []
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: '"It is designed to work directly with your MX Bikes Documents/mods folder" (its mxb-mods.com page)'
+            Verdict: Matches
+            Evidence: >-
+              It installs under `Documents\PiBoSo\MX Bikes\mods` in your user folder (`lab/evidence/mxb-dropper-v1/install.txt`); the window in the
+              Wine run showed that folder as "Detected mods folder" (`lab/results/mxb-dropper-v1/app-wine/shot.png`).
+          - Claim: '"For bike paint .pnt files, MXB Dropper shows your installed bikes and lets you pick" (its mxb-mods.com page)'
+            Verdict: Matches
+            Evidence: >-
+              A `.pnt` goes to the paint folder of the bike you pick from the folders under `mods\bikes` (`lab/evidence/mxb-dropper-v1/main.txt`).
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              In the Wine run nothing was dropped on the window, so an install and the Replace step weren't seen; what they do
+              rests on reading its code, which was read in full. It was run under Wine 9, not Windows.
+            questions: [P4, P7]
+answers:
+  P1:
+    verdict: Partly
+    mark: note
+    text: >-
+      2 of 71 engines flagged `MXBdropper.exe` (last scanned 19 Apr 2026: APEX, Bkav). Hash lookups on 30 Nov 2026;
+      nothing uploaded.
+    evidence: >-
+      [MXBdropper.exe](https://www.virustotal.com/gui/file/a952915f9728387ce8a8c84233cb861529fc2b8603887e4e6b0b2976b5a68ae7)
+  P2:
+    verdict: 'No'
+    mark: good
+    text: It has no updater and makes no connection.
+    evidence: '`lab/evidence/mxb-dropper-v1/imports.txt`, `lab/evidence/mxb-dropper-v1/absent.txt`.'
+  P3:
+    verdict: Doesn't apply
+    text: There is no updater (P2).
+    evidence: '`lab/evidence/mxb-dropper-v1/imports.txt`.'
+  P4:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      When a file or folder of the same name is already where you chose to install, it asks "File already exists" with
+      Replace, Create copy or Cancel. Replace deletes the old one first, a folder with everything in it (`shutil.rmtree`),
+      then copies the new one in; it keeps no copy of the old one. Create copy adds a numbered name instead. It writes
+      nothing else: a function that would save `rules.json` is never called.
+    evidence: '`lab/evidence/mxb-dropper-v1/install.txt`, `lab/evidence/mxb-dropper-v1/files-written.txt`; the run wrote no file (`lab/results/mxb-dropper-v1/app-wine/files.txt`).'
+  P5:
+    verdict: 'No'
+    mark: concern
+    text: '`MXBdropper.exe` isn''t code-signed, and it can''t be traced to public source.'
+    evidence: 'Empty Security Directory (`lab/evidence/mxb-dropper-v1/signature.txt`).'
+  P6:
+    verdict: 'No'
+    mark: good
+    text: Its code has no registry or Windows-settings call; the run under Wine changed no registry value of its own.
+    evidence: '`lab/evidence/mxb-dropper-v1/absent.txt`; `lab/results/mxb-dropper-v1/app-wine/registry.txt` (only Wine''s own device entries).'
+  P7:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It copies the mods you drop into the game's mods folder, `Documents\PiBoSo\MX Bikes\mods` (tracks, bikes' paint
+      folders, rider gear, tyres), making the folders it needs; that is what it is for, and only when you drop a mod and
+      finish its steps.
+    evidence: '`lab/evidence/mxb-dropper-v1/install.txt`, `lab/evidence/mxb-dropper-v1/files-written.txt`.'
+  P8:
+    verdict: 'No'
+    mark: good
+    text: >-
+      There is nothing to uninstall: deleting `MXBdropper.exe` removes it. Its code keeps no settings and writes no
+      registry value; the mods it installed stay, as you meant them to.
+    evidence: '`lab/evidence/mxb-dropper-v1/files-written.txt`, `lab/evidence/mxb-dropper-v1/absent.txt`; `lab/results/mxb-dropper-v1/app-wine/files.txt`.'
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. Its code, read in full, does what its page describes: copy dropped mods into the folder you pick.
+      It imports only Tk, tkinterdnd2 and Python's file, path, text and JSON modules, and has no code to connect, start
+      programs, open other processes or change the registry.
+    evidence: '`lab/evidence/mxb-dropper-v1/main.txt`, `lab/evidence/mxb-dropper-v1/imports.txt`, `lab/evidence/mxb-dropper-v1/absent.txt`.'
+  P10:
+    verdict: 'No'
+    mark: good
+    text: '`MXBdropper.exe` requests `asInvoker` (your own rights); nothing installs a service or driver.'
+    evidence: '`lab/evidence/mxb-dropper-v1/privileges.txt`.'
+  P11:
+    verdict: Doesn't apply
+    text: It downloads nothing.
+    evidence: '`lab/evidence/mxb-dropper-v1/imports.txt`.'
+  D1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It makes no connection: its code imports no network module. In the run under Wine it made no connection beyond
+      Wine's own start-up (a local printer-service probe).
+    evidence: '`lab/evidence/mxb-dropper-v1/imports.txt`, `lab/evidence/mxb-dropper-v1/absent.txt`; `lab/results/mxb-dropper-v1/app-wine/network.txt`.'
+  D2:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sent.
+    evidence: '`lab/evidence/mxb-dropper-v1/imports.txt`.'
+  D3:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sent.
+    evidence: '`lab/evidence/mxb-dropper-v1/imports.txt`.'
+  D4:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sent.
+    evidence: '`lab/evidence/mxb-dropper-v1/imports.txt`.'
+  D5:
+    verdict: 'No'
+    mark: good
+    text: It opens no port; its code has no socket.
+    evidence: '`lab/evidence/mxb-dropper-v1/imports.txt`, `lab/evidence/mxb-dropper-v1/absent.txt`.'
+  D6:
+    verdict: 'No'
+    mark: good
+    text: It reads only the names of the files and folders under the mods folder, to count your mods and list where a mod can go.
+    evidence: '`lab/evidence/mxb-dropper-v1/main.txt`.'
+  D7:
+    verdict: 'No'
+    mark: good
+    text: It publishes nothing.
+    evidence: '`lab/evidence/mxb-dropper-v1/imports.txt`.'
+  D8:
+    verdict: 'Yes'
+    mark: good
+    text: It makes no connection, so there is nothing to switch off.
+    evidence: '`lab/evidence/mxb-dropper-v1/imports.txt`.'
+  D9:
+    verdict: 'No'
+    mark: good
+    text: No account.
+    evidence: '`lab/evidence/mxb-dropper-v1/imports.txt`, `lab/evidence/mxb-dropper-v1/main.txt`.'
+  D10:
+    verdict: 'No'
+    mark: good
+    text: It has no game data and shares nothing with other programs.
+    evidence: '`lab/evidence/mxb-dropper-v1/imports.txt`, `lab/evidence/mxb-dropper-v1/absent.txt`.'
+  G1:
+    verdict: 'No'
+    mark: good
+    text: It doesn't open or write into the game's process.
+    evidence: '`lab/evidence/mxb-dropper-v1/absent.txt`.'
+  G2:
+    verdict: 'No'
+    mark: good
+    text: It doesn't touch the game's code or memory.
+    evidence: '`lab/evidence/mxb-dropper-v1/absent.txt`.'
+  G3:
+    verdict: 'No'
+    mark: good
+    text: It doesn't run with the game; it copies mod files you drop into the mods folder.
+    evidence: '`lab/evidence/mxb-dropper-v1/install.txt`.'
+  G4:
+    verdict: 'No'
+    mark: good
+    text: It doesn't read the game's memory.
+    evidence: '`lab/evidence/mxb-dropper-v1/absent.txt`.'
+  G5:
+    verdict: 'No'
+    mark: good
+    text: It takes input only in its own window; it has no code to press keys.
+    evidence: '`lab/evidence/mxb-dropper-v1/absent.txt`.'
+  G6:
+    verdict: 'No'
+    mark: good
+    text: It changes no other plugin or tool; it copies only the mods you drop into the mods folder.
+    evidence: '`lab/evidence/mxb-dropper-v1/install.txt`.'
+  G7:
+    verdict: 'No'
+    mark: good
+    text: It reads no keys through Windows.
+    evidence: '`lab/evidence/mxb-dropper-v1/absent.txt`.'
+  G8:
+    verdict: 'No'
+    mark: good
+    text: It doesn't run in the game, so it sets no crash handler there.
+    evidence: '`lab/evidence/mxb-dropper-v1/file.txt`.'
+  G9:
+    verdict: 'No'
+    mark: good
+    text: Nothing is added to Windows start-up; it installs nothing and its code writes no registry value.
+    evidence: '`lab/evidence/mxb-dropper-v1/absent.txt`.'
+  G10:
+    verdict: 'Yes'
+    mark: note
+    text: The tool is a separate program you open yourself; it doesn't need the game running.
+    evidence: '`lab/evidence/mxb-dropper-v1/file.txt`.'
+  G11:
+    verdict: 'No'
+    mark: good
+    text: It ships no plugin and loads nothing into the game.
+    evidence: '`lab/evidence/mxb-dropper-v1/carchive.txt`.'
+  G12:
+    verdict: 'No'
+    mark: good
+    text: No integrity, version, licence or anti-cheat check of the game is got around.
+    evidence: '`lab/evidence/mxb-dropper-v1/absent.txt`.'
+  C1:
+    verdict: 'No'
+    mark: good
+    text: It decrypts nothing; it doesn't open the mod files it copies.
+    evidence: '`lab/evidence/mxb-dropper-v1/install.txt`, `lab/evidence/mxb-dropper-v1/imports.txt`.'
+  C2:
+    verdict: 'No'
+    mark: good
+    text: It saves no model or texture.
+    evidence: '`lab/evidence/mxb-dropper-v1/absent.txt`.'
+  C3:
+    verdict: 'No'
+    mark: good
+    text: It shares nothing; it makes no connection.
+    evidence: '`lab/evidence/mxb-dropper-v1/imports.txt`.'
+  C4:
+    verdict: Partly
+    mark: note
+    text: >-
+      It packs Python 3.14.3 with Tcl/Tk, tkdnd 2.9.4 through tkinterdnd2, and PyInstaller's start-up code. Only Tk's licence
+      text ships (`_tk_data\license.terms`); there are no credits or licence texts for the others. Its pictures are its own
+      icon and Tk's own images.
+    evidence: '`lab/evidence/mxb-dropper-v1/thirdparty.txt`, `lab/evidence/mxb-dropper-v1/carchive.txt`, `lab/evidence/mxb-dropper-v1/versions.txt`, `lab/evidence/mxb-dropper-v1/assets.txt`.'
+  C5:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It doesn't open mod files: it copies the `.pkz`, `.pnt` or folder you drop, as it is, to the place you pick.
+    evidence: '`lab/evidence/mxb-dropper-v1/install.txt`.'
+  T1:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      The source isn't public. Prebuilt program file: `MXBdropper.exe` (PE32+ PyInstaller one-file program), holding the
+      tool's compiled Python code (no public source), Python 3.14.3 with Tcl/Tk, and tkdnd 2.9.4.
+    evidence: '`lab/evidence/mxb-dropper-v1/file.txt`, `lab/evidence/mxb-dropper-v1/carchive.txt`, `lab/evidence/mxb-dropper-v1/bundled.txt`.'
+  T2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No claim on a point these questions ask about reads "Doesn't match" ("What it says vs what it does").
+    evidence: '`lab/evidence/mxb-dropper-v1/mxb-mods.txt`, `lab/evidence/mxb-dropper-v1/install.txt`.'
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: The release is an `.exe` on MediaFire, linked from its mxb-mods.com page; there is no public source or build.
+    evidence: '[Its mxb-mods.com page](https://mxb-mods.com/mxb-dropper-v1/), `lab/evidence/mxb-dropper-v1/mxb-mods.txt`.'
+  T4:
+    verdict: 'No'
+    mark: concern
+    text: There is no public source to rebuild from.
+    evidence: '`lab/evidence/mxb-dropper-v1/carchive.txt`.'
+  T5:
+    verdict: 'No'
+    mark: note
+    text: No development history is public; its page has no changelog and offers only this file.
+    evidence: '`lab/evidence/mxb-dropper-v1/mxb-mods.txt`.'
+  T6:
+    verdict: Not checked
+    text: >-
+      No source or build files are public, so how its dependencies are pinned can't be read; the release packs Python
+      3.14.3 and tkdnd 2.9.4.
+    evidence: '`lab/evidence/mxb-dropper-v1/versions.txt`.'
+  T7:
+    verdict: 'No'
+    mark: concern
+    text: No licence for the tool was found in the program or on its page.
+    evidence: '`lab/evidence/mxb-dropper-v1/thirdparty.txt`, `lab/evidence/mxb-dropper-v1/mxb-mods.txt`.'
+  M1:
+    verdict: 'No'
+    mark: good
+    text: Free to download and use; no payment or key is asked for.
+    evidence: '`lab/evidence/mxb-dropper-v1/money.txt`, `lab/evidence/mxb-dropper-v1/mxb-mods.txt`.'
+  M2:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sold or unlocked.
+    evidence: '`lab/evidence/mxb-dropper-v1/money.txt`.'
+  M3:
+    verdict: 'No'
+    mark: good
+    text: It asks for no donations; its page has no donation link either.
+    evidence: '`lab/evidence/mxb-dropper-v1/money.txt`, `lab/evidence/mxb-dropper-v1/mxb-mods.txt`.'
+corrections: []
+history:
+  - date: 30 Nov 2026
+    change: First card, for V1.

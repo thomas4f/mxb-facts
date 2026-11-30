@@ -1,0 +1,178 @@
+$ cd "$W/dec/MXBTeamPacker"; grep -v "//IL_" MainForm.cs | sed -n "/private void RunPack/,/private void RiderPreview_Click/p"; grep -v "//IL_" MainForm.cs | sed -n "/private void RunScript/,/^\t}/p"
+	private void RunPack(bool isRiders)
+	{
+		string text = ((Control)txtPaintedExe).Text.Trim();
+		string text2 = ((Control)txtOutputDir).Text.Trim();
+		if (!File.Exists(text) || !Directory.Exists(text2))
+		{
+			MessageBox.Show("Invalid exe or output folder", "Error", (MessageBoxButtons)0, (MessageBoxIcon)16);
+			return;
+		}
+		if (isRiders)
+		{
+			foreach (Panel item in ((IEnumerable)((Control)flpRiders).Controls).OfType<Panel>())
+			{
+				string[] array = ((Control)((IEnumerable)((Control)item).Controls).OfType<TextBox>().First((TextBox t) => ((Control)t).Name.StartsWith("txtRiderGear"))).Text.Split(new char[1] { ';' }, StringSplitOptions.RemoveEmptyEntries);
+				string text3 = ((Control)((IEnumerable)((Control)item).Controls).OfType<TextBox>().First((TextBox t) => ((Control)t).Name.StartsWith("txtRiderName"))).Text.Trim();
+				if (!string.IsNullOrEmpty(text3) && array.Length != 0)
+				{
+					string text4 = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+					Directory.CreateDirectory(text4);
+					string[] array2 = array;
+					foreach (string obj in array2)
+					{
+						string text5 = Path.GetFileNameWithoutExtension(obj).ToLowerInvariant();
+						string extension = Path.GetExtension(obj);
+						string text6 = "";
+						if (text5.EndsWith("_n"))
+						{
+							text6 = "_n";
+						}
+						else if (text5.EndsWith("_r"))
+						{
+							text6 = "_r";
+						}
+						else if (text5.EndsWith("_s"))
+						{
+							text6 = "_s";
+						}
+						string path = "rider" + text6 + extension;
+						File.Copy(obj, Path.Combine(text4, path), overwrite: true);
+					}
+					((TextBoxBase)txtLog).AppendText("--- Packing rider \"" + text3 + "\" ---" + Environment.NewLine);
+					RunScript(((Control)txtPaintedExe).Text, text4, ((Control)txtOutputDir).Text, text3);
+					Directory.Delete(text4, recursive: true);
+				}
+			}
+			return;
+		}
+		foreach (Panel item2 in ((IEnumerable)((Control)flpBikes).Controls).OfType<Panel>())
+		{
+			string text7 = ((IEnumerable)((Control)item2).Controls).OfType<ComboBox>().First((ComboBox c) => ((Control)c).Name.StartsWith("cmbBikeSelect")).SelectedItem as string;
+			if (!_bikeTgaMap.TryGetValue(text7, out (string, string) value))
+			{
+				((TextBoxBase)txtLog).AppendText("❌ No mapping for bike '" + text7 + "', skipping." + Environment.NewLine);
+				continue;
+			}
+			TextBox val = ((IEnumerable)((Control)item2).Controls).OfType<TextBox>().First((TextBox t) => ((Control)t).Name.StartsWith("txtBikeName"));
+			string text8 = (string.IsNullOrEmpty(((Control)val).Text.Trim()) ? text7 : ((Control)val).Text.Trim());
+			List<string> list = ((Control)((IEnumerable)((Control)item2).Controls).OfType<TextBox>().First((TextBox t) => ((Control)t).Name.StartsWith("txtBikePath"))).Text.Split(new char[1] { ';' }, StringSplitOptions.RemoveEmptyEntries).ToList();
+			if (list.Count == 0)
+			{
+				((TextBoxBase)txtLog).AppendText("⚠ No files selected for '" + text8 + "', skipping." + Environment.NewLine);
+				continue;
+			}
+			string text9 = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+			Directory.CreateDirectory(text9);
+			bool flag = false;
+			foreach (string item3 in list)
+			{
+				string text10 = Path.GetFileNameWithoutExtension(item3).ToLowerInvariant();
+				string extension2 = Path.GetExtension(item3);
+				string path2;
+				if (text10.Contains("plastics"))
+				{
+					string text11 = (text10.EndsWith("_n") ? "_n" : (text10.EndsWith("_r") ? "_r" : (text10.EndsWith("_s") ? "_s" : "")));
+					path2 = value.Item1 + text11 + extension2;
+				}
+				else if (text10.Contains("metals"))
+				{
+					string text12 = (text10.EndsWith("_n") ? "_n" : (text10.EndsWith("_r") ? "_r" : (text10.EndsWith("_s") ? "_s" : "")));
+					path2 = value.Item2 + text12 + extension2;
+				}
+				else
+				{
+					path2 = Path.GetFileName(item3);
+				}
+				File.Copy(item3, Path.Combine(text9, path2), overwrite: true);
+				flag = true;
+			}
+			if (!flag)
+			{
+				((TextBoxBase)txtLog).AppendText("❌ No TGA files found for '" + text8 + "', skipping." + Environment.NewLine);
+				Directory.Delete(text9, recursive: true);
+			}
+			else
+			{
+				((TextBoxBase)txtLog).AppendText("--- Packing bike \"" + text8 + "\" ---" + Environment.NewLine);
+				RunScript(text, text9, text2, text8);
+				Directory.Delete(text9, recursive: true);
+			}
+		}
+	}
+
+	private void PackCustom()
+	{
+		string text = ((Control)txtPaintedExe).Text.Trim();
+		string text2 = ((Control)txtOutputDir).Text.Trim();
+		string text3 = ((Control)txtCustomTemplate).Text.Trim();
+		if (!File.Exists(text) || !Directory.Exists(text2))
+		{
+			MessageBox.Show("Invalid exe or output folder", "Error", (MessageBoxButtons)0, (MessageBoxIcon)16);
+			return;
+		}
+		if (string.IsNullOrEmpty(text3))
+		{
+			MessageBox.Show("Please enter a TGA Name in the template field.", "Error", (MessageBoxButtons)0, (MessageBoxIcon)16);
+			return;
+		}
+		foreach (Panel item in ((IEnumerable)((Control)flpCustom).Controls).OfType<Panel>())
+		{
+			string[] array = ((Control)((IEnumerable)((Control)item).Controls).OfType<TextBox>().First((TextBox t) => ((Control)t).Name.StartsWith("txtCustomPath"))).Text.Split(new char[1] { ';' }, StringSplitOptions.RemoveEmptyEntries);
+			string text4 = ((Control)((IEnumerable)((Control)item).Controls).OfType<TextBox>().First((TextBox t) => ((Control)t).Name.StartsWith("txtCustomName"))).Text.Trim();
+			if (string.IsNullOrEmpty(text4) || array.Length == 0)
+			{
+				continue;
+			}
+			string text5 = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+			Directory.CreateDirectory(text5);
+			string[] array2 = array;
+			foreach (string obj in array2)
+			{
+				string text6 = Path.GetFileNameWithoutExtension(obj).ToLowerInvariant();
+				string extension = Path.GetExtension(obj);
+				string text7 = "";
+				if (text6.EndsWith("_n"))
+				{
+					text7 = "_n";
+				}
+				else if (text6.EndsWith("_r"))
+				{
+					text7 = "_r";
+				}
+				else if (text6.EndsWith("_s"))
+				{
+					text7 = "_s";
+				}
+				string path = text3 + text7 + extension;
+				File.Copy(obj, Path.Combine(text5, path), overwrite: true);
+			}
+			((TextBoxBase)txtLog).AppendText("--- Packing custom \"" + text4 + "\" ---" + Environment.NewLine);
+			RunScript(text, text5, text2, text4);
+			Directory.Delete(text5, recursive: true);
+		}
+	}
+
+	private void RiderPreview_Click(object sender, EventArgs e)
+	private void RunScript(string paintEdExe, string tgaDir, string outputFolder, string packName)
+	{
+		string text = Path.Combine(Application.StartupPath, "inject.ps1");
+		ProcessStartInfo processStartInfo = new ProcessStartInfo();
+		processStartInfo.FileName = "powershell.exe";
+		processStartInfo.Arguments = "-NoProfile -ExecutionPolicy Bypass -File \"" + text + "\" -PaintEdExe \"" + paintEdExe + "\" -TgaFolder \"" + tgaDir + "\" -OutputFolder \"" + outputFolder + "\" -PackName \"" + packName + "\"";
+		processStartInfo.RedirectStandardOutput = true;
+		processStartInfo.RedirectStandardError = true;
+		processStartInfo.UseShellExecute = false;
+		processStartInfo.CreateNoWindow = true;
+		using Process process = Process.Start(processStartInfo);
+		string text2 = process.StandardOutput.ReadToEnd();
+		string text3 = process.StandardError.ReadToEnd();
+		process.WaitForExit();
+		((TextBoxBase)txtLog).AppendText(text2);
+		if (!string.IsNullOrEmpty(text3))
+		{
+			((TextBoxBase)txtLog).AppendText(text3);
+		}
+		((TextBoxBase)txtLog).AppendText($"[Exit code: {process.ExitCode}]{Environment.NewLine}");
+	}
+(exit 0)
