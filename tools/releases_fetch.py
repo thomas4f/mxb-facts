@@ -26,8 +26,11 @@ For every tool with a card, the newest release is compared with its newest card:
 release's files have hashes, none of them is one the card lists, and its version differs. Tools without a
 card are compared with the previous run only. The result goes to the run's summary
 ($GITHUB_STEP_SUMMARY, or the terminal), and registry/releases.json is only rewritten when a
-release changed, so a tool's "seen" date is when that release was first seen. With NEWER_OUT set,
-the releases newer than their card are also written there as JSON, for tools/recheck_issues.py.
+release changed, so a tool's "seen" date is when that release was first seen. The same file in two
+places (a GitHub release and the mods-site page that links to it) is one newer release. A MediaFire
+file that was removed is noted as gone, not as a place that couldn't be read. With NEWER_OUT set,
+the releases newer than their card, and the tools whose card is their newest release, are also
+written there as JSON, for tools/recheck_issues.py.
 
 The "Update inventory" workflow runs it every day, after tools/mxbmods_fetch.py.
 By hand:  python3 -I tools/releases_fetch.py
@@ -140,7 +143,13 @@ def from_mods_site(key, post):
 
 
 def from_mediafire(url):
-    t = get_text(url)
+    try:
+        t = get_text(url)
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            # MediaFire answers 404 for a file that was removed: the place holds no release now.
+            return {'source': 'mediafire', 'version': None, 'date': None, 'url': url, 'gone': True, 'files': []}
+        raise
     name = re.search(r'<div class="filename">\s*([^<]+?)\s*</div>', t) or re.search(r'<title>\s*([^<]+?)\s*-\s*MediaFire', t)
     size = re.search(r'Download \(([\d.]+\s*[KMG]B)\)', t)
     date = re.search(r'Uploaded:\s*<span>\s*([\d-]+)', t)
@@ -219,6 +228,23 @@ def read_link(url):
     return from_link(url)
 
 
+def newer_than_card(slug, e, card, seen):
+    """The releases in seen (place -> release) that none of the card's files match, one per release: the same file
+    found in two places (a GitHub release and the mods-site page that links to it) counts once, under the first place,
+    which is GitHub's when there is one, since it carries the version."""
+    known = {str(f.get('sha256', '')).lower() for f in card.get('files', [])}
+    found, counted = [], set()
+    for place, rel in seen.items():
+        hashes = {(f['sha256'] or '').lower() for f in rel['files']} - {''}
+        # Only a file with a known hash can show the card is behind (Mega and Drive give none).
+        if hashes and not (hashes & known) and rel.get('version') != card.get('version') and not (hashes & counted):
+            counted |= hashes
+            found.append({'tool': slug, 'name': e['name'], 'card': e['cards'][-1], 'card_version': card.get('version'),
+                          'place': place, 'version': rel.get('version') or (rel['files'][0]['name'] if rel['files'] else ''),
+                          'url': rel.get('url') or '', 'date': rel.get('date') or ''})
+    return found
+
+
 def same_files(a, b):
     key = lambda r: [(f['name'], f['size']) for f in r['files']] + [r.get('date'), r.get('version')]
     return key(a) == key(b)
@@ -237,7 +263,7 @@ def main():
                 rp.parse(r.read().decode('utf-8', 'replace').splitlines())
             if not rp.can_fetch(UA, site + '/wp-json/wp/v2/media'):
                 sys.exit('robots.txt of ' + site + ' does not allow ' + UA + ' to read /wp-json/; nothing fetched')
-    tools, report, failed, newer = {}, [], [], []
+    tools, report, failed, newer, current = {}, [], [], [], []
     for slug, e in sorted(reg.items()):
         places = []
         if e.get('github'):
@@ -277,17 +303,18 @@ def main():
                 report.append('%s: %s changed (%s)' % (slug, place, describe(rel)))
         if seen:
             tools[slug] = seen
+        for place, rel in seen.items():
+            if rel.get('gone'):
+                report.append('%s: download gone (%s): %s' % (slug, place, rel['url']))
         if e['cards']:
             card = yaml.safe_load(open(ROOT + 'cards/' + e['cards'][-1]))
-            known = {str(f.get('sha256', '')).lower() for f in card.get('files', [])}
-            for place, rel in seen.items():
-                hashes = {(f['sha256'] or '').lower() for f in rel['files']} - {''}
-                # Only a file with a known hash can show the card is behind (Mega and Drive give none).
-                if hashes and not (hashes & known) and rel.get('version') != card.get('version'):
-                    report.append('%s: newer than its card (%s, version %s): %s' % (slug, e['cards'][-1], card.get('version'), describe(rel)))
-                    newer.append({'tool': slug, 'name': e['name'], 'card': e['cards'][-1], 'card_version': card.get('version'),
-                                  'place': place, 'version': rel.get('version') or (rel['files'][0]['name'] if rel['files'] else ''),
-                                  'url': rel.get('url') or '', 'date': rel.get('date') or ''})
+            found = newer_than_card(slug, e, card, seen)
+            for n in found:
+                report.append('%s: newer than its card (%s, version %s): %s' % (slug, e['cards'][-1], card.get('version'), describe(seen[n['place']])))
+            newer += found
+            # Every place was read and none is ahead of the card: a re-check issue still open for this tool is out of date.
+            if not found and not any(f.startswith(slug + ' (') for f in failed):
+                current.append(slug)
     summary = ['## Releases', '']
     summary += ['- ' + r for r in report] or ['No new release since the last run, and every card matches its newest release.']
     if failed:
@@ -296,10 +323,11 @@ def main():
     if os.environ.get('GITHUB_STEP_SUMMARY'):
         open(os.environ['GITHUB_STEP_SUMMARY'], 'a').write(text)
     print(text)
-    # The releases newer than their card, for tools/recheck_issues.py (the workflow opens a re-check issue for each).
+    # For tools/recheck_issues.py: the releases newer than their card (it opens a re-check issue for each), and the tools
+    # whose card is their newest release (it closes a re-check issue still open for one of them).
     if os.environ.get('NEWER_OUT'):
         with open(os.environ['NEWER_OUT'], 'w') as f:
-            json.dump(newer, f, indent=1, ensure_ascii=False)
+            json.dump({'newer': newer, 'current': current}, f, indent=1, ensure_ascii=False)
     if tools != old:
         with open(OUT, 'w') as f:
             json.dump({'note': 'The newest release seen in each place a tool publishes, written by tools/releases_fetch.py. '
