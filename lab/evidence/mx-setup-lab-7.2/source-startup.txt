@@ -1,0 +1,45 @@
+$ cat -n source/src/lab.c | sed -n '718,760p'
+   718	EXPORT char *GetModID(void) { static char id[] = "mxbikes"; return id; }
+   719	EXPORT int GetModDataVersion(void) { return 8; }
+   720	EXPORT int GetInterfaceVersion(void) { return 9; }
+   721	#endif
+   722	
+   723	EXPORT int Startup(char *_szSavePath) {
+   724	    size_t n;
+   725	    char sub[MAX_PATH];
+   726	    snprintf(g_dir, sizeof g_dir, "%s", _szSavePath ? _szSavePath : "");
+   727	    n = strlen(g_dir);
+   728	    if (n && g_dir[n - 1] != '\\' && g_dir[n - 1] != '/') strncat(g_dir, "\\", sizeof g_dir - n - 1);
+   729	    snprintf(g_root, sizeof g_root, "%s", g_dir);
+   730	#ifdef LAB_EMBEDDED
+   731	    {   /* reprend les rapports et l'historique de MX Setup Lab */
+   732	        char ancien[MAX_PATH], nouveau[MAX_PATH];
+   733	        snprintf(ancien, sizeof ancien, "%ssuspension_lab", g_dir);
+   734	        snprintf(nouveau, sizeof nouveau, "%smxb_garage", g_dir);
+   735	        if (GetFileAttributesA(nouveau) == INVALID_FILE_ATTRIBUTES && GetFileAttributesA(ancien) != INVALID_FILE_ATTRIBUTES)
+   736	            MoveFileA(ancien, nouveau);
+   737	    }
+   738	    g_haveFont = 1;
+   739	#else
+   740	    {   /* retour de MXB Garage : reprend ses rapports, son historique et ses valeurs */
+   741	        char ancien[MAX_PATH], nouveau[MAX_PATH];
+   742	        snprintf(ancien, sizeof ancien, "%smxb_garage", g_dir);
+   743	        snprintf(nouveau, sizeof nouveau, "%ssuspension_lab", g_dir);
+   744	        if (GetFileAttributesA(nouveau) == INVALID_FILE_ATTRIBUTES && GetFileAttributesA(ancien) != INVALID_FILE_ATTRIBUTES)
+   745	            MoveFileA(ancien, nouveau);
+   746	    }
+   747	#endif
+   748	    strncat(g_dir, LAB_DIR, sizeof g_dir - strlen(g_dir) - 1);
+   749	    CreateDirectoryA(g_dir, NULL);
+   750	    snprintf(sub, sizeof sub, "%srapports", g_dir); CreateDirectoryA(sub, NULL);
+   751	    snprintf(sub, sizeof sub, "%stelemetrie", g_dir); CreateDirectoryA(sub, NULL);
+   752	    load_config();
+   753	    sl_buffer_init(&g_buf, 0.3f, 0.3f);
+   754	    return 0; /* 0 = télémétrie à 100 Hz */
+   755	}
+   756	
+   757	EXPORT void Shutdown(void) {
+   758	    if (g_onTrack) finish_test();
+   759	    close_raw();
+   760	    sl_buffer_free(&g_buf);
+(exit 0)

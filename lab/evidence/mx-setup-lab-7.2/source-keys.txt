@@ -1,0 +1,26 @@
+$ cat -n source/src/lab.c | sed -n '902,925p'
+   902	    DWORD pid = 0;
+   903	    HWND h = GetForegroundWindow();
+   904	    int down;
+   905	    if (h) GetWindowThreadProcessId(h, &pid);
+   906	    down = (pid == GetCurrentProcessId()) && (GetAsyncKeyState(vk) & 0x8000);
+   907	    /* Ctrl/Alt/Maj enfoncé : touche réservée à un autre mod (ex. Ctrl+F8 menu Moteur) */
+   908	    if ((GetAsyncKeyState(VK_CONTROL) | GetAsyncKeyState(VK_MENU) | GetAsyncKeyState(VK_SHIFT)) & 0x8000) {
+   909	        if (down) g_keyPrev[idx] = 1;   /* on ignore jusqu'au relâchement */
+   910	        return 0;
+   911	    }
+   912	    if (down && !g_keyPrev[idx]) { g_keyPrev[idx] = 1; return 1; }
+   913	    if (!down) g_keyPrev[idx] = 0;
+   914	    return 0;
+   915	}
+   916	
+   917	/* UTF-8 (Latin-1) -> CP1252 pour la police du jeu */
+   918	static void to_cp1252(char *str) {
+   919	    unsigned char *rd = (unsigned char *)str, *wr = (unsigned char *)str;
+   920	    while (*rd) {
+   921	        if ((rd[0] == 0xC2 || rd[0] == 0xC3) && rd[1]) { *wr++ = (unsigned char)(rd[0] == 0xC3 ? rd[1] + 0x40 : rd[1]); rd += 2; }
+   922	        else if (*rd >= 0x80) rd++;
+   923	        else *wr++ = *rd++;
+   924	    }
+   925	    *wr = 0;
+(exit 0)

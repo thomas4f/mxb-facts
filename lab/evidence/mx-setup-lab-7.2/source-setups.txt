@@ -1,0 +1,165 @@
+$ cat -n source/src/lab.c | sed -n '360,522p'
+   360	
+   361	/* ================= fichiers de réglage du Garage (.stt / .stp) =================
+   362	 * profiles\<profil>\setups\common\<moto>\<nom>.stp  (« * » devant le nom = toutes pistes)
+   363	 * profiles\<profil>\setups\<piste>\<moto>\<nom>.stp (sinon)
+   364	 * Le .stt est l'état laissé dans le Garage en sortant en piste ; le .stp, la version sauvegardée. */
+   365	static unsigned char g_stpBuf[STP_SIZE];
+   366	static const StpMap *g_stpMap = NULL;
+   367	static char g_stpDir[MAX_PATH] = "";       /* dossier du réglage en cours */
+   368	static char g_stpBase[100] = "";           /* nom sans « * » ni « _autoN » */
+   369	static char g_autoMsg[160] = "";           /* réglage _auto créé après le dernier test */
+   370	static char g_autoName[120] = "", g_autoBike[100] = "";   /* nom du dernier _auto et sa moto */
+   371	
+   372	static void setup_name(const char *raw, char *name, size_t n, int *common) {
+   373	    while (*raw == ':' || *raw == '\\' || *raw == '/') raw++;
+   374	    *common = (*raw == '*');
+   375	    if (*common) raw++;
+   376	    snprintf(name, n, "%s", raw);
+   377	    { size_t l = strlen(name); if (l > 4 && _stricmp(name + l - 4, ".stp") == 0) name[l - 4] = 0; }
+   378	}
+   379	
+   380	static int read_file240(const char *path, unsigned char *buf) {
+   381	    FILE *f = fopen(path, "rb");
+   382	    int n;
+   383	    if (!f) return 0;
+   384	    n = (int)fread(buf, 1, STP_SIZE + 1, f);
+   385	    fclose(f);
+   386	    return n == STP_SIZE;
+   387	}
+   388	
+   389	/* ressemblance entre le nom de la moto en jeu et le nom du dossier (mots de 3 lettres ou plus) */
+   390	static int name_score(const char *folder) {
+   391	    char nm[100], f[100], *t, *ctx = NULL;
+   392	    int sc = 0, i;
+   393	    snprintf(nm, sizeof nm, "%s", g_event.m_szBikeName);
+   394	    snprintf(f, sizeof f, "%s", folder);
+   395	    for (i = 0; f[i]; i++) f[i] = (char)tolower((unsigned char)f[i]);
+   396	    for (i = 0; nm[i]; i++) nm[i] = (char)tolower((unsigned char)nm[i]);
+   397	    t = nm;
+   398	    while (*t) {                                              /* mot par mot */
+   399	        char *e = t;
+   400	        while (*e && *e != ' ' && *e != '_') e++;
+   401	        if (e - t >= 3) {                                     /* mots en chiffres seuls (450, 2023) : pas assez précis */
+   402	            char c = *e, *q = t; int lettre = 0;
+   403	            for (; q < e; q++) if (isalpha((unsigned char)*q)) lettre = 1;
+   404	            *e = 0; if (lettre && strstr(f, t)) sc += (int)(e - t); *e = c;
+   405	        }
+   406	        t = *e ? e + 1 : e;
+   407	    }
+   408	    (void)ctx;
+   409	    return sc;
+   410	}
+   411	
+   412	/* cherche <nom>.<ext> pour la moto en cours dans tous les profils ; garde le plus récent.
+   413	   Le dossier de la moto = son identifiant (m_szBikeID). Sinon : le dossier dont le nom ressemble
+   414	   le plus au nom de la moto. Si plusieurs motos ont ce réglage et qu'on ne sait pas laquelle : rien. */
+   415	static int find_setup(const char *name, int common, const char *ext, char *out, size_t n) {
+   416	    WIN32_FIND_DATAA fp, fb;
+   417	    HANDLE hp, hb;
+   418	    char pat[MAX_PATH], cand[MAX_PATH], folder[100], firstDir[100] = "";
+   419	    FILETIME best = {0, 0};
+   420	    int found = 0, bestSc = -1, dirs = 0;
+   421	    snprintf(folder, sizeof folder, "%s", common ? "common" : g_event.m_szTrackID);
+   422	    snprintf(pat, sizeof pat, "%sprofiles\\*", g_root);
+   423	    hp = FindFirstFileA(pat, &fp);
+   424	    if (hp == INVALID_HANDLE_VALUE) return 0;
+   425	    do {
+   426	        if (!(fp.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || fp.cFileName[0] == '.') continue;
+   427	        snprintf(pat, sizeof pat, "%sprofiles\\%s\\setups\\%s\\*", g_root, fp.cFileName, folder);
+   428	        hb = FindFirstFileA(pat, &fb);
+   429	        if (hb == INVALID_HANDLE_VALUE) continue;
+   430	        do {
+   431	            WIN32_FILE_ATTRIBUTE_DATA fa;
+   432	            unsigned char b[STP_SIZE];
+   433	            char id[33];
+   434	            int sc;
+   435	            if (!(fb.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || fb.cFileName[0] == '.') continue;
+   436	            snprintf(cand, sizeof cand, "%sprofiles\\%s\\setups\\%s\\%s\\%s.%s", g_root, fp.cFileName, folder, fb.cFileName, name, ext);
+   437	            if (!GetFileAttributesExA(cand, GetFileExInfoStandard, &fa) || !read_file240(cand, b) || !stp_valid(b, STP_SIZE)) continue;
+   438	            memcpy(id, b + 6, 32); id[32] = 0;
+   439	            if (g_event.m_szBikeID[0] && (_stricmp(id, g_event.m_szBikeID) == 0 || _stricmp(fb.cFileName, g_event.m_szBikeID) == 0)) sc = 100000;
+   440	            else if (_stricmp(id, fb.cFileName) == 0) sc = name_score(fb.cFileName);
+   441	            else continue;
+   442	            if (_stricmp(firstDir, fb.cFileName) != 0) { if (!firstDir[0]) snprintf(firstDir, sizeof firstDir, "%s", fb.cFileName); else dirs = 2; }
+   443	            if (!dirs) dirs = 1;
+   444	            if (sc > bestSc || (sc == bestSc && CompareFileTime(&fa.ftLastWriteTime, &best) > 0)) {
+   445	                bestSc = sc; best = fa.ftLastWriteTime; found = 1;
+   446	                snprintf(out, n, "%s", cand);
+   447	            }
+   448	        } while (FindNextFileA(hb, &fb));
+   449	        FindClose(hb);
+   450	    } while (FindNextFileA(hp, &fp));
+   451	    FindClose(hp);
+   452	    if (found && bestSc == 0 && dirs > 1) return 0;          /* plusieurs motos, impossible de choisir */
+   453	    return found;
+   454	}
+   455	
+   456	/* À la sortie du stand : lit les vraies valeurs du Garage */
+   457	static void garage_read(void) {
+   458	    char name[100], path[MAX_PATH];
+   459	    int common, k, n;
+   460	    float v[SL_F_N];
+   461	    int kn[SL_F_N];
+   462	    g_stpMap = NULL; g_stpDir[0] = 0;
+   463	    setup_name(g_setup, name, sizeof name, &common);
+   464	    if (!name[0]) return;
+   465	    if (!find_setup(name, common, "stt", path, sizeof path) && !find_setup(name, common, "stp", path, sizeof path)) return;
+   466	    if (!read_file240(path, g_stpBuf)) return;
+   467	    if (!stp_valid(g_stpBuf, STP_SIZE)) return;
+   468	    g_stpMap = stp_map_for(g_stpBuf, STP_SIZE);
+   469	    if (!g_stpMap) g_stpMap = stp_generic();               /* moto pas calibrée : mode universel */
+   470	    { char *sl = strrchr(path, '\\'); if (sl) { *sl = 0; snprintf(g_stpDir, sizeof g_stpDir, "%s", path); } }
+   471	    /* nom de base sans _autoN */
+   472	    snprintf(g_stpBase, sizeof g_stpBase, "%s", name);
+   473	    { char *a = strstr(g_stpBase, "_auto"); if (a) *a = 0; }
+   474	    if (stp_is_generic(g_stpMap)) {
+   475	        snprintf(g_baseMsg, sizeof g_baseMsg, "Reglage %s trouve (mode universel : changements en clics/crans)", name);
+   476	        return;
+   477	    }
+   478	    memset(kn, 0, sizeof kn);
+   479	    n = stp_decode(g_stpMap, g_stpBuf, v, kn);
+   480	    for (k = 0; k < SL_F_N; k++) if (kn[k] && is_edit(k)) { g_base[k] = v[k]; g_known[k] = 1; }
+   481	    if (n) { base_save(); snprintf(g_baseMsg, sizeof g_baseMsg, "Valeurs lues dans le Garage (%s)", name); }
+   482	}
+   483	
+   484	/* Après un test : crée <base>_autoN.stp avec le changement conseillé */
+   485	static void garage_write_auto(const SLResult *r) {
+   486	    unsigned char b[STP_SIZE];
+   487	    char path[MAX_PATH], nm[120], a1[32], a2[32];
+   488	    int k = r->next, i;
+   489	    FILE *f;
+   490	    float nv;
+   491	    g_autoMsg[0] = 0; g_autoName[0] = 0;
+   492	    if (!g_autoStp || !g_stpMap || !g_stpDir[0] || k < 0 || r->kind[k] != 1 || !is_edit(k)) return;
+   493	    nv = clampv(k, g_base[k] + r->delta[k]);
+   494	    memcpy(b, g_stpBuf, STP_SIZE);
+   495	    if (g_known[k] && !stp_is_generic(g_stpMap)) {
+   496	        if (!stp_set(g_stpMap, b, k, nv)) return;
+   497	        fmt_val(k, g_base[k], a1, sizeof a1); fmt_val(k, nv, a2, sizeof a2);
+   498	    } else {                                                  /* mode universel : écart en crans */
+   499	        int lim = (k == SL_F_FORK_SPRING || k == SL_F_SHOCK_SPRING) ? 3 : 0;
+   500	        int n = stp_shift(stp_is_generic(g_stpMap) ? g_stpMap : stp_generic(), b, k, r->delta[k], lim);
+   501	        if (!n) return;
+   502	        snprintf(a1, sizeof a1, "actuel");
+   503	        if (!strcmp(BD[k].unit, "clics") || k == SL_F_SHOCK_PRE || k == SL_F_GEARING) fmt_delta(k, r->delta[k], a2, sizeof a2);
+   504	        else snprintf(a2, sizeof a2, "%+d cran%s", n, (n > 1 || n < -1) ? "s" : "");
+   505	    }
+   506	    for (i = 1; i < 100; i++) {
+   507	        snprintf(nm, sizeof nm, "%s_auto%d", g_stpBase, i);
+   508	        snprintf(path, sizeof path, "%s\\%s.stp", g_stpDir, nm);
+   509	        if (GetFileAttributesA(path) == INVALID_FILE_ATTRIBUTES) break;
+   510	    }
+   511	    if (i >= 100) return;
+   512	    f = fopen(path, "wb");
+   513	    if (!f) return;
+   514	    fwrite(b, 1, STP_SIZE, f);
+   515	    fclose(f);
+   516	    snprintf(g_autoName, sizeof g_autoName, "%s", nm);
+   517	    snprintf(g_autoBike, sizeof g_autoBike, "%s", g_event.m_szBikeName);
+   518	    snprintf(g_autoMsg, sizeof g_autoMsg, "Reglage pret : %s (%s %s %s -> %s). Choisis-le dans Actuel au stand.",
+   519	             nm, k >= SL_F_OFFSET ? (k == SL_F_GEARING ? "Couronne" : "Autres") : k >= SL_F_SHOCK_SPRING ? "Amort." : "Fourche",
+   520	             k == SL_F_GEARING ? "" : BD[k].lab, a1, a2);
+   521	}
+   522	
+(exit 0)

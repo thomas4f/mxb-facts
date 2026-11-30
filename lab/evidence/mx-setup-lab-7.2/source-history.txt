@@ -1,0 +1,31 @@
+$ cat -n source/src/lab.c | sed -n '662,690p'
+   662	        fprintf(f, "fais 3-4 tours, F9 (ou rentre au stand) puis compare dans historique.csv.\n");
+   663	        fclose(f);
+   664	    }
+   665	
+   666	    /* historique (séparateur ; et virgule décimale pour Excel FR) */
+   667	    snprintf(path, sizeof path, "%shistorique.csv", g_dir);
+   668	    {
+   669	        int exists = GetFileAttributesA(path) != INVALID_FILE_ATTRIBUTES;
+   670	        if (exists) {   /* ancien format (v1) : on le met de côté */
+   671	            char head[512] = "";
+   672	            FILE *h = fopen(path, "r");
+   673	            if (h) { if (!fgets(head, sizeof head, h)) head[0] = 0; fclose(h); }
+   674	            if (!strstr(head, "guidonnage_s")) {
+   675	                char old[MAX_PATH];
+   676	                snprintf(old, sizeof old, "%shistorique_ancien.csv", g_dir);
+   677	                DeleteFileA(old);
+   678	                MoveFileA(path, old);
+   679	                exists = 0;
+   680	            }
+   681	        }
+   682	        f = fopen(path, "a");
+   683	        if (f) {
+   684	            char v[16][24];
+   685	            if (!exists)
+   686	                fprintf(f, "\xEF\xBB\xBF" "date;moto;piste;reglage;test;roulage_s;tours;meilleur_tour;meilleur_tour_ms;score;sag_av;sag_ar;assiette_av;assiette_ar;max_av;max_ar;talon_av;talon_ar;sauts;osc_av;osc_ar;ecrasement_av;ecrasement_ar;guidonnage_s;wheelings;patinage_pct;rupteur_pct;vitesse_virage;chutes;prochain_reglage;conseil\n");
+   687	            fr(v[0], 24, g_res.rideTime, 0); fr(v[1], 24, g_res.score, 0);
+   688	            fr(v[2], 24, g_res.sagStatic[0] * 100, 1); fr(v[3], 24, g_res.sagStatic[1] * 100, 1);
+   689	            fr(v[4], 24, g_res.sagDyn[0] * 100, 1); fr(v[5], 24, g_res.sagDyn[1] * 100, 1);
+   690	            fr(v[6], 24, g_res.maxUse[0] * 100, 1); fr(v[7], 24, g_res.maxUse[1] * 100, 1);
+(exit 0)

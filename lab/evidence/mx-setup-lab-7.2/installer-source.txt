@@ -1,0 +1,308 @@
+$ cat -n source/installer.c
+     1	/* Installateur de MX Setup Lab (cross6200) : réglages seuls, ne touche pas à MXB Engine & Tyre Damage. */
+     2	#define UNICODE
+     3	#define _UNICODE
+     4	#define WIN32_LEAN_AND_MEAN
+     5	#include <windows.h>
+     6	#include <shlobj.h>
+     7	#include <shellapi.h>
+     8	#include <wchar.h>
+     9	#include <tlhelp32.h>
+    10	#include "installer_payload.h"
+    11	
+    12	#define TITLE L"MX Setup Lab - Installation"
+    13	
+    14	static int exists(const wchar_t *p) { return GetFileAttributesW(p) != INVALID_FILE_ATTRIBUTES; }
+    15	
+    16	static int is_game_dir(const wchar_t *dir) {
+    17	    wchar_t p[MAX_PATH];
+    18	    swprintf(p, MAX_PATH, L"%ls\\mxbikes.exe", dir);
+    19	    return exists(p);
+    20	}
+    21	
+    22	/* lit libraryfolders.vdf de Steam pour trouver les autres bibliothèques */
+    23	static int find_in_vdf(const wchar_t *steam, wchar_t *out) {
+    24	    wchar_t vdf[MAX_PATH];
+    25	    HANDLE h;
+    26	    char buf[65536];
+    27	    DWORD n = 0;
+    28	    char *p;
+    29	    swprintf(vdf, MAX_PATH, L"%ls\\steamapps\\libraryfolders.vdf", steam);
+    30	    h = CreateFileW(vdf, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
+    31	    if (h == INVALID_HANDLE_VALUE) return 0;
+    32	    ReadFile(h, buf, sizeof buf - 1, &n, NULL);
+    33	    CloseHandle(h);
+    34	    buf[n] = 0;
+    35	    for (p = buf; (p = strstr(p, "\"path\"")) != NULL; p += 6) {
+    36	        char lib[MAX_PATH], *q = strchr(p + 6, '"'), *e;
+    37	        int i = 0;
+    38	        wchar_t wl[MAX_PATH];
+    39	        if (!q) break;
+    40	        q++;
+    41	        e = strchr(q, '"');
+    42	        if (!e) break;
+    43	        while (q < e && i < MAX_PATH - 1) {           /* "D:\\SteamLibrary" -> D:\SteamLibrary */
+    44	            if (q[0] == '\\' && q[1] == '\\') q++;
+    45	            lib[i++] = *q++;
+    46	        }
+    47	        lib[i] = 0;
+    48	        MultiByteToWideChar(CP_UTF8, 0, lib, -1, wl, MAX_PATH);
+    49	        swprintf(out, MAX_PATH, L"%ls\\steamapps\\common\\MX Bikes", wl);
+    50	        if (is_game_dir(out)) return 1;
+    51	    }
+    52	    return 0;
+    53	}
+    54	
+    55	static int find_game(wchar_t *out) {
+    56	    wchar_t steam[MAX_PATH];
+    57	    DWORD sz = sizeof steam;
+    58	    static const wchar_t *guess[] = {
+    59	        L"C:\\Program Files (x86)\\Steam\\steamapps\\common\\MX Bikes",
+    60	        L"C:\\Program Files\\Steam\\steamapps\\common\\MX Bikes",
+    61	        L"C:\\Program Files (x86)\\MX Bikes",
+    62	        L"C:\\Program Files\\MX Bikes",
+    63	        L"D:\\SteamLibrary\\steamapps\\common\\MX Bikes",
+    64	        L"E:\\SteamLibrary\\steamapps\\common\\MX Bikes"
+    65	    };
+    66	    int i;
+    67	    if (RegGetValueW(HKEY_CURRENT_USER, L"Software\\Valve\\Steam", L"SteamPath", RRF_RT_REG_SZ, NULL, steam, &sz) == ERROR_SUCCESS) {
+    68	        wchar_t *c;
+    69	        for (c = steam; *c; c++) if (*c == L'/') *c = L'\\';
+    70	        swprintf(out, MAX_PATH, L"%ls\\steamapps\\common\\MX Bikes", steam);
+    71	        if (is_game_dir(out)) return 1;
+    72	        if (find_in_vdf(steam, out)) return 1;
+    73	    }
+    74	    for (i = 0; i < (int)(sizeof guess / sizeof guess[0]); i++) {
+    75	        wcscpy(out, guess[i]);
+    76	        if (is_game_dir(out)) return 1;
+    77	    }
+    78	    return 0;
+    79	}
+    80	
+    81	static int browse(wchar_t *out) {
+    82	    BROWSEINFOW bi;
+    83	    LPITEMIDLIST pid;
+    84	    ZeroMemory(&bi, sizeof bi);
+    85	    bi.lpszTitle = L"Choisis le dossier d'installation de MX Bikes (celui qui contient mxbikes.exe)";
+    86	    bi.ulFlags = BIF_RETURNONLYFSDIRS | BIF_NEWDIALOGSTYLE;
+    87	    pid = SHBrowseForFolderW(&bi);
+    88	    if (!pid) return 0;
+    89	    SHGetPathFromIDListW(pid, out);
+    90	    CoTaskMemFree(pid);
+    91	    return 1;
+    92	}
+    93	
+    94	/* 0 = ok, sinon code d'erreur Windows */
+    95	static DWORD write_file(const wchar_t *path, const unsigned char *data, unsigned long len) {
+    96	    HANDLE h = CreateFileW(path, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+    97	    DWORD w = 0;
+    98	    if (h == INVALID_HANDLE_VALUE) return GetLastError();
+    99	    if (!WriteFile(h, data, len, &w, NULL) || w != len) { DWORD e = GetLastError(); CloseHandle(h); return e ? e : 1; }
+   100	    CloseHandle(h);
+   101	    return 0;
+   102	}
+   103	
+   104	static void relaunch_admin(const wchar_t *game, const wchar_t *mode) {
+   105	    wchar_t self[MAX_PATH], args[MAX_PATH * 2];
+   106	    SHELLEXECUTEINFOW se;
+   107	    GetModuleFileNameW(NULL, self, MAX_PATH);
+   108	    swprintf(args, MAX_PATH * 2, L"%ls \"%ls\"", mode, game);
+   109	    ZeroMemory(&se, sizeof se);
+   110	    se.cbSize = sizeof se;
+   111	    se.lpVerb = L"runas";
+   112	    se.lpFile = self;
+   113	    se.lpParameters = args;
+   114	    se.nShow = SW_SHOWNORMAL;
+   115	    ShellExecuteExW(&se);
+   116	}
+   117	
+   118	static void err_box(DWORD e, const wchar_t *what) {
+   119	    wchar_t msg[1024];
+   120	    if (e == ERROR_SHARING_VIOLATION || e == ERROR_LOCK_VIOLATION)
+   121	        swprintf(msg, 1024, L"Impossible d'écrire %ls : MX Bikes est ouvert.\n\nFerme le jeu puis relance l'installation.", what);
+   122	    else
+   123	        swprintf(msg, 1024, L"Impossible d'écrire %ls (erreur %lu).", what, (unsigned long)e);
+   124	    MessageBoxW(NULL, msg, TITLE, MB_ICONERROR);
+   125	}
+   126	
+   127	
+   128	static int game_running(void) {
+   129	    PROCESSENTRY32W pe;
+   130	    HANDLE h = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+   131	    int found = 0;
+   132	    if (h == INVALID_HANDLE_VALUE) return 0;
+   133	    pe.dwSize = sizeof pe;
+   134	    if (Process32FirstW(h, &pe)) do { if (_wcsicmp(pe.szExeFile, L"mxbikes.exe") == 0) found = 1; } while (!found && Process32NextW(h, &pe));
+   135	    CloseHandle(h);
+   136	    return found;
+   137	}
+   138	
+   139	static void make_parents(const wchar_t *path) {
+   140	    wchar_t tmp[MAX_PATH], *p;
+   141	    wcscpy(tmp, path);
+   142	    for (p = tmp + 3; *p; p++) if (*p == L'\\') { *p = 0; CreateDirectoryW(tmp, NULL); *p = L'\\'; }
+   143	}
+   144	
+   145	static void delete_tree(const wchar_t *dir) {
+   146	    wchar_t buf[MAX_PATH + 2];
+   147	    SHFILEOPSTRUCTW op;
+   148	    if (!exists(dir)) return;
+   149	    ZeroMemory(buf, sizeof buf);
+   150	    wcscpy(buf, dir);                      /* double zéro final obligatoire */
+   151	    ZeroMemory(&op, sizeof op);
+   152	    op.wFunc = FO_DELETE; op.pFrom = buf;
+   153	    op.fFlags = FOF_NOCONFIRMATION | FOF_NOERRORUI | FOF_SILENT;
+   154	    SHFileOperationW(&op);
+   155	}
+   156	
+   157	/* une version perso de MXBMRP3 avec la casse intégrée doublerait la casse */
+   158	static int custom_mrp(const wchar_t *game) {
+   159	    wchar_t p[MAX_PATH];
+   160	    HANDLE h; DWORD sz, n = 0; char *buf; int found = 0; DWORD k;
+   161	    const char *pat = "MxbCasse_LireEtat"; DWORD pl = 17;
+   162	    swprintf(p, MAX_PATH, L"%ls\\plugins\\mxbmrp3.dlo", game);
+   163	    h = CreateFileW(p, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
+   164	    if (h == INVALID_HANDLE_VALUE) return 0;
+   165	    sz = GetFileSize(h, NULL);
+   166	    buf = (char *)HeapAlloc(GetProcessHeap(), 0, sz + 1);
+   167	    if (buf && ReadFile(h, buf, sz, &n, NULL)) for (k = 0; k + pl <= n && !found; k++) if (memcmp(buf + k, pat, pl) == 0) found = 1;
+   168	    if (buf) HeapFree(GetProcessHeap(), 0, buf);
+   169	    CloseHandle(h);
+   170	    return found;
+   171	}
+   172	
+   173	static void remove_desktop(void) {
+   174	    static const wchar_t *names[] = { L"Suspension Lab - Analyseur.html", L"MX Setup Lab - Analyseur.html", L"MXB Garage - Analyseur.html" };
+   175	    wchar_t desk[MAX_PATH], p[MAX_PATH];
+   176	    unsigned k;
+   177	    if (FAILED(SHGetFolderPathW(NULL, CSIDL_DESKTOPDIRECTORY, NULL, 0, desk))) return;
+   178	    for (k = 0; k < 3; k++) { swprintf(p, MAX_PATH, L"%ls\\%ls", desk, names[k]); DeleteFileW(p); }
+   179	}
+   180	
+   181	/* Retire MXB Garage (casse + réglages) : ses réglages feraient double emploi.
+   182	   La manette d'origine est remise, sauf si MXB Engine & Tyre Damage l'utilise déjà. */
+   183	static void remove_garage(const wchar_t *game) {
+   184	    wchar_t p[MAX_PATH], q[MAX_PATH], eng[MAX_PATH];
+   185	    swprintf(p, MAX_PATH, L"%ls\\plugins\\mxb_garage.dlo", game); DeleteFileW(p);
+   186	    swprintf(p, MAX_PATH, L"%ls\\plugins\\mxb_garage.dli", game); DeleteFileW(p);
+   187	    swprintf(p, MAX_PATH, L"%ls\\plugins\\mxb_garage_data", game); delete_tree(p);
+   188	    swprintf(eng, MAX_PATH, L"%ls\\plugins\\mxb_engine_damage.dli", game);
+   189	    swprintf(p, MAX_PATH, L"%ls\\plugins\\xinput64.dli", game);
+   190	    swprintf(q, MAX_PATH, L"%ls\\plugins\\xinput64.dli.off", game);
+   191	    if (!exists(eng) && exists(q) && !exists(p)) MoveFileW(q, p);
+   192	}
+   193	
+   194	static int do_install(const wchar_t *game, int elevated) {
+   195	    wchar_t p[MAX_PATH], q[MAX_PATH], docs[MAX_PATH], desk[MAX_PATH];
+   196	    DWORD e;
+   197	    unsigned i;
+   198	    int garage = 0;
+   199	
+   200	    if (game_running()) { MessageBoxW(NULL, L"MX Bikes est ouvert.\n\nFerme le jeu puis relance l'installation.", TITLE, MB_ICONWARNING); return 0; }
+   201	    swprintf(p, MAX_PATH, L"%ls\\plugins\\mxb_garage.dlo", game);
+   202	    if (exists(p)) {
+   203	        if (MessageBoxW(NULL, L"MXB Garage (casse moteur + réglages) est installé.\n\n"
+   204	                              L"MX Setup Lab fait les réglages : MXB Garage doit être retiré,\n"
+   205	                              L"sinon tout serait en double.\n\n"
+   206	                              L"OK : retirer MXB Garage et installer MX Setup Lab\n"
+   207	                              L"ANNULER : ne rien faire\n\n"
+   208	                              L"Ensuite, réinstalle MXB Engine & Tyre Damage avec son INSTALL.bat.",
+   209	                        TITLE, MB_OKCANCEL | MB_ICONQUESTION) != IDOK) return 0;
+   210	        garage = 1;
+   211	    }
+   212	
+   213	    swprintf(p, MAX_PATH, L"%ls\\plugins\\%ls", game, FILES[0].rel);
+   214	    make_parents(p);
+   215	    e = write_file(p, FILES[0].data, FILES[0].len);
+   216	    if (e == ERROR_ACCESS_DENIED && !elevated) { relaunch_admin(game, L"/install"); return 2; }
+   217	    if (e) { err_box(e, FILES[0].rel); return 0; }
+   218	    for (i = 1; i < NFILES; i++) {
+   219	        swprintf(p, MAX_PATH, L"%ls\\plugins\\%ls", game, FILES[i].rel);
+   220	        make_parents(p);
+   221	        if ((e = write_file(p, FILES[i].data, FILES[i].len)) != 0) { err_box(e, FILES[i].rel); return 0; }
+   222	    }
+   223	    if (garage) remove_garage(game);
+   224	
+   225	    if (SUCCEEDED(SHGetFolderPathW(NULL, CSIDL_PERSONAL, NULL, 0, docs))) {
+   226	        /* reprend les rapports, l'historique et les valeurs de MXB Garage */
+   227	        swprintf(p, MAX_PATH, L"%ls\\PiBoSo\\MX Bikes\\mxb_garage", docs);
+   228	        swprintf(q, MAX_PATH, L"%ls\\PiBoSo\\MX Bikes\\suspension_lab", docs);
+   229	        if (exists(p) && !exists(q)) MoveFileW(p, q);
+   230	        swprintf(p, MAX_PATH, L"%ls\\PiBoSo\\MX Bikes\\suspension_lab\\Analyseur_MX_Setup_Lab.html", docs);
+   231	        make_parents(p);
+   232	        write_file(p, P_HTML, P_HTML_len);
+   233	        swprintf(p, MAX_PATH, L"%ls\\PiBoSo\\MX Bikes\\suspension_lab\\LISEZMOI_MX_Setup_Lab.txt", docs);
+   234	        write_file(p, P_TXT, P_TXT_len);
+   235	    }
+   236	    remove_desktop();
+   237	    if (SUCCEEDED(SHGetFolderPathW(NULL, CSIDL_DESKTOPDIRECTORY, NULL, 0, desk))) {
+   238	        swprintf(p, MAX_PATH, L"%ls\\MX Setup Lab - Analyseur.html", desk);
+   239	        write_file(p, P_HTML, P_HTML_len);
+   240	    }
+   241	    MessageBoxW(NULL, garage ?
+   242	        L"MX Setup Lab est installé et MXB Garage a été retiré.\n\n"
+   243	        L"Réinstalle maintenant MXB Engine & Tyre Damage avec son INSTALL.bat.\n\n"
+   244	        L"F7 : fiche de réglage   F8 : panneau   F9 : nouveau test\n"
+   245	        L"L'analyseur est sur ton Bureau : « MX Setup Lab - Analyseur »."
+   246	        :
+   247	        L"MX Setup Lab est installé !\n\n"
+   248	        L"F7 : fiche de réglage   F8 : panneau   F9 : nouveau test\n"
+   249	        L"L'analyseur est sur ton Bureau : « MX Setup Lab - Analyseur ».",
+   250	        TITLE, MB_ICONINFORMATION);
+   251	    return 1;
+   252	}
+   253	
+   254	static int do_uninstall(const wchar_t *game, int elevated) {
+   255	    wchar_t p[MAX_PATH];
+   256	    if (game_running()) { MessageBoxW(NULL, L"MX Bikes est ouvert.\n\nFerme le jeu puis relance.", TITLE, MB_ICONWARNING); return 0; }
+   257	    swprintf(p, MAX_PATH, L"%ls\\plugins\\suspension_lab.dlo", game);
+   258	    if (!DeleteFileW(p) && exists(p)) {
+   259	        DWORD e = GetLastError();
+   260	        if (e == ERROR_ACCESS_DENIED && !elevated) { relaunch_admin(game, L"/uninstall"); return 2; }
+   261	        err_box(e, L"(suppression)");
+   262	        return 0;
+   263	    }
+   264	    swprintf(p, MAX_PATH, L"%ls\\plugins\\suspension_lab_data", game); delete_tree(p);
+   265	    remove_desktop();
+   266	    MessageBoxW(NULL, L"MX Setup Lab est désinstallé.\n\nTes rapports et ton historique sont conservés dans\nDocuments\\PiBoSo\\MX Bikes\\suspension_lab.",
+   267	                TITLE, MB_ICONINFORMATION);
+   268	    return 1;
+   269	}
+   270	
+   271	int WINAPI wWinMain(HINSTANCE hI, HINSTANCE hP, LPWSTR cmd, int show) {
+   272	    wchar_t game[MAX_PATH] = L"", dlo[MAX_PATH], msg[1024];
+   273	    int argc = 0, r;
+   274	    LPWSTR *argv = CommandLineToArgvW(GetCommandLineW(), &argc);
+   275	    (void)hI; (void)hP; (void)cmd; (void)show;
+   276	    CoInitialize(NULL);
+   277	
+   278	    /* relancé en administrateur : /install "dossier" ou /uninstall "dossier" */
+   279	    if (argv && argc >= 3) {
+   280	        if (wcscmp(argv[1], L"/install") == 0) return do_install(argv[2], 1) ? 0 : 1;
+   281	        if (wcscmp(argv[1], L"/uninstall") == 0) return do_uninstall(argv[2], 1) ? 0 : 1;
+   282	    }
+   283	
+   284	    if (!find_game(game)) {
+   285	        MessageBoxW(NULL, L"Je n'ai pas trouvé MX Bikes automatiquement.\n\nIndique-moi son dossier d'installation (celui qui contient mxbikes.exe).",
+   286	                    TITLE, MB_ICONINFORMATION);
+   287	        for (;;) {
+   288	            if (!browse(game)) return 0;
+   289	            if (is_game_dir(game)) break;
+   290	            MessageBoxW(NULL, L"Ce dossier ne contient pas mxbikes.exe. Réessaie.", TITLE, MB_ICONWARNING);
+   291	        }
+   292	    }
+   293	
+   294	    swprintf(dlo, MAX_PATH, L"%ls\\plugins\\suspension_lab.dlo", game);
+   295	    if (exists(dlo)) {
+   296	        swprintf(msg, 1024, L"MX Setup Lab est déjà installé dans :\n%ls\n\n"
+   297	                            L"OUI : mettre à jour\nNON : désinstaller\nANNULER : ne rien faire", game);
+   298	        r = MessageBoxW(NULL, msg, TITLE, MB_YESNOCANCEL | MB_ICONQUESTION);
+   299	        if (r == IDYES) do_install(game, 0);
+   300	        else if (r == IDNO) do_uninstall(game, 0);
+   301	    } else {
+   302	        swprintf(msg, 1024, L"MX Bikes trouvé :\n%ls\n\nInstaller MX Setup Lab ?\n(réglages suspensions, géométrie, moteur)\n(ferme le jeu avant)", game);
+   303	        if (MessageBoxW(NULL, msg, TITLE, MB_OKCANCEL | MB_ICONQUESTION) == IDOK) do_install(game, 0);
+   304	    }
+   305	    return 0;
+   306	}
+(exit 0)

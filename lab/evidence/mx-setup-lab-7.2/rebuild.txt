@@ -1,0 +1,8 @@
+$ for c in 'clang --target=x86_64-w64-mingw32 -fuse-ld=lld -O2 -shared -s' 'x86_64-w64-mingw32-gcc -O2 -shared -s'; do $c -o $W/rebuilt.dlo source/src/lab.c source/src/analysis.c source/src/stp.c -Isource/src && echo "$c: $(stat -c%s $W/rebuilt.dlo) bytes, sha256 $(sha256sum < $W/rebuilt.dlo | cut -c1-64)"; done; echo "release: $(stat -c%s suspension_lab.dlo) bytes, sha256 $(sha256sum < suspension_lab.dlo | cut -c1-64)"; objdump -h suspension_lab.dlo | grep -E 'buildid'; objdump -p suspension_lab.dlo | grep -E 'Time/Date'
+clang --target=x86_64-w64-mingw32 -fuse-ld=lld -O2 -shared -s: 101376 bytes, sha256 68fe50df72092b86e33701e17d800a601b048f030e4069672b76f195693fe3ce
+x86_64-w64-mingw32-gcc -O2 -shared -s: 96768 bytes, sha256 78d3b9fb576137244d97b1a29280cc8f0747d1bf827c1d38599ddd0f1f3f4439
+release: 138240 bytes, sha256 9c45d6b4828c5f14d91e9c57842b83e4f56cd9888ea04c113fc760c2b66157f3
+  2 .buildid      0000001c  0000000180023000  0000000180023000  00021000  2**2
+Time/Date		5d60d6cb	(This is a reproducible build file hash, not a timestamp)
+Time/Date stamp 		0
+(exit 0)

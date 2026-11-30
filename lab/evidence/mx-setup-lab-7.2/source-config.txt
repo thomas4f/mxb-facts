@@ -1,0 +1,53 @@
+$ cat -n source/src/lab.c | sed -n '120,170p'
+   120	}
+   121	
+   122	static void load_config(void) {
+   123	    char ini[MAX_PATH];
+   124	    FILE *f;
+   125	    sl_default_config(&g_cfg);
+   126	    snprintf(ini, sizeof ini, "%sconfig.ini", g_dir);
+   127	    f = fopen(ini, "r");
+   128	    if (!f) {
+   129	        f = fopen(ini, "w");
+   130	        if (f) {
+   131	            fprintf(f,
+   132	                "; Suspension Lab - configuration\n"
+   133	                "; Valeurs en fraction de course (0.33 = 33 %%)\n"
+   134	                "[cibles]\n"
+   135	                "sag_av=0.22\n"
+   136	                "sag_ar=0.33\n"
+   137	                "tolerance_sag=0.04\n"
+   138	                "seuil_talonnage=0.95\n"
+   139	                "course_min=0.80\n\n"
+   140	                "[options]\n"
+   141	                "; 1 = enregistre la telemetrie brute (CSV) pour l'analyseur\n"
+   142	                "telemetrie_brute=1\n"
+   143	                "; panneau en jeu visible au demarrage\n"
+   144	                "panneau=1\n"
+   145	                "; touches (codes virtuels Windows) : 119 = F8, 120 = F9\n"
+   146	                "touche_panneau=119\n"
+   147	                "touche_nouveau_test=120\n"
+   148	                "; 118 = F7 : fiche de reglage en jeu\n"
+   149	                "touche_fiche=118\n"
+   150	                "; 1 = cree un reglage _auto apres chaque test (F6 en jeu pour activer / desactiver)\n"
+   151	                "reglage_auto=1\n"
+   152	                "; 117 = F6\n"
+   153	                "touche_reglage_auto=117\n");
+   154	            fclose(f);
+   155	        }
+   156	        return;
+   157	    }
+   158	    fclose(f);
+   159	    g_cfg.sagTarget[0] = ini_float(ini, "cibles", "sag_av", g_cfg.sagTarget[0]);
+   160	    g_cfg.sagTarget[1] = ini_float(ini, "cibles", "sag_ar", g_cfg.sagTarget[1]);
+   161	    g_cfg.sagTol = ini_float(ini, "cibles", "tolerance_sag", g_cfg.sagTol);
+   162	    g_cfg.bottomThr = ini_float(ini, "cibles", "seuil_talonnage", g_cfg.bottomThr);
+   163	    g_cfg.usageMin = ini_float(ini, "cibles", "course_min", g_cfg.usageMin);
+   164	    g_writeRaw = GetPrivateProfileIntA("options", "telemetrie_brute", 1, ini);
+   165	    g_overlay = GetPrivateProfileIntA("options", "panneau", 1, ini);
+   166	    g_hotToggle = GetPrivateProfileIntA("options", "touche_panneau", VK_F8, ini);
+   167	    g_hotTest = GetPrivateProfileIntA("options", "touche_nouveau_test", VK_F9, ini);
+   168	    g_hotFiche = GetPrivateProfileIntA("options", "touche_fiche", VK_F7, ini);
+   169	    g_autoStp = GetPrivateProfileIntA("options", "reglage_auto", 1, ini);
+   170	    g_hotAuto = GetPrivateProfileIntA("options", "touche_reglage_auto", VK_F6, ini);
+(exit 0)
