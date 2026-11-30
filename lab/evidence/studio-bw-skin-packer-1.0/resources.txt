@@ -1,0 +1,50 @@
+$ echo "== bikes.json: bikes it maps"; grep -cE "^ *\"[^\"]+\": \\{" "$W/dec/MXBTeamPacker.bikes.json"; echo "== inject.ps1"; cat "$W/dec/MXBTeamPacker.inject.ps1"
+== bikes.json: bikes it maps
+49
+== inject.ps1
+<#
+    inject.ps1
+    ————————————
+    Packs and then unpacks a .pnt via PaintEd for verification.
+#>
+
+param(
+    [Parameter(Mandatory=$true)]
+    [string]$PaintEdExe,
+
+    [Parameter(Mandatory=$true)]
+    [string]$TgaFolder,
+
+    [Parameter(Mandatory=$true)]
+    [string]$OutputFolder,
+
+    [Parameter(Mandatory=$true)]
+    [string]$PackName
+)
+
+# Build the .pnt output path
+$outputPack = Join-Path $OutputFolder ("$PackName.pnt")
+
+# Create (or clear) the verify folder
+$verifyDir = Join-Path ([System.IO.Path]::GetTempPath()) "PaintEdVerify_$PackName"
+if (Test-Path $verifyDir) { Remove-Item $verifyDir -Recurse -Force }
+New-Item -ItemType Directory -Path $verifyDir | Out-Null
+
+# —— STEP 1: PACK —— #
+Write-Host "▶ Packing `"$TgaFolder`" into `"$outputPack`" as `"$PackName`" …"
+& $PaintEdExe c $TgaFolder $outputPack $PackName
+if ($LASTEXITCODE -ne 0) {
+    Write-Error "Packing failed (exit code $LASTEXITCODE)"; exit 1
+}
+
+# —— STEP 2: UNPACK —— #
+Write-Host "▶ Unpacking `"$outputPack`" into `"$verifyDir`" …"
+& $PaintEdExe e $outputPack $verifyDir
+if ($LASTEXITCODE -ne 0) {
+    Write-Error "Unpacking failed (exit code $LASTEXITCODE)"; exit 1
+}
+
+Write-Host "✅ Pack & unpack succeeded. Cleaning up…"
+Remove-Item $verifyDir -Recurse -Force
+
+Write-Host "🏁 Done."(exit 0)

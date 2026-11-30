@@ -1,0 +1,62 @@
+$ cd "$OUT"; grep -n 'PROXY_PARAMS' main.txt | head -1 | cut -c1-200; sed -n '/^=== find_mxbikes/,/^=== run_gui (line/p;/^=== run_gui.<locals>.do_setup_telemetry/,/^=== run_gui.<locals>.do_test_controller (line/p' main.txt
+179:  1144: LOAD_CONST '[params]\nenable = 1\nport = 30000\nip = 127.0.0.1:54321\ndelay = 1\n' | STORE_NAME PROXY_PARAMS
+=== find_mxbikes (line 1125)
+  1127: LOAD_SMALL_INT | LOAD_CONST None | IMPORT_NAME re | STORE_FAST re
+  1128: BUILD_LIST | LOAD_GLOBAL set | CALL | STORE_FAST_STORE_FAST libs, found
+  1129: LOAD_CONST 'C:\\Program Files (x86)\\Steam' | LOAD_CONST 'C:\\Program Files\\Steam'
+  1130: LOAD_GLOBAL os | LOAD_ATTR path | LOAD_ATTR expandvars | LOAD_CONST '%ProgramFiles(x86)%\\Steam' | CALL
+  1129: BUILD_TUPLE | GET_ITER | FOR_ITER to L5 | STORE_FAST s
+  1131: LOAD_FAST_BORROW libs | LOAD_ATTR add | LOAD_FAST_BORROW s | CALL
+  1132: LOAD_GLOBAL os | LOAD_ATTR path | LOAD_ATTR join | LOAD_FAST_BORROW s | LOAD_CONST 'steamapps' | LOAD_CONST 'libraryfolders.vdf' | CALL | STORE_FAST vdf
+  1133: LOAD_GLOBAL os | LOAD_ATTR path | LOAD_ATTR isfile | LOAD_FAST_BORROW vdf | CALL | POP_JUMP_IF_TRUE to L2 | JUMP_BACKWARD to L1
+  1135: LOAD_GLOBAL open | LOAD_FAST_BORROW vdf | LOAD_CONST 'utf-8' | LOAD_CONST 'ignore' | LOAD_CONST ('encoding', 'errors') | CALL_KW | LOAD_ATTR read | CALL | STORE_FAST txt
+  1136: LOAD_FAST_BORROW re | LOAD_ATTR findall | LOAD_CONST '"path"\\s*"([^"]+)"' | LOAD_FAST_BORROW txt | CALL | GET_ITER | FOR_ITER to L4 | STORE_FAST m
+  1137: LOAD_FAST_BORROW libs | LOAD_ATTR add | LOAD_FAST_BORROW m | LOAD_ATTR replace | LOAD_CONST '\\\\' | LOAD_CONST '\\' | CALL | CALL | JUMP_BACKWARD to L3
+  1136: JUMP_BACKWARD to L1
+  1139: LOAD_FAST_BORROW libs | GET_ITER | FOR_ITER to L8 | STORE_FAST lib
+  1140: LOAD_GLOBAL os | LOAD_ATTR path | LOAD_ATTR join | LOAD_FAST_BORROW lib | LOAD_CONST 'steamapps' | LOAD_CONST 'common' | LOAD_CONST 'MX Bikes' | CALL | STORE_FAST d
+  1141: LOAD_GLOBAL os | LOAD_ATTR path | LOAD_ATTR isdir | LOAD_FAST_BORROW d | CALL | POP_JUMP_IF_TRUE to L7 | JUMP_BACKWARD to L6 | LOAD_FAST_BORROW found | LOAD_ATTR append | LOAD_FAST_BORROW d | CALL | JUMP_BACKWARD to L6
+  1142: LOAD_FAST_BORROW found | RETURN_VALUE | PUSH_EXC_INFO
+  1138: LOAD_GLOBAL OSError | CHECK_EXC_MATCH | POP_JUMP_IF_FALSE to L9 | EXTENDED_ARG | JUMP_BACKWARD to L1 | RERAISE | RERAISE
+=== write_proxy_ini (line 1146)
+  1148: LOAD_GLOBAL os | LOAD_ATTR path | LOAD_ATTR join | LOAD_FAST_BORROW base | LOAD_CONST 'proxy_udp.ini' | CALL | STORE_FAST ini
+  1150: LOAD_GLOBAL os | LOAD_ATTR path | LOAD_ATTR isfile | LOAD_FAST_BORROW ini | CALL | POP_JUMP_IF_FALSE to L1
+  1151: LOAD_FAST_BORROW ini | LOAD_CONST '.bak' | BINARY_OP + | STORE_FAST bak
+  1152: LOAD_GLOBAL os | LOAD_ATTR path | LOAD_ATTR exists | LOAD_FAST_BORROW bak | CALL | POP_JUMP_IF_TRUE to L1 | LOAD_GLOBAL os | LOAD_ATTR replace | LOAD_FAST_BORROW_LOAD_FAST_BORROW ini, bak | CALL
+  1153: LOAD_GLOBAL open | LOAD_FAST_BORROW ini | LOAD_CONST 'w' | CALL | LOAD_SPECIAL __exit__ | LOAD_SPECIAL __enter__ | CALL | STORE_FAST_LOAD_FAST f, f | LOAD_ATTR write | LOAD_GLOBAL PROXY_PARAMS | CALL | LOAD_CONST None | LOAD_CONST None | LOAD_CONST None | CALL
+  1154: LOAD_CONST True | LOAD_CONST 'Telemetry enabled in:\n' | LOAD_FAST_BORROW base | FORMAT_SIMPLE | LOAD_CONST '\n\nNow RESTART MX Bikes for it to take effect.' | BUILD_STRING | BUILD_TUPLE | RETURN_VALUE
+  1153: PUSH_EXC_INFO | WITH_EXCEPT_START | POP_JUMP_IF_TRUE to L3 | RERAISE | JUMP_BACKWARD_NO_INTERRUPT to L2 | RERAISE | PUSH_EXC_INFO
+  1155: LOAD_GLOBAL OSError | CHECK_EXC_MATCH | POP_JUMP_IF_FALSE to L4 | STORE_FAST e
+  1156: LOAD_CONST False | LOAD_CONST "Couldn't write the file (" | LOAD_FAST e | FORMAT_SIMPLE | LOAD_CONST ').\nTry running as administrator, or edit proxy_udp.ini by hand.' | BUILD_STRING | BUILD_TUPLE | LOAD_CONST None | STORE_FAST e | DELETE_FAST e | RETURN_VALUE | LOAD_CONST None | STORE_FAST e | DELETE_FAST e | RERAISE
+  1155: RERAISE | RERAISE
+=== setup_proxy (line 1158)
+  1160: LOAD_FAST_BORROW path_arg | POP_JUMP_IF_FALSE to L1 | LOAD_FAST_BORROW path_arg | BUILD_LIST | JUMP_FORWARD to L2 | LOAD_GLOBAL find_mxbikes | CALL | STORE_FAST targets
+  1161: LOAD_FAST_BORROW targets | POP_JUMP_IF_TRUE to L3
+  1162: LOAD_GLOBAL print | LOAD_CONST 'Could not find MX Bikes automatically.' | CALL
+  1163: LOAD_GLOBAL print | LOAD_CONST 'Re-run as:  mxb_dualsense.exe --setup "C:\\path\\to\\MX Bikes"' | CALL
+  1164: LOAD_GLOBAL print | LOAD_CONST 'Or edit proxy_udp.ini in your MX Bikes folder yourself:\n\n' | LOAD_GLOBAL PROXY_PARAMS | BINARY_OP + | CALL
+  1165: LOAD_CONST None | RETURN_VALUE
+  1166: LOAD_FAST_BORROW targets | GET_ITER | FOR_ITER to L6 | STORE_FAST base
+  1167: LOAD_GLOBAL print | LOAD_CONST '\nFound: ' | LOAD_FAST_BORROW base | FORMAT_SIMPLE | BUILD_STRING | CALL
+  1168: LOAD_GLOBAL input | LOAD_CONST 'Write telemetry settings here? [y/N] ' | CALL | LOAD_ATTR strip | CALL | LOAD_ATTR lower | CALL | STORE_FAST ans
+  1169: LOAD_FAST_BORROW ans | LOAD_CONST 'y' | COMPARE_OP bool(!=) | POP_JUMP_IF_FALSE to L5
+  1170: LOAD_GLOBAL print | LOAD_CONST 'Skipped.' | CALL | JUMP_BACKWARD to L4
+  1171: LOAD_GLOBAL write_proxy_ini | LOAD_FAST_BORROW base | CALL | UNPACK_SEQUENCE | STORE_FAST_STORE_FAST ok, msg
+  1172: LOAD_GLOBAL print | LOAD_CONST '  ' | LOAD_FAST_BORROW msg | LOAD_ATTR replace | LOAD_CONST '\n' | LOAD_CONST '\n  ' | CALL | BINARY_OP + | CALL | JUMP_BACKWARD to L4
+  1166: LOAD_CONST None | RETURN_VALUE
+=== run_gui (line 1220)
+=== run_gui.<locals>.do_setup_telemetry (line 1335)
+  None: COPY_FREE_VARS
+  1336: LOAD_GLOBAL find_mxbikes | CALL | STORE_FAST targets
+  1337: LOAD_FAST_BORROW targets | POP_JUMP_IF_TRUE to L1
+  1338: LOAD_DEREF setup_msg | LOAD_ATTR config | LOAD_CONST 'Couldn\'t find MX Bikes automatically. Run the app once from a terminal with  --setup "C:\\path\\to\\MX Bikes"  or edit proxy_udp.ini by hand.' | LOAD_CONST ('text',) | CALL_KW
+  1340: LOAD_CONST None | RETURN_VALUE
+  1341: LOAD_FAST_BORROW targets | LOAD_SMALL_INT | BINARY_OP [] | STORE_FAST base
+  1342: LOAD_DEREF messagebox | LOAD_ATTR askyesno | LOAD_CONST 'Set up telemetry'
+  1343: LOAD_CONST 'Enable telemetry in:\n' | LOAD_FAST_BORROW base | FORMAT_SIMPLE | LOAD_CONST '\n\nThis writes proxy_udp.ini (any existing one is backed up first). Continue?' | BUILD_STRING
+  1342: CALL | POP_JUMP_IF_TRUE to L2
+  1344: LOAD_CONST None | RETURN_VALUE
+  1345: LOAD_GLOBAL write_proxy_ini | LOAD_FAST_BORROW base | CALL | UNPACK_SEQUENCE | STORE_FAST_STORE_FAST ok, msg
+  1346: LOAD_DEREF setup_msg | LOAD_ATTR config | LOAD_FAST_LOAD_FAST msg, ok | POP_JUMP_IF_FALSE to L3 | LOAD_CONST '#1a5' | JUMP_FORWARD to L4 | LOAD_CONST '#c33' | LOAD_CONST ('text', 'foreground') | CALL_KW | LOAD_CONST None | RETURN_VALUE
+=== run_gui.<locals>.do_test_controller (line 1348)
+(exit 0)

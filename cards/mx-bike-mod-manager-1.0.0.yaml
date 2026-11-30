@@ -1,0 +1,433 @@
+tool: MX Bike Mod Manager
+version: 1.0.0
+asked: v6
+summary: >-
+  A small Windows app with one drop zone per kind of mod (tracks, bikes, rider gear, tyres): a mod file, folder, .zip or
+  .rar dropped on a zone is copied into the matching folder of the mods folder you picked. It makes no internet connection
+  and has no updater; its own code is plain JavaScript that ships readable in the release.
+header:
+  What it is: >-
+    A Windows desktop app built with Electron (a web page in its own window), installed with an NSIS installer. You pick
+    your mods folder once, then drop a `.pkz`, `.edf` or `.pnt` file, a folder, a `.zip` or a `.rar` on a zone (Motocross,
+    Supercross, Enduro, Supermoto, Bikes, Boots, Helmets, Protections, Riders paints, Gloves, Tyres), and it copies the mod
+    files into that zone's folder. `.rar` files are extracted with WinRAR, if it is installed in its usual place. It is not
+    a plugin.
+  In one line: App that copies mod files you drag onto it into the right MX Bikes mods folder
+  Category: Mod managers
+  Author: Noxo (the name on its mxb-mods.com page and in the app's `package.json`)
+  Game: MX Bikes
+  mxb-mods.com: '[MX Bike Mod Manager](https://mxb-mods.com/mx-bike-mod-manager/), published 11 Mar 2026, updated 11 Mar 2026'
+  Homepage: None found
+  GitHub: None found
+  Version analysed: >-
+    1.0.0: the installer its mxb-mods.com page links to (Google Drive), `MX Bikes Mod Manager-Setup-1.0.0.exe`, downloaded
+    from that link on 30 Nov 2026; the page calls it "Beta 1.0.0" and the app's `package.json` says 1.0.0. The inventory
+    recorded no version (`registry/releases.json`).
+  Source commit: >-
+    None. No repository is public; the app's own code ships in the release as unbuilt JavaScript (T1).
+  Analysed on: 30 Nov 2026
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-5`, medium effort, from the published prompt (prompts/analyse-tool.md),
+    in a Claude Code cloud session rather than the "Analyse a tool" workflow. Its `package.json` names the MIT licence, so
+    nothing forbids the analysis. The installer was unpacked with 7-Zip and the app's code (`app.asar`) with
+    `lab/evidence/asar.py`: five plain files (main process, preload, window script, page, `package.json`), not built or
+    minified, read in full, with the one package it ships (adm-zip 0.5.16). Every command is in
+    `lab/evidence/mx-bike-mod-manager-1.0.0/run.sh`. Under Wine 9 (not Windows) in a bubblewrap sandbox with no network
+    (`lab/sandbox.sh`), in a fresh Wine prefix, the installer ran silently, the app was started once for 60 s with nothing
+    clicked, under strace, and opened its window, and the uninstaller ran silently
+    (`lab/results/mx-bike-mod-manager-1.0.0/install-start-uninstall-wine/run.sh`, which says which Wine workarounds it
+    needed). It was not run on Windows, and no mod was dropped on it. No game plugin, so no run in the game. VirusTotal: not
+    looked up (see Limits); nothing uploaded.
+files:
+  - name: MX Bikes Mod Manager-Setup-1.0.0.exe
+    sha256: e667dad09b7323ca7297380c4e3219c15bb3780d81540f90ec598643b36db12b
+    note: The installer, the release's only download (NSIS 3, electron-builder).
+  - name: app-64.7z
+    sha256: ed787815490767fb25646b15b8cdcdc1290a27c15b00143c56c8f06865ee5e88
+    inside: MX Bikes Mod Manager-Setup-1.0.0.exe
+    note: The app's files, which the installer unpacks into `%LOCALAPPDATA%\Programs\MX Bikes Mod Manager`.
+  - name: Uninstall MX Bikes Mod Manager.exe
+    sha256: 5eaf87e00f6a4174c029efe30691effed07698c8060f3b35cd2cf67d362215ad
+    inside: MX Bikes Mod Manager-Setup-1.0.0.exe
+    note: The uninstaller (NSIS 3).
+  - name: MX Bikes Mod Manager.exe
+    sha256: 524b30d4daf6bfaf5ca1e7361e5604a4ab3174c3ac40e89d2958b78f95aff863
+    inside: MX Bikes Mod Manager-Setup-1.0.0.exe
+    note: Electron 28.2.0's program, renamed, from `app-64.7z`; it runs the app's code in `resources\app.asar`.
+  - name: resources\app.asar
+    sha256: e765b9f76627530197dd324af989d9701f08d31e1e7a4d24637a3cf8b1b61e75
+    inside: MX Bikes Mod Manager-Setup-1.0.0.exe
+    note: >-
+      The app's own code (`main.js`, `preload.js`, `renderer.js`, `index.html`, `package.json`) and adm-zip 0.5.16, from
+      `app-64.7z`.
+  - name: resources\elevate.exe
+    sha256: 9b1fbf0c11c520ae714af8aa9af12cfd48503eedecd7398d8992ee94d1b4dc37
+    inside: MX Bikes Mod Manager-Setup-1.0.0.exe
+    note: electron-builder's helper for installing with administrator rights, from `app-64.7z`.
+files_note: >-
+  None of the installer, the uninstaller, `MX Bikes Mod Manager.exe` or `elevate.exe` is code-signed
+  (`lab/evidence/mx-bike-mod-manager-1.0.0/signature.txt`). The hashes of the five files in `app.asar` are in
+  `lab/evidence/mx-bike-mod-manager-1.0.0/files.txt`.
+key:
+  K1: 'Not checked. No malware found in its code; the files weren''t looked up on VirusTotal.'
+  K2: 'No. It has no updater and makes no connection.'
+  K3: >-
+    Yes, on request. When you drop a mod on it, it copies the files into your mods folder and replaces files of the same
+    name there without asking.
+  K4: 'No. It sends nothing; it makes no connection.'
+  K5: 'No. It doesn''t run in or touch the game; it copies mod files into the mods folder you picked.'
+  K6: 'No. It copies the mod files you drop whole; it doesn''t open or unpack them.'
+  K7: 'Yes. Its own code ships readable in the release, and its package.json names the MIT licence.'
+  K8: 'Yes, as far as checked; .rar files are extracted only if WinRAR is installed in its usual place.'
+  K9: 'No. Not code-signed, and there is no public build to trace it to.'
+  K10: 'No. It makes no connection.'
+areas:
+  Your PC and files: >-
+    Copies the mods you drop into your mods folder, replacing same-named files; uninstalling leaves its data folder and a
+    copy of its installer; not code-signed.
+  Your data: Makes no connection.
+  Your game: A separate program that copies mod files into the mods folder; it changes nothing in the game.
+  Creators' content: Opens the .zip and .rar downloads you drop to take out the mod files, and copies them whole.
+  Transparency: >-
+    Its own code ships as readable JavaScript under the MIT licence named in its package.json; no repository, history or
+    public build.
+  Money: Free; no shop or donation link.
+sections:
+  - title: Your PC and files
+    blocks:
+      - text: >-
+          Also found: in the run under Wine the installer installed for the Windows user only, into
+          `%LOCALAPPDATA%\Programs\MX Bikes Mod Manager`, added desktop and Start menu shortcuts, an uninstall entry and a key
+          of its own under `HKCU\Software`, and kept a copy of itself as
+          `%LOCALAPPDATA%\mx-bikes-mod-manager-updater\installer.exe`
+          (`lab/results/mx-bike-mod-manager-1.0.0/install-start-uninstall-wine/install-files.txt`,
+          `lab/results/mx-bike-mod-manager-1.0.0/install-start-uninstall-wine/install-registry.txt`).
+        mark: note
+  - title: Your data
+    blocks: []
+  - title: Your game
+    blocks: []
+  - title: Creators' content
+    blocks: []
+  - title: Transparency
+    blocks: []
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: >-
+              "Drag and drop your .rar or .pkz files directly into the section where you want to install the mod (Tracks,
+              Bikes, Rider, Tyres…)" (its mxb-mods.com page)
+            Verdict: Matches
+            Evidence: >-
+              Each zone copies what you drop into its folder under the mods folder you picked, such as `tracks\motocross`
+              or `rider\helmets` (`lab/evidence/mx-bike-mod-manager-1.0.0/main.txt`, lines 102-213;
+              `lab/evidence/mx-bike-mod-manager-1.0.0/window.txt`).
+          - Claim: '".rar files are extracted automatically" (its mxb-mods.com page)'
+            Verdict: Partly
+            Evidence: >-
+              Only with WinRAR installed at `C:\Program Files\WinRAR\WinRAR.exe`, which it runs to extract into its temp
+              folder; then it copies only the `.pkz`, `.edf` and `.pnt` files at the top of the archive, so mod files inside
+              a folder of the archive aren't installed (`lab/evidence/mx-bike-mod-manager-1.0.0/rar.txt`).
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              The release files weren't looked up on VirusTotal: this cloud session couldn't reach the VirusTotal API.
+              Nothing was uploaded.
+            questions: [P1]
+          - text: >-
+              The installer, the app and the uninstaller ran under Wine 9 in a sandbox with no network, not on Windows, and
+              the app was started with Chromium's `--no-sandbox --disable-gpu` (without them Chromium stops under Wine);
+              nothing was dropped on it, so what it writes into a mods folder comes from its code, which was read in full.
+              A Windows run could show Windows' own entries, which aren't the tool's.
+            questions: [P4, P6, P7, P8, D1]
+answers:
+  P1:
+    verdict: Not checked
+    text: >-
+      The release files weren't looked up on VirusTotal: this cloud session couldn't reach it (Limits). Nothing was
+      uploaded.
+    evidence: '`lab/evidence/mx-bike-mod-manager-1.0.0/files.txt` (the hashes to look up).'
+  P2:
+    verdict: 'No'
+    mark: good
+    text: It has no updater and makes no connection.
+    evidence: '`lab/evidence/mx-bike-mod-manager-1.0.0/absent.txt`, `lab/evidence/mx-bike-mod-manager-1.0.0/network.txt`.'
+  P3:
+    verdict: Doesn't apply
+    text: There is no updater (P2).
+    evidence: '`lab/evidence/mx-bike-mod-manager-1.0.0/absent.txt`.'
+  P4:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      When you drop a mod on a zone, it copies the files into that zone's folder in the mods folder you picked
+      (`copyFileSync`, and `writeFileSync` for files taken out of a `.zip`), which replaces a file of the same name there
+      without asking. The only thing it deletes is its own temp folder for `.rar` files, `%TEMP%\mx_mod_extract`.
+    evidence: '`lab/evidence/mx-bike-mod-manager-1.0.0/file-writes.txt`, `lab/evidence/mx-bike-mod-manager-1.0.0/main.txt`.'
+  P5:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      Neither the installer, the uninstaller, `MX Bikes Mod Manager.exe` nor `elevate.exe` is code-signed, and the release
+      isn't built in public (T3).
+    evidence: Empty Security Directory for each (`lab/evidence/mx-bike-mod-manager-1.0.0/signature.txt`).
+  P6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The installer writes its uninstall entry and a key of its own under `HKCU\Software`; the app's code has no registry
+      call. In the run under Wine the other registry lines were Wine's own.
+    evidence: '`lab/results/mx-bike-mod-manager-1.0.0/install-start-uninstall-wine/install-registry.txt`, `lab/results/mx-bike-mod-manager-1.0.0/install-start-uninstall-wine/app-registry.txt`; `lab/evidence/mx-bike-mod-manager-1.0.0/absent.txt`.'
+  P7:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It writes the mods you drop into the mods folder you picked: `tracks\<motocross|supercross|enduro|supermoto>`,
+      `bikes`, `rider\<boots|helmets|protections>`, `rider\riders\default_mx\<paints|gloves>` and `tyres`, making a folder
+      if it is missing. It adds nothing you didn't drop.
+    evidence: '`lab/evidence/mx-bike-mod-manager-1.0.0/main.txt`, `lab/evidence/mx-bike-mod-manager-1.0.0/window.txt`.'
+  P8:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      After the silent uninstall under Wine, its own files stayed: its data folder `%APPDATA%\mx-bikes-mod-manager` (34
+      cache and storage files Electron writes at start; the app also keeps `config.json` there once you pick a mods folder)
+      and the copy of its installer in `%LOCALAPPDATA%\mx-bikes-mod-manager-updater`. No Windows setting it changed stayed.
+      The mods it copied stay in your mods folder.
+    evidence: '`lab/results/mx-bike-mod-manager-1.0.0/install-start-uninstall-wine/after-uninstall.txt`, `lab/evidence/mx-bike-mod-manager-1.0.0/main.txt`.'
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. Its code, read in full (246 lines in its main process), does what its window shows: remember the
+      mods folder you pick and copy or extract the mods you drop into it. The only program it starts is WinRAR, for a
+      `.rar` you drop; it has no code that connects, loads code from the internet, opens other processes or changes the
+      registry.
+    evidence: '`lab/evidence/mx-bike-mod-manager-1.0.0/main.txt`, `lab/evidence/mx-bike-mod-manager-1.0.0/window.txt`, `lab/evidence/mx-bike-mod-manager-1.0.0/absent.txt`, `lab/evidence/mx-bike-mod-manager-1.0.0/network.txt`.'
+  P10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The installer, the uninstaller and the app request `asInvoker`, and in the run the installer installed for the Windows
+      user only (its entry under `HKCU`). It carries NSIS's UAC plugin and electron-builder's `elevate.exe`, the helpers an
+      install for all users would use; nothing installs a service or driver.
+    evidence: '`lab/evidence/mx-bike-mod-manager-1.0.0/privileges.txt`, `lab/results/mx-bike-mod-manager-1.0.0/install-start-uninstall-wine/install-registry.txt`.'
+  P11:
+    verdict: Doesn't apply
+    text: It downloads nothing; it installs only files you already have.
+    evidence: '`lab/evidence/mx-bike-mod-manager-1.0.0/network.txt`.'
+  D1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It makes no connection: its code has none and its window loads only its own `index.html`. In the run it sent nothing;
+      its only internet sockets were UDP `connect` calls to 8.8.8.8 and 8.8.4.4 port 53, which send no packet. The Help
+      menu is Electron's default, whose items open Electron's web pages in your browser only when clicked.
+    evidence: '`lab/evidence/mx-bike-mod-manager-1.0.0/network.txt`; `lab/results/mx-bike-mod-manager-1.0.0/install-start-uninstall-wine/network.txt`, `lab/results/mx-bike-mod-manager-1.0.0/install-start-uninstall-wine/shot.png`.'
+  D2:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sent.
+    evidence: '`lab/evidence/mx-bike-mod-manager-1.0.0/network.txt`.'
+  D3:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sent.
+    evidence: '`lab/evidence/mx-bike-mod-manager-1.0.0/network.txt`.'
+  D4:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sent.
+    evidence: '`lab/evidence/mx-bike-mod-manager-1.0.0/network.txt`.'
+  D5:
+    verdict: 'No'
+    mark: good
+    text: It opens no port; its code has no server or socket.
+    evidence: '`lab/evidence/mx-bike-mod-manager-1.0.0/network.txt`.'
+  D6:
+    verdict: 'No'
+    mark: good
+    text: It reads only the files and folders you drop and its own `config.json`.
+    evidence: '`lab/evidence/mx-bike-mod-manager-1.0.0/main.txt`.'
+  D7:
+    verdict: 'No'
+    mark: good
+    text: It publishes nothing.
+    evidence: '`lab/evidence/mx-bike-mod-manager-1.0.0/network.txt`.'
+  D8:
+    verdict: 'Yes'
+    mark: good
+    text: It makes no connection, so there is nothing to switch off.
+    evidence: '`lab/evidence/mx-bike-mod-manager-1.0.0/network.txt`.'
+  D9:
+    verdict: 'No'
+    mark: good
+    text: No account.
+    evidence: '`lab/evidence/mx-bike-mod-manager-1.0.0/main.txt`, `lab/evidence/mx-bike-mod-manager-1.0.0/window.txt`.'
+  D10:
+    verdict: 'No'
+    mark: good
+    text: It has no game data and shares nothing with other programs.
+    evidence: '`lab/evidence/mx-bike-mod-manager-1.0.0/main.txt`, `lab/evidence/mx-bike-mod-manager-1.0.0/network.txt`.'
+  G1:
+    verdict: 'No'
+    mark: good
+    text: It doesn't open or write into the game's process.
+    evidence: '`lab/evidence/mx-bike-mod-manager-1.0.0/absent.txt`.'
+  G2:
+    verdict: 'No'
+    mark: good
+    text: It doesn't touch the game's code or memory.
+    evidence: '`lab/evidence/mx-bike-mod-manager-1.0.0/absent.txt`.'
+  G3:
+    verdict: 'No'
+    mark: good
+    text: It doesn't run with the game; it only copies mod files into the mods folder.
+    evidence: '`lab/evidence/mx-bike-mod-manager-1.0.0/main.txt`.'
+  G4:
+    verdict: 'No'
+    mark: good
+    text: It doesn't read the game's memory.
+    evidence: '`lab/evidence/mx-bike-mod-manager-1.0.0/absent.txt`.'
+  G5:
+    verdict: 'No'
+    mark: good
+    text: It takes input only in its own window; it has no code to press keys or read them elsewhere.
+    evidence: '`lab/evidence/mx-bike-mod-manager-1.0.0/absent.txt`, `lab/evidence/mx-bike-mod-manager-1.0.0/window.txt`.'
+  G6:
+    verdict: 'No'
+    mark: good
+    text: It changes no other plugin or tool; it writes only the mods you drop (P7).
+    evidence: '`lab/evidence/mx-bike-mod-manager-1.0.0/main.txt`.'
+  G7:
+    verdict: 'No'
+    mark: good
+    text: It sets no global shortcut and reads no keys through Windows.
+    evidence: '`lab/evidence/mx-bike-mod-manager-1.0.0/absent.txt`.'
+  G8:
+    verdict: 'No'
+    mark: good
+    text: It doesn't run in the game, so it sets no crash handler there.
+    evidence: '`lab/evidence/mx-bike-mod-manager-1.0.0/file.txt`.'
+  G9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Nothing is added to Windows start-up: its code sets no login item and the installer wrote no start-up entry, only
+      shortcuts.
+    evidence: '`lab/evidence/mx-bike-mod-manager-1.0.0/absent.txt`; `lab/results/mx-bike-mod-manager-1.0.0/install-start-uninstall-wine/install-files.txt`, `lab/results/mx-bike-mod-manager-1.0.0/install-start-uninstall-wine/install-registry.txt`.'
+  G10:
+    verdict: 'Yes'
+    mark: note
+    text: The tool is a separate program you open yourself; it doesn't need the game running.
+    evidence: '`lab/evidence/mx-bike-mod-manager-1.0.0/file.txt`; `lab/results/mx-bike-mod-manager-1.0.0/install-start-uninstall-wine/log.txt`.'
+  G11:
+    verdict: 'No'
+    mark: good
+    text: It ships no plugin and loads nothing into the game.
+    evidence: '`lab/evidence/mx-bike-mod-manager-1.0.0/bundled.txt`.'
+  G12:
+    verdict: 'No'
+    mark: good
+    text: No integrity, version, licence or anti-cheat check of the game is got around.
+    evidence: '`lab/evidence/mx-bike-mod-manager-1.0.0/absent.txt`, `lab/evidence/mx-bike-mod-manager-1.0.0/main.txt`.'
+  C1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It decrypts nothing: it copies `.pkz`, `.edf` and `.pnt` files whole and only unpacks the `.zip` and `.rar` downloads
+      you drop.
+    evidence: '`lab/evidence/mx-bike-mod-manager-1.0.0/main.txt`, `lab/evidence/mx-bike-mod-manager-1.0.0/absent.txt`.'
+  C2:
+    verdict: 'No'
+    mark: good
+    text: It takes no model or texture out of a mod; it copies the mod files as they are.
+    evidence: '`lab/evidence/mx-bike-mod-manager-1.0.0/main.txt`.'
+  C3:
+    verdict: 'No'
+    mark: good
+    text: It shares nothing; it makes no connection.
+    evidence: '`lab/evidence/mx-bike-mod-manager-1.0.0/network.txt`.'
+  C4:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      Electron's and Chromium's licences ship beside the program, and adm-zip keeps its MIT licence file in `app.asar`; the
+      release ships no other third-party code, fonts or pictures beyond the installer's own.
+    evidence: '`lab/evidence/mx-bike-mod-manager-1.0.0/thirdparty.txt`, `lab/evidence/mx-bike-mod-manager-1.0.0/assets.txt`, `lab/evidence/mx-bike-mod-manager-1.0.0/versions.txt`.'
+  C5:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It opens the `.zip` and `.rar` downloads you drop to take out their `.pkz`, `.edf` and `.pnt` files; it doesn't open
+      those files themselves.
+    evidence: '`lab/evidence/mx-bike-mod-manager-1.0.0/main.txt`, `lab/evidence/mx-bike-mod-manager-1.0.0/rar.txt`.'
+  T1:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      Its own code ships in the release as plain, unbuilt JavaScript (`main.js`, `preload.js`, `renderer.js`, `index.html`
+      and `package.json` in `app.asar`, 536 lines), with adm-zip 0.5.16 as published. Prebuilt program files: `MX Bikes Mod
+      Manager.exe` and its libraries (Electron 28.2.0), `elevate.exe` (electron-builder's helper), and the NSIS installer,
+      uninstaller and plugins. There is no repository.
+    evidence: '`lab/evidence/mx-bike-mod-manager-1.0.0/file.txt`, `lab/evidence/mx-bike-mod-manager-1.0.0/bundled.txt`, `lab/evidence/mx-bike-mod-manager-1.0.0/main.txt`, `lab/evidence/mx-bike-mod-manager-1.0.0/window.txt`.'
+  T2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Nothing its page says on these questions differs from its code. Its claim that `.rar` files are extracted
+      automatically reads Partly ("What it says vs what it does").
+    evidence: '`lab/evidence/mx-bike-mod-manager-1.0.0/mxb-mods.txt`, `lab/evidence/mx-bike-mod-manager-1.0.0/rar.txt`.'
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: The installer is a file on Google Drive, linked from its mxb-mods.com page; there is no public build.
+    evidence: '[Its mxb-mods.com page](https://mxb-mods.com/mx-bike-mod-manager/), `lab/evidence/mx-bike-mod-manager-1.0.0/mxb-mods.txt`.'
+  T4:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      There is no source apart from the release to rebuild from; the code read is the release's own `app.asar`.
+    evidence: '`lab/evidence/mx-bike-mod-manager-1.0.0/file.txt`.'
+  T5:
+    verdict: 'No'
+    mark: note
+    text: No development history is public; only this installer is offered.
+    evidence: '[Its mxb-mods.com page](https://mxb-mods.com/mx-bike-mod-manager/), `registry/releases.json`.'
+  T6:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      Its `package.json` names adm-zip by a range (`"^0.5.10"`), not an exact version, and no lockfile ships or is public.
+      The release packs adm-zip 0.5.16.
+    evidence: '`lab/evidence/mx-bike-mod-manager-1.0.0/versions.txt`.'
+  T7:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      Its `package.json` names the MIT licence (`"license": "MIT"`); the release has no licence text or copyright line of
+      its own.
+    evidence: '`lab/evidence/mx-bike-mod-manager-1.0.0/thirdparty.txt`, `lab/evidence/mx-bike-mod-manager-1.0.0/versions.txt`.'
+  M1:
+    verdict: 'No'
+    mark: good
+    text: Free to download and use; no payment or key is asked for.
+    evidence: '`lab/evidence/mx-bike-mod-manager-1.0.0/money.txt`, `lab/evidence/mx-bike-mod-manager-1.0.0/mxb-mods.txt`.'
+  M2:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sold or unlocked.
+    evidence: '`lab/evidence/mx-bike-mod-manager-1.0.0/money.txt`.'
+  M3:
+    verdict: 'No'
+    mark: good
+    text: It asks for no donations; its page has no donation link either.
+    evidence: '`lab/evidence/mx-bike-mod-manager-1.0.0/money.txt`, `lab/evidence/mx-bike-mod-manager-1.0.0/mxb-mods.txt`.'
+corrections: []
+history:
+  - date: 30 Nov 2026
+    change: First card, for 1.0.0.

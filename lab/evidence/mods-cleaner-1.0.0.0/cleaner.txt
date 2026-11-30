@@ -1,0 +1,99 @@
+$ "$PY" -I "$OUT/../pyinst.py" pyzcode pkg/PYZ.pyz mxb_mods_cleaner
+=== <module> (line 1)
+  1: LOAD_CONST 0 | LOAD_CONST ('annotations',) | IMPORT_NAME __future__ | IMPORT_FROM annotations | STORE_NAME annotations
+  3: LOAD_CONST 0 | LOAD_CONST ('dataclass',) | IMPORT_NAME dataclasses | IMPORT_FROM dataclass | STORE_NAME dataclass
+  4: LOAD_CONST 0 | LOAD_CONST ('date', 'datetime', 'time') | IMPORT_NAME datetime | IMPORT_FROM date | STORE_NAME date | IMPORT_FROM datetime | STORE_NAME datetime | IMPORT_FROM time | STORE_NAME time
+  5: LOAD_CONST 0 | LOAD_CONST ('Path',) | IMPORT_NAME pathlib | IMPORT_FROM Path | STORE_NAME Path
+  6: LOAD_CONST 0 | LOAD_CONST ('Iterable',) | IMPORT_NAME typing | IMPORT_FROM Iterable | STORE_NAME Iterable
+  9: LOAD_NAME dataclass | LOAD_CONST True | KW_NAMES | PRECALL | CALL
+  10: LOAD_BUILD_CLASS | LOAD_CONST <code CandidateFile> | MAKE_FUNCTION | LOAD_CONST 'CandidateFile' | PRECALL | CALL
+  9: PRECALL | CALL
+  10: STORE_NAME CandidateFile
+  17: LOAD_BUILD_CLASS | LOAD_CONST <code ModsCleaner> | MAKE_FUNCTION | LOAD_CONST 'ModsCleaner' | PRECALL | CALL | STORE_NAME ModsCleaner | LOAD_CONST None | RETURN_VALUE
+=== CandidateFile (line 9)
+  9: LOAD_NAME __name__ | STORE_NAME __module__ | LOAD_CONST 'CandidateFile' | STORE_NAME __qualname__ | SETUP_ANNOTATIONS
+  11: LOAD_CONST 'Path' | LOAD_NAME __annotations__ | LOAD_CONST 'full_path' | STORE_SUBSCR
+  12: LOAD_CONST 'str' | LOAD_NAME __annotations__ | LOAD_CONST 'relative_path' | STORE_SUBSCR
+  13: LOAD_CONST 'datetime' | LOAD_NAME __annotations__ | LOAD_CONST 'modified_local' | STORE_SUBSCR
+  14: LOAD_CONST 'int' | LOAD_NAME __annotations__ | LOAD_CONST 'size_bytes' | STORE_SUBSCR | LOAD_CONST None | RETURN_VALUE
+=== ModsCleaner (line 17)
+  17: LOAD_NAME __name__ | STORE_NAME __module__ | LOAD_CONST 'ModsCleaner' | STORE_NAME __qualname__
+  18: LOAD_CONST ('mods_root', 'Path', 'return', 'None') | LOAD_CONST <code ModsCleaner.__init__> | MAKE_FUNCTION annotations | STORE_NAME __init__
+  21: LOAD_CONST ('mod_type', 'str', 'return', 'tuple[Path, str]') | LOAD_CONST <code ModsCleaner._resolve_target> | MAKE_FUNCTION annotations | STORE_NAME _resolve_target
+  31: LOAD_CONST ('mod_type', 'str', 'start', 'date', 'end', 'date', 'return', 'list[CandidateFile]') | LOAD_CONST <code ModsCleaner.preview> | MAKE_FUNCTION annotations | STORE_NAME preview
+  66: LOAD_CONST ('p', 'Path', 'return', 'bool') | LOAD_CONST <code ModsCleaner._is_within_mods_root> | MAKE_FUNCTION annotations | STORE_NAME _is_within_mods_root
+  78: LOAD_CONST ('candidates', 'Iterable[CandidateFile]', 'return', 'tuple[int, list[str]]') | LOAD_CONST <code ModsCleaner.delete_files> | MAKE_FUNCTION annotations | STORE_NAME delete_files
+  99: LOAD_CONST ('base_dir', 'Path', 'ext', 'str', 'return', 'Iterable[Path]') | LOAD_CONST <code ModsCleaner._iter_files> | MAKE_FUNCTION annotations | STORE_NAME _iter_files | LOAD_CONST None | RETURN_VALUE
+=== ModsCleaner.__init__ (line 18)
+  19: LOAD_FAST mods_root | LOAD_FAST self | STORE_ATTR mods_root | LOAD_CONST None | RETURN_VALUE
+=== ModsCleaner._resolve_target (line 21)
+  22: LOAD_FAST mod_type | LOAD_METHOD strip | PRECALL | CALL | LOAD_METHOD lower | PRECALL | CALL | STORE_FAST t
+  23: LOAD_FAST t | LOAD_CONST 'tracks' | COMPARE_OP == | POP_JUMP_FORWARD_IF_FALSE to 114
+  24: LOAD_FAST self | LOAD_ATTR mods_root | LOAD_CONST 'tracks' | BINARY_OP / | LOAD_CONST '.pkz' | BUILD_TUPLE | RETURN_VALUE
+  25: LOAD_FAST t | LOAD_CONST 'bike paints' | COMPARE_OP == | POP_JUMP_FORWARD_IF_FALSE to 150
+  26: LOAD_FAST self | LOAD_ATTR mods_root | LOAD_CONST 'bikes' | BINARY_OP / | LOAD_CONST '.pnt' | BUILD_TUPLE | RETURN_VALUE
+  27: LOAD_FAST t | LOAD_CONST 'rider paints' | COMPARE_OP == | POP_JUMP_FORWARD_IF_FALSE to 186
+  28: LOAD_FAST self | LOAD_ATTR mods_root | LOAD_CONST 'rider' | BINARY_OP / | LOAD_CONST '.pnt' | BUILD_TUPLE | RETURN_VALUE
+  29: LOAD_GLOBAL NULL + ValueError | LOAD_CONST 'Unsupported mod type: ' | LOAD_FAST mod_type | FORMAT_VALUE | BUILD_STRING | PRECALL | CALL | RAISE_VARARGS
+=== ModsCleaner.preview (line 31)
+  32: LOAD_FAST self | LOAD_METHOD _resolve_target | LOAD_FAST mod_type | PRECALL | CALL | UNPACK_SEQUENCE | STORE_FAST base_dir | STORE_FAST ext
+  34: LOAD_FAST base_dir | LOAD_METHOD exists | PRECALL | CALL | POP_JUMP_FORWARD_IF_FALSE to 130 | LOAD_FAST base_dir | LOAD_METHOD is_dir | PRECALL | CALL | POP_JUMP_FORWARD_IF_TRUE to 134
+  35: BUILD_LIST | RETURN_VALUE
+  37: LOAD_GLOBAL NULL + datetime | LOAD_ATTR combine | LOAD_FAST start | LOAD_GLOBAL time | LOAD_ATTR min | PRECALL | CALL | STORE_FAST start_dt
+  38: LOAD_GLOBAL NULL + datetime | LOAD_ATTR combine | LOAD_FAST end | LOAD_GLOBAL time | LOAD_ATTR max | PRECALL | CALL | STORE_FAST end_dt
+  40: BUILD_LIST | STORE_FAST results
+  41: LOAD_FAST self | LOAD_METHOD _iter_files | LOAD_FAST base_dir | LOAD_FAST ext | PRECALL | CALL | GET_ITER | FOR_ITER to 726 | STORE_FAST p
+  43: LOAD_FAST p | LOAD_METHOD stat | PRECALL | CALL | STORE_FAST st | JUMP_FORWARD to 386 | PUSH_EXC_INFO
+  44: LOAD_GLOBAL OSError | CHECK_EXC_MATCH | POP_JUMP_FORWARD_IF_FALSE to 378
+  45: JUMP_BACKWARD to 306
+  44: RERAISE | RERAISE
+  47: LOAD_GLOBAL NULL + datetime | LOAD_ATTR fromtimestamp | LOAD_FAST st | LOAD_ATTR st_mtime | PRECALL | CALL | STORE_FAST m
+  48: LOAD_FAST start_dt | LOAD_FAST m | COMPARE_OP <= | POP_JUMP_FORWARD_IF_FALSE to 464 | LOAD_FAST end_dt | COMPARE_OP <= | POP_JUMP_FORWARD_IF_FALSE to 724 | JUMP_FORWARD to 468 | JUMP_BACKWARD to 306
+  50: LOAD_GLOBAL NULL + str | LOAD_FAST p | LOAD_METHOD relative_to | LOAD_FAST self | LOAD_ATTR mods_root | PRECALL | CALL | PRECALL | CALL | STORE_FAST rel | JUMP_FORWARD to 612 | PUSH_EXC_INFO
+  51: LOAD_GLOBAL Exception | CHECK_EXC_MATCH | POP_JUMP_FORWARD_IF_FALSE to 604
+  52: LOAD_GLOBAL NULL + str | LOAD_FAST p | PRECALL | CALL | STORE_FAST rel | JUMP_FORWARD to 612
+  51: RERAISE | RERAISE
+  54: LOAD_FAST results | LOAD_METHOD append
+  55: LOAD_GLOBAL NULL + CandidateFile
+  56: LOAD_FAST p
+  57: LOAD_FAST rel
+  58: LOAD_FAST m
+  59: LOAD_GLOBAL NULL + int | LOAD_FAST st | LOAD_ATTR st_size | PRECALL | CALL
+  55: KW_NAMES | PRECALL | CALL
+  54: PRECALL | CALL | JUMP_BACKWARD to 306
+  63: LOAD_FAST results | LOAD_METHOD sort | LOAD_CONST <code ModsCleaner.preview.<locals>.<lambda>> | MAKE_FUNCTION | KW_NAMES | PRECALL | CALL
+  64: LOAD_FAST results | RETURN_VALUE
+=== ModsCleaner.preview.<locals>.<lambda> (line 63)
+  63: LOAD_FAST x | LOAD_ATTR modified_local | RETURN_VALUE
+=== ModsCleaner._is_within_mods_root (line 66)
+  71: LOAD_FAST p | LOAD_METHOD resolve | PRECALL | CALL | STORE_FAST p_resolved
+  72: LOAD_FAST self | LOAD_ATTR mods_root | LOAD_METHOD resolve | PRECALL | CALL | STORE_FAST root_resolved
+  73: LOAD_FAST p_resolved | LOAD_METHOD relative_to | LOAD_FAST root_resolved | PRECALL | CALL
+  74: LOAD_CONST True | RETURN_VALUE | PUSH_EXC_INFO
+  75: LOAD_GLOBAL Exception | CHECK_EXC_MATCH | POP_JUMP_FORWARD_IF_FALSE to 166
+  76: LOAD_CONST False | RETURN_VALUE
+  75: RERAISE | RERAISE
+=== ModsCleaner.delete_files (line 78)
+  79: LOAD_CONST 0 | STORE_FAST deleted
+  80: BUILD_LIST | STORE_FAST errors
+  82: LOAD_FAST candidates | GET_ITER | FOR_ITER to 412 | STORE_FAST c
+  84: LOAD_FAST self | LOAD_METHOD _is_within_mods_root | LOAD_FAST c | LOAD_ATTR full_path | PRECALL | CALL | POP_JUMP_FORWARD_IF_TRUE to 132
+  85: LOAD_FAST errors | LOAD_METHOD append | LOAD_FAST c | LOAD_ATTR relative_path | FORMAT_VALUE | LOAD_CONST '  Refused because path is outside mods folder' | BUILD_STRING | PRECALL | CALL
+  86: JUMP_BACKWARD to 14
+  88: LOAD_FAST c | LOAD_ATTR full_path | LOAD_METHOD exists | PRECALL | CALL | POP_JUMP_FORWARD_IF_TRUE to 242
+  89: LOAD_FAST errors | LOAD_METHOD append | LOAD_FAST c | LOAD_ATTR relative_path | FORMAT_VALUE | LOAD_CONST '  Missing file' | BUILD_STRING | PRECALL | CALL
+  90: JUMP_BACKWARD to 14
+  92: LOAD_FAST c | LOAD_ATTR full_path | LOAD_METHOD unlink | PRECALL | CALL
+  93: LOAD_FAST deleted | LOAD_CONST 1 | BINARY_OP += | STORE_FAST deleted | JUMP_BACKWARD to 14 | PUSH_EXC_INFO
+  94: LOAD_GLOBAL Exception | CHECK_EXC_MATCH | POP_JUMP_FORWARD_IF_FALSE to 404 | STORE_FAST e
+  95: LOAD_FAST errors | LOAD_METHOD append | LOAD_FAST c | LOAD_ATTR relative_path | FORMAT_VALUE | LOAD_CONST '  ' | LOAD_FAST e | FORMAT_VALUE | BUILD_STRING | PRECALL | CALL | LOAD_CONST None | STORE_FAST e | DELETE_FAST e | JUMP_BACKWARD to 14 | LOAD_CONST None | STORE_FAST e | DELETE_FAST e | RERAISE
+  94: RERAISE | RERAISE
+  97: LOAD_FAST deleted | LOAD_FAST errors | BUILD_TUPLE | RETURN_VALUE
+=== ModsCleaner._iter_files (line 99)
+  99: RETURN_GENERATOR
+  100: LOAD_FAST ext | LOAD_METHOD lower | PRECALL | CALL | STORE_FAST ext_lower
+  101: LOAD_FAST base_dir | LOAD_METHOD rglob | LOAD_CONST '*' | PRECALL | CALL | GET_ITER | FOR_ITER to 200 | STORE_FAST p
+  102: LOAD_FAST p | LOAD_METHOD is_file | PRECALL | CALL | POP_JUMP_FORWARD_IF_FALSE to 198 | LOAD_FAST p | LOAD_ATTR suffix | LOAD_METHOD lower | PRECALL | CALL | LOAD_FAST ext_lower | COMPARE_OP == | POP_JUMP_FORWARD_IF_FALSE to 198
+  103: LOAD_FAST p | YIELD_VALUE | JUMP_BACKWARD to 88
+  101: LOAD_CONST None | RETURN_VALUE
+(exit 0)

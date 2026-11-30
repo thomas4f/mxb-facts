@@ -1,0 +1,161 @@
+$ cat -n asar/preload.js; echo '== renderer.js'; cat -n asar/renderer.js; echo '== index.html: the drop zones and scripts'; grep -nE 'dropzone|<script|<h[1-3]|<button|https?://' asar/index.html
+     1	const { contextBridge, ipcRenderer } = require('electron');
+     2	
+     3	contextBridge.exposeInMainWorld('api', {
+     4	
+     5	  // Sélection dossier mods
+     6	  selectModsFolder: () => ipcRenderer.invoke('select-mods-folder'),
+     7	
+     8	  // Récupérer dossier sauvegardé
+     9	  getSavedFolder: () => ipcRenderer.invoke('get-saved-folder'),
+    10	
+    11	  // Installation / Drop
+    12	  handleDrop: (filePath, category, sub, sub2, final) =>
+    13	    ipcRenderer.invoke('handle-drop', filePath, category, sub, sub2, final)
+    14	
+    15	});== renderer.js
+     1	// AUTO LOAD DOSSIER SAUVEGARDÉ
+     2	(async () => {
+     3	
+     4	  const saved = await window.api.getSavedFolder();
+     5	  const status = document.getElementById("modsPathStatus");
+     6	
+     7	  if (saved) {
+     8	    status.textContent = "✔ Dossier sélectionné : " + saved;
+     9	    status.classList.remove("error");
+    10	    status.classList.add("success");
+    11	  }
+    12	
+    13	})();
+    14	document.addEventListener("DOMContentLoaded", () => {
+    15		(async () => {
+    16	
+    17	  const saved = await window.api.getSavedFolder();
+    18	  const status = document.getElementById("modsPathStatus");
+    19	
+    20	  if (saved) {
+    21	    status.textContent = "✔ Dossier sélectionné : " + saved;
+    22	    status.classList.remove("error");
+    23	    status.classList.add("success");
+    24	  }
+    25	
+    26	})();
+    27	
+    28	  // =========================
+    29	  // BOUTON CHOISIR DOSSIER
+    30	  // =========================
+    31	  const button = document.getElementById("chooseFolderBtn");
+    32	
+    33	  if (button) {
+    34	    button.addEventListener("click", chooseModsFolder);
+    35	  }
+    36	
+    37	  // =========================
+    38	  // DRAG & DROP
+    39	  // =========================
+    40	  document.querySelectorAll('.dropzone').forEach(zone => {
+    41	
+    42	    zone.addEventListener('dragover', (e) => {
+    43	      e.preventDefault();
+    44	      zone.classList.add('dragover');
+    45	    });
+    46	
+    47	    zone.addEventListener('dragleave', () => {
+    48	      zone.classList.remove('dragover');
+    49	    });
+    50	
+    51	    zone.addEventListener('drop', async (e) => {
+    52	      e.preventDefault();
+    53	      zone.classList.remove('dragover');
+    54	
+    55	      const file = e.dataTransfer.files[0];
+    56	      if (!file || !file.path) {
+    57	        alert("Impossible de récupérer le chemin du fichier");
+    58	        return;
+    59	      }
+    60	
+    61	      installToZone(zone, file.path);
+    62	    });
+    63	
+    64	    zone.addEventListener('click', async () => {
+    65	      const filePath = await window.api.selectFile();
+    66	      if (!filePath) return;
+    67	      installToZone(zone, filePath);
+    68	    });
+    69	
+    70	  });
+    71	
+    72	});
+    73	
+    74	// =========================
+    75	// CHOISIR DOSSIER MODS
+    76	// =========================
+    77	async function chooseModsFolder() {
+    78	
+    79	  if (!window.api?.selectModsFolder) {
+    80	    alert("Erreur preload : selectModsFolder non disponible");
+    81	    return;
+    82	  }
+    83	
+    84	  const path = await window.api.selectModsFolder();
+    85	  const status = document.getElementById("modsPathStatus");
+    86	
+    87	  if (path) {
+    88	    status.textContent = "✔ Dossier sélectionné : " + path;
+    89	    status.classList.remove("error");
+    90	    status.classList.add("success");
+    91	  } else {
+    92	    status.textContent = "❌ Aucun dossier sélectionné";
+    93	    status.classList.remove("success");
+    94	    status.classList.add("error");
+    95	  }
+    96	}
+    97	
+    98	// =========================
+    99	// INSTALLATION
+   100	// =========================
+   101	async function installToZone(zone, filePath) {
+   102	
+   103	  const category = zone.dataset.category;
+   104	  const sub = zone.dataset.sub || null;
+   105	  const sub2 = zone.dataset.sub2 || null;
+   106	  const final = zone.dataset.final || null;
+   107	
+   108	  const result = await window.api.handleDrop(
+   109	    filePath,
+   110	    category,
+   111	    sub,
+   112		sub2,
+   113	    final
+   114	  );
+   115	
+   116	  if (result.success) {
+   117	    zone.style.background = "#2e7d32";
+   118	    setTimeout(() => zone.style.background = "", 800);
+   119	  } else {
+   120	    zone.style.background = "#b71c1c";
+   121	    setTimeout(() => zone.style.background = "", 1200);
+   122	    alert(result.error);
+   123	  }
+   124	}== index.html: the drop zones and scripts
+74:.dropzone {
+82:.dropzone:hover {
+86:.dropzone.dragover {
+102:  <button id="chooseFolderBtn">Choisir dossier</button>
+114:    <h2>TRACKS</h2>
+115:    <div class="dropzone" data-category="tracks" data-sub="motocross">Motocross<br>Drag & Drop</div>
+116:    <div class="dropzone" data-category="tracks" data-sub="supercross">Supercross<br>Drag & Drop</div>
+117:    <div class="dropzone" data-category="tracks" data-sub="enduro">Enduro<br>Drag & Drop</div>
+118:    <div class="dropzone" data-category="tracks" data-sub="supermoto">Supermoto<br>Drag & Drop</div>
+122:    <h2>BIKES</h2>
+123:    <div class="dropzone" data-category="bikes">Drag & Drop</div>
+127:    <h2>RIDER</h2>
+128:    <div class="dropzone" data-category="rider" data-sub="boots">Boots<br>Drag & Drop</div>
+129:    <div class="dropzone" data-category="rider" data-sub="helmets">Helmets<br>Drag & Drop</div>
+130:    <div class="dropzone" data-category="rider" data-sub="protections">Protections<br>Drag & Drop</div>
+131:    <div class="dropzone" data-category="rider" data-sub="riders" data-sub2="default_mx" data-final="paints">Riders paints<br>Drag & Drop</div>
+132:    <div class="dropzone" data-category="rider" data-sub="riders" data-sub2="default_mx" data-final="gloves">Gloves<br>Drag & Drop</div>
+136:    <h2>TYRES</h2>
+137:    <div class="dropzone" data-category="tyres">Drag & Drop</div>
+142:<script src="renderer.js"></script>
+(exit 0)

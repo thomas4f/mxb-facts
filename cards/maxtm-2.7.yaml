@@ -1,0 +1,468 @@
+tool: MaxTM
+version: '2.7'
+asked: v6
+summary: >-
+  A closed-source telemetry tool in two parts: a plugin that records your own bike's telemetry to files while you ride
+  (on by default; Ctrl+Z switches it off and on), and a Windows app that draws graphs and a track map from those files.
+  Neither part makes a connection. The plugin keeps its files in the game's folder under Documents, where they stay until
+  you delete them; the viewer can delete runs you pick, after asking.
+header:
+  What it is: >-
+    A closed-source plugin (`MaxTM.MXB64.dlo` for MX Bikes or `MaxTM.GPB64.dlo` for GP Bikes, with a `MaXTM_data` folder
+    holding a font and a sound) that goes into the game's `plugins` folder and saves your own runs as telemetry files, and
+    `MaxTM_Viewer.exe`, a portable Qt app that shows those files as graphs. The zip also holds plugins for Kart Racing Pro
+    and World Racing Series, and sample telemetry and graph layouts.
+  In one line: Telemetry plugin that records your rides, with a viewer app for graphs
+  Category: Setup and coaching
+  Author: HornetMaX (the name on the PiBoSo forum topic)
+  Game: MX Bikes; GP Bikes
+  gpb-mods.com: >-
+    [MaxTM – v2.7](https://gpb-mods.com/maxtm-v2-5/), uploaded 22 Dec 2021 by Zonta_84 (not the author), updated 22 Aug
+    2023; its download is the author's MEGA folder
+  mxb-mods.com: None found
+  Homepage: '[PiBoSo forum topic "MaxTM - A telemetry tool for GPB, MXB, WRS and KRP"](https://forum.piboso.com/index.php?topic=1151.0)'
+  GitHub: None found
+  Version analysed: >-
+    v2.7, the newest release on the author's PiBoSo forum topic (its first post, last edited 18 Aug 2023, links it):
+    `MaxTM-v2.7.zip` from the author's
+    [MEGA folder](https://mega.nz/folder/UB91VRIS#xmltgTQ7AnbUsLcZ6exa7A/file/FZVUQZwa), which its gpb-mods.com page also
+    links. Downloaded on 30 Nov 2026 with `megadl` (megatools). There are no tags or commits: the source isn't public.
+  Source commit: None. No source is public.
+  Analysed on: 30 Nov 2026
+  Tested in: >-
+    MX Bikes beta21g (demo), installer SHA-256 `757d0c5ebfcbfe0d1a82784df93d93760d86a7f5ab6181662e698a81b20c4972`; GP Bikes
+    beta22b (demo), installer SHA-256 `82941f66e66e96bdce56b0652e89b973da817915c0f2af5536698ea2467d2ea3`
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-5`, medium effort, from the published prompt (prompts/analyse-tool.md),
+    in a Claude Code cloud session rather than the "Analyse a tool" workflow. Closed source, and neither the release, its
+    gpb-mods.com page nor its forum topic carries a licence or a clause against analysis, so the release files were
+    examined: imports, exports and code-signing entry (`objdump -p`), text (`strings`, `strings -el`), and every call site
+    of the imports that read keys, rename files, set a crash handler and, in the viewer, delete files (`objdump -d`);
+    every command is in `lab/evidence/maxtm-2.7/run.sh`. The MX Bikes plugin was read in depth; the GP Bikes plugin imports
+    the same functions at the same addresses. The release was not rebuilt (no public source). Under Wine 9 (not Windows,
+    no GPU: Mesa llvmpipe software OpenGL), offline, each plugin ran in its game's demo (MX Bikes beta21g, GP Bikes
+    beta22b): the bare demo as baseline and a 60 s ride with the plugin (`lab/results/maxtm-2.7/runs.sh`, which calls
+    `lab/real-game/run.sh`). The viewer was started once under Wine in a bubblewrap sandbox with no network, with a
+    sample run on its command line (`lab/results/maxtm-2.7/viewer-wine/run.sh`). VirusTotal: not looked up (see Limits);
+    nothing uploaded.
+files:
+  - name: MaxTM-v2.7.zip
+    sha256: 4a633e94f799ef12a8971aa6f8d3030202789021ae0fee78be436faa5594f36d
+    note: The download players get from the author's MEGA folder, linked from the forum topic and the gpb-mods.com page.
+  - name: MaxTM.MXB64.dlo
+    sha256: c398d9fc5579f64ad2b66f09f66675a0e40bf2b4a9bfceb49d228ad03f611ad5
+    inside: MaxTM-v2.7.zip
+    note: The MX Bikes plugin, copied into `plugins\`.
+  - name: MaxTM.GPB64.dlo
+    sha256: 83f2d84879e1267442ffedeb50ce17528b059b2fe6861214cfe0603650c559a5
+    inside: MaxTM-v2.7.zip
+    note: The GP Bikes plugin, copied into `plugins\`.
+  - name: MaxTM.KRP64.dlo
+    sha256: 380c589ec0ba28eb354a810f100beb35f9513313ae31a5bede69cc89e58497c3
+    inside: MaxTM-v2.7.zip
+    note: 'The Kart Racing Pro plugin (not covered: another game).'
+  - name: MaxTM.WRS64.dlo
+    sha256: 2a184ad0979e829344f81fcdd02a710cccd7457b90e82a857579f004894f0340
+    inside: MaxTM-v2.7.zip
+    note: 'The World Racing Series plugin (not covered: another game).'
+  - name: MaxTM_Viewer.exe
+    sha256: d1bf69a7d00913d70b12f96a808d61abbaa0547a3ea18e51a5b4d359c5fa6f74
+    inside: MaxTM-v2.7.zip
+    note: >-
+      The viewer (32-bit, Qt 5), in `MaxTM_Viewer-v2.7` with the Qt libraries, ANGLE, Mesa's software OpenGL and
+      Microsoft's shader compiler it uses.
+  - name: main.fnt
+    sha256: 310463b695ab0bd6cf4d28597c7c0a6b7f88421181d6a1054ed7c1781cd89270
+    inside: MaxTM-v2.7.zip
+    note: The plugin's font, in `MaXTM_data`.
+  - name: on_sound.wav
+    sha256: 37a1ed2781ed582460f9b0a7773d13b11b4e03897a106d0c7189ab71cb5a2dfd
+    inside: MaxTM-v2.7.zip
+    note: The sound the plugin plays when a run starts with recording on, in `MaXTM_data`.
+files_note: >-
+  None of the plugins or the viewer is code-signed (`lab/evidence/maxtm-2.7/signature.txt`).
+key:
+  K1: 'Not checked. No malware found in its files; they weren''t looked up on VirusTotal.'
+  K2: 'No. It has no updater and makes no connection.'
+  K3: 'No. It deletes only its own files: the viewer removes runs you pick, after asking.'
+  K4: 'No. It sends nothing; it makes no connection.'
+  K5: 'No. It reads the telemetry the game gives plugins and writes it to files.'
+  K6: 'No. It reads only the data the game gives plugins and its own files.'
+  K7: 'No. Only the program files are published, with no licence.'
+  K8: 'Yes, as far as checked.'
+  K9: 'No. Not code-signed, and there is no public source to trace it to.'
+  K10: 'No. It makes no connection and opens no port.'
+areas:
+  Your PC and files: >-
+    A plugin and a portable viewer, nothing installed; the plugin records each run into the game's Documents folder by
+    default, files that stay until you delete them; not code-signed.
+  Your data: Makes no connection; your telemetry stays in files on your PC.
+  Your game: >-
+    A plugin that records your bike's telemetry and reads its log key (Z, and Ctrl+Z) through Windows; it changes nothing
+    in the game.
+  Creators' content: >-
+    Opens no mods; its viewer credits two of the libraries it uses but not every one it ships.
+  Transparency: Closed source with no licence; releases and a short history on the author's forum topic.
+  Money: Free; its forum topic asks for donations.
+sections:
+  - title: Your PC and files
+    blocks:
+      - text: >-
+          Also found: the plugins need Microsoft's Visual C++ runtime (`MSVCP140.dll`, `VCRUNTIME140.dll`), which the
+          release doesn't ship; its forum topic names Microsoft's installer (`lab/evidence/maxtm-2.7/MaxTM.MXB64.dlo.iat.txt`,
+          `lab/evidence/maxtm-2.7/forum.txt`).
+        mark: note
+  - title: Your data
+    blocks: []
+  - title: Your game
+    blocks: []
+  - title: Creators' content
+    blocks: []
+  - title: Transparency
+    blocks: []
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: >-
+              "Telemetry log data will be saved (2 files per run) in folder MaxTM under GPB/MXB/WRS/KRP data directory (e.g.
+              C:\Users\MaX\Documents\PiBoSo\GP Bikes)" (its forum topic)
+            Verdict: Matches
+            Evidence: >-
+              The MX Bikes ride wrote a `.maxtm.data.bin` and a `.maxtm.info.bin` in `Documents\PiBoSo\MX Bikes\MaxTM`
+              (`lab/results/maxtm-2.7/mxb-ride-wine/files.diff`, `lab/results/maxtm-2.7/mxb-ride-wine/telemetry-files.txt`),
+              and the GP Bikes ride the same in `Documents\PiBoSo\GP Bikes\MaxTM`
+              (`lab/results/maxtm-2.7/gpb-ride-wine/files.diff`).
+          - Claim: >-
+              "You can also press 'Z' to see is if logging is currently ON or OFF, and CTRL+Z to toggle it ON/OFF. You can
+              change the key in the .ini file of the plugin" (its forum topic)
+            Verdict: Matches
+            Evidence: >-
+              Each frame it reads the key set as `log_key` (Z by default, `lab/results/maxtm-2.7/mxb-ride-wine/MaxTM.ini`),
+              Ctrl and Alt: the key on its own, and the key with Ctrl, are told apart
+              (`lab/evidence/maxtm-2.7/MaxTM.MXB64.dlo.1800076b0-180007750.txt`). No run pressed them (see Limits).
+          - Claim: >-
+              "The viewer is a portable app" (its forum topic)
+            Verdict: Matches
+            Evidence: >-
+              It installs nothing; under Wine it wrote only `MaxTM_Viewer.ini` in its own folder
+              (`lab/results/maxtm-2.7/viewer-wine/files.txt`).
+          - Claim: >-
+              "The worst thing you could do with the viewer is delete some telemetry file" (its forum topic)
+            Verdict: Matches
+            Evidence: >-
+              Its only deletes are of the two files of the runs you pick, after "Do you want to permanently delete ...", and
+              of a layout file you save over (`lab/evidence/maxtm-2.7/viewer-remove.txt`, `lab/evidence/maxtm-2.7/viewer-strings.txt`).
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              The release files weren't looked up on VirusTotal: this cloud session couldn't reach the VirusTotal API.
+              Nothing was uploaded.
+            questions: [P1]
+          - text: >-
+              The runs were under Wine 9 on Linux with software OpenGL (Mesa llvmpipe), not Windows on a real GPU, in the
+              MX Bikes demo (beta21g) and the GP Bikes demo (beta22b), offline; its forum topic says v2.7 is for GP Bikes
+              beta21 and MX Bikes beta18. No run pressed Z or Ctrl+Z, so switching recording off rests on reading its code.
+            questions: [G7]
+          - text: >-
+              Under Wine the viewer started, wrote its settings and stopped at its own "Critical/Fatal message in log panel"
+              box (`lab/results/maxtm-2.7/viewer-wine/shot.png`), so no graph was drawn and nothing was clicked; deleting
+              runs and saving layouts rest on reading its code.
+            questions: [P4]
+          - text: >-
+              Only the MX Bikes plugin was read call site by call site; the GP Bikes plugin has the same imports at the same
+              addresses, the same texts and the same exports, and its ride behaved the same way.
+            questions: [G7, G8]
+answers:
+  P1:
+    verdict: Not checked
+    text: >-
+      The release files weren't looked up on VirusTotal: this cloud session couldn't reach it (Limits). Nothing was
+      uploaded.
+    evidence: '`lab/evidence/maxtm-2.7/files.txt` (the hashes to look up).'
+  P2:
+    verdict: 'No'
+    mark: good
+    text: It has no updater and makes no connection.
+    evidence: '`lab/evidence/maxtm-2.7/imports-absent.txt`.'
+  P3:
+    verdict: Doesn't apply
+    text: There is no updater (P2).
+    evidence: '`lab/evidence/maxtm-2.7/imports-absent.txt`.'
+  P4:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The plugin deletes nothing (it imports no delete function) and renames only its own `MaxTM.ini` to a dated name. The
+      viewer deletes only the two files of runs you pick, after asking "Do you want to permanently delete ...", and replaces
+      a layout file only when you save a layout over it.
+    evidence: >-
+      `lab/evidence/maxtm-2.7/file-ops.txt`, `lab/evidence/maxtm-2.7/plugin-imports.txt`, `lab/evidence/maxtm-2.7/viewer-remove.txt`,
+      `lab/evidence/maxtm-2.7/viewer-strings.txt`.
+  P5:
+    verdict: 'No'
+    mark: concern
+    text: 'Neither the plugins nor the viewer are code-signed, and they can''t be traced to public source.'
+    evidence: 'Empty Security Directory (`lab/evidence/maxtm-2.7/signature.txt`).'
+  P6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Neither the plugin nor the viewer imports a registry or Windows-settings function; the rides changed no registry
+      value beyond the bare demo's.
+    evidence: '`lab/evidence/maxtm-2.7/imports-absent.txt`, `lab/evidence/maxtm-2.7/plugin-imports.txt`; `lab/results/maxtm-2.7/viewer-wine/registry.txt`.'
+  P7:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It writes only its settings (`MaxTM.ini`), its log (`MaxTM.log`) and its telemetry files (in a `MaxTM` folder), all in
+      the game's save folder `Documents\PiBoSo\<game>`; nothing in the game's install folder.
+    evidence: '`lab/results/maxtm-2.7/mxb-ride-wine/files.diff`, `lab/results/maxtm-2.7/gpb-ride-wine/files.diff`.'
+  P8:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It has no uninstaller. Removing the plugin and the viewer folder leaves its own `MaxTM.ini`, `MaxTM.log` and every
+      recorded run in `Documents\PiBoSo\<game>`; its forum topic says the files can get big and to clean the folder up. It
+      changes nothing in Windows.
+    evidence: >-
+      `lab/results/maxtm-2.7/mxb-ride-wine/files.diff`, `lab/results/maxtm-2.7/mxb-ride-wine/telemetry-files.txt`,
+      `lab/evidence/maxtm-2.7/forum.txt`.
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. The plugin imports only file, settings, timer, one key-state and one sound function; the viewer
+      only Qt, file and window functions. Neither can connect, start programs or reach other processes, and the runs did
+      what its forum topic describes.
+    evidence: >-
+      `lab/evidence/maxtm-2.7/plugin-imports.txt`, `lab/evidence/maxtm-2.7/imports-absent.txt`,
+      `lab/results/maxtm-2.7/mxb-ride-wine/MaxTM.log`.
+  P10:
+    verdict: 'No'
+    mark: good
+    text: 'The viewer requests `asInvoker` (your own rights); the plugin runs inside the game. Nothing installs a service or driver.'
+    evidence: '`lab/evidence/maxtm-2.7/privileges.txt`.'
+  P11:
+    verdict: Doesn't apply
+    text: It downloads nothing.
+    evidence: '`lab/evidence/maxtm-2.7/imports-absent.txt`.'
+  D1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Neither part imports a network function. In the rides the game made only its own lookups, the same as the bare demo's,
+      and the viewer made no connection.
+    evidence: >-
+      `lab/evidence/maxtm-2.7/imports-absent.txt`; `lab/results/maxtm-2.7/mxb-ride-wine/network.txt` against
+      `lab/results/maxtm-2.7/mxb-baseline-wine/network.txt`, `lab/results/maxtm-2.7/gpb-ride-wine/network.txt` against
+      `lab/results/maxtm-2.7/gpb-baseline-wine/network.txt`, `lab/results/maxtm-2.7/viewer-wine/network.txt`.
+  D2:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sent; your telemetry stays in files on your PC.
+    evidence: '`lab/evidence/maxtm-2.7/imports-absent.txt`.'
+  D3:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sent.
+    evidence: '`lab/evidence/maxtm-2.7/imports-absent.txt`.'
+  D4:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sent, and it takes no other riders' data from the game (it has no race callbacks).
+    evidence: '`lab/evidence/maxtm-2.7/MaxTM.MXB64.dlo.objdump-p.txt` (its exports).'
+  D5:
+    verdict: 'No'
+    mark: good
+    text: It opens no port.
+    evidence: '`lab/evidence/maxtm-2.7/imports-absent.txt`.'
+  D6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The plugin reads only what the game gives plugins and its own settings; the viewer reads the telemetry and layout files
+      you open.
+    evidence: '`lab/evidence/maxtm-2.7/plugin-imports.txt`, `lab/evidence/maxtm-2.7/viewer-settings.txt`.'
+  D7:
+    verdict: 'No'
+    mark: good
+    text: It publishes nothing.
+    evidence: '`lab/evidence/maxtm-2.7/imports-absent.txt`.'
+  D8:
+    verdict: 'Yes'
+    mark: good
+    text: It makes no connection, so there is nothing to switch off.
+    evidence: '`lab/evidence/maxtm-2.7/imports-absent.txt`.'
+  D9:
+    verdict: 'No'
+    mark: good
+    text: No account.
+    evidence: '`lab/evidence/maxtm-2.7/strings-urls.txt`.'
+  D10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It shares no game data with other programs; its telemetry files sit in your Documents folder like any other file.
+    evidence: '`lab/evidence/maxtm-2.7/imports-absent.txt`.'
+  G1:
+    verdict: 'No'
+    mark: good
+    text: It loads as a plugin through the game's own plugin interface; nothing is injected from another program.
+    evidence: '`lab/evidence/maxtm-2.7/imports-absent.txt`.'
+  G2:
+    verdict: 'No'
+    mark: good
+    text: It doesn't change the game's code or memory protection.
+    evidence: '`lab/evidence/maxtm-2.7/imports-absent.txt`.'
+  G3:
+    verdict: 'No'
+    mark: good
+    text: It only reads the telemetry the game passes to plugins and writes it to files; it changes nothing in the game.
+    evidence: '`lab/evidence/maxtm-2.7/MaxTM.MXB64.dlo.objdump-p.txt` (its exports), `lab/evidence/maxtm-2.7/strings-format.txt`.'
+  G4:
+    verdict: 'No'
+    mark: good
+    text: It doesn't read the game's memory; it gets its data through the plugin interface.
+    evidence: '`lab/evidence/maxtm-2.7/imports-absent.txt`.'
+  G5:
+    verdict: 'No'
+    mark: good
+    text: It presses no keys; its only input is the log key it reads (G7).
+    evidence: '`lab/evidence/maxtm-2.7/imports-absent.txt`.'
+  G6:
+    verdict: 'No'
+    mark: good
+    text: It changes no other plugin or tool.
+    evidence: '`lab/results/maxtm-2.7/mxb-ride-wine/files.diff`.'
+  G7:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      Each time the game draws a frame it reads its log key (Z unless you change `log_key`), Ctrl and Alt with
+      GetAsyncKeyState, without checking which window is in front: Z alone shows whether recording is on, Ctrl+Z switches
+      it on or off. These are its only key reads.
+    evidence: >-
+      `lab/evidence/maxtm-2.7/keys-callsites.txt`, `lab/evidence/maxtm-2.7/MaxTM.MXB64.dlo.1800076b0-180007750.txt`;
+      the default key in `lab/results/maxtm-2.7/mxb-ride-wine/MaxTM.ini`.
+  G8:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Both its SetUnhandledExceptionFilter calls pass 0, right before the C runtime ends the process on a fatal error; it sets
+      no handler of its own.
+    evidence: '`lab/evidence/maxtm-2.7/crash-filter.txt`; `lab/evidence/maxtm-2.7/imports-absent.txt` (no AddVectoredExceptionHandler).'
+  G9:
+    verdict: 'No'
+    mark: good
+    text: Nothing is added to Windows start-up; it installs nothing and writes no registry value.
+    evidence: '`lab/evidence/maxtm-2.7/imports-absent.txt`.'
+  G10:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      The viewer is a separate program you start yourself, to look at recorded runs; it doesn't need the game running. The
+      plugin starts no program.
+    evidence: '`lab/evidence/maxtm-2.7/file.txt`; `lab/evidence/maxtm-2.7/imports-absent.txt` (no CreateProcess).'
+  G11:
+    verdict: 'Yes'
+    mark: note
+    text: '`MaxTM.MXB64.dlo` and `MaxTM.GPB64.dlo` are game plugins, loaded by the game from `plugins`.'
+    evidence: >-
+      Exports Startup, RunTelemetry, Draw and the other plugin functions (`lab/evidence/maxtm-2.7/MaxTM.MXB64.dlo.objdump-p.txt`);
+      loaded in `lab/results/maxtm-2.7/mxb-ride-wine/loaded.txt` and `lab/results/maxtm-2.7/gpb-ride-wine/loaded.txt`.
+  G12:
+    verdict: 'No'
+    mark: good
+    text: No integrity, version, licence or anti-cheat check of the game is got around.
+    evidence: '`lab/evidence/maxtm-2.7/imports-absent.txt`.'
+  C1:
+    verdict: 'No'
+    mark: good
+    text: It decrypts nothing and opens no mod files.
+    evidence: '`lab/evidence/maxtm-2.7/plugin-imports.txt`, `lab/evidence/maxtm-2.7/viewer-strings.txt`.'
+  C2:
+    verdict: 'No'
+    mark: good
+    text: It saves no model or texture; the viewer's track map is drawn from the centre line the game gives plugins.
+    evidence: '`lab/evidence/maxtm-2.7/strings-format.txt`.'
+  C3:
+    verdict: 'No'
+    mark: good
+    text: It shares nothing; it makes no connection.
+    evidence: '`lab/evidence/maxtm-2.7/imports-absent.txt`.'
+  C4:
+    verdict: Partly
+    mark: note
+    text: >-
+      The viewer's About boxes credit QCustomPlot (by Emanuel Eichhammer) and QDarkStyleSheet (by Colin Duquesnoy, MIT), and
+      it has Qt's own About Qt box. The release ships Qt 5, ANGLE (`libEGL.dll`, `libGLESV2.dll`), Mesa's
+      `opengl32sw.dll` and Microsoft's `D3Dcompiler_47.dll` with no licence texts, and the plugin's font was drawn from
+      Enter Sansman, which it doesn't name.
+    evidence: '`lab/evidence/maxtm-2.7/thirdparty.txt`, `lab/evidence/maxtm-2.7/assets.txt`, `lab/evidence/maxtm-2.7/viewer-strings.txt`.'
+  C5:
+    verdict: 'No'
+    mark: good
+    text: It opens no mods, paints, tracks or models; it records what the game passes to plugins.
+    evidence: '`lab/evidence/maxtm-2.7/plugin-imports.txt`, `lab/evidence/maxtm-2.7/strings-format.txt`.'
+  T1:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      The source isn't public. Prebuilt program files: the four plugins (64-bit DLLs) and `MaxTM_Viewer.exe` (32-bit Qt 5
+      program), with the Qt and graphics libraries it uses.
+    evidence: '`lab/evidence/maxtm-2.7/file.txt`.'
+  T2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No claim on a point these questions ask about reads "Doesn't match" ("What it says vs what it does").
+    evidence: '`lab/evidence/maxtm-2.7/forum.txt`, `lab/evidence/maxtm-2.7/gpb-mods.txt`.'
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: The release is a zip on MEGA; there is no public source or build.
+    evidence: '[PiBoSo forum topic](https://forum.piboso.com/index.php?topic=1151.0), `lab/evidence/maxtm-2.7/forum.txt`.'
+  T4:
+    verdict: 'No'
+    mark: concern
+    text: There is no public source to rebuild from.
+    evidence: '`lab/evidence/maxtm-2.7/file.txt`.'
+  T5:
+    verdict: 'No'
+    mark: note
+    text: No code history is public; the forum topic announces each release with a short list of changes since 2014.
+    evidence: '[PiBoSo forum topic](https://forum.piboso.com/index.php?topic=1151.0).'
+  T6:
+    verdict: Not checked
+    text: >-
+      No source or build files are public, so how its dependencies are pinned can't be read; the viewer ships Qt 5 libraries
+      built in 2019.
+    evidence: '`lab/evidence/maxtm-2.7/file.txt`.'
+  T7:
+    verdict: 'No'
+    mark: concern
+    text: No licence for the tool was found in the release, on its gpb-mods.com page or on its forum topic.
+    evidence: '`lab/evidence/maxtm-2.7/thirdparty.txt`, `lab/evidence/maxtm-2.7/forum.txt`, `lab/evidence/maxtm-2.7/gpb-mods.txt`.'
+  M1:
+    verdict: 'No'
+    mark: good
+    text: Free to download and use; no payment or key is asked for.
+    evidence: '`lab/evidence/maxtm-2.7/strings-money.txt`, `lab/evidence/maxtm-2.7/forum.txt`.'
+  M2:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sold or unlocked.
+    evidence: '`lab/evidence/maxtm-2.7/strings-money.txt`.'
+  M3:
+    verdict: 'Yes'
+    mark: note
+    text: Its forum topic says "Donations are welcome" with a PayPal link; the release files ask for none.
+    evidence: '`lab/evidence/maxtm-2.7/forum.txt`, `lab/evidence/maxtm-2.7/strings-money.txt`.'
+corrections: []
+history:
+  - date: 30 Nov 2026
+    change: First card, for v2.7.

@@ -1,0 +1,113 @@
+$ sed -n '20955,20980p;21033,21090p;26340,26366p' asar/dist-native/main.cjs | cut -c1-400
+      }
+    }
+  }
+  await walk((0, import_node_path.join)(documents, "PiBoSo", "MX Bikes", "profiles"), 0);
+  matches.sort((a, b) => b.time - a.time);
+  if (!matches.length) {
+    if (validate2) throw new Error("Saved setup file was not found. Riding analysis remains available.");
+    return setup;
+  }
+  const bytes = await (0, import_promises.readFile)(matches[0].path);
+  validate2?.(bytes);
+  const dir = (0, import_node_path.join)(storeDir, "setup-files");
+  await (0, import_promises.mkdir)(dir, { recursive: true });
+  await (0, import_promises.writeFile)((0, import_node_path.join)(dir, setup.id + ".stp"), bytes);
+  return { ...setup, savedFile: { name: (0, import_node_path.basename)(matches[0].path), sha256: (0, import_node_crypto.createHash)("sha256").update(bytes).digest("hex"), capturedAt: (/* @__PURE__ */ new Date()).toISOString() } };
+}
+function readStpBike(bytes) {
+  if (bytes.length < 40 || bytes.length > 65536) throw new Error("This is not a supported MX Bikes setup file.");
+  const match = bytes.subarray(0, 128).toString("latin1").match(/MX(?:[123E]|[12]2T)OEM_[A-Za-z0-9_-]+\x00/);
+  if (!match) throw new Error("The STP file does not identify an supported OEM bike.");
+  return match[0].slice(0, -1);
+}
+async function profileFolders(documents) {
+  const root = (0, import_node_path.join)(documents, "PiBoSo", "MX Bikes", "profiles");
+  return (await (0, import_promises.readdir)(root, { withFileTypes: true }).catch(() => [])).filter((e) => e.isDirectory() && !e.isSymbolicLink()).map((e) => (0, import_node_path.join)(root, e.name));
+}
+async function exportStpToProfile(profile, setup, bytes) {
+  const bike = readStpBike(bytes);
+  if (!setup.definition.gameBikeIds.includes(bike)) throw new Error("This STP belongs to a different bike.");
+  const revision = !!(setup.parentId || setup.sessionId);
+  if (revision) {
+    const baseline = setup.sourceStp ? Buffer.from(setup.sourceStp.base64, "base64") : setup.stpTemplate === yz450_default_default.sha256 ? Buffer.from(yz450_default_default.base64, "base64") : null;
+    if (!baseline) throw new Error("The revised setup has no verified source file to modify.");
+    let verifiedDifference = false;
+    for (const change of setup.adjustments ?? []) {
+      if (!change.clicks) continue;
+      const rule = setupAdjustmentRule(setup, change.id);
+      if (!rule) throw new Error(`The ${change.label || change.id} change cannot be written safely for this bike.`);
+      const start = baseline.readInt32LE(rule.offset);
+      const expected = rule.direct ? start + change.clicks : start - change.clicks;
+      const actual = bytes.readInt32LE(rule.offset);
+      if (actual !== expected) throw new Error(`The generated setup did not contain the expected ${change.label || change.id} change.`);
+      if (actual !== start) verifiedDifference = true;
+    }
+    if (!verifiedDifference || bytes.equals(baseline)) throw new Error("The generated revision did not actually change any verified setup field, so nothing was exported.");
+  }
+  // Performance Lab exports are ALWAYS track-specific. The rider may start from a
+  // common setup, but PL never writes its generated V# back into common.
+  const trackId = safeTrackFolderId(setup);
+  const folder = (0, import_node_path.join)(profile, "setups", trackId, bike);
+  await (0, import_promises.mkdir)(folder, { recursive: true });
+
+  // Re-exporting an already-confirmed PL track file is idempotent. Every new
+  // generated setup/revision gets the next readable "Track Name V#" filename.
+  const sourceDir = setup.sourceStp?.path ? (0, import_node_path.dirname)(setup.sourceStp.path) : null;
+  const sourceIsThisTrackFolder = sourceDir && (0, import_node_path.resolve)(sourceDir) === (0, import_node_path.resolve)(folder);
+  const root = trackRevisionRoot(setup);
+  const existingPlName = new RegExp("^" + escapeRegex(root) + "[ _-]V\\d+$", "i").test(String(setup.garageName || ""));
+  let garageName = sourceIsThisTrackFolder && setup.savedFile && existingPlName ? setup.garageName : await nextRevisionName(folder, setup);
+  if (!validGarageName(garageName)) throw new Error("Invalid Garage setup name.");
+  let target = (0, import_node_path.join)(folder, garageName + ".stp");
+  let existing = await (0, import_promises.readFile)(target).catch((e) => {
+    if (e.code === "ENOENT") return null;
+    throw e;
+  });
+  if (existing) {
+    if (existing.equals(bytes)) return target;
+    // Never overwrite. If the target name already exists with different bytes,
+    // advance the track's V# chain whether this is a baseline or a revision.
+    garageName = await nextRevisionName(folder, setup);
+    target = (0, import_node_path.join)(folder, garageName + ".stp");
+    existing = await (0, import_promises.readFile)(target).catch((e) => {
+      if (e.code === "ENOENT") return null;
+      throw e;
+    });
+    if (existing) {
+      if (existing.equals(bytes)) return target;
+      throw new Error("Could not choose a free version name for this track setup.");
+    }
+  }
+  await (0, import_promises.writeFile)(target, bytes, { flag: "wx" });
+  const written = await (0, import_promises.readFile)(target);
+  if (!written.equals(bytes)) {
+    await (0, import_promises.unlink)(target).catch(() => {});
+      if (!setup.definition.gameBikeIds.includes(readStpBike(bytes))) throw new Error("The saved STP does not match this bike.");
+      const profiles = await profileFolders(service.documents);
+      let profile;
+      const remembered = await (0, import_promises6.readFile)((0, import_node_path7.join)(service.store.dir, "game-profile.txt"), "utf8").catch(() => null);
+      if (remembered && profiles.includes(remembered)) profile = remembered;
+      if (!profile && profiles.length === 1) profile = profiles[0];
+      if (!profile) {
+        const picked = await import_electron.dialog.showOpenDialog(win, { title: "Choose your MX Bikes rider profile folder", defaultPath: (0, import_node_path7.join)(service.documents, "PiBoSo", "MX Bikes", "profiles"), properties: ["openDirectory"] });
+        if (picked.canceled) return false;
+        profile = profiles.find((p) => (0, import_node_path7.resolve)(p) === (0, import_node_path7.resolve)(picked.filePaths[0]));
+        if (!profile) throw new Error("Choose a rider folder inside Documents/PiBoSo/MX Bikes/profiles.");
+      }
+      const destination = await exportStpToProfile(profile, setup, bytes);
+      await (0, import_promises6.mkdir)((0, import_node_path7.join)(service.store.dir, "setup-files"), { recursive: true });
+      await (0, import_promises6.writeFile)((0, import_node_path7.join)(service.store.dir, "setup-files", setup.id + ".stp"), bytes);
+      const exportedName = (0, import_node_path7.basename)(destination);
+      const exportedHash = (0, import_node_crypto7.createHash)("sha256").update(bytes).digest("hex");
+      const exportedAt = (/* @__PURE__ */ new Date()).toISOString();
+      const readbackBytes=await (0, import_promises6.readFile)(destination).catch(()=>null);
+      const readbackHash=readbackBytes?(0, import_node_crypto7.createHash)("sha256").update(readbackBytes).digest("hex"):null;
+      const forensicReadback=readbackBytes?debugDecodeStpFields(setup,readbackBytes):null;
+      debugLastExportForensic={
+        at:exportedAt,setupId:setup.id,setupName:setup.garageName??null,destination,requestedAdjustments:requestedForensicAdjustments,
+        sourceSha256:setup.sourceStp?.sha256??null,generatedSha256:exportedHash,readbackSha256:readbackHash,readbackVerified:!!readbackBytes&&readbackHash===exportedHash,
+        before:forensicBefore,generated:forensicGenerated,readback:forensicReadback,changedFields:debugStpDiff(forensicBefore,forensicGenerated,requestedForensicAdjustments),
+        unexpectedGeneratedChanges:debugStpDiff(forensicBefore,forensicGenerated,requestedForensicAdjustments).filter(x=>!x.requested),
+        readbackDifferences:debugStpDiff(forensicGenerated,forensicReadback,requestedForensicAdjustments)
+(exit 0)

@@ -1,0 +1,66 @@
+$ cat "$W/dec/MXBTeamPacker/Program.cs"
+using System;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Windows.Forms;
+
+namespace MXBTeamPacker;
+
+internal static class Program
+{
+	[STAThread]
+	private static void Main()
+	{
+		Application.EnableVisualStyles();
+		Application.SetCompatibleTextRenderingDefault(false);
+		ExtractToDisk("bikes.json", "bikes.json");
+		ExtractToDisk("inject.ps1", "inject.ps1");
+		Application.ApplicationExit += OnApplicationExit;
+		Application.Run((Form)(object)new MainForm());
+	}
+
+	private static void OnApplicationExit(object sender, EventArgs e)
+	{
+		string startupPath = Application.StartupPath;
+		TryDelete(Path.Combine(startupPath, "bikes.json"));
+		TryDelete(Path.Combine(startupPath, "inject.ps1"));
+	}
+
+	private static void TryDelete(string path)
+	{
+		try
+		{
+			if (File.Exists(path))
+			{
+				File.Delete(path);
+			}
+		}
+		catch
+		{
+		}
+	}
+
+	private static void ExtractToDisk(string resourceEndsWith, string outputFilename)
+	{
+		Assembly executingAssembly = Assembly.GetExecutingAssembly();
+		string text = executingAssembly.GetManifestResourceNames().FirstOrDefault((string n) => n.EndsWith(resourceEndsWith, StringComparison.OrdinalIgnoreCase));
+		if (text == null)
+		{
+			throw new FileNotFoundException("Embedded resource '" + resourceEndsWith + "' not found.");
+		}
+		string path = Path.Combine(Application.StartupPath, outputFilename);
+		if (File.Exists(path))
+		{
+			return;
+		}
+		using Stream stream = executingAssembly.GetManifestResourceStream(text);
+		if (stream == null)
+		{
+			throw new FileNotFoundException("Could not load embedded resource '" + text + "'.");
+		}
+		using FileStream destination = new FileStream(path, FileMode.Create, FileAccess.Write);
+		stream.CopyTo(destination);
+	}
+}
+(exit 0)

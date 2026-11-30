@@ -1,0 +1,42 @@
+$ sed -n '167,206p' asar/main.js
+    // ===== RAR via WinRAR =====
+    else if (ext === ".rar") {
+
+      const tempDir = path.join(app.getPath('temp'), 'mx_mod_extract');
+
+      if (fs.existsSync(tempDir)) {
+        fs.rmSync(tempDir, { recursive: true, force: true });
+      }
+
+      fs.mkdirSync(tempDir, { recursive: true });
+
+      const winrarPath = `"C:\\Program Files\\WinRAR\\WinRAR.exe"`;
+
+      await new Promise((resolve, reject) => {
+        exec(
+          `${winrarPath} x -y "${filePath}" "${tempDir}\\"`,
+          (error) => {
+            if (error) reject(new Error("Erreur extraction RAR"));
+            else resolve();
+          }
+        );
+      });
+
+      const extractedFiles = fs.readdirSync(tempDir);
+
+      for (const file of extractedFiles) {
+
+        const fileExt = path.extname(file).toLowerCase();
+
+        if (['.pkz', '.edf', '.pnt'].includes(fileExt)) {
+
+          fs.copyFileSync(
+            path.join(tempDir, file),
+            path.join(destination, file)
+          );
+        }
+      }
+
+      fs.rmSync(tempDir, { recursive: true, force: true });
+    }
+(exit 0)

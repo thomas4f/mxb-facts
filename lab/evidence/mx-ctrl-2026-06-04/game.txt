@@ -1,0 +1,56 @@
+$ cd "$OUT"; grep -nE 'winreg|SteamPath|libraryfolders|mxbikes|Popen|launch_mxbikes' main.txt config.settings.txt gui.settings_dialog.txt | cut -c1-220
+main.txt:10:  11: LOAD_CONST 0 | LOAD_CONST ('load_settings', 'find_mxbikes_exe') | IMPORT_NAME config.settings | IMPORT_FROM load_settings | STORE_NAME load_settings | IMPORT_FROM find_mxbikes_exe | STORE_NAME find_mxbi
+main.txt:12:  15: LOAD_CONST <code _launch_mxbikes> | MAKE_FUNCTION | STORE_NAME _launch_mxbikes
+main.txt:17:=== _launch_mxbikes (line 15)
+main.txt:18:  16: LOAD_FAST settings | LOAD_ATTR mxbikes_path | STORE_FAST path
+main.txt:20:  18: LOAD_GLOBAL find_mxbikes_exe | CALL | STORE_FAST path
+main.txt:22:  20: LOAD_FAST_LOAD_FAST path, settings | STORE_ATTR mxbikes_path
+main.txt:24:  23: LOAD_GLOBAL subprocess | LOAD_ATTR Popen | LOAD_FAST path | BUILD_LIST | LOAD_GLOBAL os | LOAD_ATTR path | LOAD_ATTR dirname | LOAD_FAST path | CALL | LOAD_CONST ('cwd',) | CALL_KW | RETURN_CONST None
+main.txt:45:  51: LOAD_DEREF settings | LOAD_ATTR launch_mxbikes | POP_JUMP_IF_FALSE to L2
+main.txt:53:  52: LOAD_GLOBAL _launch_mxbikes | LOAD_DEREF settings | CALL | RETURN_VALUE
+config.settings.txt:31:  94: LOAD_CONST 'return' | LOAD_NAME str | BUILD_TUPLE | LOAD_CONST <code find_mxbikes_exe> | MAKE_FUNCTION | SET_FUNCTION_ATTRIBUTE annotations | STORE_NAME find_mxbikes_exe
+config.settings.txt:54:  54: LOAD_CONST 0 | LOAD_CONST None | IMPORT_NAME winreg | STORE_FAST winreg
+config.settings.txt:55:  55: LOAD_FAST winreg | LOAD_ATTR OpenKey | LOAD_FAST winreg | LOAD_ATTR HKEY_CURRENT_USER | LOAD_CONST 'Software\\Valve\\Steam' | CALL | STORE_FAST key
+config.settings.txt:56:  56: LOAD_FAST winreg | LOAD_ATTR QueryValueEx | LOAD_FAST key | LOAD_CONST 'SteamPath' | CALL | UNPACK_SEQUENCE | STORE_FAST_STORE_FAST val, _
+config.settings.txt:57:  57: LOAD_FAST winreg | LOAD_ATTR CloseKey | LOAD_FAST key | CALL
+config.settings.txt:74:  77: LOAD_GLOBAL os | LOAD_ATTR path | LOAD_ATTR join | LOAD_FAST steam_path | LOAD_CONST 'steamapps' | LOAD_CONST 'libraryfolders.vdf' | CALL | STORE_FAST vdf
+config.settings.txt:91:=== find_mxbikes_exe (line 94)
+config.settings.txt:99:  101: LOAD_GLOBAL os | LOAD_ATTR path | LOAD_ATTR join | LOAD_FAST folder | LOAD_CONST 'steamapps' | LOAD_CONST 'common' | LOAD_CONST 'MX Bikes' | LOAD_CONST 'mxbikes.exe' | CALL | LIST_APPEND | J
+config.settings.txt:118:  122: LOAD_CONST False | STORE_NAME launch_mxbikes | LOAD_NAME bool | LOAD_NAME __annotations__ | LOAD_CONST 'launch_mxbikes' | STORE_SUBSCR
+config.settings.txt:119:  123: LOAD_CONST '' | STORE_NAME mxbikes_path | LOAD_NAME str | LOAD_NAME __annotations__ | LOAD_CONST 'mxbikes_path' | STORE_SUBSCR | LOAD_CONST () | STORE_NAME __static_attributes__ | RETURN_CO
+gui.settings_dialog.txt:5:  7: LOAD_CONST 0 | LOAD_CONST ('AppSettings', 'save_settings', 'get_button_names', 'find_mxbikes_exe') | IMPORT_NAME config.settings | IMPORT_FROM AppSettings | STORE_NAME AppSettings | IMPORT_
+gui.settings_dialog.txt:24:  320: LOAD_CONST <code SettingsDialog._browse_mxbikes> | MAKE_FUNCTION | STORE_NAME _browse_mxbikes
+gui.settings_dialog.txt:25:  327: LOAD_CONST <code SettingsDialog._auto_detect_mxbikes> | MAKE_FUNCTION | STORE_NAME _auto_detect_mxbikes
+gui.settings_dialog.txt:27:  342: LOAD_FAST __class__ | BUILD_TUPLE | LOAD_CONST <code SettingsDialog.closeEvent> | MAKE_FUNCTION | SET_FUNCTION_ATTRIBUTE closure | STORE_NAME closeEvent | LOAD_CONST ('_always_on_top', '
+gui.settings_dialog.txt:115:  118: LOAD_GLOBAL QCheckBox | LOAD_CONST 'Launch MX Bikes on start' | CALL | LOAD_FAST self | STORE_ATTR _launch_mxbikes
+gui.settings_dialog.txt:116:  119: LOAD_FAST self | LOAD_ATTR _launch_mxbikes | LOAD_ATTR setStyleSheet | LOAD_CONST 'background: transparent;' | CALL
+gui.settings_dialog.txt:117:  120: LOAD_FAST sw_layout | LOAD_ATTR addWidget | LOAD_FAST self | LOAD_ATTR _launch_mxbikes | CALL
+gui.settings_dialog.txt:120:  125: LOAD_GLOBAL QLineEdit | CALL | LOAD_FAST self | STORE_ATTR _mxbikes_path
+gui.settings_dialog.txt:121:  126: LOAD_FAST self | LOAD_ATTR _mxbikes_path | LOAD_ATTR setPlaceholderText | LOAD_CONST 'Path to mxbikes.exe' | CALL
+gui.settings_dialog.txt:122:  127: LOAD_FAST self | LOAD_ATTR _mxbikes_path | LOAD_ATTR setStyleSheet
+gui.settings_dialog.txt:125:  130: LOAD_FAST path_row | LOAD_ATTR addWidget | LOAD_FAST self | LOAD_ATTR _mxbikes_path | LOAD_CONST 1 | CALL
+gui.settings_dialog.txt:129:  135: LOAD_FAST browse_btn | LOAD_ATTR clicked | LOAD_ATTR connect | LOAD_FAST self | LOAD_ATTR _browse_mxbikes | CALL
+gui.settings_dialog.txt:134:  141: LOAD_FAST auto_btn | LOAD_ATTR clicked | LOAD_ATTR connect | LOAD_FAST self | LOAD_ATTR _auto_detect_mxbikes | CALL
+gui.settings_dialog.txt:137:  146: LOAD_GLOBAL QLabel | LOAD_CONST '' | CALL | LOAD_FAST self | STORE_ATTR _mxbikes_status
+gui.settings_dialog.txt:138:  147: LOAD_FAST self | LOAD_ATTR _mxbikes_status | LOAD_ATTR setStyleSheet | LOAD_CONST 'font-size: 10px; color: #666; background: transparent;' | CALL
+gui.settings_dialog.txt:139:  148: LOAD_FAST sw_layout | LOAD_ATTR addWidget | LOAD_FAST self | LOAD_ATTR _mxbikes_status | CALL
+gui.settings_dialog.txt:228:  251: LOAD_FAST self | LOAD_ATTR _launch_mxbikes | LOAD_ATTR setChecked | LOAD_FAST s | LOAD_ATTR launch_mxbikes | CALL
+gui.settings_dialog.txt:229:  252: LOAD_FAST self | LOAD_ATTR _mxbikes_path | LOAD_ATTR setText | LOAD_FAST s | LOAD_ATTR mxbikes_path | CALL
+gui.settings_dialog.txt:230:  253: LOAD_FAST s | LOAD_ATTR mxbikes_path | POP_JUMP_IF_FALSE to L1
+gui.settings_dialog.txt:231:  254: LOAD_FAST self | LOAD_ATTR _mxbikes_status | LOAD_ATTR setText | LOAD_CONST '' | CALL | RETURN_CONST None
+gui.settings_dialog.txt:288:  314: LOAD_FAST self | LOAD_ATTR _launch_mxbikes | LOAD_ATTR isChecked | CALL | LOAD_FAST self | LOAD_ATTR _settings | STORE_ATTR launch_mxbikes
+gui.settings_dialog.txt:289:  315: LOAD_FAST self | LOAD_ATTR _mxbikes_path | LOAD_ATTR text | CALL | LOAD_ATTR strip | CALL | LOAD_FAST self | LOAD_ATTR _settings | STORE_ATTR mxbikes_path
+gui.settings_dialog.txt:294:=== SettingsDialog._browse_mxbikes (line 320)
+gui.settings_dialog.txt:296:  322: LOAD_FAST self | LOAD_CONST 'Select mxbikes.exe' | LOAD_CONST '' | LOAD_CONST 'Executable (*.exe)'
+gui.settings_dialog.txt:299:  324: LOAD_FAST self | LOAD_ATTR _mxbikes_path | LOAD_ATTR setText | LOAD_FAST path | CALL
+gui.settings_dialog.txt:300:  325: LOAD_FAST self | LOAD_ATTR _mxbikes_status | LOAD_ATTR setText | LOAD_CONST 'Set to: ' | LOAD_FAST path | FORMAT_SIMPLE | BUILD_STRING | CALL | RETURN_CONST None
+gui.settings_dialog.txt:302:=== SettingsDialog._auto_detect_mxbikes (line 327)
+gui.settings_dialog.txt:303:  328: LOAD_FAST self | LOAD_ATTR _mxbikes_status | LOAD_ATTR setText | LOAD_CONST 'Searching Steam libraries...' | CALL
+gui.settings_dialog.txt:304:  329: LOAD_FAST self | LOAD_ATTR _mxbikes_status | LOAD_ATTR setStyleSheet | LOAD_CONST 'font-size: 10px; color: #fb923c; background: transparent;' | CALL
+gui.settings_dialog.txt:307:  333: LOAD_GLOBAL find_mxbikes_exe | CALL | STORE_FAST path
+gui.settings_dialog.txt:309:  335: LOAD_FAST self | LOAD_ATTR _mxbikes_path | LOAD_ATTR setText | LOAD_FAST path | CALL
+gui.settings_dialog.txt:310:  336: LOAD_FAST self | LOAD_ATTR _mxbikes_status | LOAD_ATTR setText | LOAD_CONST 'Found: ' | LOAD_FAST path | FORMAT_SIMPLE | BUILD_STRING | CALL
+gui.settings_dialog.txt:311:  337: LOAD_FAST self | LOAD_ATTR _mxbikes_status | LOAD_ATTR setStyleSheet | LOAD_CONST 'font-size: 10px; color: #4ade80; background: transparent;' | CALL | RETURN_CONST None
+gui.settings_dialog.txt:312:  339: LOAD_FAST self | LOAD_ATTR _mxbikes_status | LOAD_ATTR setText | LOAD_CONST 'Not found — use Browse to select manually' | CALL
+gui.settings_dialog.txt:313:  340: LOAD_FAST self | LOAD_ATTR _mxbikes_status | LOAD_ATTR setStyleSheet | LOAD_CONST 'font-size: 10px; color: #e63946; background: transparent;' | CALL | RETURN_CONST None
+(exit 0)

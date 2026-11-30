@@ -1,0 +1,383 @@
+tool: Studio BW Skin Packer
+version: '1.0'
+asked: v6
+summary: >-
+  A small Windows app that renames the paint textures (`.tga`) you pick to the names a bike, rider or custom model needs and
+  packs them into a `.pnt` paint with the Painted.exe you point it to, through a PowerShell script it carries. It makes no
+  internet connection and installs nothing. While it runs it puts two files next to itself and deletes them when it
+  closes, also when they were already there.
+header:
+  What it is: >-
+    A Windows desktop app (.NET Framework 4.8, Windows Forms, one `.exe` with an MIT licence file). You point it to a
+    Painted.exe and an output folder, add rows for riders, bikes or custom models, pick each row's `.tga` files and a name,
+    and Pack: it copies the files under the texture names the game expects into a temporary folder and has Painted.exe pack
+    them into `<name>.pnt` in your output folder. It is not a plugin and needs no installer.
+  In one line: App that renames your paint textures and packs them into a .pnt
+  Category: Content creation
+  Author: >-
+    Phantomz (the name on its mxb-mods.com page); the licence and the program name "Studio BW" as its maker
+  Game: MX Bikes
+  mxb-mods.com: '[Studio BW Skin Packer](https://mxb-mods.com/studio-bw-skin-packer/), published 14 May 2025, updated 14 May 2025'
+  Homepage: None found
+  GitHub: None found
+  Version analysed: >-
+    1.0: the zip its mxb-mods.com page links to (MediaFire), `StudioBW-SkinPacker.zip`, downloaded from that link on 30 Nov
+    2026. The program's window title reads "Studio BW - Skin Packer - Version 1.0" and its file version 1.0.0.0; its files
+    are dated 14 May 2025, the page's date. The inventory recorded no version (`registry/releases.json`).
+  Source commit: None. No source is public.
+  Analysed on: 30 Nov 2026
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-5`, medium effort, from the published prompt (prompts/analyse-tool.md),
+    in a Claude Code cloud session rather than the "Analyse a tool" workflow. Its licence (MIT, `License.txt` in the zip)
+    allows the analysis; no source is public, so the release file was examined. The program (.NET, not obfuscated) was
+    decompiled with ilspycmd and its own code read in full. Every command is in
+    `lab/evidence/studio-bw-skin-packer-1.0/run.sh`. Under Wine 9 (not Windows) on Wine Mono 8.1.0, in a bubblewrap sandbox
+    with no network (`lab/sandbox.sh`), it was started once with nothing clicked under strace, then closed with the window's
+    close message (`lab/results/studio-bw-skin-packer-1.0/app-wine/run.sh`); its window opened. Packing wasn't run: it needs
+    a Painted.exe and PowerShell (Limits). It was not run on Windows. VirusTotal: not looked up (see Limits); nothing
+    uploaded.
+files:
+  - name: StudioBW-SkinPacker.zip
+    sha256: c26a7416b58c8c24e9a1d37e4c374868583a79f0d4083ae449c3d1320c836996
+    note: The release download, holding `StudioBW-SkinPacker.exe` and `License.txt`.
+  - name: StudioBW-SkinPacker.exe
+    sha256: ecad91745fa0284893f5aee13916731950b023fb919380b8507e9e9244fb7f79
+    inside: StudioBW-SkinPacker.zip
+    note: >-
+      The program: a .NET Framework 4.8 program holding the tool's code, Newtonsoft.Json 13 merged into it, and two
+      resources it writes out when it starts, `bikes.json` (texture names for 42 bikes) and `inject.ps1` (a PowerShell
+      script) (`lab/evidence/studio-bw-skin-packer-1.0/decompile.txt`, `lab/evidence/studio-bw-skin-packer-1.0/merged.txt`).
+  - name: License.txt
+    sha256: c45e0736b80da309fe3e5dfbc65bd5e843889a7180f37f233c8a6b9f229b1af2
+    inside: StudioBW-SkinPacker.zip
+    note: The MIT licence, "Copyright (c) 2025 Studio BW, LLC".
+files_note: >-
+  `StudioBW-SkinPacker.exe` isn't code-signed (`lab/evidence/studio-bw-skin-packer-1.0/signature.txt`).
+key:
+  K1: 'Not checked. No malware found in its code; the file wasn''t looked up on VirusTotal.'
+  K2: 'No. It has no updater and makes no connection.'
+  K3: >-
+    Yes. When it closes it deletes `bikes.json` and `inject.ps1` next to itself, also ones that were there before it; packing
+    replaces a `.pnt` of the same name in your output folder.
+  K4: 'No. It sends nothing; it makes no connection.'
+  K5: 'No. It doesn''t run in or touch the game; it packs paints into the folder you pick.'
+  K6: 'No. It packs the textures you pick into your own paint.'
+  K7: 'No. It has an MIT licence, but only the compiled program is published.'
+  K8: 'Yes, as far as checked; its page makes no claim that its code contradicts.'
+  K9: 'No. Not code-signed, and there is no public source to trace it to.'
+  K10: 'No. It makes no connection.'
+areas:
+  Your PC and files: >-
+    One program, nothing installed; it deletes two files of its names next to itself when it closes, also ones it didn't
+    write; it starts PowerShell to pack; not code-signed.
+  Your data: Makes no connection.
+  Your game: A separate program that packs paints; it changes nothing in the game.
+  Creators' content: Packs the textures you pick; Newtonsoft.Json is merged in without its licence.
+  Transparency: MIT licence, but closed source and no public history.
+  Money: Free; no shop or donation link.
+sections:
+  - title: Your PC and files
+    blocks: []
+  - title: Your data
+    blocks: []
+  - title: Your game
+    blocks: []
+  - title: Creators' content
+    blocks: []
+  - title: Transparency
+    blocks: []
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: >-
+              "The program auto renames your .tgas to the correct name and packs your paints" (its mxb-mods.com page)
+            Verdict: Matches
+            Evidence: >-
+              Each row's files are copied under the names the game expects (`rider`, the bike's names from `bikes.json`, or
+              the TGA Name you type, plus `_n`, `_r` or `_s`) and packed by the Painted.exe you pick into `<PNT name>.pnt`
+              (`lab/evidence/studio-bw-skin-packer-1.0/pack.txt`, `lab/evidence/studio-bw-skin-packer-1.0/resources.txt`).
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              The release files weren't looked up on VirusTotal: this cloud session couldn't reach the VirusTotal API.
+              Nothing was uploaded.
+            questions: [P1]
+          - text: >-
+              Under Wine 9 (not Windows) its window opened, and it wrote `bikes.json` and `inject.ps1` next to itself and
+              deleted them when it closed. Packing wasn't run: it needs PiBoSo's Painted.exe and Windows PowerShell, neither
+              of which is in the sandbox, so what packing does rests on reading its code and script, which were read in full.
+              A Windows run could show it.
+            questions: [P4, P8]
+answers:
+  P1:
+    verdict: Not checked
+    text: >-
+      The release files weren't looked up on VirusTotal: this cloud session couldn't reach it (Limits). Nothing was
+      uploaded.
+    evidence: '`lab/evidence/studio-bw-skin-packer-1.0/files.txt` (the hashes to look up).'
+  P2:
+    verdict: 'No'
+    mark: good
+    text: It has no updater and makes no connection.
+    evidence: '`lab/evidence/studio-bw-skin-packer-1.0/absent.txt`.'
+  P3:
+    verdict: Doesn't apply
+    text: There is no updater (P2).
+    evidence: '`lab/evidence/studio-bw-skin-packer-1.0/absent.txt`.'
+  P4:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      When it starts it writes `bikes.json` and `inject.ps1` next to itself, unless files of those names are already there,
+      in which case it uses those; when it closes it deletes both, whichever they are. So a `bikes.json` or `inject.ps1` of
+      yours in the same folder (the page says to put the program on your Desktop) is used and then deleted. When you pack,
+      Painted.exe writes `<PNT name>.pnt` into the output folder you picked, replacing a file of that name; the script first
+      deletes `%TEMP%\PaintEdVerify_<PNT name>` if it exists, and the copies it makes in `%TEMP%` are deleted afterwards.
+    evidence: '`lab/evidence/studio-bw-skin-packer-1.0/program.txt`, `lab/evidence/studio-bw-skin-packer-1.0/resources.txt`, `lab/evidence/studio-bw-skin-packer-1.0/pack.txt`, `lab/evidence/studio-bw-skin-packer-1.0/file-calls.txt`; `lab/results/studio-bw-skin-packer-1.0/app-wine/app-folder.txt`.'
+  P5:
+    verdict: 'No'
+    mark: concern
+    text: '`StudioBW-SkinPacker.exe` isn''t code-signed, and it can''t be traced to public source.'
+    evidence: 'Empty Security Directory (`lab/evidence/studio-bw-skin-packer-1.0/signature.txt`).'
+  P6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It changes no Windows setting; its code has no registry call. It starts PowerShell with `-ExecutionPolicy Bypass` for
+      its own script, which applies to that run only, not to your PowerShell settings.
+    evidence: '`lab/evidence/studio-bw-skin-packer-1.0/absent.txt`, `lab/evidence/studio-bw-skin-packer-1.0/pack.txt`; `lab/results/studio-bw-skin-packer-1.0/app-wine/registry.txt`.'
+  P7:
+    verdict: 'No'
+    mark: good
+    text: It writes paints only into the output folder you pick; it writes into the game's folders only if you pick one of them.
+    evidence: '`lab/evidence/studio-bw-skin-packer-1.0/pack.txt`, `lab/evidence/studio-bw-skin-packer-1.0/resources.txt`.'
+  P8:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      There is nothing to uninstall: deleting the `.exe` removes it. Once you pick a Painted.exe or an output folder it saves
+      them in its .NET user settings (`user.config` under `%LOCALAPPDATA%`), which stay. It deletes its own two files when it
+      closes.
+    evidence: '`lab/evidence/studio-bw-skin-packer-1.0/settings.txt`, `lab/evidence/studio-bw-skin-packer-1.0/program.txt`; `lab/results/studio-bw-skin-packer-1.0/app-wine/app-folder.txt`.'
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. Its code, read in full, does what its page and window describe: rename the textures you pick and
+      have Painted.exe pack them. The one program it starts is `powershell.exe` on its own script, with no window of its
+      own; the script's output is shown in the app's log box. It has no code to connect, open other processes or change the
+      registry.
+    evidence: '`lab/evidence/studio-bw-skin-packer-1.0/program.txt`, `lab/evidence/studio-bw-skin-packer-1.0/pack.txt`, `lab/evidence/studio-bw-skin-packer-1.0/resources.txt`, `lab/evidence/studio-bw-skin-packer-1.0/absent.txt`.'
+  P10:
+    verdict: 'No'
+    mark: good
+    text: '`StudioBW-SkinPacker.exe` requests `asInvoker` (your own rights); nothing installs a service or driver.'
+    evidence: '`lab/evidence/studio-bw-skin-packer-1.0/privileges.txt`.'
+  P11:
+    verdict: Doesn't apply
+    text: It downloads nothing.
+    evidence: '`lab/evidence/studio-bw-skin-packer-1.0/absent.txt`.'
+  D1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It makes no connection: its code has no network call, and its script runs only Painted.exe. In the run under Wine it
+      opened no internet socket.
+    evidence: '`lab/evidence/studio-bw-skin-packer-1.0/absent.txt`, `lab/evidence/studio-bw-skin-packer-1.0/resources.txt`; `lab/results/studio-bw-skin-packer-1.0/app-wine/network.txt`.'
+  D2:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sent.
+    evidence: '`lab/evidence/studio-bw-skin-packer-1.0/absent.txt`.'
+  D3:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sent.
+    evidence: '`lab/evidence/studio-bw-skin-packer-1.0/absent.txt`.'
+  D4:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sent.
+    evidence: '`lab/evidence/studio-bw-skin-packer-1.0/absent.txt`.'
+  D5:
+    verdict: 'No'
+    mark: good
+    text: It opens no port; its code has no socket.
+    evidence: '`lab/evidence/studio-bw-skin-packer-1.0/absent.txt`.'
+  D6:
+    verdict: 'No'
+    mark: good
+    text: It reads only the `.tga` files you pick and its own two files.
+    evidence: '`lab/evidence/studio-bw-skin-packer-1.0/file-calls.txt`.'
+  D7:
+    verdict: 'No'
+    mark: good
+    text: It publishes nothing.
+    evidence: '`lab/evidence/studio-bw-skin-packer-1.0/absent.txt`.'
+  D8:
+    verdict: 'Yes'
+    mark: good
+    text: It makes no connection, so there is nothing to switch off.
+    evidence: '`lab/evidence/studio-bw-skin-packer-1.0/absent.txt`.'
+  D9:
+    verdict: 'No'
+    mark: good
+    text: No account.
+    evidence: '`lab/evidence/studio-bw-skin-packer-1.0/settings.txt`.'
+  D10:
+    verdict: 'No'
+    mark: good
+    text: It has no game data and shares nothing with other programs.
+    evidence: '`lab/evidence/studio-bw-skin-packer-1.0/absent.txt`.'
+  G1:
+    verdict: 'No'
+    mark: good
+    text: It doesn't open or write into the game's process.
+    evidence: '`lab/evidence/studio-bw-skin-packer-1.0/absent.txt`.'
+  G2:
+    verdict: 'No'
+    mark: good
+    text: It doesn't touch the game's code or memory.
+    evidence: '`lab/evidence/studio-bw-skin-packer-1.0/absent.txt`.'
+  G3:
+    verdict: 'No'
+    mark: good
+    text: It doesn't run with the game; it packs paint files.
+    evidence: '`lab/evidence/studio-bw-skin-packer-1.0/pack.txt`.'
+  G4:
+    verdict: 'No'
+    mark: good
+    text: It doesn't read the game's memory.
+    evidence: '`lab/evidence/studio-bw-skin-packer-1.0/absent.txt`.'
+  G5:
+    verdict: 'No'
+    mark: good
+    text: It takes input only in its own window; it has no code to press keys.
+    evidence: '`lab/evidence/studio-bw-skin-packer-1.0/absent.txt`.'
+  G6:
+    verdict: 'No'
+    mark: good
+    text: It changes no other plugin or tool; it runs the Painted.exe you pick, with its pack and unpack commands.
+    evidence: '`lab/evidence/studio-bw-skin-packer-1.0/resources.txt`.'
+  G7:
+    verdict: 'No'
+    mark: good
+    text: It reads no keys through Windows.
+    evidence: '`lab/evidence/studio-bw-skin-packer-1.0/absent.txt`.'
+  G8:
+    verdict: 'No'
+    mark: good
+    text: It doesn't run in the game, so it sets no crash handler there.
+    evidence: '`lab/evidence/studio-bw-skin-packer-1.0/file.txt`.'
+  G9:
+    verdict: 'No'
+    mark: good
+    text: Nothing is added to Windows start-up; it installs nothing and its code has no registry call.
+    evidence: '`lab/evidence/studio-bw-skin-packer-1.0/absent.txt`.'
+  G10:
+    verdict: 'Yes'
+    mark: note
+    text: The tool is a separate program you open yourself; it doesn't need the game running.
+    evidence: '`lab/evidence/studio-bw-skin-packer-1.0/file.txt`.'
+  G11:
+    verdict: 'No'
+    mark: good
+    text: It ships no plugin and loads nothing into the game.
+    evidence: '`lab/evidence/studio-bw-skin-packer-1.0/file.txt`.'
+  G12:
+    verdict: 'No'
+    mark: good
+    text: No integrity, version, licence or anti-cheat check of the game is got around.
+    evidence: '`lab/evidence/studio-bw-skin-packer-1.0/absent.txt`.'
+  C1:
+    verdict: 'No'
+    mark: good
+    text: It decrypts nothing; it reads the `.tga` files you pick, and Painted.exe unpacks the `.pnt` it just made to check it.
+    evidence: '`lab/evidence/studio-bw-skin-packer-1.0/resources.txt`, `lab/evidence/studio-bw-skin-packer-1.0/pack.txt`.'
+  C2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It saves no copy of someone else's model or texture; the textures it unpacks to check a pack are the ones you packed,
+      and the script deletes them.
+    evidence: '`lab/evidence/studio-bw-skin-packer-1.0/resources.txt`.'
+  C3:
+    verdict: 'No'
+    mark: good
+    text: It shares nothing; it makes no connection.
+    evidence: '`lab/evidence/studio-bw-skin-packer-1.0/absent.txt`.'
+  C4:
+    verdict: 'No'
+    mark: note
+    text: >-
+      Newtonsoft.Json 13 is merged into the program, and the release has no credit or licence text for it; `License.txt`
+      covers only Studio BW's own code. It ships no pictures beyond its icon.
+    evidence: '`lab/evidence/studio-bw-skin-packer-1.0/merged.txt`, `lab/evidence/studio-bw-skin-packer-1.0/licence.txt`, `lab/evidence/studio-bw-skin-packer-1.0/assets.txt`.'
+  C5:
+    verdict: 'No'
+    mark: good
+    text: It opens no mods; it reads the `.tga` files you pick (to preview them) and packs them into your own paint.
+    evidence: '`lab/evidence/studio-bw-skin-packer-1.0/pack.txt`, `lab/evidence/studio-bw-skin-packer-1.0/file-calls.txt`.'
+  T1:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      The source isn't public. Prebuilt program file: `StudioBW-SkinPacker.exe` (.NET Framework 4.8), holding the tool's
+      code and Newtonsoft.Json 13.
+    evidence: '`lab/evidence/studio-bw-skin-packer-1.0/file.txt`, `lab/evidence/studio-bw-skin-packer-1.0/decompile.txt`.'
+  T2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Nothing its page says on these questions differs from what its code does; the claim is in "What it says vs what it
+      does".
+    evidence: '`lab/evidence/studio-bw-skin-packer-1.0/mxb-mods.txt`, `lab/evidence/studio-bw-skin-packer-1.0/pack.txt`.'
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: The release is a zip on MediaFire, linked from its mxb-mods.com page; there is no public source or build.
+    evidence: '[Its mxb-mods.com page](https://mxb-mods.com/studio-bw-skin-packer/), `lab/evidence/studio-bw-skin-packer-1.0/mxb-mods.txt`.'
+  T4:
+    verdict: 'No'
+    mark: concern
+    text: There is no public source to rebuild from.
+    evidence: '`lab/evidence/studio-bw-skin-packer-1.0/decompile.txt`.'
+  T5:
+    verdict: 'No'
+    mark: note
+    text: No development history is public; its page has no changelog and offers only this zip.
+    evidence: '`lab/evidence/studio-bw-skin-packer-1.0/mxb-mods.txt`.'
+  T6:
+    verdict: Not checked
+    text: >-
+      No source or build files are public, so how its dependencies are pinned can't be read; the release holds Newtonsoft.Json
+      13.
+    evidence: '`lab/evidence/studio-bw-skin-packer-1.0/merged.txt`.'
+  T7:
+    verdict: 'Yes'
+    mark: good
+    text: 'The zip holds the MIT licence (`License.txt`, "Copyright (c) 2025 Studio BW, LLC").'
+    evidence: '`lab/evidence/studio-bw-skin-packer-1.0/licence.txt`.'
+  M1:
+    verdict: 'No'
+    mark: good
+    text: Free to download and use; no payment or key is asked for.
+    evidence: '`lab/evidence/studio-bw-skin-packer-1.0/money.txt`, `lab/evidence/studio-bw-skin-packer-1.0/mxb-mods.txt`.'
+  M2:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sold or unlocked.
+    evidence: '`lab/evidence/studio-bw-skin-packer-1.0/money.txt`.'
+  M3:
+    verdict: 'No'
+    mark: good
+    text: It asks for no donations; its page has no donation link either.
+    evidence: '`lab/evidence/studio-bw-skin-packer-1.0/money.txt`, `lab/evidence/studio-bw-skin-packer-1.0/mxb-mods.txt`.'
+corrections: []
+history:
+  - date: 30 Nov 2026
+    change: First card, for 1.0.

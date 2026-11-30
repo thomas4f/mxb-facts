@@ -1,0 +1,134 @@
+$ sed -n '/private bool EnsureJunction/,/private void StartServer/p' $W/dec/GPBServerManager/MainForm.cs
+	private bool EnsureJunction(string link, string target)
+	{
+		if (Directory.Exists(link))
+		{
+			DirectoryInfo directoryInfo = new DirectoryInfo(link);
+			if ((directoryInfo.Attributes & FileAttributes.ReparsePoint) == 0)
+			{
+				throw new Exception("Le dossier technique existe déjà sans être une jonction : " + link);
+			}
+			Directory.Delete(link);
+		}
+		ProcessStartInfo processStartInfo = new ProcessStartInfo();
+		processStartInfo.FileName = "cmd.exe";
+		processStartInfo.Arguments = "/c mklink /J \"" + link + "\" \"" + target + "\"";
+		processStartInfo.UseShellExecute = false;
+		processStartInfo.CreateNoWindow = true;
+		processStartInfo.RedirectStandardError = true;
+		processStartInfo.RedirectStandardOutput = true;
+		Process process = Process.Start(processStartInfo);
+		process.WaitForExit();
+		if (process.ExitCode != 0)
+		{
+			throw new Exception("Création de jonction impossible : " + process.StandardError.ReadToEnd());
+		}
+		process.Dispose();
+		return true;
+	}
+
+	private Dictionary<string, string> FindTrackPackages(string root)
+	{
+		Dictionary<string, string> dictionary = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+		if (!Directory.Exists(root))
+		{
+			return dictionary;
+		}
+		List<string> list = new List<string>();
+		List<string> trackDirectoriesSafely = GetTrackDirectoriesSafely(root, root, list);
+		HashSet<string> hashSet = new HashSet<string>(trackDirectoriesSafely, StringComparer.OrdinalIgnoreCase);
+		foreach (string item in trackDirectoriesSafely)
+		{
+			string directoryName = Path.GetDirectoryName(item);
+			string text = null;
+			while (!string.IsNullOrWhiteSpace(directoryName) && !string.Equals(directoryName, root, StringComparison.OrdinalIgnoreCase))
+			{
+				if (hashSet.Contains(directoryName))
+				{
+					text = directoryName;
+					break;
+				}
+				directoryName = Path.GetDirectoryName(directoryName);
+			}
+			if (text == null)
+			{
+				text = item;
+			}
+			string fileName = Path.GetFileName(text);
+			if (!dictionary.ContainsKey(fileName))
+			{
+				dictionary[fileName] = text;
+			}
+		}
+		foreach (string item2 in list)
+		{
+			dictionary[Path.GetFileNameWithoutExtension(item2)] = item2;
+		}
+		return dictionary;
+	}
+
+	private void EnsureTrackLink(string overlay, string id, string source)
+	{
+		string text = Path.Combine(overlay, File.Exists(source) ? Path.GetFileName(source) : id);
+		if (File.Exists(source))
+		{
+			if (File.Exists(text))
+			{
+				File.Delete(text);
+			}
+			ProcessStartInfo processStartInfo = new ProcessStartInfo();
+			processStartInfo.FileName = "cmd.exe";
+			processStartInfo.Arguments = "/c mklink \"" + text + "\" \"" + source + "\"";
+			processStartInfo.UseShellExecute = false;
+			processStartInfo.CreateNoWindow = true;
+			processStartInfo.RedirectStandardError = true;
+			processStartInfo.RedirectStandardOutput = true;
+			Process process = Process.Start(processStartInfo);
+			process.WaitForExit();
+			if (process.ExitCode != 0)
+			{
+				throw new Exception("Lien du track impossible : " + id + " — " + process.StandardError.ReadToEnd());
+			}
+			process.Dispose();
+		}
+		else
+		{
+			EnsureJunction(text, source);
+		}
+	}
+
+	private void ResetTechnicalDirectory(string path)
+	{
+		if (!Directory.Exists(path))
+		{
+			return;
+		}
+		DirectoryInfo directoryInfo = new DirectoryInfo(path);
+		if ((directoryInfo.Attributes & FileAttributes.ReparsePoint) != FileAttributes.None)
+		{
+			Directory.Delete(path);
+			return;
+		}
+		string[] files = Directory.GetFiles(path);
+		foreach (string path2 in files)
+		{
+			File.Delete(path2);
+		}
+		string[] directories = Directory.GetDirectories(path);
+		foreach (string path3 in directories)
+		{
+			DirectoryInfo directoryInfo2 = new DirectoryInfo(path3);
+			if ((directoryInfo2.Attributes & FileAttributes.ReparsePoint) != FileAttributes.None)
+			{
+				Directory.Delete(path3);
+			}
+			else
+			{
+				ResetTechnicalDirectory(path3);
+			}
+		}
+		Directory.Delete(path);
+	}
+
+	private void StartServer()
+(exit 0)

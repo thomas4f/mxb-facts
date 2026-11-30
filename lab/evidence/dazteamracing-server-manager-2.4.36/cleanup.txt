@@ -1,0 +1,22 @@
+$ sed -n '/private void ConfirmCleanupServerFiles/,/private void CleanupServerFiles/p' $W/dec/GPBServerManager/MainForm.cs | cut -c1-900; sed -n '/private void CleanupServerFiles/,/^\t}/p' $W/dec/GPBServerManager/MainForm.cs | grep -nE 'GetFiles|Delete|AddDays'
+	private void ConfirmCleanupServerFiles()
+	{
+		//IL_006b: Unknown result type (might be due to invalid IL or missing references)
+		//IL_0071: Invalid comparison between Unknown and I4
+		string text = (IsMxMode() ? "MX Bikes" : "GP Bikes");
+		string text2 = Lt("Nettoyer les fichiers serveurs de " + text + " ?\n\nLe nettoyage va :\n• supprimer les fichiers gpbsm_*.ini appartenant aux serveurs arrêtés ;\n• supprimer les whitelists temporaires des ports arrêtés ;\n• supprimer les journaux dedicated_*.log âgés de plus de 7 jours ;\n• conserver tous les fichiers utilisés par les serveurs actuellement actifs.\n\nLes profils, la blacklist personnelle, les mods et les journaux récents ne seront pas supprimés.\n\nVoulez-vous continuer ?", "Clean " + text + " server files?\n\nCleanup will:\n• delete gpbsm_*.ini files belonging to stopped servers;\n• delete temporary whitelists for stopped ports;\n• delete dedicated_*.log files older than 7 days;\n• keep every file used by currently active servers.\n\nProfiles, personal blacklists, mods and recent logs will not be deleted.\n\nDo you want to continue?", "¿Limp
+		if ((int)MessageBox.Show(text2, Tr("Confirmation du nettoyage"), (MessageBoxButtons)1, (MessageBoxIcon)48) == 1)
+		{
+			CleanupServerFiles(show: true);
+		}
+	}
+
+	private void CleanupServerFiles(bool show)
+13:		string[] files = Directory.GetFiles(path, text + "*.ini");
+20:					File.Delete(text2);
+28:		string[] files2 = Directory.GetFiles(path, "gpbsm_whitelist_*.txt");
+36:					File.Delete(path2);
+44:		string[] files3 = Directory.GetFiles(path, "dedicated_*.log");
+47:			if (!serverLogPaths.ContainsValue(text3) && File.GetLastWriteTime(text3) < DateTime.Now.AddDays(-7.0))
+51:					File.Delete(text3);
+(exit 0)

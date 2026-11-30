@@ -245,8 +245,10 @@ def asked_card(asked, drop=(), keep=True):
         return str(e)
 
 
-_new = sorted(B['QADDED'])
-_prev = 'v' + str(B['RUBRICN'] - 1)
+# The newest rubric that added questions (a later one may only change some): a card asked the one before it.
+_last = max(B['QADDED'].values())
+_new = sorted(q for q, n in B['QADDED'].items() if n == _last)
+_prev = 'v' + str(_last - 1)
 _c = asked_card(_prev, _new)
 check('a card asked an older rubric may leave out the questions added since', isinstance(_c, dict), _c)
 check('...and shows each as "Not asked yet", with no mark', isinstance(_c, dict) and all(_c['A'][q] == (None, 'NY') and _c['rows'][q].startswith('Not asked yet. ') for q in _new))

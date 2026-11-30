@@ -1,0 +1,154 @@
+$ cat -n asar/dist-native/external-riding-context.cjs; echo '== where it starts'; grep -n 'createExternalRidingContext' asar/dist-native/main.cjs
+     1	"use strict";
+     2	
+     3	// Performance Lab 2.9.0 — optional read-only context bridge.
+     4	// The app never installs or loads third-party DLOs. When the user's existing
+     5	// MXBMRP3/FrostMod plugins are already running, we passively consume their
+     6	// published context and fall back to native Performance Lab telemetry when absent.
+     7	const http = require("node:http");
+     8	
+     9	function finite(v) { const n = Number(v); return Number.isFinite(n) ? n : null; }
+    10	function clean(v, n = 180) { return typeof v === "string" ? v.replace(/\0.*$/s, "").trim().slice(0, n) : ""; }
+    11	function safeArray(v, max = 64) { return Array.isArray(v) ? v.slice(0, max) : []; }
+    12	function compactValue(v, depth=0) {
+    13	  if (v == null || typeof v === "boolean" || typeof v === "number") return v;
+    14	  if (typeof v === "string") return clean(v,160);
+    15	  if (depth >= 3) return null;
+    16	  if (Array.isArray(v)) return v.slice(0,24).map(x=>compactValue(x,depth+1));
+    17	  if (typeof v === "object") { const out={}; for (const k of Object.keys(v).slice(0,24)) out[clean(k,60)]=compactValue(v[k],depth+1); return out; }
+    18	  return null;
+    19	}
+    20	
+    21	class ExternalRidingContext {
+    22	  constructor() {
+    23	    this.mxbmrp3 = { available:false, lastSeenAt:null, error:null };
+    24	    this.frostmod = { available:false, lastSeenAt:null, error:null };
+    25	    this.timer = null;
+    26	    this.frost = null;
+    27	  }
+    28	  start() {
+    29	    if (this.timer) return;
+    30	    this._initFrost();
+    31	    const poll = () => { this._pollMxbmrp3(); this._pollFrost(); };
+    32	    poll();
+    33	    this.timer = setInterval(poll, 1000);
+    34	    this.timer.unref?.();
+    35	  }
+    36	  stop() { if (this.timer) clearInterval(this.timer); this.timer = null; this._closeFrost(); }
+    37	  _pollMxbmrp3() {
+    38	    const port = Math.max(1, Math.min(65535, Number(process.env.LMG_MXBMRP3_PORT) || 8080));
+    39	    const req = http.get({ host:"127.0.0.1", port, path:"/api/state", timeout:280, headers:{ Accept:"application/json" } }, res => {
+    40	      if (res.statusCode !== 200) { res.resume(); return; }
+    41	      const chunks=[]; let bytes=0;
+    42	      res.on("data", c => { bytes += c.length; if (bytes <= 768*1024) chunks.push(c); else req.destroy(); });
+    43	      res.on("end", () => {
+    44	        try {
+    45	          const parsed = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+    46	          const s = parsed?.session || {};
+    47	          const standings = safeArray(parsed?.standings, 80).map(x => ({
+    48	            fullName: clean(x?.fullName || x?.name, 80), name:clean(x?.name,80), gapLaps:finite(x?.gapLaps),
+    49	            bestLap:finite(x?.bestLap), lastLap:finite(x?.lastLap), bestLapMs:finite(x?.bestLapMs),
+    50	            idealLap:finite(x?.idealLap), lastLapMs:finite(x?.lastLapMs), idealLapMs:finite(x?.idealLapMs)
+    51	          }));
+    52	          this.mxbmrp3 = {
+    53	            available:true, lastSeenAt:Date.now(), error:null,
+    54	            session:{
+    55	              time:finite(s.time), timeMs:finite(s.timeMs), type:s.type ?? null, state:s.state ?? null,
+    56	              numLaps:finite(s.numLaps), sessionLength:finite(s.sessionLength), isRace:!!s.isRace,
+    57	              trackName:clean(s.trackName,160), trackLength:finite(s.trackLength), leaderLap:finite(s.leaderLap)
+    58	            },
+    59	            standings,
+    60	            events:safeArray(parsed?.events, 32).map(e=>compactValue(e)),
+    61	            eventCount:safeArray(parsed?.events, 128).length
+    62	          };
+    63	        } catch (e) { this.mxbmrp3.error = String(e?.message || e).slice(0,180); }
+    64	      });
+    65	    });
+    66	    req.on("timeout", () => req.destroy());
+    67	    req.on("error", e => {
+    68	      if (!this.mxbmrp3.available || Date.now() - (this.mxbmrp3.lastSeenAt || 0) > 5000) {
+    69	        this.mxbmrp3 = { available:false, lastSeenAt:this.mxbmrp3.lastSeenAt || null, error:String(e?.code || e?.message || "offline").slice(0,80) };
+    70	      }
+    71	    });
+    72	  }
+    73	  _initFrost() {
+    74	    if (process.platform !== "win32") return;
+    75	    try {
+    76	      const koffi = require("koffi");
+    77	      const k32 = koffi.load("kernel32.dll");
+    78	      this.frost = {
+    79	        koffi, k32,
+    80	        OpenFileMappingW:k32.func("__stdcall", "OpenFileMappingW", "void *", ["uint32", "bool", "str16"]),
+    81	        MapViewOfFile:k32.func("__stdcall", "MapViewOfFile", "void *", ["void *", "uint32", "uint32", "uint32", "size_t"]),
+    82	        UnmapViewOfFile:k32.func("__stdcall", "UnmapViewOfFile", "bool", ["void *"]),
+    83	        CloseHandle:k32.func("__stdcall", "CloseHandle", "bool", ["void *"])
+    84	      };
+    85	    } catch (e) { this.frostmod.error = `Koffi unavailable: ${String(e?.message || e).slice(0,120)}`; }
+    86	  }
+    87	  _closeFrost() { this.frost = null; }
+    88	  _pollFrost() {
+    89	    const f = this.frost; if (!f) return;
+    90	    let h=null, p=null;
+    91	    try {
+    92	      h = f.OpenFileMappingW(0x0004, false, "Local\\FrostModSession") || f.OpenFileMappingW(0x0004, false, "Local\\FrostModPluginSession");
+    93	      if (!h) { if (Date.now()-(this.frostmod.lastSeenAt||0)>5000) this.frostmod={available:false,lastSeenAt:this.frostmod.lastSeenAt||null,error:null}; return; }
+    94	      p = f.MapViewOfFile(h, 0x0004, 0, 0, 0xF88);
+    95	      if (!p) return;
+    96	      const rdU32 = off => Number(f.koffi.decode(p, off, "uint32"));
+    97	      const rdI32 = off => Number(f.koffi.decode(p, off, "int32"));
+    98	      const rdBytes = (off,len) => Buffer.from(f.koffi.decode(p, off, "uint8", len));
+    99	      const str = (off,len) => clean(rdBytes(off,len).toString("utf8"),len);
+   100	      let snap=null;
+   101	      for (let attempt=0; attempt<3; attempt++) {
+   102	        const seq1=rdU32(4), version=rdU32(0);
+   103	        const rider=str(0x08,64), server=str(0x48,104), track=str(0xB0,104), guid=str(0x118,104);
+   104	        const currentRiderIndex=rdI32(0x180), riderCount=Math.max(0,Math.min(64,rdI32(0x184)));
+   105	        const riders=[];
+   106	        for(let i=0;i<riderCount;i++){
+   107	          const off=0x188+i*0x38;
+   108	          const raw=[]; for(let d=0;d<6;d++) raw.push(rdU32(off+d*4));
+   109	          riders.push({ index:i, name:str(off+0x18,32), rawDwords:raw });
+   110	        }
+   111	        const seq2=rdU32(4);
+   112	        if (seq1===seq2) { snap={version,sequence:seq2,rider,server,track,guid,currentRiderIndex,riderCount,riders}; break; }
+   113	      }
+   114	      if (snap) this.frostmod={available:true,lastSeenAt:Date.now(),error:null,...snap};
+   115	    } catch(e) {
+   116	      if (!this.frostmod.available || Date.now()-(this.frostmod.lastSeenAt||0)>5000) this.frostmod={available:false,lastSeenAt:this.frostmod.lastSeenAt||null,error:String(e?.message||e).slice(0,160)};
+   117	    } finally {
+   118	      try { if(p) f.UnmapViewOfFile(p); } catch {}
+   119	      try { if(h) f.CloseHandle(h); } catch {}
+   120	    }
+   121	  }
+   122	  snapshot(nativeEvent=null) {
+   123	    const now=Date.now();
+   124	    const mrpFresh=this.mxbmrp3.available && now-(this.mxbmrp3.lastSeenAt||0)<3500;
+   125	    const frostFresh=this.frostmod.available && now-(this.frostmod.lastSeenAt||0)<3500;
+   126	    const ms=mrpFresh ? this.mxbmrp3.session || {} : {};
+   127	    const nativeTrack=clean(nativeEvent?.trackName,160);
+   128	    const trackName=clean(ms.trackName,160) || (frostFresh?clean(this.frostmod.track,160):"") || nativeTrack || null;
+   129	    const trackLength=finite(ms.trackLength) ?? finite(nativeEvent?.trackLength);
+   130	    const riderCount=frostFresh ? finite(this.frostmod.riderCount) : (mrpFresh ? this.mxbmrp3.standings?.length || 0 : null);
+   131	    const isRace=mrpFresh ? !!ms.isRace : null;
+   132	    const sessionState=mrpFresh ? ms.state ?? null : null;
+   133	    const leaderLap=mrpFresh ? finite(ms.leaderLap) : null;
+   134	    const raceStartContext=!!(isRace && ((leaderLap != null && leaderLap <= 1) || (finite(ms.timeMs) != null && finite(ms.timeMs) < 45000)));
+   135	    return {
+   136	      available:mrpFresh||frostFresh,
+   137	      sources:{
+   138	        mxbmrp3:{ available:mrpFresh, lastSeenAt:this.mxbmrp3.lastSeenAt, session:mrpFresh?this.mxbmrp3.session:null, standings:mrpFresh?this.mxbmrp3.standings:[], events:mrpFresh?this.mxbmrp3.events||[]:[], eventCount:mrpFresh?this.mxbmrp3.eventCount:0 },
+   139	        frostmod:{ available:frostFresh, lastSeenAt:this.frostmod.lastSeenAt, rider:frostFresh?this.frostmod.rider:null, server:frostFresh?this.frostmod.server:null, track:frostFresh?this.frostmod.track:null, guid:frostFresh?this.frostmod.guid:null, currentRiderIndex:frostFresh?this.frostmod.currentRiderIndex:null, riderCount:frostFresh?this.frostmod.riderCount:null, riders:frostFresh?this.frostmod.riders:[] }
+   140	      },
+   141	      session:{trackName,trackLength,type:mrpFresh?ms.type??null:null,state:sessionState,isRace,numLaps:mrpFresh?finite(ms.numLaps):null,sessionLength:mrpFresh?finite(ms.sessionLength):null,leaderLap},
+   142	      traffic:{riderCount,standingsCount:mrpFresh?this.mxbmrp3.standings?.length||0:null,raceStartContext,crowded:Number(riderCount||0)>=8},
+   143	      policy:{nativePhysicsPrimary:true,readOnlyOptionalContext:true}
+   144	    };
+   145	  }
+   146	}
+   147	
+   148	function createExternalRidingContext(){ const x=new ExternalRidingContext(); x.start(); return x; }
+   149	module.exports={ createExternalRidingContext };
+== where it starts
+15:var { createExternalRidingContext } = require("./external-riding-context.cjs");
+25070:    this.externalRidingContext = createExternalRidingContext();
+(exit 0)

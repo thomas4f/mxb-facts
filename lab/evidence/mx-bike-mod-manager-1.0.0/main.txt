@@ -1,0 +1,248 @@
+$ cat -n asar/main.js
+     1	const { app, BrowserWindow, ipcMain, dialog } = require('electron');
+     2	const path = require('path');
+     3	const fs = require('fs');
+     4	const AdmZip = require('adm-zip');
+     5	const { exec } = require('child_process');
+     6	
+     7	let mainWindow;
+     8	
+     9	// ==============================
+    10	// CONFIG JSON LOCAL
+    11	// ==============================
+    12	
+    13	const configPath = path.join(app.getPath('userData'), 'config.json');
+    14	
+    15	function saveConfig(data) {
+    16	  fs.writeFileSync(configPath, JSON.stringify(data, null, 2));
+    17	}
+    18	
+    19	function loadConfig() {
+    20	  if (fs.existsSync(configPath)) {
+    21	    return JSON.parse(fs.readFileSync(configPath));
+    22	  }
+    23	  return {};
+    24	}
+    25	
+    26	// ==============================
+    27	// CREATE WINDOW
+    28	// ==============================
+    29	
+    30	function createWindow() {
+    31	  mainWindow = new BrowserWindow({
+    32	    width: 1200,
+    33	    height: 750,
+    34	    webPreferences: {
+    35	      preload: path.join(__dirname, 'preload.js'),
+    36	      contextIsolation: true,
+    37	      nodeIntegration: false,
+    38	      sandbox: false
+    39	    }
+    40	  });
+    41	
+    42	  mainWindow.loadFile('index.html');
+    43	}
+    44	
+    45	app.whenReady().then(createWindow);
+    46	
+    47	app.on('window-all-closed', () => {
+    48	  if (process.platform !== 'darwin') app.quit();
+    49	});
+    50	
+    51	
+    52	// ==============================
+    53	// SELECT MODS FOLDER
+    54	// ==============================
+    55	
+    56	ipcMain.handle('select-mods-folder', async () => {
+    57	
+    58	  const result = await dialog.showOpenDialog({
+    59	    properties: ['openDirectory']
+    60	  });
+    61	
+    62	  if (result.canceled) return null;
+    63	
+    64	  const folderPath = result.filePaths[0];
+    65	
+    66	  const config = loadConfig();
+    67	  config.modsFolder = folderPath;
+    68	  saveConfig(config);
+    69	
+    70	  return folderPath;
+    71	});
+    72	
+    73	ipcMain.handle('get-saved-folder', async () => {
+    74	  const config = loadConfig();
+    75	  return config.modsFolder || null;
+    76	});
+    77	
+    78	
+    79	// ==============================
+    80	// SELECT FILE
+    81	// ==============================
+    82	
+    83	ipcMain.handle('select-file', async () => {
+    84	
+    85	  const result = await dialog.showOpenDialog({
+    86	    properties: ['openFile'],
+    87	    filters: [
+    88	      { name: 'Mods', extensions: ['pkz', 'edf', 'pnt', 'zip', 'rar'] }
+    89	    ]
+    90	  });
+    91	
+    92	  if (result.canceled) return null;
+    93	
+    94	  return result.filePaths[0];
+    95	});
+    96	
+    97	
+    98	// ==============================
+    99	// HANDLE DROP
+   100	// ==============================
+   101	
+   102	ipcMain.handle('handle-drop', async (event, filePath, category, sub, sub2, final) => {
+   103	
+   104	  try {
+   105	
+   106	    const config = loadConfig();
+   107	    const modsFolder = config.modsFolder;
+   108	
+   109	    if (!modsFolder) {
+   110	      throw new Error("Aucun dossier mods sélectionné");
+   111	    }
+   112	
+   113	    if (!fs.existsSync(filePath)) {
+   114	      throw new Error("Fichier introuvable");
+   115	    }
+   116	
+   117	    const stats = fs.statSync(filePath);
+   118	    const ext = path.extname(filePath).toLowerCase();
+   119	
+   120	    let destination;
+   121	
+   122	    // Rider spécial
+   123	    if (category === "rider" && sub === "riders" && final) {
+   124	      destination = path.join(modsFolder, "rider", "riders", "default_mx", final);
+   125	    }
+   126	    else if (sub && final) {
+   127	      destination = path.join(modsFolder, category, sub, final);
+   128	    }
+   129	    else if (sub) {
+   130	      destination = path.join(modsFolder, category, sub);
+   131	    }
+   132	    else {
+   133	      destination = path.join(modsFolder, category);
+   134	    }
+   135	
+   136	    if (!fs.existsSync(destination)) {
+   137	      fs.mkdirSync(destination, { recursive: true });
+   138	    }
+   139	
+   140	    // ===== DOSSIER COMPLET =====
+   141	    if (stats.isDirectory()) {
+   142	      copyFolderRecursive(filePath, destination);
+   143	    }
+   144	
+   145	    // ===== ZIP EXTRACTION PROPRE =====
+   146	    else if (ext === ".zip") {
+   147	
+   148	      const zip = new AdmZip(filePath);
+   149	      const entries = zip.getEntries();
+   150	
+   151	      for (const entry of entries) {
+   152	
+   153	        if (entry.isDirectory) continue;
+   154	
+   155	        const fileExt = path.extname(entry.entryName).toLowerCase();
+   156	
+   157	        if (['.pkz', '.edf', '.pnt'].includes(fileExt)) {
+   158	
+   159	          const fileName = path.basename(entry.entryName);
+   160	          const outputPath = path.join(destination, fileName);
+   161	
+   162	          fs.writeFileSync(outputPath, entry.getData());
+   163	        }
+   164	      }
+   165	    }
+   166	
+   167	    // ===== RAR via WinRAR =====
+   168	    else if (ext === ".rar") {
+   169	
+   170	      const tempDir = path.join(app.getPath('temp'), 'mx_mod_extract');
+   171	
+   172	      if (fs.existsSync(tempDir)) {
+   173	        fs.rmSync(tempDir, { recursive: true, force: true });
+   174	      }
+   175	
+   176	      fs.mkdirSync(tempDir, { recursive: true });
+   177	
+   178	      const winrarPath = `"C:\\Program Files\\WinRAR\\WinRAR.exe"`;
+   179	
+   180	      await new Promise((resolve, reject) => {
+   181	        exec(
+   182	          `${winrarPath} x -y "${filePath}" "${tempDir}\\"`,
+   183	          (error) => {
+   184	            if (error) reject(new Error("Erreur extraction RAR"));
+   185	            else resolve();
+   186	          }
+   187	        );
+   188	      });
+   189	
+   190	      const extractedFiles = fs.readdirSync(tempDir);
+   191	
+   192	      for (const file of extractedFiles) {
+   193	
+   194	        const fileExt = path.extname(file).toLowerCase();
+   195	
+   196	        if (['.pkz', '.edf', '.pnt'].includes(fileExt)) {
+   197	
+   198	          fs.copyFileSync(
+   199	            path.join(tempDir, file),
+   200	            path.join(destination, file)
+   201	          );
+   202	        }
+   203	      }
+   204	
+   205	      fs.rmSync(tempDir, { recursive: true, force: true });
+   206	    }
+   207	
+   208	    // ===== FICHIER SIMPLE =====
+   209	    else {
+   210	
+   211	      const fileName = path.basename(filePath);
+   212	      fs.copyFileSync(filePath, path.join(destination, fileName));
+   213	    }
+   214	
+   215	    return { success: true };
+   216	
+   217	  } catch (err) {
+   218	    return { success: false, error: err.message };
+   219	  }
+   220	
+   221	});
+   222	
+   223	// ==============================
+   224	// COPY DOSSIER
+   225	// ==============================
+   226	
+   227	function copyFolderRecursive(source, destination) {
+   228	
+   229	  const folderName = path.basename(source);
+   230	  const targetFolder = path.join(destination, folderName);
+   231	
+   232	  if (!fs.existsSync(targetFolder)) {
+   233	    fs.mkdirSync(targetFolder, { recursive: true });
+   234	  }
+   235	
+   236	  const files = fs.readdirSync(source);
+   237	
+   238	  files.forEach(file => {
+   239	    const curSource = path.join(source, file);
+   240	
+   241	    if (fs.statSync(curSource).isDirectory()) {
+   242	      copyFolderRecursive(curSource, targetFolder);
+   243	    } else {
+   244	      fs.copyFileSync(curSource, path.join(targetFolder, file));
+   245	    }
+   246	  });
+   247	}(exit 0)
