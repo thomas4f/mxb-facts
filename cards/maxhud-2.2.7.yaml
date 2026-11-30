@@ -1,46 +1,56 @@
 tool: MaXHUD
 version: 2.2.7
-asked: v5
+asked: v6
 summary: >-
-  An MX Bikes plugin that draws a set of HUD widgets (timing, live gap, standings, map, radar, speed, inputs and more), set in a
+  An MX Bikes and GP Bikes plugin that draws a set of HUD widgets (timing, live gap, standings, map, radar, speed, inputs and more), set in a
   menu while Caps Lock is on. It makes no internet connection and writes only its settings and log, in the game's own save folder.
 header:
   What it is: >-
-    A closed-source plugin (`MaxHUD_MXB64.dlo` and a `MaxHUD_data` folder of fonts and images) that goes into the game's `plugins`
-    folder. On track it draws widgets from the data the game passes to plugins, and can rumble an XInput controller. The same zip
-    holds the plugins for GP Bikes, Kart Racing Pro and World Racing Series, and `MaxStopRumble.exe`, a small program that stops
-    controller rumble.
+    A closed-source plugin (`MaxHUD_MXB64.dlo` for MX Bikes, `MaxHUD_GPB64.dlo` for GP Bikes, and a `MaxHUD_data` folder of fonts
+    and images) that goes into the game's `plugins` folder. On track it draws widgets from the data the game passes to plugins,
+    and can rumble an XInput controller. The same zip holds the plugins for Kart Racing Pro and World Racing Series, and
+    `MaxStopRumble.exe`, a small program that stops controller rumble.
   In one line: HUD plugin with timing, live gap, standings, map, radar and input widgets
   Category: HUD
   Author: HornetMaX (the name on the PiBoSo forum topic)
-  Game: MX Bikes
+  Game: MX Bikes; GP Bikes
   mxb-mods.com: >-
     [MaxHUD](https://mxb-mods.com/maxhud/), uploaded in 2021 by someone other than the author, with no download tied to 2.2.7; the
     author publishes MaXHUD on the PiBoSo forum
+  gpb-mods.com: >-
+    [MaxHUD](https://gpb-mods.com/maxhud/), uploaded 16 Oct 2021 by Zonta_84 (not the author), updated 21 Aug 2023 to v2.2.7;
+    its download is the author's MEGA folder
   Homepage: '[PiBoSo forum topic "MaxHUD plugin"](https://forum.piboso.com/index.php?topic=79.0)'
   GitHub: None found
   Version analysed: >-
     v2.2.7 (18 Aug 2023), the newest release on the author's PiBoSo forum topic (its first post, last edited 18 Aug 2023, links
     it): `MaXHUD - v2.2.7.zip` from the author's
     [MEGA folder](https://mega.nz/folder/dRsyARjI#ceFbX0UW01KgB93KY83hZA/file/QYlnVZwS). The inventory (`registry/releases.json`)
-    lists only Microsoft's `vc_redist.x64.exe` from that topic, a prerequisite and not part of the tool. There are no tags or
-    commits: the source isn't public.
+    lists only Microsoft's `vc_redist.x64.exe` from that topic, a prerequisite and not part of the tool. Its gpb-mods.com page
+    links the same MEGA file. There are no tags or commits: the source isn't public.
   Analysed on: 23 Nov 2026
-  Tested in: 'MX Bikes beta21e (demo), installer SHA-256 `a4c688dab24ab5499171d1416649b109a39b8cd6e82892055db382ea852c0ab0`'
+  Tested in: >-
+    MX Bikes beta21e (demo), installer SHA-256 `a4c688dab24ab5499171d1416649b109a39b8cd6e82892055db382ea852c0ab0`; GP Bikes beta22b
+    (demo), installer SHA-256 `82941f66e66e96bdce56b0652e89b973da817915c0f2af5536698ea2467d2ea3`
   Method: >-
     100% AI-assisted: Claude Code with `claude-opus-5-5`, medium effort, from the published prompt (prompts/analyse-tool.md).
     Closed source, and neither the release, its manual nor its forum topic carries a licence or a clause against analysis, so the
     release files were examined: imports, exports and code-signing entry (`objdump -p`), text (`strings`, `strings -el`, and
     `pdftotext` for the manual), and every call site of the imports that read keys and the mouse, drive controllers, read the
     registry, delete or rename files or set a crash handler (`objdump -d`); every command is in
-    `lab/evidence/maxhud-2.2.7/run.sh`. Only the MX Bikes plugin and `MaxStopRumble.exe` were read in depth; the three plugins
-    for other games were checked by type, hash, signature and VirusTotal. The release was not rebuilt (no public source). A
+    `lab/evidence/maxhud-2.2.7/run.sh`. Only the MX Bikes plugin and `MaxStopRumble.exe` were read in depth here; the plugins
+    for Kart Racing Pro and World Racing Series were checked by type, hash, signature and VirusTotal. The release was not rebuilt (no public source). A
     throwaway Windows Server 2025 machine with no GPU (Mesa llvmpipe software OpenGL, not Windows on a real GPU), no controller
     and no keys ran the plugin in the MX Bikes demo (beta21e), offline behind a firewall block, under Process Monitor: the bare
     demo as baseline, a 90 s ride, and a ride pressing Caps Lock four times; then the plugin test host (a default case, a case
     with Caps Lock twice and a crash with the bystander plugin's checks, and a helmet-view case), and `MaxStopRumble.exe` for
     20 s. The real game online and a real controller were not used. VirusTotal: hash lookups only (made before the analysis,
-    23 Nov 2026), nothing uploaded.
+    23 Nov 2026), nothing uploaded. The GP Bikes plugin was analysed on 30 Nov 2026 in a Claude Code cloud session rather than
+    the "Analyse a tool" workflow, with the same commands on `MaxHUD_GPB64.dlo` (`lab/evidence/maxhud-2.2.7/gpb/run.sh`; its
+    imports are those of the MX Bikes plugin, moved by 0x2000). Under Wine 9 (not Windows, no GPU: Mesa llvmpipe software
+    OpenGL), offline, it ran in the GP Bikes demo (beta22b): the bare demo as baseline, a 60 s ride, and a 90 s ride pressing
+    Caps Lock four times (`lab/real-game/run.sh`); then in the plugin test host built as GP Bikes (a case with Caps Lock twice
+    and a crash with the bystander plugin's checks, and a helmet-view case).
 files:
   - name: MaXHUD - v2.2.7.zip
     sha256: 7bad0de4e79f07d555b00f487dc9849a3220fcd475d547235e357b5a46fe2d58
@@ -48,7 +58,7 @@ files:
   - name: MaxHUD_GPB64.dlo
     sha256: 1d8a0809582b494813e0bc13a539cc100db9a91717739c9949e89d78e52e75e0
     inside: MaXHUD - v2.2.7.zip
-    note: 'The GP Bikes plugin (not run: another game).'
+    note: The GP Bikes plugin, copied into `plugins\` for the GP Bikes runs.
   - name: MaxHUD_KRP64.dlo
     sha256: 5ac21e129fc5090dc55882757d6ad6255f99809e5967c5f6542a6c1bd3df7924
     inside: MaXHUD - v2.2.7.zip
@@ -56,7 +66,7 @@ files:
   - name: MaxHUD_MXB64.dlo
     sha256: d6216e38d3b8100ce34dbf83b18e075d320c7c05c497147dfb8f626da0118295
     inside: MaXHUD - v2.2.7.zip
-    note: The MX Bikes plugin, copied into `plugins\`; the file this card analyses.
+    note: The MX Bikes plugin, copied into `plugins\` for the MX Bikes runs.
   - name: MaxHUD_WRS64.dlo
     sha256: 538c9338bbff7b43b395b14405697ae6667ce7af3f1c228a94a696debe7913a7
     inside: MaXHUD - v2.2.7.zip
@@ -219,6 +229,9 @@ sections:
           - Claim: '"MaxHUD_MXB64.dlo : plugin for MX Bikes" (MaxHUD.pdf)'
             Verdict: Matches
             Evidence: 'The MX Bikes demo (beta21e) loaded it and it drew its widgets on track (`lab/results/maxhud-2.2.7/ride-windows/loaded.txt`, `lab/results/maxhud-2.2.7/ride-windows/shot_ride.png`).'
+          - Claim: '"MaxHUD_GPB64.dlo : plugin for GP Bikes" (MaxHUD.pdf)'
+            Verdict: Matches
+            Evidence: 'The GP Bikes demo (beta22b) loaded it and it drew its widgets on track (`lab/results/maxhud-2.2.7/ride-wine/loaded.txt`, `lab/results/maxhud-2.2.7/ride-wine/shot_ride.png`).'
           - Claim: '"Unzipping the archive you will find: MaxHUD.pdf, MaxHUD_data, MaxHUD_GPB64.dlo, MaxHUD_MXB64.dlo, MaxHUD_WRS64.dlo, MaxHUD_KRP64.dlo" (MaxHUD.pdf)'
             Verdict: Partly
             Evidence: 'The zip also holds `MaxStopRumble.exe`, which the manual doesn''t name (`lab/evidence/maxhud-2.2.7/file.txt`, `lab/evidence/maxhud-2.2.7/readme-claims.txt`).'
@@ -241,13 +254,16 @@ sections:
     blocks:
       - limits:
           - text: >-
-              The runs were on a Windows Server machine with software OpenGL (Mesa llvmpipe), not Windows on a real GPU, in the MX Bikes
-              demo, offline. Frame times say nothing about real performance.
+              The MX Bikes runs were on a Windows Server machine with software OpenGL (Mesa llvmpipe), not Windows on a real GPU, in the
+              MX Bikes demo, offline. The GP Bikes runs were under Wine 9 on Linux, also with Mesa llvmpipe, in the GP Bikes demo
+              (beta22b; the release says it was made for beta21), offline; Windows could behave differently where Wine doesn't copy it
+              exactly, and their registry was compared from Wine's own registry files, not watched as Process Monitor does. Frame
+              times say nothing about real performance.
             questions: []
           - text: >-
               In the real-game runs, all four MaXHUD plugins and `MaxStopRumble.exe` were in `plugins` (the manual says to copy only the
               game's own plugin), and the game loaded all four, so those runs' file, registry and network lines cover the four together.
-              The test-host runs loaded only `MaxHUD_MXB64.dlo`.
+              The test-host runs, and the GP Bikes Caps Lock ride, loaded only that game's own plugin.
             questions: []
           - text: >-
               No XInput controller or joystick was connected in any run, so rumble and the Inputs and Joypad widgets' device reads
@@ -259,10 +275,6 @@ sections:
               off and closes it, and in the test host the plugin's draw list didn't change after the presses. That it reads the mouse
               and Left Shift while the menu is open, without checking which window is in front, rests on its code.
             questions: [G7]
-          - text: >-
-              The content of `MaxHUD.log` wasn't collected; what it holds rests on its size (one 40-byte write per ride, from Process
-              Monitor).
-            questions: [D10]
           - text: >-
               Every run started without a `MaxHUD.ini`, so the reset that renames an old one wasn't run; that it renames only that file
               rests on its code.
@@ -276,8 +288,8 @@ sections:
               read of the game's memory through an address the plugin works out at run time would not show in these.
             questions: [G4]
           - text: >-
-              The plugins for GP Bikes, Kart Racing Pro and World Racing Series were not read or run beyond their type, hashes, code
-              signature and VirusTotal; this card covers the MX Bikes plugin.
+              The plugins for Kart Racing Pro and World Racing Series were not read or run beyond their type, hashes, code signature
+              and VirusTotal; this card covers the MX Bikes and GP Bikes plugins.
             questions: []
 answers:
   P1:
@@ -327,18 +339,21 @@ answers:
     verdict: 'No'
     mark: good
     text: >-
-      It writes only its settings (`MaxHUD.ini`) and log (`MaxHUD.log`), in the game's save folder `Documents\PiBoSo\MX Bikes`;
-      nothing in the game's install folder.
-    evidence: '`lab/results/maxhud-2.2.7/ride-windows/outside.txt`, `lab/results/maxhud-2.2.7/ride-windows/files.diff`.'
+      It writes only its settings (`MaxHUD.ini`) and log (`MaxHUD.log`), in the game's save folder (`Documents\PiBoSo\MX Bikes`
+      or `Documents\PiBoSo\GP Bikes`); nothing in the game's install folder.
+    evidence: >-
+      `lab/results/maxhud-2.2.7/ride-windows/outside.txt`, `lab/results/maxhud-2.2.7/ride-windows/files.diff`;
+      `lab/results/maxhud-2.2.7/ride-wine/files.diff`, `lab/results/maxhud-2.2.7/menu-wine/files.diff`.
   P8:
     verdict: 'Yes'
     mark: note
     text: >-
-      It has no uninstaller. Removing `MaxHUD_MXB64.dlo` and `MaxHUD_data` leaves its own `MaxHUD.ini` and `MaxHUD.log` in
-      `Documents\PiBoSo\MX Bikes`; it changes nothing in Windows.
+      It has no uninstaller. Removing the game's plugin and `MaxHUD_data` leaves its own `MaxHUD.ini` and `MaxHUD.log` in the
+      game's save folder (`Documents\PiBoSo\MX Bikes` or `Documents\PiBoSo\GP Bikes`); it changes nothing in Windows.
     evidence: >-
       `lab/results/maxhud-2.2.7/ride-windows/outside.txt`, `lab/results/maxhud-2.2.7/ride-windows/registry.txt` (the same as the
-      baseline's).
+      baseline's); `lab/results/maxhud-2.2.7/ride-wine/files.diff`, `lab/results/maxhud-2.2.7/ride-wine/registry.txt` (nothing
+      beyond the baseline's).
   P9:
     verdict: 'No'
     mark: good
@@ -418,10 +433,12 @@ answers:
     verdict: 'No'
     mark: good
     text: >-
-      No shared memory, socket or exported data function. Its log got one 40-byte write per ride.
+      No shared memory, socket or exported data function. Its log holds one line: its version and the time it started (one
+      40-byte write per ride).
     evidence: >-
       `lab/evidence/maxhud-2.2.7/imports-absent.txt`, `lab/evidence/maxhud-2.2.7/MaxHUD_MXB64.dlo.objdump-p.txt`,
-      `lab/results/maxhud-2.2.7/ride-windows/raw/procmon.csv.gz`.
+      `lab/evidence/maxhud-2.2.7/gpb/MaxHUD_GPB64.dlo.objdump-p.txt`, `lab/results/maxhud-2.2.7/ride-windows/raw/procmon.csv.gz`,
+      `lab/results/maxhud-2.2.7/ride-wine/MaxHUD.log`.
   G1:
     verdict: 'No'
     mark: good
@@ -446,12 +463,13 @@ answers:
     mark: good
     text: >-
       None found. Its code holds no address in the game's program, and it imports nothing that reads another process. The only
-      handle to the game it takes is passed to DirectInput, as SFML's joystick code does; it finds the "MX Bikes" window only for
-      its size and the mouse position.
+      handle to the game it takes is passed to DirectInput, as SFML's joystick code does; it finds the "MX Bikes" or "GP Bikes"
+      window only for its size and the mouse position.
     evidence: >-
       `lab/evidence/maxhud-2.2.7/fixed-addresses.txt`, `lab/evidence/maxhud-2.2.7/imports-absent.txt`,
       `lab/evidence/maxhud-2.2.7/MaxHUD_MXB64.dlo.18002ebf0-18002ec4b.txt`, `lab/evidence/maxhud-2.2.7/keys-callsites.txt`,
-      `lab/evidence/maxhud-2.2.7/window-name.txt`.
+      `lab/evidence/maxhud-2.2.7/window-name.txt`; for GP Bikes, `lab/evidence/maxhud-2.2.7/gpb/fixed-addresses.txt`,
+      `lab/evidence/maxhud-2.2.7/gpb/MaxHUD_GPB64.dlo.180030070-1800300cb.txt`, `lab/evidence/maxhud-2.2.7/gpb/window-name.txt`.
   G5:
     verdict: 'No'
     mark: good
@@ -501,10 +519,11 @@ answers:
   G11:
     verdict: 'Yes'
     mark: note
-    text: '`MaxHUD_MXB64.dlo` is a game plugin, loaded by the game from `plugins`.'
+    text: '`MaxHUD_MXB64.dlo` and `MaxHUD_GPB64.dlo` are game plugins, loaded by the game from `plugins`.'
     evidence: >-
-      Exports Startup, RunTelemetry, Draw and the other plugin functions (`lab/evidence/maxhud-2.2.7/MaxHUD_MXB64.dlo.objdump-p.txt`);
-      loaded in `lab/results/maxhud-2.2.7/ride-windows/loaded.txt`.
+      Exports Startup, RunTelemetry, Draw and the other plugin functions (`lab/evidence/maxhud-2.2.7/MaxHUD_MXB64.dlo.objdump-p.txt`,
+      `lab/evidence/maxhud-2.2.7/gpb/MaxHUD_GPB64.dlo.objdump-p.txt`); loaded in `lab/results/maxhud-2.2.7/ride-windows/loaded.txt`
+      and `lab/results/maxhud-2.2.7/ride-wine/loaded.txt`.
   G12:
     verdict: 'No'
     mark: good
@@ -609,3 +628,14 @@ history:
   - date: 29 Nov 2026
     change: >-
       C4 re-answered for rubric v5, which asks it more widely, from this card's evidence: Partly, Note. No score change.
+  - date: 30 Nov 2026
+    change: >-
+      Now covers GP Bikes too: the GP Bikes plugin's analysis of 30 Nov 2026, first published the same day as a separate
+      MaXHUD (GP Bikes) card, moved onto this card, as both games' plugins come in the same zip. Its answers matched this card's
+      on every mark; P7, P8, D10, G4 and G11 now name both games. No score change.
+  - date: 30 Nov 2026
+    change: >-
+      P11 answered for rubric v6, which asks it more widely, from this card's evidence: Doesn't apply. No score change.
+  - date: 30 Nov 2026
+    change: >-
+      D10's text now says what the log holds (one line: its version and start time), read in the GP Bikes runs. Mark unchanged.
