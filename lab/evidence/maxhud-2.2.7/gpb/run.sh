@@ -6,7 +6,7 @@
 # https://gpb-mods.com/maxhud/ and the PiBoSo forum topic https://forum.piboso.com/index.php?topic=79.0 (megadl from
 # megatools, or tools/fetch_release.py, downloads and decrypts it: https://mega.nz/folder/dRsyARjI#ceFbX0UW01KgB93KY83hZA/file/QYlnVZwS). This script unpacks the zip into the same
 # folder, flat (every file name in it is unique). pdftotext is from poppler-utils.
-. "$(dirname "$0")/../ev.sh"
+. "$(dirname "$0")/../../ev.sh"
 (cd "$R" && unzip -o -q -j 'MaXHUD - v2.2.7.zip')
 ev files "sha256sum 'MaXHUD - v2.2.7.zip' MaxHUD_MXB64.dlo MaxHUD_GPB64.dlo MaxHUD_KRP64.dlo MaxHUD_WRS64.dlo MaxStopRumble.exe MaxHUD.pdf *.tga *.fnt"
 ev file "file MaxHUD_MXB64.dlo MaxHUD_GPB64.dlo MaxHUD_KRP64.dlo MaxHUD_WRS64.dlo MaxStopRumble.exe MaxHUD.pdf *.tga *.fnt; unzip -l 'MaXHUD - v2.2.7.zip'"
