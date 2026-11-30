@@ -158,14 +158,17 @@ check('a page linking only to a runtime elsewhere has no release files', release
 
 # The same file on GitHub and on the mods-site page is one newer release, under GitHub's version (issues #125 and #126).
 rel_file = [{'name': 'Tool-1.8.0.zip', 'size': 1, 'sha256': 'ab' * 32, 'url': 'u'}]
-seen = {'github': {'version': 'v1.8.0', 'url': 'g', 'date': '2026-11-25', 'files': rel_file},
-        'mxb-mods': {'version': None, 'url': 'm', 'date': '2026-11-25', 'files': [dict(rel_file[0], name='1795-tool-1.8.0.zip')]}}
+seen = {'mxb-mods': {'version': None, 'url': 'm', 'date': '2026-11-25', 'files': [dict(rel_file[0], name='1795-tool-1.8.0.zip')]},
+        'github': {'version': 'v1.8.0', 'url': 'g', 'date': '2026-11-25', 'files': rel_file}}
 tool = {'name': 'Tool', 'cards': ['tool-1.7.1.yaml']}
 found = releases_fetch.newer_than_card('tool', tool, {'version': '1.7.1', 'files': [{'sha256': 'cd' * 32}]}, seen)
-check('one file in two places is one newer release', [n['place'] for n in found] == ['github'], found)
+check('one file in two places is one newer release, under the mods-site page with the GitHub version',
+      [(n['place'], n['version']) for n in found] == [('mxb-mods', 'v1.8.0')], found)
 check('a card that lists the file is current', releases_fetch.newer_than_card('tool', tool, {'version': '1.8.0', 'files': [{'sha256': 'ab' * 32}]}, seen) == [])
 check('a place that fails beside one that was read does not fail the run', releases_fetch.blocking_failures(
-      [('a', 'a (mediafire): 403'), ('b', 'b (github): 404')], {'a'}) == ['b (github): 404'])
+      [('a', 'https://a.example/dl', 'a (dl): 403'), ('b', 'github', 'b (github): 404')], {'a'}) == ['b (github): 404'])
+check('a mods-site page that fails always fails the run', releases_fetch.blocking_failures(
+      [('a', 'mxb-mods', 'a (mxb-mods): 403')], {'a'}) == ['a (mxb-mods): 403'])
 
 # A re-check issue the inventory opened is closed once its tool is current (issue #61); a person's request never is.
 import recheck_issues

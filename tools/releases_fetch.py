@@ -230,18 +230,27 @@ def read_link(url):
 
 def newer_than_card(slug, e, card, seen):
     """The releases in seen (place -> release) that none of the card's files match, one per release: the same file
-    found in two places (a GitHub release and the mods-site page that links to it) counts once, under the first place,
-    which is GitHub's when there is one, since it carries the version."""
+    found in two places (the mods-site page and the GitHub release it links to) counts once, under the first place,
+    which is the mods-site page when there is one, since that is where players download it. A mods-site page carries
+    no version, so the entry takes it from a later place with the same file (its GitHub release) when there is one."""
     known = {str(f.get('sha256', '')).lower() for f in card.get('files', [])}
-    found, counted = [], set()
+    found, counted = [], {}
     for place, rel in seen.items():
         hashes = {(f['sha256'] or '').lower() for f in rel['files']} - {''}
+        same = [counted[h] for h in hashes if h in counted]
+        if same:
+            if rel.get('version') and not same[0]['versioned']:
+                same[0].update(version=rel['version'], versioned=True)
+            continue
         # Only a file with a known hash can show the card is behind (Mega and Drive give none).
-        if hashes and not (hashes & known) and rel.get('version') != card.get('version') and not (hashes & counted):
-            counted |= hashes
-            found.append({'tool': slug, 'name': e['name'], 'card': e['cards'][-1], 'card_version': card.get('version'),
-                          'place': place, 'version': rel.get('version') or (rel['files'][0]['name'] if rel['files'] else ''),
-                          'url': rel.get('url') or '', 'date': rel.get('date') or ''})
+        if hashes and not (hashes & known) and rel.get('version') != card.get('version'):
+            n = {'tool': slug, 'name': e['name'], 'card': e['cards'][-1], 'card_version': card.get('version'),
+                 'place': place, 'version': rel.get('version') or (rel['files'][0]['name'] if rel['files'] else ''),
+                 'url': rel.get('url') or '', 'date': rel.get('date') or '', 'versioned': bool(rel.get('version'))}
+            counted.update(dict.fromkeys(hashes, n))
+            found.append(n)
+    for n in found:
+        del n['versioned']
     return found
 
 
@@ -265,14 +274,16 @@ def main():
                 sys.exit('robots.txt of ' + site + ' does not allow ' + UA + ' to read /wp-json/; nothing fetched')
     tools, report, failed, newer, current, read_any = {}, [], [], [], [], set()
     for slug, e in sorted(reg.items()):
+        # The mods-site page comes first: it is where players download a tool, so its file is the one a re-check
+        # issue names, and a failure to read it fails the run (blocking_failures).
         places = []
-        if e.get('github'):
-            places.append(('github', lambda e=e: from_github(e['github'])))
         for key in SITES:
             # A page someone else uploaded (tied only by the maintainer's confirmation) is no release place
             # when the tool lists its own downloads.
             if key in e and e[key]['post'] and (e[key].get('tied_by') or not e.get('downloads')):
                 places.append((key, lambda key=key, e=e: from_mods_site(key, e[key]['post'])))
+        if e.get('github'):
+            places.append(('github', lambda e=e: from_github(e['github'])))
         for url in e.get('downloads', []):
             places.append((url, lambda url=url: read_link(url)))
         seen = {}
@@ -281,7 +292,7 @@ def main():
             try:
                 rel = read()
             except Exception as x:  # one place failing doesn't stop the others; the old entry is kept (blocking_failures says when the run fails)
-                failed.append((slug, '%s (%s): %s' % (slug, place, x)))
+                failed.append((slug, place, '%s (%s): %s' % (slug, place, x)))
                 if prev:
                     seen[place] = prev
                 continue
@@ -297,7 +308,7 @@ def main():
                         f['sha256'], n = sha256_of(f['url'])
                         f['size'] = f['size'] or n
                     except Exception as x:
-                        failed.append((slug, '%s (%s, hashing %s): %s' % (slug, place, f['name'], x)))
+                        failed.append((slug, place, '%s (%s, hashing %s): %s' % (slug, place, f['name'], x)))
             rel['seen'] = TODAY
             seen[place] = rel
             if prev:
@@ -314,12 +325,12 @@ def main():
                 report.append('%s: newer than its card (%s, version %s): %s' % (slug, e['cards'][-1], card.get('version'), describe(seen[n['place']])))
             newer += found
             # Every place was read and none is ahead of the card: a re-check issue still open for this tool is out of date.
-            if not found and not any(s == slug for s, _ in failed):
+            if not found and not any(s == slug for s, _, _ in failed):
                 current.append(slug)
     summary = ['## Releases', '']
     summary += ['- ' + r for r in report] or ['No new release since the last run, and every card matches its newest release.']
     if failed:
-        summary += ['', '### Could not be read', ''] + ['- ' + f for _, f in failed]
+        summary += ['', '### Could not be read', ''] + ['- ' + f for _, _, f in failed]
     text = '\n'.join(summary) + '\n'
     if os.environ.get('GITHUB_STEP_SUMMARY'):
         open(os.environ['GITHUB_STEP_SUMMARY'], 'a').write(text)
@@ -341,10 +352,11 @@ def main():
 
 
 def blocking_failures(failed, read_any):
-    """The failures that fail the run: those of a tool none of whose places could be read. A tool with another
-    place read (a file host that challenges bots, beside its GitHub releases) is still listed under "Could not be
-    read", and no re-check issue of it is closed, but it doesn't turn every daily run red."""
-    return [f for slug, f in failed if slug not in read_any]
+    """The failures (slug, place, text) that fail the run: any on a mods-site page, where players download, and any
+    of a tool none of whose places could be read. Another place that fails beside one that was read (a homepage's
+    file host that challenges bots) is still listed under "Could not be read", and no re-check issue of the tool is
+    closed, but it doesn't turn every daily run red."""
+    return [f for slug, place, f in failed if place in SITES or slug not in read_any]
 
 
 def describe(rel):
