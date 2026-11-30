@@ -1,0 +1,440 @@
+tool: MX Setup Lab
+version: '7.2'
+asked: v6
+summary: >-
+  An MX Bikes plugin that reads your bike's telemetry while you ride, draws a suspension panel and a setup sheet, and after each
+  test writes a new setup file (`<setup>_autoN`) with the one change it advises. It makes no internet connection. Its installer
+  offers to remove MXB Garage, an earlier tool by the same author, and both the installer and the plugin move MXB Garage's
+  folder in Documents to its own name.
+header:
+  What it is: >-
+    A plugin (`suspension_lab.dlo`, with a font in `suspension_lab_data`) for the game's `plugins` folder, inside an installer
+    (`Installer_MX_Setup_Lab.exe`) that finds the game, copies the plugin and puts an analyser page on the desktop. The zip also
+    holds the C source of both and a readme in French. On track the plugin reads telemetry through the plugin interface, draws a
+    panel (F8) and a setup sheet (F7), and keeps reports, a history and telemetry files in `Documents\PiBoSo\MX Bikes\suspension_lab`.
+  In one line: Suspension and setup advisor that writes a new setup file after each test
+  Category: Setup and coaching
+  Author: cross6200 (the name on its readme, source and mxb-mods.com page)
+  Game: MX Bikes
+  mxb-mods.com: '[Mx Setup Suspension](https://mxb-mods.com/mx-setup-2/), version 7.2 posted 30 Nov 2026'
+  Homepage: None found
+  GitHub: None found
+  Version analysed: >-
+    7.2: `1796044374-mx-setup-lab-7.2.zip`, the file attached to its mxb-mods.com page, downloaded on 30 Nov 2026
+    (`lab/evidence/mx-setup-lab-7.2/mxb-mods.txt`). There are no tags or commits: the source ships inside the zip.
+  Source commit: None. The source is the `source` folder in the zip, pinned by each file's SHA-256 (`lab/evidence/mx-setup-lab-7.2/files.txt`).
+  Analysed on: 30 Nov 2026
+  Tested in: 'MX Bikes beta21g (demo), installer SHA-256 `757d0c5ebfcbfe0d1a82784df93d93760d86a7f5ab6181662e698a81b20c4972`'
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-5`, medium effort, from the published prompt (prompts/analyse-tool.md), in a
+    Claude Code cloud session rather than the "Analyse a tool" workflow. Neither the zip nor its page has a licence or a clause
+    against analysis. The plugin and installer source in the zip was read; the plugin was cut out of the installer and tied to the
+    shipped files (`payload.py`), its imports, exports and text read (`objdump -p`, `strings`), and a rebuild tried with clang and
+    GCC; every command is in `lab/evidence/mx-setup-lab-7.2/run.sh`. Runs under Wine 9 in the sandbox (`lab/sandbox.sh`), offline,
+    with Mesa's software OpenGL, not Windows on a real GPU: the bare MX Bikes demo (beta21g) as baseline and a 100 s ride with the
+    plugin, pressing F8, F7, F6 and F9; then the installer, twice (install, uninstall), against a stand-in game folder holding MXB
+    Garage marker files (`lab/results/mx-setup-lab-7.2/installer.sh`). VirusTotal: hash lookups still to run (P1); nothing uploaded.
+files:
+  - name: 1796044374-mx-setup-lab-7.2.zip
+    sha256: ddacd2c253d97b9540888767f8019c38db2a76c991b263a9f0dd7d9b684631dc
+    note: The download players get, attached to the mxb-mods.com page.
+  - name: Installer_MX_Setup_Lab.exe
+    inside: 1796044374-mx-setup-lab-7.2.zip
+    sha256: 8c5a38ada2b6e11eb151d7e45d815d80a63d1cecd74a26edaa29f3bbf9c67ea5
+    note: The installer and uninstaller (64-bit, not code-signed); it carries the plugin and its data files.
+  - name: suspension_lab.dlo
+    inside: 1796044374-mx-setup-lab-7.2.zip
+    sha256: 9c45d6b4828c5f14d91e9c57842b83e4f56cd9888ea04c113fc760c2b66157f3
+    note: The plugin (64-bit DLL, not code-signed), carried inside `Installer_MX_Setup_Lab.exe` and cut out of it; the same bytes the installer wrote in the run.
+  - name: source/src/lab.c
+    inside: 1796044374-mx-setup-lab-7.2.zip
+    sha256: 342d1f6c5504b64e65a8da17ed16a8e6466e515baf03084369dd154213a8b1f8
+    note: The plugin's main source file.
+  - name: source/installer.c
+    inside: 1796044374-mx-setup-lab-7.2.zip
+    sha256: 407c2e150f00e8980fd064bc09b60a49c3be2f996be11e2bdbea6e9ec4cf7f30
+    note: The installer's source.
+files_note: >-
+  The zip also holds the plugin's other source files (`analysis.c`, `stp.c` and their headers), a test, the analyser page, the
+  font with its licence, and `LISEZMOI.txt`; every file and its SHA-256 is in `lab/evidence/mx-setup-lab-7.2/files.txt`. The font,
+  its licence, the analyser page and the readme sit in the installer byte for byte (`lab/evidence/mx-setup-lab-7.2/payload.txt`).
+key:
+  K1: 'No malware found. Not looked up on VirusTotal yet.'
+  K2: 'No. It has no updater; you update by running a new installer.'
+  K3: >-
+    Yes, on request; when you click OK on its dialog, the installer removes MXB Garage's plugin files. By default it and the plugin
+    move MXB Garage's folder in Documents to their own name.
+  K4: 'No. It makes no connection.'
+  K5: 'No. It reads telemetry through the plugin interface; the setups it writes change only what you pick in the Garage.'
+  K6: 'No. It reads and writes your own setup files only.'
+  K7: 'Yes. The source of the plugin and the installer ships in the zip, but with no licence.'
+  K8: 'Yes, as far as checked; its page says Windows will ask for permission, which the installer does only when a write is refused.'
+  K9: 'No. Not code-signed, and a rebuild from the shipped source didn''t give the same bytes.'
+  K10: 'No. It makes no connection.'
+areas:
+  Your PC and files: >-
+    An installer with no admin request unless a write is refused; it removes MXB Garage on request and moves MXB Garage's Documents
+    folder by default; uninstalling keeps its reports and that folder; not code-signed.
+  Your data: Makes no connection; keeps reports, a history and telemetry of your rides in Documents.
+  Your game: A plugin that reads telemetry and keys through the game's plugin interface and draws a panel; writes a new setup file after each test, by default.
+  Creators' content: Reads and writes your own setup files; credits the Roboto Mono font it ships, with its licence.
+  Transparency: The plugin's and installer's source ships in the zip, with no licence; the release couldn't be rebuilt byte for byte.
+  Money: Free; no shop or donation link.
+sections:
+  - title: Your PC and files
+    blocks:
+      - text: >-
+          Also found: the plugin writes a report (`rapports`), a line in `historique.csv` and a telemetry file (`telemetrie`, on by
+          default, `telemetrie_brute=1`) for each test in `Documents\PiBoSo\MX Bikes\suspension_lab`; a `historique.csv` in an older
+          format is renamed `historique_ancien.csv`, after deleting an earlier file of that name (`source/src/lab.c` lines 662-690,
+          `lab/evidence/mx-setup-lab-7.2/source-history.txt`). In the ride it wrote `config.ini` and two telemetry files there
+          (`lab/results/mx-setup-lab-7.2/ride/files.diff`).
+        mark: note
+  - title: Your data
+    blocks: []
+  - title: Your game
+    blocks:
+      - text: >-
+          Also found: in the ride it drew its panel ("REGLAGES MOTO", sag, travel, score and the next change) on track
+          (`lab/results/mx-setup-lab-7.2/ride/shot_to-track.png`).
+        mark: good
+  - title: Transparency
+    blocks:
+      - text: >-
+          Also found: the installer's source has a check for a changed MXBMRP3 plugin (`custom_mrp`, `source/installer.c` lines
+          157-171) that nothing calls; its search text isn't in the installer, so the release doesn't read MXBMRP3
+          (`lab/evidence/mx-setup-lab-7.2/installer-strings.txt`).
+        mark: good
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: '"ton réglage d''origine n''est jamais modifié" (your own setup is never changed; LISEZMOI.txt and its page)'
+            Verdict: Matches
+            Evidence: 'It writes only `<setup>_autoN.stp`, taking the first number with no file (`source/src/lab.c` lines 506-515, `lab/evidence/mx-setup-lab-7.2/source-setups.txt`).'
+          - Claim: '"il ne touche ni à MXB Engine & Tyre Damage, ni à la manette" (it touches neither MXB Engine & Tyre Damage nor the controller; LISEZMOI.txt)'
+            Verdict: Matches
+            Evidence: 'The installer only checks that `mxb_engine_damage.dli` exists before it puts back `xinput64.dli` after removing MXB Garage (`source/installer.c` lines 183-192, `lab/evidence/mx-setup-lab-7.2/installer-source.txt`); the plugin reads no controller.'
+          - Claim: '"Fonctionne en solo et sur serveur (il ne fait que lire ta télémétrie)" (works offline and on servers; it only reads your telemetry; LISEZMOI.txt)'
+            Verdict: Matches
+            Evidence: 'Its exports are the plugin interface''s, and it uses no call that writes the game''s memory (`lab/evidence/mx-setup-lab-7.2/source-exports.txt`, `lab/evidence/mx-setup-lab-7.2/source-absent.txt`).'
+          - Claim: '"cliquez sur Oui lorsque Windows demande l''autorisation" (click Yes when Windows asks for permission; its mxb-mods.com page)'
+            Verdict: Partly
+            Evidence: 'The installer has no manifest asking for administrator rights; it asks Windows only when writing the plugin is refused (`lab/evidence/mx-setup-lab-7.2/privileges.txt`, `source/installer.c` lines 213-216).'
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              The runs were under Wine in a sandbox with software OpenGL (Mesa llvmpipe), not Windows on a real GPU, in the MX Bikes
+              demo, offline. A run on Windows could show other file or registry activity, mainly of the installer.
+            questions: [P6, P7, P8]
+          - text: >-
+              The ride made no report and no `_auto` setup: the bike fell early in the held-throttle ride, so the test was too short
+              for a report, and the demo had no setup saved with "Enreg.sous", which the plugin starts from. That the setup files are
+              written as new files only, and what goes in them, rests on the source.
+            questions: [P4, P7, G6]
+          - text: >-
+              The F7 sheet didn't show in the ride's screenshots after the fall; the keys were read from the source.
+            questions: [G5, G7]
+          - text: >-
+              The installer ran against a stand-in game folder with marker files, not a real MXB Garage or MXB Engine & Tyre Damage
+              install, and only where it looks first; the Steam registry and `libraryfolders.vdf` paths and the administrator
+              relaunch weren't exercised.
+            questions: [P4, P10, D6, G6]
+          - text: >-
+              The real game on an online server can't be reached here (the demo has no online play).
+            questions: [G3]
+          - text: >-
+              VirusTotal hash lookups haven't run yet.
+            questions: [P1]
+answers:
+  P1:
+    verdict: Not checked
+    text: The hash lookups run on the pull request, by the maintainer; until then no engine result is quoted.
+    evidence: '-'
+  P2:
+    verdict: 'No'
+    mark: good
+    text: It has no updater; its readme says to run the new installer to update.
+    evidence: '`lab/evidence/mx-setup-lab-7.2/imports-absent.txt`, `lab/evidence/mx-setup-lab-7.2/source-absent.txt`, `lab/evidence/mx-setup-lab-7.2/readme.txt` (line 21).'
+  P3:
+    verdict: Doesn't apply
+    text: There is no updater.
+    evidence: '`lab/evidence/mx-setup-lab-7.2/source-absent.txt`.'
+  P4:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      When MXB Garage is installed, the installer asks first, and on OK deletes MXB Garage's `mxb_garage.dlo`, `mxb_garage.dli` and
+      `mxb_garage_data` folder, puts the game's parked `xinput64.dli.off` back as `xinput64.dli` unless MXB Engine & Tyre Damage's
+      controller plugin is there, and deletes MXB Garage's analyser page on the desktop. Cancel installs nothing. Its own setup
+      files never replace one (P7).
+    evidence: >-
+      `source/installer.c` lines 173-192 and 201-223 (`lab/evidence/mx-setup-lab-7.2/installer-source.txt`); the install run's
+      dialog and files (`lab/results/mx-setup-lab-7.2/installer/install-2.png`, `lab/results/mx-setup-lab-7.2/installer/files.diff`).
+  P5:
+    verdict: 'No'
+    mark: concern
+    text: Neither the installer nor the plugin carries a code signature, and the rebuild didn't match (T4).
+    evidence: Empty Security Directory in each (`lab/evidence/mx-setup-lab-7.2/signature.txt`).
+  P6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The installer only reads Steam's install path from the registry; neither program imports a registry write function, and the
+      plugin uses the registry not at all.
+    evidence: '`source/installer.c` line 67 (`lab/evidence/mx-setup-lab-7.2/source-absent.txt`); `lab/evidence/mx-setup-lab-7.2/Installer_MX_Setup_Lab.exe.iat.txt`, `lab/evidence/mx-setup-lab-7.2/suspension_lab.dlo.iat.txt`.'
+  P7:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      By default (`reglage_auto=1`, F6 switches it), after each test the plugin writes a new setup, `<setup>_auto1.stp`,
+      `_auto2` and so on, beside the setup you rode in the game's `profiles\<profile>\setups` folder, with the one change it
+      advises; it never replaces a file. Beyond that it writes only its plugin and font in `plugins` and its own folder in Documents.
+    evidence: >-
+      `source/src/lab.c` lines 151 and 485-521 (`lab/evidence/mx-setup-lab-7.2/source-config.txt`,
+      `lab/evidence/mx-setup-lab-7.2/source-setups.txt`); the install run (`lab/results/mx-setup-lab-7.2/installer/files.diff`).
+  P8:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      Uninstalling removes the plugin, its font and its desktop page, and keeps `Documents\PiBoSo\MX Bikes\suspension_lab`, as its
+      dialog says: its reports, history and telemetry, and MXB Garage's folder that it moved there (G6), which stays under the new
+      name. The `_auto` setups stay in the game's setups folder.
+    evidence: >-
+      `source/installer.c` lines 254-269 (`lab/evidence/mx-setup-lab-7.2/installer-source.txt`); the uninstall run
+      (`lab/results/mx-setup-lab-7.2/installer/files.diff`, `lab/results/mx-setup-lab-7.2/installer/files-uninstalled.txt`).
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. The source does what its readme describes, the plugin's imports and texts match the shipped source, and
+      the installer carries only the plugin and the files the zip also ships.
+    evidence: '`lab/evidence/mx-setup-lab-7.2/payload.txt`, `lab/evidence/mx-setup-lab-7.2/plugin-strings-in-source.txt`, `lab/evidence/mx-setup-lab-7.2/imports-absent.txt`, `lab/evidence/mx-setup-lab-7.2/installer-strings.txt`.'
+  P10:
+    verdict: Partly
+    mark: note
+    text: >-
+      Only the installer, and only when writing the plugin into the game's folder is refused: it then starts itself again with
+      "runas" (Windows' administrator prompt). It has no manifest asking for it, and installs no service or driver.
+    evidence: '`lab/evidence/mx-setup-lab-7.2/privileges.txt`; `source/installer.c` lines 104-116 and 213-216 (`lab/evidence/mx-setup-lab-7.2/installer-source.txt`).'
+  P11:
+    verdict: Doesn't apply
+    text: It downloads nothing.
+    evidence: '`lab/evidence/mx-setup-lab-7.2/imports-absent.txt`, `lab/evidence/mx-setup-lab-7.2/source-absent.txt`.'
+  D1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Neither program imports a network library and the source has no network code. The ride tried the same connections as the bare
+      demo (its DNS lookups) and nothing more; the installer tried none.
+    evidence: >-
+      `lab/evidence/mx-setup-lab-7.2/imports-absent.txt`, `lab/evidence/mx-setup-lab-7.2/source-absent.txt`;
+      `lab/results/mx-setup-lab-7.2/ride/network.txt` against `lab/results/mx-setup-lab-7.2/baseline/network.txt`;
+      `lab/results/mx-setup-lab-7.2/installer/network.txt` (only Wine's own interface query, no connection).
+  D2:
+    verdict: 'No'
+    mark: good
+    text: It sends nothing; it makes no connection (D1).
+    evidence: '`lab/evidence/mx-setup-lab-7.2/imports-absent.txt`.'
+  D3:
+    verdict: 'No'
+    mark: good
+    text: It sends nothing; it makes no connection (D1).
+    evidence: '`lab/evidence/mx-setup-lab-7.2/imports-absent.txt`.'
+  D4:
+    verdict: 'No'
+    mark: good
+    text: It sends nothing, and it reads only your own bike's telemetry.
+    evidence: '`lab/evidence/mx-setup-lab-7.2/source-exports.txt`.'
+  D5:
+    verdict: 'No'
+    mark: good
+    text: It opens no socket.
+    evidence: '`lab/evidence/mx-setup-lab-7.2/imports-absent.txt`.'
+  D6:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      The installer reads Steam's install path and `steamapps\libraryfolders.vdf` to find the game; the plugin reads your setup files
+      in the game's profiles and, once, MXB Garage's folder, which it moves (G6). None of it is other people's data.
+    evidence: '`source/installer.c` lines 22-79 (`lab/evidence/mx-setup-lab-7.2/installer-source.txt`); `source/src/lab.c` lines 415-483 and 723-755 (`lab/evidence/mx-setup-lab-7.2/source-setups.txt`, `lab/evidence/mx-setup-lab-7.2/source-startup.txt`).'
+  D7:
+    verdict: 'No'
+    mark: good
+    text: It publishes nothing.
+    evidence: '`lab/evidence/mx-setup-lab-7.2/imports-absent.txt`.'
+  D8:
+    verdict: 'Yes'
+    mark: good
+    text: It makes no connection, so there is nothing to switch off.
+    evidence: '`lab/evidence/mx-setup-lab-7.2/imports-absent.txt`, `lab/results/mx-setup-lab-7.2/ride/network.txt`.'
+  D9:
+    verdict: 'No'
+    mark: good
+    text: No account.
+    evidence: '`lab/evidence/mx-setup-lab-7.2/source-absent.txt`.'
+  D10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No shared memory or socket. Its reports, history and telemetry files hold your bike, track, setup name and ride data, in its
+      folder in Documents, for its analyser page; no identifier and no other rider.
+    evidence: '`source/src/lab.c` lines 190-202 and 662-690 (`lab/evidence/mx-setup-lab-7.2/source-history.txt`, `lab/evidence/mx-setup-lab-7.2/source-files.txt`).'
+  G1:
+    verdict: 'No'
+    mark: good
+    text: It runs as a plugin the game loads; the installer opens no other process (it only lists them, to see whether the game is running).
+    evidence: '`lab/evidence/mx-setup-lab-7.2/imports-absent.txt`; `source/installer.c` lines 128-137.'
+  G2:
+    verdict: 'No'
+    mark: good
+    text: It uses only the plugin interface; the source has no call that changes memory or code, and the plugin's imports match it.
+    evidence: '`lab/evidence/mx-setup-lab-7.2/source-absent.txt`, `lab/evidence/mx-setup-lab-7.2/suspension_lab.dlo.iat.txt` (its one VirtualProtect import is the MinGW-w64 C runtime''s start-up code, as `lab/evidence/mx-setup-lab-7.2/run.sh` notes).'
+  G3:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It only reads telemetry and draws; nothing in the source changes the game, online or offline. A setup it writes changes the
+      bike only when you choose it in the Garage.
+    evidence: '`lab/evidence/mx-setup-lab-7.2/source-exports.txt`, `lab/evidence/mx-setup-lab-7.2/source-absent.txt`.'
+  G4:
+    verdict: 'No'
+    mark: good
+    text: It reads the game's data only from the plugin interface.
+    evidence: '`lab/evidence/mx-setup-lab-7.2/source-absent.txt`, `lab/evidence/mx-setup-lab-7.2/suspension_lab.dlo.iat.txt`.'
+  G5:
+    verdict: 'No'
+    mark: good
+    text: It reads F6 to F9 and the arrow keys for its own panel and sheet; it presses no keys and leaves them to the game too.
+    evidence: '`source/src/lab.c` lines 902-925 (`lab/evidence/mx-setup-lab-7.2/source-keys.txt`); `lab/evidence/mx-setup-lab-7.2/imports-absent.txt`.'
+  G6:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      By default, at every start the plugin (and the installer) renames MXB Garage's folder `Documents\PiBoSo\MX Bikes\mxb_garage`
+      to `suspension_lab` when that name is free, and then writes into it: MXB Garage's reports, history and values become its own,
+      with no copy left. On request (P4), the installer removes MXB Garage's plugin.
+    evidence: >-
+      `source/src/lab.c` lines 738-746 (`lab/evidence/mx-setup-lab-7.2/source-startup.txt`), `source/installer.c` lines 225-229
+      (`lab/evidence/mx-setup-lab-7.2/installer-source.txt`); the install run moved the marker `historique.csv`
+      (`lab/results/mx-setup-lab-7.2/installer/files.diff`).
+  G7:
+    verdict: 'No'
+    mark: good
+    text: It reads keys with GetAsyncKeyState only after checking that the window in front belongs to the game.
+    evidence: '`source/src/lab.c` lines 902-907 (`lab/evidence/mx-setup-lab-7.2/source-keys.txt`).'
+  G8:
+    verdict: 'No'
+    mark: good
+    text: It sets no crash handler.
+    evidence: '`lab/evidence/mx-setup-lab-7.2/imports-absent.txt`, `lab/evidence/mx-setup-lab-7.2/source-absent.txt`.'
+  G9:
+    verdict: 'No'
+    mark: good
+    text: Nothing is added to Windows start-up.
+    evidence: '`lab/results/mx-setup-lab-7.2/installer/files.diff`, `lab/evidence/mx-setup-lab-7.2/source-absent.txt`.'
+  G10:
+    verdict: 'No'
+    mark: good
+    text: The plugin starts no program; the installer runs only when you start it.
+    evidence: '`lab/evidence/mx-setup-lab-7.2/imports-absent.txt`.'
+  G11:
+    verdict: 'Yes'
+    mark: note
+    text: '`suspension_lab.dlo` is a game plugin, loaded by the game from `plugins`.'
+    evidence: 'Its exports (`lab/evidence/mx-setup-lab-7.2/suspension_lab.dlo.objdump-p.txt`); the game loaded it in the ride (`lab/results/mx-setup-lab-7.2/ride/loaded.txt`).'
+  G12:
+    verdict: 'No'
+    mark: good
+    text: It gets around no check; it uses the plugin interface only.
+    evidence: '`lab/evidence/mx-setup-lab-7.2/source-absent.txt`.'
+  C1:
+    verdict: 'No'
+    mark: good
+    text: It decrypts nothing; it reads your own setup files, which aren't encrypted.
+    evidence: '`source/src/lab.c` lines 380-388 (`lab/evidence/mx-setup-lab-7.2/source-setups.txt`).'
+  C2:
+    verdict: 'No'
+    mark: good
+    text: It saves no models or textures.
+    evidence: '`lab/evidence/mx-setup-lab-7.2/source-files.txt`.'
+  C3:
+    verdict: 'No'
+    mark: good
+    text: It shares nothing.
+    evidence: '`lab/evidence/mx-setup-lab-7.2/imports-absent.txt`.'
+  C4:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      It ships one third-party asset, the Roboto Mono font converted to the game's format, with its SIL Open Font License; the readme
+      and its page credit it. It uses no third-party code.
+    evidence: '`lab/evidence/mx-setup-lab-7.2/assets.txt`, `lab/evidence/mx-setup-lab-7.2/readme.txt` (line 105), `lab/evidence/mx-setup-lab-7.2/files.txt`.'
+  C5:
+    verdict: 'No'
+    mark: good
+    text: It opens only your setup files, not mods, paints, tracks or models.
+    evidence: '`lab/evidence/mx-setup-lab-7.2/source-files.txt`.'
+  T1:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      The plugin's and the installer's C source ship in the zip. The prebuilt files are `Installer_MX_Setup_Lab.exe` (PE32+
+      x86-64) and the plugin inside it (PE32+ DLL); the installer's `installer_payload.h`, which holds the built plugin and data
+      files, isn't shipped.
+    evidence: '`lab/evidence/mx-setup-lab-7.2/file.txt`, `lab/evidence/mx-setup-lab-7.2/payload.txt`.'
+  T2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Its claims about your setups, other mods and online play match the code. Its page says Windows will ask for permission when
+      you install; the installer asks only when writing the plugin is refused (P10). See "What it says vs what it does".
+    evidence: '`lab/evidence/mx-setup-lab-7.2/mxb-mods.txt`, `lab/evidence/mx-setup-lab-7.2/privileges.txt`, `lab/evidence/mx-setup-lab-7.2/source-setups.txt`.'
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: The release is a zip on the mods site; nothing shows how or where it was built.
+    evidence: '`lab/evidence/mx-setup-lab-7.2/mxb-mods.txt`.'
+  T4:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      Rebuilt from the shipped source with clang 18 and lld, and with GCC 13 (MinGW-w64): neither gives the release's bytes. The
+      release names no compiler or options; its headers show an LLVM linker and the Universal C Runtime.
+    evidence: '`lab/evidence/mx-setup-lab-7.2/rebuild.txt`.'
+  T5:
+    verdict: 'No'
+    mark: note
+    text: No development history is public; only the zip.
+    evidence: '`lab/evidence/mx-setup-lab-7.2/mxb-mods.txt`.'
+  T6:
+    verdict: Partly
+    mark: note
+    text: It uses no third-party library, only Windows and the C runtime, but no build file names the compiler or its version.
+    evidence: '`lab/evidence/mx-setup-lab-7.2/files.txt`, `lab/evidence/mx-setup-lab-7.2/suspension_lab.dlo.objdump-p.txt`.'
+  T7:
+    verdict: 'No'
+    mark: concern
+    text: Neither the zip nor its page has a licence for the tool (the font's licence covers only the font).
+    evidence: '`lab/evidence/mx-setup-lab-7.2/file.txt`, `lab/evidence/mx-setup-lab-7.2/mxb-mods.txt`.'
+  M1:
+    verdict: 'No'
+    mark: good
+    text: Free to download and use.
+    evidence: '`lab/evidence/mx-setup-lab-7.2/strings-money.txt`.'
+  M2:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sold.
+    evidence: '`lab/evidence/mx-setup-lab-7.2/strings-money.txt`.'
+  M3:
+    verdict: 'No'
+    mark: good
+    text: No donation request in the release or on its page.
+    evidence: '`lab/evidence/mx-setup-lab-7.2/strings-money.txt`, `lab/evidence/mx-setup-lab-7.2/mxb-mods.txt`.'
+history:
+  - date: 30 Nov 2026
+    change: First card, for 7.2.

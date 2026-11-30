@@ -36,6 +36,7 @@ CARDS=[  # (card file, tool in registry/tools.json), alphabetical
     ('mx-ctrl-2026-06-04.yaml', 'mx-ctrl'),
     ('mx-dirt-mod-1.7.1.yaml', 'mx-dirt-mod'),
     ('mx-dirt-mod-alt-1.7.1-alt.1.yaml', 'mx-dirt-mod-alt'),
+    ('mx-setup-lab-7.2.yaml', 'mx-setup-lab'),
     ('mxb-app-0.20.18.yaml', 'mxb-app'),
     ('mxb-coach-0.1.27.yaml', 'mxb-coach'),
     ('mxb-damage-1.3.0.yaml', 'mxb-damage'),
