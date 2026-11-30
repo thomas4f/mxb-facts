@@ -164,6 +164,8 @@ tool = {'name': 'Tool', 'cards': ['tool-1.7.1.yaml']}
 found = releases_fetch.newer_than_card('tool', tool, {'version': '1.7.1', 'files': [{'sha256': 'cd' * 32}]}, seen)
 check('one file in two places is one newer release', [n['place'] for n in found] == ['github'], found)
 check('a card that lists the file is current', releases_fetch.newer_than_card('tool', tool, {'version': '1.8.0', 'files': [{'sha256': 'ab' * 32}]}, seen) == [])
+check('a place that fails beside one that was read does not fail the run', releases_fetch.blocking_failures(
+      [('a', 'a (mediafire): 403'), ('b', 'b (github): 404')], {'a'}) == ['b (github): 404'])
 
 # A re-check issue the inventory opened is closed once its tool is current (issue #61); a person's request never is.
 import recheck_issues

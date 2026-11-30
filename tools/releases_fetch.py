@@ -263,7 +263,7 @@ def main():
                 rp.parse(r.read().decode('utf-8', 'replace').splitlines())
             if not rp.can_fetch(UA, site + '/wp-json/wp/v2/media'):
                 sys.exit('robots.txt of ' + site + ' does not allow ' + UA + ' to read /wp-json/; nothing fetched')
-    tools, report, failed, newer, current = {}, [], [], [], []
+    tools, report, failed, newer, current, read_any = {}, [], [], [], [], set()
     for slug, e in sorted(reg.items()):
         places = []
         if e.get('github'):
@@ -280,11 +280,12 @@ def main():
             prev = old.get(slug, {}).get(place)
             try:
                 rel = read()
-            except Exception as x:  # one place failing doesn't stop the others; the old entry is kept and the run fails at the end
-                failed.append('%s (%s): %s' % (slug, place, x))
+            except Exception as x:  # one place failing doesn't stop the others; the old entry is kept (blocking_failures says when the run fails)
+                failed.append((slug, '%s (%s): %s' % (slug, place, x)))
                 if prev:
                     seen[place] = prev
                 continue
+            read_any.add(slug)
             if rel is None:
                 continue
             if prev and same_files(prev, rel):
@@ -296,7 +297,7 @@ def main():
                         f['sha256'], n = sha256_of(f['url'])
                         f['size'] = f['size'] or n
                     except Exception as x:
-                        failed.append('%s (%s, hashing %s): %s' % (slug, place, f['name'], x))
+                        failed.append((slug, '%s (%s, hashing %s): %s' % (slug, place, f['name'], x)))
             rel['seen'] = TODAY
             seen[place] = rel
             if prev:
@@ -313,12 +314,12 @@ def main():
                 report.append('%s: newer than its card (%s, version %s): %s' % (slug, e['cards'][-1], card.get('version'), describe(seen[n['place']])))
             newer += found
             # Every place was read and none is ahead of the card: a re-check issue still open for this tool is out of date.
-            if not found and not any(f.startswith(slug + ' (') for f in failed):
+            if not found and not any(s == slug for s, _ in failed):
                 current.append(slug)
     summary = ['## Releases', '']
     summary += ['- ' + r for r in report] or ['No new release since the last run, and every card matches its newest release.']
     if failed:
-        summary += ['', '### Could not be read', ''] + ['- ' + f for f in failed]
+        summary += ['', '### Could not be read', ''] + ['- ' + f for _, f in failed]
     text = '\n'.join(summary) + '\n'
     if os.environ.get('GITHUB_STEP_SUMMARY'):
         open(os.environ['GITHUB_STEP_SUMMARY'], 'a').write(text)
@@ -335,8 +336,15 @@ def main():
                        'tools': tools}, f, indent=1, ensure_ascii=False)
             f.write('\n')
         print('wrote ' + os.path.relpath(OUT, ROOT))
-    if failed:
+    if blocking_failures(failed, read_any):
         sys.exit(1)
+
+
+def blocking_failures(failed, read_any):
+    """The failures that fail the run: those of a tool none of whose places could be read. A tool with another
+    place read (a file host that challenges bots, beside its GitHub releases) is still listed under "Could not be
+    read", and no re-check issue of it is closed, but it doesn't turn every daily run red."""
+    return [f for slug, f in failed if slug not in read_any]
 
 
 def describe(rel):
