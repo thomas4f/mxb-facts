@@ -58,7 +58,9 @@ unset ANTHROPIC_API_KEY GH_TOKEN GITHUB_TOKEN VT_API_KEY
 cd "$G"
 strace -f -qq -o "$R/strace.log" -e trace=socket,connect,sendto,bind,openat,unlinkat,renameat,renameat2,mkdirat,execve wine "$exe" > "$R/game.log" 2> "$R/wine.log" &
 shot() { import -window root "$R/shot_\$1.png"; echo "\$(date +%s) \$1" >> "$R/steps.log"; }
-click() { xdotool mousemove \$1 \$2; sleep 0.5; xdotool mousedown 1; sleep 0.2; xdotool mouseup 1; }
+# The button is held 0.6 s: the game reads the mouse once a frame, and under Wine 11.23 its software-rendered menu can be
+# slow enough to miss a 0.2 s press (the Testing button did, every time).
+click() { xdotool mousemove \$1 \$2; sleep 0.5; xdotool mousedown 1; sleep 0.6; xdotool mouseup 1; }
 # The screen, small and coarse, so a still screen hashes the same; and whether it shows anything at all.
 look() { import -window root -resize 64x36 -colorspace gray -depth 4 gray:- 2>/dev/null | md5sum | cut -c1-12; }
 lit() { [ "\$(import -window root -resize 64x36 -colorspace gray -format '%[fx:mean>0.03]' info: 2>/dev/null)" = 1 ]; }
