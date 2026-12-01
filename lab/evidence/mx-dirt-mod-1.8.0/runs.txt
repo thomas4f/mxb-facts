@@ -1,0 +1,26 @@
+$ head -n 1 "$RES/ride-wine/host.log"; grep -E 'plugins/(mx_dirt|mx_dirt_render)\.dlo' "$RES/ride-wine/plugins.sha256"; cat "$RES/ride-wine/plugin-logs.txt"; echo '== files the ride added beyond the bare demo (texture cache names made alike)'; diff <(sed -E 's/textures\/[a-z0-9]{8}/textures\/<random>/' "$RES/baseline-wine/files.diff" | sort -u) <(sed -E 's/textures\/[a-z0-9]{8}/textures\/<random>/' "$RES/ride-wine/files.diff" | sort -u); echo '== network calls, ride against the bare demo'; diff <(sed -E 's/^[0-9]+ +//' "$RES/baseline-wine/network.txt" | sort -u) <(sed -E 's/^[0-9]+ +//' "$RES/ride-wine/network.txt" | sort -u) && echo 'the same calls'; echo '== programs started in the ride (powershell, cmd)'; zcat "$RES/ride-wine/raw/strace.log.gz" | grep -ciE 'execve\(.*(powershell|cmd\.exe)' || true; echo '== registry: the ride against the bare demo'; cat "$RES/ride-wine/registry.txt"
+game: MX Bikes beta21g (demo), mxbikes.exe, installer SHA-256 757d0c5ebfcbfe0d1a82784df93d93760d86a7f5ab6181662e698a81b20c4972
+f2974f7c0c12d8387170231f43081d936a0f38ed642a399be40f48290e544a38  plugins/mx_dirt.dlo
+ba88bfa26510e69b361c02dc7bca7c37b68310c946551bb66febd9fc6bc63b59  plugins/mx_dirt_render.dlo
+== plugins\mx_dirt_render.log
+9559347 content_ready dirt_material=1 strength=135 loose=55 fade=75..100 soft_layer=1
+9559360 audit exe_hash_mismatch code=2 thread=224 tick=9559357 a=0x7ff749010000 b=0x10c2000 slot=4294967295 reason=0
+9559360 audit gate_fail code=3 thread=224 tick=9559360 a=0x0 b=0x1 slot=4294967295 reason=0
+9559360 lifecycle event=7 generation=0
+9559360 scene_retired
+== plugins\mx_dirt.jsonl: not written
+== files the ride added beyond the bare demo (texture cache names made alike)
+1a2
+> > ./plugins/mx_dirt_render.log
+9a11,12
+> > users/root/Documents/PiBoSo/MX Bikes/hrsshots/screen000.tga
+> > users/root/Documents/PiBoSo/MX Bikes/hrsshots/screen001.tga
+== network calls, ride against the bare demo
+the same calls
+== programs started in the ride (powershell, cmd)
+0
+== registry: the ride against the bare demo
+# registry values the run added or changed, against baseline-wine (diff of the Wine prefix's user.reg and system.reg after each run; timestamps and the DriverDateData time stamp Wine writes for its devices left out)
+== user.reg
+== system.reg
+(exit 0)

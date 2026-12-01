@@ -1,0 +1,274 @@
+$ awk -v n='preparePaintDirs' '$0 ~ "^(async )?function "n"\\(" {p=1} p {print NR": "$0} p && /^}$/ {exit}' asar/out/main/index.js; awk -v n='writeJsonAtomic' '$0 ~ "^(async )?function "n"\\(" {p=1} p {print NR": "$0} p && /^}$/ {exit}' asar/out/main/index.js; awk -v n='prepareItems' '$0 ~ "^(async )?function "n"\\(" {p=1} p {print NR": "$0} p && /^}$/ {exit}' asar/out/main/index.js | sed -n '1,40p;/const metadataPath/,$p'; awk -v n='generateTrackTracePreviews' '$0 ~ "^(async )?function "n"\\(" {p=1} p {print NR": "$0} p && /^}$/ {exit}' asar/out/main/index.js; awk -v n='writePreviewAtomic' '$0 ~ "^(async )?function "n"\\(" {p=1} p {print NR": "$0} p && /^}$/ {exit}' asar/out/main/index.js; echo '== at start'; grep -nE 'generateBikePreviews\(\), generateTrackPreviews\(\)' asar/out/main/index.js
+1910: async function preparePaintDirs(itemDir) {
+1911:   const paintsDir = path.join(itemDir, "paints");
+1912:   let entries;
+1913:   try {
+1914:     entries = await fs$1.readdir(paintsDir, { withFileTypes: true });
+1915:   } catch {
+1916:     return;
+1917:   }
+1918:   const existingDirs = new Set(
+1919:     entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name)
+1920:   );
+1921:   await Promise.all(
+1922:     entries.filter((entry) => entry.isFile() && entry.name.toLowerCase().endsWith(PAINT_FILE_EXTENSION)).map((entry) => {
+1923:       const stem = path.basename(entry.name, path.extname(entry.name));
+1924:       if (existingDirs.has(stem)) return Promise.resolve();
+1925:       return fs$1.mkdir(path.join(paintsDir, stem), { recursive: true });
+1926:     })
+1927:   );
+1928: }
+1943: async function writeJsonAtomic(filePath, data, flag) {
+1944:   const tempPath = `${filePath}.tmp-${process.pid}-${Date.now()}`;
+1945:   try {
+1946:     await fs$1.writeFile(tempPath, data);
+1947:     if (flag === "wx") {
+1948:       try {
+1949:         await fs$1.link(tempPath, filePath);
+1950:       } catch (error) {
+1951:         const code = error?.code;
+1952:         if (code === "EEXIST") {
+1953:           return;
+1954:         }
+1955:         if (code === "ENOTSUP" || code === "EPERM" || code === "EXDEV") {
+1956:           try {
+1957:             await fs$1.writeFile(filePath, data, { flag: "wx" });
+1958:           } catch (fallbackError) {
+1959:             const fallbackCode = fallbackError?.code;
+1960:             if (fallbackCode !== "EEXIST") throw fallbackError;
+1961:           }
+1962:         } else {
+1963:           throw error;
+1964:         }
+1965:       }
+1966:     } else {
+1967:       await renameWithRetry(tempPath, filePath);
+1968:     }
+1969:   } finally {
+1970:     await fs$1.rm(tempPath, { force: true }).catch(() => {
+1971:     });
+1972:   }
+1973: }
+2043: async function prepareItems({
+2044:   subdir,
+2045:   extraDirs = [],
+2046:   metadata,
+2047:   readBikeInfo: readBikeInfo$1,
+2048:   readTrackInfo: readTrackInfo$1
+2049: }) {
+2050:   const modsPath = getResolvedModsPath();
+2051:   if (!modsPath) return false;
+2052:   const itemsPath = path.join(modsPath, subdir);
+2053:   let entries;
+2054:   try {
+2055:     entries = await fs$1.readdir(itemsPath, { withFileTypes: true });
+2056:   } catch {
+2057:     return false;
+2058:   }
+2059:   const pkzNames = entries.filter((e) => e.isFile() && e.name.endsWith(MOD_FILE_EXTENSION)).map((e) => path.basename(e.name, MOD_FILE_EXTENSION));
+2060:   const items = [
+2061:     ...pkzNames,
+2062:     ...entries.filter((e) => e.isDirectory() && !pkzNames.includes(e.name)).map((e) => e.name)
+2063:   ];
+2064:   const existingItemDirs = new Set(
+2065:     entries.filter((e) => e.isDirectory()).map((e) => e.name)
+2066:   );
+2067:   await mapWithLimit(items, 8, async (item) => {
+2068:     const itemDir = path.join(itemsPath, item);
+2069:     if (!existingItemDirs.has(item)) await fs$1.mkdir(itemDir, { recursive: true });
+2070:     for (const dir of extraDirs) {
+2071:       await fs$1.mkdir(path.join(itemDir, dir), { recursive: true });
+2072:     }
+2073:     await preparePaintDirs(itemDir);
+2074:     const itemNames = await readItemNames(itemDir);
+2075:     const folderInfo = readBikeInfo$1 || readTrackInfo$1 ? await readFolderIniInfo(itemDir, item, itemNames) : null;
+2076:     let infoFound = folderInfo !== null && Object.keys(folderInfo).length > 0;
+2077:     const finalMetadata = { ...metadata };
+2078:     const infoFields = {};
+2079:     if (readBikeInfo$1 && !metadata.name) {
+2080:       const bikeInfo = await readBikeInfo(itemDir, itemNames);
+2081:       if (bikeInfo.name) {
+2082:         finalMetadata.name = bikeInfo.name;
+2157:     const metadataPath = path.join(itemDir, METADATA_FILENAME);
+2158:     let existing;
+2159:     try {
+2160:       const raw = await fs$1.readFile(metadataPath, "utf-8");
+2161:       try {
+2162:         existing = { raw, parsed: JSON.parse(raw) };
+2163:       } catch (error) {
+2164:         console.error(`Invalid metadata.json at "${metadataPath}":`, error);
+2165:         existing = { raw, parsed: null };
+2166:       }
+2167:     } catch {
+2168:       existing = null;
+2169:     }
+2170:     let toWrite;
+2171:     let writeFlag;
+2172:     if (existing && existing.parsed === null) {
+2173:       toWrite = { id: item, ...finalMetadata };
+2174:       writeFlag = "w";
+2175:     } else if (existing) {
+2176:       toWrite = { ...existing.parsed, ...infoFields, id: item };
+2177:       writeFlag = "w";
+2178:     } else {
+2179:       toWrite = { id: item, ...finalMetadata };
+2180:       writeFlag = infoFound ? "w" : "wx";
+2181:     }
+2182:     const existingSerialized = existing && existing.parsed !== null ? JSON.stringify(existing.parsed) : null;
+2183:     const nextSerialized = JSON.stringify(toWrite);
+2184:     if (existingSerialized === nextSerialized) ;
+2185:     else {
+2186:       await cleanupOrphanTempFiles(itemDir);
+2187:       try {
+2188:         await writeJsonAtomic(metadataPath, JSON.stringify(toWrite), writeFlag);
+2189:       } catch (error) {
+2190:         console.warn(`Failed to write ${metadataPath}:`, error);
+2191:       }
+2192:     }
+2193:   });
+2194:   return items;
+2195: }
+2609: async function generateTrackTracePreviews(trackDir, options = {}) {
+2610:   const layouts = await discoverTrackLayouts(trackDir);
+2611:   if (layouts.length === 0) return [];
+2612:   const traces = layouts.map((layout) => ({
+2613:     layout,
+2614:     trace: traceFromSource(layout.source)
+2615:   }));
+2616:   const allPoints = traces.flatMap((item) => item.trace.points);
+2617:   if (allPoints.length === 0) return [];
+2618:   for (const item of traces) {
+2619:     const turnDegrees = Math.abs(item.trace.totalTurn * 180 / Math.PI);
+2620:     if (Math.abs(turnDegrees - 360) > 15) {
+2621:       console.warn(
+2622:         `[track-trace] ${trackDir} / ${item.layout.name}: total turn ${turnDegrees.toFixed(1)}° is not close to 360°`
+2623:       );
+2624:     }
+2625:     if (!item.trace.closed) {
+2626:       console.warn(
+2627:         `[track-trace] ${trackDir} / ${item.layout.name}: trace does not close (distance ${item.trace.closureDistance.toFixed(3)} m)`
+2628:       );
+2629:     }
+2630:     if (item.layout.source.expectedLength !== void 0) {
+2631:       const difference = Math.abs(item.trace.totalLength - item.layout.source.expectedLength);
+2632:       if (difference > Math.max(0.1, item.layout.source.expectedLength * 1e-3)) {
+2633:         console.warn(
+2634:           `[track-trace] ${trackDir} / ${item.layout.name}: traced length ${item.trace.totalLength.toFixed(1)} m differs from TRP header ${item.layout.source.expectedLength.toFixed(1)} m`
+2635:         );
+2636:       }
+2637:     }
+2638:     if (item.trace.totalLength <= 0) {
+2639:       console.warn(`[track-trace] ${trackDir} / ${item.layout.name}: non-positive traced length`);
+2640:     }
+2641:   }
+2642:   const sourceFacts = await collectSourceFacts(layouts);
+2643:   const storedMeta = await readTraceMeta(trackDir);
+2644:   const allOutputsExist = await Promise.all(
+2645:     layouts.map(async (layout) => {
+2646:       try {
+2647:         await fs$1.access(path.join(layout.dir, TRACK_TRACE_PREVIEW_FILENAME));
+2648:         return true;
+2649:       } catch {
+2650:         return false;
+2651:       }
+2652:     })
+2653:   );
+2654:   if (!options.force && metaMatches(sourceFacts, storedMeta) && allOutputsExist.every(Boolean)) {
+2655:     return [];
+2656:   }
+2657:   const rotation = principalRotation(allPoints);
+2658:   const rotate = (point) => ({
+2659:     x: point.x * rotation.cos - point.z * rotation.sin,
+2660:     z: point.x * rotation.sin + point.z * rotation.cos
+2661:   });
+2662:   const rotatedPoints = allPoints.map(rotate);
+2663:   const bounds = {
+2664:     minX: Math.min(...rotatedPoints.map((p) => p.x)),
+2665:     maxX: Math.max(...rotatedPoints.map((p) => p.x)),
+2666:     minY: Math.min(...rotatedPoints.map((p) => p.z)),
+2667:     maxY: Math.max(...rotatedPoints.map((p) => p.z))
+2668:   };
+2669:   const fit = fitBoundsToFrame(bounds, BUFFER_WIDTH, BUFFER_HEIGHT);
+2670:   const toPixel = (point) => {
+2671:     const rotated = rotate(point);
+2672:     return {
+2673:       x: (rotated.x - fit.centerX) * fit.scale + BUFFER_WIDTH / 2,
+2674:       y: BUFFER_HEIGHT / 2 - (rotated.z - fit.centerY) * fit.scale
+2675:     };
+2676:   };
+2677:   const toBuffer = (points) => points.map(toPixel);
+2678:   const pixelsByLayout = traces.map((item) => toBuffer(item.trace.points));
+2679:   const written = [];
+2680:   for (const item of traces) {
+2681:     const outputPath = path.join(item.layout.dir, TRACK_TRACE_PREVIEW_FILENAME);
+2682:     try {
+2683:       await fs$1.access(outputPath);
+2684:       const originalPath = path.join(item.layout.dir, TRACK_ORIGINAL_PREVIEW_FILENAME);
+2685:       try {
+2686:         await fs$1.access(originalPath);
+2687:       } catch {
+2688:         await fs$1.rename(outputPath, originalPath);
+2689:       }
+2690:     } catch {
+2691:     }
+2692:     const finalBuffer = new Uint8Array(BUFFER_WIDTH * BUFFER_HEIGHT * 4);
+2693:     const selfIndex = traces.indexOf(item);
+2694:     for (let index = 0; index < pixelsByLayout.length; index += 1) {
+2695:       if (index === selfIndex) continue;
+2696:       for (const pixel of pixelsByLayout[index]) {
+2697:         stampCircle(finalBuffer, BUFFER_WIDTH, BUFFER_HEIGHT, pixel.x, pixel.y, RADIUS_BUFFER, [
+2698:           115,
+2699:           115,
+2700:           115
+2701:         ]);
+2702:       }
+2703:     }
+2704:     for (const pixel of pixelsByLayout[selfIndex]) {
+2705:       stampCircle(finalBuffer, BUFFER_WIDTH, BUFFER_HEIGHT, pixel.x, pixel.y, RADIUS_BUFFER, [
+2706:         255,
+2707:         255,
+2708:         255
+2709:       ]);
+2710:     }
+2711:     const small = downsample(finalBuffer, BUFFER_WIDTH, BUFFER_HEIGHT, SS);
+2712:     const png = await encodePng(FINAL_WIDTH, FINAL_HEIGHT, Buffer.from(small));
+2713:     const tempPath = `${outputPath}.tmp-${process.pid}-${Date.now()}`;
+2714:     await fs$1.writeFile(tempPath, png);
+2715:     await fs$1.rename(tempPath, outputPath);
+2716:     written.push(outputPath);
+2717:     await options.onPreviewWritten?.(outputPath);
+2718:   }
+2719:   const meta = {
+2720:     generatorVersion: TRACK_TRACE_GENERATOR_VERSION,
+2721:     sources: sourceFacts
+2722:   };
+2723:   const metaPath = path.join(trackDir, TRACK_TRACE_META_FILENAME);
+2724:   const metaTemp = `${metaPath}.tmp-${process.pid}-${Date.now()}`;
+2725:   await fs$1.writeFile(metaTemp, JSON.stringify(meta, null, 2));
+2726:   await fs$1.rename(metaTemp, metaPath);
+2727:   return written;
+2728: }
+4771: async function writePreviewAtomic(paintDir, runId, paint, png) {
+4772:   const safePaint = paint.replace(/[^a-zA-Z0-9_-]/g, "_");
+4773:   const temporary = path.join(paintDir, `preview.png.tmp-${runId}-${safePaint}`);
+4774:   const finalPath = path.join(paintDir, "preview.png");
+4775:   await fs$1.mkdir(paintDir, { recursive: true });
+4776:   try {
+4777:     await fs$1.writeFile(temporary, png);
+4778:     const fromDisk = await fs$1.readFile(temporary);
+4779:     const inspection = inspectPng(fromDisk);
+4780:     if (!inspection.structural) throw new Error("invalid preview PNG after write");
+4781:     if (inspection.width !== BIKE_PREVIEW_WIDTH || inspection.height !== BIKE_PREVIEW_HEIGHT) {
+4782:       throw new Error(`invalid preview dimensions ${inspection.width}x${inspection.height}`);
+4783:     }
+4784:     await fs$1.rename(temporary, finalPath);
+4785:     return { path: finalPath, sha256: hashBytes(fromDisk) };
+4786:   } catch (error) {
+4787:     await fs$1.rm(temporary, { force: true }).catch(() => void 0);
+4788:     throw error;
+4789:   }
+4790: }
+== at start
+6414:      void refreshModsWatcher().then(() => whenModsScanSettles()).then(() => Promise.all([generateBikePreviews(), generateTrackPreviews()])).catch((error) => {
+6648:    void initialModsScan.then(() => Promise.all([generateBikePreviews(), generateTrackPreviews()])).catch((error) => {
+(exit 0)

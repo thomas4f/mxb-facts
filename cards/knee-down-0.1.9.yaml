@@ -1,0 +1,538 @@
+tool: Knee Down
+version: 0.1.9
+asked: v6
+summary: >-
+  A GP Bikes launcher that lists your installed bikes, tracks, riders and paints, keeps presets, and starts a practice
+  session through Steam. At each start it writes its own files into the game's mods folder, and now also replaces each
+  track's `preview.png` with a drawn outline, keeping the old one beside it. It checks GitHub for a newer version every
+  hour, with a random install ID; updates install after you click "New Update".
+header:
+  What it is: >-
+    A closed-source Windows app built with Electron (a web page in its own window) that finds GP Bikes through Steam,
+    lists the mods in `Documents\PiBoSo\GP Bikes\mods`, draws a 3D preview of each bike paint and an outline of each
+    track, and saves presets of bike, paint, rider, track, layout and weather. Its launch button writes `practice.ini` into
+    the game folder and starts the game through Steam in a practice session. It is installed with an NSIS installer; it is
+    not a plugin.
+  In one line: GP Bikes launcher that lists your mods, keeps presets and starts practice sessions
+  Category: Mod managers
+  Author: gsv-r (GitHub name)
+  Game: GP Bikes
+  gpb-mods.com: '[Knee Down](https://gpb-mods.com/knee-down-launcher/), published 9 Oct 2026, updated 19 Oct 2026'
+  Homepage: None found
+  GitHub: '[gsv-r/knee-down](https://github.com/gsv-r/knee-down)'
+  Version analysed: >-
+    0.1.9: the GitHub release [v0.1.9](https://github.com/gsv-r/knee-down/releases/tag/v0.1.9) (27 Nov 2026), its installer
+    `KneeDown.exe`, the tool's latest GitHub release when the analysis started. Its gpb-mods.com page links to the GitHub
+    releases and lists no files of its own. The release's `latest.yml` and `.blockmap` are files for the updater, not for
+    players.
+  Source commit: >-
+    [5a4052ee343c030d74e686b8b342eee95937f69a](https://github.com/gsv-r/knee-down/tree/5a4052ee343c030d74e686b8b342eee95937f69a)
+    ("docs: remove tires from README mod list", 26 Nov 2026), the commit tag `v0.1.9` points to. At that commit the
+    repository holds only `README.md`: the source isn't public.
+  Analysed on: 1 Dec 2026
+  Earlier reports: '[0.1.8](https://thomas4f.github.io/mxb-facts/knee-down/0.1.8/) (26 Nov 2026)'
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-5`, medium effort, from the published prompt (prompts/analyse-tool.md),
+    in a Claude Code cloud session rather than the "Analyse a tool" workflow. No licence was found (none in the repository,
+    the installer or the app's `package.json`), so nothing forbids the analysis; closed source, so the release files were
+    examined. The installer was unpacked with 7-Zip and the app's own code (`app.asar`) with `lab/evidence/asar.py`; it is
+    JavaScript as built, read directly (the main process and preload unminified, the minified window code through
+    searches), with the updater library it ships (electron-updater 6.8.9), and compared with 0.1.8's. Every program file
+    was listed with its type, hash and code-signing entry. Every command is in `lab/evidence/knee-down-0.1.9/run.sh`; the
+    release's file list comes from `registry/releases.json`, as GitHub's API can't be reached from here. The release was not
+    rebuilt (no public source). Under Wine 11.23 (not Windows on a real GPU) in a bubblewrap sandbox with no network
+    (`lab/sandbox.sh`), with no game and no Steam (`lab/results/knee-down-0.1.9/start-wine/run.sh`): the installer stopped
+    under Wine, so the app was copied from the installer's own archive into the folder the installer offers and started, 150 s at a time, against a stand-in mods
+    folder with one test track, under strace, with every host name it looked up logged and refused; it drew the track's
+    outline at its second start (under Wine its window reports itself ready at some starts only). Its window drew only its frame (Limits). No game plugin, so no run in the game. VirusTotal: hash lookups only
+    (1 Dec 2026, on the pull request); nothing uploaded.
+files:
+  - name: KneeDown.exe
+    sha256: b123dc2fd756475945dc8a78e93daf2b207ca5d2c16e34325a81b9203b0c77c4
+    note: The installer, the release's only file for players (NSIS 3, electron-builder).
+  - name: app-64.7z
+    sha256: f85753d0b7593a3c53e9b123f347fad569f86bb7bf34da9b2269cc9b3ec0bd46
+    inside: KneeDown.exe
+    note: The app's files, which the installer unpacks into `%LOCALAPPDATA%\Programs\KneeDown`.
+  - name: Uninstall KneeDown.exe
+    sha256: c9eb3ec80b25523c0f0bb2ea2e7fa8b24e27aad635bf884ccca6adf4f4c169c2
+    inside: KneeDown.exe
+    note: The uninstaller (NSIS 3); not run.
+  - name: KneeDown.exe (the app)
+    sha256: 21a6a239fd113ccb7586914d97b52cd4feeb1bdf505daf7bb50e41ddc39c167e
+    inside: KneeDown.exe
+    note: Electron 39.8.10's program, renamed, from `app-64.7z`; it runs the app's code in `resources\app.asar`.
+  - name: resources\app.asar
+    sha256: c69df417af24c089eaa51298de7acec7dea8f8fa283b646e957242949d84c1b7
+    inside: KneeDown.exe
+    note: The app's own code (JavaScript) and the packages it ships, from `app-64.7z`.
+  - name: resources\elevate.exe
+    sha256: 9b1fbf0c11c520ae714af8aa9af12cfd48503eedecd7398d8992ee94d1b4dc37
+    inside: KneeDown.exe
+    note: electron-builder's helper for installing an update with administrator rights, from `app-64.7z`; the same file as in 0.1.8.
+files_note: >-
+  None of the installer, the uninstaller, the app's `KneeDown.exe` or `elevate.exe` is code-signed
+  (`lab/evidence/knee-down-0.1.9/signature.txt`). The update feed `latest.yml` of the same release has SHA-256
+  45adbff4c0b6a4d52f8f8c18e3a71da4681f90abd601867c4b5e21fda160a568 and the `.blockmap`
+  87e435deefdc46f51aca186eca0cbf6f4415ca73c3778a2d5d91a437ef8d1273 (`lab/evidence/knee-down-0.1.9/files.txt`).
+key:
+  K1: >-
+    No malware found. The installer and the app are not on VirusTotal.
+  K2: >-
+    Partly checked. It installs only after you click "New Update"; the only check is the SHA-512 in `latest.yml`, from
+    the same GitHub release as the file.
+  K3: >-
+    Yes. At each start it replaces each track's `preview.png` with a drawn outline (keeping the first one as
+    `preview.original.png`), can overwrite a paint's `preview.png` and rewrites `metadata.json` in each mod's folder; on
+    request it edits your profile's name in the game's `profile.ini` and `global.ini`.
+  K4: 'Yes, an install ID. Each update check carries a random install ID it makes; nothing else about you is sent.'
+  K5: 'No. It starts the game through Steam and changes nothing in it.'
+  K6: 'No. It reads mods to list and draw them, and stops at encrypted ones.'
+  K7: 'No. Only the built app is published, with no licence.'
+  K8: >-
+    Yes, as far as checked; its README says updates install automatically, and they install only after your click.
+  K9: 'No. Not code-signed, and there is no public source to trace it to.'
+  K10: 'Yes. It asks GitHub for a newer version at each start and every hour.'
+areas:
+  Your PC and files: >-
+    Writes its files into the game's mods folder at each start, replacing track and some paint pictures; updates install on
+    your click, checked only against the release's own hash; not code-signed.
+  Your data: >-
+    Its only connection of its own is the hourly update check to GitHub, with a random install ID and no switch; it reads
+    Steam's library list and your game profile.
+  Your game: A separate launcher that starts GP Bikes through Steam with a practice file it writes; it doesn't change the game's code or memory.
+  Creators' content: Opens your installed mods and paints to list them and draw previews; stops at encrypted archives.
+  Transparency: >-
+    Closed source with no licence; the GitHub repository holds only a README, which says updates install automatically.
+  Money: Free; no shop, donation or outside link.
+sections:
+  - title: Your PC and files
+    blocks:
+      - text: >-
+          Seen in the run: with a test track holding a centre line (`kdtest.tcl`) and a picture `preview.png`, the app
+          renamed that picture to `preview.original.png` (same SHA-256) and wrote its own `preview.png` (a 960×960 white
+          outline), `trace.meta.json` and `metadata.json` beside it, with nothing clicked
+          (`lab/results/knee-down-0.1.9/start-wine/test-track.txt`,
+          `lab/results/knee-down-0.1.9/start-wine/kdtest-preview-after.png`).
+        mark: note
+  - title: Your data
+    blocks:
+      - table: [What, Where to, When, Switch]
+        rows:
+          - What: >-
+              The update check: the release list (`releases.atom`) and `latest.yml` of `gsv-r/knee-down`, with a random
+              install ID in the `x-user-staging-id` header
+            Where to: '`github.com` (GitHub), HTTPS'
+            When: When the window has loaded, then every hour
+            Switch: None
+          - What: The new installer
+            Where to: '`github.com` (GitHub), HTTPS'
+            When: Only after you click "New Update"
+            Switch: Don't click it
+  - title: Your game
+    blocks:
+      - text: >-
+          Also found: its launch button writes `practice.ini` (bike, paint, rider, helmet, track, layout and weather) into
+          the game folder and runs Steam with `-applaunch 848050 -testing -set params practice.ini`; it checks whether the
+          game is running with `tasklist` (`lab/evidence/knee-down-0.1.9/launch.txt`,
+          `lab/evidence/knee-down-0.1.9/absent.txt`).
+        mark: note
+  - title: Creators' content
+    blocks: []
+  - title: Transparency
+    blocks: []
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: >-
+              "Updates install automatically."
+              ([README.md](https://github.com/gsv-r/knee-down/blob/5a4052ee343c030d74e686b8b342eee95937f69a/README.md#updates))
+            Verdict: Partly
+            Evidence: >-
+              It looks for a newer version by itself, at start and every hour, but downloads and installs only after you
+              click "New Update" ("Download and install the new version") (`autoDownload = false`)
+              (`lab/evidence/knee-down-0.1.9/update.txt`, `lab/evidence/knee-down-0.1.9/update-ui.txt`).
+          - Claim: >-
+              "Knee Down automatically detects, downloads, and installs new updates, then restarts itself. No manual update
+              installation is required." (its gpb-mods.com page)
+            Verdict: Partly
+            Evidence: >-
+              The same: the download and install wait for a click on "New Update"
+              (`lab/evidence/knee-down-0.1.9/gpb-mods.txt`, `lab/evidence/knee-down-0.1.9/update-ui.txt`).
+          - Claim: >-
+              "Download the installer, `KneeDown.exe`."
+              ([README.md](https://github.com/gsv-r/knee-down/blob/5a4052ee343c030d74e686b8b342eee95937f69a/README.md#download-and-install))
+            Verdict: Matches
+            Evidence: >-
+              The release's installer is named `KneeDown.exe` (`lab/evidence/knee-down-0.1.9/release.txt`).
+          - Claim: >-
+              "You must have launched the vanilla (unmodded) version of GP Bikes directly through Steam at least once."
+              (its gpb-mods.com page)
+            Verdict: Matches
+            Evidence: >-
+              It needs a profile folder with a `profile.ini` in `Documents\PiBoSo\GP Bikes\profiles`, which the game makes
+              on its first start (`lab/evidence/knee-down-0.1.9/reads.txt`, `lab/evidence/knee-down-0.1.9/gpb-mods.txt`).
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              The run was under Wine 11.23, not Windows on a real GPU, without the game or Steam, with no network. The
+              installer stopped under Wine (silently it ended with exit code 2; with its dialogs, after its two pages, at "Knee
+              Down is running" though nothing of it ran), so what it writes to the registry and outside the install folder wasn't seen; the
+              app was copied from its archive instead. The app's window drew only its frame, so its own search for Steam and
+              the game, its pages and its paint previews weren't seen; the test track's outline and the update attempt were.
+              What it does beyond that rests on reading its code.
+            questions: [P6, P7, D1, D2, D6, G9]
+          - text: >-
+              The uninstaller wasn't run, as the install didn't finish under Wine, and 7-Zip doesn't show its script, so what
+              uninstalling removes (its settings, the files it wrote into the mods and game folders, the kept
+              `preview.original.png` pictures) wasn't seen.
+            questions: [P8]
+          - text: >-
+              No host name resolved in the run, so what Chromium's own lookup of `redirector.gvt1.com` would have sent, and
+              whether it happens on Windows, wasn't seen.
+            questions: [D1, D2]
+          - text: >-
+              The game wasn't run: whether GP Bikes lists the empty folder Knee Down makes beside each `.pkz` mod, and how it
+              starts with the practice file, weren't tried.
+            questions: [P7]
+          - text: >-
+              No source or build files are public, so whether a lockfile pins the dependencies at build time isn't known;
+              the shipped `package.json` gives ranges.
+            questions: [T6]
+answers:
+  P1:
+    verdict: 'No'
+    mark: note
+    text: >-
+      The installer `KneeDown.exe`, the app archive `app-64.7z`, the uninstaller, the app's `KneeDown.exe` and `app.asar` are
+      not on VirusTotal (hash lookup on 1 Dec 2026), and weren't uploaded. `elevate.exe`: 0 of 65 engines flagged it on
+      1 Dec 2026.
+    evidence: >-
+      [KneeDown.exe (installer)](https://www.virustotal.com/gui/file/b123dc2fd756475945dc8a78e93daf2b207ca5d2c16e34325a81b9203b0c77c4),
+      [app-64.7z](https://www.virustotal.com/gui/file/f85753d0b7593a3c53e9b123f347fad569f86bb7bf34da9b2269cc9b3ec0bd46),
+      [Uninstall KneeDown.exe](https://www.virustotal.com/gui/file/c9eb3ec80b25523c0f0bb2ea2e7fa8b24e27aad635bf884ccca6adf4f4c169c2),
+      [KneeDown.exe (app)](https://www.virustotal.com/gui/file/21a6a239fd113ccb7586914d97b52cd4feeb1bdf505daf7bb50e41ddc39c167e),
+      [app.asar](https://www.virustotal.com/gui/file/c69df417af24c089eaa51298de7acec7dea8f8fa283b646e957242949d84c1b7),
+      [elevate.exe](https://www.virustotal.com/gui/file/9b1fbf0c11c520ae714af8aa9af12cfd48503eedecd7398d8992ee94d1b4dc37)
+  P2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It downloads nothing by itself (`autoDownload = false`). When the hourly check finds a newer version, a "New Update"
+      button appears in the title bar ("Download and install the new version"); after your click it downloads the
+      installer and runs it, then restarts.
+    evidence: '`lab/evidence/knee-down-0.1.9/update.txt`, `lab/evidence/knee-down-0.1.9/update-ui.txt`.'
+  P3:
+    verdict: Partly
+    mark: concern
+    text: >-
+      The download must match the SHA-512 in `latest.yml`, which comes from the same GitHub release as the installer. Its
+      updater checks the installer's code signature only when a publisher name is set, and `app-update.yml` sets none; the
+      installer isn't signed anyway (P5).
+    evidence: '`lab/evidence/knee-down-0.1.9/update.txt`, `lab/evidence/knee-down-0.1.9/signature.txt`.'
+  P4:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      At each start, in the game's mods folder, it renames each track's `preview.png` to `preview.original.png` (only when
+      no `preview.original.png` is there yet; otherwise the current `preview.png` is overwritten) and writes its own
+      960×960 outline drawn from the track's centre line (`.tcl` or `.trp`) as `preview.png`; the run showed it with a test
+      track. It rewrites `metadata.json` in each mod's folder with the name, brand, class or year it reads from the mod
+      (replacing one it can't read), and writes a 960×540 `preview.png` into `paints\<paint>\` of each bike, overwriting
+      one that it can't read, of another size or older than the paint, without checking who made it. On request, the
+      Profile page renames your profile folder and rewrites the name and race number in its `profile.ini` and
+      `lastprofile` and `nickname` in the game's `global.ini`, and "reset" clears them.
+    evidence: '`lab/evidence/knee-down-0.1.9/mods-writes.txt`, `lab/evidence/knee-down-0.1.9/writes.txt`, `lab/evidence/knee-down-0.1.9/profile.txt`; `lab/results/knee-down-0.1.9/start-wine/test-track.txt`.'
+  P5:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      Neither the installer, the uninstaller, the app's `KneeDown.exe` nor `elevate.exe` is code-signed, and they can't be
+      traced to public source.
+    evidence: Empty Security Directory for each (`lab/evidence/knee-down-0.1.9/signature.txt`).
+  P6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      In the run the app added no registry key of its own (only Wine's certificate store and device keys changed). Its code
+      only reads Steam's `SteamPath` value with `reg query` and has no other registry access. The installer's writes weren't
+      seen (Limits).
+    evidence: '`lab/results/knee-down-0.1.9/start-wine/app-registry.txt`; `lab/evidence/knee-down-0.1.9/reads.txt`, `lab/evidence/knee-down-0.1.9/absent.txt`.'
+  P7:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      At each start, in `Documents\PiBoSo\GP Bikes\mods`, it makes a folder beside each `.pkz` mod, a folder for each paint,
+      and its own `metadata.json` and `preview.png` files (a drawn outline per track, with `trace.meta.json`, and a drawn
+      picture per bike paint); the run showed the track's. When you pick a bike or track, and when you launch, it writes
+      `practice.ini` into the game folder. It adds no bikes, tracks or paints.
+    evidence: '`lab/evidence/knee-down-0.1.9/mods-writes.txt`, `lab/evidence/knee-down-0.1.9/writes.txt`, `lab/evidence/knee-down-0.1.9/launch.txt`; `lab/results/knee-down-0.1.9/start-wine/app-files.txt`.'
+  P8:
+    verdict: Not checked
+    text: >-
+      The uninstaller couldn't be run, as the install didn't finish under Wine, and its script can't be read with 7-Zip, so
+      what stays after uninstalling wasn't seen (Limits). The app writes outside its install folder: its settings in its
+      data folder, and files in the game's mods and game folders.
+    evidence: '`lab/evidence/knee-down-0.1.9/file.txt`, `lab/evidence/knee-down-0.1.9/writes.txt`.'
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. Its code does what its window shows: find Steam and the game, list and draw your mods, keep presets,
+      write the practice file, start the game through Steam and check GitHub for updates. The only programs its code starts
+      are `reg query`, `tasklist` and Steam; it has no code that loads code from the internet or opens other processes. In
+      the run it started no other program.
+    evidence: '`lab/evidence/knee-down-0.1.9/absent.txt`, `lab/evidence/knee-down-0.1.9/urls.txt`, `lab/evidence/knee-down-0.1.9/network.txt`; `lab/results/knee-down-0.1.9/start-wine/log.txt`.'
+  P10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The installer, the uninstaller and the app's `KneeDown.exe` request `asInvoker`. The installer's first page asks who
+      to install it for, with "Only for me" chosen, and offers `AppData\Local\Programs\KneeDown` as the folder; choosing
+      "Anyone who uses this computer" instead would need administrator rights, through the NSIS UAC plugin it carries.
+      electron-builder's `elevate.exe` ships for installing an update that way. Nothing installs a service or driver.
+    evidence: '`lab/evidence/knee-down-0.1.9/privileges.txt`; `lab/results/knee-down-0.1.9/start-wine/shot-installer-1.png`, `lab/results/knee-down-0.1.9/start-wine/shot-installer-2.png`.'
+  P11:
+    verdict: Doesn't apply
+    text: >-
+      It downloads no mods, programs or models other than its own updates (P3); its connections are listed under D1.
+    evidence: '`lab/evidence/knee-down-0.1.9/update.txt`, `lab/evidence/knee-down-0.1.9/network.txt`, `lab/evidence/knee-down-0.1.9/urls.txt`.'
+  D1:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It asks GitHub for its newest release when the window has loaded and every hour after, over HTTPS. Its own code has
+      no other connection: the window loads only its own files. In the run it looked up `github.com`, and the Chromium it is
+      built on also looked up `redirector.gvt1.com` (Google's host for Chromium's components) and `wpad` (the network's
+      proxy setup); none resolved.
+    evidence: '`lab/evidence/knee-down-0.1.9/update.txt`, `lab/evidence/knee-down-0.1.9/network.txt`, `lab/evidence/knee-down-0.1.9/urls.txt`; `lab/results/knee-down-0.1.9/start-wine/dns.txt`, `lab/results/knee-down-0.1.9/start-wine/log.txt`.'
+  D2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Only the update check leaves your PC from its own code: GitHub sees the request for the release list and `latest.yml`,
+      with the install ID (D3). Nothing about your game, mods or profile is sent.
+    evidence: '`lab/evidence/knee-down-0.1.9/update.txt`, `lab/evidence/knee-down-0.1.9/network.txt`.'
+  D3:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      Its updater makes a random ID on first use, keeps it in `.updaterId` in the app's data folder, and sends it with every
+      update check in the `x-user-staging-id` header; the run made the file. It is the only identifier sent.
+    evidence: '`lab/evidence/knee-down-0.1.9/update.txt`; `lab/results/knee-down-0.1.9/start-wine/app-files.txt`, `lab/results/knee-down-0.1.9/start-wine/log.txt`.'
+  D4:
+    verdict: 'No'
+    mark: good
+    text: It handles no data about other players.
+    evidence: '`lab/evidence/knee-down-0.1.9/network.txt`, `lab/evidence/knee-down-0.1.9/reads.txt`.'
+  D5:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It opens no port: its main code has no `createServer` or `listen`, and its `local-file:` address scheme works only
+      inside its own window and serves only preview pictures from the mods folder. The one `listen` in the run's trace is on a
+      local (AF_UNIX) socket, Wine's own.
+    evidence: '`lab/evidence/knee-down-0.1.9/network.txt`; `lab/results/knee-down-0.1.9/start-wine/network.txt`.'
+  D6:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It reads Steam's install path from the registry and Steam's `libraryfolders.vdf` and the game's `appmanifest` to find
+      GP Bikes, and the game's profiles (name, race number) and mods. None of it is other people's data.
+    evidence: '`lab/evidence/knee-down-0.1.9/reads.txt`.'
+  D7:
+    verdict: 'No'
+    mark: good
+    text: It publishes nothing.
+    evidence: '`lab/evidence/knee-down-0.1.9/network.txt`, `lab/evidence/knee-down-0.1.9/urls.txt`.'
+  D8:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      The update check runs at every start and every hour with no setting to turn it off, and it carries the install ID
+      (D3).
+    evidence: '`lab/evidence/knee-down-0.1.9/update.txt`.'
+  D9:
+    verdict: 'No'
+    mark: good
+    text: No account is needed or made.
+    evidence: '`lab/evidence/knee-down-0.1.9/network.txt`, `lab/evidence/knee-down-0.1.9/money.txt`.'
+  D10:
+    verdict: 'No'
+    mark: good
+    text: It shares nothing with other programs; it reads the game's files and passes only `practice.ini` to the game.
+    evidence: '`lab/evidence/knee-down-0.1.9/network.txt`, `lab/evidence/knee-down-0.1.9/launch.txt`.'
+  G1:
+    verdict: 'No'
+    mark: good
+    text: It doesn't open or write into the game's process; it starts the game through Steam.
+    evidence: '`lab/evidence/knee-down-0.1.9/absent.txt`, `lab/evidence/knee-down-0.1.9/launch.txt`.'
+  G2:
+    verdict: 'No'
+    mark: good
+    text: It doesn't touch the game's code or memory.
+    evidence: '`lab/evidence/knee-down-0.1.9/absent.txt`.'
+  G3:
+    verdict: 'No'
+    mark: good
+    text: It changes nothing in the game (G2); it starts an offline practice session with the file it writes.
+    evidence: '`lab/evidence/knee-down-0.1.9/launch.txt`, `lab/evidence/knee-down-0.1.9/absent.txt`.'
+  G4:
+    verdict: 'No'
+    mark: good
+    text: It reads the game's files, not its memory.
+    evidence: '`lab/evidence/knee-down-0.1.9/absent.txt`, `lab/evidence/knee-down-0.1.9/reads.txt`.'
+  G5:
+    verdict: 'No'
+    mark: good
+    text: It takes input only in its own window; it has no code to press keys or read them elsewhere.
+    evidence: '`lab/evidence/knee-down-0.1.9/absent.txt`.'
+  G6:
+    verdict: 'No'
+    mark: good
+    text: It changes no other plugin or tool; it writes only into mod folders (P7) and the game's profile files on request.
+    evidence: '`lab/evidence/knee-down-0.1.9/writes.txt`.'
+  G7:
+    verdict: 'No'
+    mark: good
+    text: It sets no global shortcut and reads no keys through Windows.
+    evidence: '`lab/evidence/knee-down-0.1.9/absent.txt`.'
+  G8:
+    verdict: 'No'
+    mark: good
+    text: It doesn't run in the game, so it sets no crash handler there.
+    evidence: '`lab/evidence/knee-down-0.1.9/file.txt`, `lab/evidence/knee-down-0.1.9/absent.txt`.'
+  G9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Nothing is added to Windows start-up by the app: its code doesn't set a login item, and the run added no start-up
+      entry. The installer's own entries weren't seen (Limits).
+    evidence: '`lab/evidence/knee-down-0.1.9/absent.txt`; `lab/results/knee-down-0.1.9/start-wine/app-registry.txt`.'
+  G10:
+    verdict: 'Yes'
+    mark: note
+    text: The tool is a separate program you open yourself; it starts the game through Steam when you press launch.
+    evidence: '`lab/evidence/knee-down-0.1.9/file.txt`, `lab/evidence/knee-down-0.1.9/launch.txt`.'
+  G11:
+    verdict: 'No'
+    mark: good
+    text: It ships no plugin and loads nothing into the game.
+    evidence: '`lab/evidence/knee-down-0.1.9/bundled.txt`.'
+  G12:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No integrity, version, licence or anti-cheat check is got around; it starts the game through Steam with the game's
+      own `-testing` and `-set params` options.
+    evidence: '`lab/evidence/knee-down-0.1.9/launch.txt`, `lab/evidence/knee-down-0.1.9/absent.txt`.'
+  C1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It decrypts nothing: it reads `.pkz` mods as plain ZIP archives and stops with "Encrypted PKZ entries are not
+      supported." at an encrypted entry; mesh files that don't start like a plain `.edf` are skipped.
+    evidence: '`lab/evidence/knee-down-0.1.9/pkz.txt`.'
+  C2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It saves no model or texture. It draws pictures only: a 960×540 `preview.png` per bike paint and a 960×960 outline per
+      track, in the mods folder (P7).
+    evidence: '`lab/evidence/knee-down-0.1.9/pkz.txt`, `lab/evidence/knee-down-0.1.9/mods-writes.txt`.'
+  C3:
+    verdict: 'No'
+    mark: good
+    text: It shares nothing; its only connection of its own is the update check.
+    evidence: '`lab/evidence/knee-down-0.1.9/network.txt`, `lab/evidence/knee-down-0.1.9/urls.txt`.'
+  C4:
+    verdict: Partly
+    mark: note
+    text: >-
+      Electron's and Chromium's licences ship beside the program, and the packages in `app.asar` keep their licence
+      files; React and the other packages built into the window's code ship no licence or credit. Its Orbitron font
+      (`out/renderer/assets`) comes with no licence or credit.
+    evidence: '`lab/evidence/knee-down-0.1.9/thirdparty.txt`, `lab/evidence/knee-down-0.1.9/versions.txt`, `lab/evidence/knee-down-0.1.9/assets.txt`.'
+  C5:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      To list and draw them, it opens your installed bikes, tracks, riders, helmets and tyres: their `.ini`, `.cfg`, `.hrc`,
+      `.geom` and `.edf` files, `.pnt` paints and the tracks' centre lines (`.tcl`, `.trp`), loose or inside unencrypted
+      `.pkz` archives, and track pictures.
+    evidence: '`lab/evidence/knee-down-0.1.9/pkz.txt`, `lab/evidence/knee-down-0.1.9/mods-writes.txt`.'
+  T1:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      The source of its own code isn't public; `app.asar` holds it only as built. Prebuilt program files: the app's
+      `KneeDown.exe` (PE32+ GUI program, Electron 39.8.10's runtime, renamed), `d3dcompiler_47.dll`, `dxcompiler.dll`,
+      `dxil.dll`, `ffmpeg.dll`, `libEGL.dll`, `libGLESv2.dll`, `vk_swiftshader.dll` and `vulkan-1.dll` (Electron 39.8.10's
+      libraries); `resources\elevate.exe` (electron-builder's helper); the installer `KneeDown.exe` and `Uninstall
+      KneeDown.exe` (NSIS 3) with the NSIS plugins `StdUtils.dll`, `System.dll`, `UAC.dll`, `WinShell.dll`, `nsDialogs.dll`,
+      `nsExec.dll` and `nsis7z.dll`. No native modules (`.node`) are in `app.asar`.
+    evidence: '`file` on each (`lab/evidence/knee-down-0.1.9/file.txt`, `lab/evidence/knee-down-0.1.9/bundled.txt`), `lab/evidence/knee-down-0.1.9/versions.txt`; [the repository at the tag](https://github.com/gsv-r/knee-down/tree/5a4052ee343c030d74e686b8b342eee95937f69a) (only README.md).'
+  T2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No claim on a point these questions ask about reads "Doesn't match". Its README says updates install automatically
+      and its gpb-mods.com page that they download and install by themselves; it detects them by itself but downloads and
+      installs only after your click on "New Update" (P2), so those claims read Partly. See "What it says vs what it does".
+    evidence: '`lab/evidence/knee-down-0.1.9/readme.txt`, `lab/evidence/knee-down-0.1.9/gpb-mods.txt`, `lab/evidence/knee-down-0.1.9/update-ui.txt`.'
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: The release files are uploaded to a GitHub release; the repository has no source and no build.
+    evidence: '[The repository at the tag](https://github.com/gsv-r/knee-down/tree/5a4052ee343c030d74e686b8b342eee95937f69a), `lab/evidence/knee-down-0.1.9/repo.txt`.'
+  T4:
+    verdict: 'No'
+    mark: concern
+    text: There is no public source to rebuild from.
+    evidence: '[The repository at the tag](https://github.com/gsv-r/knee-down/tree/5a4052ee343c030d74e686b8b342eee95937f69a).'
+  T5:
+    verdict: 'No'
+    mark: note
+    text: >-
+      No code history is public: the repository's 14 commits up to the tag, from 9 Oct to 26 Nov 2026, change only the
+      README. The GitHub releases have short notes for each version.
+    evidence: '`lab/evidence/knee-down-0.1.9/repo.txt`, [releases](https://github.com/gsv-r/knee-down/releases).'
+  T6:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      The `package.json` it ships names its dependencies by ranges (`"electron-updater": "^6.8.9"`, `"three":
+      "^0.186.1"`), not exact versions; no lockfile is public. The release packs one version of each.
+    evidence: '`lab/evidence/knee-down-0.1.9/versions.txt`.'
+  T7:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      No licence was found: the repository holds only a README without one, the app's `package.json` has no licence field,
+      and the installer carries none.
+    evidence: '`lab/evidence/knee-down-0.1.9/repo.txt`, `lab/evidence/knee-down-0.1.9/versions.txt`, `lab/evidence/knee-down-0.1.9/thirdparty.txt`.'
+  M1:
+    verdict: 'No'
+    mark: good
+    text: Free to download and use; no payment or key is asked for.
+    evidence: '`lab/evidence/knee-down-0.1.9/money.txt`, `lab/evidence/knee-down-0.1.9/release.txt`.'
+  M2:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sold or unlocked.
+    evidence: '`lab/evidence/knee-down-0.1.9/money.txt`.'
+  M3:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It asks for no donations and has no outside link (0.1.8's Discord invite is gone). The README and gpb-mods.com page
+      have no donation link either.
+    evidence: '`lab/evidence/knee-down-0.1.9/money.txt`, `lab/evidence/knee-down-0.1.9/urls.txt`, `lab/evidence/knee-down-0.1.9/readme.txt`, `lab/evidence/knee-down-0.1.9/gpb-mods.txt`.'
+corrections: []
+history:
+  - date: 1 Dec 2026
+    change: First card, for 0.1.9.

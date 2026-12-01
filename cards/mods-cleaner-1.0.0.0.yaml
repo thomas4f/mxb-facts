@@ -35,7 +35,8 @@ header:
     command is in `lab/evidence/mods-cleaner-1.0.0.0/run.sh`. Under Wine 9 (not Windows) in a bubblewrap sandbox with no
     network (`lab/sandbox.sh`), the program was started once for 60 s under strace
     (`lab/results/mods-cleaner-1.0.0.0/app-wine/run.sh`); Python started, and the program stopped at its Qt import ("DLL
-    load failed while importing QtCore"; Wine 9 lacks what Qt 6.10 needs), so its window wasn't seen (Limits). It was not run on Windows. VirusTotal: hash lookups on 30 Nov 2026 (P1); nothing uploaded.
+    load failed while importing QtCore"; Wine 9 lacks the ICU library Qt 6 needs). On 1 Dec 2026 it was started the same
+    way under Wine 11.23 (`lab/results/mods-cleaner-1.0.0.0/app-wine11/run.sh`), where its window opened. It was not run on Windows. VirusTotal: hash lookups on 30 Nov 2026 (P1); nothing uploaded.
 files:
   - name: MXBModsCleaner.zip
     sha256: 3a3eb5d8b092db722cb772f68bb3d7ecf6c676303a97326a0b164d1bf4e88215
@@ -107,9 +108,9 @@ sections:
     blocks:
       - limits:
           - text: >-
-              Under Wine 9 (not Windows) the program stopped at its Qt import ("DLL load failed while importing QtCore", a
-              library Wine 9 can't load), so its window, a preview and a delete weren't seen; what it does rests on reading its code,
-              which was read in full. A Windows run could show this.
+              It ran only under Wine (not Windows), with nothing clicked. Under Wine 9 it stopped at its Qt import; under Wine
+              11.23 its window opened with the empty default mods folder. A preview and a delete weren't seen; what they do
+              rests on reading its code, which was read in full. A Windows run could show this.
             questions: [P4, P6, P8, D1]
 answers:
   P1:
@@ -185,8 +186,8 @@ answers:
     mark: good
     text: >-
       It makes no connection: its code imports no network module (Qt's network library ships in the bundle, unused by its
-      code). In the run under Wine it opened no internet socket.
-    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/imports.txt`, `lab/evidence/mods-cleaner-1.0.0.0/absent.txt`; `lab/results/mods-cleaner-1.0.0.0/app-wine/network.txt`.'
+      code). In the runs under Wine, under Wine 11.23 with its window open, it opened no internet connection.
+    evidence: '`lab/evidence/mods-cleaner-1.0.0.0/imports.txt`, `lab/evidence/mods-cleaner-1.0.0.0/absent.txt`; `lab/results/mods-cleaner-1.0.0.0/app-wine/network.txt`, `lab/results/mods-cleaner-1.0.0.0/app-wine11/network.txt`.'
   D2:
     verdict: 'No'
     mark: good
@@ -381,3 +382,5 @@ corrections: []
 history:
   - date: 30 Nov 2026
     change: First card, for 1.0.0.0.
+  - date: 1 Dec 2026
+    change: Started again under Wine 11.23, where its window opened (under Wine 9 it stopped before); the Method row, the Limits and the evidence of D1 say so. No answer or score changed.

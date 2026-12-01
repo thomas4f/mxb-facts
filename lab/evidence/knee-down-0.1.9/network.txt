@@ -1,0 +1,29 @@
+$ grep -nE 'net\.(fetch|request)|fetch\(|XMLHttpRequest|WebSocket|createServer|listen\(|require\("(http|https|net|dgram)"\)|from "(http|https|net|dgram)"' asar/out/main/index.js asar/out/preload/*.js; echo '== renderer'; grep -cE 'XMLHttpRequest|new WebSocket|sendBeacon' asar/out/renderer/assets/*.js; echo '== content policy'; grep -h -A1 'Content-Security-Policy' asar/out/renderer/*.html; echo '== links opened in the browser'; grep -nE 'shell\.openExternal|setWindowOpenHandler' asar/out/main/index.js; echo '== window.open in the window code (count per file)'; grep -c 'window.open(' asar/out/renderer/assets/*.js | grep -v ':0$'
+asar/out/main/index.js:6614:        return withNoStore(await net.fetch(pathToFileURL(decision.path).toString()));
+== renderer
+asar/out/renderer/assets/bikes-D8thxNqD.js:0
+asar/out/renderer/assets/index-W51eze0d.js:0
+asar/out/renderer/assets/mod-list-page-D68A9CXP.js:0
+asar/out/renderer/assets/practice-Bw8VUEHG.js:0
+asar/out/renderer/assets/preview-9VtB0xI0.js:0
+asar/out/renderer/assets/previewFrame-BBvWdfM0.js:0
+asar/out/renderer/assets/profile-B-o9Pm7z.js:0
+asar/out/renderer/assets/select-Ek7oVEm4.js:0
+asar/out/renderer/assets/settings-aesZ-z0y.js:0
+asar/out/renderer/assets/track-preview-DkfICFOc.js:0
+asar/out/renderer/assets/tracks-CtmgVc0L.js:0
+asar/out/renderer/assets/useActivePreset--4GZ1QV8.js:0
+asar/out/renderer/assets/useMods-1Aim8G1o.js:0
+asar/out/renderer/assets/usePaths-C5aorSpA.js:0
+asar/out/renderer/assets/usePresets-E4sfKhHH.js:0
+== content policy
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: local-file:"
+--
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'"
+== links opened in the browser
+6239:  window.webContents.setWindowOpenHandler((details) => {
+6244:      shell.openExternal(details.url);
+== window.open in the window code (count per file)
+(exit 1)

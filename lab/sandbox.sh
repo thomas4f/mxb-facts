@@ -16,6 +16,11 @@ args=(--unshare-all --die-with-parent --new-session --clearenv
   --proc /proc --dev /dev
   --setenv PATH /usr/local/bin:/usr/bin:/bin --setenv HOME /root --setenv LANG C.UTF-8 --setenv XDG_RUNTIME_DIR /run/user/0)
 for l in /bin /sbin /lib /lib64 /lib32; do [ -e $l ] && args+=(--ro-bind "$l" "$l"); done
+# The pinned Wine (plugin-test-host/setup.sh, step 1b) comes first on the PATH, unless LAB_WINE=system asks for Ubuntu's.
+W="$(cd "$(dirname "$0")" && pwd)/plugin-test-host/build/wine"
+if [ "${LAB_WINE:-}" != system ] && [ -f "$W/.ok" ]; then
+  args+=(--ro-bind "$W" "$W" --setenv PATH "$W/root/opt/wine-devel/bin:/usr/local/bin:/usr/bin:/bin")
+fi
 # Settings in /etc that name the session's own accounts or credentials are hidden.
 for f in /etc/gitconfig /etc/environment /etc/credstore /etc/credstore.encrypted /etc/pip.conf; do
   [ -e "$f" ] || continue

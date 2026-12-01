@@ -1,0 +1,129 @@
+$ H=$PWD && cd $W && curl -sSfLO https://ziglang.org/download/0.16.0/zig-x86_64-linux-0.16.0.tar.xz && echo '70e49664a74374b48b51e6f3fdfbf437f6395d42509050588bd49abe52ba3d00  zig-x86_64-linux-0.16.0.tar.xz' | sha256sum -c && tar xf zig-x86_64-linux-0.16.0.tar.xz && Z=$W/zig-x86_64-linux-0.16.0/zig && $Z version && export ZIG_GLOBAL_CACHE_DIR=$W/gc ZIG_LOCAL_CACHE_DIR=$W/lc && F='-shared -target x86_64-windows-gnu -std=c11 -O2 -msse2 -Wall -Wextra -Werror -ffp-contract=off -fno-fast-math -fms-extensions' && (cd "$SRC" && grep -nE "'-shared'|-luser32|-lopengl32" build.ps1 build_render.ps1 && $Z cc $F -I src/core -I src/shared src/core/mx_dirt.c src/core/mxdirt_session.c src/core/mxdirt_contact.c src/core/mxdirt_wheel_sample.c src/core/mxdirt_frame_snapshot.c src/core/mxdirt_height_field.c src/core/mxdirt_height_publication.c src/core/mxdirt_publication_hooks.c src/core/mxdirt_transport.c src/core/mxdirt_native_height.c src/core/mxdirt_patches.c -luser32 -ladvapi32 -o $W/mx_dirt.dll && $Z cc $F -I src/shared -I src/render src/render/mxdirt_render_host.c src/render/mxdirt_render_content.c src/render/mxdirt_terrain_scope.c src/render/mxdirt_dirt.c src/render/mxdirt_dirt_gl.c -lopengl32 -lgdi32 -luser32 -lbcrypt -o $W/mx_dirt_render.dll) && cd "$H" && sha256sum $W/mx_dirt.dll $W/mx_dirt_render.dll plugins/mx_dirt.dlo plugins/mx_dirt_render.dlo && for p in mx_dirt mx_dirt_render; do echo "== $p: sizes, then every differing byte (offset, release, rebuild; octal)"; stat -c '%s %n' plugins/$p.dlo $W/$p.dll; cmp -l plugins/$p.dlo $W/$p.dll; echo "== $p: sections (name, size) release, then rebuild"; objdump -h plugins/$p.dlo | awk '/^ +[0-9]/{print $2,$3,$6}'; objdump -h $W/$p.dll | awk '/^ +[0-9]/{print $2,$3,$6}'; echo "== $p: the .text section (code) compared"; objcopy -O binary -j .text plugins/$p.dlo $W/a.bin; objcopy -O binary -j .text $W/$p.dll $W/b.bin; cmp $W/a.bin $W/b.bin && echo '.text identical'; done; echo '== the two differing constants in each plugin (mx_dirt.dlo at file offset 0x61ab0 and 0x61ad0, mx_dirt_render.dlo at 0x39d20 and 0x39d40), release then rebuild'; od -A x -t x1 -j 400032 -N 64 plugins/mx_dirt.dlo; od -A x -t x1 -j 400032 -N 64 $W/mx_dirt.dll; od -A x -t x1 -j 236816 -N 64 plugins/mx_dirt_render.dlo; od -A x -t x1 -j 236816 -N 64 $W/mx_dirt_render.dll; echo '== the code that loads them: 80-bit x87 loads (fldt), in runtime code the source has no long double for'; objdump -d plugins/mx_dirt.dlo | grep -E 'fldt .*# 0x1800630[bd]0'; objdump -d plugins/mx_dirt_render.dlo | grep -E 'fldt .*# 0x18003b1[24]0'; grep -rc 'long double' "$SRC/src" | grep -v ':0$' || echo 'no long double in src/'
+zig-x86_64-linux-0.16.0.tar.xz: OK
+0.16.0
+build.ps1:45:$flags = @('cc', '-shared', '-target', 'x86_64-windows-gnu', '-std=c11', '-O2', '-msse2',
+build.ps1:48:$libs = @('-luser32', '-ladvapi32')
+build_render.ps1:28:$cc=@('cc','-shared','-target','x86_64-windows-gnu','-std=c11','-O2','-msse2',
+build_render.ps1:30:    '-I',(Join-Path $R 'src\shared'),'-I',$S) + $units + @('-lopengl32','-lgdi32','-luser32','-lbcrypt','-o',$out)
+9a274fbc03de3d4c663f441e4bbce9175aaa97e076f4b689c1255a4bf4018368  /tmp/tmp.ZfJjko3eUG/mx_dirt.dll
+bfcca041e35e13a5dcb5e08335f84e8754c4e76ed6b43162f180f5ddd03a2f6c  /tmp/tmp.ZfJjko3eUG/mx_dirt_render.dll
+f2974f7c0c12d8387170231f43081d936a0f38ed642a399be40f48290e544a38  plugins/mx_dirt.dlo
+ba88bfa26510e69b361c02dc7bca7c37b68310c946551bb66febd9fc6bc63b59  plugins/mx_dirt_render.dlo
+== mx_dirt: sizes, then every differing byte (offset, release, rebuild; octal)
+451072 plugins/mx_dirt.dlo
+451072 /tmp/tmp.ZfJjko3eUG/mx_dirt.dll
+   129 367 334
+   130 132 102
+   131 350 123
+   132  62 100
+400049   0 204
+400050 150 144
+400081   0 204
+400082 150 144
+439301 367 334
+439302 132 102
+439303 350 123
+439304  62 100
+439329 367 334
+439330 132 102
+439331 350 123
+439332  62 100
+439357 235  13
+439358 264 316
+439359  71  16
+439360 332 337
+439361  57 364
+439362 173 221
+439363 371 103
+439364  51 103
+== mx_dirt: sections (name, size) release, then rebuild
+.text 0005c426 00000400
+.rdata 0000e8e0 0005ca00
+.buildid 0000005c 0006b400
+.data 00000200 0006b600
+.pdata 000024cc 0006b800
+.tls 00000010 0006de00
+.reloc 0000012c 0006e000
+.text 0005c426 00000400
+.rdata 0000e8e0 0005ca00
+.buildid 0000005c 0006b400
+.data 00000200 0006b600
+.pdata 000024cc 0006b800
+.tls 00000010 0006de00
+.reloc 0000012c 0006e000
+== mx_dirt: the .text section (code) compared
+.text identical
+== mx_dirt_render: sizes, then every differing byte (offset, release, rebuild; octal)
+281088 plugins/mx_dirt_render.dlo
+281088 /tmp/tmp.ZfJjko3eUG/mx_dirt_render.dll
+   129 165 306
+   130 115 157
+   131 112  66
+   132 342 214
+236833   0 204
+236834 150 144
+236865   0 204
+236866 150 144
+271877 165 306
+271878 115 157
+271879 112  66
+271880 342 214
+271905 165 306
+271906 115 157
+271907 112  66
+271908 342 214
+271933 251 320
+271934 141  34
+271935 234 376
+271936  21 203
+271937  41 233
+271938 252 336
+271939 370 224
+271940 246 233
+== mx_dirt_render: sections (name, size) release, then rebuild
+.text 00033646 00000400
+.rdata 0000e89c 00033c00
+.buildid 00000063 00042600
+.data 00000200 00042800
+.pdata 00001aac 00042a00
+.tls 00000010 00044600
+.reloc 000000a4 00044800
+.text 00033646 00000400
+.rdata 0000e89c 00033c00
+.buildid 00000063 00042600
+.data 00000200 00042800
+.pdata 00001aac 00042a00
+.tls 00000010 00044600
+.reloc 000000a4 00044800
+== mx_dirt_render: the .text section (code) compared
+.text identical
+== the two differing constants in each plugin (mx_dirt.dlo at file offset 0x61ab0 and 0x61ad0, mx_dirt_render.dlo at 0x39d20 and 0x39d40), release then rebuild
+061aa0 00 00 80 7f 00 00 c0 7f 00 00 00 00 00 00 00 00
+061ab0 00 68 de f9 33 f3 04 b5 fe 5f 00 00 00 00 00 00
+061ac0 00 00 00 00 00 00 00 80 00 20 00 00 00 00 00 00
+061ad0 00 68 de f9 33 f3 04 b5 c1 1f 00 00 00 00 00 00
+061ae0
+061aa0 00 00 80 7f 00 00 c0 7f 00 00 00 00 00 00 00 00
+061ab0 84 64 de f9 33 f3 04 b5 fe 5f 00 00 00 00 00 00
+061ac0 00 00 00 00 00 00 00 80 00 20 00 00 00 00 00 00
+061ad0 84 64 de f9 33 f3 04 b5 c1 1f 00 00 00 00 00 00
+061ae0
+039d10 00 00 80 7f 00 00 c0 7f 00 00 00 00 00 00 00 00
+039d20 00 68 de f9 33 f3 04 b5 fe 5f 00 00 00 00 00 00
+039d30 00 00 00 00 00 00 00 80 00 20 00 00 00 00 00 00
+039d40 00 68 de f9 33 f3 04 b5 c1 1f 00 00 00 00 00 00
+039d50
+039d10 00 00 80 7f 00 00 c0 7f 00 00 00 00 00 00 00 00
+039d20 84 64 de f9 33 f3 04 b5 fe 5f 00 00 00 00 00 00
+039d30 00 00 00 00 00 00 00 80 00 20 00 00 00 00 00 00
+039d40 84 64 de f9 33 f3 04 b5 c1 1f 00 00 00 00 00 00
+039d50
+== the code that loads them: 80-bit x87 loads (fldt), in runtime code the source has no long double for
+   180039884:	db 2d 26 98 02 00    	fldt   0x29826(%rip)        # 0x1800630b0
+   180039896:	db 2d 34 98 02 00    	fldt   0x29834(%rip)        # 0x1800630d0
+   180039a3e:	db 2d 8c 96 02 00    	fldt   0x2968c(%rip)        # 0x1800630d0
+   180010994:	db 2d 86 a7 02 00    	fldt   0x2a786(%rip)        # 0x18003b120
+   1800109a6:	db 2d 94 a7 02 00    	fldt   0x2a794(%rip)        # 0x18003b140
+   180010b4e:	db 2d ec a5 02 00    	fldt   0x2a5ec(%rip)        # 0x18003b140
+no long double in src/
+(exit 0)
