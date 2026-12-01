@@ -44,8 +44,8 @@ header:
     (`lab/sandbox.sh`), with no game and no Steam (`lab/results/knee-down-0.1.9/start-wine/run.sh`): the installer stopped
     under Wine, so the app was copied from the installer's own archive into the folder the installer offers and started, 150 s at a time, against a stand-in mods
     folder with one test track, under strace, with every host name it looked up logged and refused; it drew the track's
-    outline at its second start (under Wine its window reports itself ready at some starts only). Its window drew only its frame (Limits). No game plugin, so no run in the game. VirusTotal: hash lookups still
-    to run (P1); nothing uploaded.
+    outline at its second start (under Wine its window reports itself ready at some starts only). Its window drew only its frame (Limits). No game plugin, so no run in the game. VirusTotal: hash lookups only
+    (1 Dec 2026, on the pull request); nothing uploaded.
 files:
   - name: KneeDown.exe
     sha256: b123dc2fd756475945dc8a78e93daf2b207ca5d2c16e34325a81b9203b0c77c4
@@ -77,7 +77,7 @@ files_note: >-
   87e435deefdc46f51aca186eca0cbf6f4415ca73c3778a2d5d91a437ef8d1273 (`lab/evidence/knee-down-0.1.9/files.txt`).
 key:
   K1: >-
-    No malware found. Not looked up on VirusTotal yet.
+    No malware found. The installer and the app are not on VirusTotal.
   K2: >-
     Partly checked. It installs only after you click "New Update"; the only check is the SHA-512 in `latest.yml`, from
     the same GitHub release as the file.
@@ -203,14 +203,21 @@ sections:
               No source or build files are public, so whether a lockfile pins the dependencies at build time isn't known;
               the shipped `package.json` gives ranges.
             questions: [T6]
-          - text: >-
-              VirusTotal hash lookups haven't run yet.
-            questions: [P1]
 answers:
   P1:
-    verdict: Not checked
-    text: The hash lookups run on the pull request, by the maintainer; until then no engine result is quoted.
-    evidence: '-'
+    verdict: 'No'
+    mark: note
+    text: >-
+      The installer `KneeDown.exe`, the app archive `app-64.7z`, the uninstaller, the app's `KneeDown.exe` and `app.asar` are
+      not on VirusTotal (hash lookup on 1 Dec 2026), and weren't uploaded. `elevate.exe`: 0 of 65 engines flagged it on
+      1 Dec 2026.
+    evidence: >-
+      [KneeDown.exe (installer)](https://www.virustotal.com/gui/file/b123dc2fd756475945dc8a78e93daf2b207ca5d2c16e34325a81b9203b0c77c4),
+      [app-64.7z](https://www.virustotal.com/gui/file/f85753d0b7593a3c53e9b123f347fad569f86bb7bf34da9b2269cc9b3ec0bd46),
+      [Uninstall KneeDown.exe](https://www.virustotal.com/gui/file/c9eb3ec80b25523c0f0bb2ea2e7fa8b24e27aad635bf884ccca6adf4f4c169c2),
+      [KneeDown.exe (app)](https://www.virustotal.com/gui/file/21a6a239fd113ccb7586914d97b52cd4feeb1bdf505daf7bb50e41ddc39c167e),
+      [app.asar](https://www.virustotal.com/gui/file/c69df417af24c089eaa51298de7acec7dea8f8fa283b646e957242949d84c1b7),
+      [elevate.exe](https://www.virustotal.com/gui/file/9b1fbf0c11c520ae714af8aa9af12cfd48503eedecd7398d8992ee94d1b4dc37)
   P2:
     verdict: 'No'
     mark: good
