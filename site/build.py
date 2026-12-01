@@ -29,6 +29,7 @@ CARDS=[  # (card file, tool in registry/tools.json), alphabetical
     ('holeshot-0.24.0.yaml', 'holeshot'),
     ('holeshot-0.24.2.yaml', 'holeshot'),
     ('knee-down-0.1.8.yaml', 'knee-down'),
+    ('knee-down-0.1.9.yaml', 'knee-down'),
     ('maxhud-2.2.7.yaml', 'maxhud'),
     ('maxtm-2.7.yaml', 'maxtm'),
     ('mods-cleaner-1.0.0.0.yaml', 'mods-cleaner'),
