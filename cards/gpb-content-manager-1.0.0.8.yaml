@@ -1,0 +1,494 @@
+tool: GP Bikes Content Manager (GPBCM)
+version: 1.0.0.8
+asked: v6
+summary: >-
+  A closed-source Windows app for GP Bikes that installs and lists mods, edits profiles and game settings, saves test presets,
+  lists online servers and shows results, records and screenshots. Its installer asks for administrator rights and installs
+  Microsoft's .NET 8 desktop runtime and C++ runtimes, which stay after uninstalling. It goes online only to fetch the public
+  server list when you open the Servers page. Installing a mod copies it over files of the same name, keeping no copy. A live
+  timing page, which needs a licence, reads telemetry from a plugin you can move into the game yourself.
+header:
+  What it is: >-
+    A Windows desktop app (.NET 8, WPF), installed by an Inno Setup installer into Program Files. You set the game program,
+    your GP Bikes Documents folder and your mods folder; it then installs mods you pick, launches the game with test presets,
+    edits profile and game settings, makes server settings, lists online servers and shows results, records and screenshots. A
+    plugin it ships (`GPBCM_GPB64.dlo`, not installed into the game) feeds its live timing page.
+  In one line: App that installs GP Bikes mods, edits profiles and presets, and lists servers and results
+  Category: Mod managers
+  Author: FIXXER 1001 (the name on its gpb-mods.com page and in its manual)
+  Game: GP Bikes
+  gpb-mods.com: >-
+    [GP Bikes Content Manager by FIXXER 1001](https://gpb-mods.com/gp-bikes-content-manager-by-fixxer-1001/)
+  Homepage: None found
+  GitHub: None found
+  Version analysed: >-
+    V1.0.0.8: `GPBCM V1.0.0.8.zip`, the Mega download its gpb-mods.com page links to, downloaded from that link on 1 Dec 2026.
+    The installer names itself V1.0.0.8 (`lab/evidence/gpb-content-manager-1.0.0.8/setup.txt`).
+  Source commit: None. No source is public.
+  Analysed on: 1 Dec 2026
+  Tested in: 'GP Bikes beta22b (demo), installer SHA-256 `82941f66e66e96bdce56b0652e89b973da817915c0f2af5536698ea2467d2ea3`'
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-5`, medium effort, from the published prompt (prompts/analyse-tool.md),
+    in a Claude Code cloud session rather than the "Analyse a tool" workflow. No licence was found (none in the installer, the
+    program, its readme, its manual or on its page), so nothing forbids the analysis; closed source, so the release files were
+    examined. The installer's header was read with `lab/evidence/innosetup.py`; its own seven .NET assemblies were decompiled
+    with ilspycmd, the text Obfuscar hides was put back with `lab/evidence/obfuscar_strings.py`, and the code was read for
+    every question; the plugin was read with `objdump` and `iat.py`. Every command is in
+    `lab/evidence/gpb-content-manager-1.0.0.8/run.sh`. Under Wine 11.23 (not Windows) in the bubblewrap sandbox with no network
+    (`lab/sandbox.sh`), the installer was run silently, the program started once for 150 s under strace with nothing clicked,
+    and the uninstaller run (`lab/results/gpb-content-manager-1.0.0.8/install-start-uninstall-wine11/run.sh`). The plugin ran
+    in the GP Bikes demo under Wine, offline, ridden on track, against a run of the bare demo (`lab/real-game/`); Wine is not
+    Windows on a real GPU. It was not run on Windows. VirusTotal: the hash lookups couldn't be made from this session (P1).
+files:
+  - name: GPBCM V1.0.0.8.zip
+    sha256: 15b3da2e6e6c3a2733fad80f08bfbbfcec88c9f22755d066382b8b4465b52a4b
+    note: The release download; it holds the installer, the manual and a readme.
+  - name: GPBCM-Setup.exe
+    inside: GPBCM V1.0.0.8.zip
+    sha256: e65a47fc92cb5e27cf600d2d9684d209b2f8a5470fcaa953ee1ad087b5e64ba7
+    note: >-
+      The installer (Inno Setup 6.4, no licence page), which also carries Microsoft's .NET 8 desktop runtime and C++ runtime
+      installers (`lab/evidence/gpb-content-manager-1.0.0.8/setup.txt`).
+  - name: GPBCM Manual.pdf
+    inside: GPBCM V1.0.0.8.zip
+    sha256: 8f1ba67c3ff4adb3934993e0769756b895e38d1c14dd8db71d8c596aac2a2bed
+    note: Its manual (`lab/evidence/gpb-content-manager-1.0.0.8/manual.txt`).
+  - name: README.md
+    inside: GPBCM V1.0.0.8.zip
+    sha256: 95414c0960b021934514d4fa7e630e9fc98cfe2aa4bf4255a8c2b1f6f058c03e
+    note: Its install guide (`lab/evidence/gpb-content-manager-1.0.0.8/readme.txt`).
+  - name: GPBCM.exe
+    sha256: 5a651c8c10db44dd80f4492654bbac2b81b7d39564fa7f57dfc3b9fc319ab5f7
+    note: The program's launcher, as the installer puts it in `Program Files (x86)\GPBCM`.
+  - name: GPBCM.dll
+    sha256: c9f1eb7447a3e4ef0db72ee99f84663fd5724d98939e6c44c24cf7f1517fa639
+    note: >-
+      The program's code: .NET 8, its names and text hidden by Obfuscar
+      (`lab/evidence/gpb-content-manager-1.0.0.8/decompile.txt`, `lab/evidence/gpb-content-manager-1.0.0.8/obfuscation.txt`).
+  - name: GPBCM_GPB64.dlo
+    sha256: 0f0987e097ad390bb0246083bce0da92481a6974f1c50134165407e45ce17b38
+    note: >-
+      The plugin for the live timing page, in `Program Files (x86)\GPBCM\GpbPlugin` and `C:\ProgramData\LVGI\GPBCM\Data`; it
+      goes into the game's `plugins` folder only if you move it there.
+  - name: LicenseCore.dll
+    sha256: ac9dd26874cad61b0f601de455123ec6673088a36905aa080018b171cf45149b
+    note: Native code that reads a licence file (`lab/evidence/gpb-content-manager-1.0.0.8/licence-native.txt`).
+  - name: GPBCM.FirewallHelper.exe
+    sha256: 57d3d8420df62e7a6baacbe69a93dd619a8abedfe5d573fc76c477bbc345b7ad
+    note: Launcher of the helper that adds a Windows Firewall rule when you ask.
+  - name: GPBCM.FirewallHelper.dll
+    sha256: c76a7baf1e55b066ab302afb75f7a054c4f915bf9f083db500de51360ba75edd
+    note: The firewall helper's code (`lab/evidence/gpb-content-manager-1.0.0.8/firewall.txt`).
+  - name: GPBCM.CustomModBuilder.App.exe
+    sha256: 47d41c40e4ba3c896cb8b5736dc1808b2405dc456d6c1956c64d30dd8f14910d
+    note: Launcher of its custom bike mod builder.
+  - name: unins000.exe
+    sha256: 0d7eb633720d20b71cf73035232861182c157b44b54a90630857f81f744e1ac4
+    note: The uninstaller the installer writes.
+files_note: >-
+  None of the program files is code-signed (`lab/evidence/gpb-content-manager-1.0.0.8/signature.txt`). The installer also puts
+  third-party .NET libraries, 7-Zip, PDFium and SkiaSharp in the program folder
+  (`lab/evidence/gpb-content-manager-1.0.0.8/thirdparty.txt`).
+key:
+  K1: 'No malware found. The hash lookups couldn''t be made from the session that made this card.'
+  K2: 'No. It has no updater.'
+  K3: >-
+    Yes, on request. Installing a mod copies it over files of the same name in your mods folder, keeping no copy; it rewrites
+    lines of the game's profile.ini and global.ini when you save, and deletes a profile when you ask.
+  K4: 'No. It sends nothing about you; the only download is the public server list.'
+  K5: 'No. It launches the game with its own options and edits its settings files; it doesn''t change its code or memory.'
+  K6: 'No. It reads names and track maps from your mods to list them; it decrypts, saves and shares nothing.'
+  K7: 'No. Only the installer is published, with no licence.'
+  K8: 'Yes, as far as checked.'
+  K9: 'No. Not code-signed, and there is no public source to trace it to.'
+  K10: 'Yes, on request. Only to stats.gp-bikes.com for the server list, when you open the Servers page.'
+areas:
+  Your PC and files: >-
+    Its installer asks for administrator rights and installs Microsoft's .NET and C++ runtimes, which stay after uninstalling;
+    installing a mod overwrites files of the same name with no copy kept; a firewall rule on request; not code-signed.
+  Your data: >-
+    Fetches the public server list when you open the Servers page; sends nothing about you. Reads race results with other
+    riders' names, and the plugin, if you move it into the game, shares your telemetry with any program on your PC.
+  Your game: >-
+    A separate program that launches the game and edits its profile and settings files; its plugin, which you move in yourself,
+    only shares telemetry.
+  Creators' content: Reads names and track maps from your mods to list them; credits none of the code it packs.
+  Transparency: Closed source, its names and text hidden by an obfuscator, with no licence and no public history.
+  Money: Free to use; live timing needs a licence, which its manual says a donation of €5 or more gets.
+sections:
+  - title: Your PC and files
+    blocks: []
+  - title: Your data
+    blocks: []
+  - title: Your game
+    blocks: []
+  - title: Creators' content
+    blocks: []
+  - title: Transparency
+    blocks: []
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: >-
+              "The installer checks if you have the correct Microsoft .Net packages installed" (its readme); the manual names
+              `VC_redist.x64.exe` and `Windowsdesktop-runtime-8.0.22-win-x64.exe`, installed if missing
+            Verdict: Matches
+            Evidence: >-
+              Under Wine the installer installed the .NET 8.0.22 desktop runtime and the C++ runtimes
+              (`lab/results/gpb-content-manager-1.0.0.8/install-start-uninstall-wine11/install-files.txt`); they stay after
+              uninstalling (`lab/results/gpb-content-manager-1.0.0.8/install-start-uninstall-wine11/after-uninstall.txt`).
+          - Claim: >-
+              "The port that will be opened will only allow traffic through gpbikes.exe" (its manual, on opening a port)
+            Verdict: Matches
+            Evidence: >-
+              The firewall helper adds an inbound UDP rule for the game program you set and the port you chose, from any
+              address, in every network profile (`lab/evidence/gpb-content-manager-1.0.0.8/firewall.txt`).
+          - Claim: >-
+              "A license cannot be shared. It is linked to your personal PC." (its manual)
+            Verdict: Matches
+            Evidence: >-
+              A licence request holds the name you type and a machine fingerprint, a SHA-256 of the processor's name and drive
+              C:'s volume serial; it is saved where you pick, for you to e-mail
+              (`lab/evidence/gpb-content-manager-1.0.0.8/licence.txt`).
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              Under Wine no game program or folders were set in it and nothing was clicked, so installing mods, editing profiles
+              and settings, presets, the firewall rule, the server list and every page's reads rest on reading its code, which
+              was read for each of them. It ran under Wine 11.23, not Windows, where the user is an administrator, so the
+              installer's request for administrator rights raised no prompt.
+            questions: [P4, P6, P7, D1, D6]
+          - text: >-
+              No licence was available, so the live timing page, which shows only with one, wasn't seen; what the plugin puts
+              in shared memory and what the page reads from it rest on the plugin's code and the page's code. The plugin ran in
+              the GP Bikes demo under Wine with no program reading that memory.
+            questions: [D10]
+          - text: >-
+              Its code also holds a server part (`GPBCM.ServerManager.dll`: a listener on port 42999 and a server-information
+              download) that nothing in this release starts; the program only tries to connect to it on your own PC. That part
+              wasn't run.
+            questions: [D1, D5]
+answers:
+  P1:
+    verdict: Not checked
+    text: >-
+      The VirusTotal hash lookups couldn't be made from the cloud session that made this card; the lookup runs again before
+      the card is published.
+    evidence: '`tools/vt_lookup.py` (HTTP 502 from this session, 1 Dec 2026).'
+  P2:
+    verdict: 'No'
+    mark: good
+    text: It has no updater; its only connection to the internet fetches the public server list.
+    evidence: '`lab/evidence/gpb-content-manager-1.0.0.8/network.txt`.'
+  P3:
+    verdict: Doesn't apply
+    text: There is no updater (P2).
+    evidence: '`lab/evidence/gpb-content-manager-1.0.0.8/network.txt`.'
+  P4:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      Installing a mod you pick unpacks it to a temporary folder and copies it into your mods folder over files of the same
+      name, keeping no copy. Saving to a profile rewrites lines of its `profile.ini`, the debug switch on Home rewrites
+      `global.ini`'s `[debug] physics` line, and deleting a profile deletes its folder after you confirm.
+    evidence: >-
+      `lab/evidence/gpb-content-manager-1.0.0.8/mod-install.txt`, `lab/evidence/gpb-content-manager-1.0.0.8/game-settings.txt`,
+      `lab/evidence/gpb-content-manager-1.0.0.8/profile-delete.txt`, `lab/evidence/gpb-content-manager-1.0.0.8/file-calls.txt`.
+  P5:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      Neither the installer, the program, the plugin nor the uninstaller is code-signed, and they can't be traced to public
+      source.
+    evidence: 'Empty Security Directory (`lab/evidence/gpb-content-manager-1.0.0.8/signature.txt`).'
+  P6:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      "Open port" on a server you set up starts its firewall helper with administrator rights, which adds an inbound UDP rule
+      to Windows Firewall for the game program and port you chose, from any address, in every network profile. Its code reads
+      the processor's name from the registry and writes no registry value. The installer adds shortcuts, the usual uninstall
+      entry and Microsoft's runtimes (P8).
+    evidence: >-
+      `lab/evidence/gpb-content-manager-1.0.0.8/firewall.txt`, `lab/evidence/gpb-content-manager-1.0.0.8/absent.txt`;
+      `lab/results/gpb-content-manager-1.0.0.8/install-start-uninstall-wine11/install-registry.txt`,
+      `lab/results/gpb-content-manager-1.0.0.8/install-start-uninstall-wine11/install-files.txt`.
+  P7:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      When you ask: mods into your mods folder, test presets as `GPBCM-PRESET_<name>.ini` in the game folder, lines of the
+      game's `profile.ini` and `global.ini`, new and copied profiles, and server settings files. Nothing by default.
+    evidence: >-
+      `lab/evidence/gpb-content-manager-1.0.0.8/file-calls.txt`, `lab/evidence/gpb-content-manager-1.0.0.8/game-settings.txt`,
+      `lab/evidence/gpb-content-manager-1.0.0.8/mod-install.txt`.
+  P8:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      Uninstalling removes its own files, including `C:\ProgramData\LVGI\GPBCM`, but Microsoft's .NET 8.0.22 desktop runtime
+      and C++ runtimes that its installer added stay, each as its own program in Windows. Firewall rules, mods and changes to
+      the game's files that you made with it stay too.
+    evidence: >-
+      `lab/results/gpb-content-manager-1.0.0.8/install-start-uninstall-wine11/after-uninstall.txt`,
+      `lab/results/gpb-content-manager-1.0.0.8/install-start-uninstall-wine11/install-files.txt`.
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. Its names and text are hidden by Obfuscar, a common .NET obfuscator; with the text put back, its code
+      does what its page and manual describe. It starts only the game, 7-Zip to unpack mods, its firewall helper, itself (to
+      restart) and links you click.
+    evidence: >-
+      `lab/evidence/gpb-content-manager-1.0.0.8/obfuscation.txt`, `lab/evidence/gpb-content-manager-1.0.0.8/processes.txt`,
+      `lab/evidence/gpb-content-manager-1.0.0.8/network.txt`, `lab/evidence/gpb-content-manager-1.0.0.8/absent.txt`.
+  P10:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      Its installer asks for administrator rights while it installs, and its readme says to run it as administrator. The
+      program asks only when you open a firewall port, for its firewall helper. Nothing installs a service or driver.
+    evidence: >-
+      `lab/evidence/gpb-content-manager-1.0.0.8/setup.txt`, `lab/evidence/gpb-content-manager-1.0.0.8/privileges.txt`,
+      `lab/evidence/gpb-content-manager-1.0.0.8/firewall.txt`, `lab/evidence/gpb-content-manager-1.0.0.8/readme.txt`.
+  P11:
+    verdict: Doesn't apply
+    text: It downloads nothing; it installs only mods you already have.
+    evidence: '`lab/evidence/gpb-content-manager-1.0.0.8/network.txt`, `lab/evidence/gpb-content-manager-1.0.0.8/mod-install.txt`.'
+  D1:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      Opening the Servers page fetches the public server list from `stats.gp-bikes.com`; Donate opens PayPal in your browser.
+      At start it tries to connect to its own server part on your PC (`127.0.0.1:42999`), which nothing starts. In the run
+      under Wine it looked up no address and connected only there.
+    evidence: >-
+      `lab/evidence/gpb-content-manager-1.0.0.8/network.txt`, `lab/evidence/gpb-content-manager-1.0.0.8/servers.txt`,
+      `lab/evidence/gpb-content-manager-1.0.0.8/tabs.txt`, `lab/evidence/gpb-content-manager-1.0.0.8/master-server.txt`;
+      `lab/results/gpb-content-manager-1.0.0.8/install-start-uninstall-wine11/network.txt`,
+      `lab/results/gpb-content-manager-1.0.0.8/install-start-uninstall-wine11/dns.txt`.
+  D2:
+    verdict: 'No'
+    mark: good
+    text: Nothing about you or your game is sent; fetching the server list sends no data of yours.
+    evidence: '`lab/evidence/gpb-content-manager-1.0.0.8/network.txt`, `lab/evidence/gpb-content-manager-1.0.0.8/servers.txt`.'
+  D3:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No identifier is sent. A licence request file holds your machine fingerprint, but it is saved where you pick, for you to
+      e-mail yourself.
+    evidence: '`lab/evidence/gpb-content-manager-1.0.0.8/licence.txt`, `lab/evidence/gpb-content-manager-1.0.0.8/network.txt`.'
+  D4:
+    verdict: 'No'
+    mark: good
+    text: No other players' data is sent.
+    evidence: '`lab/evidence/gpb-content-manager-1.0.0.8/network.txt`.'
+  D5:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It accepts no connections. The listener in `GPBCM.ServerManager.dll` is only made by that part's own window, which
+      nothing in the release opens.
+    evidence: '`lab/evidence/gpb-content-manager-1.0.0.8/network.txt`, `lab/evidence/gpb-content-manager-1.0.0.8/master-server.txt`.'
+  D6:
+    verdict: Yes, on request
+    mark: concern
+    text: >-
+      When you open its pages it reads the game's race results, which hold other riders' names and results, records and
+      profiles in your GP Bikes Documents folder, and GP Bikes screenshots in Steam's `userdata` folder.
+    evidence: '`lab/evidence/gpb-content-manager-1.0.0.8/reads.txt`, `lab/evidence/gpb-content-manager-1.0.0.8/tabs.txt`.'
+  D7:
+    verdict: 'No'
+    mark: good
+    text: It publishes nothing.
+    evidence: '`lab/evidence/gpb-content-manager-1.0.0.8/network.txt`.'
+  D8:
+    verdict: 'Yes'
+    mark: good
+    text: Its one connection to the internet happens only when you open the Servers page.
+    evidence: '`lab/evidence/gpb-content-manager-1.0.0.8/servers.txt`, `lab/evidence/gpb-content-manager-1.0.0.8/tabs.txt`.'
+  D9:
+    verdict: 'No'
+    mark: good
+    text: No account; a licence is a file sent by e-mail, and only live timing needs one.
+    evidence: '`lab/evidence/gpb-content-manager-1.0.0.8/licence.txt`, `lab/evidence/gpb-content-manager-1.0.0.8/manual.txt`.'
+  D10:
+    verdict: Yes, not by default
+    mark: note
+    text: >-
+      Its plugin, once you move it into the game's `plugins` folder, puts your bike's telemetry and lap times (RPM, speed,
+      gear, fuel, inputs, lean, temperatures) in 400 bytes of shared memory named `Local\GPB_Telemetry`, made with no access
+      limit, so any program in your Windows session can read it. It holds no identifier and no other rider.
+    evidence: >-
+      `lab/evidence/gpb-content-manager-1.0.0.8/GPBCM_GPB64.dlo.180001030-18000106a.txt`,
+      `lab/evidence/gpb-content-manager-1.0.0.8/plugin-strings.txt`, `lab/evidence/gpb-content-manager-1.0.0.8/shared-memory.txt`,
+      `lab/evidence/gpb-content-manager-1.0.0.8/manual.txt`.
+  G1:
+    verdict: 'No'
+    mark: good
+    text: It doesn't open or write into the game's process.
+    evidence: '`lab/evidence/gpb-content-manager-1.0.0.8/absent.txt`, `lab/evidence/gpb-content-manager-1.0.0.8/plugin-absent.txt`.'
+  G2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Neither the app nor the plugin changes the game's code or memory; the plugin has no memory-protection call and no fixed
+      game address.
+    evidence: >-
+      `lab/evidence/gpb-content-manager-1.0.0.8/plugin-absent.txt`, `lab/evidence/gpb-content-manager-1.0.0.8/plugin-fixed-addresses.txt`,
+      `lab/evidence/gpb-content-manager-1.0.0.8/absent.txt`.
+  G3:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It changes nothing while you ride online; it edits the game's settings files and launches the game with the game's own
+      options.
+    evidence: '`lab/evidence/gpb-content-manager-1.0.0.8/game-settings.txt`, `lab/evidence/gpb-content-manager-1.0.0.8/processes.txt`.'
+  G4:
+    verdict: 'No'
+    mark: good
+    text: It doesn't read the game's memory; the plugin gets its data through the plugin interface.
+    evidence: '`lab/evidence/gpb-content-manager-1.0.0.8/absent.txt`, `lab/evidence/gpb-content-manager-1.0.0.8/plugin-absent.txt`.'
+  G5:
+    verdict: 'No'
+    mark: good
+    text: It takes no input from the game window and presses no keys.
+    evidence: '`lab/evidence/gpb-content-manager-1.0.0.8/absent.txt`, `lab/evidence/gpb-content-manager-1.0.0.8/plugin-absent.txt`.'
+  G6:
+    verdict: 'No'
+    mark: good
+    text: It changes no other plugin or tool.
+    evidence: '`lab/evidence/gpb-content-manager-1.0.0.8/file-calls.txt`.'
+  G7:
+    verdict: 'No'
+    mark: good
+    text: It reads no keys through Windows.
+    evidence: '`lab/evidence/gpb-content-manager-1.0.0.8/absent.txt`, `lab/evidence/gpb-content-manager-1.0.0.8/plugin-absent.txt`.'
+  G8:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The plugin sets no crash handler of its own: its two calls that set one are the C runtime's own fail-fast path, and
+      both clear it.
+    evidence: '`lab/evidence/gpb-content-manager-1.0.0.8/crash-filter.txt`, `lab/evidence/gpb-content-manager-1.0.0.8/GPBCM_GPB64.dlo.iat.txt`.'
+  G9:
+    verdict: 'No'
+    mark: good
+    text: Nothing is added to Windows start-up; the installer adds only shortcuts.
+    evidence: >-
+      `lab/evidence/gpb-content-manager-1.0.0.8/absent.txt`;
+      `lab/results/gpb-content-manager-1.0.0.8/install-start-uninstall-wine11/install-registry.txt`.
+  G10:
+    verdict: 'Yes'
+    mark: note
+    text: The tool is a separate program you open yourself; it can launch the game.
+    evidence: '`lab/evidence/gpb-content-manager-1.0.0.8/file.txt`, `lab/evidence/gpb-content-manager-1.0.0.8/processes.txt`.'
+  G11:
+    verdict: Yes, not by default
+    mark: note
+    text: >-
+      Its plugin runs inside the game only if you move it into the game's `plugins` folder, as its manual says to for live
+      timing; the installer doesn't put it there. In the GP Bikes demo under Wine it loaded and added no connection and no file
+      beyond the bare demo's.
+    evidence: >-
+      `lab/evidence/gpb-content-manager-1.0.0.8/manual.txt`;
+      `lab/results/gpb-content-manager-1.0.0.8/ride/loaded.txt`, `lab/results/gpb-content-manager-1.0.0.8/ride/network.txt`,
+      `lab/results/gpb-content-manager-1.0.0.8/baseline/network.txt`, `lab/results/gpb-content-manager-1.0.0.8/ride/files.diff`.
+  G12:
+    verdict: 'No'
+    mark: good
+    text: No integrity, version, licence or anti-cheat check of the game is got around.
+    evidence: '`lab/evidence/gpb-content-manager-1.0.0.8/absent.txt`, `lab/evidence/gpb-content-manager-1.0.0.8/processes.txt`.'
+  C1:
+    verdict: 'No'
+    mark: good
+    text: It decrypts nothing.
+    evidence: '`lab/evidence/gpb-content-manager-1.0.0.8/mods.txt`.'
+  C2:
+    verdict: 'No'
+    mark: good
+    text: It saves no model or texture; a track map is drawn in its window without being written to disk.
+    evidence: '`lab/evidence/gpb-content-manager-1.0.0.8/mods.txt`, `lab/evidence/gpb-content-manager-1.0.0.8/file-calls.txt`.'
+  C3:
+    verdict: 'No'
+    mark: good
+    text: It shares no mod content; it installs only mods you pick.
+    evidence: '`lab/evidence/gpb-content-manager-1.0.0.8/network.txt`, `lab/evidence/gpb-content-manager-1.0.0.8/mod-install.txt`.'
+  C4:
+    verdict: 'No'
+    mark: note
+    text: >-
+      It ships third-party code (.NET libraries such as ClosedXML, GemBox, HtmlAgilityPack and MahApps icon packs, 7-Zip,
+      PDFium, SkiaSharp) and the Carlito font inside ClosedXML, with no credit or licence file for any of them.
+    evidence: '`lab/evidence/gpb-content-manager-1.0.0.8/thirdparty.txt`, `lab/evidence/gpb-content-manager-1.0.0.8/assets.txt`.'
+  C5:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It opens mod folders in your mods folder to list bike, rider and track names, and a track's `.tcl` file to draw its map;
+      it saves none of it.
+    evidence: '`lab/evidence/gpb-content-manager-1.0.0.8/mods.txt`.'
+  T1:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      The source isn't public. Prebuilt program files: the installer, the .NET 8 program and its helpers, `LicenseCore.dll`,
+      the plugin and the uninstaller.
+    evidence: '`lab/evidence/gpb-content-manager-1.0.0.8/file.txt`, `lab/evidence/gpb-content-manager-1.0.0.8/decompile.txt`.'
+  T2:
+    verdict: 'No'
+    mark: good
+    text: No claim on a point these questions ask about reads "Doesn't match" ("What it says vs what it does").
+    evidence: '`lab/evidence/gpb-content-manager-1.0.0.8/readme.txt`, `lab/evidence/gpb-content-manager-1.0.0.8/manual.txt`, `lab/evidence/gpb-content-manager-1.0.0.8/gpb-mods.txt`.'
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: The release is a zip on Mega, linked from its gpb-mods.com page; there is no public source or build.
+    evidence: '[Its gpb-mods.com page](https://gpb-mods.com/gp-bikes-content-manager-by-fixxer-1001/), `lab/evidence/gpb-content-manager-1.0.0.8/gpb-mods.txt`.'
+  T4:
+    verdict: 'No'
+    mark: concern
+    text: There is no public source to rebuild from.
+    evidence: '`lab/evidence/gpb-content-manager-1.0.0.8/decompile.txt`.'
+  T5:
+    verdict: 'No'
+    mark: note
+    text: No development history is public.
+    evidence: '`lab/evidence/gpb-content-manager-1.0.0.8/gpb-mods.txt`.'
+  T6:
+    verdict: Not checked
+    text: No source or build files are public, so how its dependencies are pinned can't be read.
+    evidence: '`lab/evidence/gpb-content-manager-1.0.0.8/thirdparty.txt`.'
+  T7:
+    verdict: 'No'
+    mark: concern
+    text: No licence for the tool was found in the installer, the program, its readme, its manual or on its page.
+    evidence: >-
+      `lab/evidence/gpb-content-manager-1.0.0.8/setup.txt`, `lab/evidence/gpb-content-manager-1.0.0.8/thirdparty.txt`,
+      `lab/evidence/gpb-content-manager-1.0.0.8/gpb-mods.txt`.
+  M1:
+    verdict: 'No'
+    mark: good
+    text: Free to download and use.
+    evidence: '`lab/evidence/gpb-content-manager-1.0.0.8/gpb-mods.txt`, `lab/evidence/gpb-content-manager-1.0.0.8/money.txt`.'
+  M2:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      The live timing page works only with a licence. Its manual says a donation of €5 or more gets you one, and that a
+      licence can't be bought but can be asked for by e-mail or on Discord.
+    evidence: '`lab/evidence/gpb-content-manager-1.0.0.8/manual.txt`, `lab/evidence/gpb-content-manager-1.0.0.8/licence.txt`.'
+  M3:
+    verdict: 'Yes'
+    mark: note
+    text: A Donate button on its settings page opens a PayPal donation page.
+    evidence: '`lab/evidence/gpb-content-manager-1.0.0.8/money.txt`, `lab/evidence/gpb-content-manager-1.0.0.8/manual.txt`.'
+corrections: []
+history:
+  - date: 1 Dec 2026
+    change: First card, for V1.0.0.8.

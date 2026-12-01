@@ -1,0 +1,55 @@
+$ sed -n '/private void A(string P_0)/,/^\t}/p;/private static void A(string P_0, string P_1)/,/^\t}/p' $W/dec/GPBCM/GPBCM.Controls.Mods.Manager.ViewModels/ManagerViewModel.cs
+	private void A(string P_0)
+	{
+		//IL_0030: Unknown result type (might be due to invalid IL or missing references)
+		//IL_0047: Unknown result type (might be due to invalid IL or missing references)
+		//IL_0123: Unknown result type (might be due to invalid IL or missing references)
+		string gpbModsFolder = this.settings.GpbModsFolder;
+		bool flag;
+		List<string> list = A(P_0, this.m_A, out flag);
+		if (list.Count == 0)
+		{
+			MessageBox.Show("Mod not installed. No valid folders found.", "Installation Failed", (MessageBoxButton)0, (MessageBoxImage)48);
+			return;
+		}
+		if (gpbModsFolder == null)
+		{
+			MessageBox.Show("Mods folder is not configured.", "Installation Failed", (MessageBoxButton)0, (MessageBoxImage)48);
+			return;
+		}
+		foreach (string item in list)
+		{
+			string fileName = Path.GetFileName(item);
+			string text = Path.Combine(gpbModsFolder, (flag && fileName != "tracks") ? Path.Combine("tracks", fileName) : fileName);
+			Directory.CreateDirectory(text);
+			A(item, text);
+		}
+		string[] files = Directory.GetFiles(P_0, "*.gpbcmmod", SearchOption.AllDirectories);
+		if (files.Length != 0 && this.settings.CustomBikeModsPath != null)
+		{
+			string[] array = files;
+			foreach (string text2 in array)
+			{
+				string destFileName = Path.Combine(this.settings.CustomBikeModsPath, Path.GetFileName(text2));
+				File.Copy(text2, destFileName, overwrite: true);
+			}
+		}
+		MessageBox.Show("Successfully installed mod!", "Installation Complete", (MessageBoxButton)0, (MessageBoxImage)64);
+	}
+	private static void A(string P_0, string P_1)
+	{
+		string[] files = Directory.GetFiles(P_0);
+		foreach (string text in files)
+		{
+			string destFileName = Path.Combine(P_1, Path.GetFileName(text));
+			File.Copy(text, destFileName, overwrite: true);
+		}
+		files = Directory.GetDirectories(P_0);
+		foreach (string text2 in files)
+		{
+			string text3 = Path.Combine(P_1, Path.GetFileName(text2));
+			Directory.CreateDirectory(text3);
+			A(text2, text3);
+		}
+	}
+(exit 0)
