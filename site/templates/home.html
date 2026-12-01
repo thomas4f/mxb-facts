@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import bar, newer_chip, of100 %}
+{% from "macros.html" import bar, newer_chip, of100, sep %}
 {% block nav %}tools{% endblock %}
 {% block main %}
 <section class="hero">
@@ -14,12 +14,13 @@
   <input type="search" id="q" placeholder="Search tools, authors, findings" aria-label="Search the tools">
   <select id="sort" aria-label="Sort"><option value="date">Newest analysis</option><option value="name">Name A–Z</option><option value="score">Score, high to low</option><option value="score-lo">Score, low to high</option></select>
   <select id="game" aria-label="Game"><option value="">Both games</option><option>MX Bikes</option><option>GP Bikes</option></select>
-  <select id="cat" aria-label="Category"><option value="">All categories ({{ IX.tools | length }})</option>{% for c in IX.categories %}<option value="{{ c }}">{{ c }} ({{ IX.tools | selectattr('category', 'equalto', c) | list | length }})</option>{% endfor %}</select>
+  <select id="cat" aria-label="Category"><option value="">All, by category ({{ IX.tools | length }})</option><option value="all">All, one list ({{ IX.tools | length }})</option>{% for c in IX.categories %}<option value="{{ c }}">{{ c }} ({{ IX.tools | selectattr('category', 'equalto', c) | list | length }})</option>{% endfor %}</select>
   <button class="btn" type="button" id="clear" disabled>Clear</button>
 </div>
 {# How many tools the filters show, and how to read their scores, on one line above the list. #}
 <div class="cntr"><p class="count" id="count" role="status">{{ IX.tools | length }} tools</p><p class="count">A score sums up what was found and what could be checked; with closed source, the most is {{ SITE.closed_cap }}.</p></div>
-{# Grouped by category, under the label the Compare picker uses; the sort orders each group, newest analysis first as it
+{# Grouped by category, under the label the Compare picker uses, unless the category filter says "All, one list": then one list, and each
+   card names its category beside its game (.flat .incat). The sort orders each group, newest analysis first as it
    opens (the tools come by name, and a stable sort keeps that order for one date). That sort also puts the category with the
    newest card first; the others keep the category filter's order (data-i). #}
 {% set ns = namespace(cats=[]) %}
@@ -34,7 +35,7 @@
 {% set shown = 4 %}
 <article class="card" data-name="{{ t.name | lower }}" data-score="{{ r.score if r.kind == 'score' else '' }}" data-date="{{ t.latest.analysed_iso }}" data-cat="{{ t.category }}" data-game="{{ t.games | join('|') }}"
   data-search="{{ ([t.name, t.author, t.summary, t.category] + t.games + tg | map(attribute='label') | list) | join(' ') | lower }}">
-  <div class="row1"><span class="cat">{{ t.games | join(' + ') }}</span>
+  <div class="row1"><span class="cat">{{ t.games | join(' + ') }}<span class="incat">{{ sep() }}{{ t.category }}</span></span>
     {% if r.kind == 'score' %}<span class="score num">{{ r.score }}{{ of100() }}</span>{% else %}<span class="score word">{{ mark(r.kind) }}</span>{% endif %}</div>
   {% if r.kind == 'score' %}{{ bar(r.score, SITE.closed_cap if tg | selectattr('question', 'equalto', 'T1') | rejectattr('kind', 'equalto', 'positive') | list else none) }}{% else %}<div class="bar off" aria-hidden="true"></div>{% endif %}
   <h3><a href="{{ root }}{{ t.id }}/">{{ t.name }}</a></h3>
@@ -51,7 +52,7 @@
     {% for x in ordered %}{{ tag(x, loop.index > shown, root ~ t.id ~ '/') }}{% endfor %}
     {% if ordered | length > shown %}<button type="button" class="tag more" data-more aria-expanded="false" data-label="+{{ ordered | length - shown }} more">+{{ ordered | length - shown }} more<span class="vh"> tags for {{ t.name }}</span></button>{% endif %}
   </div>
-  <div class="foot"><label class="btn cmpl"><input type="checkbox" data-cmp="{{ t.latest.card }}"> Compare<span class="vh"> {{ t.name }}</span></label><a class="btn ic dsc" href="{{ t.links.discuss }}" target="_blank" rel="noopener"><span class="lbl">Discuss</span>{% if t.discussion and t.discussion.comments %}<span class="cnt num" aria-hidden="true">{{ t.discussion.comments }}</span>{% endif %}<span class="vh"> {{ t.name }}{{ ', ' ~ t.discussion.comments ~ (' comment' if t.discussion.comments == 1 else ' comments') if t.discussion and t.discussion.comments }}</span></a><a class="btn" href="{{ root }}{{ t.id }}/">Findings<span class="vh"> for {{ t.name }}</span> ›</a></div>
+  <div class="foot"><label class="btn cmpl"><input type="checkbox" data-cmp="{{ t.latest.card }}"> Compare<span class="vh"> {{ t.name }}</span></label><a class="btn ic dsc" href="{{ t.links.discuss }}" target="_blank" rel="noopener"><span class="lbl">Discuss</span>{% if t.discussion and t.discussion.comments %}<span class="cnt num" aria-hidden="true">{{ t.discussion.comments }}</span>{% endif %}<span class="vh"> {{ t.name }}{{ ', ' ~ t.discussion.comments ~ (' comment' if t.discussion.comments == 1 else ' comments') if t.discussion and t.discussion.comments }}</span></a><a class="btn primary fnd" href="{{ root }}{{ t.id }}/">Findings<span class="vh"> for {{ t.name }}</span> ›</a></div>
 </article>
 {% endfor %}
 {% endfor %}
