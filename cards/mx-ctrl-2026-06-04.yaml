@@ -33,7 +33,8 @@ header:
     `lab/evidence/mx-ctrl-2026-06-04/run.sh`. Under Wine 9 (not Windows) in a bubblewrap sandbox with no network
     (`lab/sandbox.sh`), it was started once with nothing clicked and no controller under strace
     (`lab/results/mx-ctrl-2026-06-04/app-wine/run.sh`); Python started, and the program stopped in NumPy at a C
-    runtime function Wine 9 lacks (`crealf`), so its window wasn't seen (Limits). It was not run on Windows. VirusTotal: hash lookups on 30 Nov 2026 (P1); nothing uploaded.
+    runtime function Wine 9 lacks (`crealf`). On 1 Dec 2026 it was started the same way under Wine 11.23
+    (`lab/results/mx-ctrl-2026-06-04/app-wine11/run.sh`), where its window opened. It was not run on Windows. VirusTotal: hash lookups on 30 Nov 2026 (P1); nothing uploaded.
 files:
   - name: MXCtrl.exe
     sha256: 9145548fcf6f12bef21aed60d7b452b414354fecd9486e288df095cb6f1572dd
@@ -107,9 +108,10 @@ sections:
     blocks:
       - limits:
           - text: >-
-              Under Wine 9 (not Windows) the program stopped in NumPy at a C runtime function Wine 9 lacks (`crealf`), and no controller was connected, so its window, mouse mode, its clicks and its Esc press
-              weren't seen; they rest on its code, which was read in full. A run with a controller on Windows could show
-              them.
+              It ran only under Wine (not Windows), with nothing clicked and no controller connected. Under Wine 9 it stopped
+              in NumPy (`crealf` missing); under Wine 11.23 its window opened, showing "No Ctrl" and "Off". Its mouse mode,
+              its clicks and its Esc press weren't seen; they rest on its code, which was read in full. A run with a
+              controller on Windows could show them.
             questions: [G5, P4, D1]
 answers:
   P1:
@@ -181,8 +183,9 @@ answers:
     verdict: 'No'
     mark: good
     text: >-
-      It makes no connection: its code imports no network module. In the run under Wine it opened no internet socket.
-    evidence: '`lab/evidence/mx-ctrl-2026-06-04/imports.txt`, `lab/evidence/mx-ctrl-2026-06-04/absent.txt`; `lab/results/mx-ctrl-2026-06-04/app-wine/network.txt`.'
+      It makes no connection: its code imports no network module. In the runs under Wine it reached for no other machine;
+      under Wine 11.23, with its window open, its one attempt was to 127.0.0.1 port 631, the local printing service.
+    evidence: '`lab/evidence/mx-ctrl-2026-06-04/imports.txt`, `lab/evidence/mx-ctrl-2026-06-04/absent.txt`; `lab/results/mx-ctrl-2026-06-04/app-wine/network.txt`, `lab/results/mx-ctrl-2026-06-04/app-wine11/network.txt`.'
   D2:
     verdict: 'No'
     mark: good
@@ -382,3 +385,5 @@ corrections: []
 history:
   - date: 30 Nov 2026
     change: First card, for the release of 4 Jun 2026.
+  - date: 1 Dec 2026
+    change: Started again under Wine 11.23, where its window opened (under Wine 9 it stopped before); the Method row, the Limits and the evidence of D1 say so. No answer or score changed.
