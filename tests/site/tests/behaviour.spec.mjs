@@ -81,6 +81,25 @@ test('the tools list stays grouped by category whatever the sort, each tool unde
   expect(cats.length).toBeGreaterThan(1);
 });
 
+test('"All, one list" drops the category labels, sorts every tool together, names each card\'s category and stays in the address', async ({ page }) => {
+  await page.goto('');
+  await page.locator('#sort').selectOption('score');
+  await page.locator('#cat').selectOption('all');
+  await expect(page).toHaveURL(/\?cat=all$/);
+  await expect(page.locator('.ghead:visible')).toHaveCount(0);
+  await expect(page.locator('#count')).toHaveText(/^(\d+) of \1 tools$/);
+  const scores = await page.locator('.card:visible').evaluateAll(els => els.map(e => e.dataset.score === '' ? -1 : +e.dataset.score));
+  expect(scores).toEqual([...scores].sort((a, b) => b - a));
+  const first = page.locator('.card:visible').first();
+  await expect(first.locator('.incat')).toBeVisible();
+  await expect(first.locator('.incat')).toContainText(await first.getAttribute('data-cat'));
+  await page.locator('#cat').selectOption('');
+  await expect(page.locator('.incat:visible')).toHaveCount(0);
+  await page.goto('?cat=all');
+  await expect(page.locator('#cat')).toHaveValue('all');
+  await expect(page.locator('.ghead:visible')).toHaveCount(0);
+});
+
 test('Compare shows each answer as its mark, with the answer on hover and for screen readers', async ({ page }) => {
   await page.goto('compare/?c=holeshot-0.24.2,pitbox-3.0.4');
   const cell = page.locator('#cmp td:visible', { has: page.locator('.st') }).nth(2);
