@@ -55,8 +55,8 @@
     if (!grid) return;
     var cards = $$('.card', grid), words = S.q.trim().toLowerCase().split(/\s+/).filter(Boolean), n = 0;
     cards.forEach(function (c) {
-      var ok = (!S.cat || c.dataset.cat === S.cat) && (!S.game || c.dataset.game.split('|').indexOf(S.game) >= 0) &&
-        words.every(function (w) { return c.dataset.search.indexOf(w) >= 0; });
+      var ok = (!S.cat || S.cat === 'all' || c.dataset.cat === S.cat) &&
+        (!S.game || c.dataset.game.split('|').indexOf(S.game) >= 0) && words.every(function (w) { return c.dataset.search.indexOf(w) >= 0; });
       c.hidden = !ok; if (ok) n++;
     });
     var num = function (c) { return c.dataset.score === '' ? -1 : +c.dataset.score; };
@@ -68,15 +68,20 @@
     };
     // Each category keeps its label; the sort orders the tools under it, and a label with none shown hides. The categories
     // keep the category filter's order (data-i), except under "Newest analysis", which puts the one with the newest card first.
-    var groups = $$('.ghead', grid).map(function (h) {
-      var g = cards.filter(function (c) { return c.dataset.cat === h.dataset.cat; }).sort(by[S.sort]);
+    // "All, one list" hides the labels, and the sort orders the whole list as one group.
+    var one = S.cat === 'all';
+    grid.classList.toggle('flat', one);
+    var heads = one ? [null] : $$('.ghead', grid);
+    $$('.ghead', grid).forEach(function (h) { h.hidden = true; });
+    var groups = heads.map(function (h) {
+      var g = cards.filter(function (c) { return !h || c.dataset.cat === h.dataset.cat; }).sort(by[S.sort]);
       return { h: h, g: g, newest: g.reduce(function (m, c) { return c.dataset.date > m ? c.dataset.date : m; }, '') };
     }).sort(function (a, b) {
       return (S.sort === 'date' ? b.newest.localeCompare(a.newest) : 0) || a.h.dataset.i - b.h.dataset.i;
     });
     groups.forEach(function (x) {
-      grid.appendChild(x.h); x.g.forEach(function (c) { grid.appendChild(c); });
-      x.h.hidden = !x.g.some(function (c) { return !c.hidden; });
+      if (x.h) { grid.appendChild(x.h); x.h.hidden = !x.g.some(function (c) { return !c.hidden; }); }
+      x.g.forEach(function (c) { grid.appendChild(c); });
     });
     $('#count').textContent = n + ' of ' + cards.length + ' tools';
     // Clear, like Compare's, keeps its place and is off while the list is as it opened.
