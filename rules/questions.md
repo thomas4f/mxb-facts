@@ -158,7 +158,7 @@ The front page shows each tool as a row of tags instead of its ten answers, so a
 | D10 | Yes | Shares identifiers locally | Critical | share-2 | Any program on your PC can read your identifiers or other riders' data from it. |
 | G1 | Yes | Injects into the game | Critical | syringe | Another program puts code into the running game, rather than the game loading it as a plugin. |
 | G2 | Yes | Changes game memory | Critical | memory-stick | It changes the game's own code or memory while it runs, beyond what the plugin interface offers. |
-| G2 | Partly | Changes game memory after a check | Critical | cpu | It changes the game's own code or memory, but before each change checks that it finds exactly what it expects, and leaves the game alone where it doesn't. |
+| G2 | Partly | Checked game memory changes | Critical | cpu | It changes the game's own code or memory, but before each change checks that it finds exactly what it expects, and leaves the game alone where it doesn't. |
 | G3 | Yes | Changes the game online | Critical | globe | It changes how the game behaves on online servers, in physics, timing or what the game sends, which can affect the other riders on the server. |
 | G3 | Partly | Changes what you see online | Critical | scan-eye | It changes only what you see on your own screen while you're online, not physics, timing or what the game sends. |
 | G12 | Yes | Gets around a game check | Critical | shield-off | It gets around a check the game makes, such as a version or licence check or anti-cheat. |
