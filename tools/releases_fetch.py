@@ -88,7 +88,8 @@ def sha256_of(url):
     with request(url) as r:
         # A web page where a file was expected (Google Drive's quota or access page, a host's error page) is no release
         # file: hashing it would read as a newer release.
-        assert not r.headers.get('Content-Type', '').startswith('text/html'), 'a web page came back instead of the file'
+        if r.headers.get('Content-Type', '').startswith('text/html'):
+            raise ValueError('a web page came back instead of the file')
         size = int(r.headers.get('Content-Length') or 0)
         if size > MAXHASH:
             return None, size
@@ -156,12 +157,14 @@ def from_mods_site(key, post):
                 rel = read_link(html.unescape(ext[0]))
                 rel['via'] = p['link']
                 return rel
-            # Or it points at GitHub (a release, the newest release or the repository): that place is read as GitHub,
-            # so only where it points is kept, for the tool's page to say so.
-            gh = re.findall(r'href="(https://github\.com/[\w.-]+/[\w.-]+(?:/releases(?:/[^"#?]*)?)?)/?"', t)
-            gh.sort(key=lambda u: '/releases' not in u)
+            # Or its download buttons (the site's "download-container" boxes, one per file it offers) point at GitHub: a
+            # release, the newest release or the repository. That place is read as GitHub, so only where each button
+            # points is kept, for the tool's page to say so; a GitHub link elsewhere on the page (text, credits, menus)
+            # is no download.
+            buttons = re.findall(r'class="download-container[^"]*">(.*?)</a>', t, re.S)
+            gh = [html.unescape(u) for b in buttons for u in re.findall(r'href="(https://github\.com/[^"]+)"', b)]
             return {'source': key, 'version': None, 'date': p['modified_gmt'][:10], 'url': p['link'], 'files': [],
-                    **({'points_to': html.unescape(gh[0])} if gh else {})}
+                    **({'points_to': gh} if gh else {})}
         files = [{'source_url': links[0], 'date_gmt': p['modified_gmt']}]
     f = files[0]
     return {'source': key, 'version': None, 'date': f['date_gmt'][:10], 'url': p['link'],
@@ -287,11 +290,26 @@ def newer_than_card(slug, e, card, seen):
     return found
 
 
+RECHECK_DAYS = 14
+
+
+def days_since(d):
+    return (datetime.date.fromisoformat(TODAY) - datetime.date.fromisoformat(d)).days if d else RECHECK_DAYS
+
+
 def unhashed(prev, rel):
-    # A file the last run kept no hash for, and never tried to hash, that can be hashed now (a MEGA link with its key, a
-    # Google Drive file): a release seen before this was added gets its hash once. A file that was tried (too big, or
-    # the download failed) is only tried again when its name, size or date changes.
-    return any(not f.get('sha256') and not f.get('hash_tried') for f in prev['files']) and any(f['url'] for f in rel['files'])
+    # A file the last run kept no hash for that can be hashed now (a MEGA link with its key, a Google Drive file): a
+    # release seen before this was added gets its hash. A file that was tried (too big, or the download failed) is tried
+    # again every RECHECK_DAYS, so a one-off failure doesn't stick.
+    return any(not f.get('sha256') and days_since(f.get('hash_tried')) >= RECHECK_DAYS for f in prev['files']) \
+        and any(f['url'] for f in rel['files'])
+
+
+def stale(prev, rel):
+    # A reader that gives neither a date nor a size (Google Drive) can't show a file replaced under the same name: its
+    # hash is taken again every RECHECK_DAYS.
+    return rel.get('date') is None and any(f['size'] is None for f in rel['files']) \
+        and any(days_since(f.get('hashed')) >= RECHECK_DAYS for f in prev['files'])
 
 
 def same_files(a, b):
@@ -343,7 +361,7 @@ def main():
             read_any.add(slug)
             if rel is None:
                 continue
-            if prev and same_files(prev, rel) and not unhashed(prev, rel) and prev.get('points_to') == rel.get('points_to'):
+            if prev and same_files(prev, rel) and not unhashed(prev, rel) and not stale(prev, rel) and prev.get('points_to') == rel.get('points_to'):
                 seen[place] = prev  # unchanged: keep its hashes and the date it was first seen
                 continue
             for f in rel['files']:
@@ -356,8 +374,16 @@ def main():
                             f['size'] = f['size'] or n
                     except Exception as x:
                         failed.append((slug, place, '%s (%s, hashing %s): %s' % (slug, place, f['name'], x)))
-                    if not f['sha256']:
-                        f['hash_tried'] = TODAY  # too big or failed: tried again only when the file changes (unhashed)
+                    if f['sha256']:
+                        f['hashed'] = TODAY
+                    else:
+                        f['hash_tried'] = TODAY  # too big or failed: tried again after RECHECK_DAYS (unhashed)
+            if prev and same_files(prev, rel) and [f.get('sha256') for f in prev['files']] == [f.get('sha256') for f in rel['files']] \
+                    and prev.get('points_to') == rel.get('points_to'):
+                for a, b in zip(prev['files'], rel['files']):  # hashed again, and nothing changed: keep it, with the new dates
+                    a.update({k: b[k] for k in ('hashed', 'hash_tried') if k in b})
+                seen[place] = prev
+                continue
             rel['seen'] = TODAY
             seen[place] = rel
             if prev:

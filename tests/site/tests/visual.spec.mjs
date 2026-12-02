@@ -7,6 +7,8 @@ for (const [name, url] of PAGES) {
     await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
     await page.goto(url);
     await page.evaluate(() => document.fonts.ready);
-    await expect(page).toHaveScreenshot(`${name}.png`);
+    // What "Where it's published" says comes from the daily inventory (registry/releases.json), so its text is masked:
+    // the box's place and look are still compared, and its statuses are pinned by tests/test_build.py.
+    await expect(page).toHaveScreenshot(`${name}.png`, { mask: [page.locator('.where .src')] });
   });
 }

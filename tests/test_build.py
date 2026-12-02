@@ -592,6 +592,37 @@ _mm = {'version': None, 'date': '2026-11-30', 'url': 'https://www.mediafire.com/
 check('a mods-site download with a new file is named as a newer download, linking its post', [(n['version'], n['where'], n['url']) for n in _nr({'1.0'}, {'cd' * 32}, '2026-11-24', {'mxb-mods': _mm})] == [(None, 'mxb-mods.com', 'https://mxb-mods.com/x/')])
 check('a mods-site download with no hash (Mega, Drive) gets no notice', _nr({'1.0'}, set(), '2026-11-24', {'mxb-mods': {**_mm, 'files': [{'sha256': None}]}}) == [])
 
+# A place's status on a tool page ("Where it's published", cards.place_state and link_state): only hashes prove a release is
+# the one analysed; a version tag says only the number.
+_ps, _ls = B['place_state'], B['link_state']
+_A, _C = 'aa' * 32, 'cc' * 32
+check('a place whose every hashed file the card lists is the release analysed', _ps({_A}, {_A, _C}, '1.0', '2026-11-20', '2026-11-01') == ('same', None))
+check('a place with one listed file and one other, under another tag, is not the release analysed', _ps({_A, 'bb' * 32}, {_A}, '1.0', '2026-11-20', '2026-11-01', 'v0.9')[0] == 'other')
+check('a release under the card\'s tag with a file the card doesn\'t list (a checksum) is the release analysed', _ps({_A, 'bb' * 32}, {_A}, '1.0', '2026-11-20', '2026-11-01', 'v1.0') == ('same', None))
+check('a hashed release dated after the analysis is newer, named without its v', _ps({'bb' * 32}, {_A}, '1.0', '2026-11-20', '2026-11-30', 'v1.1') == ('newer', '1.1'))
+check('a hashed release dated before the analysis is a different one', _ps({'bb' * 32}, {_A}, '1.0', '2026-11-20', '2026-11-01', 'v0.9') == ('other', '0.9'))
+check('without hashes, the card\'s version tag is the same number only', _ps(set(), {_A}, '1.0', '2026-11-20', '2026-11-01', 'v1.0') == ('same_tag', None))
+check('without hashes, a newer tag dated after the analysis is newer', _ps(set(), {_A}, '1.0', '2026-11-20', '2026-11-30', 'v1.1') == ('newer', '1.1'))
+check('without hashes or a version, nothing is known', _ps(set(), {_A}, '1.0', '2026-11-20', '2026-11-30') == ('unknown', None))
+check('a mods page linking another repository says so', _ls(['https://github.com/x/other/releases/latest'], 'a/b', '1.0') == ('elsewhere', None))
+check('a mods page linking the newest release follows GitHub', _ls(['https://github.com/A/B/releases/latest'], 'a/b', '1.0') == ('follows', None))
+check('a mods page linking the card\'s tag has the same number', _ls(['https://github.com/a/b/releases/tag/v1.0'], 'a/b', '1.0') == ('same_tag', None))
+check('a mods page linking another tag names it', _ls(['https://github.com/a/b/releases/download/v0.9/x.zip'], 'a/b', '1.0') == ('other', '0.9'))
+check('a mods page linking only the repository says nothing about the release', _ls(['https://github.com/a/b'], 'a/b', '1.0') == ('unknown', None))
+check('a mods page with buttons for an old repository and the card\'s tag has the same number', _ls(['https://github.com/x/old/releases/download/V1.1/a.zip', 'https://github.com/a/b/releases/download/V1.0/b.zip'], 'a/b', '1.0') == ('same_tag', None))
+
+# The daily inventory keeps a release it has read before, and hashes again only what it must (releases_fetch).
+_today = releases_fetch.TODAY
+_old = (__import__('datetime').date.fromisoformat(_today) - __import__('datetime').timedelta(days=releases_fetch.RECHECK_DAYS)).isoformat()
+_drive = lambda **f: {'date': None, 'version': None, 'files': [{'name': None, 'size': None, 'url': 'https://drive/x', **f}]}
+check('a reader that gives no size compares only what it gives', releases_fetch.same_files({'date': None, 'version': None, 'files': [{'name': 'a.zip', 'size': 5}]}, _drive()))
+check('a file never hashed is hashed', releases_fetch.unhashed(_drive(sha256=None), _drive()))
+check('a file whose hashing failed today is not tried again', not releases_fetch.unhashed(_drive(sha256=None, hash_tried=_today), _drive()))
+check('a file whose hashing failed RECHECK_DAYS ago is tried again', releases_fetch.unhashed(_drive(sha256=None, hash_tried=_old), _drive()))
+check('a Drive file hashed today is kept', not releases_fetch.stale(_drive(sha256=_A, hashed=_today), _drive()))
+check('a Drive file hashed RECHECK_DAYS ago is hashed again', releases_fetch.stale(_drive(sha256=_A, hashed=_old), _drive()))
+check('a file whose reader gives a size is never hashed again for age', not releases_fetch.stale(_drive(sha256=_A, hashed=_old), {'date': '2026-11-01', 'version': None, 'files': [{'name': 'a', 'size': 5, 'url': 'u'}]}))
+
 # A tool's discussion (discussions.tool_threads): the oldest Tools thread titled with its name, comments and replies counted.
 import discussions  # noqa: E402
 _th = [{'title': 'Pitbox', 'url': 'u1', 'category': {'slug': 'tools'}, 'comments': {'totalCount': 2, 'nodes': [{'replies': {'totalCount': 3}}, {'replies': {'totalCount': 0}}]}},

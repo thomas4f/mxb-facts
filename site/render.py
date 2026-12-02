@@ -11,6 +11,7 @@ import markdown
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
 from markupsafe import Markup, escape
 from icons import LICENCE as ICON_LICENCE, mask_url
+from cards import link_state, place_state
 from brand import DARK, favicon, hero_html, wordmark_html
 from preview import card_image, site_image, touch_icon
 
@@ -274,30 +275,11 @@ def write_pages(SITE):
     reg_all = load('tools.json')
     mods_sites = {'MX Bikes': ('mxb-mods', 'mxb-mods.com'), 'GP Bikes': ('gpb-mods', 'gpb-mods.com')}
 
-    def escape_md(t):
-        return t.replace('[', '\\[').replace(']', '\\]')
-
-    def bare(v):
-        return v[1:] if v and v[:1] in 'vV' and v[1:2].isdigit() else v
-
     def day(d):
         return datetime.date.fromisoformat(d).strftime('%d %b %Y').lstrip('0') if d else None
 
     def hashes_of(src):
         return {(f.get('sha256') or '').lower() for f in src.get('files', [])} - {''}
-
-    def release_state(src, c, ours, v=None):
-        # Same when a file's SHA-256 is one this card lists; else newer when dated after this card's analysis (the
-        # "newer release" rule, site/cards.py), else a different release; without hashes, the release tag decides.
-        hs = hashes_of(src)
-        if hs:
-            if hs & ours:
-                return ('same', None)
-        elif v is None or bare(v) != bare(c['version']):
-            return ('unknown', None) if v is None else ('other', v)
-        else:
-            return ('same', None)
-        return ('newer' if (src.get('date') or '') > c['analysed_iso'] else 'other', bare(v) if v else None)
 
     def places_of(t, c):
         slug = t['id']; reg = reg_all[slug]; rel = rels.get(slug, {})
@@ -309,28 +291,24 @@ def write_pages(SITE):
                 if any(mods_sites[g][0] == k for g in c['games']):
                     missing.append(name + ' page')
                 continue
-            rows = [('Page title', f'[{escape_md(post["title"])}]({post["link"]})'), ('Updated', day(post['updated']))]
+            # The page's address, as at the top of the feed's facts (site/feed.py, facts): never its title, which is author text.
+            page = next((f['text'] for f in c['facts'] if f['label'] == name), f'[{name}]({post["link"]})')
+            rows = [('Page', page), ('Updated', day(post['updated']))]
             src = rel.get(k, {}); pt = src.get('points_to')
             if pt:
-                repo = '/'.join(pt.split('/')[3:5])
-                tag = None if '/releases/latest' in pt else (re.search(r'/releases/(?:tag|download)/([^/]+)', pt) or [None, None])[1]
-                # The site links no downloads (the mods sites do): only the status says where its button points.
-                if repo.lower() != (reg['github'] or '').lower():
-                    st = ('elsewhere', None)
-                else:
-                    st = ('other', tag) if tag and bare(tag) != bare(c['version']) else ('same', None) if tag else ('follows', None)
+                st = link_state(pt, reg.get('github'), c['version'])
             elif hashes_of(src):
-                st = release_state(src, c, ours)
+                st = place_state(hashes_of(src), ours, c['version'], c['analysed_iso'], src.get('date'))
             else:
                 st = ('tried', None) if any(f.get('hash_tried') for f in src.get('files', [])) else ('unknown', None)
             places.append({'name': name, 'rows': rows, 'state': st[0], 'version': st[1]})
-        if reg['github']:
+        if reg.get('github'):
             src = rel.get('github', {}); v = src.get('version')
             ghtext = next((f['text'] for f in c['facts'] if f['label'] == 'GitHub'), f'[{reg["github"]}](https://github.com/{reg["github"]})')
             rows = [('Repository', ghtext)]
             if v:
-                rows.append(('Newest release', f'[{v}]({src["url"]}), {day(src["date"])}'))
-            st = release_state(src, c, ours, v) if v else ('unknown', None)
+                rows.append(('Newest release', (f'[{v}]({src["url"]})' if src.get('url') else v) + (f', {day(src["date"])}' if src.get('date') else '')))
+            st = place_state(hashes_of(src), ours, c['version'], c['analysed_iso'], src.get('date'), v) if v else ('unknown', None)
             places.append({'name': 'GitHub', 'rows': rows, 'state': st[0], 'version': st[1]})
             gh_state = st
         else:
