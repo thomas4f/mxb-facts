@@ -20,6 +20,7 @@ CARDS=[  # (card file, tool in registry/tools.json), alphabetical
     ('dirt-gear-1.2.0.yaml', 'dirt-gear'),
     ('dirt-gear-1.2.1.yaml', 'dirt-gear'),
     ('drag-n-drop-creator-4.1.yaml', 'drag-n-drop-creator'),
+    ('e10-wheel-fix-2026-11-16.yaml', 'e10-wheel-fix'),
     ('fixxers-rumble-1.0.yaml', 'fixxers-rumble'),
     ('frost-converter-0.6.9.yaml', 'frost-converter'),
     ('frost-converter-0.6.10.yaml', 'frost-converter'),
