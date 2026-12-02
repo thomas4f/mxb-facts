@@ -43,6 +43,21 @@
 </div>
 {% endif %}
 
+{% if V2 %}
+{% set P = places_of(t, c) %}
+<div class="box about v2">
+<p class="covers">This card covers <b>{{ c.version }}</b>: {% for f in P.files[:2] %}<code>{{ f.name }}</code>{{ ', ' if not loop.last }}{% endfor %}{% if P.files | length > 2 %} and {{ P.files | length - 2 }} more{% endif %}{% if P.src %}, from {{ P.src }}{% endif %}. <a href="#release">Files and hashes</a></p>
+<div class="srcs" style="--n: {{ P.places | length }}">
+{% for s in P.places %}
+  <section class="src{% if s.none is defined %} none{% endif %}"><div class="sh"><h3>{{ s.name }}</h3>
+  {% if s.none is defined %}{% elif s.state == 'from' %}<span class="tags2"><span class="tag from">Analysed from here</span>{% if s.also is defined %}<span class="tag nw">Newer here: {{ s.also }}</span>{% endif %}</span>{% elif s.state == 'same' %}<span class="tag">Same as analysed</span>{% elif s.state == 'newer' %}<span class="tag nw">{% if s.newer is defined %}Newer here: {{ s.newer }}{% else %}Not the release analysed{% endif %}</span>{% elif s.state == 'cant' %}<span class="tag">Can't be matched</span>{% elif s.state == 'unknown' %}<span class="tag">Not matched yet</span>{% endif %}</div>
+  {% if s.none is defined %}<p class="muted">{{ s.none }}</p>{% else %}
+  <dl class="facts">{% for l, v in s.rows %}<dt>{{ l }}</dt><dd>{{ v | mdi }}</dd>{% endfor %}</dl>
+  {% if s.state == 'cant' %}<p class="muted sm">Mega keeps files encrypted, so its file can't be hashed.</p>{% endif %}{% endif %}</section>
+{% endfor %}
+</div>
+</div>
+{% else %}
 <div class="box about">
 <dl class="facts">
 {% for f in c.facts if f.label not in ('mxb-mods.com', 'gpb-mods.com', 'GitHub') %}<dt>{{ f.label }}</dt><dd>{{ f.text | mdi }}</dd>{% endfor %}
@@ -60,6 +75,7 @@
 {% endfor %}
 </div>
 </div>
+{% endif %}
 
 <h2 class="h2" id="key">Ten key answers</h2>
 <div class="keys">
@@ -146,7 +162,7 @@
 {% endcall %}
 </div>
 
-<h2 class="h2" id="history">History</h2>
+<h2 class="h2" id="history">History{% if V2 and t.releases | length > 1 %} <small class="muted">· {{ t.releases | length }} releases analysed</small>{% endif %}</h2>
 {# The releases and this card's own history: one group, spaced like the areas. #}
 <div class="stack tight">
 {% if t.releases | length > 1 %}

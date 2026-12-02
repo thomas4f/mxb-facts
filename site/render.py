@@ -317,6 +317,27 @@ def write_pages(SITE):
             out.append({'name': 'GitHub', 'none': 'No repository found'})
         return out
     env.globals['sources_of'] = sources_of
+    env.globals['V2'] = bool(os.environ.get('MOCK_V2'))
+    def places_of(t, c):
+        # MOCK V2: the same places, with the one the analysed file came from first and marked; the homepage as a place too.
+        ps = [dict(p) for p in sources_of(t, c)]
+        vt = next((f['text'] for f in c['facts'] if f['label'] == 'Version'), '')
+        src = next((p for p in ps if p.get('state') == 'same' and p['name'] == 'GitHub'), None) \
+            or next((p for p in ps if p.get('state') == 'same'), None) \
+            or next((p for p in ps if p['name'] in vt and 'rows' in p), None) \
+            or next((p for p in ps if p['name'] == 'GitHub' and 'rows' in p and 'github.com' in vt), None) \
+            or next((p for p in ps if 'rows' in p and p['name'].endswith('mods.com') and ('page' in vt or 'pages' in vt)), None)
+        hp = next((f['text'] for f in c['facts'] if f['label'] == 'Homepage'), 'None found')
+        ps.append({'name': 'Homepage', 'none': 'None found'} if hp == 'None found' else {'name': 'Homepage', 'rows': [('Site', hp)], 'state': None})
+        if src:
+            if src.get('state') == 'newer' and src.get('version'): src['also'] = src['version']
+            src['state'] = 'from'
+        ps.sort(key=lambda p: (p is not src, 'none' in p))
+        for p in ps:
+            if p.get('state') == 'newer' and p.get('version'): p['newer'] = p['version']
+        top = [f for f in c['files'] if not f.get('inside')]
+        return {'places': ps, 'src': src['name'] if src else None, 'files': top}
+    env.globals['places_of'] = places_of
 
     # Where each card lives, so a link to a card file id (an old "#<card>" or "#<tool>" address included) finds its page.
     addr = {cid: card_path(c) for cid, c in CARDS.items()}
