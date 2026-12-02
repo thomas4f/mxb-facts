@@ -11,7 +11,7 @@ import markdown
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
 from markupsafe import Markup, escape
 from icons import LICENCE as ICON_LICENCE, mask_url
-from cards import link_state, place_state
+from cards import button_links, link_state, place_state
 from brand import DARK, favicon, hero_html, wordmark_html
 from preview import card_image, site_image, touch_icon
 
@@ -297,6 +297,7 @@ def write_pages(SITE):
             src = rel.get(k, {}); pt = src.get('points_to')
             if pt:
                 st = link_state(pt, reg.get('github'), c['version'])
+                rows.append(('Download button', button_links(pt, reg.get('github'))))
             elif hashes_of(src):
                 st = place_state(hashes_of(src), ours, c['version'], c['analysed_iso'], src.get('date'))
             else:

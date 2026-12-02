@@ -611,6 +611,9 @@ check('a mods page linking another tag names it', _ls(['https://github.com/a/b/r
 check('a mods page linking only the repository says nothing about the release', _ls(['https://github.com/a/b'], 'a/b', '1.0') == ('unknown', None))
 check('a mods page with buttons for an old repository and the card\'s tag has the same number', _ls(['https://github.com/x/old/releases/download/V1.1/a.zip', 'https://github.com/a/b/releases/download/V1.0/b.zip'], 'a/b', '1.0') == ('same_tag', None))
 
+check('a mods page\'s buttons are named by what they point at, never linked', B['button_links'](['https://github.com/a/b/releases/latest/download/x.exe', 'https://github.com/a/b/releases/download/v1.3.0/x.zip', 'https://github.com/x/y'], 'a/b')
+      == "GitHub's newest release, GitHub release 1.3.0, another GitHub repository")
+
 # The daily inventory keeps a release it has read before, and hashes again only what it must (releases_fetch).
 _today = releases_fetch.TODAY
 _old = (__import__('datetime').date.fromisoformat(_today) - __import__('datetime').timedelta(days=releases_fetch.RECHECK_DAYS)).isoformat()

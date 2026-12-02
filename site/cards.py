@@ -145,6 +145,18 @@ def link_state(urls, repo, card_version):
         return ('same_tag',None) if bare_version(m[1])==bare_version(card_version) else ('other',bare_version(m[1]))
     order=['same_tag','follows','other','unknown','elsewhere']
     return min((one(u) for u in urls), key=lambda st: order.index(st[0]))
+def button_links(urls, repo):
+    # What a mods page's download buttons point at (points_to), in words, for its tile: each GitHub release by its number,
+    # GitHub's newest release, the repository, or another repository; never the link itself (the site links no downloads).
+    out=[]
+    for url in urls:
+        m=re.search(r'/releases/(?:tag|download)/([^/]+)',url)
+        if '/'.join(url.split('/')[3:5]).lower()!=(repo or '').lower(): w='another GitHub repository'
+        elif '/releases/latest' in url: w="GitHub's newest release"
+        elif m: w='GitHub release '+bare_version(m[1])
+        else: w='the GitHub repository'
+        if w not in out: out.append(w)
+    return ', '.join(out)
 def newer_releases(card_versions, card_hashes, newest_card_iso, sources):
     # The releases the daily inventory has seen that are newer than the tool's newest card, for the "newer release" notice on
     # its pages: one per place it publishes, newest first. Newer by the daily run's own rule (tools/releases_fetch.py): none
