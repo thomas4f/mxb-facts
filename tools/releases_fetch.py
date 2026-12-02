@@ -10,15 +10,18 @@ Reads registry/tools.json. Every tool is looked up in each place it publishes re
              Google Drive, that file read as below; and the post's last update.
 - downloads  any other links in its "downloads" list (registry/README.md), each read by its host:
              mediafire.com (file name, size and upload date from the public page),
-             drive.google.com (file name from the public page), mega.nz (size through Mega's
-             public API; the name is encrypted, so it isn't kept), and any other URL (the file
+             drive.google.com (file name from the public page), mega.nz (size and name through Mega's
+             public API, the name decrypted with the key in the link), and any other URL (the file
              name, size and date the server gives, or, for a web page such as a forum topic, the
              files it links to on its own site, else the first Mega, MediaFire or Google Drive file
              link on it; a file on any other site, such as a runtime it asks players to install, is
              left out).
 
 A file whose name, size or date changed since the last run is downloaded once to work out its
-SHA-256 (GitHub gives it, and Mega files are encrypted, so neither is downloaded). Nothing is
+SHA-256 (GitHub gives it, so its files aren't downloaded). A Mega file is downloaded through Mega's API and decrypted
+with the key in its link (tools/fetch_release.py, which needs the cryptography package), and a Google Drive file past
+its virus-scan page, so both are hashed as players get them. A release seen before without a hash it can have now is
+hashed once. A mods-site post whose download button points at GitHub records where (points_to). Nothing is
 uploaded and nothing but GET requests is sent, one at a time, a second apart, with a generic
 User-Agent; robots.txt is read first for the mods sites.
 
@@ -43,6 +46,9 @@ then takes the newest release in registry/releases.json. Nothing is written.
 import datetime, hashlib, html, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request, urllib.robotparser
 
 import yaml  # pinned in requirements.txt
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # fetch_release.py sits beside this file
+import fetch_release  # noqa: E402  (MEGA download and decryption, as the "Analyse a tool" workflow fetches)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 REG = ROOT + 'registry/tools.json'
@@ -95,6 +101,18 @@ def sha256_of(url):
     return h.hexdigest(), n
 
 
+def mega_sha256(url, size):
+    """Downloads a MEGA file through MEGA's API, decrypted with the key in its link (fetch_release.py), into a folder
+    that is removed again; returns its name and SHA-256, or (None, None) when it is too big."""
+    import tempfile
+    if size and size > MAXHASH:
+        return None, None
+    with tempfile.TemporaryDirectory() as d:
+        path, sha = fetch_release.fetch(url, d)
+    time.sleep(1)
+    return os.path.basename(path), sha
+
+
 def name_of(url):
     return urllib.parse.unquote(urllib.parse.urlparse(url).path.rsplit('/', 1)[-1])
 
@@ -135,7 +153,12 @@ def from_mods_site(key, post):
                 rel = read_link(html.unescape(ext[0]))
                 rel['via'] = p['link']
                 return rel
-            return {'source': key, 'version': None, 'date': p['modified_gmt'][:10], 'url': p['link'], 'files': []}
+            # Or it points at GitHub (a release, the newest release or the repository): that place is read as GitHub,
+            # so only where it points is kept, for the tool's page to say so.
+            gh = re.findall(r'href="(https://github\.com/[\w.-]+/[\w.-]+(?:/releases(?:/[^"#?]*)?)?)/?"', t)
+            gh.sort(key=lambda u: '/releases' not in u)
+            return {'source': key, 'version': None, 'date': p['modified_gmt'][:10], 'url': p['link'], 'files': [],
+                    **({'points_to': html.unescape(gh[0])} if gh else {})}
         files = [{'source_url': links[0], 'date_gmt': p['modified_gmt']}]
     f = files[0]
     return {'source': key, 'version': None, 'date': f['date_gmt'][:10], 'url': p['link'],
@@ -162,8 +185,11 @@ def from_mediafire(url):
 def from_gdrive(url):
     t = get_text(url)
     name = re.search(r'<title>\s*(.+?)\s*-\s*Google Drive\s*</title>', t)
+    fid = re.search(r'/file/d/([\w-]+)', url)
+    # The file itself, past Drive's "can't scan this file for viruses" page (confirm=t), so it is hashed like any other.
+    direct = 'https://drive.usercontent.google.com/download?' + urllib.parse.urlencode({'id': fid.group(1), 'export': 'download', 'confirm': 't'}) if fid else None
     return {'source': 'drive.google.com', 'version': None, 'date': None, 'url': url,
-            'files': [{'name': html.unescape(name.group(1)) if name else None, 'size': None, 'sha256': None, 'url': None}]}
+            'files': [{'name': html.unescape(name.group(1)) if name else None, 'size': None, 'sha256': None, 'url': direct}]}
 
 
 def from_mega(url):
@@ -171,8 +197,12 @@ def from_mega(url):
     assert m, 'downloads: a Mega link must be a file link (mega.nz/file/...): ' + url
     r = get_json('https://g.api.mega.co.nz/cs', {'Content-Type': 'application/json'}, json.dumps([{'a': 'g', 'p': m.group(1)}]).encode())
     size = r[0].get('s') if isinstance(r[0], dict) else None
+    k = fetch_release.MEGA.match(url)
+    # The name is encrypted with the file's key, which the link carries; without a key neither name nor file can be read.
+    name = fetch_release.attrs(r[0]['at'], fetch_release.b64(k.group(2) or k.group(4)))['n'] if k and isinstance(r[0], dict) and 'at' in r[0] else None
+    # The link's key decrypts the file, so it is hashed as players get it (main); without a key it can't be.
     return {'source': 'mega.nz', 'version': None, 'date': None, 'url': url,
-            'files': [{'name': None, 'size': size, 'sha256': None, 'url': None}]}
+            'files': [{'name': name, 'size': size, 'sha256': None, 'url': url if k else None}]}
 
 
 def page_links(page, text):
@@ -254,6 +284,12 @@ def newer_than_card(slug, e, card, seen):
     return found
 
 
+def unhashed(prev, rel):
+    # A file the last run kept no hash for that can be hashed now (a MEGA link with its key, a Google Drive file),
+    # so a release seen before this was added gets its hash once.
+    return any(not f.get('sha256') for f in prev['files']) and any(f['url'] for f in rel['files'])
+
+
 def same_files(a, b):
     key = lambda r: [(f['name'], f['size']) for f in r['files']] + [r.get('date'), r.get('version')]
     return key(a) == key(b)
@@ -299,14 +335,17 @@ def main():
             read_any.add(slug)
             if rel is None:
                 continue
-            if prev and same_files(prev, rel):
+            if prev and same_files(prev, rel) and not unhashed(prev, rel) and prev.get('points_to') == rel.get('points_to'):
                 seen[place] = prev  # unchanged: keep its hashes and the date it was first seen
                 continue
             for f in rel['files']:
-                if not f['sha256'] and f['url'] and rel['source'] not in ('mega.nz',):
+                if not f['sha256'] and f['url']:
                     try:
-                        f['sha256'], n = sha256_of(f['url'])
-                        f['size'] = f['size'] or n
+                        if rel['source'] == 'mega.nz':
+                            f['name'], f['sha256'] = mega_sha256(f['url'], f['size'])
+                        else:
+                            f['sha256'], n = sha256_of(f['url'])
+                            f['size'] = f['size'] or n
                     except Exception as x:
                         failed.append((slug, place, '%s (%s, hashing %s): %s' % (slug, place, f['name'], x)))
             rel['seen'] = TODAY

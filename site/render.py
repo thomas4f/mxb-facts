@@ -268,8 +268,6 @@ def write_pages(SITE):
     _rel = json.load(open(_root + 'registry/releases.json'))['tools']
     _mm = {k: json.load(open(_root + f'registry/{k}.json'))['tools'] for k in ('mxb-mods', 'gpb-mods')}
     _site = {'MX Bikes': ('mxb-mods', 'mxb-mods.com'), 'GP Bikes': ('gpb-mods', 'gpb-mods.com')}
-    # MOCK ONLY: where a mods-site download button points, which releases_fetch.py would record as a new field ("points_to").
-    _points = {'frost-converter': ('GitHub\'s newest release', 'https://github.com/Frostn1/frost-converter/releases/latest')}
     def _day(d):
         import datetime
         return datetime.date.fromisoformat(d).strftime('%d %b %Y').lstrip('0') if d else None
@@ -289,11 +287,20 @@ def write_pages(SITE):
             rows = [('Listed as', f'[{title}]({post["link"]})'), ('Updated', _day(post['updated']))]
             r = rel.get(k, {}); fh = {(f.get('sha256') or '').lower() for f in r.get('files', [])} - {''}
             st = None
-            if slug in _points:
-                w, u = _points[slug]; rows.append(('Download', f'Links to [{w}]({u})'))
-                gh = rel.get('github', {}); st = 'same' if bare(gh.get('version')) == bare(c['version']) or {(f.get('sha256') or '').lower() for f in gh.get('files', [])} & hashes else 'newer'
+            pt = r.get('points_to')
+            if pt:
+                repo = '/'.join(pt.split('/')[3:5]); other = repo.lower() != (reg['github'] or '').lower()
+                latest = '/releases/latest' in pt
+                m = None if latest else re.search(r'/releases/(?:tag|download)/([^/]+)', pt)
+                what = f'release {m.group(1)}' if m else 'newest release' if latest else 'releases' if '/releases' in pt else 'repository'
+                where = f'the {repo} {what} on GitHub' if other else f"GitHub's {what}" if latest else f'GitHub {what}' if m else f'the GitHub {what}'
+                rows.append(('Download', f'Links to [{where}]({pt})'))
+                gh = rel.get('github', {}); tag = m.group(1) if m else gh.get('version')
+                st = 'newer' if other else 'same' if bare(tag) == bare(c['version']) or (not m and {(f.get('sha256') or '').lower() for f in gh.get('files', [])} & hashes) else 'newer'
+                if m and not other and st == 'newer': st = 'older'
             elif fh:
-                f = next(f for f in r['files'] if f.get('sha256')); host = {'mediafire': 'MediaFire'}.get(r['source'], name)
+                f = next(f for f in r['files'] if f.get('sha256'))
+                host = {'mediafire': 'MediaFire', 'mega.nz': 'Mega', 'drive.google.com': 'Google Drive'}.get(r['source'], name)
                 rows.append(('Download', f'`{f["name"]}` on {host}')); st = 'same' if fh & hashes else 'newer'
             elif r.get('source') == 'mega.nz':
                 rows.append(('Download', 'A file on Mega')); st = 'cant'
@@ -328,7 +335,6 @@ def write_pages(SITE):
             or next((p for p in ps if p['name'] == 'GitHub' and 'rows' in p and 'github.com' in vt), None) \
             or next((p for p in ps if 'rows' in p and p['name'].endswith('mods.com') and ('page' in vt or 'pages' in vt)), None)
         hp = next((f['text'] for f in c['facts'] if f['label'] == 'Homepage'), 'None found')
-        ps.append({'name': 'Homepage', 'none': 'None found'} if hp == 'None found' else {'name': 'Homepage', 'rows': [('Site', hp)], 'state': None})
         if src:
             if src.get('state') == 'newer' and src.get('version'): src['also'] = src['version']
             src['state'] = 'from'
@@ -336,7 +342,7 @@ def write_pages(SITE):
         for p in ps:
             if p.get('state') == 'newer' and p.get('version'): p['newer'] = p['version']
         top = [f for f in c['files'] if not f.get('inside')]
-        return {'places': ps, 'src': src['name'] if src else None, 'files': top}
+        return {'places': ps, 'src': src['name'] if src else None, 'files': top, 'homepage': None if hp == 'None found' else hp}
     env.globals['places_of'] = places_of
 
     # Where each card lives, so a link to a card file id (an old "#<card>" or "#<tool>" address included) finds its page.

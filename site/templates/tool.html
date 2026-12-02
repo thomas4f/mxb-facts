@@ -47,13 +47,14 @@
 {% set P = places_of(t, c) %}
 <div class="box about v2">
 <p class="covers">This card covers <b>{{ c.version }}</b>: {% for f in P.files[:2] %}<code>{{ f.name }}</code>{{ ', ' if not loop.last }}{% endfor %}{% if P.files | length > 2 %} and {{ P.files | length - 2 }} more{% endif %}{% if P.src %}, from {{ P.src }}{% endif %}. <a href="#release">Files and hashes</a></p>
+{% if P.homepage %}<p class="covers hp"><span class="muted">Homepage</span> {{ P.homepage | mdi }}</p>{% endif %}
 <div class="srcs" style="--n: {{ P.places | length }}">
 {% for s in P.places %}
   <section class="src{% if s.none is defined %} none{% endif %}"><div class="sh"><h3>{{ s.name }}</h3>
-  {% if s.none is defined %}{% elif s.state == 'from' %}<span class="tags2"><span class="tag from">Analysed from here</span>{% if s.also is defined %}<span class="tag nw">Newer here: {{ s.also }}</span>{% endif %}</span>{% elif s.state == 'same' %}<span class="tag">Same as analysed</span>{% elif s.state == 'newer' %}<span class="tag nw">{% if s.newer is defined %}Newer here: {{ s.newer }}{% else %}Not the release analysed{% endif %}</span>{% elif s.state == 'cant' %}<span class="tag">Can't be matched</span>{% elif s.state == 'unknown' %}<span class="tag">Not matched yet</span>{% endif %}</div>
+  {% if s.none is defined %}{% elif s.state == 'from' %}<span class="tags2"><span class="tag from">Analysed from here</span>{% if s.also is defined %}<span class="tag nw">Newer here: {{ s.also }}</span>{% endif %}</span>{% elif s.state == 'same' %}<span class="tag">Same as analysed</span>{% elif s.state == 'newer' %}<span class="tag nw">{% if s.newer is defined %}Newer here: {{ s.newer }}{% else %}Not the release analysed{% endif %}</span>{% elif s.state == 'older' %}<span class="tag nw">Links a different release</span>{% elif s.state == 'cant' %}<span class="tag">Not hashed yet</span>{% elif s.state == 'unknown' %}<span class="tag">Not matched yet</span>{% endif %}</div>
   {% if s.none is defined %}<p class="muted">{{ s.none }}</p>{% else %}
   <dl class="facts">{% for l, v in s.rows %}<dt>{{ l }}</dt><dd>{{ v | mdi }}</dd>{% endfor %}</dl>
-  {% if s.state == 'cant' %}<p class="muted sm">Mega keeps files encrypted, so its file can't be hashed.</p>{% endif %}{% endif %}</section>
+  {% if s.state == 'cant' %}<p class="muted sm">The daily check doesn't hash Mega files yet.</p>{% endif %}{% endif %}</section>
 {% endfor %}
 </div>
 </div>
@@ -70,7 +71,7 @@
   <section class="src"><h3>{{ s.name }}</h3>
   {% if s.none is defined %}<p class="muted">{{ s.none }}</p>{% else %}
   <dl class="facts">{% for l, v in s.rows %}<dt>{{ l }}</dt><dd>{{ v | mdi }}</dd>{% endfor %}</dl>
-  <p class="srcst">{% if s.state == 'same' %}<span class="tag same">Same as analysed</span>{% elif s.state == 'newer' %}<span class="tag nw">Not the release analysed</span>{% elif s.state == 'cant' %}<span class="tag cant">Can't be matched (Mega keeps files encrypted)</span>{% else %}<span class="tag cant">Not matched yet</span>{% endif %}</p>
+  <p class="srcst">{% if s.state == 'same' %}<span class="tag same">Same as analysed</span>{% elif s.state == 'newer' %}<span class="tag nw">Not the release analysed</span>{% elif s.state == 'cant' %}<span class="tag cant">Not hashed yet</span>{% else %}<span class="tag cant">Not matched yet</span>{% endif %}</p>
   {% endif %}</section>
 {% endfor %}
 </div>
