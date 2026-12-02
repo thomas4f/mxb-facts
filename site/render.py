@@ -339,8 +339,7 @@ def write_pages(SITE):
         for p in places:  # a mods page that links GitHub's newest release says what GitHub's tile says
             if p['state'] == 'follows':
                 p['state'], p['version'] = gh_state
-        hp = next((f['text'] for f in c['facts'] if f['label'] == 'Homepage'), 'None found')
-        return {'places': places, 'missing': missing, 'homepage': None if hp == 'None found' else hp,
+        return {'places': places, 'missing': missing,
                 'files': [f for f in c['files'] if not f.get('inside')]}
     env.globals['places_of'] = places_of
 
