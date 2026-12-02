@@ -301,7 +301,10 @@ def write_pages(SITE):
             elif hashes_of(src):
                 st = place_state(hashes_of(src), ours, c['version'], c['analysed_iso'], src.get('date'))
             else:
-                st = ('tried', None) if any(f.get('hash_tried') for f in src.get('files', [])) else ('unknown', None)
+                # Nothing to compare: the row says why.
+                st = ('unknown', None)
+                tried = any(f.get('hash_tried') for f in src.get('files', []))
+                rows.append(('File', "couldn't be downloaded to compare" if tried else 'not compared yet' if src.get('files') else 'no download we could read'))
             places.append({'name': name, 'rows': rows, 'state': st[0], 'version': st[1]})
         if reg.get('github'):
             src = rel.get('github', {}); v = src.get('version')
@@ -309,6 +312,8 @@ def write_pages(SITE):
             rows = [('Repository', ghtext)]
             if v:
                 rows.append(('Newest release', (f'[{v}]({src["url"]})' if src.get('url') else v) + (f', {day(src["date"])}' if src.get('date') else '')))
+            if not v:
+                rows.append(('Newest release', 'none published'))
             st = place_state(hashes_of(src), ours, c['version'], c['analysed_iso'], src.get('date'), v) if v else ('unknown', None)
             places.append({'name': 'GitHub', 'rows': rows, 'state': st[0], 'version': st[1]})
             gh_state = st

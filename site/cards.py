@@ -123,27 +123,40 @@ def pending_versions(card_versions, newest_card_iso, sources):
         if v in card_versions or bare_version(v) in card_versions: continue
         out|={v,bare_version(v)}
     return sorted(out)
+def version_order(a, b):
+    # -1, 0 or 1 when two version numbers compare by their numbers (1.10 after 1.9), else None (no digits in one of them).
+    x,y=[int(n) for n in re.findall(r'\d+',bare_version(a))],[int(n) for n in re.findall(r'\d+',bare_version(b))]
+    if not x or not y: return None
+    return (x>y)-(x<y)
 def place_state(hashes, ours, card_version, analysed_iso, date, v=None):
-    # A place's status on a tool page ("Where it's published"), against one card. Same when every hashed file is one the
-    # card lists, or when some are and its version tag is the card's (a release can carry a file the card doesn't list, such
-    # as a checksum); any other hashed release is newer when dated after the card's analysis (as newer_releases), else
-    # different. Without hashes only the version tag is known: equal to the card's is the same number, not the same files.
-    if hashes and (hashes<=ours or (hashes&ours and v is not None and bare_version(v)==bare_version(card_version))): return ('same',None)
-    if not hashes and v is None: return ('unknown',None)
-    if not hashes and bare_version(v)==bare_version(card_version): return ('same_tag',None)
-    return ('newer' if (date or '')>analysed_iso else 'other', bare_version(v) if v else None)
+    # A place's status on a tool page ("Where it's published"): one question, how its release compares with the one this
+    # card analysed. Hashes decide first: every hashed file one the card lists (or some, under the card's version, beside a
+    # file the card doesn't list such as a checksum) is the same; other files are newer when dated after the analysis (as
+    # newer_releases), else older. Without hashes the version decides: the card's own version is the release it names, and
+    # another compares by its numbers. Nothing to compare is "can't tell". Returns (state, version shown or None).
+    vb=bare_version(v) if v else None
+    if hashes:
+        if hashes<=ours or (hashes&ours and vb==bare_version(card_version)): return ('same',None)
+        return ('newer' if (date or '')>analysed_iso else 'older', vb)
+    if v is None: return ('unknown',None)
+    o=version_order(v,card_version)
+    if vb==bare_version(card_version) or o==0: return ('same',None)
+    if o is None: return ('newer',vb) if (date or '')>analysed_iso else ('unknown',None)
+    return ('newer' if o>0 else 'older', vb)
 def link_state(urls, repo, card_version):
-    # A mods page with no file of its own whose download buttons link GitHub (releases_fetch.py, points_to). Each button: in
-    # another repository, a fact either way; in the tool's own, the newest release follows GitHub's status, a release tag
-    # says its number, and a bare repository or release list says nothing about which release. The page as a whole says the
-    # most any one button shows: the card's number, then GitHub's newest, then another tag, then nothing, then elsewhere.
+    # A mods page with no file of its own whose download buttons link GitHub (releases_fetch.py, points_to), compared as
+    # place_state does by the release each button names: GitHub's newest release takes the GitHub tile's status ("follows"),
+    # a release tag compares by its version; another repository or a bare repository names no release. The page says the
+    # most any one button shows.
     def one(url):
-        if '/'.join(url.split('/')[3:5]).lower()!=(repo or '').lower(): return ('elsewhere',None)
+        if '/'.join(url.split('/')[3:5]).lower()!=(repo or '').lower(): return ('unknown',None)
         if '/releases/latest' in url: return ('follows',None)
         m=re.search(r'/releases/(?:tag|download)/([^/]+)',url)
         if not m: return ('unknown',None)
-        return ('same_tag',None) if bare_version(m[1])==bare_version(card_version) else ('other',bare_version(m[1]))
-    order=['same_tag','follows','other','unknown','elsewhere']
+        o=version_order(m[1],card_version)
+        if o is None: return ('unknown',None)
+        return ('same',None) if o==0 else ('newer' if o>0 else 'older',bare_version(m[1]))
+    order=['same','follows','newer','older','unknown']
     return min((one(u) for u in urls), key=lambda st: order.index(st[0]))
 def button_links(urls, repo):
     # What a mods page's download buttons point at (points_to), in words, for its tile: each GitHub release by its number,
