@@ -339,8 +339,7 @@ def write_pages(SITE):
         for p in places:  # a mods page that links GitHub's newest release says what GitHub's tile says
             if p['state'] == 'follows':
                 p['state'], p['version'] = gh_state
-        return {'places': places, 'missing': missing,
-                'files': [f for f in c['files'] if not f.get('inside')]}
+        return {'places': places, 'missing': missing}
     env.globals['places_of'] = places_of
 
     # Where each card lives, so a link to a card file id (an old "#<card>" or "#<tool>" address included) finds its page.

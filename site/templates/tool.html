@@ -43,19 +43,20 @@
 </div>
 {% endif %}
 
-{# Which release this card covers and where the tool is published now: one tile per place (render.py, places_of), its
-   status from the hashes or the release tag, stacked on a phone. #}
+{# Where the tool is published now: one tile per place (render.py, places_of), its status from the hashes or the release tag,
+   stacked on a phone. Folded from the start: the newer-release notice above links here, which opens it. #}
 {% set P = places_of(t, c) %}
-<div class="box where" id="where">
-<p class="covers">This card covers <b>{{ c.version }}</b>: {% for f in P.files[:2] %}<code>{{ f.name }}</code>{{ ', ' if not loop.last }}{% endfor %}{% if P.files | length > 2 %} and {{ P.files | length - 2 }} more{% endif %}. <a href="#release">Files and hashes</a></p>
+{% call fold('where', "Where it's published", note='' ~ P.places | length ~ ' place' ~ ('s' if P.places | length != 1 else ''), h='h2') %}
+<div class="where">
 {% if P.places %}<div class="srcs" style="--n: {{ P.places | length }}">
 {% for s in P.places %}
   <section class="src"><div class="sh"><h3>{{ s.name }}</h3>{{ place_state(s) }}</div>
   <dl class="facts">{% for l, v in s.rows %}<dt>{{ l }}</dt><dd>{{ v | mdi }}</dd>{% endfor %}</dl></section>
 {% endfor %}
 </div>{% endif %}
-{% if P.missing %}<p class="covers none muted">No {{ P.missing | join(' or ') }} found.</p>{% endif %}
+{% if P.missing %}<p class="none muted">No {{ P.missing | join(' or ') }} found.</p>{% endif %}
 </div>
+{% endcall %}
 
 <h2 class="h2" id="key">Ten key answers</h2>
 <div class="keys">
