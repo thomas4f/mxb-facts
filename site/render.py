@@ -278,13 +278,15 @@ def write_pages(SITE):
         hashes = {f['sha256'].lower() for f in c['files']}
         bare = lambda v: v[1:] if v and v[:1] in 'vV' and v[1:2].isdigit() else v
         out = []
-        for g in c['games']:
-            k, name = _site[g]
+        # Every mods site the registry ties to the tool, plus the mods site of each game the card names (to say there is none).
+        keys = [k for k, _n in _site.values() if (reg.get(k) or {}).get('post') or any(_site[g][0] == k for g in c['games'])]
+        for k in keys:
+            name = next(n for kk, n in _site.values() if kk == k)
             post = _mm[k].get(slug)
             if not post:
                 out.append({'name': name, 'none': 'No page found'}); continue
-            rows = [('Page', f'[{post["link"].split("://")[1].rstrip("/")}]({post["link"]})'),
-                    ('Listed as', post['title']), ('Updated', _day(post['updated']))]
+            title = post['title'].replace('[', '(').replace(']', ')')
+            rows = [('Listed as', f'[{title}]({post["link"]})'), ('Updated', _day(post['updated']))]
             r = rel.get(k, {}); fh = {(f.get('sha256') or '').lower() for f in r.get('files', [])} - {''}
             st = None
             if slug in _points:
@@ -298,10 +300,15 @@ def write_pages(SITE):
             else:
                 st = 'unknown'
             out.append({'name': name, 'rows': rows, 'state': st})
+        if slug == 'dazteamracing-server-manager' and os.environ.get('MOCK_EXAMPLE'):
+            out.append({'name': 'GitHub', 'rows': [('Repository', '[server-manager](https://github.com/)'), ('Owner', '[example-owner](https://github.com/)'),
+                        ('Newest release', '[v2.4.36](https://github.com/), 30 Nov 2026')], 'state': 'same'}); return out
         if reg['github']:
             gh = rel.get('github', {}); v = gh.get('version')
             ghtext = next((f['text'] for f in c['facts'] if f['label'] == 'GitHub'), f'[{reg["github"]}](https://github.com/{reg["github"]})')
-            rows = [('Repository', ghtext), ('Author', f'[{reg["github"].split("/")[0]}](https://github.com/{reg["github"].split("/")[0]})')]
+            ghtext = re.sub(r'\[[^\]/]+/([^\]]+)\]\(', r'[\1](', ghtext)  # the repo's name as the link; its owner has a row of its own
+            own = reg['github'].split('/')[0]
+            rows = [('Repository', ghtext), ('Owner', f'[{own}](https://github.com/{own})')]
             if v: rows.append(('Newest release', f'[{v}]({gh["url"]}), {_day(gh["date"])}'))
             fh = {(f.get('sha256') or '').lower() for f in gh.get('files', [])} - {''}
             st = 'same' if (bare(v) == bare(c['version']) or fh & hashes) else 'newer'
