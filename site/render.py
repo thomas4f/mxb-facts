@@ -310,7 +310,7 @@ def write_pages(SITE):
                 if any(mods_sites[g][0] == k for g in c['games']):
                     missing.append(name + ' page')
                 continue
-            rows = [('Page title', f'[“{escape_md(post["title"])}”]({post["link"]})'), ('Updated', day(post['updated']))]
+            rows = [('Page title', f'[{escape_md(post["title"])}]({post["link"]})'), ('Updated', day(post['updated']))]
             src = rel.get(k, {}); pt = src.get('points_to')
             if pt:
                 repo = '/'.join(pt.split('/')[3:5])
