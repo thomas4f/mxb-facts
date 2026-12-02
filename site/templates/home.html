@@ -9,6 +9,16 @@
   <p class="ainote"><strong>Made by AI.</strong> {{ SITE.ai_short | mdi }}</p>
 </section>
 
+{# Where things stand: a snapshot counted from every tool's newest card (render.py, state_of_tools), dated, saying what it
+   doesn't cover. A fold like Compare's picker: open to start with; folding it is remembered until the numbers change. #}
+{% set s = STATE_OF_TOOLS %}
+<details class="fold sot" id="sot" data-key="{{ s.key }}" open><summary><span class="ft">As of {{ s.date }}</span></summary><div class="body pad">
+  <p>{% if s.malware %}{{ s.malware }} of the {{ s.analysed }} of {{ s.tools }} tools whose licence allows analysis showed signs of malware{% else %}No signs of malware in the {{ s.analysed }} of {{ s.tools }} tools whose licence allows analysis{% endif %}.
+  By default, {{ s.sends_data }} send data about you and {{ s.game_memory }} change the game's code or memory.
+  Only the releases listed below are covered; tools published anywhere else haven't been analysed.</p>
+</div></details>
+<script>try { if (localStorage.getItem('sot') === JSON.stringify(document.getElementById('sot').dataset.key)) document.getElementById('sot').open = false } catch {}</script>
+
 <h2 class="sec-h" id="tools">Tools</h2>
 <div class="controls">
   <input type="search" id="q" placeholder="Search tools, authors, findings" aria-label="Search the tools">

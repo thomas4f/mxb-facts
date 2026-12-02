@@ -92,6 +92,23 @@ def complete(c, html):
         assert len(re.findall(pat, html)) == n, f'{c["card"]}: the page shows {len(re.findall(pat, html))} {what}, the card has {n}'
 
 
+def state_of_tools(IX, CARDS):
+    # The tools list's banner: a snapshot of what every tool's newest card answers, counted here from the feed so it can't go
+    # stale, and only what those answers show by default (rule 5). The words are in home.html; nothing here judges.
+    newest = [CARDS[t['latest']['card']] for t in IX['tools']]
+    ans = lambda c, q: next(a for a in c['answers'] if a['id'] == q)
+    by_default = lambda c, q: ans(c, q)['state'] in ('concern', 'major')
+    analysed = [c for c in newest if ans(c, 'P9')['state'] != 'na']
+    date = max(t['latest']['analysed_iso'] for t in IX['tools'])
+    return {'tools': len(newest), 'analysed': len(analysed),
+            'malware': sum(1 for c in analysed if ans(c, 'P9')['verdict'] == 'Yes'),
+            'sends_data': sum(1 for c in analysed if by_default(c, 'D2')),
+            'game_memory': sum(1 for c in analysed if by_default(c, 'G2')),
+            'date': next(t['latest']['analysed'] for t in IX['tools'] if t['latest']['analysed_iso'] == date),
+            # Folding it lasts until these numbers change: a new card opens it again.
+            'key': f"{date}-{len(newest)}"}
+
+
 def write_pages(SITE):
     feed = SITE + 'api/v1/'
     IX = json.load(open(feed + 'index.json'))
@@ -192,7 +209,7 @@ def write_pages(SITE):
     ver['icons.css'] = digest(icons_css.encode())
     env.globals['asset'] = lambda f: f'assets/{f}?v={ver[f]}'
     env.globals.update(copy_block=copy_block, WORDMARK=Markup(wordmark_html()), HERO_LOGO=Markup(hero_html()), DARK=DARK, mark=mark, answer_mark=answer_mark, changed_marks=changed_marks, tag=tag, IX=IX, SITE=SITEJ, STATES=STATES, LEGEND_ORDER=LEGEND_ORDER, AREAS=AREAS,
-                       area_name={a['id']: a['name'] for a in AREAS}, money={m['label']: m for m in IX['money']})
+                       area_name={a['id']: a['name'] for a in AREAS}, money={m['label']: m for m in IX['money']}, STATE_OF_TOOLS=state_of_tools(IX, CARDS))
 
     out = SITE
     def page(path, tpl, depth, **kw):
