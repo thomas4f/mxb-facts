@@ -33,6 +33,9 @@
   }
 
   // The tools list: search, category, game and sort, all on the cards' own data; nothing is drawn here.
+  // Where things stand (home page): folding it is remembered until its numbers change (data-key), when a new card opens it again.
+  var sot = $('#sot');
+  if (sot) sot.addEventListener('toggle', function () { store.set('sot', sot.open ? null : sot.dataset.key); });
   var grid = $('#tools-grid');
   var S = { q: '', cat: '', game: '', sort: 'date' };
   // The game and category filters live in the address too (?game=…&cat=…), so a tool page's path can link to them and a
