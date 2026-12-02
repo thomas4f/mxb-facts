@@ -43,20 +43,18 @@
 </div>
 {% endif %}
 
-{# Where the tool is published now: one tile per place (render.py, places_of), its status from the hashes or the release tag,
-   stacked on a phone. Folded from the start: the newer-release notice above links here, which opens it. #}
+{# Where the tool is published now: a fold per place (render.py, places_of), its status from the hashes or the release tag
+   beside its name, so it reads while folded, like an area's score. #}
 {% set P = places_of(t, c) %}
-{% call fold('where', "Where it's published", note='' ~ P.places | length ~ ' place' ~ ('s' if P.places | length != 1 else ''), h='h2') %}
-<div class="where">
-{% if P.places %}<div class="srcs" style="--n: {{ P.places | length }}">
+<h2 class="h2" id="where">Where it's published</h2>
+<div class="stack tight">
 {% for s in P.places %}
-  <section class="src"><div class="sh"><h3>{{ s.name }}</h3>{{ place_state(s) }}</div>
-  <dl class="facts">{% for l, v in s.rows %}<dt>{{ l }}</dt><dd>{{ v | mdi }}</dd>{% endfor %}</dl></section>
-{% endfor %}
-</div>{% endif %}
-{% if P.missing %}<p class="none muted">No {{ P.missing | join(' or ') }} found.</p>{% endif %}
-</div>
+{% call fold('where-' ~ (s.name | lower | replace('.', '-')), s.name, place_state(s), h='h3') %}
+<div><dl class="facts">{% for l, v in s.rows %}<dt>{{ l }}</dt><dd>{{ v | mdi }}</dd>{% endfor %}</dl></div>
 {% endcall %}
+{% endfor %}
+{% if P.missing %}<p class="muted">No {{ P.missing | join(' or ') }} found.</p>{% endif %}
+</div>
 
 <h2 class="h2" id="key">Ten key answers</h2>
 <div class="keys">
