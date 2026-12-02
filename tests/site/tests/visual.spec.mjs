@@ -8,9 +8,9 @@ for (const [name, url] of PAGES) {
     await page.goto(url);
     await page.evaluate(() => document.fonts.ready);
     // What "Where it's published" says, and how many rows it has, comes from the daily inventory (registry/releases.json):
-    // its height is fixed and its tiles masked, so the page around it is still compared; its statuses are pinned by
+    // its height is fixed and the box masked, so the page around it is still compared; its statuses are pinned by
     // tests/test_build.py.
     await page.addStyleTag({ content: '.box.where { height: 160px; overflow: hidden }' });
-    await expect(page).toHaveScreenshot(`${name}.png`, { mask: [page.locator('.where .src')] });
+    await expect(page).toHaveScreenshot(`${name}.png`, { mask: [page.locator('.box.where')] });
   });
 }
