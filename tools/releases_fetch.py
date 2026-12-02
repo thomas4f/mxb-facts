@@ -86,6 +86,9 @@ def sha256_of(url):
     """Downloads a file once and returns its SHA-256 and size, or (None, size) when it is too big."""
     h, n = hashlib.sha256(), 0
     with request(url) as r:
+        # A web page where a file was expected (Google Drive's quota or access page, a host's error page) is no release
+        # file: hashing it would read as a newer release.
+        assert not r.headers.get('Content-Type', '').startswith('text/html'), 'a web page came back instead of the file'
         size = int(r.headers.get('Content-Length') or 0)
         if size > MAXHASH:
             return None, size
@@ -103,14 +106,14 @@ def sha256_of(url):
 
 def mega_sha256(url, size):
     """Downloads a MEGA file through MEGA's API, decrypted with the key in its link (fetch_release.py), into a folder
-    that is removed again; returns its name and SHA-256, or (None, None) when it is too big."""
+    that is removed again; returns its SHA-256, or None when it is too big. Its name stays the one from_mega read."""
     import tempfile
     if size and size > MAXHASH:
-        return None, None
+        return None
     with tempfile.TemporaryDirectory() as d:
-        path, sha = fetch_release.fetch(url, d)
+        _path, sha = fetch_release.fetch(url, d)
     time.sleep(1)
-    return os.path.basename(path), sha
+    return sha
 
 
 def name_of(url):
@@ -285,14 +288,19 @@ def newer_than_card(slug, e, card, seen):
 
 
 def unhashed(prev, rel):
-    # A file the last run kept no hash for that can be hashed now (a MEGA link with its key, a Google Drive file),
-    # so a release seen before this was added gets its hash once.
-    return any(not f.get('sha256') for f in prev['files']) and any(f['url'] for f in rel['files'])
+    # A file the last run kept no hash for, and never tried to hash, that can be hashed now (a MEGA link with its key, a
+    # Google Drive file): a release seen before this was added gets its hash once. A file that was tried (too big, or
+    # the download failed) is only tried again when its name, size or date changes.
+    return any(not f.get('sha256') and not f.get('hash_tried') for f in prev['files']) and any(f['url'] for f in rel['files'])
 
 
 def same_files(a, b):
-    key = lambda r: [(f['name'], f['size']) for f in r['files']] + [r.get('date'), r.get('version')]
-    return key(a) == key(b)
+    # The same release when the files match by name and size, and the date and version match. A reader that gives no
+    # size or name (Google Drive gives no size) compares only what it gives, so a size the hashing added stays equal.
+    fa, fb = a['files'], b['files']
+    if len(fa) != len(fb) or (a.get('date'), a.get('version')) != (b.get('date'), b.get('version')):
+        return False
+    return all((y['name'] is None or x['name'] == y['name']) and (y['size'] is None or x['size'] == y['size']) for x, y in zip(fa, fb))
 
 
 def main():
@@ -342,12 +350,14 @@ def main():
                 if not f['sha256'] and f['url']:
                     try:
                         if rel['source'] == 'mega.nz':
-                            f['name'], f['sha256'] = mega_sha256(f['url'], f['size'])
+                            f['sha256'] = mega_sha256(f['url'], f['size'])
                         else:
                             f['sha256'], n = sha256_of(f['url'])
                             f['size'] = f['size'] or n
                     except Exception as x:
                         failed.append((slug, place, '%s (%s, hashing %s): %s' % (slug, place, f['name'], x)))
+                    if not f['sha256']:
+                        f['hash_tried'] = TODAY  # too big or failed: tried again only when the file changes (unhashed)
             rel['seen'] = TODAY
             seen[place] = rel
             if prev:

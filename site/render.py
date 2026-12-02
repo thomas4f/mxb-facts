@@ -5,7 +5,7 @@ something the feed doesn't say.
 
 Usage: from build.py, write_pages(SITE) after the feed is written.
 """
-import hashlib, json, os, re, shutil
+import datetime, hashlib, json, os, re, shutil
 from xml.sax.saxutils import escape as xesc
 import markdown
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
@@ -261,88 +261,93 @@ def write_pages(SITE):
     NEWER = {t['id']: next((n for n in t['newer'] if n['version']), t['newer'][0] if t['newer'] else None) for t in IX['tools']}
     env.globals['newer_of'] = NEWER.get
 
-    # Where the tool is published, one entry per place (MOCK): each game's mods site, then GitHub. Each says what that place
-    # offers now, as the inventory last saw it, and whether that is what this card analysed (by SHA-256 or release tag).
-    _root = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
-    _reg = json.load(open(_root + 'registry/tools.json'))
-    _rel = json.load(open(_root + 'registry/releases.json'))['tools']
-    _mm = {k: json.load(open(_root + f'registry/{k}.json'))['tools'] for k in ('mxb-mods', 'gpb-mods')}
-    _site = {'MX Bikes': ('mxb-mods', 'mxb-mods.com'), 'GP Bikes': ('gpb-mods', 'gpb-mods.com')}
-    def _day(d):
-        import datetime
+    # Where the tool is published (the tool page's "Where it's published" box): one tile per place that offers it, each
+    # mods site the registry ties to it, then GitHub, as the daily inventory (registry/releases.json) last saw it. A
+    # tile's status says only what the hashes or the release tag show against this card's files and version, never
+    # which place the card's files came from (the card's Version row says that, in "The release analysed").
+    reg_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/registry/'
+    def load(f):
+        with open(reg_dir + f) as fh:
+            return json.load(fh)
+    rels = load('releases.json')['tools']
+    mm = {k: load(f'{k}.json')['tools'] for k in ('mxb-mods', 'gpb-mods')}
+    reg_all = load('tools.json')
+    mods_sites = {'MX Bikes': ('mxb-mods', 'mxb-mods.com'), 'GP Bikes': ('gpb-mods', 'gpb-mods.com')}
+    hosts = {'mediafire': 'MediaFire', 'mega.nz': 'Mega', 'drive.google.com': 'Google Drive'}
+
+    def escape_md(t):
+        return t.replace('[', '\\[').replace(']', '\\]')
+
+    def bare(v):
+        return v[1:] if v and v[:1] in 'vV' and v[1:2].isdigit() else v
+
+    def day(d):
         return datetime.date.fromisoformat(d).strftime('%d %b %Y').lstrip('0') if d else None
-    def sources_of(t, c):
-        slug = t['id']; reg = _reg[slug]; rel = _rel.get(slug, {})
-        hashes = {f['sha256'].lower() for f in c['files']}
-        bare = lambda v: v[1:] if v and v[:1] in 'vV' and v[1:2].isdigit() else v
-        out = []
-        # Every mods site the registry ties to the tool, plus the mods site of each game the card names (to say there is none).
-        keys = [k for k, _n in _site.values() if (reg.get(k) or {}).get('post') or any(_site[g][0] == k for g in c['games'])]
-        for k in keys:
-            name = next(n for kk, n in _site.values() if kk == k)
-            post = _mm[k].get(slug)
+
+    def hashes_of(src):
+        return {(f.get('sha256') or '').lower() for f in src.get('files', [])} - {''}
+
+    def release_state(src, c, ours, v=None):
+        # Same when a file's SHA-256 is one this card lists; else newer when dated after this card's analysis (the
+        # "newer release" rule, site/cards.py), else a different release; without hashes, the release tag decides.
+        hs = hashes_of(src)
+        if hs:
+            if hs & ours:
+                return ('same', None)
+        elif v is None or bare(v) != bare(c['version']):
+            return ('unknown', None) if v is None else ('other', v)
+        else:
+            return ('same', None)
+        return ('newer' if (src.get('date') or '') > c['analysed_iso'] else 'other', bare(v) if v else None)
+
+    def places_of(t, c):
+        slug = t['id']; reg = reg_all[slug]; rel = rels.get(slug, {})
+        ours = {f['sha256'].lower() for f in c['files']}
+        places, missing = [], []
+        for k, name in mods_sites.values():
+            post = mm[k].get(slug)
             if not post:
-                out.append({'name': name, 'none': 'No page found'}); continue
-            title = post['title'].replace('[', '(').replace(']', ')')
-            rows = [('Listed as', f'[{title}]({post["link"]})'), ('Updated', _day(post['updated']))]
-            r = rel.get(k, {}); fh = {(f.get('sha256') or '').lower() for f in r.get('files', [])} - {''}
-            st = None
-            pt = r.get('points_to')
+                if any(mods_sites[g][0] == k for g in c['games']):
+                    missing.append(name + ' page')
+                continue
+            rows = [('Page title', f'[“{escape_md(post["title"])}”]({post["link"]})'), ('Updated', day(post['updated']))]
+            src = rel.get(k, {}); pt = src.get('points_to')
             if pt:
-                repo = '/'.join(pt.split('/')[3:5]); other = repo.lower() != (reg['github'] or '').lower()
-                latest = '/releases/latest' in pt
-                m = None if latest else re.search(r'/releases/(?:tag|download)/([^/]+)', pt)
-                what = f'release {m.group(1)}' if m else 'newest release' if latest else 'releases' if '/releases' in pt else 'repository'
-                where = f'the {repo} {what} on GitHub' if other else f"GitHub's {what}" if latest else f'GitHub {what}' if m else f'the GitHub {what}'
-                rows.append(('Download', f'Links to [{where}]({pt})'))
-                gh = rel.get('github', {}); tag = m.group(1) if m else gh.get('version')
-                st = 'newer' if other else 'same' if bare(tag) == bare(c['version']) or (not m and {(f.get('sha256') or '').lower() for f in gh.get('files', [])} & hashes) else 'newer'
-                if m and not other and st == 'newer': st = 'older'
-            elif fh:
-                f = next(f for f in r['files'] if f.get('sha256'))
-                host = {'mediafire': 'MediaFire', 'mega.nz': 'Mega', 'drive.google.com': 'Google Drive'}.get(r['source'], name)
-                rows.append(('Download', f'`{f["name"]}` on {host}')); st = 'same' if fh & hashes else 'newer'
-            elif r.get('source') == 'mega.nz':
-                rows.append(('Download', 'A file on Mega')); st = 'cant'
+                repo = '/'.join(pt.split('/')[3:5])
+                tag = None if '/releases/latest' in pt else (re.search(r'/releases/(?:tag|download)/([^/]+)', pt) or [None, None])[1]
+                what = f'release {tag}' if tag else 'newest release' if '/releases/latest' in pt else 'releases' if '/releases' in pt else 'repository'
+                if repo.lower() != (reg['github'] or '').lower():
+                    rows.append(('Download', f'Links to [{repo}]({pt}) on GitHub, {what}')); st = ('elsewhere', None)
+                else:
+                    rows.append(('Download', f'Links to [GitHub’s {what}]({pt})'))
+                    st = ('other', tag) if tag and bare(tag) != bare(c['version']) else ('same', None) if tag else ('follows', None)
+            elif hashes_of(src):
+                f = next(f for f in src['files'] if f.get('sha256'))
+                rows.append(('Download', f'[`{f["name"]}`]({src.get("url") or post["link"]}) on {hosts.get(src["source"], name)}'))
+                st = release_state(src, c, ours)
             else:
-                st = 'unknown'
-            out.append({'name': name, 'rows': rows, 'state': st})
-        if slug == 'dazteamracing-server-manager' and os.environ.get('MOCK_EXAMPLE'):
-            out.append({'name': 'GitHub', 'rows': [('Repository', '[server-manager](https://github.com/)'), ('Owner', '[example-owner](https://github.com/)'),
-                        ('Newest release', '[v2.4.36](https://github.com/), 30 Nov 2026')], 'state': 'same'}); return out
+                st = ('tried', None) if any(f.get('hash_tried') for f in src.get('files', [])) else ('unknown', None)
+            places.append({'name': name, 'rows': rows, 'state': st[0], 'version': st[1]})
         if reg['github']:
-            gh = rel.get('github', {}); v = gh.get('version')
+            src = rel.get('github', {}); v = src.get('version')
             ghtext = next((f['text'] for f in c['facts'] if f['label'] == 'GitHub'), f'[{reg["github"]}](https://github.com/{reg["github"]})')
-            ghtext = re.sub(r'\[[^\]/]+/([^\]]+)\]\(', r'[\1](', ghtext)  # the repo's name as the link; its owner has a row of its own
+            ghtext = re.sub(r'\[[^\]/]+/([^\]]+)\]\(', r'[\1](', ghtext)  # the repository's name as the link; its owner has a row
             own = reg['github'].split('/')[0]
             rows = [('Repository', ghtext), ('Owner', f'[{own}](https://github.com/{own})')]
-            if v: rows.append(('Newest release', f'[{v}]({gh["url"]}), {_day(gh["date"])}'))
-            fh = {(f.get('sha256') or '').lower() for f in gh.get('files', [])} - {''}
-            st = 'same' if (bare(v) == bare(c['version']) or fh & hashes) else 'newer'
-            out.append({'name': 'GitHub', 'rows': rows, 'state': st, 'version': v})
+            if v:
+                rows.append(('Newest release', f'[{v}]({src["url"]}), {day(src["date"])}'))
+            st = release_state(src, c, ours, v) if v else ('unknown', None)
+            places.append({'name': 'GitHub', 'rows': rows, 'state': st[0], 'version': st[1]})
+            gh_state = st
         else:
-            out.append({'name': 'GitHub', 'none': 'No repository found'})
-        return out
-    env.globals['sources_of'] = sources_of
-    env.globals['V2'] = bool(os.environ.get('MOCK_V2'))
-    def places_of(t, c):
-        # MOCK V2: the same places, with the one the analysed file came from first and marked; the homepage as a place too.
-        ps = [dict(p) for p in sources_of(t, c)]
-        vt = next((f['text'] for f in c['facts'] if f['label'] == 'Version'), '')
-        src = next((p for p in ps if p.get('state') == 'same' and p['name'] == 'GitHub'), None) \
-            or next((p for p in ps if p.get('state') == 'same'), None) \
-            or next((p for p in ps if p['name'] in vt and 'rows' in p), None) \
-            or next((p for p in ps if p['name'] == 'GitHub' and 'rows' in p and 'github.com' in vt), None) \
-            or next((p for p in ps if 'rows' in p and p['name'].endswith('mods.com') and ('page' in vt or 'pages' in vt)), None)
+            missing.append('GitHub repository')
+            gh_state = ('unknown', None)
+        for p in places:  # a mods page that links GitHub's newest release says what GitHub's tile says
+            if p['state'] == 'follows':
+                p['state'], p['version'] = gh_state
         hp = next((f['text'] for f in c['facts'] if f['label'] == 'Homepage'), 'None found')
-        if src:
-            if src.get('state') == 'newer' and src.get('version'): src['also'] = src['version']
-            src['state'] = 'from'
-        ps.sort(key=lambda p: (p is not src, 'none' in p))
-        for p in ps:
-            if p.get('state') == 'newer' and p.get('version'): p['newer'] = p['version']
-        top = [f for f in c['files'] if not f.get('inside')]
-        return {'places': ps, 'src': src['name'] if src else None, 'files': top, 'homepage': None if hp == 'None found' else hp}
+        return {'places': places, 'missing': missing, 'homepage': None if hp == 'None found' else hp,
+                'files': [f for f in c['files'] if not f.get('inside')]}
     env.globals['places_of'] = places_of
 
     # Where each card lives, so a link to a card file id (an old "#<card>" or "#<tool>" address included) finds its page.

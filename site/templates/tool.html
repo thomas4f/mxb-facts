@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import answer_notes, bar, embeds, fold, newer_notice, of100, row, sep %}
+{% from "macros.html" import answer_notes, bar, embeds, fold, newer_notice, of100, place_state, row, sep %}
 {% set r = c.result %}
 {% set scored = r.kind == 'score' %}
 {% set sec = {} %}
@@ -43,40 +43,20 @@
 </div>
 {% endif %}
 
-{% if V2 %}
+{# Which release this card covers and where the tool is published now: one tile per place (render.py, places_of), its
+   status from the hashes or the release tag, stacked on a phone. #}
 {% set P = places_of(t, c) %}
-<div class="box about v2" id="where">
-<p class="covers">This card covers <b>{{ c.version }}</b>: {% for f in P.files[:2] %}<code>{{ f.name }}</code>{{ ', ' if not loop.last }}{% endfor %}{% if P.files | length > 2 %} and {{ P.files | length - 2 }} more{% endif %}{% if P.src %}, from {{ P.src }}{% endif %}. <a href="#release">Files and hashes</a></p>
+<div class="box where" id="where">
+<p class="covers">This card covers <b>{{ c.version }}</b>: {% for f in P.files[:2] %}<code>{{ f.name }}</code>{{ ', ' if not loop.last }}{% endfor %}{% if P.files | length > 2 %} and {{ P.files | length - 2 }} more{% endif %}. <a href="#release">Files and hashes</a></p>
 {% if P.homepage %}<p class="covers hp"><span class="muted">Homepage</span> {{ P.homepage | mdi }}</p>{% endif %}
-<div class="srcs" style="--n: {{ P.places | length }}">
+{% if P.places %}<div class="srcs" style="--n: {{ P.places | length }}">
 {% for s in P.places %}
-  <section class="src{% if s.none is defined %} none{% endif %}"><div class="sh"><h3>{{ s.name }}</h3>
-  {% if s.none is defined %}{% elif s.state == 'from' %}<span class="tags2"><span class="tag from">Analysed from here</span>{% if s.also is defined %}<span class="tag nw">Newer here: {{ s.also }}</span>{% endif %}</span>{% elif s.state == 'same' %}<span class="tag">Same as analysed</span>{% elif s.state == 'newer' %}<span class="tag nw">{% if s.newer is defined %}Newer here: {{ s.newer }}{% else %}Not the release analysed{% endif %}</span>{% elif s.state == 'older' %}<span class="tag nw">Links a different release</span>{% elif s.state == 'cant' %}<span class="tag">Not hashed yet</span>{% elif s.state == 'unknown' %}<span class="tag">Not matched yet</span>{% endif %}</div>
-  {% if s.none is defined %}<p class="muted">{{ s.none }}</p>{% else %}
-  <dl class="facts">{% for l, v in s.rows %}<dt>{{ l }}</dt><dd>{{ v | mdi }}</dd>{% endfor %}</dl>
-  {% if s.state == 'cant' %}<p class="muted sm">The daily check doesn't hash Mega files yet.</p>{% endif %}{% endif %}</section>
+  <section class="src"><div class="sh"><h3>{{ s.name }}</h3>{{ place_state(s) }}</div>
+  <dl class="facts">{% for l, v in s.rows %}<dt>{{ l }}</dt><dd>{{ v | mdi }}</dd>{% endfor %}</dl></section>
 {% endfor %}
+</div>{% endif %}
+{% if P.missing %}<p class="covers none muted">No {{ P.missing | join(' or ') }} found.</p>{% endif %}
 </div>
-</div>
-{% else %}
-<div class="box about">
-<dl class="facts">
-{% for f in c.facts if f.label not in ('mxb-mods.com', 'gpb-mods.com', 'GitHub') %}<dt>{{ f.label }}</dt><dd>{{ f.text | mdi }}</dd>{% endfor %}
-{% if t.releases | length > 1 %}<dt>Releases</dt><dd>{{ t.releases | length }} analysed · <a href="#history">See them all</a></dd>{% endif %}
-</dl>
-{# Where it is published: one column per place, as each place has it now (stacked on a phone). #}
-{% set srcs = sources_of(t, c) %}
-<div class="srcs" style="--n: {{ srcs | length }}">
-{% for s in srcs %}
-  <section class="src"><h3>{{ s.name }}</h3>
-  {% if s.none is defined %}<p class="muted">{{ s.none }}</p>{% else %}
-  <dl class="facts">{% for l, v in s.rows %}<dt>{{ l }}</dt><dd>{{ v | mdi }}</dd>{% endfor %}</dl>
-  <p class="srcst">{% if s.state == 'same' %}<span class="tag same">Same as analysed</span>{% elif s.state == 'newer' %}<span class="tag nw">Not the release analysed</span>{% elif s.state == 'cant' %}<span class="tag cant">Not hashed yet</span>{% else %}<span class="tag cant">Not matched yet</span>{% endif %}</p>
-  {% endif %}</section>
-{% endfor %}
-</div>
-</div>
-{% endif %}
 
 <h2 class="h2" id="key">Ten key answers</h2>
 <div class="keys">
@@ -163,7 +143,7 @@
 {% endcall %}
 </div>
 
-<h2 class="h2" id="history">History{% if V2 and t.releases | length > 1 %} <small class="muted">· {{ t.releases | length }} releases analysed</small>{% endif %}</h2>
+<h2 class="h2" id="history">History{% if t.releases | length > 1 %} <small class="muted">· {{ t.releases | length }} releases analysed</small>{% endif %}</h2>
 {# The releases and this card's own history: one group, spaced like the areas. #}
 <div class="stack tight">
 {% if t.releases | length > 1 %}
