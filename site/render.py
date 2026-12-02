@@ -273,7 +273,6 @@ def write_pages(SITE):
     mm = {k: load(f'{k}.json')['tools'] for k in ('mxb-mods', 'gpb-mods')}
     reg_all = load('tools.json')
     mods_sites = {'MX Bikes': ('mxb-mods', 'mxb-mods.com'), 'GP Bikes': ('gpb-mods', 'gpb-mods.com')}
-    hosts = {'mediafire': 'MediaFire', 'mega.nz': 'Mega', 'drive.google.com': 'Google Drive'}
 
     def escape_md(t):
         return t.replace('[', '\\[').replace(']', '\\]')
@@ -315,15 +314,12 @@ def write_pages(SITE):
             if pt:
                 repo = '/'.join(pt.split('/')[3:5])
                 tag = None if '/releases/latest' in pt else (re.search(r'/releases/(?:tag|download)/([^/]+)', pt) or [None, None])[1]
-                what = f'release {tag}' if tag else 'newest release' if '/releases/latest' in pt else 'releases' if '/releases' in pt else 'repository'
+                # The site links no downloads (the mods sites do): only the status says where its button points.
                 if repo.lower() != (reg['github'] or '').lower():
-                    rows.append(('Download', f'Links to [{repo}]({pt}) on GitHub, {what}')); st = ('elsewhere', None)
+                    st = ('elsewhere', None)
                 else:
-                    rows.append(('Download', f'Links to [GitHub’s {what}]({pt})'))
                     st = ('other', tag) if tag and bare(tag) != bare(c['version']) else ('same', None) if tag else ('follows', None)
             elif hashes_of(src):
-                f = next(f for f in src['files'] if f.get('sha256'))
-                rows.append(('Download', f'[`{f["name"]}`]({src.get("url") or post["link"]}) on {hosts.get(src["source"], name)}'))
                 st = release_state(src, c, ours)
             else:
                 st = ('tried', None) if any(f.get('hash_tried') for f in src.get('files', [])) else ('unknown', None)
@@ -331,9 +327,7 @@ def write_pages(SITE):
         if reg['github']:
             src = rel.get('github', {}); v = src.get('version')
             ghtext = next((f['text'] for f in c['facts'] if f['label'] == 'GitHub'), f'[{reg["github"]}](https://github.com/{reg["github"]})')
-            ghtext = re.sub(r'\[[^\]/]+/([^\]]+)\]\(', r'[\1](', ghtext)  # the repository's name as the link; its owner has a row
-            own = reg['github'].split('/')[0]
-            rows = [('Repository', ghtext), ('Owner', f'[{own}](https://github.com/{own})')]
+            rows = [('Repository', ghtext)]
             if v:
                 rows.append(('Newest release', f'[{v}]({src["url"]}), {day(src["date"])}'))
             st = release_state(src, c, ours, v) if v else ('unknown', None)
