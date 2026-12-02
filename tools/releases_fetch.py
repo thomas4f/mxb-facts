@@ -10,15 +10,18 @@ Reads registry/tools.json. Every tool is looked up in each place it publishes re
              Google Drive, that file read as below; and the post's last update.
 - downloads  any other links in its "downloads" list (registry/README.md), each read by its host:
              mediafire.com (file name, size and upload date from the public page),
-             drive.google.com (file name from the public page), mega.nz (size through Mega's
-             public API; the name is encrypted, so it isn't kept), and any other URL (the file
+             drive.google.com (file name from the public page), mega.nz (size and name through Mega's
+             public API, the name decrypted with the key in the link), and any other URL (the file
              name, size and date the server gives, or, for a web page such as a forum topic, the
              files it links to on its own site, else the first Mega, MediaFire or Google Drive file
              link on it; a file on any other site, such as a runtime it asks players to install, is
              left out).
 
 A file whose name, size or date changed since the last run is downloaded once to work out its
-SHA-256 (GitHub gives it, and Mega files are encrypted, so neither is downloaded). Nothing is
+SHA-256 (GitHub gives it, so its files aren't downloaded). A Mega file is downloaded through Mega's API and decrypted
+with the key in its link (tools/fetch_release.py, which needs the cryptography package), and a Google Drive file past
+its virus-scan page, so both are hashed as players get them. A release seen before without a hash it can have now is
+hashed once. A mods-site post whose download button points at GitHub records where (points_to). Nothing is
 uploaded and nothing but GET requests is sent, one at a time, a second apart, with a generic
 User-Agent; robots.txt is read first for the mods sites.
 
@@ -43,6 +46,9 @@ then takes the newest release in registry/releases.json. Nothing is written.
 import datetime, hashlib, html, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request, urllib.robotparser
 
 import yaml  # pinned in requirements.txt
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # fetch_release.py sits beside this file
+import fetch_release  # noqa: E402  (MEGA download and decryption, as the "Analyse a tool" workflow fetches)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 REG = ROOT + 'registry/tools.json'
@@ -80,6 +86,10 @@ def sha256_of(url):
     """Downloads a file once and returns its SHA-256 and size, or (None, size) when it is too big."""
     h, n = hashlib.sha256(), 0
     with request(url) as r:
+        # A web page where a file was expected (Google Drive's quota or access page, a host's error page) is no release
+        # file: hashing it would read as a newer release.
+        if r.headers.get('Content-Type', '').startswith('text/html'):
+            raise ValueError('a web page came back instead of the file')
         size = int(r.headers.get('Content-Length') or 0)
         if size > MAXHASH:
             return None, size
@@ -93,6 +103,18 @@ def sha256_of(url):
                 return None, n
     time.sleep(1)
     return h.hexdigest(), n
+
+
+def mega_sha256(url, size):
+    """Downloads a MEGA file through MEGA's API, decrypted with the key in its link (fetch_release.py), into a folder
+    that is removed again; returns its SHA-256, or None when it is too big. Its name stays the one from_mega read."""
+    import tempfile
+    if size and size > MAXHASH:
+        return None
+    with tempfile.TemporaryDirectory() as d:
+        _path, sha = fetch_release.fetch(url, d)
+    time.sleep(1)
+    return sha
 
 
 def name_of(url):
@@ -135,7 +157,14 @@ def from_mods_site(key, post):
                 rel = read_link(html.unescape(ext[0]))
                 rel['via'] = p['link']
                 return rel
-            return {'source': key, 'version': None, 'date': p['modified_gmt'][:10], 'url': p['link'], 'files': []}
+            # Or its download buttons (the site's "download-container" boxes, one per file it offers) point at GitHub: a
+            # release, the newest release or the repository. That place is read as GitHub, so only where each button
+            # points is kept, for the tool's page to say so; a GitHub link elsewhere on the page (text, credits, menus)
+            # is no download.
+            buttons = re.findall(r'class="download-container[^"]*">(.*?)</a>', t, re.S)
+            gh = [html.unescape(u) for b in buttons for u in re.findall(r'href="(https://github\.com/[^"]+)"', b)]
+            return {'source': key, 'version': None, 'date': p['modified_gmt'][:10], 'url': p['link'], 'files': [],
+                    **({'points_to': gh} if gh else {})}
         files = [{'source_url': links[0], 'date_gmt': p['modified_gmt']}]
     f = files[0]
     return {'source': key, 'version': None, 'date': f['date_gmt'][:10], 'url': p['link'],
@@ -162,8 +191,11 @@ def from_mediafire(url):
 def from_gdrive(url):
     t = get_text(url)
     name = re.search(r'<title>\s*(.+?)\s*-\s*Google Drive\s*</title>', t)
+    fid = re.search(r'/file/d/([\w-]+)', url)
+    # The file itself, past Drive's "can't scan this file for viruses" page (confirm=t), so it is hashed like any other.
+    direct = 'https://drive.usercontent.google.com/download?' + urllib.parse.urlencode({'id': fid.group(1), 'export': 'download', 'confirm': 't'}) if fid else None
     return {'source': 'drive.google.com', 'version': None, 'date': None, 'url': url,
-            'files': [{'name': html.unescape(name.group(1)) if name else None, 'size': None, 'sha256': None, 'url': None}]}
+            'files': [{'name': html.unescape(name.group(1)) if name else None, 'size': None, 'sha256': None, 'url': direct}]}
 
 
 def from_mega(url):
@@ -171,8 +203,12 @@ def from_mega(url):
     assert m, 'downloads: a Mega link must be a file link (mega.nz/file/...): ' + url
     r = get_json('https://g.api.mega.co.nz/cs', {'Content-Type': 'application/json'}, json.dumps([{'a': 'g', 'p': m.group(1)}]).encode())
     size = r[0].get('s') if isinstance(r[0], dict) else None
+    k = fetch_release.MEGA.match(url)
+    # The name is encrypted with the file's key, which the link carries; without a key neither name nor file can be read.
+    name = fetch_release.attrs(r[0]['at'], fetch_release.b64(k.group(2) or k.group(4)))['n'] if k and isinstance(r[0], dict) and 'at' in r[0] else None
+    # The link's key decrypts the file, so it is hashed as players get it (main); without a key it can't be.
     return {'source': 'mega.nz', 'version': None, 'date': None, 'url': url,
-            'files': [{'name': None, 'size': size, 'sha256': None, 'url': None}]}
+            'files': [{'name': name, 'size': size, 'sha256': None, 'url': url if k else None}]}
 
 
 def page_links(page, text):
@@ -254,9 +290,35 @@ def newer_than_card(slug, e, card, seen):
     return found
 
 
+RECHECK_DAYS = 14
+
+
+def days_since(d):
+    return (datetime.date.fromisoformat(TODAY) - datetime.date.fromisoformat(d)).days if d else RECHECK_DAYS
+
+
+def unhashed(prev, rel):
+    # A file the last run kept no hash for that can be hashed now (a MEGA link with its key, a Google Drive file): a
+    # release seen before this was added gets its hash. A file that was tried (too big, or the download failed) is tried
+    # again every RECHECK_DAYS, so a one-off failure doesn't stick.
+    return any(not f.get('sha256') and days_since(f.get('hash_tried')) >= RECHECK_DAYS for f in prev['files']) \
+        and any(f['url'] for f in rel['files'])
+
+
+def stale(prev, rel):
+    # A reader that gives neither a date nor a size (Google Drive) can't show a file replaced under the same name: its
+    # hash is taken again every RECHECK_DAYS.
+    return rel.get('date') is None and any(f['size'] is None for f in rel['files']) \
+        and any(days_since(f.get('hashed')) >= RECHECK_DAYS for f in prev['files'])
+
+
 def same_files(a, b):
-    key = lambda r: [(f['name'], f['size']) for f in r['files']] + [r.get('date'), r.get('version')]
-    return key(a) == key(b)
+    # The same release when the files match by name and size, and the date and version match. A reader that gives no
+    # size or name (Google Drive gives no size) compares only what it gives, so a size the hashing added stays equal.
+    fa, fb = a['files'], b['files']
+    if len(fa) != len(fb) or (a.get('date'), a.get('version')) != (b.get('date'), b.get('version')):
+        return False
+    return all((y['name'] is None or x['name'] == y['name']) and (y['size'] is None or x['size'] == y['size']) for x, y in zip(fa, fb))
 
 
 def main():
@@ -299,16 +361,29 @@ def main():
             read_any.add(slug)
             if rel is None:
                 continue
-            if prev and same_files(prev, rel):
+            if prev and same_files(prev, rel) and not unhashed(prev, rel) and not stale(prev, rel) and prev.get('points_to') == rel.get('points_to'):
                 seen[place] = prev  # unchanged: keep its hashes and the date it was first seen
                 continue
             for f in rel['files']:
-                if not f['sha256'] and f['url'] and rel['source'] not in ('mega.nz',):
+                if not f['sha256'] and f['url']:
                     try:
-                        f['sha256'], n = sha256_of(f['url'])
-                        f['size'] = f['size'] or n
+                        if rel['source'] == 'mega.nz':
+                            f['sha256'] = mega_sha256(f['url'], f['size'])
+                        else:
+                            f['sha256'], n = sha256_of(f['url'])
+                            f['size'] = f['size'] or n
                     except Exception as x:
                         failed.append((slug, place, '%s (%s, hashing %s): %s' % (slug, place, f['name'], x)))
+                    if f['sha256']:
+                        f['hashed'] = TODAY
+                    else:
+                        f['hash_tried'] = TODAY  # too big or failed: tried again after RECHECK_DAYS (unhashed)
+            if prev and same_files(prev, rel) and [f.get('sha256') for f in prev['files']] == [f.get('sha256') for f in rel['files']] \
+                    and prev.get('points_to') == rel.get('points_to'):
+                for a, b in zip(prev['files'], rel['files']):  # hashed again, and nothing changed: keep it, with the new dates
+                    a.update({k: b[k] for k in ('hashed', 'hash_tried') if k in b})
+                seen[place] = prev
+                continue
             rel['seen'] = TODAY
             seen[place] = rel
             if prev:

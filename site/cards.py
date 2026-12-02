@@ -123,6 +123,28 @@ def pending_versions(card_versions, newest_card_iso, sources):
         if v in card_versions or bare_version(v) in card_versions: continue
         out|={v,bare_version(v)}
     return sorted(out)
+def place_state(hashes, ours, card_version, analysed_iso, date, v=None):
+    # A place's status on a tool page ("Where it's published"), against one card. Same when every hashed file is one the
+    # card lists, or when some are and its version tag is the card's (a release can carry a file the card doesn't list, such
+    # as a checksum); any other hashed release is newer when dated after the card's analysis (as newer_releases), else
+    # different. Without hashes only the version tag is known: equal to the card's is the same number, not the same files.
+    if hashes and (hashes<=ours or (hashes&ours and v is not None and bare_version(v)==bare_version(card_version))): return ('same',None)
+    if not hashes and v is None: return ('unknown',None)
+    if not hashes and bare_version(v)==bare_version(card_version): return ('same_tag',None)
+    return ('newer' if (date or '')>analysed_iso else 'other', bare_version(v) if v else None)
+def link_state(urls, repo, card_version):
+    # A mods page with no file of its own whose download buttons link GitHub (releases_fetch.py, points_to). Each button: in
+    # another repository, a fact either way; in the tool's own, the newest release follows GitHub's status, a release tag
+    # says its number, and a bare repository or release list says nothing about which release. The page as a whole says the
+    # most any one button shows: the card's number, then GitHub's newest, then another tag, then nothing, then elsewhere.
+    def one(url):
+        if '/'.join(url.split('/')[3:5]).lower()!=(repo or '').lower(): return ('elsewhere',None)
+        if '/releases/latest' in url: return ('follows',None)
+        m=re.search(r'/releases/(?:tag|download)/([^/]+)',url)
+        if not m: return ('unknown',None)
+        return ('same_tag',None) if bare_version(m[1])==bare_version(card_version) else ('other',bare_version(m[1]))
+    order=['same_tag','follows','other','unknown','elsewhere']
+    return min((one(u) for u in urls), key=lambda st: order.index(st[0]))
 def newer_releases(card_versions, card_hashes, newest_card_iso, sources):
     # The releases the daily inventory has seen that are newer than the tool's newest card, for the "newer release" notice on
     # its pages: one per place it publishes, newest first. Newer by the daily run's own rule (tools/releases_fetch.py): none

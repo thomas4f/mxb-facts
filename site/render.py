@@ -5,12 +5,13 @@ something the feed doesn't say.
 
 Usage: from build.py, write_pages(SITE) after the feed is written.
 """
-import hashlib, json, os, re, shutil
+import datetime, hashlib, json, os, re, shutil
 from xml.sax.saxutils import escape as xesc
 import markdown
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
 from markupsafe import Markup, escape
 from icons import LICENCE as ICON_LICENCE, mask_url
+from cards import link_state, place_state
 from brand import DARK, favicon, hero_html, wordmark_html
 from preview import card_image, site_image, touch_icon
 
@@ -260,6 +261,64 @@ def write_pages(SITE):
     # download that names none, since both usually are the same release. None when its newest card covers the newest release.
     NEWER = {t['id']: next((n for n in t['newer'] if n['version']), t['newer'][0] if t['newer'] else None) for t in IX['tools']}
     env.globals['newer_of'] = NEWER.get
+
+    # Where the tool is published (the tool page's "Where it's published" box): one tile per place that offers it, each
+    # mods site the registry ties to it, then GitHub, as the daily inventory (registry/releases.json) last saw it. A
+    # tile's status says only what the hashes or the release tag show against this card's files and version, never
+    # which place the card's files came from (the card's Version row says that, in "The release analysed").
+    reg_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/registry/'
+    def load(f):
+        with open(reg_dir + f) as fh:
+            return json.load(fh)
+    rels = load('releases.json')['tools']
+    mm = {k: load(f'{k}.json')['tools'] for k in ('mxb-mods', 'gpb-mods')}
+    reg_all = load('tools.json')
+    mods_sites = {'MX Bikes': ('mxb-mods', 'mxb-mods.com'), 'GP Bikes': ('gpb-mods', 'gpb-mods.com')}
+
+    def day(d):
+        return datetime.date.fromisoformat(d).strftime('%d %b %Y').lstrip('0') if d else None
+
+    def hashes_of(src):
+        return {(f.get('sha256') or '').lower() for f in src.get('files', [])} - {''}
+
+    def places_of(t, c):
+        slug = t['id']; reg = reg_all[slug]; rel = rels.get(slug, {})
+        ours = {f['sha256'].lower() for f in c['files']}
+        places, missing = [], []
+        for k, name in mods_sites.values():
+            post = mm[k].get(slug)
+            if not post:
+                if any(mods_sites[g][0] == k for g in c['games']):
+                    missing.append(name + ' page')
+                continue
+            # The page's address, as at the top of the feed's facts (site/feed.py, facts): never its title, which is author text.
+            page = next((f['text'] for f in c['facts'] if f['label'] == name), f'[{name}]({post["link"]})')
+            rows = [('Page', page), ('Updated', day(post['updated']))]
+            src = rel.get(k, {}); pt = src.get('points_to')
+            if pt:
+                st = link_state(pt, reg.get('github'), c['version'])
+            elif hashes_of(src):
+                st = place_state(hashes_of(src), ours, c['version'], c['analysed_iso'], src.get('date'))
+            else:
+                st = ('tried', None) if any(f.get('hash_tried') for f in src.get('files', [])) else ('unknown', None)
+            places.append({'name': name, 'rows': rows, 'state': st[0], 'version': st[1]})
+        if reg.get('github'):
+            src = rel.get('github', {}); v = src.get('version')
+            ghtext = next((f['text'] for f in c['facts'] if f['label'] == 'GitHub'), f'[{reg["github"]}](https://github.com/{reg["github"]})')
+            rows = [('Repository', ghtext)]
+            if v:
+                rows.append(('Newest release', (f'[{v}]({src["url"]})' if src.get('url') else v) + (f', {day(src["date"])}' if src.get('date') else '')))
+            st = place_state(hashes_of(src), ours, c['version'], c['analysed_iso'], src.get('date'), v) if v else ('unknown', None)
+            places.append({'name': 'GitHub', 'rows': rows, 'state': st[0], 'version': st[1]})
+            gh_state = st
+        else:
+            missing.append('GitHub repository')
+            gh_state = ('unknown', None)
+        for p in places:  # a mods page that links GitHub's newest release says what GitHub's tile says
+            if p['state'] == 'follows':
+                p['state'], p['version'] = gh_state
+        return {'places': places, 'missing': missing}
+    env.globals['places_of'] = places_of
 
     # Where each card lives, so a link to a card file id (an old "#<card>" or "#<tool>" address included) finds its page.
     addr = {cid: card_path(c) for cid, c in CARDS.items()}

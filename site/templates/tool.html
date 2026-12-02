@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import answer_notes, bar, embeds, fold, newer_notice, of100, row, sep %}
+{% from "macros.html" import answer_notes, bar, embeds, fold, newer_notice, of100, place_state, row, sep %}
 {% set r = c.result %}
 {% set scored = r.kind == 'score' %}
 {% set sec = {} %}
@@ -43,10 +43,19 @@
 </div>
 {% endif %}
 
-<dl class="facts box">
-{% for f in c.facts %}<dt>{{ f.label }}</dt><dd>{{ f.text | mdi }}</dd>{% endfor %}
-{% if t.releases | length > 1 %}<dt>Releases</dt><dd>{{ t.releases | length }} analysed · <a href="#history">See them all</a></dd>{% endif %}
-</dl>
+{# Where the tool is published now: one tile per place, side by side, stacked on a phone (render.py, places_of); each status
+   comes from the hashes or the release tag. #}
+{% set P = places_of(t, c) %}
+<h2 class="h2" id="where">Where it's published</h2>
+<div class="box where">
+{% if P.places %}<div class="srcs" style="--n: {{ P.places | length }}">
+{% for s in P.places %}
+  <section class="src"><div class="sh"><h3>{{ s.name }}</h3>{{ place_state(s) }}</div>
+  <dl class="facts">{% for l, v in s.rows %}<dt>{{ l }}</dt><dd>{{ v | mdi }}</dd>{% endfor %}</dl></section>
+{% endfor %}
+</div>{% endif %}
+{% if P.missing %}<p class="none muted">No {{ P.missing | join(' or ') }} found.</p>{% endif %}
+</div>
 
 <h2 class="h2" id="key">Ten key answers</h2>
 <div class="keys">
