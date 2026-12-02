@@ -43,10 +43,23 @@
 </div>
 {% endif %}
 
-<dl class="facts box">
-{% for f in c.facts %}<dt>{{ f.label }}</dt><dd>{{ f.text | mdi }}</dd>{% endfor %}
+<div class="box about">
+<dl class="facts">
+{% for f in c.facts if f.label not in ('mxb-mods.com', 'gpb-mods.com', 'GitHub') %}<dt>{{ f.label }}</dt><dd>{{ f.text | mdi }}</dd>{% endfor %}
 {% if t.releases | length > 1 %}<dt>Releases</dt><dd>{{ t.releases | length }} analysed · <a href="#history">See them all</a></dd>{% endif %}
 </dl>
+{# Where it is published: one column per place, as each place has it now (stacked on a phone). #}
+{% set srcs = sources_of(t, c) %}
+<div class="srcs" style="--n: {{ srcs | length }}">
+{% for s in srcs %}
+  <section class="src"><h3>{{ s.name }}</h3>
+  {% if s.none is defined %}<p class="muted">{{ s.none }}</p>{% else %}
+  <dl class="facts">{% for l, v in s.rows %}<dt>{{ l }}</dt><dd>{{ v | mdi }}</dd>{% endfor %}</dl>
+  <p class="srcst">{% if s.state == 'same' %}<span class="tag same">Same as analysed</span>{% elif s.state == 'newer' %}<span class="tag nw">Not the release analysed</span>{% elif s.state == 'cant' %}<span class="tag cant">Can't be matched (Mega keeps files encrypted)</span>{% else %}<span class="tag cant">Not matched yet</span>{% endif %}</p>
+  {% endif %}</section>
+{% endfor %}
+</div>
+</div>
 
 <h2 class="h2" id="key">Ten key answers</h2>
 <div class="keys">

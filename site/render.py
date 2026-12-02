@@ -261,6 +261,56 @@ def write_pages(SITE):
     NEWER = {t['id']: next((n for n in t['newer'] if n['version']), t['newer'][0] if t['newer'] else None) for t in IX['tools']}
     env.globals['newer_of'] = NEWER.get
 
+    # Where the tool is published, one entry per place (MOCK): each game's mods site, then GitHub. Each says what that place
+    # offers now, as the inventory last saw it, and whether that is what this card analysed (by SHA-256 or release tag).
+    _root = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
+    _reg = json.load(open(_root + 'registry/tools.json'))
+    _rel = json.load(open(_root + 'registry/releases.json'))['tools']
+    _mm = {k: json.load(open(_root + f'registry/{k}.json'))['tools'] for k in ('mxb-mods', 'gpb-mods')}
+    _site = {'MX Bikes': ('mxb-mods', 'mxb-mods.com'), 'GP Bikes': ('gpb-mods', 'gpb-mods.com')}
+    # MOCK ONLY: where a mods-site download button points, which releases_fetch.py would record as a new field ("points_to").
+    _points = {'frost-converter': ('GitHub\'s newest release', 'https://github.com/Frostn1/frost-converter/releases/latest')}
+    def _day(d):
+        import datetime
+        return datetime.date.fromisoformat(d).strftime('%d %b %Y').lstrip('0') if d else None
+    def sources_of(t, c):
+        slug = t['id']; reg = _reg[slug]; rel = _rel.get(slug, {})
+        hashes = {f['sha256'].lower() for f in c['files']}
+        bare = lambda v: v[1:] if v and v[:1] in 'vV' and v[1:2].isdigit() else v
+        out = []
+        for g in c['games']:
+            k, name = _site[g]
+            post = _mm[k].get(slug)
+            if not post:
+                out.append({'name': name, 'none': 'No page found'}); continue
+            rows = [('Page', f'[{post["link"].split("://")[1].rstrip("/")}]({post["link"]})'),
+                    ('Listed as', post['title']), ('Updated', _day(post['updated']))]
+            r = rel.get(k, {}); fh = {(f.get('sha256') or '').lower() for f in r.get('files', [])} - {''}
+            st = None
+            if slug in _points:
+                w, u = _points[slug]; rows.append(('Download', f'Links to [{w}]({u})'))
+                gh = rel.get('github', {}); st = 'same' if bare(gh.get('version')) == bare(c['version']) or {(f.get('sha256') or '').lower() for f in gh.get('files', [])} & hashes else 'newer'
+            elif fh:
+                f = next(f for f in r['files'] if f.get('sha256')); host = {'mediafire': 'MediaFire'}.get(r['source'], name)
+                rows.append(('Download', f'`{f["name"]}` on {host}')); st = 'same' if fh & hashes else 'newer'
+            elif r.get('source') == 'mega.nz':
+                rows.append(('Download', 'A file on Mega')); st = 'cant'
+            else:
+                st = 'unknown'
+            out.append({'name': name, 'rows': rows, 'state': st})
+        if reg['github']:
+            gh = rel.get('github', {}); v = gh.get('version')
+            ghtext = next((f['text'] for f in c['facts'] if f['label'] == 'GitHub'), f'[{reg["github"]}](https://github.com/{reg["github"]})')
+            rows = [('Repository', ghtext), ('Author', f'[{reg["github"].split("/")[0]}](https://github.com/{reg["github"].split("/")[0]})')]
+            if v: rows.append(('Newest release', f'[{v}]({gh["url"]}), {_day(gh["date"])}'))
+            fh = {(f.get('sha256') or '').lower() for f in gh.get('files', [])} - {''}
+            st = 'same' if (bare(v) == bare(c['version']) or fh & hashes) else 'newer'
+            out.append({'name': 'GitHub', 'rows': rows, 'state': st, 'version': v})
+        else:
+            out.append({'name': 'GitHub', 'none': 'No repository found'})
+        return out
+    env.globals['sources_of'] = sources_of
+
     # Where each card lives, so a link to a card file id (an old "#<card>" or "#<tool>" address included) finds its page.
     addr = {cid: card_path(c) for cid, c in CARDS.items()}
     addr.update({t['id']: t['id'] + '/' for t in IX['tools']})
