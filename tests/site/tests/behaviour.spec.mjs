@@ -44,31 +44,51 @@ test('Clear is off until the list changes, then puts the search, filters, sort a
   await expect(page.locator('#q')).toBeFocused();
 });
 
-test('the tools list opens newest analysis first, its categories too, with or without the script', async ({ browser }) => {
+test('the tools list opens as one list, newest analysis first, each card naming its category, with or without the script', async ({ browser }) => {
   for (const javaScriptEnabled of [true, false]) {
     const page = await (await browser.newContext({ javaScriptEnabled })).newPage();
     await page.goto('');
-    if (javaScriptEnabled) await expect(page.locator('#sort')).toHaveValue('date');
-    const late = await page.locator('#tools-grid > *').evaluateAll(els => {
-      const newest = h => els.filter(e => !e.classList.contains('ghead') && e.dataset.cat === h.dataset.cat).map(e => e.dataset.date).sort().pop();
-      let cat = null, prev = null, last = null;
-      for (const e of els) {
-        if (e.classList.contains('ghead')) {
-          if (last !== null && newest(e) > last) return 'category ' + e.dataset.cat + ' after an older one';
-          cat = e.dataset.cat; last = newest(e); prev = null; continue;
-        }
-        if (prev && (prev.dataset.date < e.dataset.date || prev.dataset.date === e.dataset.date && prev.dataset.name > e.dataset.name)) return e.dataset.name + ' in ' + cat;
-        prev = e;
+    if (javaScriptEnabled) { await expect(page.locator('#sort')).toHaveValue('date'); await expect(page.locator('#cat')).toHaveValue(''); }
+    await expect(page.locator('.ghead:visible')).toHaveCount(0);
+    const late = await page.locator('#tools-grid > .card').evaluateAll(els => {
+      for (let i = 1; i < els.length; i++) {
+        const a = els[i - 1].dataset, b = els[i].dataset;
+        if (a.date < b.date || a.date === b.date && a.name > b.name) return b.name;
       }
       return null;
     });
     expect(late).toBeNull();
+    const first = page.locator('.card').first();
+    await expect(first.locator('.incat')).toBeVisible();
+    await expect(first.locator('.incat')).toContainText(await first.getAttribute('data-cat'));
     await page.context().close();
   }
 });
 
-test('the tools list stays grouped by category whatever the sort, each tool under its own category', async ({ page }) => {
+test('"All, by category" puts the category with the newest analysis first, and each tool newest first under its label', async ({ page }) => {
+  await page.goto('?cat=grouped');
+  await expect(page.locator('#cat')).toHaveValue('grouped');
+  await expect(page.locator('.incat:visible')).toHaveCount(0);
+  const late = await page.locator('#tools-grid > :visible').evaluateAll(els => {
+    const newest = h => els.filter(e => !e.classList.contains('ghead') && e.dataset.cat === h.dataset.cat).map(e => e.dataset.date).sort().pop();
+    let cat = null, prev = null, last = null;
+    for (const e of els) {
+      if (e.classList.contains('ghead')) {
+        if (last !== null && newest(e) > last) return 'category ' + e.dataset.cat + ' after an older one';
+        cat = e.dataset.cat; last = newest(e); prev = null; continue;
+      }
+      if (prev && (prev.dataset.date < e.dataset.date || prev.dataset.date === e.dataset.date && prev.dataset.name > e.dataset.name)) return e.dataset.name + ' in ' + cat;
+      prev = e;
+    }
+    return null;
+  });
+  expect(late).toBeNull();
+});
+
+test('"All, by category" stays grouped whatever the sort, each tool under its own category', async ({ page }) => {
   await page.goto('');
+  await page.locator('#cat').selectOption('grouped');
+  await expect(page).toHaveURL(/\?cat=grouped$/);
   await page.locator('#sort').selectOption('score');
   const cats = await page.locator('#tools-grid > :visible').evaluateAll(els => {
     let cur = null; const seen = [];
@@ -81,23 +101,19 @@ test('the tools list stays grouped by category whatever the sort, each tool unde
   expect(cats.length).toBeGreaterThan(1);
 });
 
-test('"All, one list" drops the category labels, sorts every tool together, names each card\'s category and stays in the address', async ({ page }) => {
+test('the one list sorts every tool together; an old ?cat=all link opens it, and a link to a category label opens the list by category', async ({ page }) => {
   await page.goto('');
   await page.locator('#sort').selectOption('score');
-  await page.locator('#cat').selectOption('all');
-  await expect(page).toHaveURL(/\?cat=all$/);
   await expect(page.locator('.ghead:visible')).toHaveCount(0);
   await expect(page.locator('#count')).toHaveText(/^(\d+) of \1 tools$/);
   const scores = await page.locator('.card:visible').evaluateAll(els => els.map(e => e.dataset.score === '' ? -1 : +e.dataset.score));
   expect(scores).toEqual([...scores].sort((a, b) => b - a));
-  const first = page.locator('.card:visible').first();
-  await expect(first.locator('.incat')).toBeVisible();
-  await expect(first.locator('.incat')).toContainText(await first.getAttribute('data-cat'));
-  await page.locator('#cat').selectOption('');
-  await expect(page.locator('.incat:visible')).toHaveCount(0);
   await page.goto('?cat=all');
-  await expect(page.locator('#cat')).toHaveValue('all');
+  await expect(page.locator('#cat')).toHaveValue('');
   await expect(page.locator('.ghead:visible')).toHaveCount(0);
+  await page.goto('#hud');
+  await expect(page.locator('#cat')).toHaveValue('grouped');
+  await expect(page.locator('#hud')).toBeVisible();
 });
 
 test('Compare shows each answer as its mark, with the answer on hover and for screen readers', async ({ page }) => {

@@ -39,7 +39,8 @@
   var grid = $('#tools-grid');
   var S = { q: '', cat: '', game: '', sort: 'date' };
   // The game and category filters live in the address too (?game=…&cat=…), so a tool page's path can link to them and a
-  // filtered list can be shared. A value the list doesn't offer is ignored.
+  // filtered list can be shared. A value the list doesn't offer is ignored. A link to a category's label (#hud) opens the
+  // list by category, where that label shows.
   if (grid) {
     var P = new URLSearchParams(location.search);
     if (P.get('q') && $('#q')) { S.q = P.get('q'); $('#q').value = S.q; }
@@ -47,6 +48,8 @@
       var v = P.get(k), el = $('#' + k);
       if (v && el && Array.prototype.some.call(el.options, function (o) { return o.value === v; })) { S[k] = v; el.value = v; }
     });
+    var hd = $$('.ghead', grid).some(function (h) { return '#' + h.id === location.hash; });
+    if (hd && !S.cat) { S.cat = 'grouped'; $('#cat').value = 'grouped'; }
   }
   function keepFilters() {
     var P = new URLSearchParams();
@@ -58,7 +61,7 @@
     if (!grid) return;
     var cards = $$('.card', grid), words = S.q.trim().toLowerCase().split(/\s+/).filter(Boolean), n = 0;
     cards.forEach(function (c) {
-      var ok = (!S.cat || S.cat === 'all' || c.dataset.cat === S.cat) &&
+      var ok = (!S.cat || S.cat === 'grouped' || c.dataset.cat === S.cat) &&
         (!S.game || c.dataset.game.split('|').indexOf(S.game) >= 0) && words.every(function (w) { return c.dataset.search.indexOf(w) >= 0; });
       c.hidden = !ok; if (ok) n++;
     });
@@ -71,8 +74,8 @@
     };
     // Each category keeps its label; the sort orders the tools under it, and a label with none shown hides. The categories
     // keep the category filter's order (data-i), except under "Newest analysis", which puts the one with the newest card first.
-    // "All, one list" hides the labels, and the sort orders the whole list as one group.
-    var one = S.cat === 'all';
+    // "All, one list", as the list opens, hides the labels, and the sort orders the whole list as one group.
+    var one = !S.cat;
     grid.classList.toggle('flat', one);
     var heads = one ? [null] : $$('.ghead', grid);
     $$('.ghead', grid).forEach(function (h) { h.hidden = true; });
