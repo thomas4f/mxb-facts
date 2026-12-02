@@ -149,10 +149,10 @@ def from_mods_site(key, post):
     if not files:
         # No attached file: the download button may still point at a file on the site.
         t = get_text(p['link'])
-        links = re.findall(re.escape(site) + r'/wp-content/uploads/[^"\'\s<>]+\.(?:zip|rar|7z|exe|dlo|msi)', t)
+        links = re.findall(re.escape(site) + r'/(?:wp-content/)?uploads/[^"\'\s<>]+\.(?:zip|rar|7z|exe|dlo|msi)', t)
         if not links:
             # Or it points at a file host (Mega, MediaFire, Google Drive): read that link the same way as a "downloads" one.
-            ext = re.findall(r'href="(https://(?:mega\.nz/(?:file/|#!)|(?:www\.)?mediafire\.com/file/|drive\.google\.com/file/d/)[^"]+)"', t)
+            ext = re.findall(r'href="(https://(?:mega\.nz/(?:file/|folder/|#!)|(?:www\.)?mediafire\.com/file(?:_premium)?/|drive\.google\.com/file/d/)[^"]+)"', t)
             if ext:
                 rel = read_link(html.unescape(ext[0]))
                 rel['via'] = p['link']
@@ -172,6 +172,10 @@ def from_mods_site(key, post):
 
 
 def from_mediafire(url):
+    if '/file_premium/' in url:
+        # A premium link sends the file itself (a redirect to MediaFire's download host), with no page to read first.
+        return {'source': 'mediafire', 'version': None, 'date': None, 'url': url,
+                'files': [{'name': urllib.parse.unquote(url.split('/')[-2]), 'size': None, 'sha256': None, 'url': url}]}
     try:
         t = get_text(url)
     except urllib.error.HTTPError as e:
@@ -198,9 +202,28 @@ def from_gdrive(url):
             'files': [{'name': html.unescape(name.group(1)) if name else None, 'size': None, 'sha256': None, 'url': direct}]}
 
 
+def from_mega_folder(url, f):
+    # A MEGA folder link: the file it names (/file/<handle>), else the files nearest the folder's top (an "Older Versions"
+    # subfolder beside them is left out). Each gets its own file link, which fetch_release.py downloads and decrypts.
+    fid, fkey, handle = f.group(1) or f.group(4), f.group(2) or f.group(5), f.group(3) or f.group(6)
+    nodes = {h: n for h, n in fetch_release.mega_nodes(fid, fkey).items() if n[2] is not None}
+    if handle:
+        assert handle in nodes, 'the MEGA folder has no file ' + handle
+        keep = [handle]
+    else:
+        top = min(n[1].count('/') for n in nodes.values())
+        keep = sorted(h for h, n in nodes.items() if n[1].count('/') == top)
+    return {'source': 'mega.nz', 'version': None, 'date': None, 'url': url,
+            'files': [{'name': nodes[h][1].rsplit('/', 1)[-1], 'size': nodes[h][2], 'sha256': None,
+                       'url': 'https://mega.nz/folder/%s#%s/file/%s' % (fid, fkey, h)} for h in keep]}
+
+
 def from_mega(url):
+    f = fetch_release.FOLDER.match(url)
+    if f:
+        return from_mega_folder(url, f)
     m = re.search(r'mega\.nz/(?:file/|#!)([\w-]+)', url)
-    assert m, 'downloads: a Mega link must be a file link (mega.nz/file/...): ' + url
+    assert m, 'downloads: a Mega link must be a file or folder link: ' + url
     r = get_json('https://g.api.mega.co.nz/cs', {'Content-Type': 'application/json'}, json.dumps([{'a': 'g', 'p': m.group(1)}]).encode())
     size = r[0].get('s') if isinstance(r[0], dict) else None
     k = fetch_release.MEGA.match(url)
@@ -272,6 +295,8 @@ def newer_than_card(slug, e, card, seen):
     known = {str(f.get('sha256', '')).lower() for f in card.get('files', [])}
     found, counted = [], {}
     for place, rel in seen.items():
+        if rel.get('others_upload'):
+            continue
         hashes = {(f['sha256'] or '').lower() for f in rel['files']} - {''}
         same = [counted[h] for h in hashes if h in counted]
         if same:
@@ -340,10 +365,12 @@ def main():
         # issue names, and a failure to read it fails the run (blocking_failures).
         places = []
         for key in SITES:
-            # A page someone else uploaded (tied only by the maintainer's confirmation) is no release place
-            # when the tool lists its own downloads.
-            if key in e and e[key]['post'] and (e[key].get('tied_by') or not e.get('downloads')):
-                places.append((key, lambda key=key, e=e: from_mods_site(key, e[key]['post'])))
+            # A page someone else uploaded (tied only by the maintainer's confirmation, when the tool lists its own
+            # downloads) is read for the tool's page, which compares its file with the card's, but is no release place:
+            # it never opens a re-check issue (newer_than_card).
+            if key in e and e[key]['post']:
+                others = not e[key].get('tied_by') and bool(e.get('downloads'))
+                places.append((key, lambda key=key, e=e, others=others: {**from_mods_site(key, e[key]['post']), **({'others_upload': True} if others else {})}))
         if e.get('github'):
             places.append(('github', lambda e=e: from_github(e['github'])))
         for url in e.get('downloads', []):

@@ -608,7 +608,7 @@ check('a mods page linking another repository can\'t tell', _ls(['https://github
 check('a mods page linking the newest release follows GitHub', _ls(['https://github.com/A/B/releases/latest'], 'a/b', '1.0') == ('follows', None))
 check('a mods page linking the card\'s tag is the release analysed', _ls(['https://github.com/a/b/releases/tag/v1.0'], 'a/b', '1.0') == ('same', None))
 check('a mods page linking a lower tag is older', _ls(['https://github.com/a/b/releases/download/v0.9/x.zip'], 'a/b', '1.0') == ('older', '0.9'))
-check('a mods page linking only the repository can\'t tell', _ls(['https://github.com/a/b'], 'a/b', '1.0') == ('unknown', None))
+check('a mods page linking the repository follows GitHub, whose newest release it shows first', _ls(['https://github.com/a/b'], 'a/b', '1.0') == ('follows', None))
 check('a mods page with buttons for an old repository and the card\'s tag is the release analysed', _ls(['https://github.com/x/old/releases/download/V1.1/a.zip', 'https://github.com/a/b/releases/download/V1.0/b.zip'], 'a/b', '1.0') == ('same', None))
 check('a mods page\'s buttons are named by what they point at, never linked', B['button_links'](['https://github.com/a/b/releases/latest/download/x.exe', 'https://github.com/a/b/releases/download/v1.3.0/x.zip', 'https://github.com/x/y'], 'a/b')
       == "GitHub's newest release, GitHub release 1.3.0, another GitHub repository")

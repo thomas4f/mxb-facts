@@ -145,14 +145,13 @@ def place_state(hashes, ours, card_version, analysed_iso, date, v=None):
     return ('newer' if o>0 else 'older', vb)
 def link_state(urls, repo, card_version):
     # A mods page with no file of its own whose download buttons link GitHub (releases_fetch.py, points_to), compared as
-    # place_state does by the release each button names: GitHub's newest release takes the GitHub tile's status ("follows"),
-    # a release tag compares by its version; another repository or a bare repository names no release. The page says the
-    # most any one button shows.
+    # place_state does by the release each button names: a release tag compares by its version; GitHub's newest release, or
+    # the repository or its release list (whose newest release GitHub shows first), takes the GitHub tile's status
+    # ("follows"); another repository names no release of this tool. The page says the most any one button shows.
     def one(url):
         if '/'.join(url.split('/')[3:5]).lower()!=(repo or '').lower(): return ('unknown',None)
-        if '/releases/latest' in url: return ('follows',None)
         m=re.search(r'/releases/(?:tag|download)/([^/]+)',url)
-        if not m: return ('unknown',None)
+        if not m: return ('follows',None)
         o=version_order(m[1],card_version)
         if o is None: return ('unknown',None)
         return ('same',None) if o==0 else ('newer' if o>0 else 'older',bare_version(m[1]))

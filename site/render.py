@@ -314,15 +314,15 @@ def write_pages(SITE):
                 rows.append(('Newest release', (f'[{v}]({src["url"]})' if src.get('url') else v) + (f', {day(src["date"])}' if src.get('date') else '')))
             if not v:
                 rows.append(('Newest release', 'none published'))
-            st = place_state(hashes_of(src), ours, c['version'], c['analysed_iso'], src.get('date'), v) if v else ('unknown', None)
+            st = place_state(hashes_of(src), ours, c['version'], c['analysed_iso'], src.get('date'), v) if v else ('none', None)
             places.append({'name': 'GitHub', 'rows': rows, 'state': st[0], 'version': st[1]})
             gh_state = st
         else:
             missing.append('GitHub repository')
             gh_state = ('unknown', None)
-        for p in places:  # a mods page that links GitHub's newest release says what GitHub's tile says
+        for p in places:  # a mods page that sends players to GitHub's newest release says what GitHub's tile says
             if p['state'] == 'follows':
-                p['state'], p['version'] = gh_state
+                p['state'], p['version'] = gh_state if gh_state[0] != 'none' else ('unknown', None)
         return {'places': places, 'missing': missing}
     env.globals['places_of'] = places_of
 
