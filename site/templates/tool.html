@@ -43,23 +43,19 @@
 </div>
 {% endif %}
 
-{# Where the tool is published now: one fold, folded, its places side by side inside (render.py, places_of). Its summary
-   names the places and their statuses (from the hashes or the release tag), so a mismatch reads while it's folded. #}
+{# Where the tool is published now: one tile per place, side by side, stacked on a phone (render.py, places_of); each status
+   comes from the hashes or the release tag. #}
 {% set P = places_of(t, c) %}
-{% set ns = namespace(tags=[]) %}{% for s in P.places %}{% set x = place_state(s) | string %}{% if x not in ns.tags %}{% set ns.tags = ns.tags + [x] %}{% endif %}{% endfor %}
-{% set side %}<span class="mk">{{ ns.tags | join('') | safe }}</span>{% endset %}
 <h2 class="h2" id="where">Where it's published</h2>
-{% call fold('places', (P.places | map(attribute='name') | join(' · ')) or 'No place found', side, h='h3') %}
-<div class="where">
+<div class="box where">
 {% if P.places %}<div class="srcs" style="--n: {{ P.places | length }}">
 {% for s in P.places %}
-  <section class="src"><div class="sh"><h4>{{ s.name }}</h4>{{ place_state(s) }}</div>
+  <section class="src"><div class="sh"><h3>{{ s.name }}</h3>{{ place_state(s) }}</div>
   <dl class="facts">{% for l, v in s.rows %}<dt>{{ l }}</dt><dd>{{ v | mdi }}</dd>{% endfor %}</dl></section>
 {% endfor %}
 </div>{% endif %}
 {% if P.missing %}<p class="none muted">No {{ P.missing | join(' or ') }} found.</p>{% endif %}
 </div>
-{% endcall %}
 
 <h2 class="h2" id="key">Ten key answers</h2>
 <div class="keys">
