@@ -1,0 +1,35 @@
+$ python3 -I -c 'import base64,json,sys;d=json.load(open(sys.argv[1]));print(d["version"],d["pub_date"]);[print(k,v["url"],[l for l in base64.b64decode(v["signature"]).decode().splitlines() if l.startswith("trusted comment")]) for k,v in d["platforms"].items()];print(d.get("notes",""))' latest.json; printf '.sig: '; base64 -d "$E.sig" | grep '^trusted comment'
+0.6.10 2026-12-01T03:36:19.799Z
+windows-x86_64 https://github.com/Frostn1/frost-converter/releases/download/v0.6.10/Frost-Converter-0.6.10-x64.exe ['trusted comment: timestamp:1796096174\tfile:fbx3edf_0.6.10_x64-setup.exe']
+windows-x86_64-nsis https://github.com/Frostn1/frost-converter/releases/download/v0.6.10/Frost-Converter-0.6.10-x64.exe ['trusted comment: timestamp:1796096174\tfile:fbx3edf_0.6.10_x64-setup.exe']
+## What's new in v0.6.10
+
+### Fixed
+- **The window froze after adding an FBX.** With Type on Bike or Part, fbx3edf reads your mods folder for the Line up list, and that read held up the window, longer the more bikes you have. It now happens in the background ("Finding bikes…"), adding files shows "Reading files…", and if adding or listing fails you see why instead of a frozen window.
+- **Dirt previews of big textures used a lot of memory.** Each slider move started another full-size preview and they all ran at once (over 4 GB for an 8K texture). Now only the latest one is made.
+- **GFX: a grip point hid the grip.** Points are now a small see-through ring with a crosshair at the exact spot, the same size on screen at any zoom, so the bar and grip under them stay visible.
+
+### Added
+- **GFX: hands on the grips, always.** The rider's hands show on the grip points the way the game holds them. When the stock rider can't be read from your game folder, a plain glove stands in.
+
+---
+
+## Which file do I download?
+
+**Windows — download the `.exe`.** That's the installer, and it's what almost everyone
+needs. Run it and you're done.
+
+<details>
+<summary>macOS and Linux</summary>
+
+- **macOS (Apple Silicon)** — the `.dmg`.
+- **Linux** — the `.AppImage` works on any distro: download, `chmod +x`, run it. Prefer
+  your package manager? `.deb` for Debian/Ubuntu, `.rpm` for Fedora. Note MX Bikes itself
+  runs through Proton on Linux.
+
+</details>
+
+The `.sig` and `.tar.gz` files are used by the in-app updater — you don't need to download
+those.
+.sig: trusted comment: timestamp:1796096174	file:fbx3edf_0.6.10_x64-setup.exe
+(exit 0)

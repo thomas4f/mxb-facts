@@ -17,6 +17,12 @@ command -v xvfb-run >/dev/null || need+=(xvfb xauth)
 command -v strace >/dev/null || need+=(strace)
 command -v unshare >/dev/null || need+=(util-linux)
 command -v bwrap >/dev/null || need+=(bubblewrap)
+# The pinned Wine below starts through its 32-bit loader even for 64-bit programs, so a fresh container needs the i386
+# C library and the few i386 libraries its wineboot loads ("/lib/ld-linux.so.2: could not open" otherwise).
+if [ ! -e /lib/ld-linux.so.2 ]; then
+  $SUDO dpkg --add-architecture i386
+  need+=(libc6:i386 libfreetype6:i386 libx11-6:i386 libxext6:i386 libgl1:i386 libgnutls30t64:i386)
+fi
 if [ ${#need[@]} -gt 0 ]; then
   $SUDO apt-get update -q
   DEBIAN_FRONTEND=noninteractive $SUDO apt-get install -y -q --no-install-recommends "${need[@]}"

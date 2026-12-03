@@ -1,0 +1,74 @@
+$ unzip -p 1794841769-e10-bikes-wheel-fix.zip 'E10_Bikes_Wheel_Fix/Uninstall_E10_Wheels.ps1' | cat -n
+     1	$ErrorActionPreference = 'Stop'
+     2	
+     3	# --- CONFIGURATION ---
+     4	$filesToRemove = @('gfx.cfg','fwheel.hrc','rwheel.hrc','p_mx.edf','p_mx_s.edf','p_mx_as.edf','c_p_mx.edf')
+     5	
+     6	Write-Host "==============================================" -ForegroundColor Cyan
+     7	Write-Host "   E10 Factory Bike Pack Wheel Uninstaller" -ForegroundColor Cyan
+     8	Write-Host "==============================================" -ForegroundColor Cyan
+     9	
+    10	# 1. Find Game Path
+    11	$gamePath = $null
+    12	$steamPaths = @(
+    13	    "${env:ProgramFiles(x86)}\Steam\steamapps\common\MX Bikes",
+    14	    "$env:ProgramFiles\Steam\steamapps\common\MX Bikes"
+    15	)
+    16	
+    17	foreach ($path in $steamPaths) {
+    18	    if (Test-Path (Join-Path $path "tyres.pkz")) {
+    19	        $gamePath = $path
+    20	        break
+    21	    }
+    22	}
+    23	
+    24	if ($null -eq $gamePath) {
+    25	    Write-Host "Game folder not found automatically." -ForegroundColor Yellow
+    26	    $inputPath = Read-Host "Paste the full path to MX Bikes folder (where mxbikes.exe is)"
+    27	    $inputPath = $inputPath.Trim('"').Trim("'")
+    28	    if (Test-Path (Join-Path $inputPath "tyres.pkz")) {
+    29	        $gamePath = $inputPath
+    30	    } else {
+    31	        Write-Host "ERROR: Path does not contain tyres.pkz" -ForegroundColor Red
+    32	        Pause
+    33	        exit
+    34	    }
+    35	}
+    36	
+    37	Write-Host "Game detected at: $gamePath" -ForegroundColor Green
+    38	
+    39	# 2. Get Mods Folder Path
+    40	Write-Host ""
+    41	$inputPath = Read-Host "Paste the full path to your mods folder (e.g., D:\MxBikes\mods)"
+    42	$targetModFolder = $inputPath.Trim('"').Trim("'")
+    43	$finalDest = Join-Path $targetModFolder "tyres\Factory_tyre"
+    44	
+    45	if (-not (Test-Path $finalDest)) {
+    46	    Write-Host "ERROR: Folder not found. Make sure the path is correct." -ForegroundColor Red
+    47	    Pause
+    48	    exit
+    49	}
+    50	
+    51	# 3. Removal Process
+    52	Write-Host "Removing files from: $finalDest" -ForegroundColor Cyan
+    53	
+    54	$removedCount = 0
+    55	foreach ($fileName in $filesToRemove) {
+    56	    $filePath = Join-Path $finalDest $fileName
+    57	    if (Test-Path $filePath) {
+    58	        Remove-Item $filePath -Force
+    59	        Write-Host "  [REMOVED] $fileName" -ForegroundColor Green
+    60	        $removedCount++
+    61	    } else {
+    62	        Write-Host "  [SKIP] $fileName not found." -ForegroundColor Gray
+    63	    }
+    64	}
+    65	
+    66	Write-Host ""
+    67	Write-Host "DONE! Removed $removedCount files." -ForegroundColor Cyan
+    68	Write-Host "The mod folder is now clean." -ForegroundColor Green
+    69	
+    70	Write-Host ""
+    71	Write-Host "Press any key to close..."
+    72	$null = [System.Console]::ReadKey($true)
+(exit 0)
