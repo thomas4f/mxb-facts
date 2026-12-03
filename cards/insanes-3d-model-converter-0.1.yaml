@@ -1,0 +1,370 @@
+tool: iNsane's 3D Model Converter
+version: '0.1'
+asked: v6
+summary: >-
+  A small Windows program that packs a GLB 3D model you pick, with an author name and a template address you type, into a
+  `.model` file for iNsane's 3D Viewer. It makes no connection and asks for nothing; its code is obfuscated and no source
+  is public.
+header:
+  What it is: >-
+    A Windows desktop program (C#, WPF, .NET Framework 4.7.2, one `.exe` in a zip, no installer). You pick a `.glb` model
+    and type an author name and a template address (it must start with `http://` or `https://`); Save writes a `.model`
+    file: a zip holding the GLB and a small `.ini` with those two values. It is the optional download on iNsane's 3D Viewer's
+    page and doesn't run with the game.
+  In one line: Windows program that packs a GLB model into a .model file for iNsane's 3D Viewer
+  Category: Content creation
+  Author: >-
+    insane on its mxb-mods.com page; "dmkrtz" in the program's details
+  Game: MX Bikes
+  mxb-mods.com: >-
+    [iNsane's 3D Viewer](https://mxb-mods.com/insanes-3d-viewer/), the viewer's page, where "Model Converter v0.1" is the
+    Optional download; its changelog dates the converter's release 18 Oct 2021
+  Homepage: None found
+  GitHub: None found
+  Version analysed: >-
+    0.1: `dmkrtz3DModelConverter_v0.1.zip`, the Optional download on the page, downloaded on 3 Dec 2026
+    (`lab/evidence/insanes-3d-model-converter-0.1/files.txt`). The program's details say 0.0.1.0.
+  Source commit: None. No source is public (T1).
+  Analysed on: 3 Dec 2026
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-5`, medium effort, from the published prompt
+    (prompts/analyse-tool.md), in a Claude Code cloud session rather than the "Analyse a tool" workflow. No licence was
+    found, so nothing forbids the analysis. The program's code is obfuscated with ArmDot (names replaced, its steps split
+    into jump tables, its text spelled out one character at a time); it was decompiled with ilspycmd 9.1 and its text
+    rebuilt with `lab/evidence/charstrs.py`, then read in full (856 lines for its window). Every command is in
+    `lab/evidence/insanes-3d-model-converter-0.1/run.sh`. Under Wine 11.23 with Wine Mono (not Windows and not Microsoft's
+    .NET Framework) in a bubblewrap sandbox with no network (`lab/sandbox.sh`), it was started for 60 s under strace
+    (`lab/results/insanes-3d-model-converter-0.1/start-wine/run.sh`); it ended at once and opened no window. It wasn't run
+    on Windows. VirusTotal: the hash lookup couldn't reach VirusTotal from this session (P1); nothing was uploaded.
+files:
+  - name: dmkrtz3DModelConverter_v0.1.zip
+    sha256: 8ca8f8bbbe29eb47f3452a36f57a04230a37f6b01b16b44d0d369ac49aba32e0
+    note: The page's download, a zip holding one program.
+  - name: dmkrtz3DModelConverter.exe
+    sha256: 34aa066099cf67207220f6d655acc0cb5908aa51237175349de02dc1d0da7f15
+    inside: dmkrtz3DModelConverter_v0.1.zip
+    note: >-
+      The program (.NET Framework 4.7.2, WPF, obfuscated with ArmDot), with DotNetZip, System.Text.Json and seven other
+      .NET libraries packed in as resources.
+files_note: >-
+  The program isn't code-signed (`lab/evidence/insanes-3d-model-converter-0.1/signature.txt`).
+key:
+  K1: Not checked. The VirusTotal lookup couldn't be made from this session; the lookup workflow makes it before the card is published.
+  K2: 'No. It has no updater and makes no connection.'
+  K3: >-
+    Yes, on request. Save writes the .model file you name, and writes then deletes a same-named .ini beside it without
+    asking.
+  K4: 'No. It makes no connection.'
+  K5: "No. It doesn't run with the game or touch it."
+  K6: "No. It packs only the GLB file you pick; it decrypts and shares nothing."
+  K7: 'No. Only the obfuscated program is published, with no licence.'
+  K8: 'Yes, as far as checked.'
+  K9: 'No. Not code-signed, and there is no public source to trace it to.'
+  K10: 'Yes. It makes no connection at all.'
+areas:
+  Your PC and files: >-
+    One `.exe` in a zip, no installer, no settings; writes only the `.model` you save, and a same-named `.ini` beside it
+    that it then deletes; not code-signed.
+  Your data: Makes no connection and keeps nothing about you.
+  Your game: A separate program that doesn't run with the game or touch it.
+  Creators' content: >-
+    Packs only the model you pick; ships DotNetZip, .NET libraries and ArmDot's runtime packed in without a credit.
+  Transparency: Obfuscated program only, with no source, history or licence.
+  Money: Free; the program asks for nothing.
+sections:
+  - title: Your PC and files
+    blocks: []
+  - title: Your data
+    blocks: []
+  - title: Your game
+    blocks: []
+  - title: Creators' content
+    blocks: []
+  - title: Transparency
+    blocks: []
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: '"Model converter for 3D Viewer" (the program''s description)'
+            Verdict: Matches
+            Evidence: >-
+              Its window is titled "GLB2MODEL v", opens `.glb` files and saves `.model` files: a zip of the GLB and an
+              `.ini` with `[info]`, `author=` and `template=` (`lab/evidence/insanes-3d-model-converter-0.1/text.txt`,
+              `lab/evidence/insanes-3d-model-converter-0.1/save.txt`). Whether the 3D Viewer opens them wasn't checked.
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              Under Wine with Wine Mono it ended at once and opened no window (Wine Mono doesn't carry WPF), so no answer
+              comes from a run: what it writes rests on reading its decompiled code, which was read in full. It wasn't run
+              on Windows.
+            questions: [P4, P8, D1]
+          - text: >-
+              Its code is obfuscated: the libraries packed into it are stored compressed or encrypted and weren't unpacked,
+              so only their names were read; what the program's own code calls in them was read.
+            questions: [P9, C4, T6]
+          - text: >-
+              The VirusTotal hash lookup couldn't be made from this session; the lookup workflow makes it before the card is
+              published. Nothing was uploaded.
+            questions: [P1]
+answers:
+  P1:
+    verdict: Not checked
+    text: >-
+      The VirusTotal hash lookup couldn't reach VirusTotal from this session; the lookup workflow runs it before the card is
+      published. Nothing was uploaded.
+    evidence: '`lab/evidence/insanes-3d-model-converter-0.1/files.txt`.'
+  P2:
+    verdict: 'No'
+    mark: good
+    text: It has no updater; its code makes no connection.
+    evidence: '`lab/evidence/insanes-3d-model-converter-0.1/calls.txt`.'
+  P3:
+    verdict: Doesn't apply
+    text: There is no updater (P2).
+    evidence: '`lab/evidence/insanes-3d-model-converter-0.1/calls.txt`.'
+  P4:
+    verdict: 'Yes, on request'
+    mark: note
+    text: >-
+      Only when you click Save. Windows' Save dialog asks before it replaces the `.model` file you name. Beside it, the
+      program then writes an `.ini` of the same name and deletes it once the `.model` is saved, without asking, so an
+      `.ini` of that name already in that folder is replaced and then removed.
+    evidence: '`lab/evidence/insanes-3d-model-converter-0.1/save.txt`, `lab/evidence/insanes-3d-model-converter-0.1/calls.txt`.'
+  P5:
+    verdict: 'No'
+    mark: concern
+    text: The program isn't code-signed, and there is no public source to trace it to.
+    evidence: Empty Security Directory (`lab/evidence/insanes-3d-model-converter-0.1/signature.txt`).
+  P6:
+    verdict: 'No'
+    mark: good
+    text: Its code has no registry or Windows-settings call, and there is no installer.
+    evidence: '`lab/evidence/insanes-3d-model-converter-0.1/calls.txt`.'
+  P7:
+    verdict: 'No'
+    mark: good
+    text: It doesn't look for the game; it writes only where you save.
+    evidence: '`lab/evidence/insanes-3d-model-converter-0.1/calls.txt`, `lab/evidence/insanes-3d-model-converter-0.1/text.txt`.'
+  P8:
+    verdict: 'No'
+    mark: good
+    text: >-
+      There is nothing to uninstall: deleting the `.exe` removes it, and it keeps no settings or files of its own. The
+      `.model` files you saved stay, as yours.
+    evidence: '`lab/evidence/insanes-3d-model-converter-0.1/calls.txt`.'
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. Its code is obfuscated (ArmDot), but rebuilt it does only what its window shows: open a GLB, check
+      the template address and save the `.model`. Its other code loads the libraries packed into it from its own resources.
+    evidence: '`lab/evidence/insanes-3d-model-converter-0.1/decompile.txt`, `lab/evidence/insanes-3d-model-converter-0.1/text.txt`, `lab/evidence/insanes-3d-model-converter-0.1/calls.txt`, `lab/evidence/insanes-3d-model-converter-0.1/packed.txt`.'
+  P10:
+    verdict: 'No'
+    mark: good
+    text: The program asks for no administrator rights (`asInvoker`) and installs no service or driver.
+    evidence: '`lab/evidence/insanes-3d-model-converter-0.1/privileges.txt`.'
+  P11:
+    verdict: Doesn't apply
+    text: It downloads nothing.
+    evidence: '`lab/evidence/insanes-3d-model-converter-0.1/calls.txt`.'
+  D1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Its code has no network call; the template address you type is only written into the `.model` file. Under Wine it
+      looked up no host name.
+    evidence: '`lab/evidence/insanes-3d-model-converter-0.1/calls.txt`, `lab/evidence/insanes-3d-model-converter-0.1/template.txt`; `lab/results/insanes-3d-model-converter-0.1/start-wine/dns.txt`.'
+  D2:
+    verdict: 'No'
+    mark: good
+    text: It sends nothing.
+    evidence: '`lab/evidence/insanes-3d-model-converter-0.1/calls.txt`.'
+  D3:
+    verdict: 'No'
+    mark: good
+    text: It reads no ID of you, your PC or your game.
+    evidence: '`lab/evidence/insanes-3d-model-converter-0.1/calls.txt`.'
+  D4:
+    verdict: 'No'
+    mark: good
+    text: It reads no other player's data.
+    evidence: '`lab/evidence/insanes-3d-model-converter-0.1/calls.txt`.'
+  D5:
+    verdict: 'No'
+    mark: good
+    text: It opens no port and runs no server.
+    evidence: '`lab/evidence/insanes-3d-model-converter-0.1/calls.txt`.'
+  D6:
+    verdict: 'No'
+    mark: good
+    text: It reads no other program's data; it opens only the GLB you pick.
+    evidence: '`lab/evidence/insanes-3d-model-converter-0.1/calls.txt`.'
+  D7:
+    verdict: 'No'
+    mark: good
+    text: It publishes nothing; the author name you type goes only into the `.model` file you save.
+    evidence: '`lab/evidence/insanes-3d-model-converter-0.1/save.txt`.'
+  D8:
+    verdict: 'Yes'
+    mark: good
+    text: It makes no connection, so there is nothing to switch off.
+    evidence: '`lab/evidence/insanes-3d-model-converter-0.1/calls.txt`.'
+  D9:
+    verdict: 'No'
+    mark: good
+    text: It needs no account and creates none.
+    evidence: '`lab/evidence/insanes-3d-model-converter-0.1/calls.txt`.'
+  D10:
+    verdict: 'No'
+    mark: good
+    text: It has no game data and shares nothing with other programs.
+    evidence: '`lab/evidence/insanes-3d-model-converter-0.1/calls.txt`.'
+  G1:
+    verdict: 'No'
+    mark: good
+    text: It doesn't open or write into the game's process; it never looks for the game.
+    evidence: '`lab/evidence/insanes-3d-model-converter-0.1/calls.txt`.'
+  G2:
+    verdict: 'No'
+    mark: good
+    text: It doesn't touch the game's code or memory.
+    evidence: '`lab/evidence/insanes-3d-model-converter-0.1/calls.txt`.'
+  G3:
+    verdict: 'No'
+    mark: good
+    text: It doesn't run with the game, online or offline.
+    evidence: '`lab/evidence/insanes-3d-model-converter-0.1/calls.txt`.'
+  G4:
+    verdict: 'No'
+    mark: good
+    text: It reads nothing from the game.
+    evidence: '`lab/evidence/insanes-3d-model-converter-0.1/calls.txt`.'
+  G5:
+    verdict: 'No'
+    mark: good
+    text: It sends no input to the game.
+    evidence: '`lab/evidence/insanes-3d-model-converter-0.1/calls.txt`.'
+  G6:
+    verdict: 'No'
+    mark: good
+    text: It changes no other plugin or tool.
+    evidence: '`lab/evidence/insanes-3d-model-converter-0.1/calls.txt`.'
+  G7:
+    verdict: 'No'
+    mark: good
+    text: It reads no keys through Windows.
+    evidence: '`lab/evidence/insanes-3d-model-converter-0.1/calls.txt`.'
+  G8:
+    verdict: 'No'
+    mark: good
+    text: It doesn't run in the game, so it sets no crash handler there.
+    evidence: '`lab/evidence/insanes-3d-model-converter-0.1/calls.txt`.'
+  G9:
+    verdict: 'No'
+    mark: good
+    text: Nothing is added to Windows start-up; there is no installer and no registry call.
+    evidence: '`lab/evidence/insanes-3d-model-converter-0.1/calls.txt`.'
+  G10:
+    verdict: 'Yes'
+    mark: note
+    text: The tool is a separate program you open yourself; it doesn't need the game running.
+    evidence: '`lab/evidence/insanes-3d-model-converter-0.1/file.txt`.'
+  G11:
+    verdict: 'No'
+    mark: good
+    text: It ships no plugin and loads nothing into the game.
+    evidence: '`lab/evidence/insanes-3d-model-converter-0.1/files.txt`.'
+  G12:
+    verdict: 'No'
+    mark: good
+    text: No integrity, version, licence or anti-cheat check of the game is got around; it doesn't touch the game.
+    evidence: '`lab/evidence/insanes-3d-model-converter-0.1/calls.txt`.'
+  C1:
+    verdict: 'No'
+    mark: good
+    text: It decrypts nothing; the `.model` it writes is a plain zip with no password.
+    evidence: '`lab/evidence/insanes-3d-model-converter-0.1/calls.txt`, `lab/evidence/insanes-3d-model-converter-0.1/save.txt`.'
+  C2:
+    verdict: 'No'
+    mark: good
+    text: It saves no one else's model or texture; it packs only the GLB you pick.
+    evidence: '`lab/evidence/insanes-3d-model-converter-0.1/save.txt`.'
+  C3:
+    verdict: 'No'
+    mark: good
+    text: It shares nothing.
+    evidence: '`lab/evidence/insanes-3d-model-converter-0.1/calls.txt`.'
+  C4:
+    verdict: 'No'
+    mark: note
+    text: >-
+      It packs in DotNetZip, System.Text.Json and seven other .NET libraries, and ArmDot's runtime, with no licence or
+      credit for them in the zip or the program.
+    evidence: '`lab/evidence/insanes-3d-model-converter-0.1/packed.txt`, `lab/evidence/insanes-3d-model-converter-0.1/files.txt`, `lab/evidence/insanes-3d-model-converter-0.1/money.txt`.'
+  C5:
+    verdict: 'No'
+    mark: good
+    text: It opens only the `.glb` file you pick; it doesn't look in your mods.
+    evidence: '`lab/evidence/insanes-3d-model-converter-0.1/calls.txt`, `lab/evidence/insanes-3d-model-converter-0.1/text.txt`.'
+  T1:
+    verdict: 'No'
+    mark: concern
+    text: The source isn't public. The zip holds one prebuilt program, obfuscated.
+    evidence: '`lab/evidence/insanes-3d-model-converter-0.1/files.txt`, `lab/evidence/insanes-3d-model-converter-0.1/decompile.txt`.'
+  T2:
+    verdict: 'No'
+    mark: good
+    text: No claim on a point these questions ask about reads "Doesn't match" ("What it says vs what it does").
+    evidence: '`lab/evidence/insanes-3d-model-converter-0.1/mxb-mods.txt`.'
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: The program is a zip uploaded to the mods site; there is no public source or build.
+    evidence: '`lab/evidence/insanes-3d-model-converter-0.1/mxb-mods.txt`.'
+  T4:
+    verdict: 'No'
+    mark: concern
+    text: There is no public source to rebuild from.
+    evidence: '`lab/evidence/insanes-3d-model-converter-0.1/files.txt`.'
+  T5:
+    verdict: 'No'
+    mark: note
+    text: No development history is public; the page's changelog has one line for the converter's release.
+    evidence: '`lab/evidence/insanes-3d-model-converter-0.1/mxb-mods.txt`.'
+  T6:
+    verdict: Not checked
+    text: >-
+      No source or build files are public, and the libraries packed into it weren't unpacked, so how its dependencies are
+      pinned can't be read (Limits).
+    evidence: '`lab/evidence/insanes-3d-model-converter-0.1/packed.txt`.'
+  T7:
+    verdict: 'No'
+    mark: concern
+    text: No licence was found in the zip, the program or on its page.
+    evidence: '`lab/evidence/insanes-3d-model-converter-0.1/files.txt`, `lab/evidence/insanes-3d-model-converter-0.1/money.txt`, `lab/evidence/insanes-3d-model-converter-0.1/mxb-mods.txt`.'
+  M1:
+    verdict: 'No'
+    mark: good
+    text: Free to download and use; no payment or key is asked for.
+    evidence: '`lab/evidence/insanes-3d-model-converter-0.1/money.txt`.'
+  M2:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sold or unlocked.
+    evidence: '`lab/evidence/insanes-3d-model-converter-0.1/money.txt`.'
+  M3:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The program asks for no donations. The page it shares with the 3D Viewer asks for one to unlock the viewer's premium
+      features, not the converter's.
+    evidence: '`lab/evidence/insanes-3d-model-converter-0.1/money.txt`, `lab/evidence/insanes-3d-model-converter-0.1/mxb-mods.txt`.'
+corrections: []
+history:
+  - date: 3 Dec 2026
+    change: First card, for 0.1.
