@@ -411,6 +411,18 @@ def stale(prev, rel):
     return any(f['size'] is None for f in rel['files']) and any(days_since(f.get('hashed')) >= RECHECK_DAYS for f in prev['files'])
 
 
+def own_files(slug, key, reg, rel):
+    # A page that offers the downloads of two programs, each a tool of its own in the registry tied to the same post: a
+    # button that matches another tool's tied_by is that tool's file, so it is left out of this tool's files (the other
+    # tool's own entry lists it). Buttons no tool is tied by stay with every tool on the post.
+    post = reg[slug][key]['post']
+    others = [oe[key]['tied_by'] for o, oe in reg.items() if o != slug and (oe.get(key) or {}).get('post') == post
+              and (oe.get(key) or {}).get('tied_by') and oe[key]['tied_by'] != (reg[slug][key].get('tied_by') or '')]
+    if others and rel and rel.get('files'):
+        rel['files'] = [f for f in rel['files'] if not any(o in (f.get('url') or '') or o in (f.get('button') or '') for o in others)]
+    return rel
+
+
 def same_files(a, b):
     # The same release when the files match by name and size, and the date and version match. A reader that gives no
     # size or name (Google Drive gives no size) compares only what it gives, so a size the hashing added stays equal.
@@ -442,7 +454,7 @@ def main():
             # A page someone else uploaded (tied only by the maintainer's confirmation) is no release place
             # when the tool lists its own downloads.
             if key in e and e[key]['post'] and (e[key].get('tied_by') or not e.get('downloads')):
-                places.append((key, lambda key=key, e=e: from_mods_site(key, e[key]['post'])))
+                places.append((key, lambda key=key, e=e, slug=slug: own_files(slug, key, reg, from_mods_site(key, e[key]['post']))))
         if e.get('github'):
             places.append(('github', lambda e=e: from_github(e['github'])))
         for url in e.get('downloads', []):

@@ -172,6 +172,13 @@ check('a mods-site file no card lists is uncovered, beside one a card lists', [n
 check('a mods-site file an older card lists is covered', releases_fetch.newer_than_card(
       'tool', tool, [{'version': '1.7.0', 'files': [{'sha256': 'ef' * 32}]}, {'version': '1.8.0', 'files': [{'sha256': 'ab' * 32}]}], two) == [])
 extra = {'github': {'version': 'v1.8.0', 'url': 'g', 'date': '2026-12-03', 'files': [{'name': 'Tool-1.8.0.zip', 'sha256': 'ab' * 32}, {'name': 'SHA256SUMS', 'sha256': '12' * 32}]}}
+_reg = {'viewer': {'mxb-mods': {'post': 7, 'tied_by': 'uploads/v/viewer.zip'}}, 'conv': {'mxb-mods': {'post': 7, 'tied_by': 'uploads/v/conv/conv.zip'}},
+        'solo': {'mxb-mods': {'post': 8, 'tied_by': 'x'}}}
+_page = lambda: {'files': [{'name': 'viewer.zip', 'url': 'https://s/uploads/v/viewer.zip'}, {'name': 'conv.zip', 'url': 'https://s/uploads/v/conv/conv.zip'}, {'name': 'extra.zip', 'url': 'https://s/extra.zip'}]}
+check('a page offering two tools\' programs gives each tool its own file and the unclaimed ones',
+      [f['name'] for f in releases_fetch.own_files('conv', 'mxb-mods', _reg, _page())['files']] == ['conv.zip', 'extra.zip']
+      and [f['name'] for f in releases_fetch.own_files('viewer', 'mxb-mods', _reg, _page())['files']] == ['viewer.zip', 'extra.zip']
+      and len(releases_fetch.own_files('solo', 'mxb-mods', _reg, _page())['files']) == 3)
 check('a mods-site file another tool on the same post lists (its other edition) is covered', releases_fetch.newer_than_card(
       'tool', tool, [{'version': '1.8.0', 'files': [{'sha256': 'ab' * 32}]}], two, [{'version': '1.1.6', 'files': [{'sha256': 'ef' * 32}]}]) == [])
 check('a GitHub release with a checksum file no card lists is still covered', releases_fetch.newer_than_card(
