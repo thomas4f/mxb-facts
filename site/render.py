@@ -295,10 +295,10 @@ def write_pages(SITE):
             page = next((f['text'] for f in c['facts'] if f['label'] == name), f'[{name}]({post["link"]})')
             rows = [('Page', page), ('Updated', day(post['updated']))]
             src = rel.get(k, {}); pt = src.get('points_to')
-            if pt:
-                st = link_state(pt, reg.get('github'), c['version'])
-            elif hashes_of(src):
+            if hashes_of(src):  # the files its buttons offer, when it has any; else where its buttons point
                 st = place_state(hashes_of(src), ours, c['version'], c['analysed_iso'], src.get('date'))
+            elif pt:
+                st = link_state(pt, reg.get('github'), c['version'])
             else:
                 st = ('tried', None) if any(f.get('hash_tried') for f in src.get('files', [])) else ('unknown', None)
             places.append({'name': name, 'rows': rows, 'state': st[0], 'version': st[1]})

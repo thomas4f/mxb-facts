@@ -158,7 +158,9 @@ def newer_releases(card_versions, card_hashes, newest_card_iso, sources):
         if not re.fullmatch(r'\d{4}-\d{2}-\d{2}',d) or d<=newest_card_iso: continue
         if v is not None and (not re.fullmatch(VERSION_RE,v) or v in card_versions or bare_version(v) in card_versions): continue
         hashes={(f.get('sha256') or '').lower() for f in src.get('files',[])}-{''}
-        if hashes & card_hashes or (v is None and not hashes): continue
+        # A mods-site post's buttons are each a file players get: one no card lists is enough. A release elsewhere also
+        # carries files no card needs (a checksum), so there one file a card lists is enough to count it as analysed.
+        if (hashes<=card_hashes if place in {k for k,_ in SITES.values()} else hashes & card_hashes) or (v is None and not hashes): continue
         where={'github':'GitHub'}.get(place) or next((n for k,n in SITES.values() if k==place),None) or urllib.parse.urlsplit(src.get('url') or '').hostname or place
         out.append({'version':bare_version(v) if v else None,'where':where,'url':src.get('via') or src.get('url') or '','date_iso':d,
                     'date':datetime.date.fromisoformat(d).strftime('%d %b %Y').lstrip('0')})

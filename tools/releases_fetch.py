@@ -9,7 +9,7 @@ Reads registry/tools.json. Every tool is looked up in each place it publishes re
              tools/mxbmods_fetch.py), or, when the download button points at Mega, MediaFire or
              Google Drive, that file read as below; and the post's last update.
 - downloads  any other links in its "downloads" list (registry/README.md), each read by its host:
-             mediafire.com (file name, size and upload date from the public page),
+             mediafire.com (file name, size, upload date and SHA-256 from MediaFire's public file API),
              drive.google.com (file name from the public page), mega.nz (size and name through Mega's
              public API, the name decrypted with the key in the link), and any other URL (the file
              name, size and date the server gives, or, for a web page such as a forum topic, the
@@ -55,7 +55,7 @@ REG = ROOT + 'registry/tools.json'
 OUT = ROOT + 'registry/releases.json'
 SITES = {'mxb-mods': 'https://mxb-mods.com', 'gpb-mods': 'https://gpb-mods.com'}
 UA = 'mxb-facts-fetch/1.0'
-MAXHASH = 1 << 30  # files over 1 GiB are listed without a hash
+MAXHASH = 4 << 30  # files over 4 GiB are listed without a hash (hashing streams the file; nothing is kept)
 TODAY = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d')
 
 
@@ -140,52 +140,105 @@ def from_github(repo):
             'url': r['html_url'], 'files': files}
 
 
+FILE_EXT = re.compile(r'\.(?:zip|rar|7z|exe|dlo|msi|dmg|tar\.gz|nupkg|pkz)$', re.I)
+
+
 def from_mods_site(key, post):
+    """Every file the post's download buttons offer (the site's "download-container" boxes, one per file), each read by
+    where it points: a file on the site itself, MediaFire, Mega or Google Drive, or a GitHub release file. A button that
+    points at a GitHub release page, the newest release or the repository is kept as points_to: the GitHub place reads
+    that release. A button that points anywhere else (a forum topic, a manual, a host that needs an account) is kept as
+    not_read, so the run says which download it couldn't hash. A post without buttons falls back to its attached files.
+    The date is the post's last update."""
     site = SITES[key]
     p = get_json(site + '/wp-json/wp/v2/posts/%d?_fields=link,modified_gmt' % post)
-    media = get_json(site + '/wp-json/wp/v2/media?' + urllib.parse.urlencode(
-        {'parent': post, 'per_page': 100, '_fields': 'source_url,date_gmt,mime_type'}))
-    files = sorted((m for m in media if m['mime_type'].startswith('application/')), key=lambda m: m['date_gmt'], reverse=True)
-    if not files:
-        # No attached file: the download button may still point at a file on the site.
-        t = get_text(p['link'])
-        links = re.findall(re.escape(site) + r'/wp-content/uploads/[^"\'\s<>]+\.(?:zip|rar|7z|exe|dlo|msi)', t)
-        if not links:
-            # Or it points at a file host (Mega, MediaFire, Google Drive): read that link the same way as a "downloads" one.
-            ext = re.findall(r'href="(https://(?:mega\.nz/(?:file/|#!)|(?:www\.)?mediafire\.com/file/|drive\.google\.com/file/d/)[^"]+)"', t)
-            if ext:
-                rel = read_link(html.unescape(ext[0]))
-                rel['via'] = p['link']
-                return rel
-            # Or its download buttons (the site's "download-container" boxes, one per file it offers) point at GitHub: a
-            # release, the newest release or the repository. That place is read as GitHub, so only where each button
-            # points is kept, for the tool's page to say so; a GitHub link elsewhere on the page (text, credits, menus)
-            # is no download.
-            buttons = re.findall(r'class="download-container[^"]*">(.*?)</a>', t, re.S)
-            gh = [html.unescape(u) for b in buttons for u in re.findall(r'href="(https://github\.com/[^"]+)"', b)]
-            return {'source': key, 'version': None, 'date': p['modified_gmt'][:10], 'url': p['link'], 'files': [],
-                    **({'points_to': gh} if gh else {})}
-        files = [{'source_url': links[0], 'date_gmt': p['modified_gmt']}]
-    f = files[0]
-    return {'source': key, 'version': None, 'date': f['date_gmt'][:10], 'url': p['link'],
-            'files': [{'name': name_of(f['source_url']), 'size': None, 'sha256': None, 'url': f['source_url']}]}
+    t = get_text(p['link'])
+    rel = {'source': key, 'version': None, 'date': p['modified_gmt'][:10], 'url': p['link'], 'files': []}
+    gh, other = [], []
+    buttons = re.findall(r'class="download-container[^"]*">(.*?)</a>', t, re.S)
+    for b in buttons:
+        for u in re.findall(r'href="([^"]+)"', b):
+            u = html.unescape(u)
+            if u in gh or u in other or any(f.get('button') == u for f in rel['files']):
+                continue
+            host = urllib.parse.urlparse(u).hostname or ''
+            if host == 'github.com' and not re.search(r'/releases/(?:latest/)?download/', u):
+                gh.append(u)
+                continue
+            folder = fetch_release.FOLDER.match(u)
+            if folder and (folder.group(3) or folder.group(6)):
+                files = [mega_folder_file(u, folder)]
+            elif host.endswith('mediafire.com') and '/file' in u or host in ('mega.nz', 'mega.co.nz') and fetch_release.MEGA.match(u) \
+                    or host == 'drive.google.com' and '/file/d/' in u:
+                got = read_link(u)
+                if got.get('gone'):
+                    rel.setdefault('gone_links', []).append(u)
+                files = got['files']
+            elif host == 'github.com' or host == urllib.parse.urlparse(site).hostname and FILE_EXT.search(urllib.parse.urlparse(u).path):
+                files = [file_head(u)]
+            else:
+                other.append(u)
+                continue
+            for f in files:
+                f['button'] = u
+            # A file that is no program or archive (a manual as a PDF) is not the tool's release.
+            rel['files'] += [f for f in files if not f['name'] or FILE_EXT.search(f['name'])]
+    if not buttons:
+        # No buttons: the newest file attached to the post, as the page then offers it.
+        media = get_json(site + '/wp-json/wp/v2/media?' + urllib.parse.urlencode(
+            {'parent': post, 'per_page': 100, '_fields': 'source_url,date_gmt,mime_type'}))
+        files = sorted((m for m in media if m['mime_type'].startswith('application/')), key=lambda m: m['date_gmt'], reverse=True)
+        if files:
+            rel['files'] = [file_head(files[0]['source_url'])]
+    if gh:
+        rel['points_to'] = gh
+    if other:
+        rel['not_read'] = other
+    return rel
+
+
+def mega_folder_file(url, m):
+    """One file in a MEGA folder (a folder link that names the file's handle), by its name and size in the folder."""
+    fid, fkey, handle = (m.group(1), m.group(2), m.group(3)) if m.group(1) else (m.group(4), m.group(5), m.group(6))
+    nodes = fetch_release.mega_nodes(fid, fkey)
+    assert handle in nodes and nodes[handle][2] is not None, 'the MEGA folder has no file ' + handle
+    time.sleep(1)
+    return {'name': nodes[handle][1].rsplit('/', 1)[-1], 'size': nodes[handle][2], 'sha256': None, 'url': url}
+
+
+def file_head(url):
+    """A file a button links to directly, by the name and size its server gives, without reading it: it is hashed only
+    when it changed (main). A GitHub "latest" download keeps its name when a new release replaces it, so its size shows it."""
+    with request(url) as r:
+        if r.headers.get('Content-Type', '').startswith('text/html'):
+            raise ValueError('a web page came back instead of the file: ' + url)
+        cd = re.search(r'filename\*?=(?:UTF-8\'\')?"?([^";]+)', r.headers.get('Content-Disposition', ''))
+        name = urllib.parse.unquote(cd.group(1)) if cd else name_of(url)
+        size = int(r.headers['Content-Length']) if r.headers.get('Content-Length') else None
+    time.sleep(1)
+    return {'name': name, 'size': size, 'sha256': None, 'url': url}
 
 
 def from_mediafire(url):
+    """A MediaFire file through MediaFire's public file API: name, size, upload date and the SHA-256 MediaFire keeps of
+    the stored file (the same hash a download gives). The API is read instead of the download page, which Cloudflare can
+    challenge (MXB Studio's 2 GB installer, 3 Dec 2026), and nothing is downloaded. A removed file is noted as gone."""
+    key = re.search(r'mediafire\.com/(?:file(?:_premium)?/|\?)([a-z0-9]+)', url)
+    assert key, 'not a MediaFire file link: ' + url
     try:
-        t = get_text(url)
-    except urllib.error.HTTPError as e:
-        if e.code == 404:
-            # MediaFire answers 404 for a file that was removed: the place holds no release now.
+        r = get_json('https://www.mediafire.com/api/1.5/file/get_info.php?' + urllib.parse.urlencode(
+            {'quick_key': key.group(1), 'response_format': 'json'}))['response']
+    except urllib.error.HTTPError as x:  # an error comes with an HTTP error status and the same JSON answer
+        r = json.loads(x.read().decode('utf-8', 'replace') or '{}').get('response', {})
+    if r.get('result') != 'Success':
+        # Error 110, "Unknown or Invalid QuickKey": the file was removed, so the place holds no release now.
+        if r.get('error') == 110:
             return {'source': 'mediafire', 'version': None, 'date': None, 'url': url, 'gone': True, 'files': []}
-        raise
-    name = re.search(r'<div class="filename">\s*([^<]+?)\s*</div>', t) or re.search(r'<title>\s*([^<]+?)\s*-\s*MediaFire', t)
-    size = re.search(r'Download \(([\d.]+\s*[KMG]B)\)', t)
-    date = re.search(r'Uploaded:\s*<span>\s*([\d-]+)', t)
-    direct = re.search(r'href="(https://download\d*\.mediafire\.com/[^"]+)"', t)
-    return {'source': 'mediafire', 'version': None, 'date': date.group(1) if date else None, 'url': url,
-            'files': [{'name': html.unescape(name.group(1)) if name else None, 'size': size.group(1) if size else None,
-                       'sha256': None, 'url': direct.group(1) if direct else None}]}
+        raise ValueError('MediaFire answered %s: %s' % (r.get('error'), r.get('message')))
+    i = r['file_info']
+    return {'source': 'mediafire', 'version': None, 'date': (i.get('created_utc') or i.get('created') or '')[:10] or None, 'url': url,
+            'files': [{'name': i.get('filename'), 'size': int(i['size']) if i.get('size') else None,
+                       'sha256': (i.get('hash') or '').lower() or None, 'url': None}]}
 
 
 def from_gdrive(url):
@@ -264,12 +317,17 @@ def read_link(url):
     return from_link(url)
 
 
-def newer_than_card(slug, e, card, seen):
-    """The releases in seen (place -> release) that none of the card's files match, one per release: the same file
-    found in two places (the mods-site page and the GitHub release it links to) counts once, under the first place,
-    which is the mods-site page when there is one, since that is where players download it. A mods-site page carries
-    no version, so the entry takes it from a later place with the same file (its GitHub release) when there is one."""
-    known = {str(f.get('sha256', '')).lower() for f in card.get('files', [])}
+def newer_than_card(slug, e, cards, seen):
+    """The releases in seen (place -> release) that no card of the tool covers, one per release. A GitHub release (or
+    any place with a version) is newer when none of its files is one a card lists and its version is none a card has:
+    a release also carries files no card needs to list (a checksum, an update manifest). A mods-site page has no
+    version, and each of its download buttons is a file players get, so the page is uncovered as soon as one of its
+    files is one no card lists, even beside a file a card does list. The same file found in two places (the mods-site
+    page and the GitHub release it links to) counts once, under the first place, which is the mods-site page when there
+    is one, since that is where players download it; the entry then takes its version from the later place."""
+    known = {str(f.get('sha256', '')).lower() for c in cards for f in c.get('files', [])}
+    versions = {str(c.get('version')) for c in cards}
+    card = cards[-1]
     found, counted = [], {}
     for place, rel in seen.items():
         hashes = {(f['sha256'] or '').lower() for f in rel['files']} - {''}
@@ -278,16 +336,55 @@ def newer_than_card(slug, e, card, seen):
             if rel.get('version') and not same[0]['versioned']:
                 same[0].update(version=rel['version'], versioned=True)
             continue
-        # Only a file with a known hash can show the card is behind (Mega and Drive give none).
-        if hashes and not (hashes & known) and rel.get('version') != card.get('version'):
+        # Only a file with a known hash can show the card is behind (one that couldn't be hashed shows nothing).
+        if place in SITES:
+            new = [f for f in rel['files'] if f['sha256'] and f['sha256'].lower() not in known]
+        else:
+            new = rel['files'] if hashes and not (hashes & known) and str(rel.get('version')) not in versions else []
+        # A mods page's button to one GitHub release page of the tool's own repository names that release's version.
+        tags = [m.group(1) for u in rel.get('points_to', []) if place in SITES and e.get('github')
+                for m in [re.match(r'https://github\.com/%s/releases/tag/([^/?#]+)' % re.escape(e['github']), u, re.I)] if m]
+        if not new and tags and not any(t in versions or t.lstrip('vV') in {v.lstrip('vV') for v in versions} for t in tags):
+            new = [{'name': tags[0]}]
+            rel = dict(rel, version=tags[0])
+        if new:
             n = {'tool': slug, 'name': e['name'], 'card': e['cards'][-1], 'card_version': card.get('version'),
-                 'place': place, 'version': rel.get('version') or (rel['files'][0]['name'] if rel['files'] else ''),
+                 'place': place, 'version': rel.get('version') or new[0]['name'] or '',
                  'url': rel.get('url') or '', 'date': rel.get('date') or '', 'versioned': bool(rel.get('version'))}
             counted.update(dict.fromkeys(hashes, n))
             found.append(n)
     for n in found:
         del n['versioned']
     return found
+
+
+# The categories of each mods site where tools are posted (by ID: mxb-mods.com Tools, Plugins, Code Mods, Other > Others
+# and Tweaks; gpb-mods.com Plugins and Tools). Every post in them is either tied to a tool in registry/tools.json or
+# listed in registry/mods-posts-skipped.json with why it isn't one; any other is new, and the run says so.
+TOOL_CATEGORIES = {'mxb-mods': [55, 56, 609, 567, 130], 'gpb-mods': [31, 32]}
+SKIPPED = ROOT + 'registry/mods-posts-skipped.json'
+
+
+def untracked(reg):
+    """The posts in the tool categories that neither the registry ties to a tool nor mods-posts-skipped.json lists."""
+    skipped = json.load(open(SKIPPED))
+    out = []
+    for key, cats in TOOL_CATEGORIES.items():
+        tied = {e[key]['post'] for e in reg.values() if e.get(key, {}).get('post')}
+        known = tied | {int(p) for p in skipped.get(key, {})}
+        for c in cats:
+            page = 1
+            while True:
+                posts = get_json(SITES[key] + '/wp-json/wp/v2/posts?' + urllib.parse.urlencode(
+                    {'categories': c, 'per_page': 100, 'page': page, '_fields': 'id,link,title,date_gmt'}))
+                for p in posts:
+                    if p['id'] not in known and all(p['id'] != o['post'] for o in out):
+                        out.append({'site': key, 'post': p['id'], 'title': html.unescape(p['title']['rendered']),
+                                    'url': p['link'], 'date': p['date_gmt'][:10]})
+                if len(posts) < 100:
+                    break
+                page += 1
+    return out
 
 
 RECHECK_DAYS = 14
@@ -306,10 +403,9 @@ def unhashed(prev, rel):
 
 
 def stale(prev, rel):
-    # A reader that gives neither a date nor a size (Google Drive) can't show a file replaced under the same name: its
-    # hash is taken again every RECHECK_DAYS.
-    return rel.get('date') is None and any(f['size'] is None for f in rel['files']) \
-        and any(days_since(f.get('hashed')) >= RECHECK_DAYS for f in prev['files'])
+    # A file whose reader gives no size (Google Drive) can't show it was replaced under the same name: its hash is taken
+    # again every RECHECK_DAYS.
+    return any(f['size'] is None for f in rel['files']) and any(days_since(f.get('hashed')) >= RECHECK_DAYS for f in prev['files'])
 
 
 def same_files(a, b):
@@ -361,13 +457,14 @@ def main():
             read_any.add(slug)
             if rel is None:
                 continue
-            if prev and same_files(prev, rel) and not unhashed(prev, rel) and not stale(prev, rel) and prev.get('points_to') == rel.get('points_to'):
+            if prev and same_files(prev, rel) and not unhashed(prev, rel) and not stale(prev, rel) and prev.get('points_to') == rel.get('points_to') \
+                    and prev.get('not_read') == rel.get('not_read') and prev.get('gone_links') == rel.get('gone_links'):
                 seen[place] = prev  # unchanged: keep its hashes and the date it was first seen
                 continue
             for f in rel['files']:
                 if not f['sha256'] and f['url']:
                     try:
-                        if rel['source'] == 'mega.nz':
+                        if (urllib.parse.urlparse(f['url']).hostname or '') in ('mega.nz', 'mega.co.nz'):
                             f['sha256'] = mega_sha256(f['url'], f['size'])
                         else:
                             f['sha256'], n = sha256_of(f['url'])
@@ -379,7 +476,7 @@ def main():
                     else:
                         f['hash_tried'] = TODAY  # too big or failed: tried again after RECHECK_DAYS (unhashed)
             if prev and same_files(prev, rel) and [f.get('sha256') for f in prev['files']] == [f.get('sha256') for f in rel['files']] \
-                    and prev.get('points_to') == rel.get('points_to'):
+                    and prev.get('points_to') == rel.get('points_to') and prev.get('not_read') == rel.get('not_read') and prev.get('gone_links') == rel.get('gone_links'):
                 for a, b in zip(prev['files'], rel['files']):  # hashed again, and nothing changed: keep it, with the new dates
                     a.update({k: b[k] for k in ('hashed', 'hash_tried') if k in b})
                 seen[place] = prev
@@ -393,15 +490,27 @@ def main():
         for place, rel in seen.items():
             if rel.get('gone'):
                 report.append('%s: download gone (%s): %s' % (slug, place, rel['url']))
+        for place, rel in seen.items():
+            for u in rel.get('gone_links', []):
+                report.append('%s: a download on its %s page was removed from its host: %s' % (slug, place, u))
+            for u in rel.get('not_read', []):
+                report.append('%s: a download on its %s page that this run can\'t read or hash: %s' % (slug, place, u))
         if e['cards']:
-            card = yaml.safe_load(open(ROOT + 'cards/' + e['cards'][-1]))
-            found = newer_than_card(slug, e, card, seen)
+            cards = [yaml.safe_load(open(ROOT + 'cards/' + c)) for c in e['cards']]
+            found = newer_than_card(slug, e, cards, seen)
             for n in found:
-                report.append('%s: newer than its card (%s, version %s): %s' % (slug, e['cards'][-1], card.get('version'), describe(seen[n['place']])))
+                report.append('%s: not covered by any of its cards (newest %s): %s' % (slug, e['cards'][-1], describe(seen[n['place']])))
             newer += found
             # Every place was read and none is ahead of the card: a re-check issue still open for this tool is out of date.
             if not found and not any(s == slug for s, _, _ in failed):
                 current.append(slug)
+    try:
+        new_posts = untracked(reg)
+    except Exception as x:
+        new_posts = None
+        failed.append(('', 'mods-site categories', 'listing the tool categories: %s' % x))
+    for n in new_posts or []:
+        report.append('new on %s, not in the registry: %s (post %d, %s)' % (n['site'], n['title'], n['post'], n['url']))
     summary = ['## Releases', '']
     summary += ['- ' + r for r in report] or ['No new release since the last run, and every card matches its newest release.']
     if failed:
@@ -414,7 +523,7 @@ def main():
     # whose card is their newest release (it closes a re-check issue still open for one of them).
     if os.environ.get('NEWER_OUT'):
         with open(os.environ['NEWER_OUT'], 'w') as f:
-            json.dump({'newer': newer, 'current': current}, f, indent=1, ensure_ascii=False)
+            json.dump({'newer': newer, 'current': current, 'untracked': new_posts}, f, indent=1, ensure_ascii=False)
     if tools != old:
         with open(OUT, 'w') as f:
             json.dump({'note': 'The newest release seen in each place a tool publishes, written by tools/releases_fetch.py. '
