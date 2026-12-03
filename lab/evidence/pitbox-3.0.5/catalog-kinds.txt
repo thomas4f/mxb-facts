@@ -1,0 +1,44 @@
+$ sed -n '25,55p' win/Pitbox/gpbmods/catalog.py; echo '== engine.py'; sed -n '203,204p;224,231p' win/Pitbox/gpbmods/engine.py
+# Categorías de WordPress (wp-json/wp/v2/categories, comprobadas 2026-12-02). Se baja cada categoría raíz entera
+# (sus entradas llevan también la raíz) y el tipo de cada mod sale de sus subcategorías:
+#   29 Tracks (68 Race Tracks, 69 Kart Tracks)
+#   18 Bikes (71 Liveries, 72 New Bikes, 76 Others, 77 Sounds); los tipos de moto (75 Bike Types: 35, 43…) ya
+#      están en 18
+#    9 Rider (51 Helmets → 52/53 pinturas y 70 Helmet Models; 54 Rider Models; 55 Suit Paints y sus nietas 56-67;
+#      97 Animations)
+#   30 Other (33 Menu Backgrounds; 31 Plugins, 32 Tools, 94 Others, 98 Templates, 99 ReShade Presets)
+CATEGORIAS_RAIZ = (29, 18, 9, 30)
+# Tipo (catalog.Post.kind) por categoría, del más concreto al más general: manda la primera regla que case.
+# Los fondos de menú (33) y lo de «Other» (30) van antes que todo: Pitbox no los instala (ver SIN_INSTALAR), y
+# si una entrada está también en otra raíz, mejor el aviso que instalar a ciegas. Las pinturas de moto (71)
+# mandan sobre la moto (como siempre) y sobre las de mono (los packs «Bike & Suit» van en 71 y 55).
+_REGLAS_TIPO: tuple[tuple[frozenset[int], str], ...] = (
+    (frozenset({33}), "menu"),
+    (frozenset({30, 31, 32, 94, 98, 99}), "otros"),
+    (frozenset({71}), "paints"),
+    (frozenset({77}), "sounds"),
+    (frozenset({29, 68, 69}), "tracks"),
+    (frozenset({18, 72, 76}), "bikes"),
+    (frozenset({51, 52, 53, 70}), "helmets"),                        # cascos y sus pinturas
+    (frozenset({9, 54, 97, 55, *range(56, 68)}), "riders"),          # pilotos, estilos de pilotaje y monos
+)
+# Todos los tipos del catálogo. «menu» y «otros» no se instalan en la carpeta de mods: herramientas, plugins,
+# plantillas, ReShade y fondos de menú se ponen en la carpeta del propio juego o fuera de él, cada uno a su manera
+# (las fichas de los 7 fondos de menú dicen «extract into the main GP Bikes folder», no en la de mods).
+TIPOS = ("tracks", "bikes", "paints", "sounds", "helmets", "riders", "menu", "otros")
+SIN_INSTALAR = ("menu", "otros")
+# Lo que se busca por nombre para una sala (find_candidates sin tipo): circuitos y motos (y sus sonidos, que antes
+# también eran «bikes»); nunca pinturas, cascos, pilotos ni lo que no se instala.
+TIPOS_POR_NOMBRE = ("tracks", "bikes", "sounds")
+== engine.py
+        if post.kind in catalog.SIN_INSTALAR:
+            return self._sin_instalar(post)
+    def _sin_instalar(self, post: Post) -> Result:
+        """Fondos de menú, herramientas, plugins, plantillas y ReShade (catalog.SIN_INSTALAR): no van en la carpeta
+        de mods (sus fichas dicen que van en la del juego o en otro sitio, cada uno a su manera), así que no se
+        descargan ni se instalan a ciegas: se manda a su ficha, con sus instrucciones."""
+        self.log(post.link)
+        return Result("error", _t("Este mod no se instala en la carpeta de mods: ábrelo en gpb-mods.com para seguir "
+                                  "sus instrucciones."), enlace=post.link if catalog.es_ficha(post.link) else "")
+
+(exit 0)
