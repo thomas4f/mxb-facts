@@ -1,0 +1,21 @@
+$ strings -n 8 "$I" | grep -aoE 'ErrorActionPreference.{0,330}|powershell\.exe|LOCALAPPDATA|Start Menu|Desktop|\.lnk|empty app integrity file|app integrity file|RegSetValueExW|RegDeleteKeyW|Uninstall Performance Lab by LMG x JCD\.exe' | sort | uniq -c; echo '== the launcher (Performance Lab by LMG x JCD.exe)'; strings -n 8 'z/Performance Lab by LMG x JCD.exe' | grep -aoE 'integrity check failed|app\.asar\.sha256|PerformanceLabRuntime\.exe|powershell\.exe|https?://[^ ]+' | sort | uniq -c; echo '== the uninstaller'; strings -n 8 'z/Uninstall Performance Lab by LMG x JCD.exe' | grep -aoE 'ErrorActionPreference.{0,60}|powershell\.exe|LOCALAPPDATA|APPDATA|\.lnk|RegDeleteKeyW' | sort | uniq -c
+      2 .lnk
+      1 Desktop
+      1 ErrorActionPreference='SilentlyContinue';$root=%s;$me=%d;Get-CimInstance Win32_Process | Where-Object { $_.ProcessId -ne $me -and $_.ExecutablePath -and $_.ExecutablePath.StartsWith($root,[System.StringComparison]::OrdinalIgnoreCase) } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }$ErrorActionPreference='Sile
+      2 LOCALAPPDATA
+      1 RegDeleteKeyW
+      1 RegSetValueExW
+      1 Start Menu
+      2 Uninstall Performance Lab by LMG x JCD.exe
+      1 app integrity file
+      1 empty app integrity file
+      1 powershell.exe
+== the launcher (Performance Lab by LMG x JCD.exe)
+      1 PerformanceLabRuntime.exe
+      1 integrity check failed
+== the uninstaller
+      1 .lnk
+      1 APPDATA
+      1 RegDeleteKeyW
+      1 powershell.exe
+(exit 0)

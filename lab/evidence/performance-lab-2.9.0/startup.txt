@@ -1,0 +1,29 @@
+$ sed -n '26241,26267p' asar/dist-native/main.cjs
+import_electron.app.commandLine.appendSwitch("autoplay-policy", "no-user-gesture-required");
+import_electron.app.whenReady().then(async () => {
+  service = new LabService(process.env.LMG_DATA_DIR ?? import_electron.app.getPath("userData"), (0, import_node_path7.join)(__dirname, "capture-worker.cjs"), import_electron.app.getPath("documents"));
+  localAIManager = new LocalAIManager(process.env.LMG_DATA_DIR ?? import_electron.app.getPath("userData"));
+  service.chief = new EmbeddedAIChief(localAIManager);
+  chiefConfig = { ...chiefConfig, ...localAIManager.status() };
+  void localAIManager.ensure().catch(() => {});
+  // 1.9.9.2: no permanent in-game HUD and no third-party DLO dependency. Ricky Live owns
+  // a transient post-section overlay fed by Performance Lab's native MX Bikes proxy telemetry.
+  win = new import_electron.BrowserWindow({ width: 1320, height: 900, minWidth: 940, minHeight: 720, backgroundColor: "#061433", title: "Performance Lab by LMG x JCD", icon: (0, import_node_path7.join)(process.resourcesPath, "performance-lab-icon.png"), frame: false, resizable: true, maximizable: true, minimizable: true, fullscreenable: true, hasShadow: true, autoHideMenuBar: true, show: false, webPreferences: { preload: (0, import_node_path7.join)(__dirname, "preload.cjs"), contextIsolation: true, nodeIntegration: false, sandbox: true, devTools: false, backgroundThrottling: false } });
+  win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+  win.webContents.on("will-navigate", (event) => event.preventDefault());
+  win.webContents.on("before-input-event", (event, input) => {
+    if (input.type === "keyDown" && input.key === "F11") { event.preventDefault(); win.webContents.send("lab:debug-toggle"); return; }
+    const key=String(input.key||"").toLowerCase();
+    if (input.type === "keyDown" && (key === "f12" || (input.control && input.shift && (key === "i" || key === "j" || key === "c")) || (input.control && key === "u"))) event.preventDefault();
+  });
+  const sendWindowState = () => { try { win?.webContents?.send("lab:window-state", { maximized: !!win?.isMaximized?.() }); } catch {} };
+  win.on("maximize", sendWindowState);
+  win.on("unmaximize", sendWindowState);
+  win.on("restore", sendWindowState);
+  register();
+  rickyLive = createRickyLive({ electron: import_electron, service, userDataDir: process.env.LMG_DATA_DIR ?? import_electron.app.getPath("userData"), pushDebugEvent });
+  service.rickyLive = rickyLive;
+  win.loadFile((0, import_node_path7.join)(__dirname, "../dist/index.html"));
+  win.once("ready-to-show", () => { win.show(); setTimeout(() => { void plCheckForUpdates(false); }, 4500); });
+  win.on("close", (event) => {
+(exit 0)

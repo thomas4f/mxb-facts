@@ -1,0 +1,145 @@
+$ sed -n '25684,25826p' asar/dist-native/main.cjs
+
+// Performance Lab native GitHub updater (2.9.0+)
+const PL_UPDATE_OWNER = "JahRacing";
+const PL_UPDATE_REPO = "Performance-Lab-by-LMG-x-JCD";
+const PL_UPDATE_API = `https://api.github.com/repos/${PL_UPDATE_OWNER}/${PL_UPDATE_REPO}`;
+const PL_UPDATE_PRODUCT = "Performance Lab by LMG x JCD";
+let plUpdateState = {
+  currentVersion: import_electron.app.getVersion(),
+  latestVersion: null,
+  channel: "stable",
+  status: "idle",
+  progress: 0,
+  bytesReceived: 0,
+  bytesTotal: 0,
+  releaseName: null,
+  releaseNotes: null,
+  publishedAt: null,
+  assetName: null,
+  assetUrl: null,
+  checksumUrl: null,
+  downloadedPath: null,
+  expectedSha256: null,
+  actualSha256: null,
+  error: null,
+  lastCheckedAt: null,
+  repo: `${PL_UPDATE_OWNER}/${PL_UPDATE_REPO}`
+};
+function plEmitUpdate(){ try { if(win && !win.isDestroyed()) win.webContents.send("lab:update-progress", lmgDebugClone(plUpdateState)); } catch {} }
+function plSemver(v){
+  const m=String(v||"").trim().replace(/^v/i,"").match(/^(\d+)\.(\d+)\.(\d+)(?:[-+]([^\s]+))?/);
+  return m ? {a:+m[1],b:+m[2],c:+m[3],pre:m[4]||""} : null;
+}
+function plVersionCompare(a,b){
+  const x=plSemver(a), y=plSemver(b); if(!x||!y) return String(a).localeCompare(String(b),undefined,{numeric:true});
+  for(const k of ["a","b","c"]) if(x[k]!==y[k]) return x[k]>y[k]?1:-1;
+  if(x.pre===y.pre) return 0; if(!x.pre) return 1; if(!y.pre) return -1;
+  return x.pre.localeCompare(y.pre,undefined,{numeric:true});
+}
+function plUpdaterConfigPath(){ return require("node:path").join(import_electron.app.getPath("userData"),"updater.json"); }
+function plLoadUpdateChannel(){
+  try{ const j=JSON.parse(require("node:fs").readFileSync(plUpdaterConfigPath(),"utf8")); return j?.channel==="factory"?"factory":"stable"; }catch{return "stable";}
+}
+function plSaveUpdateChannel(channel){
+  const fs=require("node:fs"), path=require("node:path"); const p=plUpdaterConfigPath(); fs.mkdirSync(path.dirname(p),{recursive:true}); fs.writeFileSync(p,JSON.stringify({channel},null,2));
+}
+async function plGithubJson(url){
+  const r=await fetch(url,{headers:{"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28","User-Agent":"Performance-Lab-Updater"},redirect:"follow"});
+  if(!r.ok) throw new Error(`GitHub update service returned ${r.status}.`); return r.json();
+}
+function plPickReleaseAsset(release,version){
+  const assets=Array.isArray(release?.assets)?release.assets:[];
+  const exes=assets.filter(a=>/\.exe$/i.test(a?.name||""));
+  let asset=exes.find(a=>new RegExp(`Performance Lab by LMG x JCD.*${String(version).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}.*\\.exe$`,`i`).test(a.name||""))
+    || exes.find(a=>/Performance Lab by LMG x JCD/i.test(a?.name||"")) || exes[0] || null;
+  if(!asset) return {asset:null,checksum:null};
+  const checksum=assets.find(a=>a?.name===asset.name+".sha256") || assets.find(a=>/\.sha256$/i.test(a?.name||"") && String(a.name).includes(String(version))) || null;
+  return {asset,checksum};
+}
+async function plCheckForUpdates(manual=false){
+  try{
+    plUpdateState.channel=plLoadUpdateChannel(); plUpdateState.status="checking"; plUpdateState.error=null; plEmitUpdate();
+    let release;
+    if(plUpdateState.channel==="factory"){
+      const list=await plGithubJson(`${PL_UPDATE_API}/releases?per_page=20`);
+      release=(Array.isArray(list)?list:[]).filter(r=>!r?.draft).sort((a,b)=>String(b?.published_at||b?.created_at||"").localeCompare(String(a?.published_at||a?.created_at||"")))[0]||null;
+    }else release=await plGithubJson(`${PL_UPDATE_API}/releases/latest`);
+    if(!release) throw new Error("No published Performance Lab release was found.");
+    const latest=String(release.tag_name||release.name||"").replace(/^v/i,"");
+    if(!plSemver(latest)) throw new Error("The latest GitHub release does not have a valid version tag.");
+    const {asset,checksum}=plPickReleaseAsset(release,latest);
+    plUpdateState={...plUpdateState,latestVersion:latest,releaseName:release.name||`Performance Lab ${latest}`,releaseNotes:String(release.body||"").slice(0,12000),publishedAt:release.published_at||release.created_at||null,lastCheckedAt:new Date().toISOString(),assetName:asset?.name||null,assetUrl:asset?.browser_download_url||null,checksumUrl:checksum?.browser_download_url||null,downloadedPath:null,expectedSha256:null,actualSha256:null,progress:0,bytesReceived:0,bytesTotal:Number(asset?.size||0),error:null};
+    if(plVersionCompare(latest,plUpdateState.currentVersion)>0){
+      if(!asset) throw new Error(`Performance Lab ${latest} is published, but its Windows installer asset is missing.`);
+      if(!checksum) throw new Error(`Performance Lab ${latest} is published, but its SHA-256 file is missing. The updater will not install an unverified build.`);
+      plUpdateState.status="available";
+    }else plUpdateState.status="up-to-date";
+    plEmitUpdate(); pushDebugEvent("updater","check",{manual,channel:plUpdateState.channel,current:plUpdateState.currentVersion,latest:plUpdateState.latestVersion,status:plUpdateState.status});
+    return lmgDebugClone(plUpdateState);
+  }catch(e){ plUpdateState.status="error"; plUpdateState.error=e?.message||String(e); plUpdateState.lastCheckedAt=new Date().toISOString(); plEmitUpdate(); pushDebugError("updater:check",e,{manual,channel:plUpdateState.channel}); if(manual) throw e; return lmgDebugClone(plUpdateState); }
+}
+async function plFetchText(url){ const r=await fetch(url,{headers:{"User-Agent":"Performance-Lab-Updater"},redirect:"follow"}); if(!r.ok)throw new Error(`Update checksum download failed (${r.status}).`); return r.text(); }
+async function plDownloadUpdate(){
+  if(plUpdateState.status!=="available" || !plUpdateState.assetUrl || !plUpdateState.checksumUrl) await plCheckForUpdates(true);
+  if(plUpdateState.status!=="available") return lmgDebugClone(plUpdateState);
+  const fs=require("node:fs"), fsp=require("node:fs/promises"), path=require("node:path"), crypto=require("node:crypto");
+  const expectedText=await plFetchText(plUpdateState.checksumUrl); const m=expectedText.match(/\b[a-fA-F0-9]{64}\b/); if(!m)throw new Error("The release checksum file is invalid.");
+  const expected=m[0].toLowerCase(); const dir=path.join(import_electron.app.getPath("userData"),"updates"); await fsp.mkdir(dir,{recursive:true});
+  const finalPath=path.join(dir,path.basename(plUpdateState.assetName)); const tempPath=finalPath+".part"; await fsp.rm(tempPath,{force:true});
+  plUpdateState.status="downloading"; plUpdateState.expectedSha256=expected; plUpdateState.actualSha256=null; plUpdateState.downloadedPath=null; plUpdateState.progress=0; plUpdateState.bytesReceived=0; plEmitUpdate();
+  const r=await fetch(plUpdateState.assetUrl,{headers:{"User-Agent":"Performance-Lab-Updater"},redirect:"follow"}); if(!r.ok||!r.body)throw new Error(`Update download failed (${r.status}).`);
+  const total=Number(r.headers.get("content-length")||plUpdateState.bytesTotal||0); plUpdateState.bytesTotal=total;
+  const file=fs.createWriteStream(tempPath,{flags:"w"}); const hash=crypto.createHash("sha256"); const reader=r.body.getReader(); let received=0;
+  try{
+    while(true){ const {done,value}=await reader.read(); if(done)break; const chunk=Buffer.from(value); hash.update(chunk); received+=chunk.length; if(!file.write(chunk)) await new Promise(res=>file.once("drain",res)); plUpdateState.bytesReceived=received; plUpdateState.progress=total?Math.min(100,Math.round(received/total*1000)/10):0; plEmitUpdate(); }
+    await new Promise((resolve,reject)=>file.end(err=>err?reject(err):resolve()));
+  }catch(e){ try{file.destroy()}catch{} await fsp.rm(tempPath,{force:true}); throw e; }
+  const actual=hash.digest("hex"); if(actual!==expected){ await fsp.rm(tempPath,{force:true}); throw new Error("Downloaded update failed SHA-256 verification and was deleted."); }
+  await fsp.rm(finalPath,{force:true}); await fsp.rename(tempPath,finalPath);
+  plUpdateState.status="ready"; plUpdateState.progress=100; plUpdateState.downloadedPath=finalPath; plUpdateState.actualSha256=actual; plUpdateState.error=null; plEmitUpdate(); pushDebugEvent("updater","download-ready",{version:plUpdateState.latestVersion,path:finalPath,sha256:actual});
+  return lmgDebugClone(plUpdateState);
+}
+async function plInstallUpdate(){
+  if(plUpdateState.status!=="ready" || !plUpdateState.downloadedPath) throw new Error("Download the update first.");
+  if(service?.recorder?.active || service?.finishing) throw new Error("Finish and save the current riding analysis before updating Performance Lab.");
+  const fs=require("node:fs"), cp=require("node:child_process"); if(!fs.existsSync(plUpdateState.downloadedPath))throw new Error("The downloaded update file is missing. Download it again.");
+  plUpdateState.status="installing"; plEmitUpdate(); pushDebugEvent("updater","launch-installer",{version:plUpdateState.latestVersion,path:plUpdateState.downloadedPath});
+  const child=cp.spawn(plUpdateState.downloadedPath,[],{detached:true,stdio:"ignore",windowsHide:false}); child.unref();
+  setTimeout(()=>{ closing=true; try{win?.destroy()}catch{} try{import_electron.app.quit()}catch{} },350);
+  return true;
+}
+
+function register() {
+  try {
+    if(win?.webContents&&!win.webContents.__lmgForensicHooks){
+      win.webContents.__lmgForensicHooks=true;
+      win.webContents.on("render-process-gone",(_e,details)=>pushDebugError("renderer:process-gone",new Error(`Renderer process gone: ${details?.reason||"unknown"}`),details));
+      win.webContents.on("did-fail-load",(_e,code,desc,url,isMainFrame)=>pushDebugError("renderer:did-fail-load",new Error(`${code}: ${desc}`),{url,isMainFrame}));
+      win.on?.("unresponsive",()=>pushDebugError("window:unresponsive",new Error("Main window became unresponsive.")));
+      win.on?.("responsive",()=>pushDebugEvent("window","responsive",{}));
+    }
+  } catch(e){ pushDebugError("debug:hook-install",e); }
+  const api = {
+    windowMinimize: async () => { if (win && !win.isDestroyed()) win.minimize(); return true; },
+    windowToggleMaximize: async () => {
+      if (!win || win.isDestroyed()) return false;
+      if (win.isMaximized()) win.unmaximize(); else win.maximize();
+      return win.isMaximized();
+    },
+    windowIsMaximized: async () => !!(win && !win.isDestroyed() && win.isMaximized()),
+    windowClose: async () => { if (win && !win.isDestroyed()) win.close(); return true; },
+    openAIPage: async () => true,
+    chiefStatus: async () => ({ ...chiefConfig, ...localAIManager?.status() }),
+    configureChief: async () => ({ ...chiefConfig, ...localAIManager?.status() }),
+    bootstrap: async () => service.bootstrap(),
+    status: async () => service.status(),
+    updateStatus: async () => lmgDebugClone(plUpdateState),
+    updateCheck: async () => plCheckForUpdates(true),
+    updateDownload: async () => plDownloadUpdate(),
+    updateInstall: async () => plInstallUpdate(),
+    updateSetChannel: async (channel) => { const c=channel==="factory"?"factory":"stable"; plSaveUpdateChannel(c); plUpdateState.channel=c; plUpdateState.status="idle"; plUpdateState.latestVersion=null; plEmitUpdate(); return plCheckForUpdates(true); },
+    detectTrack: async () => service.detectTrack(),
+    armTest: async (setupId) => { rickyLive?.resetSuggestions?.(); return service.armTest(id.parse(setupId)); },
+    resetTuningFlow: async () => { rickyLive?.resetSuggestions?.(); return service.resetTuningFlow(); },
+(exit 0)

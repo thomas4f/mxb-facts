@@ -65,6 +65,7 @@ CARDS=[  # (card file, tool in registry/tools.json), alphabetical
     ('mxpulse-0.37.3-alpha.yaml', 'mxpulse'),
     ('mxrp-ragdoll-3.2.yaml', 'mxrp-ragdoll'),
     ('mxrp-ragdoll-3.3.yaml', 'mxrp-ragdoll'),
+    ('performance-lab-2.9.0.yaml', 'performance-lab'),
     ('performance-lab-3.0.0.yaml', 'performance-lab'),
     ('pitbox-3.0.4.yaml', 'pitbox'),
     ('pitbox-3.0.5.yaml', 'pitbox'),
