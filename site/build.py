@@ -28,6 +28,7 @@ CARDS=[  # (card file, tool in registry/tools.json), alphabetical
     ('gamefx-plus-2.4.0.yaml', 'gamefx-plus'),
     ('graphics-overhaul-2.4.0.yaml', 'graphics-overhaul'),
     ('heightmap-studio-26.11.7.yaml', 'heightmap-studio'),
+    ('heightmap-studio-26.12.1.yaml', 'heightmap-studio'),
     ('holeshot-0.24.0.yaml', 'holeshot'),
     ('holeshot-0.24.2.yaml', 'holeshot'),
     ('knee-down-0.1.8.yaml', 'knee-down'),
