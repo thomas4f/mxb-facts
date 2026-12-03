@@ -15,6 +15,7 @@ from badges import BADGES, PENDING, badge_json, btitle, ptitle
 from feed import SITEURL
 CARDS=[  # (card file, tool in registry/tools.json), alphabetical
     ('akit-studio-1.7.0.yaml', 'akit-studio'),
+    ('akit-studio-pro-1.1.6.yaml', 'akit-studio-pro'),
     ('dazteamracing-server-manager-2.4.36.yaml', 'dazteamracing-server-manager'),
     ('dirt-gear-1.1.1.yaml', 'dirt-gear'),
     ('dirt-gear-1.2.0.yaml', 'dirt-gear'),
@@ -28,8 +29,10 @@ CARDS=[  # (card file, tool in registry/tools.json), alphabetical
     ('gamefx-plus-2.4.0.yaml', 'gamefx-plus'),
     ('graphics-overhaul-2.4.0.yaml', 'graphics-overhaul'),
     ('heightmap-studio-26.11.7.yaml', 'heightmap-studio'),
+    ('heightmap-studio-26.12.1.yaml', 'heightmap-studio'),
     ('holeshot-0.24.0.yaml', 'holeshot'),
     ('holeshot-0.24.2.yaml', 'holeshot'),
+    ('insanes-3d-model-converter-0.1.yaml', 'insanes-3d-model-converter'),
     ('knee-down-0.1.8.yaml', 'knee-down'),
     ('knee-down-0.1.9.yaml', 'knee-down'),
     ('maxhud-2.2.7.yaml', 'maxhud'),
@@ -63,6 +66,7 @@ CARDS=[  # (card file, tool in registry/tools.json), alphabetical
     ('mxpulse-0.37.3-alpha.yaml', 'mxpulse'),
     ('mxrp-ragdoll-3.2.yaml', 'mxrp-ragdoll'),
     ('mxrp-ragdoll-3.3.yaml', 'mxrp-ragdoll'),
+    ('performance-lab-2.9.0.yaml', 'performance-lab'),
     ('performance-lab-3.0.0.yaml', 'performance-lab'),
     ('pitbox-3.0.4.yaml', 'pitbox'),
     ('pitbox-3.0.5.yaml', 'pitbox'),
