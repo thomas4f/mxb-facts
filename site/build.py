@@ -15,6 +15,7 @@ from badges import BADGES, PENDING, badge_json, btitle, ptitle
 from feed import SITEURL
 CARDS=[  # (card file, tool in registry/tools.json), alphabetical
     ('akit-studio-1.7.0.yaml', 'akit-studio'),
+    ('akit-studio-pro-1.1.6.yaml', 'akit-studio-pro'),
     ('dazteamracing-server-manager-2.4.36.yaml', 'dazteamracing-server-manager'),
     ('dirt-gear-1.1.1.yaml', 'dirt-gear'),
     ('dirt-gear-1.2.0.yaml', 'dirt-gear'),

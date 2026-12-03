@@ -317,14 +317,16 @@ def read_link(url):
     return from_link(url)
 
 
-def newer_than_card(slug, e, cards, seen):
+def newer_than_card(slug, e, cards, seen, shared=()):
     """The releases in seen (place -> release) that no card of the tool covers, one per release. A GitHub release (or
     any place with a version) is newer when none of its files is one a card lists and its version is none a card has:
     a release also carries files no card needs to list (a checksum, an update manifest). A mods-site page has no
     version, and each of its download buttons is a file players get, so the page is uncovered as soon as one of its
     files is one no card lists, even beside a file a card does list. The same file found in two places (the mods-site
     page and the GitHub release it links to) counts once, under the first place, which is the mods-site page when there
-    is one, since that is where players download it; the entry then takes its version from the later place."""
+    is one, since that is where players download it; the entry then takes its version from the later place. shared holds the
+    cards of other tools tied to the same mods-site post (a page offering two editions, each a tool of its own): a file on
+    that page that one of them lists is covered too."""
     known = {str(f.get('sha256', '')).lower() for c in cards for f in c.get('files', [])}
     versions = {str(c.get('version')) for c in cards}
     card = cards[-1]
@@ -338,7 +340,8 @@ def newer_than_card(slug, e, cards, seen):
             continue
         # Only a file with a known hash can show the card is behind (one that couldn't be hashed shows nothing).
         if place in SITES:
-            new = [f for f in rel['files'] if f['sha256'] and f['sha256'].lower() not in known]
+            mine = known | {str(f.get('sha256', '')).lower() for c in shared for f in c.get('files', [])}
+            new = [f for f in rel['files'] if f['sha256'] and f['sha256'].lower() not in mine]
         else:
             new = rel['files'] if hashes and not (hashes & known) and str(rel.get('version')) not in versions else []
         # A mods page's button to one GitHub release page of the tool's own repository names that release's version.
@@ -497,7 +500,10 @@ def main():
                 report.append('%s: a download on its %s page that this run can\'t read or hash: %s' % (slug, place, u))
         if e['cards']:
             cards = [yaml.safe_load(open(ROOT + 'cards/' + c)) for c in e['cards']]
-            found = newer_than_card(slug, e, cards, seen)
+            posts = {(k, e[k]['post']) for k in SITES if e.get(k, {}).get('post')}
+            shared = [yaml.safe_load(open(ROOT + 'cards/' + c)) for o, oe in reg.items() if o != slug
+                      and posts & {(k, oe[k]['post']) for k in SITES if oe.get(k, {}).get('post')} for c in oe['cards']]
+            found = newer_than_card(slug, e, cards, seen, shared)
             for n in found:
                 report.append('%s: not covered by any of its cards (newest %s): %s' % (slug, e['cards'][-1], describe(seen[n['place']])))
             newer += found
