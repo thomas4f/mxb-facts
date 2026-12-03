@@ -279,7 +279,9 @@ def write_feed(SITE,CARDS):
         t['not_analysed']=[v for v in pending_versions({r['version'] for r in t['releases']},max(r['analysed_iso'] for r in t['releases']),src) if v in pub]
         # The same seen releases by the daily run's rule, with where and when, for the "newer release" notice on its pages
         # (cards.newer_releases): a mods-site post names no version, so its file's hash decides.
-        t['newer']=newer_releases({r['version'] for r in t['releases']},hashes.get(slug,set()),max(r['analysed_iso'] for r in t['releases']),src)
+        posts={f'{k}:{REG[slug][k]["post"]}' for k,_ in SITES.values() if (REG[slug].get(k) or {}).get('post')}
+        shared=set().union(*[hashes.get(o,set()) for o in tools if o!=slug and posts&{f'{k}:{REG[o][k]["post"]}' for k,_ in SITES.values() if (REG[o].get(k) or {}).get('post')}])
+        t['newer']=newer_releases({r['version'] for r in t['releases']},hashes.get(slug,set()),max(r['analysed_iso'] for r in t['releases']),src,shared)
     index={**base,'site':SITEURL,'ai_note':note,
            'areas':[{'id':AREA_ID[ar],'name':ar,'scored':ar in CONCERN} for ar in AREAN],
            'states':[{'id':k,'label':l,'meaning':m,'icon':i} for k,(l,_c,i,m) in STATES.items()],

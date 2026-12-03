@@ -172,6 +172,8 @@ check('a mods-site file no card lists is uncovered, beside one a card lists', [n
 check('a mods-site file an older card lists is covered', releases_fetch.newer_than_card(
       'tool', tool, [{'version': '1.7.0', 'files': [{'sha256': 'ef' * 32}]}, {'version': '1.8.0', 'files': [{'sha256': 'ab' * 32}]}], two) == [])
 extra = {'github': {'version': 'v1.8.0', 'url': 'g', 'date': '2026-12-03', 'files': [{'name': 'Tool-1.8.0.zip', 'sha256': 'ab' * 32}, {'name': 'SHA256SUMS', 'sha256': '12' * 32}]}}
+check('a mods-site file another tool on the same post lists (its other edition) is covered', releases_fetch.newer_than_card(
+      'tool', tool, [{'version': '1.8.0', 'files': [{'sha256': 'ab' * 32}]}], two, [{'version': '1.1.6', 'files': [{'sha256': 'ef' * 32}]}]) == [])
 check('a GitHub release with a checksum file no card lists is still covered', releases_fetch.newer_than_card(
       'tool', tool, [{'version': '1.8.0', 'files': [{'sha256': 'ab' * 32}]}], extra) == [])
 linked = {'mxb-mods': {'version': None, 'url': 'm', 'date': '2026-12-03', 'files': [], 'points_to': ['https://github.com/o/tool/releases/tag/v2.9.0']}}
@@ -605,6 +607,7 @@ check('a release dated on or before the newest card gets no notice', _nr({'3.0.4
 _mm = {'version': None, 'date': '2026-11-30', 'url': 'https://www.mediafire.com/file/x', 'via': 'https://mxb-mods.com/x/', 'files': [{'sha256': 'ef' * 32}]}
 check('a mods-site download with a new file is named as a newer download, linking its post', [(n['version'], n['where'], n['url']) for n in _nr({'1.0'}, {'cd' * 32}, '2026-11-24', {'mxb-mods': _mm})] == [(None, 'mxb-mods.com', 'https://mxb-mods.com/x/')])
 check('a mods-site page with one file no card lists, beside one it lists, gets a notice', len(_nr({'1.0'}, {'cd' * 32}, '2026-11-24', {'mxb-mods': {**_mm, 'files': [{'sha256': 'cd' * 32}, {'sha256': 'ef' * 32}]}})) == 1)
+check('a mods-site file on another tool\'s card for the same post gets no notice', _nr({'1.0'}, {'cd' * 32}, '2026-11-24', {'mxb-mods': {**_mm, 'files': [{'sha256': 'cd' * 32}, {'sha256': 'ef' * 32}]}}, {'ef' * 32}) == [])
 check('a mods-site download with no hash (Mega, Drive) gets no notice', _nr({'1.0'}, set(), '2026-11-24', {'mxb-mods': {**_mm, 'files': [{'sha256': None}]}}) == [])
 
 # A place's status on a tool page ("Where it's published", cards.place_state and link_state): only hashes prove a release is

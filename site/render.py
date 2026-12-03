@@ -296,7 +296,10 @@ def write_pages(SITE):
             rows = [('Page', page), ('Updated', day(post['updated']))]
             src = rel.get(k, {}); pt = src.get('points_to')
             if hashes_of(src):  # the files its buttons offer, when it has any; else where its buttons point
-                st = place_state(hashes_of(src), ours, c['version'], c['analysed_iso'], src.get('date'))
+                # A page that offers two editions, each a tool of its own: the other's files are covered by its cards.
+                other = {f['sha256'].lower() for o, oe in reg_all.items() if o != slug and (oe.get(k) or {}).get('post') == (reg.get(k) or {}).get('post')
+                         for cf in oe['cards'] for f in CARDS.get(cf[:-5], {}).get('files', [])}
+                st = place_state(hashes_of(src), ours | other, c['version'], c['analysed_iso'], src.get('date'))
             elif pt:
                 st = link_state(pt, reg.get('github'), c['version'])
             else:
