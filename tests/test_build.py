@@ -591,6 +591,16 @@ check('a claim drawn without its mark fails the completeness check', _refused(_r
 check('an answer left off the page fails the completeness check', _refused(_row('claim-1', 1)))
 check('a row without a mark can\'t borrow the next row\'s', _refused(_row('claim-1', 0) + _row('q-P1', 1)))
 
+# A question ID in a page's text links to that question (render.qlinks): to its answer on the same card, else to For authors;
+# never inside a link or code, never the row's own ID column, never an answer naming itself, and the mark's "in G2" too.
+_ql = render.qlinks('<div class="row" id="q-G2"><span class="id">G2</span><p>Counted with G3, not G2 (<code>G3</code>, <a href="#x">G3</a>)</p></div>'
+                    '<div class="row" id="q-G3"><span class="st note">Partly <span class="c cw">in G2</span></span><p>See P9.</p></div>', '../', ['G2', 'G3', 'P9'])
+check('a question ID in a card\'s text links to its answer', 'Counted with <a href="#q-G3">G3</a>' in _ql)
+check('the mark\'s "in G2" links to the answer it is counted with', '<span class="c cw">in <a href="#q-G2">G2</a></span>' in _ql)
+check('an ID without a row on the page links to For authors', 'See <a href="../authors/#q-P9">P9</a>.' in _ql)
+check('an answer naming itself, its ID column, code and links stay as they are',
+      'not G2 (' in _ql and '<span class="id">G2</span>' in _ql and '<code>G3</code>' in _ql and '<a href="#x">G3</a>' in _ql)
+
 # "Marked by the rule" shows only where the rule's condition set the mark, not on every answer whose rule has one.
 _q = next(q for q, cells in feed.QCELL.items() for v, r in cells.items() if r and r.startswith('Good; Note if'))
 _v = next(v for v, r in feed.QCELL[_q].items() if r and r.startswith('Good; Note if'))
