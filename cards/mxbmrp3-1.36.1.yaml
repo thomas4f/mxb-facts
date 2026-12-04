@@ -48,8 +48,8 @@ header:
     Up pressed; the GP Bikes plugin ran in the GP Bikes demo (beta22b), bare as baseline and a 90 s ride with the backtick
     key; all reached the track. Then the plugin test host with the bystander plugin (keys and the crash flag, and the helmet
     view), and Setup.exe installing silently into a test game folder, followed by its uninstaller
-    (`lab/results/mxbmrp3-1.36.1/setup-wine/run.sh`). The MSI wasn't run. VirusTotal couldn't be reached from the session
-    (P1).
+    (`lab/results/mxbmrp3-1.36.1/setup-wine/run.sh`). The MSI wasn't run. VirusTotal couldn't be reached from the session;
+    the hash lookup ran on the pull request on 4 Dec 2026 (P1).
 files:
   - name: mxbmrp3-Setup.exe
     sha256: ef21ae2a77f73b9e328ed540b117a61c71fbfaeecc86545939814642125ac32f
@@ -109,7 +109,7 @@ files_note: >-
   match the files the runs used (`lab/results/mxbmrp3-1.36.1/ride-defaults/plugins.sha256`,
   `lab/results/mxbmrp3-1.36.1/ride-gpb/plugins.sha256`).
 key:
-  K1: No malware found. The VirusTotal hash lookup hasn't run yet for this release (P1).
+  K1: No malware found. 4 of 69 engines flagged Setup.exe, 1 of 68 an NSIS plugin inside it and 2 of 69 a DLL inside the MSI; none flagged the zip, the MSI or the plugins.
   K2: 'No, it asks; it checks GitHub at game start, but the only check on the download is the hash GitHub lists beside it.'
   K3: 'Only its own files; listing the speech voices at load had Windows write its default voice to the registry, which stays.'
   K4: 'Yes, by Setup''s default; an anonymous usage survey with a random install ID, your OS, region format and features.'
@@ -271,15 +271,34 @@ sections:
               build attestations were read from its API, but their Sigstore signatures weren't checked here.
             questions: [T4]
           - text: >-
-              The two MSI custom-action DLLs weren't looked up on VirusTotal, and only the first 40 of the release's files
-              were looked up.
+              Only the 14 files listed in this card's header were looked up on VirusTotal, not every file inside the zip.
             questions: [P1]
 answers:
   P1:
-    verdict: Not checked
+    verdict: Partly
+    mark: note
     text: >-
-      VirusTotal couldn't be reached from the session that made this card; the hash lookup runs on the pull request.
-    evidence: '`lab/evidence/mxbmrp3-1.36.1/files.txt` (the hashes to look up).'
+      4 of 69 engines flagged `mxbmrp3-Setup.exe` (APEX, Google, Ikarus, Trapmine), 1 of 68 its NSIS plugin `System.dll`
+      (Cynet, last scanned 26 Jul 2026) and 2 of 69 the MSI's custom-action DLL `Binary.MxbCa` (Cynet, DeepInstinct); 0
+      flagged `mxbmrp3-Setup.msi` (of 61), `mxbmrp3.zip` (66), `mxbmrp3.dlo` (69), `mxbmrp3_gpb.dlo` (69),
+      `mxbmrp3_krp.dlo` (68), `nsDialogs.dll` (71), `LangDLL.dll` (68), `LICENSE` (62) or `Binary.Wix4UtilCA_X64` (61), on
+      the hash lookup of 4 Dec 2026. The three downloads were already on VirusTotal and nothing was uploaded. `README.txt`
+      and `THIRD_PARTY_LICENSES.md` from the zip aren't on VirusTotal (hash lookup on 4 Dec 2026).
+    evidence: >-
+      [mxbmrp3-Setup.exe](https://www.virustotal.com/gui/file/ef21ae2a77f73b9e328ed540b117a61c71fbfaeecc86545939814642125ac32f),
+      [mxbmrp3-Setup.msi](https://www.virustotal.com/gui/file/b3a191623760096c960726ea87079c32d0d173426aca7e656377a2a980a7cfac),
+      [mxbmrp3.zip](https://www.virustotal.com/gui/file/6d5244f670f3dabbf25f698b78c6ae89355fabc310965137eb66bde2b26c23a3),
+      [mxbmrp3.dlo](https://www.virustotal.com/gui/file/c49e8c80f12a4906f40990dfa82c8df69119fe416b98bd7adaf08580effffa44),
+      [mxbmrp3_gpb.dlo](https://www.virustotal.com/gui/file/f32706319a532095be65180a9f44fbaefd666591c7867984b3ac00620de8868c),
+      [mxbmrp3_krp.dlo](https://www.virustotal.com/gui/file/77d9c2ccb157a92c31ef51be844364d35712add14ccd1cabcaa14a2fbde3bf0f),
+      [LICENSE](https://www.virustotal.com/gui/file/7b458f0a37c5318168f4d82f9e786dea982e512a3d835b7affbc14fc2030f828),
+      [System.dll](https://www.virustotal.com/gui/file/51815942c614424480d2e4f0e1fe0122b1b4201c4cfe0ef273c4bb22d14de24a),
+      [nsDialogs.dll](https://www.virustotal.com/gui/file/86b26a9b93e4ba5fc59454228515d13b9b30593d3f194dc1d168e15a9be63ede),
+      [LangDLL.dll](https://www.virustotal.com/gui/file/85a60644cd508ddc83c206b373f1bf7f07193df03268fd1a3842592c83de00b6),
+      [Binary.MxbCa](https://www.virustotal.com/gui/file/5f62403a3ee72fcdfb3eefca20a8e6bc79f06c0975822defb90b787790a7048d),
+      [Binary.Wix4UtilCA_X64](https://www.virustotal.com/gui/file/7aacd4c18710e9bc4ff2034895a0a0c8f80f21809fb177d520e93f7688216e6d),
+      [README.txt](https://www.virustotal.com/gui/file/67ff8fe6d18976e59419518bfe31a5d836958d1946ea386ff6784585b8a1ae37),
+      [THIRD_PARTY_LICENSES.md](https://www.virustotal.com/gui/file/4fde2138ff0f73b2c962a1074b0b20089957241b89b51480c6243d0712c3b067)
   P2:
     verdict: 'No'
     mark: good
