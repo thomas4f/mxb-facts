@@ -56,3 +56,10 @@ for (const [name, path] of [...PAGES, ['tool-releases', 'dirt-gear/']]) {
     expect(wide).toEqual([]);
   });
 }
+
+// The answers a search shows inside a tool's card (site.js, findings) follow the same rule: no box in a box.
+test('tools, searched in the cards: no double borders and no box in a box', async ({ page }) => {
+  await page.goto('?q=telemetry');
+  await expect(page.locator('.finds:visible').first()).toBeVisible();
+  expect(await page.evaluate(check)).toEqual([]);
+});

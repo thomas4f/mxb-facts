@@ -50,3 +50,18 @@ test('no tool page scrolls sideways on a small phone with every fold open', asyn
   }
   expect(wide).toEqual([]);
 });
+
+// The tools list with a search that finds tools in their cards: the answers it shows meet WCAG 2.2 AA in both themes, and
+// each answer's link, a link inside text rather than a control, is at least WCAG's 24 px tall.
+for (const scheme of ['dark', 'light']) {
+  test(`tools, searched in the cards (${scheme}) meets WCAG 2.2 AA`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    await page.goto('?q=telemetry');
+    await expect(page.locator('.finds:visible').first()).toBeVisible();
+    const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+    expect(r.violations.map(v => `${v.id}: ${v.nodes.slice(0, 3).map(n => n.target.join(' ')).join(' | ')}`)).toEqual([]);
+    const small = await page.locator('.finds a').evaluateAll(els => els.filter(e => e.getBoundingClientRect().height < 24).length);
+    expect(small).toBe(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
+  });
+}

@@ -384,10 +384,16 @@ def write_pages(SITE):
     # What the tools list's search reads inside the cards (site.js, findings): each tool's answers in plain words, its newest
     # card first, then its earlier ones, so a reader who remembers what a tool did (not which tool) finds it. Only the words the
     # cards already publish (the feed's text_plain); the script fetches it on the first search, so the list loads as before.
-    find = {'areas': {a['id']: a['name'] for a in AREAS},
-            'tools': {t['id']: [[card_path(CARDS[r['card']]), CARDS[r['card']]['version'] if i else '',
-                                 [[x['id'], x['area'], x['text_plain']] for x in CARDS[r['card']]['answers'] if x['text_plain'].strip()]]
-                                for i, r in enumerate(t['releases'])] for t in IX['tools']}}
+    # An earlier release's answer that reads as a newer one's for the same question is left out: it would only repeat it.
+    def find_of(t):
+        seen, rels = set(), []
+        for i, r in enumerate(t['releases']):
+            c = CARDS[r['card']]
+            ans = [[x['id'], x['area'], x['text_plain']] for x in c['answers'] if x['text_plain'].strip() and (x['id'], x['text_plain']) not in seen]
+            seen.update((x['id'], x['text_plain']) for x in c['answers'])
+            rels.append([card_path(c), c['version'] if i else '', ans])
+        return rels
+    find = {'areas': {a['id']: a['name'] for a in AREAS}, 'tools': {t['id']: find_of(t) for t in IX['tools']}}
     os.makedirs(out + 'assets', exist_ok=True)
     with open(out + 'assets/find.json', 'w') as fh:
         json.dump(find, fh, ensure_ascii=False, separators=(',', ':'))
