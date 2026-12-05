@@ -1,0 +1,84 @@
+$ cat $W/dec/GPBCM/GPBCM.Controls.Administration.License/RequestLicense.cs; sed -n '/public static string GetMachineFingerprint/,/^}/p' $W/dec/GPBCM/GPBCM.Controls.Administration.License/Fingerprint.cs | grep -vE '^\s*(catch|\{|\}|try)\s*$'; sed -n '/public LiveTimingViewModel(SettingsModel settings, MainViewModel vm)/,/settings.Load/p' $W/dec/GPBCM/GPBCM.Controls.LiveTiming.ViewModels/LiveTimingViewModel.cs; grep -n 'MemoryMappedFile.OpenExisting' $W/dec/GPBCM/GPBCM.Controls.LiveTiming.ViewModels/LiveTimingViewModel.cs
+using System;
+using System.IO;
+using System.Text.Json;
+
+namespace GPBCM.Controls.Administration.License;
+
+public class RequestLicense
+{
+	public RequestLicense(string path, string username)
+	{
+		A(A(username), path);
+	}
+
+	private static LicenseRequest A(string P_0)
+	{
+		return new LicenseRequest
+		{
+			UserName = P_0.Trim(),
+			MachineFingerprint = Fingerprint.GetMachineFingerprint(),
+			RequestedAt = DateTimeOffset.UtcNow
+		};
+	}
+
+	private static void A(LicenseRequest P_0, string P_1)
+	{
+		JsonSerializerOptions options = new JsonSerializerOptions
+		{
+			WriteIndented = true
+		};
+		string contents = JsonSerializer.Serialize(P_0, options);
+		File.WriteAllText(P_1, contents);
+	}
+}
+	public static string GetMachineFingerprint()
+		string s = string.Concat(A(), str2: A("C"), str1: "|");
+		using SHA256 sHA = SHA256.Create();
+		byte[] bytes = Encoding.ASCII.GetBytes(s);
+		return Convert.ToBase64String(sHA.ComputeHash(bytes));
+
+	private static string A()
+			using RegistryKey registryKey = Registry.LocalMachine.OpenSubKey("HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0");
+			if (registryKey != null)
+				string text = registryKey.GetValue("ProcessorNameString")?.ToString() ?? "";
+				int num = text.IndexOf('\0');
+				if (num >= 0)
+					text = text.Substring(0, num);
+				return text;
+		return "UnknownCPU";
+
+	private static string A(string P_0)
+			if (A(P_0 + ":\\", null, 0, out var num, out var _, out var _, null, 0))
+				return num.ToString("X8");
+		return "UnknownDisk";
+
+	[DllImport("kernel32.dll", CharSet = CharSet.Auto, EntryPoint = "GetVolumeInformation", SetLastError = true)]
+	private static extern bool A(string P_0, StringBuilder P_1, int P_2, out uint P_3, out uint P_4, out uint P_5, StringBuilder P_6, int P_7);
+	public LiveTimingViewModel(SettingsModel settings, MainViewModel vm)
+	{
+		//IL_0062: Unknown result type (might be due to invalid IL or missing references)
+		//IL_006c: Expected O, but got Unknown
+		//IL_006d: Unknown result type (might be due to invalid IL or missing references)
+		//IL_0077: Expected O, but got Unknown
+		//IL_0078: Unknown result type (might be due to invalid IL or missing references)
+		//IL_0082: Expected O, but got Unknown
+		//IL_0083: Unknown result type (might be due to invalid IL or missing references)
+		//IL_008d: Expected O, but got Unknown
+		ViewLiveTiming = (Visibility)2;
+		if (vm.License != null && vm.License.Extra != null)
+		{
+			this.m_b = vm.License.Extra;
+			if (vm.License.Status == ELicenseStatus.Ok)
+			{
+				ViewLiveTiming = (Visibility)0;
+			}
+		}
+		else
+		{
+			this.m_b = "";
+		}
+		settings.Load();
+629:					using MemoryMappedFile memoryMappedFile = MemoryMappedFile.OpenExisting(this.m_b);
+733:				using MemoryMappedFile memoryMappedFile = MemoryMappedFile.OpenExisting(this.m_b);
+(exit 0)

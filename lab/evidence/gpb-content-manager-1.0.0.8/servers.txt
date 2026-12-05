@@ -1,0 +1,57 @@
+$ sed -n '/public void LoadData/,/private void A(object P_0)/p' $W/dec/GPBCM/GPBCM.Controls.Servers.ViewModels/ServersViewModel.cs; sed -n '/public async Task<ObservableCollection<Server>?> GetServersAsync/,/^\t}/p' $W/dec/GPBCM/GPBCM.Controls.Servers.Models/ServerScraper.cs | head -20
+	public void LoadData()
+	{
+		this.m_A.Load();
+		A();
+	}
+
+	private async void A()
+	{
+		ServerScraper serverScraper = new ServerScraper();
+		if (await serverScraper.IsServerListAvailableAsync())
+		{
+			ObservableCollection<Server> servers = await serverScraper.GetServersAsync();
+			if (Servers != null)
+			{
+				Servers.Clear();
+			}
+			Servers = servers;
+			ViewServers = (Visibility)0;
+		}
+		else
+		{
+			Log.Error("Cannot connect to https://stats.gp-bikes.com/servers.php");
+			if (Servers != null)
+			{
+				Servers.Clear();
+			}
+			ViewServers = (Visibility)2;
+		}
+		if (Servers != null && Servers.Any())
+		{
+			SelectedServer = Servers.FirstOrDefault();
+		}
+	}
+
+	private void A(object P_0)
+	public async Task<ObservableCollection<Server>?> GetServersAsync()
+	{
+		string html = await new HttpClient().GetStringAsync("https://stats.gp-bikes.com/servers.php");
+		HtmlDocument htmlDocument = new HtmlDocument();
+		htmlDocument.LoadHtml(html);
+		ObservableCollection<Server> observableCollection = new ObservableCollection<Server>();
+		HtmlNode htmlNode = htmlDocument.DocumentNode.SelectSingleNode("//table");
+		if (htmlNode != null)
+		{
+			foreach (HtmlNode item in (IEnumerable<HtmlNode>)htmlNode.SelectNodes(".//tr[position()>1]"))
+			{
+				HtmlNodeCollection htmlNodeCollection = item.SelectNodes("td");
+				if (htmlNodeCollection != null && htmlNodeCollection.Count >= 11)
+				{
+					observableCollection.Add(new Server
+					{
+						Name = htmlNodeCollection[0].InnerText.Trim(),
+						Dedicated = (htmlNodeCollection[1].InnerText.Contains("+") ? "Yes" : "No"),
+						Password = (htmlNodeCollection[2].InnerText.Contains("+") ? "Yes" : "No"),
+						Riders = htmlNodeCollection[3].InnerText.Trim(),
+(exit 0)
