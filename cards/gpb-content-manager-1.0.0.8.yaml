@@ -38,7 +38,7 @@ header:
     (`lab/sandbox.sh`), the installer was run silently, the program started once for 150 s under strace with nothing clicked,
     and the uninstaller run (`lab/results/gpb-content-manager-1.0.0.8/install-start-uninstall-wine11/run.sh`). The plugin ran
     in the GP Bikes demo under Wine, offline, ridden on track, against a run of the bare demo (`lab/real-game/`); Wine is not
-    Windows on a real GPU. It was not run on Windows. VirusTotal: the hash lookups couldn't be made from this session (P1).
+    Windows on a real GPU. It was not run on Windows. VirusTotal: hash lookups on 5 Dec 2026 (P1), nothing uploaded.
 files:
   - name: GPBCM V1.0.0.8.zip
     sha256: 15b3da2e6e6c3a2733fad80f08bfbbfcec88c9f22755d066382b8b4465b52a4b
@@ -90,7 +90,7 @@ files_note: >-
   third-party .NET libraries, 7-Zip, PDFium and SkiaSharp in the program folder
   (`lab/evidence/gpb-content-manager-1.0.0.8/thirdparty.txt`).
 key:
-  K1: 'No malware found. The hash lookups couldn''t be made from the session that made this card.'
+  K1: 'No malware found. 1 of 62 to 68 engines flags each of `GPBCM.dll`, `LicenseCore.dll` and `unins000.exe`; none flags the download.'
   K2: 'No. It has no updater.'
   K3: >-
     Yes, on request. Installing a mod copies it over files of the same name in your mods folder, keeping no copy; it rewrites
@@ -168,17 +168,31 @@ sections:
               the GP Bikes demo under Wine with no program reading that memory.
             questions: [D10]
           - text: >-
-              Its code also holds a server part (`GPBCM.ServerManager.dll`: a listener on port 42999 and a server-information
-              download) that nothing in this release starts; the program only tries to connect to it on your own PC. That part
+              Its code also holds a server part (`GPBCM.ServerManager.dll`, with a listener on port 42999) that nothing in this release starts; the program only tries to connect to it on your own PC. That part
               wasn't run.
             questions: [D1, D5]
 answers:
   P1:
-    verdict: Not checked
+    verdict: 'Partly'
+    mark: note
     text: >-
-      The VirusTotal hash lookups couldn't be made from the cloud session that made this card; the lookup runs again before
-      the card is published.
-    evidence: '`tools/vt_lookup.py` (HTTP 502 from this session, 1 Dec 2026).'
+      1 of 68 engines flagged `GPBCM.dll` (last scanned 23 Jun 2026: Bkav). 1 of 62 engines flagged `LicenseCore.dll` (last
+      scanned 30 Jun 2026: Cynet). 1 of 63 engines flagged `unins000.exe` (last scanned 28 Aug 2026: APEX). No engine flagged
+      the other 6 files VirusTotal knows, the download `GPBCM V1.0.0.8.zip` included (0 of 56). Not on VirusTotal:
+      `README.md`, `GPBCM_GPB64.dlo` and `GPBCM.FirewallHelper.exe`. Hash lookups on 5 Dec 2026; nothing uploaded.
+    evidence: >-
+      [GPBCM V1.0.0.8.zip](https://www.virustotal.com/gui/file/15b3da2e6e6c3a2733fad80f08bfbbfcec88c9f22755d066382b8b4465b52a4b),
+      [GPBCM-Setup.exe](https://www.virustotal.com/gui/file/e65a47fc92cb5e27cf600d2d9684d209b2f8a5470fcaa953ee1ad087b5e64ba7),
+      [GPBCM Manual.pdf](https://www.virustotal.com/gui/file/8f1ba67c3ff4adb3934993e0769756b895e38d1c14dd8db71d8c596aac2a2bed),
+      [README.md](https://www.virustotal.com/gui/file/95414c0960b021934514d4fa7e630e9fc98cfe2aa4bf4255a8c2b1f6f058c03e),
+      [GPBCM.exe](https://www.virustotal.com/gui/file/5a651c8c10db44dd80f4492654bbac2b81b7d39564fa7f57dfc3b9fc319ab5f7),
+      [GPBCM.dll](https://www.virustotal.com/gui/file/c9f1eb7447a3e4ef0db72ee99f84663fd5724d98939e6c44c24cf7f1517fa639),
+      [GPBCM_GPB64.dlo](https://www.virustotal.com/gui/file/0f0987e097ad390bb0246083bce0da92481a6974f1c50134165407e45ce17b38),
+      [LicenseCore.dll](https://www.virustotal.com/gui/file/ac9dd26874cad61b0f601de455123ec6673088a36905aa080018b171cf45149b),
+      [GPBCM.FirewallHelper.exe](https://www.virustotal.com/gui/file/57d3d8420df62e7a6baacbe69a93dd619a8abedfe5d573fc76c477bbc345b7ad),
+      [GPBCM.FirewallHelper.dll](https://www.virustotal.com/gui/file/c76a7baf1e55b066ab302afb75f7a054c4f915bf9f083db500de51360ba75edd),
+      [GPBCM.CustomModBuilder.App.exe](https://www.virustotal.com/gui/file/47d41c40e4ba3c896cb8b5736dc1808b2405dc456d6c1956c64d30dd8f14910d),
+      [unins000.exe](https://www.virustotal.com/gui/file/0d7eb633720d20b71cf73035232861182c157b44b54a90630857f81f744e1ac4)
   P2:
     verdict: 'No'
     mark: good

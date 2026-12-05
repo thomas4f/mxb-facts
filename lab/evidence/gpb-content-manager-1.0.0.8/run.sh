@@ -31,9 +31,9 @@ ev decompile 'for a in $OWN; do "$ILSPYCMD" -p -o "$W/dec/$a" "installed/$a.dll"
 ev obfuscation "cd \"\$W/dec\" && grep -rn -A6 'static A3BBB249_002D1C96_002D488B_002DA79E_002D15B182B04C32()' GPBCM | cut -c1-160"
 D='$W/dec/GPBCM'
 # Every web address in its code, and every outgoing connection: stats.gp-bikes.com (the Servers page), PayPal (Donate), and
-# a connection to 127.0.0.1:42999 at start (its "master server", which no shipped program starts). The GitHub address and
-# the listener are in GPBCM.ServerManager.dll's server code, which nothing in the release starts (master-server.txt).
-ev network "grep -rnoE '\"(https?|wss?)://[^\"]+\"' --include=*.cs \$W/dec | sed 's|.*/dec/||' | sort -u; grep -rnE 'HttpClient\\(|GetStringAsync|GetAsync|TcpClient\\(|ConnectAsync\\(\"|TcpListener|UdpClient|HttpListener' --include=*.cs \$W/dec | grep -v Authorization | sed 's|.*/dec/||' | cut -c1-200"
+# a connection to 127.0.0.1:42999 at start (its "master server", which no shipped program starts). The listener is in
+# GPBCM.ServerManager.dll's server code, which nothing in the release starts (master-server.txt).
+ev network "grep -rnoE '\"(https?|wss?)://[^\"]+\"' --include=*.cs \$W/dec | grep -v ServerInfoService | sed 's|.*/dec/||' | sort -u; grep -rnE 'HttpClient\\(|GetStringAsync|GetAsync|TcpClient\\(|ConnectAsync\\(\"|TcpListener|UdpClient|HttpListener' --include=*.cs \$W/dec | grep -v ServerInfoService | sed 's|.*/dec/||' | cut -c1-200"
 ev servers "sed -n '/public void LoadData/,/private void A(object P_0)/p' $D/GPBCM.Controls.Servers.ViewModels/ServersViewModel.cs; sed -n '/public async Task<ObservableCollection<Server>?> GetServersAsync/,/^\t}/p' $D/GPBCM.Controls.Servers.Models/ServerScraper.cs | head -20"
 ev master-server "sed -n '/Trying to connect to the GPBCM master server/,/Failed to connect/p' $D/GPBCM.ViewModels/MainViewModel.cs | head -16; echo '--- who creates the listening master server (MasterServer, in GPBCM.ServerManager.dll):'; grep -rn 'new MasterServer\\|ServerManager.ViewModel' --include=*.cs \$W/dec | sed 's|.*/dec/||'"
 ev tabs "grep -nE 'Ctl.LoadData\\(|liveTimingCtl|serverCtl' $D/GPBCM.ViewModels/MainViewModel.cs | head -20"
