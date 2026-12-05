@@ -1,5 +1,5 @@
 // MXB Facts: the little the pages need a script for. Every page reads in full without it; the script only filters, sorts,
-// folds and remembers, and never draws a mark, a cost or a score (those come from the feed, through the templates).
+// folds and remembers, and never draws a verdict mark, a cost or a score (those come from the feed, through the templates).
 (function () {
   'use strict';
   var root = document.body.dataset.root || '';
@@ -57,13 +57,88 @@
     if (S.cat) P.set('cat', S.cat);
     var q = P.toString(); history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash);
   }
+  // Findings: what each tool's cards say, answer by answer (assets/find.json, written by the build from the feed's plain
+  // words, an earlier release's answer only where it reads differently), fetched on the first word of three letters or more,
+  // so the list loads as before. A tool whose own line (name, author, summary, category, games, tags) holds every word shows
+  // as it always did, first; else each word it lacks, of three letters or more, must be in one answer, on its newest card or an
+  // earlier one, and the card shows that answer's words under its summary, linked to its row, after the tools found by their
+  // line. The words are the card's own; the script only picks which to show, and draws no verdict mark.
+  var FIND = null, finding = false, waiting = false;
+  function loadFind() {
+    if (FIND || finding || !grid) return;
+    finding = true;
+    fetch(root + 'assets/find.json').then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { finding = false; if (d) FIND = d; showTools(); }, function () { finding = false; showTools(); });
+  }
+  // The answers that hold the words the tool's own line lacks: [] when its line holds them all, null when nothing does. A short
+  // word ("x", "dl") would be in nearly every answer, so only the tool's own line can hold it. While the answers are still on
+  // their way, a tool that may be in them sets waiting, so the list doesn't say "no tool matches" before it knows.
+  function findIn(c, words) {
+    var rest = words.filter(function (w) { return c.dataset.search.indexOf(w) < 0; }), hits = [];
+    if (!rest.length) return [];
+    if (rest.some(function (w) { return w.length < 3; })) return null;
+    if (!FIND) { if (finding) waiting = true; return null; }
+    (FIND.tools[c.dataset.id] || []).forEach(function (r) {
+      r[2].forEach(function (a) {
+        var t = a[2].toLowerCase();
+        if (rest.every(function (w) { return t.indexOf(w) >= 0; })) hits.push({ path: r[0], version: r[1], id: a[0], area: a[1], text: a[2], words: rest });
+      });
+    });
+    // An earlier release's answer comes second when there is one, so a reader who remembers what an older version did sees it.
+    var old = hits.findIndex(function (h) { return h.version; });
+    if (old > 1) hits.splice(1, 0, hits.splice(old, 1)[0]);
+    return hits.length ? hits : null;
+  }
+  var escRe = function (w) { return w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
+  // The words around the first match: from the start of its sentence when that is close, else a few words before it, and
+  // never so far back or so short that the match itself is cut.
+  function snippet(text, words) {
+    var low = text.toLowerCase(), pos = words.map(function (w) { return low.indexOf(w); }).filter(function (i) { return i >= 0; });
+    var at = Math.min.apply(null, pos), end = at + Math.max.apply(null, words.map(function (w) { return low.indexOf(w, at) === at ? w.length : 0; }));
+    var dot = text.lastIndexOf('. ', at) + 2, sp = text.lastIndexOf(' ', at - 50) + 1;
+    var from = at <= 60 ? 0 : (dot > 1 && at - dot <= 110 ? dot : Math.max(sp, at - 110));
+    var to = Math.min(text.length, Math.max(from + 170, end));
+    if (to < text.length && text.lastIndexOf(' ', to) >= end) to = text.lastIndexOf(' ', to);
+    return { from: from, to: to };
+  }
+  // Up to two answers, the newest card's first, each as its question and area (one link to its row), the release when it is
+  // an earlier one, and the words around the first match, the matches highlighted.
+  function showFinds(c, hits) {
+    var box = $('.finds', c); if (!box) return;
+    box.textContent = ''; box.hidden = !hits.length;
+    hits.slice(0, 2).forEach(function (h) {
+      var p = document.createElement('p'), a = document.createElement('a'), m = document.createElement('span'), t = document.createElement('span');
+      a.href = root + h.path + '#q-' + h.id; a.textContent = h.id;
+      m.className = 'where'; m.textContent = FIND.areas[h.area] + (h.version ? ', earlier release ' + h.version : '');
+      a.appendChild(m); p.appendChild(a);
+      var w = snippet(h.text, h.words), re = new RegExp('(' + h.words.map(escRe).join('|') + ')', 'gi');
+      if (w.from) t.appendChild(document.createTextNode('…'));
+      h.text.slice(w.from, w.to).split(re).forEach(function (s, i) {
+        if (!s) return;
+        if (i % 2) { var k = document.createElement('mark'); k.textContent = s; t.appendChild(k); } else t.appendChild(document.createTextNode(s));
+      });
+      if (w.to < h.text.length) t.appendChild(document.createTextNode('…'));
+      p.appendChild(t); box.appendChild(p);
+    });
+    if (hits.length > 2) {
+      var more = document.createElement('p'); more.className = 'where';
+      more.textContent = (hits.length - 2) + ' more ' + (hits.length === 3 ? 'answer says' : 'answers say') + ' it';
+      box.appendChild(more);
+    }
+  }
+
   function showTools() {
     if (!grid) return;
-    var cards = $$('.card', grid), words = S.q.trim().toLowerCase().split(/\s+/).filter(Boolean), n = 0;
+    var cards = $$('.card', grid), words = S.q.trim().toLowerCase().split(/\s+/).filter(Boolean), n = 0, nf = 0;
+    if (words.some(function (w) { return w.length >= 3; })) loadFind();
+    waiting = false;
     cards.forEach(function (c) {
-      var ok = (!S.cat || S.cat === 'grouped' || c.dataset.cat === S.cat) &&
-        (!S.game || c.dataset.game.split('|').indexOf(S.game) >= 0) && words.every(function (w) { return c.dataset.search.indexOf(w) >= 0; });
-      c.hidden = !ok; if (ok) n++;
+      var hits = [];
+      var ok = (!S.cat || S.cat === 'grouped' || c.dataset.cat === S.cat) && (!S.game || c.dataset.game.split('|').indexOf(S.game) >= 0);
+      if (ok) { hits = findIn(c, words); ok = hits !== null; }
+      showFinds(c, hits || []);
+      c.dataset.found = ok && hits.length ? '1' : '';
+      c.hidden = !ok; if (ok) n++; if (ok && hits.length) nf++;
     });
     var num = function (c) { return c.dataset.score === '' ? -1 : +c.dataset.score; };
     var by = {
@@ -75,24 +150,35 @@
     // Each category keeps its label; the sort orders the tools under it, and a label with none shown hides. The categories
     // keep the category filter's order (data-i), except under "Newest analysis", which puts the one with the newest card first.
     // "All, one list", as the list opens, hides the labels, and the sort orders the whole list as one group.
-    var one = !S.cat;
+    var one = !S.cat, fhead = $('#found-in'), byLine = false;
+    if (fhead) fhead.hidden = true;
     grid.classList.toggle('flat', one);
     var heads = one ? [null] : $$('.ghead', grid);
     $$('.ghead', grid).forEach(function (h) { h.hidden = true; });
     var groups = heads.map(function (h) {
-      var g = cards.filter(function (c) { return !h || c.dataset.cat === h.dataset.cat; }).sort(by[S.sort]);
+      // Tools whose own line holds the words come first; those found only in what their cards say follow, so a search for a
+      // name or a tag reads as it always did.
+      var g = cards.filter(function (c) { return !h || c.dataset.cat === h.dataset.cat; })
+        .sort(function (a, b) { return (a.dataset.found === '1') - (b.dataset.found === '1') || by[S.sort](a, b); });
       return { h: h, g: g, newest: g.reduce(function (m, c) { return c.dataset.date > m ? c.dataset.date : m; }, '') };
     }).sort(function (a, b) {
       return (S.sort === 'date' ? b.newest.localeCompare(a.newest) : 0) || a.h.dataset.i - b.h.dataset.i;
     });
     groups.forEach(function (x) {
       if (x.h) { grid.appendChild(x.h); x.h.hidden = !x.g.some(function (c) { return !c.hidden; }); }
-      x.g.forEach(function (c) { grid.appendChild(c); });
+      x.g.forEach(function (c) {
+        // In one list, a label above the first tool found only in its cards, where tools found by their own line come before it
+        // (by category, the category labels already part them).
+        if (one && fhead && c.dataset.found === '1' && fhead.hidden && byLine) { fhead.hidden = false; grid.appendChild(fhead); }
+        if (!c.hidden && c.dataset.found !== '1') byLine = true;
+        grid.appendChild(c);
+      });
     });
-    $('#count').textContent = n + ' of ' + cards.length + ' tools';
+    $('#count').textContent = n + ' of ' + cards.length + ' tools' + (nf ? ', ' + nf + ' by what ' + (nf === 1 ? 'its card says' : 'their cards say') : '') +
+      (waiting ? ', looking in what the cards say' : '');
     // Clear, like Compare's, keeps its place and is off while the list is as it opened.
     $('#clear').disabled = !S.q && !S.cat && !S.game && S.sort === 'date';
-    $('#none').hidden = n > 0;
+    $('#none').hidden = n > 0 || waiting;
   }
 
   // Compare: show the picked columns, and with "Show only differences" only the rows where they differ.

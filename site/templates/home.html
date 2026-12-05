@@ -38,11 +38,12 @@
 {% for c in IX.categories %}
 {% set gid = c | lower | replace(' ', '-') | replace('\'', '') %}<p class="cat ghead" id="{{ gid }}" data-cat="{{ c }}" data-i="{{ loop.index0 }}" hidden>{{ c }}<a class="anc" href="#{{ gid }}" title="Copy a link to this section"><span class="vh">Link to {{ c }}</span></a></p>
 {% endfor %}
+<p class="cat fhead" id="found-in" hidden>Also found in what the cards say</p>
 {% for t in IX.tools | sort(attribute='latest.analysed_iso', reverse=true) %}
 {% set r = t.latest.result %}
 {% set tg = t.latest.tags %}
 {% set shown = 4 %}
-<article class="card" data-name="{{ t.name | lower }}" data-score="{{ r.score if r.kind == 'score' else '' }}" data-date="{{ t.latest.analysed_iso }}" data-cat="{{ t.category }}" data-game="{{ t.games | join('|') }}"
+<article class="card" data-id="{{ t.id }}" data-name="{{ t.name | lower }}" data-score="{{ r.score if r.kind == 'score' else '' }}" data-date="{{ t.latest.analysed_iso }}" data-cat="{{ t.category }}" data-game="{{ t.games | join('|') }}"
   data-search="{{ ([t.name, t.author, t.summary, t.category] + t.games + tg | map(attribute='label') | list) | join(' ') | lower }}">
   <div class="row1"><span class="cat">{{ t.games | join(' + ') }}<span class="incat">{{ sep() }}{{ t.category }}</span></span>
     {% if r.kind == 'score' %}<span class="score num">{{ r.score }}{{ of100() }}</span>{% else %}<span class="score word">{{ mark(r.kind) }}</span>{% endif %}</div>
@@ -50,6 +51,7 @@
   <h3><a href="{{ root }}{{ t.id }}/">{{ t.name }}</a></h3>
   <div class="meta">{{ t.latest.version }} · by {{ t.author }}</div>
   <p class="sum">{{ t.summary }}</p>
+  <div class="finds" hidden></div>
   <div class="tags">
     {% if newer_of(t.id) %}{{ newer_chip(newer_of(t.id)) }}{% endif %}
     {% if t.latest.counts.under_review %}<a class="tag rv" href="{{ root }}{{ t.id }}/#corrections">{{ t.latest.counts.under_review }} under review</a>{% endif %}
