@@ -1,0 +1,34 @@
+$ curl -sSL -A 'mxb-facts-fetch/1.0' https://mxb-mods.com/axtron-fbx-to-edf-converter-for-mx-bikes-2/ > $W/p.html; python3 -I -c "import html,re,sys;t=open(sys.argv[1]).read();[print('button:',html.unescape(u)) for b in re.findall(r'class=.download-container[^>]*>(.*?)</a>',t,re.S) for u in re.findall(r'href=.([^\"]+).',b)]" $W/p.html; python3 -I -c "import html,re,sys;t=sys.stdin.read();t=re.sub(r\"(?s)<(script|style).*?</\\1>\",\"\",t);t=re.sub(r\"<br\\s*/?>|</p>|</li>|</h[0-9]>|</div>|</td>|</tr>\",\"\\n\",t);t=re.sub(r\"<[^>]+>\",\"\",t);[print(l.strip()) for l in html.unescape(t).splitlines() if l.strip()]" < $W/p.html | sed -n '/^AXTRON is a Windows app/,/^Like it?/p'
+button: https://mxb-mods.com/wp-content/uploads/2026/12/1796489707-axtron-0.3.0-windows.zip
+AXTRON is a Windows app that converts 3D models from .fbx into .edf, the model format MX Bikes loads.
+If you make bikes, parts or rider gear for MX Bikes, every model you build in Blender, 3ds Max or another 3D program has to become an .edf before the game can use it. AXTRON does that conversion. It is an alternative to PiBoSo’s FBX2EDF: the same output, much faster, in one window with a queue, logs and automatic .shd files. Drop FBX files or whole folders onto it, check the queue and click Convert. Your first conversion is free.
+What it does
+Converts bikes, parts and rider gear from .fbx to .edf, with their textures.
+Finds your export_script.ini by itself (next to the FBX or in the “exported” folder) and writes every part where the script says. split, _rot and _append work like in FBX2EDF.
+Makes the missing .shd for you: when name_n.tga, name_r.tga or name_s.tga sit next to a texture, AXTRON writes name.shd (bump, reflection, specular). It never replaces a .shd you already have.
+Converts many files in one go, with a log for every file (notes, warnings, errors) and a history of everything you converted.
+Asks before it replaces an .edf that already exists.
+Can put each .edf and its textures in an “export” folder next to the FBX.
+The same [params] as FBX2EDF: FBX normals, smoothing groups, smooth by angle, min_weight.
+English or Portuguese (PT-BR): one click in the title bar.
+Same output as FBX2EDF 1.32
+AXTRON is an independent converter, written from scratch: it does not run PiBoSo’s tool. On my test set of 144 conversions, 143 come out equivalent to FBX2EDF 1.32 and the last one differs only in small details I documented. Texture compression is set to Exact by default, which writes the same texture bytes as FBX2EDF 1.32.
+How fast
+Measured on a 16-thread AMD PC, median of 3 runs, default settings:
+Full GASGAS bike with all its textures (281 MB .edf): FBX2EDF 1.32 took 15 min 47 s, AXTRON took 37 s.
+Leatt helmet with 4K textures (27 MB .edf): 26 s against 6.5 s.
+CRF 250F model without textures (6 MB .edf): 19.5 s against 0.1 s.
+License
+Free download. Your first conversion is free, with no sign-up, so you can see the result in game before you pay.
+After that AXTRON needs a license: one payment, perpetual, for up to 2 PCs. US$ 9.90 with PayPal, or R$ 49,90 with Pix or card in Brazil.
+Click Buy license in the app: the payment page opens, AXTRON activates itself when the payment clears, and the key also goes to your email.
+Internet is needed to activate.
+Install
+Windows 10 or 11, 64-bit. One .exe: no installer, no admin rights.
+AXTRON is new and not code-signed yet, so Windows SmartScreen may say “Windows protected your PC”. Click More info, then Run anyway.
+Settings, history, license and logs stay in your Windows user (%LOCALAPPDATA%\AXTRON).
+Get started
+Download the .zip from the Downloads section below and unzip AXTRON.exe anywhere you like.
+Drag your .fbx (or a folder) onto the window and click Convert.
+Like it? Click Buy license in the app.
+(exit 0)
