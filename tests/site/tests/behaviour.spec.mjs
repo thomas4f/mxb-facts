@@ -368,3 +368,80 @@ test('on a phone a fold\'s note goes under its title, so the title keeps its wid
   await page.goto('how/');
   for (const w of await page.locator('details.fold > summary .ft').evaluateAll((ts) => ts.map((t) => t.getBoundingClientRect().width))) expect(w).toBeGreaterThan(200);
 });
+
+test('search also finds a tool by what its cards say, after the tools its own line matches, each answer linked to its row', async ({ page }) => {
+  await page.goto('');
+  await page.fill('#q', 'telemetry');
+  await expect(page.locator('#count')).toHaveText(/^\d+ of \d+ tools, \d+ by what their cards say$/);
+  // The tools found by their own line come first, then the label, then the tools found in their cards, each with its answers.
+  const order = await page.locator('#tools-grid > :not([hidden])').evaluateAll(els => els.map(e => e.id === 'found-in' ? 'label' : e.querySelector('.finds:not([hidden])') ? 'found' : 'line'));
+  expect(order.indexOf('label')).toBeGreaterThan(0);
+  expect(order.slice(0, order.indexOf('label'))).not.toContain('found');
+  expect(order.slice(order.indexOf('label') + 1).every(x => x === 'found')).toBe(true);
+  // Each answer's link goes to its row on the card, which is there.
+  const link = page.locator('.finds a').first();
+  const href = await link.getAttribute('href');
+  expect(href).toMatch(/\/#q-[A-Z]+\d+$/);
+  await link.click();
+  await expect(page.locator('#' + href.split('#')[1])).toBeVisible();
+});
+
+test('a release that did something its newest card no longer does still finds the tool, labelled with that release', async ({ page }) => {
+  await page.goto('?q=compatibility');
+  const card = page.locator('.card[data-id="holeshot"]');
+  await expect(card.locator('.finds')).toBeVisible();
+  await expect(card.locator('.finds mark').first()).toHaveText(/compatibility/i);
+  await expect(card.locator('.finds .where', { hasText: /earlier release 0\.24\.0/ })).toHaveCount(1);
+});
+
+test('by category the found tools follow each category\'s own, with no extra label; Clear takes the answers away', async ({ page }) => {
+  await page.goto('');
+  await page.fill('#q', 'telemetry');
+  await expect(page.locator('.finds:visible').first()).toBeVisible();
+  await page.locator('#cat').selectOption('grouped');
+  await expect(page.locator('#found-in')).toBeHidden();
+  await page.locator('#clear').click();
+  await expect(page.locator('.finds:visible')).toHaveCount(0);
+  await expect(page.locator('#found-in')).toBeHidden();
+});
+
+test('a short word is matched on the tools\' own line only, not in every answer', async ({ page }) => {
+  await page.goto('');
+  // "dl" is in no tool's own line, and in many answers (".dll", ".dlo").
+  await page.fill('#q', 'telemetry');
+  await expect(page.locator('.finds:visible').first()).toBeVisible();
+  await page.fill('#q', 'dl');
+  await expect(page.locator('#count')).toHaveText(/^0 of \d+ tools$/);
+  await expect(page.locator('.finds:visible')).toHaveCount(0);
+});
+
+test('while the cards\' answers load, the list doesn\'t say that no tool matches', async ({ page }) => {
+  let release;
+  const held = new Promise(r => { release = r; });
+  await page.route('**/assets/find.json', async route => { await held; await route.continue(); });
+  await page.goto('');
+  await page.fill('#q', 'compatibility');
+  await expect(page.locator('#count')).toHaveText(/looking in what the cards say$/);
+  await expect(page.locator('#none')).toBeHidden();
+  release();
+  await expect(page.locator('#count')).toHaveText(/^1 of \d+ tools, 1 by what its card says$/);
+});
+
+test('the search file holds only what the feed publishes, for every tool in the list', async ({ request }) => {
+  const find = await (await request.get('assets/find.json')).json();
+  const index = await (await request.get('api/v1/index.json')).json();
+  expect(Object.keys(find.tools).sort()).toEqual(index.tools.map(t => t.id).sort());
+  for (const t of index.tools.slice(0, 5)) {
+    for (const [i, r] of t.releases.entries()) {
+      const card = await (await request.get('api/v1/cards/' + r.card + '.json')).json();
+      const plain = new Set(card.answers.map(a => a.id + '\n' + a.text_plain));
+      for (const [id, , text] of find.tools[t.id][i][2]) expect(plain.has(id + '\n' + text)).toBe(true);
+    }
+  }
+});
+
+test('when only the cards hold the words, the found tools need no label to part them', async ({ page }) => {
+  await page.goto('?q=compatibility');
+  await expect(page.locator('.card[data-id="holeshot"] .finds')).toBeVisible();
+  await expect(page.locator('#found-in')).toBeHidden();
+});
