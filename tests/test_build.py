@@ -161,10 +161,33 @@ rel_file = [{'name': 'Tool-1.8.0.zip', 'size': 1, 'sha256': 'ab' * 32, 'url': 'u
 seen = {'mxb-mods': {'version': None, 'url': 'm', 'date': '2026-11-25', 'files': [dict(rel_file[0], name='1795-tool-1.8.0.zip')]},
         'github': {'version': 'v1.8.0', 'url': 'g', 'date': '2026-11-25', 'files': rel_file}}
 tool = {'name': 'Tool', 'cards': ['tool-1.7.1.yaml']}
-found = releases_fetch.newer_than_card('tool', tool, {'version': '1.7.1', 'files': [{'sha256': 'cd' * 32}]}, seen)
+found = releases_fetch.newer_than_card('tool', tool, [{'version': '1.7.1', 'files': [{'sha256': 'cd' * 32}]}], seen)
 check('one file in two places is one newer release, under the mods-site page with the GitHub version',
       [(n['place'], n['version']) for n in found] == [('mxb-mods', 'v1.8.0')], found)
-check('a card that lists the file is current', releases_fetch.newer_than_card('tool', tool, {'version': '1.8.0', 'files': [{'sha256': 'ab' * 32}]}, seen) == [])
+check('a card that lists the file is current', releases_fetch.newer_than_card('tool', tool, [{'version': '1.8.0', 'files': [{'sha256': 'ab' * 32}]}], seen) == [])
+# Every file a mods-site page offers must be on some card of the tool: an older card counts, a GitHub release's extra file doesn't.
+two = {'mxb-mods': {'version': None, 'url': 'm', 'date': '2026-12-03', 'files': [{'name': 'Tool-1.8.0.zip', 'sha256': 'ab' * 32}, {'name': 'Tool-Pro.zip', 'sha256': 'ef' * 32}]}}
+check('a mods-site file no card lists is uncovered, beside one a card lists', [n['version'] for n in releases_fetch.newer_than_card(
+      'tool', tool, [{'version': '1.8.0', 'files': [{'sha256': 'ab' * 32}]}], two)] == ['Tool-Pro.zip'])
+check('a mods-site file an older card lists is covered', releases_fetch.newer_than_card(
+      'tool', tool, [{'version': '1.7.0', 'files': [{'sha256': 'ef' * 32}]}, {'version': '1.8.0', 'files': [{'sha256': 'ab' * 32}]}], two) == [])
+extra = {'github': {'version': 'v1.8.0', 'url': 'g', 'date': '2026-12-03', 'files': [{'name': 'Tool-1.8.0.zip', 'sha256': 'ab' * 32}, {'name': 'SHA256SUMS', 'sha256': '12' * 32}]}}
+_reg = {'viewer': {'mxb-mods': {'post': 7, 'tied_by': 'uploads/v/viewer.zip'}}, 'conv': {'mxb-mods': {'post': 7, 'tied_by': 'uploads/v/conv/conv.zip'}},
+        'solo': {'mxb-mods': {'post': 8, 'tied_by': 'x'}}}
+_page = lambda: {'files': [{'name': 'viewer.zip', 'url': 'https://s/uploads/v/viewer.zip'}, {'name': 'conv.zip', 'url': 'https://s/uploads/v/conv/conv.zip'}, {'name': 'extra.zip', 'url': 'https://s/extra.zip'}]}
+check('a page offering two tools\' programs gives each tool its own file and the unclaimed ones',
+      [f['name'] for f in releases_fetch.own_files('conv', 'mxb-mods', _reg, _page())['files']] == ['conv.zip', 'extra.zip']
+      and [f['name'] for f in releases_fetch.own_files('viewer', 'mxb-mods', _reg, _page())['files']] == ['viewer.zip', 'extra.zip']
+      and len(releases_fetch.own_files('solo', 'mxb-mods', _reg, _page())['files']) == 3)
+check('a mods-site file another tool on the same post lists (its other edition) is covered', releases_fetch.newer_than_card(
+      'tool', tool, [{'version': '1.8.0', 'files': [{'sha256': 'ab' * 32}]}], two, [{'version': '1.1.6', 'files': [{'sha256': 'ef' * 32}]}]) == [])
+check('a GitHub release with a checksum file no card lists is still covered', releases_fetch.newer_than_card(
+      'tool', tool, [{'version': '1.8.0', 'files': [{'sha256': 'ab' * 32}]}], extra) == [])
+linked = {'mxb-mods': {'version': None, 'url': 'm', 'date': '2026-12-03', 'files': [], 'points_to': ['https://github.com/o/tool/releases/tag/v2.9.0']}}
+check('a mods-site button to a release page of the tool\'s repository no card has is uncovered', [n['version'] for n in releases_fetch.newer_than_card(
+      'tool', dict(tool, github='o/tool'), [{'version': '3.0.0', 'files': [{'sha256': 'ab' * 32}]}], linked)] == ['v2.9.0'])
+check('a mods-site button to the release a card has is covered', releases_fetch.newer_than_card(
+      'tool', dict(tool, github='o/tool'), [{'version': '2.9.0', 'files': []}], linked) == [])
 check('a place that fails beside one that was read does not fail the run', releases_fetch.blocking_failures(
       [('a', 'https://a.example/dl', 'a (dl): 403'), ('b', 'github', 'b (github): 404')], {'a'}) == ['b (github): 404'])
 check('a mods-site page that fails always fails the run', releases_fetch.blocking_failures(
@@ -568,6 +591,16 @@ check('a claim drawn without its mark fails the completeness check', _refused(_r
 check('an answer left off the page fails the completeness check', _refused(_row('claim-1', 1)))
 check('a row without a mark can\'t borrow the next row\'s', _refused(_row('claim-1', 0) + _row('q-P1', 1)))
 
+# A question ID in a page's text links to that question (render.qlinks): to its answer on the same card, else to For authors;
+# never inside a link or code, never the row's own ID column, never an answer naming itself, and the mark's "in G2" too.
+_ql = render.qlinks('<div class="row" id="q-G2"><span class="id">G2</span><p>Counted with G3, not G2 (<code>G3</code>, <a href="#x">G3</a>)</p></div>'
+                    '<div class="row" id="q-G3"><span class="st note">Partly <span class="c cw">in G2</span></span><p>See P9.</p></div>', '../', ['G2', 'G3', 'P9'])
+check('a question ID in a card\'s text links to its answer', 'Counted with <a href="#q-G3">G3</a>' in _ql)
+check('the mark\'s "in G2" links to the answer it is counted with', '<span class="c cw">in <a href="#q-G2">G2</a></span>' in _ql)
+check('an ID without a row on the page links to For authors', 'See <a href="../authors/#q-P9">P9</a>.' in _ql)
+check('an answer naming itself, its ID column, code and links stay as they are',
+      'not G2 (' in _ql and '<span class="id">G2</span>' in _ql and '<code>G3</code>' in _ql and '<a href="#x">G3</a>' in _ql)
+
 # "Marked by the rule" shows only where the rule's condition set the mark, not on every answer whose rule has one.
 _q = next(q for q, cells in feed.QCELL.items() for v, r in cells.items() if r and r.startswith('Good; Note if'))
 _v = next(v for v, r in feed.QCELL[_q].items() if r and r.startswith('Good; Note if'))
@@ -590,6 +623,8 @@ check('a release that has a card, written with a v, gets no notice', _nr({'3.0.5
 check('a release dated on or before the newest card gets no notice', _nr({'3.0.4'}, set(), '2026-11-30', {'github': _gh}) == [])
 _mm = {'version': None, 'date': '2026-11-30', 'url': 'https://www.mediafire.com/file/x', 'via': 'https://mxb-mods.com/x/', 'files': [{'sha256': 'ef' * 32}]}
 check('a mods-site download with a new file is named as a newer download, linking its post', [(n['version'], n['where'], n['url']) for n in _nr({'1.0'}, {'cd' * 32}, '2026-11-24', {'mxb-mods': _mm})] == [(None, 'mxb-mods.com', 'https://mxb-mods.com/x/')])
+check('a mods-site page with one file no card lists, beside one it lists, gets a notice', len(_nr({'1.0'}, {'cd' * 32}, '2026-11-24', {'mxb-mods': {**_mm, 'files': [{'sha256': 'cd' * 32}, {'sha256': 'ef' * 32}]}})) == 1)
+check('a mods-site file on another tool\'s card for the same post gets no notice', _nr({'1.0'}, {'cd' * 32}, '2026-11-24', {'mxb-mods': {**_mm, 'files': [{'sha256': 'cd' * 32}, {'sha256': 'ef' * 32}]}}, {'ef' * 32}) == [])
 check('a mods-site download with no hash (Mega, Drive) gets no notice', _nr({'1.0'}, set(), '2026-11-24', {'mxb-mods': {**_mm, 'files': [{'sha256': None}]}}) == [])
 
 # A place's status on a tool page ("Where it's published", cards.place_state and link_state): only hashes prove a release is

@@ -12,7 +12,7 @@ from badges import BADGES
 from discussions import tool_threads
 
 
-FEED_VERSION='1.11'
+FEED_VERSION='1.12'
 SCHEMA=json.load(open(ROOT+'rules/feed.schema.json'))
 # "What it says vs what it does": each verdict drawn in the style of the mark it reads like (STATES in rules.py), with its own
 # words and meaning, since a verdict isn't a mark and costs nothing; T2 is the answer the score counts. A verdict may add words
@@ -251,7 +251,7 @@ def write_feed(SITE,CARDS):
               'facts':facts(h,slug),'header':[{'label':k,'text':h[k]} for k in HEADER if k in h and k not in TOP],'files_note':raw.get('files_note',''),
               'areas':[{'id':AREA_ID[ar],'name':ar,'summary':d['areas'][ar]} for ar in AREAN],
               'tested_in':[{'game':DEMO_GAME[x['game']],'version':x['version'],'name':x['name'],'sha256':x['sha256'],'url':x['url']} for x in C['demos']],
-              'changes_since':changes_since(f,raw,A),'by_maintainer':bool(raw.get('by_maintainer')),'author_prompt':author_prompt(f,C['name'],C['ver'])}
+              'changes_since':changes_since(f,raw,A),'by_maintainer':bool(raw.get('by_maintainer')),'notice':raw.get('notice',''),'author_prompt':author_prompt(f,C['name'],C['ver'])}
         check(card,'card')
         json.dump(card,open(out+f'cards/{cid}.json','w'),indent=1,ensure_ascii=False)
         rel={'version':C['ver'],'card':cid,'analysed':h['Analysed on'],'analysed_iso':iso(h['Analysed on']),'kind':res['kind'],'score':res['score'],
@@ -279,7 +279,9 @@ def write_feed(SITE,CARDS):
         t['not_analysed']=[v for v in pending_versions({r['version'] for r in t['releases']},max(r['analysed_iso'] for r in t['releases']),src) if v in pub]
         # The same seen releases by the daily run's rule, with where and when, for the "newer release" notice on its pages
         # (cards.newer_releases): a mods-site post names no version, so its file's hash decides.
-        t['newer']=newer_releases({r['version'] for r in t['releases']},hashes.get(slug,set()),max(r['analysed_iso'] for r in t['releases']),src)
+        posts={f'{k}:{REG[slug][k]["post"]}' for k,_ in SITES.values() if (REG[slug].get(k) or {}).get('post')}
+        shared=set().union(*[hashes.get(o,set()) for o in tools if o!=slug and posts&{f'{k}:{REG[o][k]["post"]}' for k,_ in SITES.values() if (REG[o].get(k) or {}).get('post')}])
+        t['newer']=newer_releases({r['version'] for r in t['releases']},hashes.get(slug,set()),max(r['analysed_iso'] for r in t['releases']),src,shared)
     index={**base,'site':SITEURL,'ai_note':note,
            'areas':[{'id':AREA_ID[ar],'name':ar,'scored':ar in CONCERN} for ar in AREAN],
            'states':[{'id':k,'label':l,'meaning':m,'icon':i} for k,(l,_c,i,m) in STATES.items()],

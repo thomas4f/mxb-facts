@@ -1,0 +1,45 @@
+$ sha256sum 1794674998-e10-bikes-wheel-fix.zip; mkdir $W/a $W/b && unzip -q 1794674998-e10-bikes-wheel-fix.zip -d $W/a && unzip -q 1794841769-e10-bikes-wheel-fix.zip -d $W/b && cd $W && diff -r a b
+da9a1163671d00bc27e3b8fced75ab26f1ab4e613b6db005abd750fcdf6650c7  1794674998-e10-bikes-wheel-fix.zip
+diff -r a/E10_Bikes_Wheel_Fix/Uninstall_E10_Wheels.ps1 b/E10_Bikes_Wheel_Fix/Uninstall_E10_Wheels.ps1
+10c10,39
+< # 1. Get Mods Folder Path
+---
+> # 1. Find Game Path
+> $gamePath = $null
+> $steamPaths = @(
+>     "${env:ProgramFiles(x86)}\Steam\steamapps\common\MX Bikes",
+>     "$env:ProgramFiles\Steam\steamapps\common\MX Bikes"
+> )
+> 
+> foreach ($path in $steamPaths) {
+>     if (Test-Path (Join-Path $path "tyres.pkz")) {
+>         $gamePath = $path
+>         break
+>     }
+> }
+> 
+> if ($null -eq $gamePath) {
+>     Write-Host "Game folder not found automatically." -ForegroundColor Yellow
+>     $inputPath = Read-Host "Paste the full path to MX Bikes folder (where mxbikes.exe is)"
+>     $inputPath = $inputPath.Trim('"').Trim("'")
+>     if (Test-Path (Join-Path $inputPath "tyres.pkz")) {
+>         $gamePath = $inputPath
+>     } else {
+>         Write-Host "ERROR: Path does not contain tyres.pkz" -ForegroundColor Red
+>         Pause
+>         exit
+>     }
+> }
+> 
+> Write-Host "Game detected at: $gamePath" -ForegroundColor Green
+> 
+> # 2. Get Mods Folder Path
+12c41
+< $inputPath = Read-Host "Paste the full path to your mods folder"
+---
+> $inputPath = Read-Host "Paste the full path to your mods folder (e.g., D:\MxBikes\mods)"
+22c51
+< # 2. Removal Process
+---
+> # 3. Removal Process
+(exit 1)

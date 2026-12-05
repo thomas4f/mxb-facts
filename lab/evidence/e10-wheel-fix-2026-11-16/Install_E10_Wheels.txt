@@ -1,0 +1,103 @@
+$ unzip -p 1794841769-e10-bikes-wheel-fix.zip 'E10_Bikes_Wheel_Fix/Install_E10_Wheels.ps1' | cat -n
+     1	$ErrorActionPreference = 'Stop'
+     2	
+     3	# --- CONFIGURATION ---
+     4	$filesToExtract = @('gfx.cfg','fwheel.hrc','rwheel.hrc','p_mx.edf','p_mx_s.edf','p_mx_as.edf','c_p_mx.edf')
+     5	
+     6	Write-Host "==============================================" -ForegroundColor Cyan
+     7	Write-Host "   E10 Factory Bike Pack Wheel Fix Installer" -ForegroundColor Cyan
+     8	Write-Host "==============================================" -ForegroundColor Cyan
+     9	
+    10	# Load ZIP library
+    11	try {
+    12	    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    13	} catch {
+    14	    Write-Host "Error loading system library." -ForegroundColor Red
+    15	    Pause
+    16	    exit
+    17	}
+    18	
+    19	# 1. Find Game Path
+    20	$gamePath = $null
+    21	$steamPaths = @(
+    22	    "${env:ProgramFiles(x86)}\Steam\steamapps\common\MX Bikes",
+    23	    "$env:ProgramFiles\Steam\steamapps\common\MX Bikes"
+    24	)
+    25	
+    26	foreach ($path in $steamPaths) {
+    27	    if (Test-Path (Join-Path $path "tyres.pkz")) {
+    28	        $gamePath = $path
+    29	        break
+    30	    }
+    31	}
+    32	
+    33	if ($null -eq $gamePath) {
+    34	    Write-Host "Game folder not found automatically." -ForegroundColor Yellow
+    35	    $inputPath = Read-Host "Paste the full path to MX Bikes folder (where mxbikes.exe is)"
+    36	    $inputPath = $inputPath.Trim('"').Trim("'")
+    37	    if (Test-Path (Join-Path $inputPath "tyres.pkz")) {
+    38	        $gamePath = $inputPath
+    39	    } else {
+    40	        Write-Host "ERROR: Path does not contain tyres.pkz" -ForegroundColor Red
+    41	        Pause
+    42	        exit
+    43	    }
+    44	}
+    45	
+    46	Write-Host "Game detected at: $gamePath" -ForegroundColor Green
+    47	
+    48	# 2. Get Mods Folder Path
+    49	Write-Host ""
+    50	$targetModFolder = Read-Host "Paste the full path to your mods folder (e.g., D:\MxBikes\mods)"
+    51	$targetModFolder = $targetModFolder.Trim('"').Trim("'")
+    52	
+    53	if (-not (Test-Path $targetModFolder)) {
+    54	    Write-Host "ERROR: Mods folder path is invalid!" -ForegroundColor Red
+    55	    Pause
+    56	    exit
+    57	}
+    58	
+    59	# Create target subfolder
+    60	$finalDest = Join-Path $targetModFolder "tyres\Factory_tyre"
+    61	if (-not (Test-Path $finalDest)) {
+    62	    Write-Host "Creating destination: $finalDest" -ForegroundColor Gray
+    63	    New-Item -ItemType Directory -Force -Path $finalDest | Out-Null
+    64	}
+    65	
+    66	# 3. Extraction
+    67	$pkzPath = Join-Path $gamePath "tyres.pkz"
+    68	Write-Host "Extracting files from tyres.pkz..." -ForegroundColor Cyan
+    69	
+    70	try {
+    71	    $zip = [System.IO.Compression.ZipFile]::OpenRead($pkzPath)
+    72	    $successCount = 0
+    73	
+    74	    foreach ($fileName in $filesToExtract) {
+    75	        $entry = $zip.Entries | Where-Object { $_.FullName -eq "tyres/p_mx/$fileName" }
+    76	        if ($null -ne $entry) {
+    77	            $dest = Join-Path $finalDest $fileName
+    78	            $inputStream = $entry.Open()
+    79	            $fileStream = [System.IO.File]::Create($dest)
+    80	            $inputStream.CopyTo($fileStream)
+    81	            $fileStream.Close()
+    82	            $inputStream.Close()
+    83	            Write-Host "  [OK] Extracted: $fileName" -ForegroundColor Green
+    84	            $successCount++
+    85	        } else {
+    86	            Write-Host "  [!] Missing in archive: tyres/p_mx/$fileName" -ForegroundColor Yellow
+    87	        }
+    88	    }
+    89	
+    90	    $zip.Dispose()
+    91	    Write-Host ""
+    92	    Write-Host "DONE! Successfully extracted $successCount files." -ForegroundColor Cyan
+    93	    Write-Host "Your E10 bikes should now have wheels." -ForegroundColor Green
+    94	
+    95	} catch {
+    96	    Write-Host "ERROR during extraction: $($_.Exception.Message)" -ForegroundColor Red
+    97	}
+    98	
+    99	Write-Host ""
+   100	Write-Host "Press any key to close..."
+   101	$null = [System.Console]::ReadKey($true)
+(exit 0)

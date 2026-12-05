@@ -1,0 +1,60 @@
+$ sed -n '25418,25467p' asar/dist-native/main.cjs; echo '== callers'; grep -nE 'configureGame\(|detectGame\(|launchMxBikes\(' asar/dist-native/main.cjs | cut -c1-200
+async function configureGame(exe) {
+  const root = (0, import_node_path5.dirname)(exe);
+  await (0, import_promises3.access)((0, import_node_path5.join)(root, "mxbikes.exe"));
+  const stamp = (/* @__PURE__ */ new Date()).toISOString().replace(/[:.]/g, "-");
+  for (const [name, changes] of Object.entries({ "proxy.ini": { disable: "0", sample_rate: "100" }, "proxy_udp.ini": { enable: "1", port: "30000", ip: "127.0.0.1:30001", delay: "1", info: "1" } })) {
+    const path = (0, import_node_path5.join)(root, name);
+    let previous = "";
+    try {
+      previous = await (0, import_promises3.readFile)(path, "utf8");
+      await (0, import_promises3.copyFile)(path, `${path}.lmg-backup-${stamp}`);
+    } catch (e) {
+      if (e.code !== "ENOENT") throw e;
+    }
+    await (0, import_promises3.writeFile)(path, updateIni(previous, changes), "utf8");
+  }
+  return `Connection settings saved. Performance Lab now uses one native setup brain with MX Bikes proxy/shared-memory + UDP telemetry. Load a track and ride.`;
+}
+async function detectGame() {
+  if (process.platform !== "win32") return null;
+  const steamRoots = [(0, import_node_path5.join)(process.env["ProgramFiles(x86)"] ?? "C:\\Program Files (x86)", "Steam"), (0, import_node_path5.join)(process.env.ProgramFiles ?? "C:\\Program Files", "Steam")];
+  for (const root of [...steamRoots]) {
+    try {
+      const vdf = await (0, import_promises3.readFile)((0, import_node_path5.join)(root, "steamapps", "libraryfolders.vdf"), "utf8");
+      for (const match of vdf.matchAll(/"path"\s*"([^"]+)"/g)) steamRoots.push(match[1].replace(/\\\\/g, "\\"));
+    } catch {
+    }
+  }
+  for (const root of new Set(steamRoots)) {
+    const exe = (0, import_node_path5.join)(root, "steamapps", "common", "MX Bikes", "mxbikes.exe");
+    try {
+      await (0, import_promises3.access)(exe);
+      return exe;
+    } catch {
+    }
+  }
+  return null;
+}
+async function launchMxBikes(exe) {
+  if (process.platform !== "win32") throw new Error("MX Bikes launch is only available on Windows.");
+  await (0, import_promises3.access)(exe);
+  const child = import_node_child_process_ai.spawn(exe, [], {
+    cwd: (0, import_node_path5.dirname)(exe),
+    detached: true,
+    windowsHide: false,
+    stdio: "ignore"
+  });
+  child.unref();
+  return exe;
+}
+
+== callers
+25418:async function configureGame(exe) {
+25435:async function detectGame() {
+25455:async function launchMxBikes(exe) {
+26008:      let exe = await detectGame();
+26015:      await launchMxBikes(exe);
+26021:      let exe = await detectGame();
+26029:        const connection = await configureGame(exe);
+(exit 0)

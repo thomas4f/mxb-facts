@@ -57,6 +57,39 @@ def _post(h):
 
 
 
+# Where a question ID is left as it is: inside a link, code, a fold's summary or a heading (qlinks).
+QSKIP = {'a', 'code', 'pre', 'summary', 'script', 'style', 'title', 'button', 'textarea', 'h1', 'h2', 'h3'}
+QVOID = {'br', 'img', 'meta', 'link', 'input', 'wbr', 'hr', 'source', 'col', 'area', 'base', 'embed', 'track'}
+
+
+def qlinks(html, root, questions):
+    # Wherever a page names a question ("in G2", "Counted with G2", "(P2)" in an answer, a Card history row), the ID links to
+    # its row: on a card, the answer on the same page, as the key answers' "From" and the Limits already do; elsewhere, the
+    # question in For authors' "What earns a Good answer". Not inside a link, code, a fold's summary or a heading, not a
+    # row's own ID column, and not an answer naming itself.
+    rows = set(re.findall(r'\bid="q-([^"]+)"', html))
+    href = lambda q: f'#q-{q}' if q in rows else f'{root}authors/#q-{q}'
+    qid = re.compile(r'\b(' + '|'.join(sorted(map(re.escape, rows | set(questions)), key=len, reverse=True)) + r')\b')
+    out, stack = [], []
+    for part in re.split(r'(<[^>]+>)', html):
+        if part.startswith('<!') or part.startswith('<?'):
+            out.append(part); continue
+        m = re.match(r'<(/?)([a-zA-Z0-9]+)([^>]*)>', part)
+        if m:
+            close, tag, attrs = m.group(1), m.group(2).lower(), m.group(3)
+            if close:
+                while stack and stack.pop()[0] != tag: pass
+            elif tag not in QVOID and not attrs.rstrip().endswith('/'):
+                cls = re.search(r'\bclass="([^"]*)"', attrs); rid = re.search(r'\bid="q-([^"]+)"', attrs)
+                stack.append((tag, (cls.group(1).split() if cls else []), rid.group(1) if rid else None))
+            out.append(part); continue
+        if not part or any(t in QSKIP or 'id' in c or 'vh' in c for t, c, _ in stack):
+            out.append(part); continue
+        own = next((r for _, _, r in reversed(stack) if r), None)
+        out.append(qid.sub(lambda q, own=own: f'<a href="{href(q.group(1))}">{q.group(1)}</a>' if q.group(1) != own else q.group(1), part))
+    return ''.join(out)
+
+
 def costs_to_authors(text):
     # How it works shows how a score adds up, not the cost of every question: that list is For authors' "What earns a Good
     # answer" (same costs, from rules/scoring.yaml), so the generated per-question table that ends
@@ -128,7 +161,8 @@ def write_pages(SITE):
         # One mark: the state's colour and icon, and its words. The state always comes from the feed; nothing is mapped here.
         # said: the words are an answer's verdict, so the mark's own word ("Concern") goes to screen readers and the hover only.
         s = STATES[state]
-        c = Markup(f' <span class="c">{escape(cost)}</span>') if cost else ''
+        # A number ("−25", "±0") in figures; "in T1" in the mark's own words, since it names a question, which links to its row.
+        c = Markup(f' <span class="c{" cw" if cost.startswith("in ") else ""}">{escape(cost)}</span>') if cost else ''
         # icon_only: a key answer, whose text already opens with its verdict or its state ("Not allowed."); every mark there is its
         # colour and icon alone, its word for screen readers and the hover.
         if icon_only:
@@ -216,7 +250,7 @@ def write_pages(SITE):
     def page(path, tpl, depth, **kw):
         os.makedirs(os.path.dirname(out + path), exist_ok=True)
         root = kw.pop('root', '../' * depth)
-        html = stack_tables(anchors(env.get_template(tpl).render(root=root, path=path, **kw)))
+        html = qlinks(stack_tables(anchors(env.get_template(tpl).render(root=root, path=path, **kw))), root, QALL)
         # Every in-page link lands on an id that exists, once (the contents, tags, limits, "From" links).
         ids = re.findall(r'\bid="([^"]+)"', html)
         assert len(ids) == len(set(ids)), path + ': two elements share an id: ' + ', '.join(sorted({i for i in ids if ids.count(i) > 1}))
@@ -253,6 +287,8 @@ def write_pages(SITE):
             text = re.sub(r'<[^>]+>', '', m.group(3)).strip()
             return f'{m.group(1)}{m.group(3)}<a class="anc" href="#{m.group(2)}" title="Copy a link to this section"><span class="vh">Link to {escape(text)}</span></a></h2>'
         return re.sub(r'(<h2 class="(?:h2|sec-h)" id="([^"]+)">)(.*?)</h2>', one, html, flags=re.S)
+
+    QALL = [q['id'] for q in SITEJ['questions']]
 
     def card_path(c):
         return f'{c["tool"]}/' if c['latest'] else f'{c["tool"]}/{c["version"]}/'
@@ -295,16 +331,21 @@ def write_pages(SITE):
             page = next((f['text'] for f in c['facts'] if f['label'] == name), f'[{name}]({post["link"]})')
             rows = [('Page', page), ('Updated', day(post['updated']))]
             src = rel.get(k, {}); pt = src.get('points_to')
-            if pt:
+            if hashes_of(src):  # the files its buttons offer, when it has any; else where its buttons point
+                # A page that offers two editions, each a tool of its own: the other's files are covered by its cards.
+                other = {f['sha256'].lower() for o, oe in reg_all.items() if o != slug and (oe.get(k) or {}).get('post') == (reg.get(k) or {}).get('post')
+                         for cf in oe['cards'] for f in CARDS.get(cf[:-5], {}).get('files', [])}
+                st = place_state(hashes_of(src), ours | other, c['version'], c['analysed_iso'], src.get('date'))
+            elif pt:
                 st = link_state(pt, reg.get('github'), c['version'])
                 rows.append(('Download button', button_links(pt, reg.get('github'))))
-            elif hashes_of(src):
-                st = place_state(hashes_of(src), ours, c['version'], c['analysed_iso'], src.get('date'))
             else:
                 # Nothing to compare: the row says why.
                 st = ('unknown', None)
                 tried = any(f.get('hash_tried') for f in src.get('files', []))
-                rows.append(('File', "couldn't be downloaded to compare" if tried else 'not compared yet' if src.get('files') else 'no download we could read'))
+                why = ('removed from its host' if src.get('gone_links') else "couldn't be downloaded to compare" if tried
+                       else 'not compared yet' if src.get('files') else 'on a host we can\'t read' if src.get('not_read') else 'no download we could read')
+                rows.append(('File', why))
             places.append({'name': name, 'rows': rows, 'state': st[0], 'version': st[1]})
         if reg.get('github'):
             src = rel.get('github', {}); v = src.get('version')
