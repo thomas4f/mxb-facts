@@ -89,6 +89,7 @@ Areas, and the questions within each area, are listed most critical first: what 
 | D8 | Your data | Can every connection it makes be switched off? | Good | Concern; Note if what has no switch carries nothing about you | Note |
 | D9 | Your data | Does it need, or create, an online account? | Concern | Good | Note |
 | D10 | Your data | Does it share your game data with other programs on your PC? | Note; Concern if any program can read your identifiers or other riders' data from it | Good | Note |
+| D11 | Your data | Does it show another website's sign-in or payment inside the tool, instead of your own browser? (added in rubric v7) | Concern | Good | Concern: it shows the site's own page in a window it controls, and nothing shows it reading or changing that page |
 | G1 | Your game | Does it inject code into the game from another program? | Concern | Good | Note |
 | G2 | Your game | Does it change the game's code or memory (hooks, patches, pointer swaps, writing records)? (rubric v5 gave it a middle level, Partly, for a tool that checks what it changes first) | Concern | Good; Note if a tool it runs or installs by default does | Concern: before every change it checks that what it changes is what it expects (the game build, or the bytes, call or pointer it replaces), and leaves the game alone where it differs |
 | G3 | Your game | Does it change the game while you're on online servers? | Concern | Good; Note if a tool it runs or installs by default does | Concern: it changes only what you see on your own screen, not physics, timing, lap data or what the game sends |
@@ -155,6 +156,8 @@ The front page shows each tool as a row of tags instead of its ten answers, so a
 | D7 | Yes | Publishes riders' data | Critical | megaphone | Data about its users is made public, where anyone can see it. |
 | D8 | No | No off switch | Critical | power-off | At least one connection that carries something about you can't be turned off; you can only stop using the tool. |
 | D9 | Yes | Needs an online account | Critical | circle-user | It needs, or creates, an account with an online service, which ties your use to that account. |
+| D11 | Yes | Handles your sign-in or payment | Critical | credit-card | It asks for another website's password, card or personal details in its own screens, or reads, changes or passes on that site's page or what you type there; the answer names the sites. |
+| D11 | Partly | Sign-in or payment in its own window | Critical | app-window | Another website's sign-in or payment page opens in a window the tool controls, where you can't check the page's address and the tool could read what you type; the answer names the sites. |
 | D10 | Yes | Shares identifiers locally | Critical | share-2 | Any program on your PC can read your identifiers or other riders' data from it. |
 | G1 | Yes | Injects into the game | Critical | syringe | Another program puts code into the running game, rather than the game loading it as a plugin. |
 | G2 | Yes | Changes game memory | Critical | memory-stick | It changes the game's own code or memory while it runs, beyond what the plugin interface offers. |
