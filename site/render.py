@@ -11,7 +11,7 @@ import markdown
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
 from markupsafe import Markup, escape
 from icons import LICENCE as ICON_LICENCE, mask_url
-from cards import link_state, place_state
+from cards import button_links, link_state, place_state
 from brand import DARK, favicon, hero_html, wordmark_html
 from preview import card_image, site_image, touch_icon
 
@@ -338,8 +338,14 @@ def write_pages(SITE):
                 st = place_state(hashes_of(src), ours | other, c['version'], c['analysed_iso'], src.get('date'))
             elif pt:
                 st = link_state(pt, reg.get('github'), c['version'])
+                rows.append(('Download button', button_links(pt, reg.get('github'))))
             else:
-                st = ('tried', None) if any(f.get('hash_tried') for f in src.get('files', [])) else ('unknown', None)
+                # Nothing to compare: the row says why.
+                st = ('unknown', None)
+                tried = any(f.get('hash_tried') for f in src.get('files', []))
+                why = ('removed from its host' if src.get('gone_links') else "couldn't be downloaded to compare" if tried
+                       else 'not compared yet' if src.get('files') else 'on a host we can\'t read' if src.get('not_read') else 'no download we could read')
+                rows.append(('File', why))
             places.append({'name': name, 'rows': rows, 'state': st[0], 'version': st[1]})
         if reg.get('github'):
             src = rel.get('github', {}); v = src.get('version')
@@ -347,15 +353,17 @@ def write_pages(SITE):
             rows = [('Repository', ghtext)]
             if v:
                 rows.append(('Newest release', (f'[{v}]({src["url"]})' if src.get('url') else v) + (f', {day(src["date"])}' if src.get('date') else '')))
-            st = place_state(hashes_of(src), ours, c['version'], c['analysed_iso'], src.get('date'), v) if v else ('unknown', None)
+            if not v:
+                rows.append(('Newest release', 'none published'))
+            st = place_state(hashes_of(src), ours, c['version'], c['analysed_iso'], src.get('date'), v) if v else ('none', None)
             places.append({'name': 'GitHub', 'rows': rows, 'state': st[0], 'version': st[1]})
             gh_state = st
         else:
             missing.append('GitHub repository')
             gh_state = ('unknown', None)
-        for p in places:  # a mods page that links GitHub's newest release says what GitHub's tile says
+        for p in places:  # a mods page that sends players to GitHub's newest release says what GitHub's tile says
             if p['state'] == 'follows':
-                p['state'], p['version'] = gh_state
+                p['state'], p['version'] = gh_state if gh_state[0] != 'none' else ('unknown', None)
         return {'places': places, 'missing': missing}
     env.globals['places_of'] = places_of
 

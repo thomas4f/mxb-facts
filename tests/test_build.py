@@ -632,19 +632,21 @@ check('a mods-site download with no hash (Mega, Drive) gets no notice', _nr({'1.
 _ps, _ls = B['place_state'], B['link_state']
 _A, _C = 'aa' * 32, 'cc' * 32
 check('a place whose every hashed file the card lists is the release analysed', _ps({_A}, {_A, _C}, '1.0', '2026-11-20', '2026-11-01') == ('same', None))
-check('a place with one listed file and one other, under another tag, is not the release analysed', _ps({_A, 'bb' * 32}, {_A}, '1.0', '2026-11-20', '2026-11-01', 'v0.9')[0] == 'other')
 check('a release under the card\'s tag with a file the card doesn\'t list (a checksum) is the release analysed', _ps({_A, 'bb' * 32}, {_A}, '1.0', '2026-11-20', '2026-11-01', 'v1.0') == ('same', None))
-check('a hashed release dated after the analysis is newer, named without its v', _ps({'bb' * 32}, {_A}, '1.0', '2026-11-20', '2026-11-30', 'v1.1') == ('newer', '1.1'))
-check('a hashed release dated before the analysis is a different one', _ps({'bb' * 32}, {_A}, '1.0', '2026-11-20', '2026-11-01', 'v0.9') == ('other', '0.9'))
-check('without hashes, the card\'s version tag is the same number only', _ps(set(), {_A}, '1.0', '2026-11-20', '2026-11-01', 'v1.0') == ('same_tag', None))
-check('without hashes, a newer tag dated after the analysis is newer', _ps(set(), {_A}, '1.0', '2026-11-20', '2026-11-30', 'v1.1') == ('newer', '1.1'))
-check('without hashes or a version, nothing is known', _ps(set(), {_A}, '1.0', '2026-11-20', '2026-11-30') == ('unknown', None))
-check('a mods page linking another repository says so', _ls(['https://github.com/x/other/releases/latest'], 'a/b', '1.0') == ('elsewhere', None))
+check('other hashed files dated after the analysis are newer, named without the v', _ps({'bb' * 32}, {_A}, '1.0', '2026-11-20', '2026-11-30', 'v1.1') == ('newer', '1.1'))
+check('other hashed files dated before the analysis are older', _ps({'bb' * 32}, {_A}, '1.0', '2026-11-20', '2026-11-01', 'v0.9') == ('older', '0.9'))
+check('without hashes, the card\'s own version is the release analysed', _ps(set(), {_A}, '1.0', '2026-11-20', '2026-11-01', 'v1.0') == ('same', None))
+check('without hashes, a version compares by its numbers (1.10 after 1.9)', _ps(set(), {_A}, '1.9', '2026-11-20', '2026-11-01', 'v1.10') == ('newer', '1.10'))
+check('without hashes, a lower version is older', _ps(set(), {_A}, '3.0.0', '2026-11-20', '2026-12-01', 'v2.9.0') == ('older', '2.9.0'))
+check('without hashes or a version, it can\'t tell', _ps(set(), {_A}, '1.0', '2026-11-20', '2026-11-30') == ('unknown', None))
+check('a mods page linking another repository can\'t tell', _ls(['https://github.com/x/other/releases/latest'], 'a/b', '1.0') == ('unknown', None))
 check('a mods page linking the newest release follows GitHub', _ls(['https://github.com/A/B/releases/latest'], 'a/b', '1.0') == ('follows', None))
-check('a mods page linking the card\'s tag has the same number', _ls(['https://github.com/a/b/releases/tag/v1.0'], 'a/b', '1.0') == ('same_tag', None))
-check('a mods page linking another tag names it', _ls(['https://github.com/a/b/releases/download/v0.9/x.zip'], 'a/b', '1.0') == ('other', '0.9'))
-check('a mods page linking only the repository says nothing about the release', _ls(['https://github.com/a/b'], 'a/b', '1.0') == ('unknown', None))
-check('a mods page with buttons for an old repository and the card\'s tag has the same number', _ls(['https://github.com/x/old/releases/download/V1.1/a.zip', 'https://github.com/a/b/releases/download/V1.0/b.zip'], 'a/b', '1.0') == ('same_tag', None))
+check('a mods page linking the card\'s tag is the release analysed', _ls(['https://github.com/a/b/releases/tag/v1.0'], 'a/b', '1.0') == ('same', None))
+check('a mods page linking a lower tag is older', _ls(['https://github.com/a/b/releases/download/v0.9/x.zip'], 'a/b', '1.0') == ('older', '0.9'))
+check('a mods page linking the repository follows GitHub, whose newest release it shows first', _ls(['https://github.com/a/b'], 'a/b', '1.0') == ('follows', None))
+check('a mods page with buttons for an old repository and the card\'s tag is the release analysed', _ls(['https://github.com/x/old/releases/download/V1.1/a.zip', 'https://github.com/a/b/releases/download/V1.0/b.zip'], 'a/b', '1.0') == ('same', None))
+check('a mods page\'s buttons are named by what they point at, never linked', B['button_links'](['https://github.com/a/b/releases/latest/download/x.exe', 'https://github.com/a/b/releases/download/v1.3.0/x.zip', 'https://github.com/x/y'], 'a/b')
+      == "GitHub's newest release, GitHub release 1.3.0, another GitHub repository")
 
 # The daily inventory keeps a release it has read before, and hashes again only what it must (releases_fetch).
 _today = releases_fetch.TODAY
