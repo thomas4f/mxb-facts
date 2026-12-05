@@ -130,6 +130,7 @@
       var ok = (!S.cat || S.cat === 'grouped' || c.dataset.cat === S.cat) && (!S.game || c.dataset.game.split('|').indexOf(S.game) >= 0);
       if (ok) { hits = findIn(c, words); ok = hits !== null; }
       showFinds(c, hits || []);
+      c.dataset.found = ok && hits.length ? '1' : '';
       c.hidden = !ok; if (ok) n++; if (ok && hits.length) nf++;
     });
     var num = function (c) { return c.dataset.score === '' ? -1 : +c.dataset.score; };
@@ -142,19 +143,27 @@
     // Each category keeps its label; the sort orders the tools under it, and a label with none shown hides. The categories
     // keep the category filter's order (data-i), except under "Newest analysis", which puts the one with the newest card first.
     // "All, one list", as the list opens, hides the labels, and the sort orders the whole list as one group.
-    var one = !S.cat;
+    var one = !S.cat, fhead = $('#found-in');
+    if (fhead) fhead.hidden = true;
     grid.classList.toggle('flat', one);
     var heads = one ? [null] : $$('.ghead', grid);
     $$('.ghead', grid).forEach(function (h) { h.hidden = true; });
     var groups = heads.map(function (h) {
-      var g = cards.filter(function (c) { return !h || c.dataset.cat === h.dataset.cat; }).sort(by[S.sort]);
+      // Tools whose own line holds the words come first; those found only in what their cards say follow, so a search for a
+      // name or a tag reads as it always did.
+      var g = cards.filter(function (c) { return !h || c.dataset.cat === h.dataset.cat; })
+        .sort(function (a, b) { return (a.dataset.found === '1') - (b.dataset.found === '1') || by[S.sort](a, b); });
       return { h: h, g: g, newest: g.reduce(function (m, c) { return c.dataset.date > m ? c.dataset.date : m; }, '') };
     }).sort(function (a, b) {
       return (S.sort === 'date' ? b.newest.localeCompare(a.newest) : 0) || a.h.dataset.i - b.h.dataset.i;
     });
     groups.forEach(function (x) {
       if (x.h) { grid.appendChild(x.h); x.h.hidden = !x.g.some(function (c) { return !c.hidden; }); }
-      x.g.forEach(function (c) { grid.appendChild(c); });
+      x.g.forEach(function (c) {
+        // In one list, a label above the first tool found only in its cards (by category, the category labels already part them).
+        if (one && fhead && c.dataset.found === '1' && fhead.hidden) { fhead.hidden = false; grid.appendChild(fhead); }
+        grid.appendChild(c);
+      });
     });
     $('#count').textContent = n + ' of ' + cards.length + ' tools' + (nf ? ', ' + nf + ' by what ' + (nf === 1 ? 'its card says' : 'their cards say') : '');
     // Clear, like Compare's, keeps its place and is off while the list is as it opened.
