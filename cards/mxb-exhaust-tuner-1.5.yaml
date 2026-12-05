@@ -34,7 +34,7 @@ header:
     (`lab/results/mxb-exhaust-tuner-1.5/app-wine11/run.sh`). The page itself was run in Playwright's Chromium (Linux,
     headless) in the same sandbox, with the launcher's browser options, against a made-up Documents folder: it found the
     test bike, played it and exported (`lab/results/mxb-exhaust-tuner-1.5/page-chromium/run.sh`). Real Edge or Chrome on
-    Windows wasn't run. VirusTotal: the lookups couldn't be made from this session (P1).
+    Windows wasn't run. VirusTotal: hash lookups on 5 Dec 2026 (P1); nothing uploaded.
 files:
   - name: 1796339261-mxb-exhaust-tuner-app-v1.5.zip
     sha256: 6448da474d24f483a74ceb9996165153cf1248988987a6fee082c51c33b1690e
@@ -53,7 +53,7 @@ files:
 files_note: >-
   The launcher isn't code-signed (`lab/evidence/mxb-exhaust-tuner-1.5/signature.txt`).
 key:
-  K1: No malware found. The VirusTotal lookups are still to be made.
+  K1: 'No malware found. 2 of 68 engines flag the launcher, and none flags the page.'
   K2: 'No. It has no updater and makes no connection.'
   K3: 'No. It writes only its own folder; the export is a download you install yourself.'
   K4: 'No. It sends nothing; neither the launcher nor the page has code to connect.'
@@ -129,10 +129,6 @@ sections:
     blocks:
       - limits:
           - text: >-
-              The VirusTotal lookups couldn't be made from this session; they are made on the pull request before the card
-              is published.
-            questions: [P1]
-          - text: >-
               Real Edge or Chrome wasn't run: under Wine a stand-in only recorded how the launcher starts the browser, and the
               page ran in Linux Chromium. What the browser itself does with a new profile (its own connections to Microsoft
               or Google, and what it keeps in `window2`) wasn't seen.
@@ -143,11 +139,17 @@ sections:
             questions: []
 answers:
   P1:
-    verdict: Not checked
+    verdict: Partly
+    mark: note
     text: >-
-      The hash lookups couldn't be made from this cloud session (VirusTotal answered 502 through its proxy). The zip, the
-      launcher and the page are looked up on the pull request before publishing; nothing was uploaded.
-    evidence: '`lab/evidence/mxb-exhaust-tuner-1.5/files.txt` (the SHA-256 of each file to look up).'
+      2 of 68 engines flagged `MXB Exhaust Tuner.exe`, the launcher (last scanned 4 Dec 2026: Microsoft, Symantec). 0 of 61
+      flagged `MXB_Exhaust_Tuner.html` (4 Dec 2026). The download, `1796339261-mxb-exhaust-tuner-app-v1.5.zip`, and
+      `README.txt` are not on VirusTotal. Hash lookups on 5 Dec 2026; nothing uploaded.
+    evidence: >-
+      [MXB Exhaust Tuner.exe](https://www.virustotal.com/gui/file/2103fe7ac47a54161d33d79d398aa4b6a03a8384ca37116720911cd25214be62),
+      [MXB_Exhaust_Tuner.html](https://www.virustotal.com/gui/file/1b139dc9454958769febc85ad64a697725f96b7b6121ab7f94376d5ccfec2970),
+      [1796339261-mxb-exhaust-tuner-app-v1.5.zip](https://www.virustotal.com/gui/file/6448da474d24f483a74ceb9996165153cf1248988987a6fee082c51c33b1690e),
+      [README.txt](https://www.virustotal.com/gui/file/d472859ef8adcf34bcb30ebad0637c2616d820e89e827e1589a7b35756b7925c)
   P2:
     verdict: 'No'
     mark: good
