@@ -57,13 +57,80 @@
     if (S.cat) P.set('cat', S.cat);
     var q = P.toString(); history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash);
   }
+  // Findings: what each tool's cards say, answer by answer (assets/find.json, written by the build from the feed's plain
+  // words), fetched on the first search of three letters or more, so the list loads as before. A tool whose own line (name,
+  // author, summary, category, games, tags) holds every word shows as it always did; else the words it lacks must all be in
+  // one answer, on its newest card or an earlier one, and the card shows that answer's words under its summary, linked to
+  // its row. The words are the card's own; the script only picks which to show, and draws no mark.
+  var FIND = null, finding = false;
+  function loadFind() {
+    if (FIND || finding || !grid) return;
+    finding = true;
+    fetch(root + 'assets/find.json').then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { if (d) { FIND = d; showTools(); } else finding = false; }, function () { finding = false; });
+  }
+  // The answers that hold the words the tool's own line lacks: [] when its line holds them all, null when nothing does.
+  function findIn(c, words) {
+    var rest = words.filter(function (w) { return c.dataset.search.indexOf(w) < 0; }), hits = [];
+    if (!rest.length) return [];
+    if (!FIND || S.q.trim().length < 3) return null;
+    var seen = {};
+    (FIND.tools[c.dataset.id] || []).forEach(function (r) {
+      r[2].forEach(function (a) {
+        var t = a[2].toLowerCase();
+        // An earlier release whose answer reads the same as a newer one's adds nothing.
+        if (seen[a[0] + t]) return;
+        seen[a[0] + t] = true;
+        if (rest.every(function (w) { return t.indexOf(w) >= 0; })) hits.push({ path: r[0], version: r[1], id: a[0], area: a[1], text: a[2], words: rest });
+      });
+    });
+    // An earlier release's answer comes second when there is one, so a reader who remembers what an older version did sees it.
+    var old = hits.findIndex(function (h) { return h.version; });
+    if (old > 1) hits.splice(1, 0, hits.splice(old, 1)[0]);
+    return hits.length ? hits : null;
+  }
+  var escRe = function (w) { return w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
+  // Up to two answers, the newest card's first, each as its question (linked to its row), its area, the release when it is an
+  // earlier one, and the words around the first match, the matches marked.
+  function showFinds(c, hits) {
+    var box = $('.finds', c); if (!box) return;
+    box.textContent = ''; box.hidden = !hits.length;
+    hits.slice(0, 2).forEach(function (h) {
+      var p = document.createElement('p'), a = document.createElement('a'), m = document.createElement('span');
+      a.href = root + h.path + '#q-' + h.id; a.textContent = h.id;
+      m.className = 'where'; m.textContent = FIND.areas[h.area] + (h.version ? ', earlier release ' + h.version : '');
+      p.appendChild(a); p.appendChild(document.createTextNode(' ')); p.appendChild(m); p.appendChild(document.createElement('br'));
+      var low = h.text.toLowerCase(), at = Math.min.apply(null, h.words.map(function (w) { return low.indexOf(w); }));
+      // From the start of the match's sentence when it is close, else a few words before the match.
+      var dot = h.text.lastIndexOf('. ', at) + 2;
+      var from = at <= 60 ? 0 : (dot > 1 && at - dot <= 110 ? dot : h.text.lastIndexOf(' ', at - 50) + 1), to = Math.min(h.text.length, from + 170);
+      if (to < h.text.length && h.text.lastIndexOf(' ', to) > at) to = h.text.lastIndexOf(' ', to);
+      var re = new RegExp('(' + h.words.map(escRe).join('|') + ')', 'gi');
+      if (from) p.appendChild(document.createTextNode('…'));
+      h.text.slice(from, to).split(re).forEach(function (s, i) {
+        if (!s) return;
+        if (i % 2) { var k = document.createElement('mark'); k.textContent = s; p.appendChild(k); } else p.appendChild(document.createTextNode(s));
+      });
+      if (to < h.text.length) p.appendChild(document.createTextNode('…'));
+      box.appendChild(p);
+    });
+    if (hits.length > 2) {
+      var more = document.createElement('p'); more.className = 'where';
+      more.textContent = (hits.length - 2) + ' more ' + (hits.length === 3 ? 'answer says' : 'answers say') + ' it';
+      box.appendChild(more);
+    }
+  }
+
   function showTools() {
     if (!grid) return;
-    var cards = $$('.card', grid), words = S.q.trim().toLowerCase().split(/\s+/).filter(Boolean), n = 0;
+    var cards = $$('.card', grid), words = S.q.trim().toLowerCase().split(/\s+/).filter(Boolean), n = 0, nf = 0;
+    if (S.q.trim().length >= 3) loadFind();
     cards.forEach(function (c) {
-      var ok = (!S.cat || S.cat === 'grouped' || c.dataset.cat === S.cat) &&
-        (!S.game || c.dataset.game.split('|').indexOf(S.game) >= 0) && words.every(function (w) { return c.dataset.search.indexOf(w) >= 0; });
-      c.hidden = !ok; if (ok) n++;
+      var hits = [];
+      var ok = (!S.cat || S.cat === 'grouped' || c.dataset.cat === S.cat) && (!S.game || c.dataset.game.split('|').indexOf(S.game) >= 0);
+      if (ok) { hits = findIn(c, words); ok = hits !== null; }
+      showFinds(c, hits || []);
+      c.hidden = !ok; if (ok) n++; if (ok && hits.length) nf++;
     });
     var num = function (c) { return c.dataset.score === '' ? -1 : +c.dataset.score; };
     var by = {
@@ -89,7 +156,7 @@
       if (x.h) { grid.appendChild(x.h); x.h.hidden = !x.g.some(function (c) { return !c.hidden; }); }
       x.g.forEach(function (c) { grid.appendChild(c); });
     });
-    $('#count').textContent = n + ' of ' + cards.length + ' tools';
+    $('#count').textContent = n + ' of ' + cards.length + ' tools' + (nf ? ', ' + nf + ' by what ' + (nf === 1 ? 'its card says' : 'their cards say') : '');
     // Clear, like Compare's, keeps its place and is off while the list is as it opened.
     $('#clear').disabled = !S.q && !S.cat && !S.game && S.sort === 'date';
     $('#none').hidden = n > 0;
