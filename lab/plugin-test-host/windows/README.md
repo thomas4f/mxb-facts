@@ -8,7 +8,7 @@ only its evidence leaves it. Cloud sessions run both under Wine (`../README.md`,
 ## How a run goes
 
 1. Claude's short first pass reads the release's licence and readme and writes **the plan** (below). It plans no runs
-   when the licence forbids analysis (rule 6). `tools/check_plan.py` checks the plan before anything runs.
+   when the licence forbids analysis, and one run only when it forbids only taking the tool apart (rule 6). `tools/check_plan.py` checks the plan before anything runs.
 2. A Linux job builds `mxbikes.exe`, `gpbikes.exe` and `victim.dlo` from `../src/` with `../src/build.sh`, and another
    downloads the release files (`tools/fetch_release.py`: a plain https link, a MEGA file link or a file in a MEGA folder), checks each against
    the plan's SHA-256 and hands them on with a `release.json` listing them.
@@ -38,7 +38,9 @@ only its evidence leaves it. Cloud sessions run both under Wine (`../README.md`,
 
 - `game`: `mxbikes` or `gpbikes` (a GP Bikes plugin runs in `gpbikes.exe`).
 - `game_version`: the demo the real-game runs use, from `../../real-game/games.json`. The workflow writes it after Claude's plan (`games.py plan`: the run's `game_version` input, else the tool's pin in `registry/tools.json`, else the newest; `../../real-game/README.md`, "Which demo"), so the plan leaves it out.
-- `licence`: what the release's licence says about analysing it: `allows`, `forbids` (rule 6: nothing runs) or `unclear`.
+- `licence`: what the release's licence says about analysing it: `allows`, `run-only` (rule 6: a clause that forbids only
+  reverse engineering, decompiling, disassembling or modifying; one real-game run and one app at most, no cases),
+  `forbids` (rule 6: nothing runs) or `unclear`.
   The run uploads release files VirusTotal has no record of only on `allows` (CLAUDE.md, "VirusTotal").
 - `files`: the files players download, by URL and SHA-256 (at most 5): a direct https link, a MEGA file link
   (`https://mega.nz/file/<id>#<key>`) as the tool's page gives it, or a file in a MEGA folder

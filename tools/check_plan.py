@@ -4,8 +4,9 @@ usage: python3 -I tools/check_plan.py <plan.json>
 
 The plan comes from Claude's first pass, which has read untrusted release files, so only what the Windows run needs is
 let through: https release files with a SHA-256 each, plain names, host arguments without paths that leave the run
-folder, apps inside the release, real-game runs with known key names in a demo games.json lists, and the licence read (allows, forbids or unclear),
-which decides whether the run may upload release files to VirusTotal (only "allows") and run anything (not "forbids"). Prints the plan as Markdown (for the run's summary) and exits 1 when it isn't valid.
+folder, apps inside the release, real-game runs with known key names in a demo games.json lists, and the licence read (allows, run-only, forbids or unclear),
+which decides whether the run may upload release files to VirusTotal (only "allows"), run anything (not "forbids"), and how much
+("run-only", rule 6: one real-game run and one app at most, no test-host cases). Prints the plan as Markdown (for the run's summary) and exits 1 when it isn't valid.
 """
 import json, os, re, sys
 
@@ -18,7 +19,7 @@ SWITCH = re.compile(r'^/[A-Za-z][A-Za-z0-9_-]{0,39}$')
 # The keys lab/real-game/windows/run.ps1 can press (xdotool's names; its $scan table), alone (ctrl too) or joined with + (ctrl+r).
 KEY = re.compile(r'^((ctrl|shift|alt)\+){0,2}(Up|Down|Left|Right|Escape|Return|space|Tab|BackSpace|Caps_Lock|grave|Insert|Delete|Home|End|Prior|Next|F([1-9]|1[0-2])|[a-z0-9]|ctrl|shift|alt)$')
 KEYS = {'game', 'game_version', 'licence', 'files', 'realgame', 'cases', 'apps', 'note'}
-LICENCE = ('allows', 'forbids', 'unclear')
+LICENCE = ('allows', 'run-only', 'forbids', 'unclear')
 # The demos each game can run in (lab/real-game/games.json); the workflow writes the plan's game_version (games.py plan).
 GAMES = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lab', 'real-game', 'games.json')))
 
@@ -28,9 +29,11 @@ def check(plan):
     assert plan.get('game') in ('mxbikes', 'gpbikes'), 'game must be mxbikes or gpbikes'
     vs = [v['version'] for v in GAMES[plan['game']]['versions']]
     assert plan.get('game_version', vs[0]) in vs, 'game_version must be a demo of %s in lab/real-game/games.json: %s' % (plan['game'], ', '.join(vs))
-    assert plan.get('licence') in LICENCE, 'licence must be allows, forbids or unclear'
+    assert plan.get('licence') in LICENCE, 'licence must be allows, run-only, forbids or unclear'
     files, games, cases, apps = (plan.get(k, []) for k in ('files', 'realgame', 'cases', 'apps'))
     assert plan['licence'] != 'forbids' or not (games or cases or apps), 'nothing runs when the licence forbids analysis (rule 6)'
+    assert plan['licence'] != 'run-only' or (len(games) <= 1 and len(apps) <= 1 and not cases), \
+        'a licence that forbids only taking the tool apart allows one offline run: one real-game run and one app at most, no cases (rule 6)'
     assert len(files) <= 5 and len(games) <= 4 and len(cases) <= 6 and len(apps) <= 3, 'at most 5 files, 4 real-game runs, 6 cases and 3 apps'
     for f in files:
         assert set(f) == {'url', 'sha256'}, 'a file has url and sha256'

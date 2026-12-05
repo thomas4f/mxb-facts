@@ -445,7 +445,7 @@ def main():
                 rp.parse(r.read().decode('utf-8', 'replace').splitlines())
             if not rp.can_fetch(UA, site + '/wp-json/wp/v2/media'):
                 sys.exit('robots.txt of ' + site + ' does not allow ' + UA + ' to read /wp-json/; nothing fetched')
-    tools, report, failed, newer, current, read_any = {}, [], [], [], [], set()
+    tools, report, failed, newer, complete, read_any = {}, [], [], [], [], set()
     for slug, e in sorted(reg.items()):
         # The mods-site page comes first: it is where players download a tool, so its file is the one a re-check
         # issue names, and a failure to read it fails the run (blocking_failures).
@@ -519,9 +519,10 @@ def main():
             for n in found:
                 report.append('%s: not covered by any of its cards (newest %s): %s' % (slug, e['cards'][-1], describe(seen[n['place']])))
             newer += found
-            # Every place was read and none is ahead of the card: a re-check issue still open for this tool is out of date.
-            if not found and not any(s == slug for s, _, _ in failed):
-                current.append(slug)
+            # Every place was read: a re-check issue of this tool whose release isn't in found is out of date (a card
+            # covers it now, or no place offers it any more).
+            if not any(s == slug for s, _, _ in failed):
+                complete.append(slug)
     try:
         new_posts = untracked(reg)
     except Exception as x:
@@ -538,10 +539,10 @@ def main():
         open(os.environ['GITHUB_STEP_SUMMARY'], 'a').write(text)
     print(text)
     # For tools/recheck_issues.py: the releases newer than their card (it opens a re-check issue for each), and the tools
-    # whose card is their newest release (it closes a re-check issue still open for one of them).
+    # whose every place was read (it closes a re-check issue of one of them whose release no longer needs a card).
     if os.environ.get('NEWER_OUT'):
         with open(os.environ['NEWER_OUT'], 'w') as f:
-            json.dump({'newer': newer, 'current': current, 'untracked': new_posts}, f, indent=1, ensure_ascii=False)
+            json.dump({'newer': newer, 'complete': complete, 'untracked': new_posts}, f, indent=1, ensure_ascii=False)
     if tools != old:
         with open(OUT, 'w') as f:
             json.dump({'note': 'The newest release seen in each place a tool publishes, written by tools/releases_fetch.py. '
