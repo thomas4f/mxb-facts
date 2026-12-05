@@ -1,0 +1,16 @@
+$ sed -n '/^async function buildExport/,/^}/p' tuner.html | cut -c1-400
+async function buildExport(){
+  await decodeAll(); const st=S.st, tag=safeTag($('tag').value), rate=S.ctx.sampleRate, entries=[], done=new Map();
+  const scl=JSON.parse(JSON.stringify(S.scl)); let maxVol=0;
+  const process=async(wavPath)=>{ const b=baseName(wavPath), key=b.toLowerCase(); if(!done.has(key)){ const buf=S.buffers.get(key), x=await renderSample(buf,st,rate), k=levelMatch(peakOf(monoOf(buf)),peakOf(x));
+      for(let i=0;i<x.length;i++) x[i]*=k;                    /* the reshaped sample goes back to the original's peak level, so the config volumes keep their meaning */
+      const nn=tag+'_'+b; entries.push({name:'SoundMods/Samples/'+nn,data:encodeWav(x,rate)}); done.set(key,{name:nn}); } return done.get(key); };
+  for(let li=0;li<scl.layers.length;li++) for(let si=0;si<scl.layers[li].length;si++){ const s=scl.layers[li][si], r=await process(s.wav);
+    const g=dbToGain(tuneDb(S.scl,li,S.scl.layers[li][si],st)); s.points.forEach(p=>{ p.volume=p.volume*g; if(p.volume>maxVol) maxVol=p.volume; }); s.wav=OUT_DIR+r.name; }
+  let sfx=S.sfx; const lw=limiterWavOf(S.sfx); if(lw){ const r=await process(lw); sfx=patchSfx(S.sfx,OUT_DIR+r.name,dbToGain(st.loud||0)); }
+  entries.push({name:'Bike folder files/engine.scl',data:strBytes(emitScl(scl))}); if(sfx) entries.push({name:'Bike folder files/sfx.cfg',data:strBytes(sfx)});
+  const readme=['MXB EXHAUST TUNER EXPORT - '+tag,'','INSTALL','1. Close MX Bikes.','2. Copy the "SoundMods" folder from this zip into:','     Documents\\PiBoSo\\MX Bikes\\mods\\bikes','   If a SoundMods folder is already there, let Windows merge the two. Nothing is overwritten:','   every audio file in this export starts with "'+tag+'_".','3. Open your bike\'s folder inside that same "bikes" fold
+  entries.push({name:'README.txt',data:strBytes(readme)}); entries.push({name:'settings.json',data:strBytes(JSON.stringify({tool:'MXB Exhaust Tuner',settings:st},null,1))});
+  return {zip:makeZip(entries),name:tag+'_sound.zip',count:done.size,maxVol};
+}
+(exit 0)

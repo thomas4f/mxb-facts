@@ -1,0 +1,440 @@
+tool: MXB Exhaust Tuner
+version: '1.5'
+asked: v6
+summary: >-
+  A small closed-source Windows launcher that opens a tuner web page in an Edge or Chrome app window, where you load a
+  bike's installed sound mod, rev it, reshape the sound with sliders and export a zip to install yourself. It makes no
+  connection and never writes into the game's folders; the window it opens is allowed to read files on your PC.
+header:
+  What it is: >-
+    A zip with `MXB Exhaust Tuner.exe`, a 127 KB launcher, and the same tuner as a plain web page for when the launcher
+    won't start. The launcher unpacks the page into `%LOCALAPPDATA%\MXB Exhaust Tuner` and opens it in a borderless Edge
+    or Chrome window. The page lists the bikes in your MX Bikes `mods\bikes` folder that have a sound mod, plays the
+    engine sound, and exports a zip with the reshaped audio and config files. It is not a plugin.
+  In one line: Launcher and web page that reshape a bike's installed sound mod and export it as a zip
+  Category: Content creation
+  Author: UNWILLN | Logan Downing (the name in its program and on its mxb-mods.com page)
+  Game: MX Bikes
+  mxb-mods.com: '[MXB Exhaust Tuner v1.5](https://mxb-mods.com/mxb-exhaust-tuner-v1-5-tune-bike-engine-sound-2/), published 3 Dec 2026, updated 4 Dec 2026'
+  Homepage: None found
+  GitHub: None found
+  Version analysed: >-
+    1.5: `1796339261-mxb-exhaust-tuner-app-v1.5.zip`, the one file its mxb-mods.com page offers, downloaded on 5 Dec 2026.
+    The launcher's version resource reads 1.5.0.0 (`lab/evidence/mxb-exhaust-tuner-1.5/strings-launcher.txt`).
+  Source commit: None. No source is public.
+  Analysed on: 5 Dec 2026
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-5`, low effort, from the published prompt (prompts/analyse-tool.md),
+    in a Claude Code cloud session rather than the "Analyse a tool" workflow. No licence was found (none in the zip, the
+    program or on its page), so nothing forbids the analysis; closed source, so the release files were examined. The
+    launcher's imports, texts and resources were read and its calls disassembled; the tuner page, which ships as readable
+    HTML and JavaScript, was read in full. Every command is in `lab/evidence/mxb-exhaust-tuner-1.5/run.sh`. Under Wine
+    11.23 (not Windows) in a bubblewrap sandbox with no network (`lab/sandbox.sh`), the launcher was started without a
+    browser, then twice with a stand-in `msedge.exe` that only records how it is started
+    (`lab/results/mxb-exhaust-tuner-1.5/app-wine11/run.sh`). The page itself was run in Playwright's Chromium (Linux,
+    headless) in the same sandbox, with the launcher's browser options, against a made-up Documents folder: it found the
+    test bike, played it and exported (`lab/results/mxb-exhaust-tuner-1.5/page-chromium/run.sh`). Real Edge or Chrome on
+    Windows wasn't run. VirusTotal: hash lookups on 5 Dec 2026 (P1); nothing uploaded.
+files:
+  - name: 1796339261-mxb-exhaust-tuner-app-v1.5.zip
+    sha256: 6448da474d24f483a74ceb9996165153cf1248988987a6fee082c51c33b1690e
+    note: The release download, from its mxb-mods.com page.
+  - name: MXB Exhaust Tuner v1.5/MXB Exhaust Tuner.exe
+    sha256: 2103fe7ac47a54161d33d79d398aa4b6a03a8384ca37116720911cd25214be62
+    note: >-
+      The launcher: a 64-bit Windows program built with GCC 13 (MinGW-w64), with the tuner page inside it as a resource
+      (`lab/evidence/mxb-exhaust-tuner-1.5/file.txt`, `lab/evidence/mxb-exhaust-tuner-1.5/resources.txt`).
+  - name: MXB Exhaust Tuner v1.5/If the app will not start/MXB_Exhaust_Tuner.html
+    sha256: 1b139dc9454958769febc85ad64a697725f96b7b6121ab7f94376d5ccfec2970
+    note: >-
+      The tuner itself, one web page; byte for byte the page inside the launcher (resource 10/100 has the same SHA-256).
+  - name: MXB Exhaust Tuner v1.5/README.txt
+    sha256: d472859ef8adcf34bcb30ebad0637c2616d820e89e827e1589a7b35756b7925c
+files_note: >-
+  The launcher isn't code-signed (`lab/evidence/mxb-exhaust-tuner-1.5/signature.txt`).
+key:
+  K1: 'No malware found. 2 of 68 engines flag the launcher, and none flags the page.'
+  K2: 'No. It has no updater and makes no connection.'
+  K3: 'No. It writes only its own folder; the export is a download you install yourself.'
+  K4: 'No. It sends nothing; neither the launcher nor the page has code to connect.'
+  K5: 'No. It doesn''t run in or touch the game; it reads sound mods from the mods folder.'
+  K6: 'No. It reads the sound mods you pick, not locked bike packs, and saves no model or texture.'
+  K7: 'No. The page ships readable, but the launcher has no public source and there is no licence.'
+  K8: 'Yes, as far as checked.'
+  K9: 'No. Not code-signed, and there is no public source to trace it to.'
+  K10: 'No. It makes no connection.'
+areas:
+  Your PC and files: >-
+    One launcher, nothing installed; it writes only its own folder in `%LOCALAPPDATA%`, which stays when you delete it;
+    not code-signed.
+  Your data: >-
+    Makes no connection; the window it opens may read any file on your PC, and the page reads only the bikes folder and
+    the sound files.
+  Your game: A separate program that reads sound mods from the game's mods folder; it changes nothing in the game.
+  Creators' content: >-
+    Opens sound mods you have installed and exports reshaped copies of their audio; skips locked packs.
+  Transparency: Closed-source launcher with no licence and no public history; the page ships as readable code.
+  Money: Free; no shop or donation link.
+sections:
+  - title: Your PC and files
+    blocks:
+      - mark: note
+        text: >-
+          Also found: when neither Edge nor Chrome is found, the launcher opens the page in your default browser instead
+          (`ShellExecuteW` "open"); there the page reads files only from a folder you pick yourself.
+          `lab/evidence/mxb-exhaust-tuner-1.5/tuner.exe.140001b80-140001c05.txt`,
+          `lab/results/mxb-exhaust-tuner-1.5/app-wine11/log.txt` (stage 1: Wine's own browser handler started)
+  - title: Your data
+    blocks: []
+  - title: Your game
+    blocks: []
+  - title: Creators' content
+    blocks: []
+  - title: Transparency
+    blocks: []
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: '"Everything runs on your PC. Nothing is uploaded." (its mxb-mods.com page and README)'
+            Verdict: Matches
+            Evidence: >-
+              The launcher imports no network library and the page has no code that connects
+              (`lab/evidence/mxb-exhaust-tuner-1.5/imports-absent.txt`, `lab/evidence/mxb-exhaust-tuner-1.5/page-absent.txt`);
+              neither run made an internet connection (`lab/results/mxb-exhaust-tuner-1.5/app-wine11/network.txt`,
+              `lab/results/mxb-exhaust-tuner-1.5/page-chromium/network.txt`).
+          - Claim: '"Your original files are never changed." (its mxb-mods.com page and README)'
+            Verdict: Matches
+            Evidence: >-
+              The page writes only downloads you start (`lab/evidence/mxb-exhaust-tuner-1.5/page-writes.txt`); the run left
+              the made-up Documents folder unchanged (`lab/results/mxb-exhaust-tuner-1.5/page-chromium/documents-changes.txt`).
+          - Claim: >-
+              "It only reads the bikes folder and the files your sound uses." (README, on the window that is allowed to read
+              files from your PC)
+            Verdict: Matches
+            Evidence: >-
+              `lab/evidence/mxb-exhaust-tuner-1.5/page-reads.txt`; in the run it opened only the bikes folder, the test
+              bike's two config files and the three audio files they name, not a file beside them
+              (`lab/results/mxb-exhaust-tuner-1.5/page-chromium/files-read.txt`).
+          - Claim: >-
+              "One folder: %LOCALAPPDATA%\MXB Exhaust Tuner. It holds a copy of the tuner page and the window's settings."
+              (README, "What the program puts on your PC")
+            Verdict: Matches
+            Evidence: >-
+              It writes the page and `mxb_env.js` there and gives the browser `window2` in that folder as its profile
+              (`lab/results/mxb-exhaust-tuner-1.5/app-wine11/files.txt`, `lab/results/mxb-exhaust-tuner-1.5/app-wine11/log.txt`).
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              Real Edge or Chrome wasn't run: under Wine a stand-in only recorded how the launcher starts the browser, and the
+              page ran in Linux Chromium. What the browser itself does with a new profile (its own connections to Microsoft
+              or Google, and what it keeps in `window2`) wasn't seen.
+            questions: [D1, D8, P8]
+          - text: >-
+              The launcher was run under Wine 11.23 and the page under Linux Chromium, not on Windows on a real GPU. The
+              exported sound wasn't installed and heard in the game.
+            questions: []
+answers:
+  P1:
+    verdict: Partly
+    mark: note
+    text: >-
+      2 of 68 engines flagged `MXB Exhaust Tuner.exe`, the launcher (last scanned 4 Dec 2026: Microsoft, Symantec). 0 of 61
+      flagged `MXB_Exhaust_Tuner.html` (4 Dec 2026). The download, `1796339261-mxb-exhaust-tuner-app-v1.5.zip`, and
+      `README.txt` are not on VirusTotal. Hash lookups on 5 Dec 2026; nothing uploaded.
+    evidence: >-
+      [MXB Exhaust Tuner.exe](https://www.virustotal.com/gui/file/2103fe7ac47a54161d33d79d398aa4b6a03a8384ca37116720911cd25214be62),
+      [MXB_Exhaust_Tuner.html](https://www.virustotal.com/gui/file/1b139dc9454958769febc85ad64a697725f96b7b6121ab7f94376d5ccfec2970),
+      [1796339261-mxb-exhaust-tuner-app-v1.5.zip](https://www.virustotal.com/gui/file/6448da474d24f483a74ceb9996165153cf1248988987a6fee082c51c33b1690e),
+      [README.txt](https://www.virustotal.com/gui/file/d472859ef8adcf34bcb30ebad0637c2616d820e89e827e1589a7b35756b7925c)
+  P2:
+    verdict: 'No'
+    mark: good
+    text: It has no updater and makes no connection.
+    evidence: '`lab/evidence/mxb-exhaust-tuner-1.5/imports-absent.txt`, `lab/evidence/mxb-exhaust-tuner-1.5/page-absent.txt`.'
+  P3:
+    verdict: Doesn't apply
+    text: There is no updater (P2).
+    evidence: '`lab/evidence/mxb-exhaust-tuner-1.5/imports-absent.txt`.'
+  P4:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The launcher writes only its own folder, `%LOCALAPPDATA%\MXB Exhaust Tuner`: the page and `mxb_env.js`, which it
+      deletes and writes again at each start. The page writes nothing itself; the export and the settings file are
+      downloads your browser saves. Installing the export is left to you: its README says to back up the bike's
+      `engine.scl` and `sfx.cfg` before copying the new ones in.
+    evidence: >-
+      `lab/evidence/mxb-exhaust-tuner-1.5/tuner.exe.1400016a0-14000184b.txt`,
+      `lab/evidence/mxb-exhaust-tuner-1.5/tuner.exe.140001905-140001955.txt`, `lab/evidence/mxb-exhaust-tuner-1.5/page-writes.txt`,
+      `lab/evidence/mxb-exhaust-tuner-1.5/page-export.txt`; the runs: `lab/results/mxb-exhaust-tuner-1.5/app-wine11/files.txt`,
+      `lab/results/mxb-exhaust-tuner-1.5/page-chromium/documents-changes.txt`.
+  P5:
+    verdict: 'No'
+    mark: concern
+    text: The launcher isn't code-signed, and it can't be traced to public source.
+    evidence: 'Empty Security Directory (`lab/evidence/mxb-exhaust-tuner-1.5/signature.txt`).'
+  P6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It only reads the registry: the App Paths entries of `msedge.exe` and `chrome.exe`, to find a browser. It imports no
+      call that writes the registry, and the runs under Wine added no registry value.
+    evidence: >-
+      `lab/evidence/mxb-exhaust-tuner-1.5/tuner.exe.1400014c0-140001535.txt`, `lab/evidence/mxb-exhaust-tuner-1.5/imports-absent.txt`;
+      `lab/results/mxb-exhaust-tuner-1.5/app-wine11/registry.txt`.
+  P7:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It writes nothing into the game's folders; it only reads the `mods\bikes` folder. The export goes to your downloads,
+      and you copy it into the game yourself.
+    evidence: '`lab/evidence/mxb-exhaust-tuner-1.5/page-writes.txt`, `lab/results/mxb-exhaust-tuner-1.5/page-chromium/documents-changes.txt`.'
+  P8:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      There is no uninstaller. Deleting its folder leaves `%LOCALAPPDATA%\MXB Exhaust Tuner`: the unpacked page,
+      `mxb_env.js` and the browser profile `window2` the launcher gives Edge or Chrome. Its README says to delete that
+      folder too. Nothing else stays.
+    evidence: '`lab/results/mxb-exhaust-tuner-1.5/app-wine11/files.txt`, `lab/results/mxb-exhaust-tuner-1.5/app-wine11/log.txt`, `lab/evidence/mxb-exhaust-tuner-1.5/strings-launcher.txt`.'
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. The launcher, read through its imports, texts and calls, only unpacks the page and opens it in a
+      browser; the page, read in full, does what its page describes, has no code to connect or to run text as code, and
+      sets no HTML from the files it reads.
+    evidence: >-
+      `lab/evidence/mxb-exhaust-tuner-1.5/tuner.exe.iat.txt`, `lab/evidence/mxb-exhaust-tuner-1.5/strings-launcher.txt`,
+      `lab/evidence/mxb-exhaust-tuner-1.5/page-absent.txt`, `lab/evidence/mxb-exhaust-tuner-1.5/page-reads.txt`.
+  P10:
+    verdict: 'No'
+    mark: good
+    text: 'The launcher has no manifest, so it runs with your own rights (`asInvoker`); nothing installs a service or driver.'
+    evidence: '`lab/evidence/mxb-exhaust-tuner-1.5/privileges.txt`.'
+  P11:
+    verdict: Doesn't apply
+    text: It downloads nothing.
+    evidence: '`lab/evidence/mxb-exhaust-tuner-1.5/imports-absent.txt`, `lab/evidence/mxb-exhaust-tuner-1.5/page-urls.txt`.'
+  D1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It makes no connection: the launcher imports no network library, and the page holds no web address and no code
+      that connects. Neither run made an internet connection.
+    evidence: >-
+      `lab/evidence/mxb-exhaust-tuner-1.5/imports-absent.txt`, `lab/evidence/mxb-exhaust-tuner-1.5/page-urls.txt`,
+      `lab/evidence/mxb-exhaust-tuner-1.5/page-absent.txt`; `lab/results/mxb-exhaust-tuner-1.5/app-wine11/network.txt`,
+      `lab/results/mxb-exhaust-tuner-1.5/page-chromium/requests.txt`, `lab/results/mxb-exhaust-tuner-1.5/page-chromium/network.txt`.
+  D2:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sent.
+    evidence: '`lab/evidence/mxb-exhaust-tuner-1.5/page-absent.txt`.'
+  D3:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sent.
+    evidence: '`lab/evidence/mxb-exhaust-tuner-1.5/page-absent.txt`.'
+  D4:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sent.
+    evidence: '`lab/evidence/mxb-exhaust-tuner-1.5/page-absent.txt`.'
+  D5:
+    verdict: 'No'
+    mark: good
+    text: It opens no port; the launcher imports no network library.
+    evidence: '`lab/evidence/mxb-exhaust-tuner-1.5/imports-absent.txt`.'
+  D6:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It reads the game's `mods\bikes` folder: the list of bike folders, each one's `engine.scl` and `sfx.cfg`, and the
+      audio files those name; nothing of other people's data. To let it, the launcher starts the browser with
+      `--allow-file-access-from-files`, which lets the page in that window read any file on your PC; the page reads only
+      those.
+    evidence: >-
+      `lab/evidence/mxb-exhaust-tuner-1.5/strings-launcher.txt`, `lab/evidence/mxb-exhaust-tuner-1.5/page-reads.txt`;
+      `lab/results/mxb-exhaust-tuner-1.5/app-wine11/log.txt`, `lab/results/mxb-exhaust-tuner-1.5/page-chromium/files-read.txt`.
+  D7:
+    verdict: 'No'
+    mark: good
+    text: It publishes nothing.
+    evidence: '`lab/evidence/mxb-exhaust-tuner-1.5/page-absent.txt`.'
+  D8:
+    verdict: 'Yes'
+    mark: good
+    text: It makes no connection, so there is nothing to switch off.
+    evidence: '`lab/evidence/mxb-exhaust-tuner-1.5/page-absent.txt`.'
+  D9:
+    verdict: 'No'
+    mark: good
+    text: No account.
+    evidence: '`lab/evidence/mxb-exhaust-tuner-1.5/page-absent.txt`.'
+  D10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It has no game data and shares nothing with other programs; `mxb_env.js` in its own folder holds only the path of
+      your Documents folder, for its page.
+    evidence: '`lab/results/mxb-exhaust-tuner-1.5/app-wine11/app-folder.txt`.'
+  G1:
+    verdict: 'No'
+    mark: good
+    text: It doesn't open or write into the game's process.
+    evidence: '`lab/evidence/mxb-exhaust-tuner-1.5/imports-absent.txt`.'
+  G2:
+    verdict: 'No'
+    mark: good
+    text: It doesn't touch the game's code or memory.
+    evidence: '`lab/evidence/mxb-exhaust-tuner-1.5/imports-absent.txt`.'
+  G3:
+    verdict: 'No'
+    mark: good
+    text: It doesn't run with the game; it makes sound files you install yourself.
+    evidence: '`lab/evidence/mxb-exhaust-tuner-1.5/page-export.txt`.'
+  G4:
+    verdict: 'No'
+    mark: good
+    text: It doesn't read the game's memory.
+    evidence: '`lab/evidence/mxb-exhaust-tuner-1.5/imports-absent.txt`.'
+  G5:
+    verdict: 'No'
+    mark: good
+    text: It takes input only in its own window (the space bar revs the engine there); it has no code to press keys.
+    evidence: '`lab/evidence/mxb-exhaust-tuner-1.5/imports-absent.txt`.'
+  G6:
+    verdict: 'No'
+    mark: good
+    text: It changes no other plugin or tool; it writes only its own folder.
+    evidence: '`lab/results/mxb-exhaust-tuner-1.5/app-wine11/files.txt`.'
+  G7:
+    verdict: 'No'
+    mark: good
+    text: It reads no keys through Windows; the page sees keys only while its own window is in front.
+    evidence: '`lab/evidence/mxb-exhaust-tuner-1.5/tuner.exe.iat.txt`.'
+  G8:
+    verdict: 'No'
+    mark: good
+    text: It doesn't run in the game, so it sets no crash handler there.
+    evidence: '`lab/evidence/mxb-exhaust-tuner-1.5/file.txt`.'
+  G9:
+    verdict: 'No'
+    mark: good
+    text: Nothing is added to Windows start-up; it writes no registry value.
+    evidence: '`lab/evidence/mxb-exhaust-tuner-1.5/imports-absent.txt`, `lab/results/mxb-exhaust-tuner-1.5/app-wine11/registry.txt`.'
+  G10:
+    verdict: 'Yes'
+    mark: note
+    text: The tool is a separate program you open yourself; it doesn't need the game running.
+    evidence: '`lab/evidence/mxb-exhaust-tuner-1.5/file.txt`.'
+  G11:
+    verdict: 'No'
+    mark: good
+    text: It ships no plugin and loads nothing into the game.
+    evidence: '`lab/evidence/mxb-exhaust-tuner-1.5/file.txt`.'
+  G12:
+    verdict: 'No'
+    mark: good
+    text: No integrity, version, licence or anti-cheat check of the game is got around.
+    evidence: '`lab/evidence/mxb-exhaust-tuner-1.5/imports-absent.txt`.'
+  C1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It decrypts nothing. From a bike pack (`.pkz`) you add yourself it reads only the `.cfg` text of a plain zip, to find
+      the rev limiter; an encrypted entry, or a pack that isn't a plain zip, is skipped with a message that it is a locked
+      bike pack.
+    evidence: '`lab/evidence/mxb-exhaust-tuner-1.5/page-pkz.txt`.'
+  C2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It saves no model or texture. The export holds reshaped copies of the sound mod's audio files, with new names, for
+      you to install.
+    evidence: '`lab/evidence/mxb-exhaust-tuner-1.5/page-export.txt`, `lab/results/mxb-exhaust-tuner-1.5/page-chromium/export.txt`.'
+  C3:
+    verdict: 'No'
+    mark: good
+    text: It shares nothing; it makes no connection.
+    evidence: '`lab/evidence/mxb-exhaust-tuner-1.5/page-absent.txt`.'
+  C4:
+    verdict: 'No'
+    mark: note
+    text: >-
+      The release credits nothing. The launcher carries the GCC 13 MinGW-w64 runtime built in, which isn't named; the page
+      loads no library and uses the fonts on your PC; no font, image, sound or model ships besides its own icons.
+    evidence: '`lab/evidence/mxb-exhaust-tuner-1.5/thirdparty.txt`, `lab/evidence/mxb-exhaust-tuner-1.5/resources.txt`, `lab/evidence/mxb-exhaust-tuner-1.5/assets.txt`.'
+  C5:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It opens the sound mods installed under `mods\bikes` (`engine.scl`, `sfx.cfg` and their audio), or the files or
+      folder you pick, and the `.cfg` text of a bike pack you add yourself (C1).
+    evidence: '`lab/evidence/mxb-exhaust-tuner-1.5/page-reads.txt`, `lab/evidence/mxb-exhaust-tuner-1.5/page-pkz.txt`.'
+  T1:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      The source isn't public. The tuner page ships as readable HTML and JavaScript, but the launcher `MXB Exhaust
+      Tuner.exe` (PE32+, GCC 13) is the only prebuilt program file, and its source isn't published.
+    evidence: '`lab/evidence/mxb-exhaust-tuner-1.5/file.txt`, `lab/evidence/mxb-exhaust-tuner-1.5/mxb-mods.txt`.'
+  T2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No claim on a point these questions ask about reads "Doesn't match" ("What it says vs what it does").
+    evidence: '`lab/evidence/mxb-exhaust-tuner-1.5/page-claims.txt`, `lab/evidence/mxb-exhaust-tuner-1.5/mxb-mods.txt`.'
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: The release is a zip on its mxb-mods.com page; there is no public source or build.
+    evidence: '[Its mxb-mods.com page](https://mxb-mods.com/mxb-exhaust-tuner-v1-5-tune-bike-engine-sound-2/), `lab/evidence/mxb-exhaust-tuner-1.5/mxb-mods.txt`.'
+  T4:
+    verdict: 'No'
+    mark: concern
+    text: There is no public source to rebuild the launcher from.
+    evidence: '`lab/evidence/mxb-exhaust-tuner-1.5/file.txt`.'
+  T5:
+    verdict: 'No'
+    mark: note
+    text: >-
+      No development history is public; its page has no changelog. The README says it was called MXB Sound Tuner before
+      1.5; no earlier post or file was found on mxb-mods.com.
+    evidence: '`lab/evidence/mxb-exhaust-tuner-1.5/mxb-mods.txt`, `lab/evidence/mxb-exhaust-tuner-1.5/page-claims.txt`.'
+  T6:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      It has no dependencies of its own: the page loads no library or script from elsewhere, and the launcher uses only
+      Windows' own DLLs.
+    evidence: '`lab/evidence/mxb-exhaust-tuner-1.5/page-urls.txt`, `lab/evidence/mxb-exhaust-tuner-1.5/tuner.exe.objdump-p.txt`.'
+  T7:
+    verdict: 'No'
+    mark: concern
+    text: No licence for the tool was found in the zip, the program or on its page; the launcher says "Copyright (c) 2026 Logan Downing".
+    evidence: '`lab/evidence/mxb-exhaust-tuner-1.5/thirdparty.txt`, `lab/evidence/mxb-exhaust-tuner-1.5/mxb-mods.txt`.'
+  M1:
+    verdict: 'No'
+    mark: good
+    text: Free to download and use; no payment or key is asked for.
+    evidence: '`lab/evidence/mxb-exhaust-tuner-1.5/strings-money.txt`, `lab/evidence/mxb-exhaust-tuner-1.5/mxb-mods.txt`.'
+  M2:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sold or unlocked.
+    evidence: '`lab/evidence/mxb-exhaust-tuner-1.5/strings-money.txt`.'
+  M3:
+    verdict: 'No'
+    mark: good
+    text: It asks for no donations; its page has no donation link either.
+    evidence: '`lab/evidence/mxb-exhaust-tuner-1.5/strings-money.txt`, `lab/evidence/mxb-exhaust-tuner-1.5/mxb-mods.txt`.'
+corrections: []
+history:
+  - date: 5 Dec 2026
+    change: First card, for 1.5.

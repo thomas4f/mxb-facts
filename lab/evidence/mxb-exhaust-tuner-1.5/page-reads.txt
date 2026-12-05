@@ -1,0 +1,24 @@
+$ grep -nE 'XMLHttpRequest|function (getLocal|scanBikes|useTree|treeNeeded|fetchNeeded|loadBike|localUrl|relUrl)|engine\.scl.,.text|sfx\.cfg.,.text|webkitdirectory|type="file"' tuner.html | cut -c1-240; echo '-- HTML set from code:'; grep -noE '(innerHTML|insertAdjacentHTML|outerHTML|document\.write)[^;]{0,60}' tuner.html
+186:      <input type="file" id="pick" multiple accept=".scl,.cfg" class="hidden">
+187:      <input type="file" id="pickWav" multiple accept=".wav" class="hidden">
+188:      <input type="file" id="pickDir" webkitdirectory multiple class="hidden">
+189:      <input type="file" id="pickBikes" webkitdirectory multiple class="hidden">
+226:      <input type="file" id="pickSet" accept=".json" class="hidden">
+381:function localUrl(path){              /* "C:\Users\me\Documents" or "/home/me/Documents" -> a file: address, always ending in "/" */
+391:function relUrl(baseDirUrl,dir,name){  /* folder address + a path written in engine.scl (such as "..\SoundMods\Samples\") + a file name */
+455:function getLocal(url,type){          /* reads a file from this PC; only works when the app opened the window */
+456:  return new Promise(res=>{ try{ const x=new XMLHttpRequest(); x.open('GET',url,true); x.responseType=type; x.onload=()=>res(x.response===null||x.response===undefined?null:x.response); x.onerror=()=>res(null); x.send(); }catch(e){ res(n
+463:async function scanBikes(){            /* running as the app: look through the game's bikes folder for bikes that have a sound mod (an engine.scl) */
+474:  const found=await Promise.all(dirs.map(async d=>{ const url=new URL(d.href.replace(/\/?$/,'/'),S.bikesUrl).href, txt=await getLocal(url+'engine.scl','text'); return (txt&&/Wav\s*=/i.test(txt))?{name:d.name,url,scl:txt}:null; }));
+478:async function useTree(fileList){       /* a folder the user chose: works in any browser, no special permission needed */
+486:async function treeNeeded(bikePath){    /* take each audio file the sound uses out of the chosen folder */
+494:async function fetchNeeded(bases){     /* fetch each audio file the sound uses from the folder its path points to */
+500:async function loadBike(i){            /* one pick loads everything: engine.scl, sfx.cfg and every audio file */
+505:  if(b.url){ const sfx=await getLocal(b.url+'sfx.cfg','text'); if(sfx&&isSfxCfg(sfx)) S.sfx=sfx; S.autoCount=await fetchNeeded([b.url]); }
+-- HTML set from code:
+434:innerHTML='<label for="s_'+key+'">'+name+' <span class="v" id="v_'+ke
+459:innerHTML='<option value="">Choose a bike</option>'
+519:innerHTML=''
+519:innerHTML=''
+571:innerHTML=''
+(exit 0)
