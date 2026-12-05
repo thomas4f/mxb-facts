@@ -193,12 +193,35 @@ check('a place that fails beside one that was read does not fail the run', relea
 check('a mods-site page that fails always fails the run', releases_fetch.blocking_failures(
       [('a', 'mxb-mods', 'a (mxb-mods): 403')], {'a'}) == ['a (mxb-mods): 403'])
 
-# A re-check issue the inventory opened is closed once its tool is current (issue #61); a person's request never is.
+# A re-check issue the inventory opened is closed once its release no longer needs a card (issue #61), also while a
+# newer release of the same tool is still behind (issue #145); a person's request never is.
 import recheck_issues
 opened = {'number': 61, 'title': 'Re-check: Tool v1.8.0', 'body': recheck_issues.OPENER + '**Tool**', 'labels': [{'name': 'analyse'}, {'name': 'tool:tool'}]}
 asked = dict(opened, number=7, body='### Tool name\n\nTool')
-check('an out-of-date re-check issue is closed', [i['number'] for i in recheck_issues.out_of_date([opened, asked], {'tool'})] == [61])
-check('an issue for a tool still behind stays open', recheck_issues.out_of_date([opened], {'other'}) == [])
+v19 = {'name': 'Tool', 'version': 'v1.9.0'}
+check('an out-of-date re-check issue is closed', [i['number'] for i in recheck_issues.out_of_date([opened, asked], [], {'tool'})] == [61])
+check('an issue whose release a card now covers is closed while a newer one is behind', [i['number'] for i in recheck_issues.out_of_date([opened], [v19], {'tool'})] == [61])
+check('an issue for a release still behind stays open', recheck_issues.out_of_date([opened], [dict(v19, version='v1.8.0')], {'tool'}) == [])
+check('an issue of a tool with a place that could not be read stays open', recheck_issues.out_of_date([opened], [], {'other'}) == [])
+
+# A licence that forbids only taking the tool apart allows one offline run (rule 6): the plan check lets one app through
+# and refuses a second one or a test-host case.
+import check_plan
+run_only = {'game': 'mxbikes', 'licence': 'run-only', 'files': [{'url': 'https://example.com/a.zip', 'sha256': '0' * 64}]}
+one_app = dict(run_only, apps=[{'name': 'app', 'exe': 'a.zip\\A.exe'}])
+
+
+def refused(plan):
+    try:
+        check_plan.check(plan)
+    except AssertionError:
+        return True
+    return False
+
+
+check('a run-only licence allows one app', not refused(one_app))
+check('a run-only licence refuses a second app', refused(dict(one_app, apps=one_app['apps'] * 2)))
+check('a run-only licence refuses a test-host case', refused(dict(run_only, cases=[{'name': 'crash', 'args': ['--crash']}])))
 
 # A tag's "unless" leaves it out only for the answer it names, and a mistyped one stops the build.
 check('"unless" holds for its answer only', B['unless'](['T1 no'])(with_(T1=('!', 'No'))) and not B['unless'](['T1 no'])(with_(T1=('+', 'Yes'))))

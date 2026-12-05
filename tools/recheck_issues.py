@@ -7,8 +7,8 @@ Usage: python3 -I tools/recheck_issues.py <newer.json>   (written by tools/relea
 Each issue is titled "Re-check: <tool name> <version>" and labelled "analyse" and "tool:<slug>", like a request from the
 "Analyse a tool" form, so it joins the queue the same way (CLAUDE.md, "Requests and corrections"). An open issue with the
 same title means it was opened before, so nothing is opened twice. A re-check issue this script opened is closed, with
-a comment, once its tool's card is the newest release in every place it publishes (the card was added, or the release
-was taken down). It also opens a "New on <site>: <title> (post <id>)" issue for each post in a mods site's tool
+a comment, once every place its tool publishes was read and its release no longer needs a card: a card covers it now,
+or no place offers it any more (a newer release has its own issue). It also opens a "New on <site>: <title> (post <id>)" issue for each post in a mods site's tool
 categories that the registry doesn't list yet (new_posts), and closes it once the post is listed. Needs GH_TOKEN and GITHUB_REPOSITORY (the workflow sets
 them). Release names and versions come from the places a tool publishes: they are passed to gh as arguments and a body
 file, never through a shell.
@@ -28,20 +28,27 @@ def gh(*args):
 OPENER = 'The daily "Update inventory" run found a release of '
 
 
-def out_of_date(issues, current):
-    """The open issues this script opened whose tool is now current (its card is its newest release everywhere)."""
-    return [i for i in issues if i['body'].startswith(OPENER)
-            and any(label['name'].removeprefix('tool:') in current for label in i['labels'] if label['name'].startswith('tool:'))]
+def title(n):
+    """The title of the re-check issue for a release newer than its tool's card."""
+    return f'Re-check: {n["name"]} {n["version"]}'.strip()
+
+
+def out_of_date(issues, newer, complete):
+    """The open issues this script opened whose release no longer needs a card: every place of its tool was read
+    (complete) and none still lists that release (newer). A tool with a place that couldn't be read keeps its issues."""
+    wanted = {title(n) for n in newer}
+    return [i for i in issues if i['body'].startswith(OPENER) and i['title'] not in wanted
+            and any(label['name'].removeprefix('tool:') in complete for label in i['labels'] if label['name'].startswith('tool:'))]
 
 
 def main(path):
     data = json.load(open(path))
-    newer, current = data['newer'], set(data['current'])
+    newer, complete = data['newer'], set(data['complete'])
     issues = json.loads(gh('issue', 'list', '--state', 'open', '--label', 'analyse', '--limit', '500', '--json', 'number,title,body,labels'))
-    for i in out_of_date(issues, current):
+    for i in out_of_date(issues, newer, complete):
         gh('issue', 'close', str(i['number']), '--reason', 'completed', '--comment',
-           'Closed by the daily "Update inventory" run: the newest card of this tool now matches its newest release in every '
-           'place it publishes.')
+           'Closed by the daily "Update inventory" run: this release no longer needs a card. A card covers it now, or no '
+           'place the tool publishes offers it any more; a newer release has its own issue.')
         print('closed #%d: %s' % (i['number'], i['title']))
     titles = {i['title'] for i in issues}
     new_posts(data.get('untracked'), titles)
@@ -52,9 +59,9 @@ def main(path):
         gh('label', 'create', 'tool:' + slug, '--color', 'ededed', '--description', 'Issues about this tool', '--force')
     gh('label', 'create', 'analyse', '--color', 'd4c5f9', '--force')
     for n in newer:
-        title = f'Re-check: {n["name"]} {n["version"]}'.strip()
-        if title in titles:
-            print('already open: ' + title)
+        t = title(n)
+        if t in titles:
+            print('already open: ' + t)
             continue
         body = (OPENER + f'**{n["name"]}** with a file that none of its cards list '
                 f'(newest card `cards/{n["card"]}`, version {n["card_version"]}).\n\n'
@@ -65,10 +72,10 @@ def main(path):
         with tempfile.NamedTemporaryFile('w', suffix='.md', delete=False) as f:
             f.write(body)
         try:
-            print(gh('issue', 'create', '--title', title, '--body-file', f.name, '--label', 'analyse', '--label', 'tool:' + n['tool']).strip())
+            print(gh('issue', 'create', '--title', t, '--body-file', f.name, '--label', 'analyse', '--label', 'tool:' + n['tool']).strip())
         finally:
             os.unlink(f.name)
-        titles.add(title)
+        titles.add(t)
     return 0
 
 

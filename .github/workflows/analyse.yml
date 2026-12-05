@@ -14,7 +14,8 @@ name: Analyse a tool
 # while the card (which says only "Details withheld (rule 9).") still goes on to its pull request.
 #
 # The tool under test never runs where Claude runs. A short first pass ("plan") reads the release's licence and readme and
-# writes which files to run and how (tools/check_plan.py checks it); nothing runs when the licence forbids analysis (rule 6).
+# writes which files to run and how (tools/check_plan.py checks it); nothing runs when the licence forbids analysis, and only one
+# offline run, watched from outside, when it forbids only taking the tool apart (rule 6).
 # A job with no keys downloads the release files once ("fetch", tools/fetch_release.py, which also reads MEGA file and folder links). A throwaway Windows machine ("windows"), with no keys and no write access, runs the plugins in the real game (the public
 # demo, lab/real-game/windows/) and what that can't do in the plugin test host (lab/plugin-test-host/windows/), and hands
 # back only the evidence. The full analysis ("analyse") reads that evidence and
@@ -171,10 +172,14 @@ jobs:
             and for a tool with a card, the card's release when no release there has a file the card doesn't list. Download
             the files players get into a folder under $RUNNER_TEMP and work out their SHA-256.
 
-            Read its licence (rule 6 in CLAUDE.md) and write what it says about analysing the tool in "licence": "forbids"
-            if it forbids reverse engineering, decompiling or AI analysis, "allows" if it allows them (an open-source
-            licence, or terms that don't forbid them), "unclear" if you can't tell or found no licence. If it forbids them,
-            or you can't download the files, plan no runs and say why in "note". Otherwise read the readme and, for an open-source
+            Read its licence (rule 6 in CLAUDE.md) and write what it says about analysing the tool in "licence": "run-only"
+            if it forbids only reverse engineering, decompiling, disassembling or modifying, and names neither running the
+            tool nor AI or automated tools; "forbids" if it forbids reverse engineering, decompiling or AI analysis in any
+            other way; "allows" if it allows them (an open-source licence, or terms that don't forbid them); "unclear" if
+            you can't tell or found no licence. If it is "forbids", or you can't download the files, plan no runs and say
+            why in "note". If it is "run-only", plan one offline run only, quoting the clause in "note": one real-game run
+            for its plugins or one app, no test-host cases, no trial or activation step, and read nothing in the files
+            beyond the licence and readme. Otherwise read the readme and, for an open-source
             tool, the source of its input handling, to find each plugin's hotkeys and any setting that turns features on.
 
             Write $RUNNER_TEMP/plan.json, as lab/plugin-test-host/windows/README.md describes ("The plan"): the game, the
