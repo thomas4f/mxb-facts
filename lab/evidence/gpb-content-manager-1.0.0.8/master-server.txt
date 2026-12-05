@@ -1,0 +1,23 @@
+$ sed -n '/Trying to connect to the GPBCM master server/,/Failed to connect/p' $W/dec/GPBCM/GPBCM.ViewModels/MainViewModel.cs | head -16; echo '--- who creates the listening master server (MasterServer, in GPBCM.ServerManager.dll):'; grep -rn 'new MasterServer\|ServerManager.ViewModel' --include=*.cs $W/dec | sed 's|.*/dec/||'
+			Log.Info("Trying to connect to the GPBCM master server");
+			ServerConnection = new ServerConnection();
+			await ServerConnection.ConnectAsync("localhost", 42999);
+			ServerConnection.Connected += c;
+			Messenger = new ClientMessenger(ServerConnection);
+			if (ServerConnection.IsConnected)
+			{
+				Log.Info("Connected to master server successfully");
+			}
+			else
+			{
+				Log.Error("Failed to connect to master server");
+		Log.Info("Trying to connect to the GPBCM master server");
+		ServerConnection = new ServerConnection();
+		await ServerConnection.ConnectAsync("localhost", 42999);
+		ServerConnection.Connected += c;
+--- who creates the listening master server (MasterServer, in GPBCM.ServerManager.dll):
+GPBCM.ServerManager/GPBCM.ServerManager.ViewModel/MainViewModel.cs:11:namespace GPBCM.ServerManager.ViewModel;
+GPBCM.ServerManager/GPBCM.ServerManager.ViewModel/MainViewModel.cs:117:		this.m_A = new MasterServer(this);
+GPBCM.ServerManager/GPBCM.ServerManager.Models/MasterServer.cs:9:using GPBCM.ServerManager.ViewModel;
+GPBCM.ServerManager/GPBCM.ServerManager.Models/GpbcmServer.cs:5:using GPBCM.ServerManager.ViewModel;
+(exit 0)

@@ -1,0 +1,40 @@
+$ sed -n '/public FirewallRule(int port, string exePath)/,/Process.Start/p' $W/dec/GPBCM/GPBCM.Controls.Servers.CustomServers.Model/FirewallRule.cs; sed -n '/netFwRule.Name = P_1;/,/netFwRule.Profiles/p' $W/dec/GPBCM.FirewallHelper/A/A.cs
+	public FirewallRule(int port, string exePath)
+	{
+		DefaultInterpolatedStringHandler defaultInterpolatedStringHandler = new DefaultInterpolatedStringHandler(11, 1);
+		defaultInterpolatedStringHandler.AppendLiteral("GPBCM port ");
+		defaultInterpolatedStringHandler.AppendFormatted(port);
+		A = defaultInterpolatedStringHandler.ToStringAndClear();
+		string text = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "GPBCM.FirewallHelper.exe");
+		if (!File.Exists(text))
+		{
+			throw new FileNotFoundException("Firewall helper not found.", text);
+		}
+		ProcessStartInfo obj = new ProcessStartInfo
+		{
+			FileName = text
+		};
+		DefaultInterpolatedStringHandler defaultInterpolatedStringHandler2 = new DefaultInterpolatedStringHandler(3, 2);
+		defaultInterpolatedStringHandler2.AppendLiteral("\"");
+		defaultInterpolatedStringHandler2.AppendFormatted(exePath);
+		defaultInterpolatedStringHandler2.AppendLiteral("\" ");
+		defaultInterpolatedStringHandler2.AppendFormatted(port);
+		obj.Arguments = defaultInterpolatedStringHandler2.ToStringAndClear();
+		obj.UseShellExecute = true;
+		obj.Verb = "runas";
+		using Process process = Process.Start(obj);
+			netFwRule.Name = P_1;
+			DefaultInterpolatedStringHandler defaultInterpolatedStringHandler = new DefaultInterpolatedStringHandler(81, 1);
+			defaultInterpolatedStringHandler.AppendLiteral("Inbound UDP rule made by GPBCM to allow connections through GP Bikes.exe on port ");
+			defaultInterpolatedStringHandler.AppendFormatted(P_3);
+			netFwRule.Description = defaultInterpolatedStringHandler.ToStringAndClear();
+			netFwRule.ApplicationName = P_2;
+			netFwRule.Protocol = 17;
+			netFwRule.Direction = NET_FW_RULE_DIRECTION_.NET_FW_RULE_DIR_IN;
+			netFwRule.Action = NET_FW_ACTION_.NET_FW_ACTION_ALLOW;
+			netFwRule.Enabled = true;
+			netFwRule.LocalPorts = P_3.ToString();
+			netFwRule.RemotePorts = "*";
+			netFwRule.RemoteAddresses = "*";
+			netFwRule.Profiles = 7;
+(exit 0)
