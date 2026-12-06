@@ -1,20 +1,22 @@
 #!/bin/bash
-# usage: run.sh <game> <case> <card-slug> [--game-version <version>] [--ride <seconds>] [--key <second> <key>]... <plugin file or folder>...
+# usage: run.sh <game> <case> <card-slug> [--game-version <version>] [--ride <seconds>] [--key <second> <key>]... [--off <file>]... <plugin file or folder>...
 # Runs the real game (the public demo of mxbikes or gpbikes, games.json: the --game-version named, else the newest) with the plugins under test in its plugins folder:
 # offline, in the sandbox (../sandbox.sh), on a virtual screen (Xvfb), traced by strace and WINEDEBUG=+loaddll. It clicks through the menus to
 # Testing on the demo's first track (each step waits for the screen to settle), rides for --ride seconds (default 30) holding the throttle, presses each --key (an
 # xdotool key name, such as F8 or ctrl+r) that many seconds after reaching the track, and quits. The evidence goes to
-# lab/results/<card-slug>/<case>/, in the layout of the test host's collect.sh.
+# lab/results/<card-slug>/<case>/, in the layout of the test host's collect.sh. Each --off names a file of the game's own (a path in
+# its folder, such as plugins/xinput64.dli) to rename to <file>.off before the run, as a tool's README asks for a by-hand install.
 # The demo is downloaded once into cache/ and checked against its SHA-256; nothing of the game goes into the repository.
 set -euo pipefail
 H="$(cd "$(dirname "$0")" && pwd)"; ROOT="$(cd "$H/../.." && pwd)"; PT="$ROOT/lab/plugin-test-host"
 game=$1 case=$2 slug=$3; shift 3
-ride=30; keys=(); plugins=(); gver=
+ride=30; keys=(); plugins=(); gver=; off=()
 while [ $# -gt 0 ]; do
   case $1 in
     --game-version) gver=$2; shift 2;;
     --ride) ride=$2; shift 2;;
     --key) keys+=("$2 $3"); shift 3;;
+    --off) off+=("$2"); shift 2;;
     *) plugins+=("$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"); shift;;
   esac
 done
@@ -44,6 +46,7 @@ R="$H/build/$case"; rm -rf "$R"; mkdir -p "$R"
 G="$R/game"; mkdir -p "$G"
 (cd "$C/game" && find . -type d -exec mkdir -p "$G/{}" \; && find . -type f ! -name '*.pkz' ! -name .ok -exec cp {} "$G/{}" \; && find . -type f -name '*.pkz' -exec ln -s "$C/game/{}" "$G/{}" \;)
 for p in "${plugins[@]}"; do cp -r "$p" "$G/plugins/"; done
+for f in "${off[@]}"; do mv "$G/$f" "$G/$f.off"; done
 cp -a "$PT/build/wpfx" "$R/wpfx"
 lists() { (cd "$G" && find . -type f | sort; cd "$R/wpfx/drive_c/users" && find . -type f | sed 's|^\.|users|' | sort); }
 lists > "$R/before.lst"

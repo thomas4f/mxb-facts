@@ -1,0 +1,554 @@
+$ sed -n '1,22p;45,63p;97,107p;167,198p;232,300p;315,395p;627,650p;651,720p;721,839p' win/Pitbox/gpbmods/pinturas_compartidas.py; echo '== pinturas_compartidas_web.py'; sed -n '19,32p;64,80p;119,135p;173,228p' win/Pitbox/gpbmods/pinturas_compartidas_web.py
+"""Pinturas compartidas: compartir tus pinturas (.pnt) con los pilotos de tus salas y bajar las suyas al entrar.
+
+Cliente de /v1/pinturas del servidor de Pitbox (ranking-mundial/src/pinturas.ts). Los archivos no pasan por el
+servidor al bajarlos: el servidor los guarda en Discord (canal privado 🗄️-pinturas) troceados en partes de
+PARTE_BYTES y da los enlaces del CDN de Discord ya renovados; Pitbox baja cada parte de ahí (solo de
+https://cdn.discordapp.com/attachments/, sin seguir redirecciones) y comprueba el SHA-256 de cada parte y del archivo
+entero, y que su estructura de .pnt cuadra con su tamaño. Si llega dañada, se avisa al servidor (lo ve el admin) y no
+se vuelve a bajar esa misma versión.
+
+Compartir (apagado por defecto, CLAVE_COMPARTIR): se ofrece lo que llevas en el perfil del juego (profile.ini:
+[bike_paint] la pintura de cada moto que has usado, [helmet_paint] la de tu casco y [suit_paint] la de tu mono), solo
+si es un .pnt suelto de tu carpeta de mods (las de serie o las que van dentro de un .pkz ya las tiene todo el mundo) y
+sin cifrar. Con tu nombre de piloto de GP Bikes, que es con el que sales en las salas: el de tu perfil ([info] name) o,
+si no tiene uno propio, el que da el juego (en la versión de Steam, el de Steam), que apunta el asistente de reglaje
+en piloto.txt (nombre_piloto). El servidor te lo reserva (nadie más puede compartir con ese nombre).
+
+Recibir (encendido por defecto, CLAVE_BAJAR): al pulsar «Entrar» en una sala, con el id de la sala (el servidor mira
+quién hay dentro). Cada pintura va a la carpeta paints/ de su moto, casco o mono SI ESTÁ INSTALADO (si no, se salta).
+Nunca se pisa un archivo tuyo: un archivo nuevo se crea con «x» (falla si ya existe con ese nombre, también si es un
+alias 8.3 de Windows), y solo se sustituye lo que bajó Pitbox del MISMO piloto (alias) y sigue igual que al bajarlo.
+Lo bajado se apunta en REGISTRO (para «Pinturas de otros pilotos», que lo borra de golpe) con su ruta real
+(resolve()). «No bajar de este piloto» bloquea un alias en este PC.
+from . import pinturas as formato
+from . import ranking_mundial as rm
+from .i18n import N_, t as _t
+
+PARTE_BYTES = int(9.5 * 1024 * 1024)     # igual que PARTE_MAX_BYTES del servidor
+MAX_PINTURA = 64 * 1024 * 1024
+MAX_PINTURAS = 10
+MAX_BYTES = 150 * 1024 * 1024
+MAX_BAJAR_BYTES = 600 * 1024 * 1024       # como mucho por cada «Entrar»
+TIEMPO_MAX_BAJAR_S = 180                  # y como mucho 3 minutos: luego se entra igual
+TIMEOUT_PARTE = 120
+TIMEOUT_SALA = 45                         # el servidor tarda ~20 s en leer la sala en stats.gp-bikes.com
+TROZO = 64 * 1024
+REINTENTOS = 3
+MAX_FALLIDAS = 500
+MAX_HASHES = 5000
+CLAVE_COMPARTIR = "pinturas_compartir"
+CLAVE_BAJAR = "pinturas_bajar"
+REGISTRO = "pinturas_de_otros.json"
+def ajustes_pinturas(datos: dict | None = None) -> dict:
+    d = ajustes.cargar() if datos is None else datos
+    return {"compartir": d.get(CLAVE_COMPARTIR) is True, "bajar": d.get(CLAVE_BAJAR) is not False}
+
+
+def poner_ajuste(clave: str, valor: bool) -> dict:
+    claves = {"compartir": CLAVE_COMPARTIR, "bajar": CLAVE_BAJAR}
+    if clave not in claves or not isinstance(valor, bool):
+        raise PinturasError(_t("Acción no válida."))
+    return ajustes_pinturas(ajustes.modificar(lambda d: d.__setitem__(claves[clave], valor)))
+
+def nombre_del_juego(piboso) -> str | None:
+    """El nombre con el que sales en las salas según el propio juego: <PiBoSo>/piloto.txt, que escribe el asistente de
+    reglaje con m_szRiderName de EventInit (contrato en asistente-reglaje/plugin/src/registro.h: UTF-8, «nombre=…» y
+    «perfil=…»). En la versión de Steam, si el perfil no tiene nombre propio, el juego usa el de Steam, que Pitbox no
+    puede leer por su cuenta. Solo vale si es del perfil activo (o no dice de qué perfil es)."""
+    if not piboso:
+        return None
+    try:
+        datos = (Path(piboso) / ARCHIVO_PILOTO).read_bytes()
+        texto = datos.decode("utf-8-sig") if len(datos) <= 4096 else ""
+    except (OSError, UnicodeDecodeError):
+        return None
+    valores: dict[str, str] = {}
+    for linea in texto.splitlines():
+        clave, igual, valor = linea.partition("=")
+        if igual:
+            valores.setdefault(clave.strip().casefold(), valor.strip())
+    de = valores.get("perfil", "")
+    if de:
+        activo = perfil.perfil_activo(piboso)
+        if activo is None or unicodedata.normalize("NFC", activo.name).casefold() != unicodedata.normalize("NFC", de).casefold():
+            return None   # es de otro perfil: su nombre puede ser otro
+    return _nombre_propio(valores.get("nombre"))
+
+
+def nombre_piloto(piboso) -> str | None:
+    """El nombre con el que sales en las salas: el del perfil activo ([info] name) si tiene uno propio; si no (vacío o
+    el «unnamedProfile» de serie), el que apuntó el juego en piloto.txt (nombre_del_juego); si tampoco, None."""
+    return _nombre_propio(perfil.seccion(piboso, "info").get("name")) or nombre_del_juego(piboso)
+
+
+# ---------- formato (lo que se sabe de verdad del .pnt: ver pinturas.py) ----------
+def _http(metodo: str, url: str, **kw):
+    """Única salida a la red de este módulo (los tests la sustituyen)."""
+    return requests.request(metodo, url, **kw)
+
+
+def _sesion() -> tuple[str, str]:
+    datos = ajustes.cargar()
+    sesion = datos.get("ranking_sesion")
+    if not sesion:
+        raise PinturasError(_t(rm.SIN_STEAM))
+    try:
+        return rm._url(datos), sesion
+    except rm.ErrorRanking as e:
+        raise PinturasError(str(e)) from e
+
+
+def _pedir(metodo: str, ruta: str, cuerpo=None, params=None, datos: bytes | None = None, timeout: float = rm.TIMEOUT):
+    url, sesion = _sesion()
+    cab = {"User-Agent": rm.USER_AGENT, "Accept": "application/json", "Authorization": f"Bearer {sesion}"}
+    kw = {"params": params, "timeout": timeout, "headers": cab, "allow_redirects": False}
+    if datos is not None:
+        cab["Content-Type"] = "application/octet-stream"
+        kw["data"] = datos
+    elif cuerpo is not None:
+        kw["json"] = cuerpo
+    try:
+        r = _http(metodo, url + ruta, **kw)
+    except requests.RequestException as e:
+        raise PinturasError(rm.sin_conexion(e)) from e
+    if r.status_code == 401:
+        rm._olvidar_steam()
+        raise PinturasError(_t(rm.SESION_CADUCADA), 401)
+    try:
+        return rm._json_ok(r)
+    except rm.ErrorRanking as e:
+        raise PinturasError(str(e), r.status_code) from e
+
+
+def mias() -> dict:
+    d = _pedir("GET", "/v1/pinturas/mias")
+    lista = [p for p in d.get("pinturas") or [] if isinstance(p, dict) and isinstance(p.get("id"), int)]
+    return {"pinturas": lista, "limites": d.get("limites") or {}, "nombre_piloto": d.get("nombre_piloto")}
+
+
+def dejar_de_compartir(id_: int) -> None:
+    _pedir("DELETE", f"/v1/pinturas/{int(id_)}")
+
+
+def pinturas_de_sala(id_sala: str) -> list[dict]:
+    """Pilotos de esa sala (id de stats.gp-bikes.com) que comparten pinturas: [{nombre, alias, pinturas: [...]}]. Los
+    nombres los saca el servidor de la propia sala: no se le pueden pedir nombres sueltos."""
+    if not re.fullmatch(r"\d{1,20}", str(id_sala or "")):
+        return []
+    d = _pedir("GET", "/v1/pinturas/de", params={"sala": str(id_sala)}, timeout=TIMEOUT_SALA)
+    return [p for p in d.get("pilotos") or [] if isinstance(p, dict)]
+
+
+def avisar_danada(id_: int) -> None:
+    """«Me llegó dañada»: lo ve el admin. Nunca lanza."""
+    try:
+        _pedir("POST", f"/v1/pinturas/{int(id_)}/danada", {})
+    except (PinturasError, ValueError, TypeError):
+        pass
+
+
+def denunciar(id_: int, motivo: str) -> None:
+    _pedir("POST", f"/v1/pinturas/{int(id_)}/denunciar", {"motivo": str(motivo or "")[:300]})
+
+
+def candidatas(paths) -> list[dict]:
+    """Lo que llevas en el perfil y se puede compartir: [{clave, tipo, modelo, archivo, tam, compartible, motivo}].
+    «_ruta» no sale hacia la página (la quita quien la pinta)."""
+    out, vistas = [], set()
+    piboso = getattr(paths, "piboso_dir", None)
+    for tipo in TIPOS:
+        for modelo, pintura in perfil.seccion(piboso, _SECCION[tipo]).items():
+            if not pintura or not vestuario.nombre_seguro(modelo) or not vestuario.nombre_seguro(pintura):
+                continue
+            origen = vestuario._buscar_pintura(paths, _VESTUARIO[tipo], modelo, pintura)
+            if not origen or origen[0] != "pnt":
+                continue   # de serie, dentro de un .pkz (ya la tiene todo el mundo) o solo una imagen
+            ruta: Path = origen[1]
+            # En NFC: así se mandan y así se comparan con lo que devuelve el servidor (que también los pasa a NFC).
+            real = unicodedata.normalize("NFC", ruta.parent.parent.name)
+            archivo = unicodedata.normalize("NFC", ruta.name)
+            clave = f"{tipo}|{_clave(real)}|{_clave(archivo)}"
+            if clave in vistas:
+                continue
+            vistas.add(clave)
+            try:
+                tam = ruta.stat().st_size
+            except OSError:
+                continue
+            motivo = ""
+            if not estructura_valida(ruta):
+                motivo = _t(NO_ES_PNT)
+            elif not archivo_valido(archivo) or not nombre_valido(real) or "=" in real:
+                motivo = _t("Su nombre lleva signos que no se pueden compartir: cámbiale el nombre al archivo.")
+            elif tam > MAX_PINTURA:
+                motivo = _t("Pasa de {n} MB: no se puede compartir.", n=MAX_PINTURA // 1024 // 1024)
+            out.append({"clave": clave, "tipo": tipo, "modelo": real, "archivo": archivo, "nombre": archivo[:-len(ruta.suffix)] if ruta.suffix else archivo,
+                        "tam": tam, "compartible": not motivo, "motivo": motivo, "_ruta": ruta})
+    return sorted(out, key=lambda c: (TIPOS.index(c["tipo"]), c["modelo"].casefold(), c["archivo"].casefold()))
+
+
+def subir(paths, clave: str, progreso: Callable[[int, int], None] | None = None) -> dict:
+    """Sube una de `candidatas` por partes, una detrás de otra. {ok, ya} (ya = ya estaba compartida igual)."""
+    c = next((x for x in candidatas(paths) if x["clave"] == clave), None)
+    if c is None:
+        raise PinturasError(_t("Esa pintura ya no está en tu perfil o en tu carpeta de mods."))
+    if not c["compartible"]:
+        raise PinturasError(c["motivo"])
+    nombre = nombre_piloto(getattr(paths, "piboso_dir", None))
+    if not nombre:
+        raise PinturasError(_t(SIN_NOMBRE))
+    ruta: Path = c["_ruta"]
+    sha, partes = _sha_y_partes(ruta)
+    d = _pedir("POST", "/v1/pinturas", {"tipo": c["tipo"], "modelo": c["modelo"], "archivo": c["archivo"],
+                                        "tam": c["tam"], "sha256": sha, "partes": partes, "nombre_piloto": nombre})
+    if d.get("ya_compartida"):
+        if progreso:
+            progreso(c["tam"], c["tam"])
+        return {"ok": True, "ya": True, "id": d.get("id")}
+    id_ = int(d["id"])
+    hecho = 0
+    with open(ruta, "rb") as f:
+        for n, p in enumerate(partes):
+            trozo = f.read(PARTE_BYTES)
+            if len(trozo) != p["tam"] or hashlib.sha256(trozo).hexdigest() != p["sha256"]:
+                raise PinturasError(_t("El archivo ha cambiado mientras se subía: vuelve a intentarlo."))
+            for intento in range(REINTENTOS):
+                try:
+                    _pedir("PUT", f"/v1/pinturas/{id_}/parte/{n}", datos=trozo, timeout=TIMEOUT_PARTE)
+                    break
+                except PinturasError as e:
+                    if (e.status or 503) not in (429, 500, 502, 503, 504) or intento == REINTENTOS - 1:
+                        raise
+                    time.sleep(2 * (intento + 1))
+            hecho += len(trozo)
+            if progreso:
+                progreso(hecho, c["tam"])
+    _pedir("POST", f"/v1/pinturas/{id_}/fin")
+    return {"ok": True, "ya": False, "id": id_}
+
+
+# ---------- registro de lo bajado (y caché de SHA-256, versiones dañadas y pilotos bloqueados) ----------
+
+_LOCK = threading.Lock()   # solo para leer-cambiar-guardar el registro, nunca durante una descarga
+
+
+def _existente(carpeta: Path, archivo: str) -> Path | None:
+    k = _clave(archivo)
+    return next((h for h in cont._hijos(carpeta) if _clave(h.name) == k), None)
+
+
+def _pintura_valida(p) -> bool:
+    """Lo que manda el servidor tiene sentido: tipo, nombre seguro, SHA-256, partes 0..n-1 de ≤ PARTE_BYTES que suman
+    tam ≤ MAX_PINTURA, y enlaces solo de adjuntos de cdn.discordapp.com."""
+    if not (isinstance(p, dict) and p.get("tipo") in TIPOS and archivo_valido(p.get("archivo"))
+            and isinstance(p.get("sha256"), str) and _SHA.match(p["sha256"]) and isinstance(p.get("partes"), list)
+            and type(p.get("tam")) is int and 0 < p["tam"] <= MAX_PINTURA and p["partes"]):
+        return False
+    suma = 0
+    for i, parte in enumerate(sorted(p["partes"], key=lambda x: x.get("n", -1) if isinstance(x, dict) else -1)):
+        if not (isinstance(parte, dict) and parte.get("n") == i and type(parte.get("tam")) is int
+                and 0 < parte["tam"] <= PARTE_BYTES and isinstance(parte.get("sha256"), str) and _SHA.match(parte["sha256"])):
+            return False
+        url = parte.get("url")
+        if url is not None and not (isinstance(url, str) and url.startswith(CDN) and urlparse(url).hostname == "cdn.discordapp.com"):
+            return False
+        suma += parte["tam"]
+    return suma == p["tam"]
+
+
+def _bajar_partes(p: dict, tmp: Path, hecho: list[int], progreso, cortar) -> bool:
+    """Baja las partes de `p` del CDN de Discord en `tmp` (a trozos, sin redirecciones), comprobándolas. False si se
+    ha saltado; PinturasError(DANADA) si algo no cuadra."""
+    total = hashlib.sha256()
+    with open(tmp, "wb") as f:
+        for parte in sorted(p["partes"], key=lambda x: x["n"]):
+            if cortar():
+                return False
+            url = str(parte.get("url") or "")
+            if not url.startswith(CDN):
+                raise PinturasError(_t("Enlace no válido: {url}", url=urlparse(url).hostname or "?"))
+            try:
+                r = _http("GET", url, timeout=TIMEOUT_PARTE, headers={"User-Agent": rm.USER_AGENT}, stream=True,
+                          allow_redirects=False)
+            except requests.RequestException as e:
+                raise PinturasError(rm.sin_conexion(e)) from e
+            try:
+                if r.status_code != 200:
+                    raise PinturaDanada(_t(DANADA))
+                h, n = hashlib.sha256(), 0
+                for trozo in r.iter_content(TROZO):
+                    if cortar():
+                        return False
+                    n += len(trozo)
+                    if n > parte["tam"]:
+                        raise PinturaDanada(_t(DANADA))
+                    h.update(trozo)
+                    total.update(trozo)
+                    f.write(trozo)
+                    hecho[0] += len(trozo)
+                    if progreso:
+                        progreso(hecho[0])
+            except requests.RequestException as e:
+                raise PinturasError(rm.sin_conexion(e)) from e
+            finally:
+                r.close()
+            if n != parte["tam"] or h.hexdigest() != parte["sha256"]:
+                raise PinturaDanada(_t(DANADA))
+    if total.hexdigest() != p["sha256"] or not estructura_valida(tmp):
+        raise PinturaDanada(_t(DANADA))
+    return True
+
+
+def _limpiar_parciales(carpeta: Path) -> None:
+    """Restos de una descarga cortada (Pitbox cerrado a la fuerza, corte de luz…)."""
+    for h in cont._hijos(carpeta):
+        if h.is_file() and h.name.startswith(".") and h.name.endswith(PARCIAL):
+            try:
+                h.unlink()
+            except OSError:
+                pass
+
+
+def _escribir_nuevo(tmp: Path, destino: Path) -> bool:
+    """Crea `destino` SIN sustituir nada: «x» (O_CREAT|O_EXCL; en Windows, CREATE_NEW, que también falla si el nombre
+    es el alias 8.3 de otro archivo) y copia el temporal dentro. False si ya existía."""
+    try:
+        with open(destino, "xb") as out, open(tmp, "rb") as src:
+            shutil.copyfileobj(src, out, 1024 * 1024)
+    except FileExistsError:
+        return False
+    except OSError:
+        try:
+            destino.unlink()
+        except OSError:
+            pass
+        raise
+    return True
+
+
+def bajar(paths, pilotos: list[dict], progreso: Callable[[int, int, str], None] | None = None,
+          saltar: Callable[[], bool] | None = None, log: Callable[[str], None] | None = None,
+          avisar: Callable[[int], None] = avisar_danada) -> Bajada:
+    """Baja las pinturas de `pilotos` (respuesta de pinturas_de_sala) que te falten. Nunca pisa un archivo tuyo."""
+    res = Bajada()
+    saltar = saltar or (lambda: False)
+    log = log or (lambda _texto: None)
+    inicio = time.monotonic()
+    cortar = lambda: saltar() or time.monotonic() - inicio > TIEMPO_MAX_BAJAR_S  # noqa: E731
+    reg = _leer_registro()
+    bloqueados = {b.casefold() for b in reg["bloqueados"]}
+    fallidas = {(x[0], x[1]) for x in reg["fallidas"]}
+    hashes = reg["hashes"]
+    cache: dict = {}
+    pendientes, limpias = [], set()
+    for piloto in pilotos:
+        alias = str(piloto.get("alias") or "")
+        nombre = str(piloto.get("nombre") or alias)
+        for p in piloto.get("pinturas") or []:
+            if not _pintura_valida(p):
+                continue
+            p = {**p, "archivo": archivo_seguro(p["archivo"])}   # en NFC (el servidor ya los guarda así)
+            if alias.casefold() in bloqueados:
+                res.bloqueadas += 1
+                continue
+            if (p.get("id"), p["sha256"]) in fallidas or not p.get("disponible", True):
+                continue
+            carpeta = carpeta_destino(paths, p["tipo"], str(p.get("modelo") or ""), cache)
+            if carpeta is None:
+                res.sin_modelo += 1
+                continue
+            if carpeta.is_dir() and carpeta not in limpias:
+                _limpiar_parciales(carpeta)
+                limpias.add(carpeta)
+            actual = _existente(carpeta, p["archivo"]) if carpeta.is_dir() else None
+            if actual is not None:
+                sha = _sha_cacheado(actual, hashes)
+                if sha == p["sha256"]:
+                    res.ya_estaban += 1
+                    continue
+                e = next((x for x in reg["pinturas"] if x["ruta"].casefold() == _relativa(paths, actual).casefold()), None)
+                # Solo se sustituye lo que bajó Pitbox, del MISMO piloto, y que sigue igual que al bajarlo.
+                if not (e and sha == e["sha256"] and str(e.get("alias") or "").casefold() == alias.casefold()):
+                    rel = _relativa(paths, actual)
+                    res.no_pisadas.append(rel)
+                    log(_t("No se pisa {ruta}: ya tienes un archivo con ese nombre y es distinto.", ruta=rel))
+                    continue
+            pendientes.append((alias, nombre, p, carpeta, actual))
+    total = sum(p["tam"] for _a, _n, p, _c, _x in pendientes)
+    hecho = [0]
+    for alias, nombre, p, carpeta, actual in pendientes:
+        if cortar():
+            res.cortada = True
+            break
+        if hecho[0] + p["tam"] > MAX_BAJAR_BYTES:
+            res.cortada = True   # esta no cabe: se sigue con las demás, que pueden ser más pequeñas
+            continue
+        creada = not carpeta.exists()
+        texto = _t("Pinturas de los pilotos de la sala: {archivo} ({piloto})", archivo=p["archivo"], piloto=alias or nombre)
+        tmp = carpeta / f".{p['archivo']}{PARCIAL}"
+        antes = hecho[0]
+        try:
+            carpeta.mkdir(parents=True, exist_ok=True)
+            ok = _bajar_partes(p, tmp, hecho, (lambda h: progreso(h, total, texto)) if progreso else None, cortar)
+            if not ok:
+                res.cortada = True
+                break
+            if actual is not None:
+                # Sustituir lo nuestro: se vuelve a comprobar que sigue igual justo antes.
+                e = next((x for x in reg["pinturas"] if x["ruta"].casefold() == _relativa(paths, actual).casefold()), None)
+                if not e or _sha_de(actual) != e["sha256"]:
+                    res.no_pisadas.append(_relativa(paths, actual))
+                    continue
+                os.replace(tmp, actual)
+                destino = actual
+            else:
+                destino = carpeta / p["archivo"]
+                if not _escribir_nuevo(tmp, destino):
+                    rel = _relativa(paths, destino)
+                    res.no_pisadas.append(rel)
+                    log(_t("No se pisa {ruta}: ya tienes un archivo con ese nombre y es distinto.", ruta=rel))
+                    continue
+        except PinturasError as e:
+            hecho[0] = antes
+            res.errores.append(f"{p['archivo']}: {e}")
+            if isinstance(e, PinturaDanada):
+                fallidas.add((p.get("id"), p["sha256"]))
+                _modificar(lambda d, x=[p.get("id"), p["sha256"]]: d["fallidas"].append(x))
+                if isinstance(p.get("id"), int):
+                    try:
+                        avisar(p["id"])
+                    except Exception:   # noqa: BLE001 (el aviso nunca rompe la entrada)
+                        pass
+            continue
+        except OSError as e:
+            hecho[0] = antes
+            res.errores.append(f"{p['archivo']}: {e}")
+            continue
+        finally:
+            try:
+                tmp.unlink(missing_ok=True)
+            except OSError:
+                pass
+        rel = _relativa(paths, destino)   # la ruta REAL, después de escribir
+        entrada = {"ruta": rel, "sha256": p["sha256"], "alias": alias, "piloto": nombre,
+                   "id": p.get("id") if isinstance(p.get("id"), int) else None, "tam": p["tam"],
+                   "fecha": int(time.time()), "carpeta_creada": creada}
+
+        def apuntar(d, entrada=entrada, destino=destino):
+            vieja = next((x for x in d["pinturas"] if x["ruta"].casefold() == entrada["ruta"].casefold()), None)
+            if vieja and vieja.get("carpeta_creada"):
+                entrada["carpeta_creada"] = True
+            d["pinturas"] = [x for x in d["pinturas"] if x["ruta"].casefold() != entrada["ruta"].casefold()] + [entrada]
+            _sha_cacheado(destino, d["hashes"])
+
+        reg = _modificar(apuntar)
+        res.bajadas.append(f"{p['archivo']} ({alias or nombre})")
+    _modificar(lambda d: d["hashes"].update(hashes))
+    return res
+== pinturas_compartidas_web.py
+def estado_inicial() -> dict:
+    return {"lock": threading.Lock(), "subiendo": None, "saltar": threading.Event()}
+
+
+class PuentePinturas:
+    """Métodos de webapp.Bridge para las pinturas compartidas."""
+
+    _pc_estado: dict
+
+    def _pc(self) -> dict:
+        return self._pc_estado
+
+    # ---------- Garaje → Pinturas compartidas ----------
+
+    def pinturas_ajuste(self, clave, valor) -> dict:
+        """Cambia «compartir» o «bajar». Apagar «compartir» deja de compartir también lo que ya habías subido."""
+        try:
+            aj = pc.poner_ajuste(str(clave), valor)
+        except pc.PinturasError as e:
+            return {"ok": False, "error": str(e)}
+        retiradas, error = 0, ""
+        if clave == "compartir" and valor is False and ajustes.cargar().get("ranking_sesion"):
+            try:
+                for p in pc.mias()["pinturas"]:
+                    pc.dejar_de_compartir(p["id"])
+                    retiradas += 1
+            except pc.PinturasError as e:
+                error = str(e)
+        return {"ok": not error, "ajustes": aj, "retiradas": retiradas, "error": error}
+
+    def pinturas_subir(self, clave) -> dict:
+    def pinturas_otros(self) -> dict:
+        return pc.de_otros(self._paths)
+
+    def pinturas_otros_borrar(self) -> dict:
+        if game.is_running():
+            return {"ok": False, "error": _t("Cierra GP Bikes antes de borrar mods: el juego tiene los ficheros abiertos.")}
+        return {"ok": True, **pc.borrar_de_otros(self._paths), **pc.de_otros(self._paths)}
+
+    def pinturas_bloquear(self, alias) -> dict:
+        """«No bajar de este piloto» (en este PC); se borra lo suyo que no hayas cambiado."""
+        if game.is_running():
+            return {"ok": False, "error": _t("Cierra GP Bikes antes de borrar mods: el juego tiene los ficheros abiertos.")}
+        try:
+            return {"ok": True, **pc.bloquear(self._paths, str(alias or "")), **pc.de_otros(self._paths)}
+        except pc.PinturasError as e:
+            return {"ok": False, "error": str(e)}
+
+    def _pinturas_para_sala(self, room) -> None:
+        """Antes de abrir el juego en una sala: baja las pinturas compartidas de sus pilotos. Nunca rompe la entrada y
+        todo se puede saltar (también la consulta al servidor, que tarda lo que tarde stats.gp-bikes.com)."""
+        log = getattr(getattr(self, "_ui", None), "log", lambda _x: None)
+        activo = False
+        try:
+            if not pc.ajustes_pinturas()["bajar"] or not ajustes.cargar().get("ranking_sesion"):
+                return
+            if not getattr(room, "players", 0) or not getattr(room, "id_detalle", ""):
+                return
+            st = self._pc()
+            st["saltar"].clear()
+            saltar = st["saltar"].is_set
+            self._push({"type": "pinturas_bajando", "activo": True})
+            activo = True
+            self._push({"type": "progreso", "fraccion": None, "texto": _t("Mirando quién hay en la sala…")})
+            pilotos = self._en_hilo(lambda: pc.pinturas_de_sala(room.id_detalle), saltar)
+            if pilotos is None:
+                log(_t("Se han saltado las pinturas que faltaban: se bajarán la próxima vez que entres."))
+                return
+            if not pilotos:
+                return
+            ultimo = [0.0]
+
+            def progreso(hecho: int, total: int, texto: str) -> None:
+                ahora = time.monotonic()
+                if ahora - ultimo[0] >= 0.2 or hecho >= total:
+                    ultimo[0] = ahora
+                    self._push({"type": "progreso", "fraccion": hecho / total if total else None, "texto": texto})
+
+            r = pc.bajar(self._paths, pilotos, progreso, saltar, log)
+            if r.bajadas:
+                log("✓ " + _tn(len(r.bajadas), "{n} pintura nueva de los pilotos de la sala", "{n} pinturas nuevas de los pilotos de la sala")
+                    + ": " + ", ".join(r.bajadas[:10]) + ("…" if len(r.bajadas) > 10 else ""))
+                if game.is_running():
+                    log(_t("GP Bikes ya está abierto: verás las pinturas nuevas al reiniciarlo."))
+            for e in r.errores[:5]:
+                log("✗ " + e)
+            if r.cortada:
+                log(_t("Se han saltado las pinturas que faltaban: se bajarán la próxima vez que entres."))
+        except pc.PinturasError as e:
+            log(_t("No se han podido bajar las pinturas de la sala: {error}", error=e))
+        except Exception as e:   # noqa: BLE001 (nunca impide entrar)
+            log(_t("No se han podido bajar las pinturas de la sala: {error}", error=f"{type(e).__name__}: {e}"))
+        finally:
+            if activo:
+                try:
+                    self._push({"type": "pinturas_bajando", "activo": False})
+                    self._push({"type": "progreso", "fraccion": None, "texto": ""})
+                except Exception:   # noqa: BLE001
+                    pass
+
+
+class ApiPinturas:
+    """Métodos de webapp.Api (solo reenvían al puente)."""
+
+(exit 0)

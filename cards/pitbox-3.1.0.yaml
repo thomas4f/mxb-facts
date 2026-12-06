@@ -1,0 +1,666 @@
+tool: Pitbox
+version: 3.1.0
+asked: v7
+summary: >-
+  A GP Bikes launcher (online rooms, mod installs, a world lap ranking) with an in-game HUD and Setup Assistant plugin.
+  To use it you must sign in with Steam, link Discord and share your lap times and lap telemetry publicly; updates are
+  signed and install when you click. Since 3.1.0, entering a room from it downloads the paints other riders in that room
+  share into your mods folder, unless you switch that off.
+header:
+  What it is: >-
+    A Windows and Linux app in Python, shown in a WebView2 window, that lists GP Bikes' online rooms, installs missing
+    tracks and bikes from gpb-mods.com, runs your own room and uploads your best laps to its own world ranking. Its
+    "Instalar" button copies two closed-source plugins into the game's `plugins` folder: a HUD and a Setup Assistant
+    (F8) that records your laps and telemetry.
+  In one line: GP Bikes launcher, mod installer and lap ranking, with a HUD and setup assistant plugin
+  Category: Mod managers
+  Author: cristianboni22 (GitHub user [cristianboni22](https://github.com/cristianboni22))
+  Game: GP Bikes
+  gpb-mods.com: '[Pitbox – Launcher, Setup Assistant & HUD for GP Bikes](https://gpb-mods.com/pitbox-launcher-setup-assistant-hud-for-gp-bikes/)'
+  Homepage: None found
+  GitHub: '[cristianboni22/pitbox](https://github.com/cristianboni22/pitbox)'
+  Version analysed: >-
+    3.1.0, GitHub release [v3.1.0](https://github.com/cristianboni22/pitbox/releases/tag/v3.1.0) (4 Dec 2026), the
+    tool's latest GitHub release when the analysis started (`lab/evidence/pitbox-3.1.0/release.txt`). The repository holds only a README: the app's Python code is
+    read as it ships in the release, and the plugins have no public source.
+  Source commit: >-
+    [dc05ea0caf9d89b36ea6b23bb50c9ae2b33f5ac3](https://github.com/cristianboni22/pitbox/tree/dc05ea0caf9d89b36ea6b23bb50c9ae2b33f5ac3)
+    (tags v3.0.4, v3.0.5 and v3.1.0 all point to it; its only file is README.md)
+  Analysed on: 6 Dec 2026
+  Earlier reports: '[3.0.5](https://thomas4f.github.io/mxb-facts/pitbox/3.0.5/) (3 Dec 2026), [3.0.4](https://thomas4f.github.io/mxb-facts/pitbox/3.0.4/) (24 Nov 2026)'
+  Tested in: 'GP Bikes beta22b (demo), installer SHA-256 `82941f66e66e96bdce56b0652e89b973da817915c0f2af5536698ea2467d2ea3`'
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-5`, medium effort, from the published prompt (prompts/analyse-tool.md),
+    in a Claude Code cloud session rather than the "Analyse a tool" workflow. No licence was found (the repository and the release hold none), so the release was examined: the app's Python code,
+    which ships as source, was searched and read for every network call, file deletion, registry, process and server
+    call; the two plugins (no public source) by their imports, sections, code-signing entry, text and the call sites of
+    their memory-protection, file and key imports (`objdump`, `strings`); the update notice and file list were checked
+    against the Ed25519 key in the app. Every command is in `lab/evidence/pitbox-3.1.0/run.sh`. Nothing could be rebuilt.
+    Against 3.0.5's signed file list, 51 of the files changed or are new (`lab/evidence/pitbox-3.1.0/changed.txt`): the
+    Setup Assistant plugin, the shared-paints feature (`pinturas_compartidas.py`, `pinturas_compartidas_web.py`, and its page
+    in `webapp.py`, `jobs.py` and `web/index.html`), the 43 language files, `version.py` and `novedades.json`; the HUD plugin
+    is the same file. The Setup Assistant's imports are unchanged and its new text is the `piloto.txt` it writes. For 3.1.0,
+    the GP Bikes demo (beta22b) ran under Wine 11.23 with no network (`lab/real-game/run.sh`), bare as baseline and then with
+    both plugins installed as the app installs them, on track pressing their keys (`lab/results/pitbox-3.1.0/`); the 3.1.0
+    app wasn't run. For 3.0.4, a
+    throwaway Windows Server 2025 machine with no GPU (Mesa llvmpipe software OpenGL, not Windows on a real GPU) and no
+    keys ran, under Process Monitor with every program in the run folder blocked by the firewall: the GP Bikes demo
+    (beta22b) bare as baseline, then with the HUD plugin on track pressing its keys (twice, the second pressing the
+    Setup Assistant's keys too); the plugin test host with the HUD, the Setup Assistant, both with a crash and helmet
+    view, and the bystander plugin's checks; and the app for 120 seconds, without signing in (it needs a Steam and a
+    Discord account). The Linux package wasn't run. VirusTotal: the hash lookup couldn't reach VirusTotal from this session
+    (P1); nothing uploaded, because no licence was found.
+files:
+  - name: Pitbox-Windows-3.1.0.zip
+    sha256: 348ee2717768b6048f8004aa0b3c76f44daca6d9a2a26fcd01316f0bce49478e
+    note: The Windows download (the same file as `Pitbox-Windows.zip` on the release page).
+  - name: Pitbox-Linux-3.1.0.tar.gz
+    sha256: c0c945724fa9364e1f93de1da2e17da3e7a0011564c8dd571eb8b1c6f8a4b799
+    note: The Linux download (the same file as `Pitbox-Linux.tar.gz`).
+  - name: actualizacion.json
+    sha256: 42a8b06e31e53c3b8ebea115c0afe8442d329356644f7b3240eff7e6fa839f5c
+    note: The update notice the app reads (version, notes, each package's size and SHA-256).
+  - name: actualizacion.json.sig
+    sha256: 3ac25abf66cdde108d8db0a2d977a908d6d7107f8f7370d39fca947273864892
+    note: Its Ed25519 signature.
+  - name: gpbmods_hud64.dlo
+    sha256: bd2b0af56a4bd4c471409e65a947ef829625fee3d691e96a00157a8513ddaa43
+    inside: Pitbox-Windows-3.1.0.zip
+    note: 'The HUD plugin, in `Pitbox\hud\` (the same file is in the Linux package).'
+  - name: asistente_reglaje64.dlo
+    sha256: 536fcceb676496335927e38351e3c69b19babefed1c6fa795ebdb4f477a39fbd
+    inside: Pitbox-Windows-3.1.0.zip
+    note: 'The Setup Assistant plugin, in `Pitbox\asistente\` (the same file is in the Linux package).'
+  - name: gpbmods_app.py
+    sha256: 32ef7791605ecf6120fb54a0f9af05b5787854fafcbce1b726a3b9beb3b39c7d
+    inside: Pitbox-Windows-3.1.0.zip
+    note: 'The app''s start script; its code is in `Pitbox\gpbmods\` (Python source).'
+  - name: Instalar.bat
+    sha256: 9ded5964f331ad7a0e0b7f54f322ab80e17ea8153b064efdd03848dd355db0b0
+    inside: Pitbox-Windows-3.1.0.zip
+    note: Starts the app with the bundled Python.
+  - name: Si algo falla (con registro).bat
+    sha256: 4da3a0309a07cd5f88175142bf16f5f639ef3b957cab9ff7a53b0e34a5d7c180
+    inside: Pitbox-Windows-3.1.0.zip
+    note: Starts the app with a log of its errors.
+  - name: integridad.json
+    sha256: 7635b52c0e9d503416569563cd0fc4586727b7892f518e5a38b3448579293233
+    inside: Pitbox-Windows-3.1.0.zip
+    note: The signed list of the package's 825 files and their SHA-256, checked at every start.
+  - name: 7z.exe
+    sha256: 4cd7d776c686427226a151789d2d61f0b2ed2c392148cc4e69c0238362fafecf
+    inside: Pitbox-Windows-3.1.0.zip
+    note: '7-Zip 25.01, in `Pitbox\vendor\7z\`, to unpack mods.'
+  - name: python.exe
+    sha256: 4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a
+    inside: Pitbox-Windows-3.1.0.zip
+    note: 'The bundled Python 3.12, in `Pitbox\python\`.'
+  - name: requirements.txt
+    sha256: d20a1163084de0782fc3ef7ef086f8701374795c1ad934ce8dec0c3d3e0f4cff
+    inside: Pitbox-Linux-3.1.0.tar.gz
+    note: The libraries the Linux package installs with pip.
+files_note: >-
+  The Windows zip holds 827 files, 99 of them program files (`lab/evidence/pitbox-3.1.0/file.txt`); the table lists the
+  release files and the ones the card's lines rest on. The HUD plugin's hash matches the one the game loaded in the 3.0.4 runs
+  (`lab/results/pitbox-3.0.4/ride-hud-windows/plugins.sha256`), and both plugins' the ones loaded in the 3.1.0 run
+  (`lab/results/pitbox-3.1.0/ride-plugins/plugins.sha256`); the release files' match the digests GitHub publishes
+  (`lab/evidence/pitbox-3.1.0/release.txt`).
+key:
+  K1: 'No malware found. Its code was read; the VirusTotal lookup couldn''t be made from this session.'
+  K2: 'No. It looks for updates at every start but installs one only when you click "Actualizar", after checking its signature and SHA-256.'
+  K3: 'Yes. When you enter a room from it, it downloads the paints other riders there share into your mods folder (on by default); it overwrites none of your files. Deleting and installing mods and its "Instalar" button act only on request.'
+  K4: 'Yes. To use it you must sign in with Steam; it then sends your best lap times, their telemetry, your alias, country, presence and the rooms you enter.'
+  K5: 'No. Its plugins use the plugin interface and change nothing in the game''s code or memory.'
+  K6: 'No. It decrypts no one''s protected content and refuses to share an encrypted paint; it shares the paints riders choose to share, as they are.'
+  K7: 'No. The app''s Python code ships in the release, but the two plugins have no public source and the repository holds only a README.'
+  K8: 'No. Its README says it updates itself when you open it; it installs an update only when you click.'
+  K9: 'No. The release isn''t code-signed and can''t be traced to source; updates after you install it are signed and checked (P3).'
+  K10: 'Yes. Its ranking server, gpb-mods.com, stats.gp-bikes.com, Discord''s file server and GitHub; only the paint downloads can be switched off.'
+areas:
+  Your PC and files: >-
+    Signed updates installed on a click; other riders' shared paints are added to your mods folder when you enter a room
+    (on by default, never over a file of yours); it deletes or overwrites mod files only when you ask; a desktop shortcut on
+    first start; not code-signed.
+  Your data: >-
+    Steam sign-in, a linked Discord account, a public alias and shared lap telemetry are required; it sends your laps,
+    telemetry, presence and the rooms you enter to its own server; only the paint downloads have a switch.
+  Your game: >-
+    Two plugins that draw through the plugin interface; the app runs next to the game, and starts it and its server when
+    you ask.
+  Creators' content: >-
+    It reads mods' readable files and headers, installs mods from their authors' links, and passes on the unencrypted paints
+    riders choose to share; it decrypts nothing.
+  Transparency: >-
+    The app's code ships as Python source, but the plugins are closed, there is no licence or public history, and its README
+    says it updates itself; it asks first.
+  Money: Free; it links to a Ko-fi page for donations.
+sections:
+  - title: Your PC and files
+    blocks:
+      - text: >-
+          Also found: `Instalar.bat` runs PowerShell's `Unblock-File` on every file in the Pitbox folder, and the app does the
+          same at each start, so Windows no longer marks them as downloaded from the internet
+          (`lab/evidence/pitbox-3.1.0/install.txt`, `Instalar.bat`, and `_limpieza_al_arrancar` in `gpbmods_app.py`).
+        mark: note
+      - text: >-
+          Also found: at every start it checks each of its 825 files against the signed list `integridad.json`, and won't
+          open while one differs (`lab/evidence/pitbox-3.1.0/install.txt`, `gpbmods_app.py`, `_autocomprobacion`;
+          `lab/evidence/pitbox-3.1.0/ed25519.txt`).
+        mark: good
+  - title: Your data
+    blocks:
+      - table: [What, Where to, When, Switch]
+        rows:
+          - What: 'Update check; Steam and Discord sign-in; access check; lap times, telemetry, alias, country, profile picture, presence, friends, shared setups, setup limits, bug reports (`lab/evidence/pitbox-3.1.0/sends.txt`, `lab/evidence/pitbox-3.1.0/updater.txt`; tried in `lab/results/pitbox-3.0.4/pitbox-app-windows/network.txt` (104.21.16.12, 172.67.209.193; `lab/evidence/pitbox-3.1.0/hosts.txt`))'
+            Where to: '`gpbmods-ranking.secundariac2003.workers.dev` (the author''s server, on Cloudflare)'
+            When: 'Update check at start; the rest after sign-in, or when you use the feature'
+            Switch: 'None (the update check runs at every start; the rest is required for access)'
+          - What: 'Shared paints: the ID of the room you enter, so its server can list the paints its riders share; each paint''s parts, downloaded and checked by SHA-256; a note when one arrives damaged (`lab/evidence/pitbox-3.1.0/paints.txt`, `pinturas_de_sala`, `_bajar_partes`, `avisar_danada`)'
+            Where to: 'Its own server; the files from `cdn.discordapp.com` (Discord''s file server, where its server keeps them)'
+            When: 'Each time you enter a room from Pitbox'
+            Switch: '"Bajar" in Garaje → Pinturas compartidas (on by default)'
+          - What: 'Your shared paints: each `.pnt` you pick, its bike, helmet or suit, and your rider name in GP Bikes (`lab/evidence/pitbox-3.1.0/paints.txt`, `subir`)'
+            Where to: 'Its own server'
+            When: 'When you share a paint'
+            Switch: '"Compartir" (off by default)'
+          - What: 'The public list of online rooms and who is in them (`lab/evidence/pitbox-3.1.0/probe.txt`; tried in `lab/results/pitbox-3.0.4/pitbox-app-windows/network.txt` (45.131.60.38))'
+            Where to: '`stats.gp-bikes.com`'
+            When: 'At start and while the rooms list is open'
+            Switch: 'None'
+          - What: 'The mod catalogue (WordPress API) and mod pages (`lab/evidence/pitbox-3.1.0/urls.txt`; tried in `lab/results/pitbox-3.0.4/pitbox-app-windows/network.txt` (172.67.203.202, 104.21.14.154))'
+            Where to: '`gpb-mods.com`'
+            When: 'At start, and when you install or update mods'
+            Switch: 'None'
+          - What: 'A check that the internet works when its server can''t be reached, and the copy of each update (`lab/evidence/pitbox-3.1.0/probe.txt`, `lab/evidence/pitbox-3.1.0/updater.txt`; tried in `lab/results/pitbox-3.0.4/pitbox-app-windows/network.txt` (140.82.114.6, 140.82.112.3))'
+            Where to: '`api.github.com/zen`, `github.com` releases'
+            When: 'After a failed call to its server'
+            Switch: 'None'
+          - What: 'Downloading a mod you install (`lab/evidence/pitbox-3.1.0/urls.txt`)'
+            Where to: 'MEGA, Google Drive, MediaFire and the other links on mod pages'
+            When: 'On request'
+            Switch: 'Only when you install a mod'
+          - What: 'Your public IP address, for the join link of your own room (`lab/evidence/pitbox-3.1.0/urls.txt` (sala_propia.py))'
+            Where to: '`api.ipify.org`, `ipv4.icanhazip.com`'
+            When: 'When you open "Mi sala"'
+            Switch: 'Only when you open "Mi sala"'
+  - title: Your game
+    blocks:
+      - text: >-
+          Also found: "Mi sala" (your own online room, on request) starts the game's dedicated server and asks your router,
+          through UPnP, to forward the room's port; that is on by default once you start a room (`upnp: bool = True`)
+          (`lab/evidence/pitbox-3.1.0/upnp.txt`).
+        mark: note
+  - title: Creators' content
+    blocks:
+      - text: >-
+          Also found: the paints a rider can share are any unencrypted `.pnt` loose in their mods folder that their profile
+          uses; nothing checks who made it, and a paint maker isn't asked. Receivers can report a paint or block a rider
+          (`lab/evidence/pitbox-3.1.0/paints.txt`, `candidatas`, `denunciar`, `bloquear`).
+        mark: note
+  - title: Transparency
+    blocks: []
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: '"Al entrar en una sala desde Pitbox se bajan solas las pinturas de moto, casco y mono de los pilotos que hay dentro" ("When you enter a room from Pitbox, the bike, helmet and suit paints of the riders inside download by themselves") (3.1.0 release notes, `actualizacion.json`)'
+            Verdict: Matches
+            Evidence: 'Receiving is on unless you switch it off (`"bajar": d.get(CLAVE_BAJAR) is not False`), and runs before the game opens in the room (`_pinturas_para_sala`) (`lab/evidence/pitbox-3.1.0/paints.txt`; the notes in `lab/evidence/pitbox-3.1.0/ed25519.txt`).'
+          - Claim: '"Tú eliges qué compartir … (apagado hasta que lo actives) … Nunca se pisa una pintura tuya" ("You choose what to share … (off until you turn it on) … A paint of yours is never overwritten") (3.1.0 release notes)'
+            Verdict: Matches
+            Evidence: 'Sharing is off by default (`d.get(CLAVE_COMPARTIR) is True`); a new file is created only if no file has that name (`open(destino, "xb")`), and only a paint Pitbox downloaded from the same rider, still unchanged, is replaced (`bajar`) (`lab/evidence/pitbox-3.1.0/paints.txt`).'
+          - Claim: '"Pitbox updates itself when you open it." (README.md, Updates)'
+            Verdict: Doesn't match
+            Evidence: 'At start it only checks; the page shows "Versión … disponible" with an "Actualizar" button, and installs only on that click (`lab/evidence/pitbox-3.1.0/updater.txt`, web/index.html lines 6508 to 6549; `lab/evidence/pitbox-3.1.0/readme-claims.txt`).'
+          - Claim: '"Every update is signed (Ed25519) and Pitbox checks the signature and the package''s SHA-256 before installing anything" (README.md)'
+            Verdict: Matches
+            Evidence: '`verificar_firma` and the SHA-256 check in `descargar_paquete`; the release''s notice verifies against the key in the app (`lab/evidence/pitbox-3.1.0/updater.txt`, `lab/evidence/pitbox-3.1.0/ed25519.txt`).'
+          - Claim: '"You''ll get a "Pitbox" shortcut on your desktop" after pressing Install (README.md, Install on Windows)'
+            Verdict: Partly
+            Evidence: 'The shortcut is made at the first start, before Install is pressed (`acceso_primera_vez`); the app''s run wrote `Desktop\Pitbox.lnk` (`lab/evidence/pitbox-3.1.0/install.txt`; `lab/results/pitbox-3.0.4/pitbox-app-windows/outside.txt`).'
+          - Claim: '"Nothing is kept from Steam: not your ID, your name or your photo. Only an encrypted fingerprint (HMAC) to recognise you on another PC." (the access screen)'
+            Verdict: Not checked
+            Evidence: 'What the server keeps can''t be seen from here; the app sends only its session token after sign-in (`lab/evidence/pitbox-3.1.0/access.txt`, `lab/evidence/pitbox-3.1.0/sends.txt`; see Limits).'
+          - Claim: '"The full telemetry of your best laps is shared … It carries no personal data or data about your PC." (the access screen)'
+            Verdict: Matches
+            Evidence: 'The upload carries track, layout, bike, lap time, date and the compacted telemetry, with your session token (`lab/evidence/pitbox-3.1.0/sends.txt`, `subir_telemetrias`).'
+          - Claim: '"Unofficial app. Not affiliated with PiBoSo or gpb-mods.com." (README.md)'
+            Verdict: Not checked
+            Evidence: 'An affiliation can''t be seen in the files (`lab/evidence/pitbox-3.1.0/readme-claims.txt`).'
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              The runs were on a Windows Server machine with software OpenGL (Mesa llvmpipe), not Windows on a real GPU, in the
+              GP Bikes demo, offline.
+            questions: []
+          - text: >-
+              The Windows runs were made for 3.0.4 (24 Nov 2026); for 3.1.0 the plugins ran again only under Wine, where the
+              changed Setup Assistant loaded and logged its session. The app wasn't run again, so its network and file lines
+              rest on the 3.0.4 run and the 3.1.0 code.
+            questions: [D1, P4, P7, G9, G10]
+          - text: >-
+              Shared paints weren't tried in a run: they need a signed-in account and other riders sharing in an online room.
+              What they download, send and write rests on the code. In the demo run the Setup Assistant didn't write
+              `piloto.txt` (the demo's profile has no rider name), so that file rests on the plugin's text and the app's
+              code.
+            questions: [P4, P7, P11, D1, D2, D7, C2, C3]
+          - text: >-
+              The app wasn't signed in: that needs a Steam and a Discord account. So nothing it sends after sign-in (laps,
+              telemetry, presence, friends, setup limits) was seen in a run; those answers rest on its code. Its server's side
+              (what it keeps, who sees it, how long) can't be seen at all.
+            questions: [D2, D3, D4, D7]
+          - text: >-
+              On Windows (3.0.4) only the HUD was loaded in the real game, from a `plugins\datos` folder instead of the
+              `plugins\gpbmods_hud` its installer makes, so its panels drew without text. Under Wine (3.1.0) both plugins
+              were loaded as installed and the HUD drew its panels with text (`lab/results/pitbox-3.1.0/ride-plugins/shot_key-F8.png`),
+              but the bike wasn't ridden off the pit lane. Neither was run on an online server (the demo has no online play).
+            questions: [G3, G4, P7, D6]
+          - text: >-
+              The plugins are closed source: they were read from their imports, text and the call sites named on the lines, not
+              decompiled in full. A read or write of the game's memory through a pointer worked out at run time wouldn't show
+              there; the test host's checks of the game's OpenGL pointers saw none.
+            questions: [G2, G4, G7, P9]
+          - text: >-
+              The app's 35,000 lines of Python were searched for every network, file, registry, process and server call and the
+              matching code read; not every line was read.
+            questions: [P9, D2, D6]
+          - text: >-
+              No newer release existed, so an update wasn't installed in a run; the "Instalar" button, mod installs and
+              deletions, "Mi sala" and "Jugar solo" weren't pressed either. What they do rests on the code.
+            questions: [P2, P4, P6, P7, P8]
+          - text: >-
+              The Windows machine's firewall blocked only programs in the run folder: Microsoft's WebView2 runtime that draws
+              the app's window connected to Microsoft's servers (150.171.x), which is that runtime's own traffic, not Pitbox's code.
+            questions: []
+answers:
+  P1:
+    verdict: Not checked
+    text: >-
+      The hash lookup couldn't reach VirusTotal from the session this card was made in; it waits for the lookup run on the
+      pull request. Nothing was uploaded.
+    evidence: >-
+      [Pitbox-Windows-3.1.0.zip](https://www.virustotal.com/gui/file/348ee2717768b6048f8004aa0b3c76f44daca6d9a2a26fcd01316f0bce49478e),
+      [Pitbox-Linux-3.1.0.tar.gz](https://www.virustotal.com/gui/file/c0c945724fa9364e1f93de1da2e17da3e7a0011564c8dd571eb8b1c6f8a4b799),
+      [actualizacion.json](https://www.virustotal.com/gui/file/42a8b06e31e53c3b8ebea115c0afe8442d329356644f7b3240eff7e6fa839f5c),
+      [actualizacion.json.sig](https://www.virustotal.com/gui/file/3ac25abf66cdde108d8db0a2d977a908d6d7107f8f7370d39fca947273864892),
+      [gpbmods_hud64.dlo](https://www.virustotal.com/gui/file/bd2b0af56a4bd4c471409e65a947ef829625fee3d691e96a00157a8513ddaa43),
+      [asistente_reglaje64.dlo](https://www.virustotal.com/gui/file/536fcceb676496335927e38351e3c69b19babefed1c6fa795ebdb4f477a39fbd),
+      [gpbmods_app.py](https://www.virustotal.com/gui/file/32ef7791605ecf6120fb54a0f9af05b5787854fafcbce1b726a3b9beb3b39c7d),
+      [integridad.json](https://www.virustotal.com/gui/file/7635b52c0e9d503416569563cd0fc4586727b7892f518e5a38b3448579293233)
+  P2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      At every start it asks its server (or GitHub) whether a newer version exists and shows it with an "Actualizar" button;
+      it downloads and installs only after you click it.
+    evidence: '`lab/evidence/pitbox-3.1.0/updater.txt` (webapp.py `actualizacion_aplicar`; web/index.html `aplicarUpdate`, called only from the two buttons).'
+  P3:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      The update notice must carry a valid Ed25519 signature from the key built into the app, and the package must match the
+      size and SHA-256 the notice gives; it never installs an older version. The release's own notice and file list verify
+      against that key.
+    evidence: '`lab/evidence/pitbox-3.1.0/updater.txt` (actualizar.py lines 1 to 60 and 93 to 104), `lab/evidence/pitbox-3.1.0/ed25519.txt`.'
+  P4:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      "Mis mods" moves a mod you delete into an "Eliminados de Pitbox" folder beside the mods folder, and deletes it for good
+      only when you empty that folder; installing or updating a mod you pick replaces the old files after copying them to its
+      cache or a versions folder. It won't touch the game's own files or plugins. Installing its languages deletes only `.str`
+      files it put there itself (checked by hash). Shared paints it downloads never replace a file of yours: a new one is
+      written only where no file has that name, and it replaces or deletes only a paint it downloaded itself, from the same
+      rider, that you haven't changed since.
+    evidence: '`lab/evidence/pitbox-3.1.0/deletes.txt`, `lab/evidence/pitbox-3.1.0/install.txt` (`instalar_idiomas`), `lab/evidence/pitbox-3.1.0/paints.txt` (`bajar`, `_escribir_nuevo`, `_borrar_entradas`).'
+  P5:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      Pitbox's own files aren't code-signed: neither plugin, nor the bundled 7-Zip; only the bundled Python and Microsoft
+      WebView2 files carry their makers' signatures. Nothing can be traced to public source.
+    evidence: '`lab/evidence/pitbox-3.1.0/signature.txt`.'
+  P6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It writes no registry value: the app only reads Steam's keys, and the plugins import no registry function. In the app's
+      run the only registry writes were Windows' own caches (MuiCache, the zone map) made by the PowerShell it starts.
+    evidence: >-
+      `lab/evidence/pitbox-3.1.0/registry.txt`, `lab/evidence/pitbox-3.1.0/imports-absent.txt`;
+      `lab/results/pitbox-3.0.4/pitbox-app-windows/registry.txt`.
+  P7:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      By default, each time you enter a room from Pitbox it downloads the paints the riders inside share into the `paints`
+      folder of each bike, helmet or suit you have installed, creating that folder if it is missing (up to 600 MB or 3
+      minutes per entry); "Bajar" in Garaje → Pinturas compartidas switches it off. When you press "Instalar", it copies its two plugins and their data into `plugins`, one language file into the game's
+      `ui` folder, two fonts from the game's `ui.pkz` into its plugin folder, and sets the language in `global.ini` and your
+      `profile.ini` (keeping a `.gpbmods.bak` copy). Its "Gráficos" page edits your `profile.ini`, and mods you install go
+      into the mods folder. The Setup Assistant writes setups you create into your profile's setups folder, and since 3.1.0
+      `piloto.txt` (your rider name and profile) beside the game's profiles.
+    evidence: >-
+      `lab/evidence/pitbox-3.1.0/paints.txt` (`carpeta_destino`, `bajar`, `_pinturas_para_sala`), `lab/evidence/pitbox-3.1.0/install.txt`, `lab/evidence/pitbox-3.1.0/graphics.txt`, `lab/evidence/pitbox-3.1.0/strings-plugins.txt`, `lab/evidence/pitbox-3.1.0/changed.txt`;
+      `lab/results/pitbox-3.0.4/hud-keys-windows/files.diff`, `lab/results/pitbox-3.0.4/assistant-keys-windows/files.diff`.
+  P8:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It has no uninstaller. Deleting the Pitbox folder leaves its settings in `%APPDATA%\GPBMods`, its cache in
+      `%LOCALAPPDATA%\GPBMods` and the desktop shortcut, and, after "Instalar", the plugins in the game; nothing in Windows.
+      Paints it downloaded from other riders stay in the mods folder unless you delete them first in "Mis mods".
+      The language lines it sets in `global.ini` and `profile.ini` (on request) stay too.
+    evidence: '`lab/results/pitbox-3.0.4/pitbox-app-windows/outside.txt`, `lab/evidence/pitbox-3.1.0/install.txt`, `lab/evidence/pitbox-3.1.0/paints.txt` (`borrar_de_otros`).'
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. The app's code is readable Python, and what it does matches its screens: rooms, mods, ranking, sign-in,
+      updates, its own room. The plugins import nothing that connects, starts a program, writes the registry or another
+      process; their text and imports belong to the HUD and the Setup Assistant.
+    evidence: >-
+      `lab/evidence/pitbox-3.1.0/urls.txt`, `lab/evidence/pitbox-3.1.0/processes.txt`, `lab/evidence/pitbox-3.1.0/imports-absent.txt`,
+      `lab/evidence/pitbox-3.1.0/strings-plugins.txt`, `lab/evidence/pitbox-3.1.0/strings-urls.txt`.
+  P10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Its programs (the bundled `python.exe` and `pythonw.exe`, and `7z.exe`) request `asInvoker`, its Python code and
+      start scripts hold no `runas` or admin check, and the plugins run inside the game with the game's rights;
+      nothing installs a service or driver.
+    evidence: '`lab/evidence/pitbox-3.1.0/privileges.txt`.'
+  P11:
+    verdict: Partly
+    mark: concern
+    text: >-
+      It downloads other people's mods when you ask, and by default the paints other riders share when you enter a room
+      (P7). A shared paint is checked, part by part and whole, against the SHA-256 its server lists and must be a well-formed
+      `.pnt`; it comes only from Discord's file server, without following redirects. A mod from Pitbox's own catalogue is checked against the size and
+      SHA-256 its server lists, which doesn't come from where the file does; a mod from gpb-mods.com is installed from the
+      links on its page as they are, a plain `http://` link included, with no hash check. Neither source refuses a plain
+      `http://` link or asks before installing an .exe or .dll. It unpacks only into the mods folder, refuses archives that
+      link elsewhere, and asks before replacing a mod. Since 3.0.5 its search covers every category of gpb-mods.com; menu
+      backgrounds, plugins, tools, templates and ReShade presets aren't downloaded, and their page is opened instead. It
+      downloads no programs or models other than mods, paints and its own updates.
+    evidence: '`lab/evidence/pitbox-3.1.0/mod-downloads.txt`, `lab/evidence/pitbox-3.1.0/catalog-kinds.txt`, `lab/evidence/pitbox-3.1.0/urls.txt`, `lab/evidence/pitbox-3.1.0/paints.txt` (`_bajar_partes`, `estructura_valida`).'
+  D1:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      The app connects to its own server, gpb-mods.com, stats.gp-bikes.com and GitHub at start (nine attempts in its 3.0.4
+      run, all blocked), to Discord's file server for shared paints when you enter a room, and to mod download sites and IP
+      lookup services when you use those features. The plugins have no network
+      code, and no game run tried a connection.
+    evidence: >-
+      `lab/results/pitbox-3.0.4/pitbox-app-windows/network.txt`, `lab/evidence/pitbox-3.1.0/hosts.txt`, `lab/evidence/pitbox-3.1.0/urls.txt`, `lab/evidence/pitbox-3.1.0/paints.txt`;
+      `lab/evidence/pitbox-3.1.0/imports-absent.txt`, `lab/results/pitbox-3.0.4/ride-hud-windows/network.txt`, `lab/results/pitbox-3.1.0/ride-plugins/network.txt`.
+  D2:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      To use the app you must sign in and share. It then uploads your best lap per track and bike (time, date, and your setup
+      only where you chose to share it), the full telemetry of each best lap, your alias, country and profile
+      picture, and, every 3 minutes while you have friends in it, that you're online and which room you're in ("Mostrar a mis
+      amigos en qué sala estoy" is on by default). Separately, at start and every hour after its one-time notice is closed
+      ("Entendido"), it uploads the setting ranges seen in your saved setups of encrypted bikes, with the bike file's SHA-256
+      and a random token, without your session; the page says these are always shared. Since 3.1.0, entering a room from
+      Pitbox sends that room's ID with your session (shared paints, on by default), and a paint you share goes up with your
+      rider name in GP Bikes (off by default).
+    evidence: >-
+      `lab/evidence/pitbox-3.1.0/access.txt`, `lab/evidence/pitbox-3.1.0/sends.txt`, `lab/evidence/pitbox-3.1.0/presence.txt`,
+      `lab/evidence/pitbox-3.1.0/limits.txt`, `lab/evidence/pitbox-3.1.0/paints.txt` (`pinturas_de_sala`, `subir`).
+  D3:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      After you sign in with Steam (required), every call carries your session token ("Authorization: Bearer …"), which ties
+      your laps to your Steam account on any PC; the server learns who you are on Steam through Steam's sign-in. The setup
+      limits carry a random token it makes, and without Steam the ranking uses a random install ID.
+    evidence: '`lab/evidence/pitbox-3.1.0/sends.txt` (ranking_mundial.py lines 1 to 45, `_peticion`, `_identidad`), `lab/evidence/pitbox-3.1.0/limits.txt`.'
+  D4:
+    verdict: 'No'
+    mark: good
+    text: >-
+      What it sends is about you: your laps, telemetry, alias and presence. It reads who is in each room from stats.gp-bikes.com
+      to alert you about friends, and a bug report strips your friends' nicknames before it is sent.
+    evidence: '`lab/evidence/pitbox-3.1.0/sends.txt`, `lab/evidence/pitbox-3.1.0/presence.txt`, `lab/evidence/pitbox-3.1.0/report.txt`.'
+  D5:
+    verdict: Yes, on request
+    mark: concern
+    text: >-
+      Only when you start a room in "Mi sala": it asks your router through UPnP to forward the room's port, so devices on the internet can connect to it. Its own servers listen only on `127.0.0.1` and serve none of your data to another website.
+    evidence: '`lab/evidence/pitbox-3.1.0/upnp.txt`, `lab/evidence/pitbox-3.1.0/servers.txt`; `lab/results/pitbox-3.0.4/pitbox-app-windows/network.txt` (only WebView2 connected to the local port).'
+  D6:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It reads Steam's install path and running state from Steam's registry keys and the process list, the game's profiles,
+      setups, lap and telemetry files, and, for a bug report you send, the game's and its plugins' logs. None of it is other
+      people's data.
+    evidence: '`lab/evidence/pitbox-3.1.0/registry.txt`, `lab/evidence/pitbox-3.1.0/processes.txt`, `lab/evidence/pitbox-3.1.0/report.txt`, `lab/evidence/pitbox-3.1.0/sends.txt`.'
+  D7:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      Being in the public ranking is required: your alias, country, profile picture, lap times (track and bike) and the
+      telemetry of your best laps are public in Pitbox and its Discord, by its own access screen. Bug reports are posted to
+      its Discord forum (on request). A paint you share (on request) is offered, under your rider name, to the riders of
+      every room you are in.
+    evidence: '`lab/evidence/pitbox-3.1.0/access.txt` (TEXTO_PUBLICO, TEXTO_OBLIGATORIO), `lab/evidence/pitbox-3.1.0/report.txt`, `lab/evidence/pitbox-3.1.0/paints.txt`.'
+  D8:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      There is no switch for most of its connections: the update check, rooms list and catalogue run at start, and the access
+      screen blocks the app until you share your laps and telemetry; to stop sharing you must delete your data, which locks
+      the app. Only the shared-paint downloads have a switch ("Bajar").
+    evidence: '`lab/evidence/pitbox-3.1.0/access.txt` (TEXTO_BORRAR, TEXTO_TELEMETRIA), `lab/results/pitbox-3.0.4/pitbox-app-windows/network.txt`, `lab/evidence/pitbox-3.1.0/paints.txt` (`ajustes_pinturas`).'
+  D9:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      You need a Steam account and a Discord account linked to it, and must stay in Pitbox's Discord server; signing in creates
+      your rider profile on its server.
+    evidence: '`lab/evidence/pitbox-3.1.0/access.txt` (lines 1 to 10); `lab/evidence/pitbox-3.1.0/sends.txt` (line 13, `POST /v1/piloto`, and lines 61 to 63, the same profile on any PC).'
+  D10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The plugins share nothing with other programs: no shared memory, socket or pipe. They write their laps, telemetry and
+      settings as files in the game's folders, which the app reads.
+    evidence: '`lab/evidence/pitbox-3.1.0/imports-absent.txt`, `lab/evidence/pitbox-3.1.0/strings-plugins.txt`.'
+  D11:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Signing in with Steam and linking Discord open their pages in your default browser (`webbrowser.open`), which
+      returns to a port on `127.0.0.1`; its window doesn't load them. It shows no payment page; the Ko-fi link opens in the
+      browser too.
+    evidence: '`lab/evidence/pitbox-3.1.0/signin.txt`, `lab/evidence/pitbox-3.1.0/servers.txt`, `lab/evidence/pitbox-3.1.0/money.txt`.'
+  G1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The plugins run only because the game loads them; the app imports nothing that writes into another process.
+    evidence: '`lab/evidence/pitbox-3.1.0/imports-absent.txt`, `lab/evidence/pitbox-3.1.0/processes.txt`.'
+  G2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No change to the game's code or memory found. The plugins' only memory-protection calls sit in their compiler runtime's
+      start-up fix-up (beside its "pseudo relocation" messages), and the test host found every OpenGL pointer it checks in the
+      game and in the bystander plugin untouched.
+    evidence: >-
+      `lab/evidence/pitbox-3.1.0/vp-hud.txt`, `lab/evidence/pitbox-3.1.0/vp-assistant.txt`;
+      `lab/results/pitbox-3.0.4/both-crash-helmet-windows/host.log`, `lab/results/pitbox-3.0.4/hud-keys-windows/host.log`.
+  G3:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It changes nothing in the game's code or memory (G2), so nothing online either: the plugins draw a HUD and a panel and
+      read the game's data through the plugin interface. Not seen on a server (see Limits).
+    evidence: '`lab/results/pitbox-3.0.4/hud-keys-windows/host.log`, `lab/results/pitbox-3.0.4/assistant-keys-windows/host.log`.'
+  G4:
+    verdict: 'No'
+    mark: good
+    text: >-
+      None found: the plugins import nothing that reads another process or the game's modules, and nothing in their text points
+      at the game's memory.
+    evidence: '`lab/evidence/pitbox-3.1.0/imports-absent.txt`, `lab/evidence/pitbox-3.1.0/strings-plugins.txt`.'
+  G5:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The plugins read their keys (F6 and Ctrl for the HUD; F8, F7, arrows and Enter for the Setup Assistant) without taking
+      them from the game; nothing imports a function that presses keys or hooks input.
+    evidence: '`lab/evidence/pitbox-3.1.0/keys.txt`, `lab/evidence/pitbox-3.1.0/imports-absent.txt`, `lab/evidence/pitbox-3.1.0/processes.txt`.'
+  G6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It touches no other plugin or tool: "Mis mods" refuses paths in the game folder and `plugins`, and the installer replaces
+      only its own two plugins.
+    evidence: '`lab/evidence/pitbox-3.1.0/deletes.txt` (mis_mods.py lines 49 and 488 to 500), `lab/evidence/pitbox-3.1.0/install.txt`.'
+  G7:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Both plugins read keys with GetAsyncKeyState only after checking that the window in front belongs to the game's own
+      process (GetForegroundWindow, GetWindowThreadProcessId, GetCurrentProcessId).
+    evidence: >-
+      `lab/evidence/pitbox-3.1.0/keys.txt`, `lab/evidence/pitbox-3.1.0/asistente_reglaje64.dlo.180003ab6-180003b16.txt`,
+      `lab/evidence/pitbox-3.1.0/gpbmods_hud64.dlo.180002900-180002a24.txt`.
+  G8:
+    verdict: 'No'
+    mark: good
+    text: Neither plugin imports an exception or crash handler function.
+    evidence: '`lab/evidence/pitbox-3.1.0/imports-absent.txt`; the crash case ended cleanly (`lab/results/pitbox-3.0.4/both-crash-helmet-windows/host.log`).'
+  G9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Nothing is added to Windows start-up; it writes no registry value and no Startup-folder entry, only a desktop shortcut.
+    evidence: '`lab/evidence/pitbox-3.1.0/registry.txt`, `lab/results/pitbox-3.0.4/pitbox-app-windows/outside.txt`.'
+  G10:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      The app is a separate program (the bundled Python with a WebView2 window), and it starts the game, the game's dedicated
+      server and Steam when you ask.
+    evidence: '`lab/results/pitbox-3.0.4/pitbox-app-windows/procmon.txt`, `lab/evidence/pitbox-3.1.0/processes.txt`.'
+  G11:
+    verdict: 'Yes'
+    mark: note
+    text: '`gpbmods_hud64.dlo` and `asistente_reglaje64.dlo` are game plugins that the game loads from `plugins`.'
+    evidence: '`lab/evidence/pitbox-3.1.0/gpbmods_hud64.dlo.objdump-p.txt` (exports); `lab/results/pitbox-3.0.4/ride-hud-windows/loaded.txt`.'
+  G12:
+    verdict: 'No'
+    mark: good
+    text: No integrity, version, licence or anti-cheat check was found being got around.
+    evidence: '`lab/evidence/pitbox-3.1.0/imports-absent.txt`, `lab/evidence/pitbox-3.1.0/graphics.txt`, `lab/evidence/pitbox-3.1.0/content.txt`.'
+  C1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It decrypts no creator's content: of an encrypted `.pkz` it reads only the header or the readable `.ini` some keep at
+      the end, and its physics editor refuses encrypted bikes. (Downloads from MEGA are decrypted with the key in the link,
+      as MEGA serves every file.)
+    evidence: '`lab/evidence/pitbox-3.1.0/content.txt`.'
+  C2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It takes no copy of a model or texture out of anyone's mod; its physics editor works on a copy of a bike's readable
+      files, never the encrypted ones. The shared paints it saves are the `.pnt` files other riders uploaded as they are,
+      like a mod you download.
+    evidence: '`lab/evidence/pitbox-3.1.0/content.txt` (fisicas_moto.py lines 14 to 19), `lab/evidence/pitbox-3.1.0/paints.txt`.'
+  C3:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It removes no protection: a paint is shared only if it is a well-formed unencrypted `.pnt` loose in your mods folder
+      ("Está cifrada o no es un .pnt: no se puede compartir"), never one from inside a `.pkz`; besides that it uploads your
+      laps, telemetry, setups you choose to share and the setting ranges of encrypted bikes.
+    evidence: '`lab/evidence/pitbox-3.1.0/paints.txt` (`candidatas`, `estructura_valida`), `lab/evidence/pitbox-3.1.0/sends.txt`, `lab/evidence/pitbox-3.1.0/limits.txt`.'
+  C4:
+    verdict: Partly
+    mark: note
+    text: >-
+      It ships the licences of Python, 7-Zip, its two fonts (OFL) and each Python library (in their `.dist-info`
+      folders), and its page names pywebview. The runtime built into the plugins isn't named.
+    evidence: '`lab/evidence/pitbox-3.1.0/thirdparty.txt`, `lab/evidence/pitbox-3.1.0/vp-hud.txt`, `lab/evidence/pitbox-3.1.0/assets.txt`.'
+  C5:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It opens installed mods to list them (bike `.ini` files, `.pkz` headers and tails), lets you edit readable bike physics
+      files on a copy, copies two fonts from the game's `ui.pkz` for its Setup Assistant, and reads the structure of the paints
+      your profile uses to offer them for sharing.
+    evidence: '`lab/evidence/pitbox-3.1.0/content.txt`, `lab/evidence/pitbox-3.1.0/install.txt` (`extraer_fuentes`), `lab/evidence/pitbox-3.1.0/paints.txt` (`candidatas`).'
+  T1:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      The app's own code ships as Python source in the release, but its repository holds only a README. Prebuilt program
+      files: `gpbmods_hud64.dlo` and `asistente_reglaje64.dlo` (PE32+ DLLs, no public source); `7z.exe` and `7z.dll` (7-Zip
+      25.01); Python 3.12's embeddable runtime; the native parts of pycryptodome 4.1.0, cffi 2.1.1, charset_normalizer 3.5.2,
+      pythonnet 3.2.1 and clr_loader 0.3.1 (named open-source projects); Microsoft's WebView2 files (part of the WebView2
+      runtime the app runs on).
+    evidence: '`file` on each (`lab/evidence/pitbox-3.1.0/file.txt`), `lab/evidence/pitbox-3.1.0/thirdparty.txt`; [the repository at the tag](https://github.com/cristianboni22/pitbox/tree/dc05ea0caf9d89b36ea6b23bb50c9ae2b33f5ac3).'
+  T2:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      Its docs describe riskier behaviour than the code has: its README says "Pitbox updates itself when you open it"; the code asks first and installs only on your click (P2). See
+      "What it says vs what it does".
+    evidence: '`lab/evidence/pitbox-3.1.0/readme-claims.txt`, `lab/evidence/pitbox-3.1.0/updater.txt`.'
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: The packages are uploaded to the GitHub release; there is no public source or build to tie them to.
+    evidence: '[the repository at the tag](https://github.com/cristianboni22/pitbox/tree/dc05ea0caf9d89b36ea6b23bb50c9ae2b33f5ac3) (README.md only).'
+  T4:
+    verdict: 'No'
+    mark: concern
+    text: There is no public source for the plugins or build files for the packages to rebuild from.
+    evidence: '[the repository at the tag](https://github.com/cristianboni22/pitbox/tree/dc05ea0caf9d89b36ea6b23bb50c9ae2b33f5ac3).'
+  T5:
+    verdict: 'No'
+    mark: note
+    text: The repository's history is one commit with the README; the app shows release notes ("Novedades").
+    evidence: '[the commit](https://github.com/cristianboni22/pitbox/commit/dc05ea0caf9d89b36ea6b23bb50c9ae2b33f5ac3).'
+  T6:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      The Linux package installs its libraries with pip at ranges, not exact versions (`requests>=2.31`, `pycryptodome>=3.20`,
+      `pywebview>=5`); the Windows package ships one exact version of each.
+    evidence: '`lab/evidence/pitbox-3.1.0/thirdparty.txt`.'
+  T7:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      No licence in the repository or the packages; the README says only "Files are provided as is, without warranty".
+    evidence: '`lab/evidence/pitbox-3.1.0/readme-claims.txt`, `lab/evidence/pitbox-3.1.0/file.txt`.'
+  M1:
+    verdict: 'No'
+    mark: good
+    text: Free to download and use; it asks for no payment or key.
+    evidence: '`lab/evidence/pitbox-3.1.0/money.txt`.'
+  M2:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sold; the only payment link is the Ko-fi donation page.
+    evidence: '`lab/evidence/pitbox-3.1.0/money.txt`.'
+  M3:
+    verdict: 'Yes'
+    mark: note
+    text: Its README and the app's "Comunidad" screen link to the author's Ko-fi page ("buy me a coffee").
+    evidence: '`lab/evidence/pitbox-3.1.0/money.txt`, `lab/evidence/pitbox-3.1.0/readme-claims.txt`.'
+history:
+  - date: 6 Dec 2026
+    change: First card, for 3.1.0.

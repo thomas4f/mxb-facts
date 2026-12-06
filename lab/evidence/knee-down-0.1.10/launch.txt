@@ -1,0 +1,34 @@
+$ grep -nE 'PRACTICE_LAUNCH_ARGS =|GAME_PROCESS_NAME =|PRACTICE_INI_FILENAME =' asar/out/main/index.js; awk -v n='writePracticeIni' '$0 ~ "^(async )?function "n"\\(" {p=1} p {print NR": "$0} p && /^}$/ {exit}' asar/out/main/index.js; awk -v n='launch' '$0 ~ "^(async )?function "n"\\(" {p=1} p {print NR": "$0} p && /^}$/ {exit}' asar/out/main/index.js; awk -v n='checkIsRunning' '$0 ~ "^(async )?function "n"\\(" {p=1} p {print NR": "$0} p && /^}$/ {exit}' asar/out/main/index.js; grep -nE 'await launch\(steamExe' asar/out/main/index.js
+23:const GAME_PROCESS_NAME = "gpbikes.exe";
+24:const PRACTICE_LAUNCH_ARGS = "-testing -set params practice.ini";
+5829:const PRACTICE_INI_FILENAME = "practice.ini";
+5916: function writePracticeIni(gamePath) {
+5917:   fs.writeFileSync(path.join(gamePath, PRACTICE_INI_FILENAME), `${buildPracticeIni()}
+5918: `, "utf-8");
+5919: }
+6306: async function launch(steamExe, appId, args) {
+6307:   const launchArgs = ["-applaunch", appId, ...args.split(/\s+/).filter((arg) => arg.length > 0)];
+6308:   const { stdout, stderr } = await execFileAsync(steamExe, launchArgs);
+6309:   if (stderr) console.log("Launch stderr:", stderr.trim());
+6310:   return stdout;
+6311: }
+6312: async function checkIsRunning() {
+6313:   const target = GAME_PROCESS_NAME.toLowerCase();
+6314:   try {
+6315:     const { stdout } = await execFileAsync(
+6316:       "tasklist",
+6317:       ["/FI", `IMAGENAME eq ${GAME_PROCESS_NAME}`, "/FO", "CSV", "/NH"],
+6318:       { windowsHide: true }
+6319:     );
+6320:     return stdout.toString().toLowerCase().includes(target);
+6321:   } catch {
+6322:     try {
+6323:       const { stdout } = await execFileAsync("tasklist", [], { windowsHide: true });
+6324:       return stdout.toString().toLowerCase().includes(target);
+6325:     } catch {
+6326:       return false;
+6327:     }
+6328:   }
+6329: }
+6406:  await launch(steamExe, GAME_APP_ID, PRACTICE_LAUNCH_ARGS);
+(exit 0)

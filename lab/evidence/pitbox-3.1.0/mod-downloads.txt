@@ -1,0 +1,104 @@
+$ sed -n '390,391p;407,424p;438,452p' win/Pitbox/gpbmods/engine.py; grep -n 'confirm_downloads = True' win/Pitbox/gpbmods/webapp.py; grep -n -iE 'sha256|hashlib|digest' win/Pitbox/gpbmods/engine.py win/Pitbox/gpbmods/catalog.py win/Pitbox/gpbmods/hosts/*.py; echo '== mods_pitbox.py'; sed -n '386,392p;518,535p' win/Pitbox/gpbmods/mods_pitbox.py; echo '== https and unpacking'; grep -n 'https\?://' win/Pitbox/gpbmods/hosts/*.py; sed -n '119,142p' win/Pitbox/gpbmods/archive.py; sed -n '506,515p;581,582p' win/Pitbox/gpbmods/engine.py
+    def _get_files(self, query: str, post: Post, answers: dict[str, Any]) -> list[Path] | Result:
+        if answers.get("browser_opened"):
+        self._used_local = False
+        local = self._local_archive(query, post)
+        if local:
+            self._used_local = True
+            self.log(_t("Usando el archivo que ya tienes: {archivo}", archivo=local.name))
+            return [local]
+
+        self.log(_t("Abriendo {enlace}", enlace=post.link))
+        page = self.fetch_html(post.link)
+        # con varios archivos en la ficha (Lusail de día y de noche), primero el que encaja con lo que se busca
+        # (si fallan los de ese archivo, error: nunca otro archivo de la misma ficha en su lugar)
+        links = catalog.enlaces_para(catalog.download_links(page), query)
+        if not links:
+            return Result("error", _t("La página {enlace} no tiene enlaces de descarga.", enlace=post.link))
+        if self.confirm_downloads and not answers.get("_confirmado"):
+            return Result(
+                "needs_answer",
+                _t("¿Descargar «{titulo}»?", titulo=post.title),
+                            "post_id": post.id,
+                        },
+                    },
+                ),
+            )
+        errors = []
+        manual = None
+        for link in links:
+            self.log(_t("Descargando desde {servicio}…", servicio=link.host))
+            try:
+                return self.downloader(link.url, self.paths.downloads_dir, self.progress)
+            except hosts.UnsupportedHost:
+                manual = manual or link.url
+            except hosts.DownloadError as e:
+                errors.append(f"{link.host}: {e}")
+194:        self._engine.confirm_downloads = True
+497:        self._engine.confirm_downloads = True
+== mods_pitbox.py
+
+def limpiar_mod(m) -> dict | None:
+    """Un mod del servidor con solo lo esperado (el texto se escapa en la página con esc())."""
+    if not isinstance(m, dict) or not _int(m.get("id")) or m.get("categoria") not in CATEGORIAS:
+        return None
+    sha = m.get("sha256")
+    if not (isinstance(sha, str) and re.fullmatch(r"[0-9a-f]{64}", sha)):
+        raise ModsPitboxError(motivo)
+    carpeta.mkdir(parents=True, exist_ok=True)
+    try:
+        archivos = descargador(mod["enlace"], carpeta, progreso, max_bytes=_int(mod.get("tam")) or 1)
+    except hosts.EnlaceRoto as e:
+        avisar_roto(mod["id"], mod.get("revision") or 1)
+        raise EnlaceRotoError(_t(YA_NO_EXISTE)) from e
+    except hosts.DownloadError as e:
+        raise ModsPitboxError(_t("No se pudo descargar: {errores}", errores=e)) from e
+    archivos = [Path(a) for a in archivos]
+    if len(archivos) != 1 or not archivos[0].is_file():
+        for a in archivos:
+            Path(a).unlink(missing_ok=True) if Path(a).is_file() else None
+        raise ModsPitboxError(_t(CAMBIADO))
+    f = archivos[0]
+    if f.stat().st_size != mod.get("tam") or sha256_de(f) != mod.get("sha256"):
+        f.unlink(missing_ok=True)
+        raise ModsPitboxError(_t(CAMBIADO))
+== https and unpacking
+win/Pitbox/gpbmods/hosts/gdrive.py:8:DOWNLOAD = "https://drive.usercontent.google.com/download"
+win/Pitbox/gpbmods/hosts/mega.py:16:API = "https://g.api.mega.co.nz/cs"
+def extract(archive: Path, dest: Path, sevenzip: Path) -> None:
+    comprobar_tamano(archive, dest, sevenzip)
+    dest.mkdir(parents=True, exist_ok=True)
+    proc = subprocess.run(
+        [str(sevenzip), "x", "-y", "-sccUTF-8", f"-o{dest}", str(archive)],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        creationflags=_sin_ventana(),
+    )
+    if proc.returncode != 0:
+        raise ArchiveError(_t("No se pudo descomprimir {archivo}: {error}", archivo=archive.name, error=proc.stderr.strip()[-300:]))
+    comprobar_sin_enlaces(dest)
+
+
+def comprobar_sin_enlaces(carpeta: Path) -> None:
+    """Lo descomprimido no puede traer enlaces simbólicos, uniones (junction) ni otros puntos de reanálisis de
+    Windows: al instalar llevarían a otro sitio (fuera de la carpeta de mods). Si hay alguno, ArchiveError."""
+    for raiz, dirs, nombres in os.walk(carpeta, followlinks=False):
+        for nombre in dirs + nombres:
+            ruta = os.path.join(raiz, nombre)
+            if es_enlace(ruta):
+                raise ArchiveError(_t("El archivo trae un enlace a otra carpeta ({ruta}): no se instala.",
+            conflicts = [it for it in items if self._dest(it).exists() and id(it) not in sonidos]
+            if conflicts and not answers.get("overwrite"):
+                names = ", ".join(f"{it.kind}/{it.name}" for it in conflicts)
+                return Result(
+                    "needs_answer",
+                    _t("Ya existe: {mods}", mods=names),
+                    question=Question(
+                        "overwrite",
+                        _t("Ya tienes {mods}. ¿Reemplazarlo por la versión descargada?", mods=names),
+                        [_t("Reemplazar"), _t("Cancelar")],
+    def _dest(self, item: Item) -> Path:
+        return self.paths.mods_dir / item.kind / item.name
+(exit 0)
