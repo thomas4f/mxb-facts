@@ -1,6 +1,6 @@
 tool: HoleShot HUD
 version: 0.24.2
-asked: v5
+asked: v8
 summary: >-
   A transparent HUD window (standings, relative, map, radar, lap times and more) that draws on top of MX Bikes from data its
   game plugin shares, with an installer that puts the plugin in the game. Its source is on GitHub under the MIT licence, the
@@ -243,6 +243,10 @@ sections:
               What the plugin shares while the program reads it, and what the program does when it finds the game (copying the
               plugin, the pitboard override, the menu files), rest on the source.
             questions: [P7, D10, G3, G5, G7]
+          - text: >-
+              The MyMXB tab wasn't opened: mymxb.com refused this analysis's requests, so which sign-in or payment pages mymxb.com
+              links to, and whether its own sign-in goes through Steam, wasn't seen; D11 rests on the source.
+            questions: [D11]
           - text: >-
               No key was pressed and no setting was changed in the program: the settings window, Feedback, the Profile tabs, the
               Systems widget, "Browser Source", "MX Bikes menus", the Pit Board widget, "Check for updates" and "Update
@@ -516,6 +520,20 @@ answers:
       [mxbo_shm.h lines 164-165](https://github.com/LeadingTrendTechnologies/HoleshotHUD/blob/5f4905e94f2423cc67c79a4bf7b684c31dd13cf7/src/shm/mxbo_shm.h#L164-L165),
       [shm_writer.cpp lines 30-124](https://github.com/LeadingTrendTechnologies/HoleshotHUD/blob/5f4905e94f2423cc67c79a4bf7b684c31dd13cf7/src/shm_writer.cpp#L30-L124);
       `lab/evidence/holeshot-0.24.2/src-shm.txt`, `lab/evidence/holeshot-0.24.2/imports-dlo.txt`.
+  D11:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      Its Profile → MyMXB tab opens mymxb.com in a WebView2 window inside the program, and lets any page of `mymxb.com`,
+      `steamcommunity.com` or `steampowered.com` open there too, Steam's sign-in and store pages included; other links go to
+      your browser. Into every page it shows, it adds its own scripts: one reads the page's text to tell when it has loaded,
+      one hides and removes ad slots, and one catches link clicks and form sends that lead elsewhere. No script reads what you
+      type or the site's cookies; the sites' cookies stay in its own `WebView2MyMxb` folder. Whether mymxb.com's own sign-in
+      goes through Steam wasn't seen (Limits).
+    evidence: >-
+      [mymxb.rs lines 47-69](https://github.com/LeadingTrendTechnologies/HoleshotHUD/blob/5f4905e94f2423cc67c79a4bf7b684c31dd13cf7/overlay/src/settings/mymxb.rs#L47-L69), [mymxb.rs lines 71-184](https://github.com/LeadingTrendTechnologies/HoleshotHUD/blob/5f4905e94f2423cc67c79a4bf7b684c31dd13cf7/overlay/src/settings/mymxb.rs#L71-L184),
+      [mymxb.rs lines 186-245](https://github.com/LeadingTrendTechnologies/HoleshotHUD/blob/5f4905e94f2423cc67c79a4bf7b684c31dd13cf7/overlay/src/settings/mymxb.rs#L186-L245), [mymxb.rs lines 401-458](https://github.com/LeadingTrendTechnologies/HoleshotHUD/blob/5f4905e94f2423cc67c79a4bf7b684c31dd13cf7/overlay/src/settings/mymxb.rs#L401-L458),
+      [mymxb.rs lines 490-512](https://github.com/LeadingTrendTechnologies/HoleshotHUD/blob/5f4905e94f2423cc67c79a4bf7b684c31dd13cf7/overlay/src/settings/mymxb.rs#L490-L512), [mymxb.rs lines 585-589](https://github.com/LeadingTrendTechnologies/HoleshotHUD/blob/5f4905e94f2423cc67c79a4bf7b684c31dd13cf7/overlay/src/settings/mymxb.rs#L585-L589).
   G1:
     verdict: 'No'
     mark: good
@@ -647,6 +665,13 @@ answers:
     text: >-
       It opens no one's mods, paints, tracks or models; it gets the track's shape through the plugin interface.
     evidence: '[plugin.cpp lines 413-426](https://github.com/LeadingTrendTechnologies/HoleshotHUD/blob/5f4905e94f2423cc67c79a4bf7b684c31dd13cf7/src/plugin.cpp#L413-L426); `lab/evidence/holeshot-0.24.2/imports-dlo.txt`.'
+  C6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It uploads no one's mods or files: what it sends is your Feedback message with its own race log (D2), and the MyMXB tab
+      only shows the site.
+    evidence: '`lab/evidence/holeshot-0.24.2/src-feedback.txt`, `lab/evidence/holeshot-0.24.2/src-network.txt`, `lab/evidence/holeshot-0.24.2/src-mymxb.txt`.'
   T1:
     verdict: 'Yes'
     mark: good
@@ -724,3 +749,12 @@ history:
   - date: 29 Nov 2026
     change: >-
       C4 re-answered for rubric v5, which asks it more widely, from this card's evidence: Yes, Good. No score change.
+  - date: 6 Dec 2026
+    change: >-
+      P11 re-answered for rubric v6, which asks it more widely, from this card's evidence: Doesn't apply, as before. No score change.
+  - date: 6 Dec 2026
+    change: >-
+      D11 answered for rubric v7, from the source: Yes, Concern. The MyMXB tab lets Steam's sign-in and store pages open in its own window and runs its scripts on them. Score 97 → 82.
+  - date: 6 Dec 2026
+    change: >-
+      C6 answered for rubric v8, from this card's evidence: No, Good. No score change.
