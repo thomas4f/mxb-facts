@@ -1,0 +1,82 @@
+$ sed -n '/--- ENGLISH/,$p' MXB_Engine_Tyre_Damage_2.0.1/SECURITE_SECURITY.txt | cat -n
+     1	--- ENGLISH ----------------------------------------------------------------
+     2	
+     3	MOD FILES
+     4	- plugins\mxb_engine_damage.dlo: output plugin (damage, menu, widget,
+     5	  SetupPilot MX). Loaded by MX Bikes like all its plugins.
+     6	- plugins\mxb_engine_damage.dli: controller plugin. It takes over the role
+     7	  of the game's xinput64.dli (same "XInput 1..4" names, same data) and adds
+     8	  the power loss, brake and rumble effects of the damage.
+     9	- plugins\mxb_engine_damage_data: fonts, icons, sounds (no programs).
+    10	- INSTALL.bat / UNINSTALL.bat and tools\find_game.ps1: plain text, open
+    11	  them in Notepad to read every line.
+    12	
+    13	INTERNET: NONE
+    14	- The plugins use no Windows network function (no ws2_32, wininet,
+    15	  winhttp, urlmon). Nothing is sent, nothing is downloaded, no account, no
+    16	  automatic updates.
+    17	- The mod reads no credentials (Steam, passwords, accounts).
+    18	
+    19	REGISTRY AND WINDOWS
+    20	- The plugins neither read nor write the registry (no advapi32).
+    21	- tools\find_game.ps1 (run by INSTALL.bat and UNINSTALL.bat) only READS
+    22	  the Steam path in the registry to find MX Bikes. It writes nothing.
+    23	- No service, no driver, nothing at Windows startup, no program running
+    24	  next to the game. Administrator rights are not requested (only
+    25	  suggested if Windows refuses the copy).
+    26	
+    27	THE GAME
+    28	- No code injection, no reading or writing of the game's memory. The mod
+    29	  only uses PiBoSo's official plugin interface: it receives the telemetry
+    30	  of YOUR bike and draws on screen.
+    31	- The controller plugin only changes YOUR inputs before they reach the
+    32	  game (throttle cut when the engine or chain breaks, weaker brake when
+    33	  the brakes are worn). It does not touch other riders, the server or the
+    34	  game files.
+    35	- It bypasses no check (anti-cheat, version, Steam).
+    36	- Keyboard and mouse are read only while the MX Bikes window is in the
+    37	  foreground (menu keys).
+    38	
+    39	FILES WRITTEN
+    40	In the game folder (MX Bikes\plugins), by INSTALL.bat:
+    41	- copies of the mod files;
+    42	- the game's xinput64.dli renamed to xinput64.dli.off (put back by
+    43	  UNINSTALL.bat);
+    44	- removal of older versions of this mod and of the old suspension_lab.dlo
+    45	  (SetupPilot MX is now included).
+    46	On the Desktop, by INSTALL.bat: "SetupPilot MX - Analyseur.html" (a page
+    47	read in your browser, offline).
+    48	In Documents\PiBoSo\MX Bikes, by the mod in game:
+    49	- mxb_engine_damage.ini (settings), mxb_engine_damage_motos.ini (wear,
+    50	  hours and credits), mxb_engine_damage.log and
+    51	  mxb_engine_damage_manette.log (logs);
+    52	- suspension_lab\ (SetupPilot MX: config.ini, reglages.ini, reports,
+    53	  telemetry, historique.csv).
+    54	- _auto setups (SetupPilot MX, "Create _auto setups" option, on by
+    55	  default, can be turned off in the Suspension tab): a NEW .stp setup file
+    56	  named <setup>_autoN, next to your Garage setup. It never overwrites or
+    57	  changes your setups.
+    58	FILES READ
+    59	SetupPilot MX reads your own Garage setup files for the current bike
+    60	(Documents\PiBoSo\MX Bikes\profiles\<profile>\setups\...\*.stp) to show
+    61	the CURRENT values of the sheet. The mod does not read, copy or open other
+    62	authors' mods, paints or tracks.
+    63	
+    64	UNINSTALL
+    65	UNINSTALL.bat deletes the mod files in MX Bikes\plugins and puts
+    66	xinput64.dli back. It leaves your settings and reports in
+    67	Documents\PiBoSo\MX Bikes (delete them by hand if you wish), and the
+    68	analyzer on the Desktop.
+    69	
+    70	"SCARY" WINDOWS FUNCTIONS
+    71	The plugins' import list contains SuspendThread, Get/SetThreadContext,
+    72	VirtualProtect, OpenProcess... They do not come from the mod's code: they
+    73	are the MinGW compiler's standard libraries (threads, exceptions, program
+    74	loading), linked into the plugin so that no DLL needs installing. The
+    75	mod's code does not call them.
+    76	
+    77	SIGNING
+    78	The files are not digitally signed (a certificate costs money). To check
+    79	that your copy is the original, compare its hashes with SHA256SUMS.txt and
+    80	with the ones published on the mod page.
+(exit 0)
