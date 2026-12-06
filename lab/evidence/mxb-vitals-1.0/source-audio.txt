@@ -1,0 +1,26 @@
+$ cat -n MXB_Vitals_v1.0/source/vitals.c | sed -n '311,334p' | cut -c1-300
+   311	#ifdef _WIN32
+   312	#define NBUF 4
+   313	#define BUF_FRAMES 1024
+   314	static HANDLE g_thread=NULL; static volatile LONG g_audioRun=0; static int g_audioOk=0;
+   315	static DWORD WINAPI audio_thread(LPVOID p){
+   316	  HWAVEOUT h=NULL; WAVEFORMATEX wf; WAVEHDR hdr[NBUF]; static short data[NBUF][BUF_FRAMES*2]; int i; HANDLE ev; (void)p;
+   317	  memset(&wf,0,sizeof wf); wf.wFormatTag=WAVE_FORMAT_PCM; wf.nChannels=2; wf.nSamplesPerSec=SR; wf.wBitsPerSample=16; wf.nBlockAlign=4; wf.nAvgBytesPerSec=SR*4;
+   318	  ev=CreateEventA(NULL,FALSE,FALSE,NULL);
+   319	  if(!ev || waveOutOpen(&h,WAVE_MAPPER,&wf,(DWORD_PTR)ev,0,CALLBACK_EVENT)!=MMSYSERR_NOERROR){ g_audioOk=-1; if(ev) CloseHandle(ev); return 0; }
+   320	  g_audioOk=1; memset(hdr,0,sizeof hdr);
+   321	  for(i=0;i<NBUF;i++){ hdr[i].lpData=(LPSTR)data[i]; hdr[i].dwBufferLength=BUF_FRAMES*4; waveOutPrepareHeader(h,&hdr[i],sizeof(WAVEHDR)); hdr[i].dwFlags|=WHDR_DONE; }
+   322	  while(g_audioRun){
+   323	    for(i=0;i<NBUF;i++) if(hdr[i].dwFlags&WHDR_DONE){ hdr[i].dwFlags&=~WHDR_DONE; synth_render(data[i],BUF_FRAMES); waveOutWrite(h,&hdr[i],sizeof(WAVEHDR)); }
+   324	    WaitForSingleObject(ev,50);
+   325	  }
+   326	  waveOutReset(h); for(i=0;i<NBUF;i++) waveOutUnprepareHeader(h,&hdr[i],sizeof(WAVEHDR)); waveOutClose(h); CloseHandle(ev); return 0;
+   327	}
+   328	static void audio_start(void){ if(g_thread) return; synth_init(); g_audioRun=1; g_thread=CreateThread(NULL,0,audio_thread,NULL,0,NULL); }
+   329	static void audio_stop(void){ if(!g_thread) return; g_audioRun=0; WaitForSingleObject(g_thread,1500); CloseHandle(g_thread); g_thread=NULL; }
+   330	#else
+   331	static int g_audioOk=1;
+   332	static void audio_start(void){ synth_init(); }
+   333	static void audio_stop(void){}
+   334	#endif
+(exit 0)

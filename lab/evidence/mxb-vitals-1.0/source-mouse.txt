@@ -1,0 +1,18 @@
+$ cat -n MXB_Vitals_v1.0/source/vitals.c | sed -n '414,429p' | cut -c1-320
+   414	#define PANEL_PADY (0.008f*c_size)
+   415	static int g_dragging=0; static float g_dragDX=0, g_dragDY=0, g_mx=-1, g_my=-1; static int g_rdown=0, g_haveMouse=0;
+   416	#ifdef _WIN32
+   417	static int mouse_read(void){ HWND w=GetForegroundWindow(); DWORD pid=0; POINT p; RECT rc; if(!w) return 0; GetWindowThreadProcessId(w,&pid); if(pid!=GetCurrentProcessId()) return 0;
+   418	  if(!GetCursorPos(&p) || !ScreenToClient(w,&p) || !GetClientRect(w,&rc) || rc.right<=0 || rc.bottom<=0) return 0;
+   419	  g_mx=(float)p.x/(float)rc.right; g_my=(float)p.y/(float)rc.bottom; g_rdown=(GetAsyncKeyState(VK_RBUTTON)&0x8000)?1:0; return 1; }
+   420	#else
+   421	static int t_mouse=0; static float t_mx=0,t_my=0; static int t_rdown=0;
+   422	static int mouse_read(void){ if(!t_mouse) return 0; g_mx=t_mx; g_my=t_my; g_rdown=t_rdown; return 1; }
+   423	#endif
+   424	static void drag_update(void){                       /* hold the right mouse button on the display and move it. It stays where you let go */
+   425	  g_haveMouse=mouse_read(); if(!g_haveMouse){ if(g_dragging){ g_dragging=0; save_xy(); } return; }
+   426	  if(g_rdown && !g_dragging && g_mx>=c_x-PANEL_PADX && g_mx<=c_x+PANEL_W+PANEL_PADX && g_my>=c_y-PANEL_PADY && g_my<=c_y+PANEL_H){ g_dragging=1; g_dragDX=g_mx-c_x; g_dragDY=g_my-c_y; }
+   427	  if(g_dragging){ if(g_rdown){ c_x=clampf(g_mx-g_dragDX,PANEL_PADX,1.0f-PANEL_W-PANEL_PADX); c_y=clampf(g_my-g_dragDY,PANEL_PADY,1.0f-PANEL_H); }
+   428	    else { g_dragging=0; save_xy(); logf_("display moved to x=%.3f y=%.3f",c_x,c_y); } }
+   429	}
+(exit 0)

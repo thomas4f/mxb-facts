@@ -1,0 +1,10 @@
+$ cat -n MXB_Vitals_v1.0/source/vitals.c | sed -n '509,516p' | cut -c1-320
+   509	}
+   510	typedef struct { int m_iRaceNum; float m_fPosX,m_fPosY,m_fPosZ; float m_fYaw; float m_fTrackPos; int m_iCrashed; } SPluginsRaceTrackPosition_t;
+   511	EXPORT void RaceTrackPosition(int _iNumVehicles,void *_pArray,int _iElemSize){
+   512	  int i,me=-1; float best=1e9f, meD=1e9f; if(!_pArray || _iElemSize<(int)sizeof(SPluginsRaceTrackPosition_t) || _iNumVehicles<=0) return; if(_iNumVehicles>100) _iNumVehicles=100;
+   513	  for(i=0;i<_iNumVehicles;i++){ SPluginsRaceTrackPosition_t *p=(SPluginsRaceTrackPosition_t*)((char*)_pArray+(size_t)i*(size_t)_iElemSize); float dx=p->m_fPosX-g_myX, dy=p->m_fPosY-g_myY, dz=p->m_fPosZ-g_myZ, dd=dx*dx+dy*dy+dz*dz; if(dd<meD){ meD=dd; me=i; } }
+   514	  if(me<0 || meD>16.0f){ g_others=0; g_battleRaw=0; g_battleAt=now_ms(); return; }                                    /* cannot tell which one is you: no battle */
+   515	  for(i=0;i<_iNumVehicles;i++){ SPluginsRaceTrackPosition_t *p=(SPluginsRaceTrackPosition_t*)((char*)_pArray+(size_t)i*(size_t)_iElemSize); float dx,dy,dz,dd; if(i==me || p->m_iCrashed) continue; dx=p->m_fPosX-g_myX; dy=p->m_fPosY-g_myY; dz=p->m_fPosZ-g_myZ; dd=dx*dx+dy*dy+dz*dz; if(dd<best) best=dd; }
+   516	  g_others=_iNumVehicles-1; g_battleRaw=(best<1e8f)?(1.0f-smooth01(6.0f,24.0f,(float)sqrt(best))):0.0f; g_battleAt=now_ms();      /* full within 6 metres, nothing beyond 24 */
+(exit 0)

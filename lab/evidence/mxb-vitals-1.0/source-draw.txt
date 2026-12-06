@@ -1,0 +1,27 @@
+$ cat -n MXB_Vitals_v1.0/source/vitals.c | sed -n '517,532p;430,438p' | cut -c1-260
+   430	static void build_display(void){
+   431	  unsigned long long t=now_ms(); float s=c_size, x, y, h=0.030f*s, beat, hs, lh=0.0140f*s, bh=0.015f*s, w; int bpm=(int)(B.hr+0.5f), pr,pg,pb; unsigned int white=rgba(245,245,245,235), label=rgba(225,225,225,225);
+   432	  g_nq=0; if(!B.onTrack) return;
+   433	  if(c_crash_haze && B.dim>0.02f) rect(0,0,1,1,rgba(196,202,208,(int)(B.dim*62)));                   /* dazed: a milky haze that washes the picture out */
+   434	  if(c_crash_dim && B.dim>0.02f){ rect(0,0,1,1,rgba(0,0,0,(int)(B.dim*(c_crash_haze?140:175)))); edge_frame(0.26f,0,0,0,B.dim*0.60f,10); }
+   435	  if(c_hit_flash && B.flash>0.02f) rect(0,0,1,1,rgba(255,255,255,(int)(B.flash*130.0f)));
+   436	  if(c_fog && B.fog>0.03f) edge_frame(0.10f+0.20f*B.fog,225,232,238,B.fog*0.42f,14);
+   437	  if(!c_display) return;
+   438	  drag_update(); c_x=clampf(c_x,PANEL_PADX+0.002f,1.0f-PANEL_W-PANEL_PADX); c_y=clampf(c_y,PANEL_PADY,1.0f-PANEL_H); x=c_x; y=c_y; w=PANEL_W;
+   517	}
+   518	EXPORT int DrawInit(int *_piNumSprites,char **_pszSpriteName,int *_piNumFonts,char **_pszFontName){
+   519	  if(_piNumSprites) *_piNumSprites=0;
+   520	  if(_pszSpriteName) *_pszSpriteName=g_empty;
+   521	  if(_piNumFonts) *_piNumFonts=0;
+   522	  if(_pszFontName) *_pszFontName=g_empty;
+   523	  return 0;
+   524	}
+   525	EXPORT void Draw(int _iState,int *_piNumQuads,void **_ppQuad,int *_piNumString,void **_ppString){
+   526	  if(_piNumString) *_piNumString=0;
+   527	  if(_ppString) *_ppString=NULL;
+   528	  if(_iState==0) build_display(); else g_nq=0;                    /* only while you are riding */
+   529	  if(B.onTrack && g_lastTel && now_ms()-g_lastTel>400ULL) a_active=0;   /* no telemetry: paused or in a menu, so the rider goes quiet */
+   530	  if(_piNumQuads) *_piNumQuads=g_nq;
+   531	  if(_ppQuad) *_ppQuad=g_quads;
+   532	}
+(exit 0)
