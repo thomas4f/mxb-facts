@@ -24,7 +24,7 @@ Most players won't read every question, so each card starts with ten key questio
 | K3 | Can it delete or change files that aren't its own? | Touches other files? | P4, P6, P7 | Strongest |
 | K4 | Does it send data about you? | Sends your data? | D2, D3 | Strongest |
 | K5 | Does it change the game, or get around one of its checks? | Changes the game? | G1, G2, G3, G12 | Strongest |
-| K6 | Does it unlock, copy or share other people's content? | Uses others' content? | C1, C2, C3 | Strongest |
+| K6 | Does it unlock, copy or share other people's content? | Uses others' content? | C1, C2, C3, C6 | Strongest |
 | K7 | Is the source code public? | Open source? | T1 | Strongest |
 | K8 | Does it do what its docs say? | Does what it says? | T2 | Strongest |
 | K9 | Can you check the download is the real one? | Download checkable? | P5, T3, T4 | Best |
@@ -107,6 +107,7 @@ Areas, and the questions within each area, are listed most critical first: what 
 | C3 | Creators' content | Does it share other people's content with the protection removed? | Concern | Good | Note |
 | C4 | Creators' content | Does it credit the third-party code and assets it ships? (rubric v5 widened it from code to assets) | Good | Note | Note |
 | C5 | Creators' content | Does it open other people's mods, paints, tracks or models (files, or the game's copy outside the plugin interface)? | Note | Good | None |
+| C6 | Creators' content | Does it upload other people's mods, paints or other files as they are, for other players to download, instead of linking to where their creator offers them? (added in rubric v8) | Concern; Note if only on request | Good | None |
 | T1 | Transparency | Is the full source of the analysed release public? | Good | Concern | None |
 | T2 | Transparency | Do its docs say something its code doesn't do, on a point these questions ask about? | Concern; Note if each such line describes riskier behaviour than the code has | Good | None |
 | T3 | Transparency | Are the releases built by CI from a public tag? | Good | Concern | Note |
@@ -171,6 +172,7 @@ The front page shows each tool as a row of tags instead of its ten answers, so a
 | C1 | Yes | Decrypts protected content | Critical | key-round | It removes the protection creators put on their models or textures. |
 | C2 | Yes | Copies others' content | Critical | copy | It saves copies of other creators' models or textures as files on your PC. |
 | C3 | Yes | Shares unprotected content | Critical | lock-open | It shares other creators' content with its protection removed. |
+| C6 | Yes | Re-uploads others' content | Critical | cloud-upload | It uploads other people's mods, paints or files for other players to download, instead of pointing them to where the creator offers them; nothing asks the creator. |
 | T7 | No | No open-source licence (not when T1 is No) | Critical | scale | There is no open-source licence, so others may not be allowed to fix, fork or keep it alive if the author stops. |
 | T1 | No | Closed source | Critical | file-lock | The source isn't public, so nobody outside can read it; the card relies on what the release files show. |
 | T2 | Yes | Docs contradict code | Critical | book-x | Its docs describe something its code doesn't do, on a point these questions ask about, so the docs aren't a reliable guide there. |
