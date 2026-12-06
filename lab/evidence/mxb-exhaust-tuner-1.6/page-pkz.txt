@@ -1,0 +1,11 @@
+$ grep -nE 'readZipText|locked|flags&1' tuner.html | cut -c1-300
+392:async function readZipText(ab,wantRe){    /* .pkz files are zip archives. Returns [{name,text}] for entries whose name matches. */
+402:    if(flags&1){ out.push({name,locked:true}); continue; }
+407:      else out.push({name,locked:true});
+408:    }catch(err){ out.push({name,locked:true}); }
+446:if(typeof module!=='undefined'&&module.exports){ module.exports={limiterDb,wavLevel,limiterGapDb,limiterAutoDb,OUT_DIR,peakOf,levelMatch,treePath,localUrl,parseListing,relUrl,resolveFolder,parseBikeList,limiterFromBikeCfg,isSfxCfg,readZipText,parseScl,emitScl,envAt,pitchAt,isIdleSample,tuneDb,en
+597:      else if(n.endsWith('.pkz')||n.endsWith('.zip')){ let got=false,locked=false; const head=new Uint8Array(await readAs(f.slice(0,4),'buffer'));
+598:        if(!(head[0]===0x50&&head[1]===0x4b)){ if(few) note=f.name+' is a locked bike pack. This tool does not need it. Use engine.scl and sfx.cfg from the bike\u2019s folder instead.'; continue; }
+599:        const list=await readZipText(await readAs(f,'buffer'),/\.cfg$/i);
+600:        for(const e of list){ if(e.locked){ locked=true; continue; } if(/(^|[\\\/])sfx\.cfg$/i.test(e.name)) continue; if(await tryBikeFile(f.name,async()=>e.text)){ got=true; break; } }
+(exit 0)
