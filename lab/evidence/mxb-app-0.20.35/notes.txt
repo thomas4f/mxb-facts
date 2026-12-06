@@ -1,0 +1,55 @@
+$ python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1]))["notes"])' latest.json
+## What's new in v0.20.35 — Screens on your bike
+
+### Added
+- **Draw on a part of your model.** A part textured with one of the frost_custom1 to frost_custom8 templates shows what an extension draws on that channel with `mxb.display.draw`: a canvas, picture, video or GIF, up to 512 x 256 and 30 times a second. Extensions need the new display permission. Three samples come with the SDK: a metrics dash, a video player and a GIF. Needs Game Integration 0.59.0 or newer.
+- Extensions can ship MP4 and WebM videos.
+- **Switch what a display shows.** In the game, `]` goes to the next and `[` to the previous: an extension hears the presses through `mxb.display.onButton`. The Video Player sample now comes with three clips and steps through them, showing each clip's name on the display for a moment. Needs Game Integration 0.60.0 or newer.
+- **The track's layout for extensions.** `mxb.game.track()` gives the track's centreline from the game (FrostMod 0.61.0 or newer), so the Track Nav screen shows the whole map as soon as you're on track, with no lap to ride first. Jumps show up on it once you've ridden over them.
+- **Screens on one display.** When several extensions draw on the same part, like the tablet on your bike, each one is a screen and `]` / `[` in the game step through them, so you never have to turn extensions on and off. Only the screen you're on draws, and its name shows on the display for a moment after each switch. An extension can have several screens: the Video Player's clips are one each, and it now plays on the tablet (`frost_custom5`).
+- **Roadbook sample.** A rally roadbook screen for the tablet (`frost_custom5`): numbered boxes for the corners ahead with total and partial km, a tulip of each corner and one to three danger marks by how sharp it is, beside a big trip meter and your CAP heading. Built from the track's centreline, so it is there from the first second. It sits next to Track Nav in the `]` / `[` cycle.
+- **Web screen.** A new sample puts a real web page on the tablet (`frost_custom5`), live while you ride: scrolling feeds and videos keep moving. Type the address in the Web extension's settings and press Enter, and the tablet switches to it right away, no game restart. The page loads in a hidden browser inside MXB App, without sound, and unloads when you switch to another screen. Extensions can do the same with `mxb.display.page`.
+- **Click, scroll and type on the Web screen.** With the matching game integration, point at the tablet in the game and use the page as on a real tablet: click a YouTube video to play it, scroll with the wheel, type into search boxes. A bar along the top has Back, Home (the page in the extension's settings) and the address: click it, type an address or words to search, and press Enter. On a YouTube video the player's own controls show while the cursor is on it.
+
+### Changed
+- **Screen names on the display.** After a switch, the display shows just the screen's name ("Rev Limiter", "Track Nav") without the "Display: " in front. The Video Player's Synthwave clip no longer has a channel label drawn into it.
+- **YouTube on the Web screen.** A YouTube video link now shows just the video, filling the tablet, without the YouTube page around it. Web pages also update as they draw instead of being photographed each frame.
+
+### Fixed
+- **Opening Presets closed the app** when a preset named a helmet, gear or bike whose `.edf` ends early, such as a file cut off mid-download. It no longer does.
+- **Pip off in game.** Turning Pip off now writes `pet=0` and drops the bike spot, so Pip no longer rides on the bike after you switch it off. Turning it back on puts the bike spot back.
+- **Screens at 30 frames a second.** Extensions drawing on a display (the tablet, gauges) ran at about 16 frames a second while MXB App wasn't the window in front, which is always the case while you ride. They now get the full 30, so videos and web pages on the tablet play smoothly.
+
+---
+
+## Everything new in v0.20.0 — Shop pictures, OneDrive banner gone, better logs
+
+### Fixed
+- **Shop pictures load again.**
+- **Blocked images retry after 5 minutes.**
+- **OneDrive banner removed.** Mods no longer reload mid-game from OneDrive file changes.
+- **Better crash and freeze logs.**
+
+### Also in this release
+Everything from the v0.20.0 betas: free plugins, Storage page, guided tour, FrostMod refresh by type, Use less RAM, 3D preset preview, tips, install from mxbsecure.com, mod uploads, NaN crash trap and the tyre folder warning.
+
+---
+
+## Which file do I download?
+
+**Windows — download the `.exe`.** That's the installer, and it's what almost everyone
+needs. Run it and you're done.
+
+<details>
+<summary>macOS and Linux</summary>
+
+- **macOS (Apple Silicon)** — the `.dmg`.
+- **Linux** — the `.AppImage` works on any distro: download, `chmod +x`, run it. Prefer
+  your package manager? `.deb` for Debian/Ubuntu, `.rpm` for Fedora. Note MX Bikes itself
+  runs through Proton on Linux.
+
+</details>
+
+The `.sig` and `.tar.gz` files are used by the in-app updater — you don't need to download
+those.
+(exit 0)
