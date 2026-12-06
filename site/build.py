@@ -17,6 +17,7 @@ CARDS=[  # (card file, tool in registry/tools.json), alphabetical
     ('akit-studio-1.7.0.yaml', 'akit-studio'),
     ('akit-studio-pro-1.1.6.yaml', 'akit-studio-pro'),
     ('axtron-0.3.0.yaml', 'axtron'),
+    ('axtron-0.3.1.yaml', 'axtron'),
     ('dazteamracing-server-manager-2.4.36.yaml', 'dazteamracing-server-manager'),
     ('dirt-gear-1.1.1.yaml', 'dirt-gear'),
     ('dirt-gear-1.2.0.yaml', 'dirt-gear'),
