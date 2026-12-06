@@ -1,0 +1,29 @@
+$ grep -nE 'net\.(fetch|request)|fetch\(|XMLHttpRequest|WebSocket|createServer|listen\(|require\("(http|https|net|dgram)"\)|from "(http|https|net|dgram)"' asar/out/main/index.js asar/out/preload/*.js; echo '== renderer'; grep -cE 'XMLHttpRequest|new WebSocket|sendBeacon' asar/out/renderer/assets/*.js; echo '== content policy'; grep -h -A1 'Content-Security-Policy' asar/out/renderer/*.html; echo '== links opened in the browser'; grep -nE 'shell\.openExternal|setWindowOpenHandler' asar/out/main/index.js; echo '== window.open in the window code (count per file)'; grep -c 'window.open(' asar/out/renderer/assets/*.js | grep -v ':0$'
+asar/out/main/index.js:6740:        return withNoStore(await net.fetch(pathToFileURL(decision.path).toString()));
+== renderer
+asar/out/renderer/assets/bikes-DqZJyTYJ.js:0
+asar/out/renderer/assets/index-DGT_g86t.js:0
+asar/out/renderer/assets/mod-list-page-BQyjIALS.js:0
+asar/out/renderer/assets/practice-DPhR5z5v.js:0
+asar/out/renderer/assets/preview-9VtB0xI0.js:0
+asar/out/renderer/assets/previewFrame-BBvWdfM0.js:0
+asar/out/renderer/assets/profile-Bckq7i9l.js:0
+asar/out/renderer/assets/select-DhBMQsUp.js:0
+asar/out/renderer/assets/settings-Ba1uv772.js:0
+asar/out/renderer/assets/track-preview-DqJsDoOv.js:0
+asar/out/renderer/assets/tracks-BsOZH5NU.js:0
+asar/out/renderer/assets/useActivePreset-9HuPyBjF.js:0
+asar/out/renderer/assets/useMods-0aNyRUe2.js:0
+asar/out/renderer/assets/usePaths-CUYikgRu.js:0
+asar/out/renderer/assets/usePresets-EEsDrUXi.js:0
+== content policy
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: local-file:"
+--
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'"
+== links opened in the browser
+6679:  window.webContents.setWindowOpenHandler((details) => {
+6684:      void shell.openExternal(details.url).catch((error) => {
+== window.open in the window code (count per file)
+(exit 1)

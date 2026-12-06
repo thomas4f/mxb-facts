@@ -1,0 +1,104 @@
+$ awk -v n='syncGlobalProfile' '$0 ~ "^(async )?function "n"\\(" {p=1} p {print NR": "$0} p && /^}$/ {exit}' asar/out/main/index.js; awk -v n='saveProfileInfo' '$0 ~ "^(async )?function "n"\\(" {p=1} p {print NR": "$0} p && /^}$/ {exit}' asar/out/main/index.js; awk -v n='resetActiveProfileInfo' '$0 ~ "^(async )?function "n"\\(" {p=1} p {print NR": "$0} p && /^}$/ {exit}' asar/out/main/index.js; grep -nE 'ipcMain.handle\("(profiles:save|launcher:reset)"' asar/out/main/index.js
+5356: function syncGlobalProfile(lastprofile, nickname) {
+5357:   const iniPath = getGlobalIniPath();
+5358:   try {
+5359:     let raw = "";
+5360:     try {
+5361:       raw = fs.readFileSync(iniPath, "utf-8");
+5362:     } catch {
+5363:       raw = "";
+5364:     }
+5365:     fs.mkdirSync(path.dirname(iniPath), { recursive: true });
+5366:     fs.writeFileSync(iniPath, updateGlobalIniContent(raw, lastprofile, nickname), "utf-8");
+5367:     return true;
+5368:   } catch (error) {
+5369:     console.error(`Failed to write global.ini at "${iniPath}":`, error);
+5370:     return false;
+5371:   }
+5372: }
+5373: function saveProfileInfo(profileId, name, raceNumber) {
+5374:   const id = profileId.trim();
+5375:   const cleanName = name.trim();
+5376:   const cleanRace = raceNumber.trim();
+5377:   if (id === "" || id === "." || id === ".." || /[/\\]/.test(id)) {
+5378:     return { ok: false, reason: "invalid-id" };
+5379:   }
+5380:   if (!profileNameSchema.safeParse(cleanName).success || !isValidProfileFolderName(cleanName)) {
+5381:     return { ok: false, reason: "invalid-name" };
+5382:   }
+5383:   if (!raceNumberSchema.safeParse(cleanRace).success) {
+5384:     return { ok: false, reason: "invalid-race-number" };
+5385:   }
+5386:   const profilesPath = getResolvedProfilePath();
+5387:   if (!profilesPath) return { ok: false, reason: "profile-not-found" };
+5388:   const active = resolveActiveProfile(listProfilesIn(profilesPath));
+5389:   if (active === null || active.id !== id) return { ok: false, reason: "profile-not-found" };
+5390:   const oldDir = path.join(profilesPath, id);
+5391:   if (!isFile(path.join(oldDir, PROFILE_INI_FILENAME))) {
+5392:     return { ok: false, reason: "profile-not-found" };
+5393:   }
+5394:   let targetDir = oldDir;
+5395:   let renamed = false;
+5396:   if (cleanName !== id) {
+5397:     const nextDir = path.join(profilesPath, cleanName);
+5398:     if (fs.existsSync(nextDir) && oldDir.toLowerCase() !== nextDir.toLowerCase()) {
+5399:       return { ok: false, reason: "name-taken" };
+5400:     }
+5401:     try {
+5402:       fs.renameSync(oldDir, nextDir);
+5403:     } catch (error) {
+5404:       console.error(`Failed to rename profile folder "${oldDir}" to "${nextDir}":`, error);
+5405:       return { ok: false, reason: "write-failed" };
+5406:     }
+5407:     targetDir = nextDir;
+5408:     renamed = true;
+5409:   }
+5410:   const iniPath = path.join(targetDir, PROFILE_INI_FILENAME);
+5411:   let previousProfileRaw;
+5412:   try {
+5413:     previousProfileRaw = fs.readFileSync(iniPath, "utf-8");
+5414:     fs.writeFileSync(
+5415:       iniPath,
+5416:       updateProfileIniContent(previousProfileRaw, cleanName, cleanRace),
+5417:       "utf-8"
+5418:     );
+5419:   } catch (error) {
+5420:     console.error(`Failed to write profile.ini at "${iniPath}":`, error);
+5421:     if (renamed) {
+5422:       try {
+5423:         fs.renameSync(targetDir, oldDir);
+5424:       } catch {
+5425:       }
+5426:     }
+5427:     return { ok: false, reason: "write-failed" };
+5428:   }
+5429:   if (!syncGlobalProfile(cleanName, cleanName)) {
+5430:     try {
+5431:       fs.writeFileSync(iniPath, previousProfileRaw, "utf-8");
+5432:     } catch (error) {
+5433:       console.error(`Failed to roll back profile.ini at "${iniPath}":`, error);
+5434:     }
+5435:     if (renamed) {
+5436:       try {
+5437:         fs.renameSync(targetDir, oldDir);
+5438:       } catch {
+5439:       }
+5440:     }
+5441:     return { ok: false, reason: "write-failed" };
+5442:   }
+5443:   return { ok: true };
+5444: }
+5445: function resetActiveProfileInfo() {
+5446:   const profilesPath = getResolvedProfilePath();
+5447:   if (!profilesPath) return false;
+5448:   const active = resolveActiveProfile(listProfilesIn(profilesPath));
+5449:   if (active === null) return false;
+5450:   const iniPath = path.join(profilesPath, active.id, PROFILE_INI_FILENAME);
+5451:   if (!isFile(iniPath)) return false;
+5452:   const raw = fs.readFileSync(iniPath, "utf-8");
+5453:   fs.writeFileSync(iniPath, updateProfileIniContent(raw, "", ""), "utf-8");
+5454:   return true;
+5455: }
+6436:  ipcMain.handle("profiles:save", (e, args) => {
+6618:  ipcMain.handle("launcher:reset", (e) => {
+(exit 0)

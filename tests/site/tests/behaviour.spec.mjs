@@ -407,10 +407,10 @@ test('by category the found tools follow each category\'s own, with no extra lab
 
 test('a short word is matched on the tools\' own line only, not in every answer', async ({ page }) => {
   await page.goto('');
-  // "dl" is in no tool's own line, and in many answers (".dll", ".dlo").
+  // "qu" is in no tool's own line, and in many answers ("request", "requires").
   await page.fill('#q', 'telemetry');
   await expect(page.locator('.finds:visible').first()).toBeVisible();
-  await page.fill('#q', 'dl');
+  await page.fill('#q', 'qu');
   await expect(page.locator('#count')).toHaveText(/^0 of \d+ tools$/);
   await expect(page.locator('.finds:visible')).toHaveCount(0);
 });

@@ -1,0 +1,69 @@
+$ curl -sSL -o $W/old.zip https://github.com/cristianboni22/pitbox/releases/download/v3.0.5/Pitbox-Windows-3.0.5.zip && echo '15d2cbf2a853b608d68f05ee7b297c4c354dab88cfa86f9ea3270423f53e73c2  '$W/old.zip | sha256sum -c && unzip -p $W/old.zip Pitbox/integridad.json > $W/old.json && python3 -I -c 'import json,sys;a=json.load(open(sys.argv[1]));b=json.load(open(sys.argv[2]));f=lambda d:d.get("archivos",d);a,b=f(a),f(b);h=lambda v:v if isinstance(v,str) else v.get("sha256");print(len(a),"files in 3.0.5,",len(b),"in 3.1.0");[print("changed" if k in a and k in b else ("new" if k in b else "gone"),k) for k in sorted(set(a)|set(b)) if h(a.get(k,{}) or "")!=h(b.get(k,{}) or "")]' $W/old.json win/Pitbox/integridad.json; echo '== the Setup Assistant: text new in 3.1.0 (its imports are the same)'; unzip -p $W/old.zip Pitbox/asistente/asistente_reglaje64.dlo > $W/old.dlo; diff <(strings -n 6 $W/old.dlo | sort -u) <(strings -n 6 asistente_reglaje64.dlo | sort -u); diff <(iat.py $W/old.dlo | awk '{print $NF}' | sort -u) <(iat.py asistente_reglaje64.dlo | awk '{print $NF}' | sort -u) && echo 'imports: the same'
+/tmp/tmp.YbpkoB3Dge/old.zip: OK
+823 files in 3.0.5, 825 in 3.1.0
+changed asistente/asistente_reglaje64.dlo
+changed gpbmods/i18n/ar.json
+changed gpbmods/i18n/bg.json
+changed gpbmods/i18n/ca.json
+changed gpbmods/i18n/cs.json
+changed gpbmods/i18n/da.json
+changed gpbmods/i18n/de.json
+changed gpbmods/i18n/el.json
+changed gpbmods/i18n/en.json
+changed gpbmods/i18n/es.json
+changed gpbmods/i18n/et.json
+changed gpbmods/i18n/eu.json
+changed gpbmods/i18n/fi.json
+changed gpbmods/i18n/fil.json
+changed gpbmods/i18n/fr.json
+changed gpbmods/i18n/gl.json
+changed gpbmods/i18n/he.json
+changed gpbmods/i18n/hi.json
+changed gpbmods/i18n/hr.json
+changed gpbmods/i18n/hu.json
+changed gpbmods/i18n/id.json
+changed gpbmods/i18n/it.json
+changed gpbmods/i18n/ja.json
+changed gpbmods/i18n/ko.json
+changed gpbmods/i18n/lt.json
+changed gpbmods/i18n/lv.json
+changed gpbmods/i18n/ms.json
+changed gpbmods/i18n/nb.json
+changed gpbmods/i18n/nl.json
+changed gpbmods/i18n/pl.json
+changed gpbmods/i18n/pt-BR.json
+changed gpbmods/i18n/pt-PT.json
+changed gpbmods/i18n/ro.json
+changed gpbmods/i18n/ru.json
+changed gpbmods/i18n/sk.json
+changed gpbmods/i18n/sl.json
+changed gpbmods/i18n/sr-Latn.json
+changed gpbmods/i18n/sv.json
+changed gpbmods/i18n/th.json
+changed gpbmods/i18n/tr.json
+changed gpbmods/i18n/uk.json
+changed gpbmods/i18n/vi.json
+changed gpbmods/i18n/zh-Hans.json
+changed gpbmods/i18n/zh-Hant.json
+changed gpbmods/jobs.py
+changed gpbmods/novedades.json
+new gpbmods/pinturas_compartidas.py
+new gpbmods/pinturas_compartidas_web.py
+changed gpbmods/version.py
+changed gpbmods/web/index.html
+changed gpbmods/webapp.py
+== the Setup Assistant: text new in 3.1.0 (its imports are the same)
+134a135
+>  &   ! 
+2902a2904
+> %s.%s.tmp
+9335a9338
+> Nombre de piloto apuntado en %s
+16179a16183
+> nombre=%s
+16555a16560
+> perfil=%s
+16600a16606
+> piloto.txt
+imports: the same
+(exit 0)

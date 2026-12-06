@@ -30,7 +30,7 @@ keys:
   K3: {question: "Can it delete or change files that aren't its own?", short: "Touches other files?", from: [P4, P6, P7], mark: strongest}
   K4: {question: "Does it send data about you?", short: "Sends your data?", from: [D2, D3], mark: strongest}
   K5: {question: "Does it change the game, or get around one of its checks?", short: "Changes the game?", from: [G1, G2, G3, G12], mark: strongest, names: {G12: gets around}}
-  K6: {question: "Does it unlock, copy or share other people's content?", short: "Uses others' content?", from: [C1, C2, C3], mark: strongest}
+  K6: {question: "Does it unlock, copy or share other people's content?", short: "Uses others' content?", from: [C1, C2, C3, C6], mark: strongest}
   K7: {question: "Is the source code public?", short: "Open source?", from: [T1], mark: strongest}
   K8: {question: "Does it do what its docs say?", short: "Does what it says?", from: [T2], mark: strongest}
   K9: {question: "Can you check the download is the real one?", short: "Download checkable?", from: [P5, T3, T4], mark: best}
@@ -239,6 +239,13 @@ questions:
     yes_mark: Note
     no_mark: Good
     partly: never
+  C6:
+    text: Does it upload other people's mods, paints or other files as they are, for other players to download, instead of linking to where their creator offers them?
+    added: v8
+    yes_mark: Concern
+    note_on_request: true   # "Yes, on request" is a Note, every other Yes a Concern; the build checks it
+    no_mark: Good
+    partly: never
   T1:
     text: Is the full source of the analysed release public?
     yes_mark: Good
@@ -340,6 +347,7 @@ tags:
   - {from: C1, answer: "Yes", tag: Decrypts protected content, kind: Critical, icon: key-round, means: "It removes the protection creators put on their models or textures."}
   - {from: C2, answer: "Yes", tag: Copies others' content, kind: Critical, icon: copy, means: "It saves copies of other creators' models or textures as files on your PC."}
   - {from: C3, answer: "Yes", tag: Shares unprotected content, kind: Critical, icon: lock-open, means: "It shares other creators' content with its protection removed."}
+  - {from: C6, answer: "Yes", tag: Re-uploads others' content, kind: Critical, icon: cloud-upload, means: "It uploads other people's mods, paints or files for other players to download, instead of pointing them to where the creator offers them; nothing asks the creator."}
   - {from: T7, answer: "No", tag: No open-source licence, kind: Critical, icon: scale, unless: [T1 no], means: "There is no open-source licence, so others may not be allowed to fix, fork or keep it alive if the author stops."}
   - {from: T1, answer: "No", tag: Closed source, kind: Critical, icon: file-lock, means: "The source isn't public, so nobody outside can read it; the card relies on what the release files show."}
   - {from: T2, answer: "Yes", tag: Docs contradict code, kind: Critical, icon: book-x, means: "Its docs describe something its code doesn't do, on a point these questions ask about, so the docs aren't a reliable guide there."}
@@ -357,7 +365,7 @@ tags:
 # in a group counts. A change to any number here is a new version: it rescores every card at once, and rules/scores.md,
 # "Changes to this rubric", gets a row.
 scores:
-  version: v7
+  version: v8
   # The tiers, set first; every cost below is one of them.
   tiers: {small: 5, low: 10, medium: 15, large: 25, severe: 40, malware: 100}
   # What a Concern by default costs, by question (by verdict where it differs). Every question that can be a Concern has one.
@@ -393,6 +401,7 @@ scores:
     C1: large
     C2: large
     C3: severe
+    C6: medium
     T1: large
     T2: large
     T3: small
@@ -413,7 +422,7 @@ scores:
   groups:
     - {name: changes the game, questions: [G1, G2, G3]}
     - {name: sends data about you, questions: [D2, D3]}
-    - {name: decrypts and shares content, questions: [C1, C3]}
+    - {name: decrypts and shares content, questions: [C1, C3, C6]}
     - {name: release not traced to public source, questions: [T1, T3, T4]}
   # An answer not checked or held back is charged its highest cost, so less analysis never scores better; a line under the
   # score says how many answers are still open.
