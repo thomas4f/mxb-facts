@@ -5,7 +5,9 @@
 # quote what the review needs (calls, texts, short runs of instructions), never whole functions.
 # Run it with the folder that holds 1796198384-setuppilot-mx-8.3-1.zip from
 # https://mxb-mods.com/wp-content/uploads/2026/11/1796198384-setuppilot-mx-8.3-1.zip (the file attached to its mxb-mods.com
-# page); it unpacks the zip into the same folder. The installer carries the plugin as plain bytes: payload.py (7.2's) cuts it out.
+# page until 7 Dec 2026) and 1796671983-setuppilot-mx-8.3-dossier-audit.zip, the author's audit file its page offers since, from
+# https://mxb-mods.com/wp-content/uploads/2026/11/1796671983-setuppilot-mx-8.3-dossier-audit.zip; it unpacks the first zip into the
+# same folder. The installer carries the plugin as plain bytes: payload.py (7.2's) cuts it out.
 # Both programs are stripped (no symbol table), so stripfuncs.py names their functions by address, from the exception table,
 # and lists, per function, the imports and functions it calls and the texts it loads, in order. The page and issue commands
 # fetch them as they are when run; the committed output is from the card's date.
@@ -28,6 +30,8 @@ ev licence "unzip -p $Z LICENCE.txt | sha256sum | cut -c1-64; unzip -p $Z LICENC
 ev readme "unzip -p $Z README_EN.txt | cat -n"
 # The author's written permission, as the licence asks for it (issue #170, its date and text).
 ev permission "curl -sS -A 'mxb-facts-fetch/1.0' https://api.github.com/repos/thomas4f/mxb-facts/issues/170 | python3 -I -c 'import json,sys;d=json.load(sys.stdin);print(\"#%d\" % d[\"number\"], d[\"created_at\"], d[\"html_url\"]);print(d[\"body\"])'"
+# The author's audit file on the mxb-mods.com page: text only, the permission in English and French as published there.
+ev dossier "D=1796671983-setuppilot-mx-8.3-dossier-audit.zip; sha256sum \$D; unzip -l \$D; for f in AUTORISATION_AUDIT_FR_EN.txt SHA256SUMS.txt A_LIRE_AVANT_PUBLICATION.txt DEMANDE_MXB_FACTS.md; do echo \"== \$f\"; unzip -p \$D \$f; echo; done"
 ev mxb-mods "curl -sS -A 'mxb-facts-fetch/1.0' 'https://mxb-mods.com/wp-json/wp/v2/posts/199182?_fields=link,date,modified,title,content' | python3 -I -c 'import json,sys,re,html;d=json.load(sys.stdin);print(d[\"link\"],d[\"date\"],d[\"modified\"],d[\"title\"][\"rendered\"]);t=html.unescape(re.sub(\"<[^>]+>\",\"\\n\",d[\"content\"][\"rendered\"]));print(\"\\n\".join(l.strip() for l in t.splitlines() if l.strip()))'; curl -sS -A 'mxb-facts-fetch/1.0' https://mxb-mods.com/mx-setup-2/ | grep -oE 'href=\"[^\"]+\\.zip\"' | sort -u"
 # Imports either program would need to go online, press keys, hook input, start other programs, write the registry, or read
 # or write another process. The installer's ShellExecuteExW is its "runas" relaunch (installer-flow), its RegGetValueW reads
