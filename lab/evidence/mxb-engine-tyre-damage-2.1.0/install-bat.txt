@@ -1,0 +1,71 @@
+$ cat -n MXB_Engine_Tyre_Damage_2.1.0/INSTALL.bat
+     1	@echo off
+     2	setlocal
+     3	title MXB Engine ^& Tyre Damage 2.0.1 - Installation
+     4	set "ICI=%~dp0"
+     5	
+     6	if not exist "%ICI%plugins\mxb_engine_damage.dlo" (
+     7	  echo Extract the zip first, then run INSTALL.bat from the extracted folder.
+     8	  echo Decompresse d'abord le zip, puis lance INSTALL.bat depuis le dossier decompresse.
+     9	  pause & exit /b 1
+    10	)
+    11	
+    12	set "JEU="
+    13	for /f "usebackq delims=" %%G in (`powershell -NoProfile -ExecutionPolicy Bypass -File "%ICI%tools\find_game.ps1"`) do set "JEU=%%G"
+    14	if defined JEU if exist "%JEU%\mxbikes.exe" goto jeu_ok
+    15	echo MX Bikes folder not found automatically / Dossier de MX Bikes introuvable.
+    16	set /p "JEU=Paste the folder that contains mxbikes.exe / Colle le dossier qui contient mxbikes.exe : "
+    17	if not exist "%JEU%\mxbikes.exe" ( echo mxbikes.exe not found / introuvable. Nothing changed / Rien n'a change. & pause & exit /b 1 )
+    18	
+    19	:jeu_ok
+    20	echo MX Bikes : %JEU%
+    21	set "PL=%JEU%\plugins"
+    22	tasklist /FI "IMAGENAME eq mxbikes.exe" 2>nul | find /I "mxbikes.exe" >nul
+    23	if not errorlevel 1 ( echo Close MX Bikes first / Ferme d'abord MX Bikes. & pause & exit /b 1 )
+    24	
+    25	rem A custom MXBMRP3 build with engine damage built in would double the damage.
+    26	if not exist "%PL%\mxbmrp3.dlo" goto mrp_ok
+    27	findstr /M /C:"MxbCasse_LireEtat" "%PL%\mxbmrp3.dlo" >nul 2>&1
+    28	if errorlevel 1 goto mrp_ok
+    29	echo.
+    30	echo Your mxbmrp3.dlo is a custom build that already includes engine damage.
+    31	echo Install the official MXBMRP3 first, then run INSTALL.bat again:
+    32	echo Ton mxbmrp3.dlo est une version perso qui contient deja la casse.
+    33	echo Installe d'abord le MXBMRP3 officiel, puis relance INSTALL.bat :
+    34	echo   https://github.com/thomas4f/mxbmrp3/releases/latest
+    35	pause & exit /b 1
+    36	
+    37	:mrp_ok
+    38	rem Old name of this mod (mxb_casse): removed
+    39	if exist "%PL%\mxb_casse.dlo" del /F /Q "%PL%\mxb_casse.dlo"
+    40	if exist "%PL%\mxb_casse_data" rmdir /S /Q "%PL%\mxb_casse_data"
+    41	if exist "%PL%\mxb_casse.dli" del /F /Q "%PL%\mxb_casse.dli"
+    42	rem SetupPilot MX is now built into this mod: the separate plugin is removed (your reports and setups in Documents are kept)
+    43	if exist "%PL%\suspension_lab.dlo" del /F /Q "%PL%\suspension_lab.dlo"
+    44	if exist "%PL%\suspension_lab_data" rmdir /S /Q "%PL%\suspension_lab_data"
+    45	if exist "%PL%\mxb_garage.dlo" del /F /Q "%PL%\mxb_garage.dlo"
+    46	if exist "%PL%\mxb_garage_data" rmdir /S /Q "%PL%\mxb_garage_data"
+    47	
+    48	copy /Y "%ICI%plugins\mxb_engine_damage.dlo" "%PL%\mxb_engine_damage.dlo" >nul || goto erreur
+    49	xcopy /E /I /Y /Q "%ICI%plugins\mxb_engine_damage_data" "%PL%\mxb_engine_damage_data" >nul || goto erreur
+    50	rem The controller plugin replaces the game's xinput64.dli (kept as xinput64.dli.off)
+    51	if exist "%PL%\xinput64.dli" if not exist "%PL%\xinput64.dli.off" ren "%PL%\xinput64.dli" xinput64.dli.off || goto erreur
+    52	if exist "%PL%\xinput64.dli" del /F /Q "%PL%\xinput64.dli"
+    53	copy /Y "%ICI%plugins\mxb_engine_damage.dli" "%PL%\mxb_engine_damage.dli" >nul || goto erreur
+    54	
+    55	echo.
+    56	rem SetupPilot MX analyzer on the Desktop (optional: ignored if it fails)
+    57	powershell -NoProfile -ExecutionPolicy Bypass -Command "Copy-Item -LiteralPath '%ICI%SetupPilot MX - Analyseur.html' -Destination ([Environment]::GetFolderPath('Desktop')) -Force" >nul 2>&1
+    58	echo DONE / INSTALLATION REUSSIE
+    59	echo In game: Ctrl+F8 opens the menu (Suspension tab = SetupPilot MX).
+    60	echo En jeu : Ctrl+F8 ouvre le menu (onglet Suspensions = SetupPilot MX).
+    61	pause
+    62	exit /b 0
+    63	
+    64	:erreur
+    65	echo.
+    66	echo Copy failed: right-click INSTALL.bat, "Run as administrator".
+    67	echo Echec de copie : clic droit sur INSTALL.bat, "Executer en tant qu'administrateur".
+    68	pause
+    69	exit /b 1
+(exit 0)

@@ -1,0 +1,13 @@
+$ objdump -d 'dli' | awk -v a=333a98ce4 -v b=333a98d10 '$1 ~ /^[0-9a-f]+:$/ { x = substr($1, 1, length($1) - 1); p = length(x) == length(a) && x >= a && x <= b } p'
+   333a98ce4:	f3 0f 10 43 04       	movss  0x4(%rbx),%xmm0
+   333a98ce9:	f3 0f 10 0d eb 36 00 	movss  0x36eb(%rip),%xmm1        # 333a9c3dc <_ZN12_GLOBAL__N_1L4NOMSE+0x3c>
+   333a98cf0:	00 
+   333a98cf1:	0f 2f c8             	comiss %xmm0,%xmm1
+   333a98cf4:	77 6a                	ja     333a98d60 <_Z15appliquerEffetsPsRK9EtatCasse+0x140>
+   333a98cf6:	0f 2f 05 e3 36 00 00 	comiss 0x36e3(%rip),%xmm0        # 333a9c3e0 <_ZN12_GLOBAL__N_1L4NOMSE+0x40>
+   333a98cfd:	0f 87 ad 00 00 00    	ja     333a98db0 <_Z15appliquerEffetsPsRK9EtatCasse+0x190>
+   333a98d03:	66 0f ef c9          	pxor   %xmm1,%xmm1
+   333a98d07:	0f 2e c1             	ucomiss %xmm1,%xmm0
+   333a98d0a:	0f 8a 79 01 00 00    	jp     333a98e89 <_Z15appliquerEffetsPsRK9EtatCasse+0x269>
+   333a98d10:	0f 85 73 01 00 00    	jne    333a98e89 <_Z15appliquerEffetsPsRK9EtatCasse+0x269>
+(exit 0)

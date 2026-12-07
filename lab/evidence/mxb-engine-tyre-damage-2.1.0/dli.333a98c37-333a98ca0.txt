@@ -1,0 +1,29 @@
+$ objdump -d 'dli' | awk -v a=333a98c37 -v b=333a98ca0 '$1 ~ /^[0-9a-f]+:$/ { x = substr($1, 1, length($1) - 1); p = length(x) == length(a) && x >= a && x <= b } p'
+   333a98c37:	f3 0f 10 0a          	movss  (%rdx),%xmm1
+   333a98c3b:	66 0f ef d2          	pxor   %xmm2,%xmm2
+   333a98c3f:	8b 42 08             	mov    0x8(%rdx),%eax
+   333a98c42:	0f 2f d1             	comiss %xmm1,%xmm2
+   333a98c45:	77 69                	ja     333a98cb0 <_Z15appliquerEffetsPsRK9EtatCasse+0x90>
+   333a98c47:	f3 0f 10 05 71 37 00 	movss  0x3771(%rip),%xmm0        # 333a9c3c0 <_ZN12_GLOBAL__N_1L4NOMSE+0x20>
+   333a98c4e:	00 
+   333a98c4f:	f3 0f 5d c1          	minss  %xmm1,%xmm0
+   333a98c53:	0f 10 c8             	movups %xmm0,%xmm1
+   333a98c56:	83 f8 02             	cmp    $0x2,%eax
+   333a98c59:	0f 84 61 01 00 00    	je     333a98dc0 <_Z15appliquerEffetsPsRK9EtatCasse+0x1a0>
+   333a98c5f:	83 f8 03             	cmp    $0x3,%eax
+   333a98c62:	0f 84 90 01 00 00    	je     333a98df8 <_Z15appliquerEffetsPsRK9EtatCasse+0x1d8>
+   333a98c68:	83 f8 01             	cmp    $0x1,%eax
+   333a98c6b:	0f 84 af 00 00 00    	je     333a98d20 <_Z15appliquerEffetsPsRK9EtatCasse+0x100>
+   333a98c71:	0f bf 41 0a          	movswl 0xa(%rcx),%eax
+   333a98c75:	66 0f ef c0          	pxor   %xmm0,%xmm0
+   333a98c79:	f3 0f 2a c0          	cvtsi2ss %eax,%xmm0
+   333a98c7d:	f3 0f 59 c1          	mulss  %xmm1,%xmm0
+   333a98c81:	0f 2f d0             	comiss %xmm0,%xmm2
+   333a98c84:	0f 87 f6 01 00 00    	ja     333a98e80 <_Z15appliquerEffetsPsRK9EtatCasse+0x260>
+   333a98c8a:	0f 2f 05 37 37 00 00 	comiss 0x3737(%rip),%xmm0        # 333a9c3c8 <_ZN12_GLOBAL__N_1L4NOMSE+0x28>
+   333a98c91:	76 08                	jbe    333a98c9b <_Z15appliquerEffetsPsRK9EtatCasse+0x7b>
+   333a98c93:	f3 0f 10 05 2d 37 00 	movss  0x372d(%rip),%xmm0        # 333a9c3c8 <_ZN12_GLOBAL__N_1L4NOMSE+0x28>
+   333a98c9a:	00 
+   333a98c9b:	e8 60 4a ff ff       	call   333a8d700 <lroundf>
+   333a98ca0:	66 89 46 0a          	mov    %ax,0xa(%rsi)
+(exit 0)

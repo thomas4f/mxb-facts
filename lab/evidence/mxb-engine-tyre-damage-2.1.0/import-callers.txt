@@ -1,0 +1,47 @@
+$ for f in dlo dli; do echo "== $f"; objdump -d --no-show-raw-insn $f | awk '/^[0-9a-f]+ <.*>:$/{fn=$2} /__imp_(CopyFileA|MoveFileA|DeleteFileA|CreateDirectoryA|OpenProcess|SetThreadContext|SuspendThread|VirtualProtect|AddVectoredExceptionHandler|LoadLibraryA|LoadLibraryW|GetProcAddress|GetModuleHandleA|GetAsyncKeyState|SHGetFolderPathA|WritePrivateProfileStringA)>/{match($0,/<__imp_[^>]+>/); print fn, substr($0,RSTART,RLENGTH)}' | grep -vE '^<(CopyFileA|MoveFileA|DeleteFileA|CreateDirectoryA|OpenProcess|SetThreadContext|SuspendThread|VirtualProtect|AddVectoredExceptionHandler|LoadLibraryA|LoadLibraryW|GetProcAddress|GetModuleHandleA|GetAsyncKeyState|SHGetFolderPathA|WritePrivateProfileStringA)>' | sort | uniq -c; done
+== dlo
+      1 <Draw>: <__imp_GetModuleHandleA>
+      1 <Lab_Draw>: <__imp_GetAsyncKeyState>
+      1 <Lab_Draw>: <__imp_GetModuleHandleA>
+      1 <Lab_Startup>: <__imp_CreateDirectoryA>
+      1 <Lab_Startup>: <__imp_MoveFileA>
+      1 <Lab_Startup>: <__imp_WritePrivateProfileStringA>
+      1 <Startup>: <__imp_CopyFileA>
+      1 <Startup>: <__imp_GetModuleHandleA>
+      1 <Startup>: <__imp_WritePrivateProfileStringA>
+      1 <_ZN12_GLOBAL__N_110sauverMotoEv.part.0>: <__imp_WritePrivateProfileStringA>
+      1 <_ZN12_GLOBAL__N_112ecrireIniIntEPKcS1_i>: <__imp_WritePrivateProfileStringA>
+      1 <_ZN12_GLOBAL__N_112gererEntreesEv>: <__imp_GetAsyncKeyState>
+      3 <_ZN12_GLOBAL__N_112gererEntreesEv>: <__imp_WritePrivateProfileStringA>
+      1 <_ZN12_GLOBAL__N_115modifierElementEii>: <__imp_WritePrivateProfileStringA>
+      1 <_ZN12_GLOBAL__N_118sauverPortefeuilleEv.part.0>: <__imp_WritePrivateProfileStringA>
+      1 <__dyn_tls_pthread>: <__imp_AddVectoredExceptionHandler>
+      1 <_pei386_runtime_relocator>: <__imp_VirtualProtect>
+      1 <auto_save>: <__imp_WritePrivateProfileStringA>
+      1 <base_save>: <__imp_WritePrivateProfileStringA>
+      1 <calib_put>: <__imp_WritePrivateProfileStringA>
+      1 <finish_test>: <__imp_DeleteFileA>
+      1 <finish_test>: <__imp_MoveFileA>
+      1 <finish_test>: <__imp_WritePrivateProfileStringA>
+      1 <ini_opt>: <__imp_WritePrivateProfileStringA>
+      1 <init_rand_s>: <__imp_GetProcAddress>
+      1 <init_rand_s>: <__imp_LoadLibraryW>
+      1 <mark_section_writable>: <__imp_VirtualProtect>
+      1 <profile_save>: <__imp_WritePrivateProfileStringA>
+      1 <pthread_cancel>: <__imp_SetThreadContext>
+      1 <pthread_cancel>: <__imp_SuspendThread>
+      1 <sched_getscheduler>: <__imp_OpenProcess>
+      1 <sched_setscheduler>: <__imp_OpenProcess>
+== dli
+      2 <GetControllerData>: <__imp_GetModuleHandleA>
+      3 <GetControllerData>: <__imp_GetProcAddress>
+      1 <Startup>: <__imp_GetProcAddress>
+      1 <Startup>: <__imp_LoadLibraryA>
+      1 <_ZN12_GLOBAL__N_113ouvrirJournalEv>: <__imp_SHGetFolderPathA>
+      1 <_pei386_runtime_relocator>: <__imp_VirtualProtect>
+      1 <mark_section_writable>: <__imp_VirtualProtect>
+      1 <pthread_cancel>: <__imp_SetThreadContext>
+      1 <pthread_cancel>: <__imp_SuspendThread>
+      1 <sched_getscheduler>: <__imp_OpenProcess>
+      1 <sched_setscheduler>: <__imp_OpenProcess>
+(exit 0)
