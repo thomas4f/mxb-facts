@@ -1,7 +1,8 @@
 """Each tool's thread in the repository's Discussions ("Tools" category), found by its title, with how many comments and replies
 it has, for the tool's page and its card in the tools list. Nobody records a thread by hand: "Start a discussion" fills in the
 tool's name as the title, and the oldest thread with that title is the tool's (a later copy never takes over, and only a
-thread's author or a maintainer can retitle one).
+thread's author or a maintainer can retitle one). A tool that was renamed keeps its thread: a title its earlier cards used finds
+it too.
 
 GitHub lets only a signed-in request read discussions, so this runs where a token is set (GITHUB_TOKEN in the Pages workflow,
 with `discussions: read`). Without one, or when GitHub doesn't answer, the lookup returns None and every "Discuss" links the
@@ -25,11 +26,12 @@ def _post(token, variables):
 
 
 def tool_threads(repo_url, names):
-    """{tool name: {'url', 'comments'}} for the tools in `names` that have a thread; None when they couldn't be read."""
+    """{tool name: {'url', 'comments'}} for the tools that have a thread; None when they couldn't be read. `names` maps each title
+    a tool's thread may have (its name, and any name its earlier cards used) to the tool's name."""
     token = os.environ.get('GITHUB_TOKEN')
     if not token: return None
     owner, name = repo_url.rstrip('/').split('/')[-2:]
-    want = {n.strip().lower(): n for n in names}
+    want = {k.strip().lower(): n for k, n in names.items()}
     found, after = {}, None
     try:
         while True:

@@ -4,7 +4,7 @@
 
 | Field | What it holds |
 |---|---|
-| `name` | The tool's name, as on its cards |
+| `name` | The tool's name, as on its newest card. A tool keeps its slug when it is renamed, so its addresses, feed ids and badges keep working; each card keeps the name its release came out under, and the site names the tool by its newest card |
 | `author` | The name the author publishes as (GitHub name, the name on a licence or a page), or `null` when none is found. Nothing more (CLAUDE.md, rule 10) |
 | `github` | `owner/repo`, or `null` |
 | `homepage` | A URL, or `null` |
