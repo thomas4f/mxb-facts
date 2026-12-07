@@ -9,9 +9,14 @@ name: Update inventory
 # When a page no longer holds its tie, the page snapshots aren't committed (the build would refuse them), but the
 # releases still are; when a release place can't be read, its last entry is kept and the summary lists it. Either way
 # the run fails, so it shows, unless another place of the same tool was read (a file host that challenges bots).
+# It also runs when a merge changes registry/tools.json (a new tool, a new card), so a new card's "Where it's published"
+# tiles are filled minutes after it goes live, not at the next daily run; and when this file changes.
 on:
   schedule:
     - cron: "17 5 * * *"
+  push:
+    branches: [main]
+    paths: ["registry/tools.json", ".github/workflows/inventory.yml"]
   workflow_dispatch:
 permissions:
   contents: write
