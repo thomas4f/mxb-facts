@@ -3,7 +3,7 @@ version: 2.0.1
 asked: v8
 summary: >-
   A closed-source MX Bikes plugin that wears the engine, tyres, chain, brakes and clutch, with a replacement controller plugin
-  that cuts an Xbox-type controller's throttle and brakes as damage builds, online too. From 2.0 it also holds SetupPilot MX,
+  that cuts an Xbox-type controller's throttle and brakes as damage builds, and pushes its steering with a flat tyre, online too. From 2.0 it also holds SetupPilot MX,
   the author's suspension analyser, which by default writes a new setup file after each test. Its licence now allows a security
   review, so its plugins were disassembled for this card. It makes no connection; its installer takes the game's controller
   plugin out of use and removes the author's earlier plugins.
@@ -80,7 +80,7 @@ key:
   K2: 'No. It has no updater; you update by running a new INSTALL.bat.'
   K3: 'Yes. Its installer deletes the game''s controller plugin when a renamed copy is there, and removes the author''s earlier plugins.'
   K4: 'No. It makes no connection.'
-  K5: 'Yes. Its controller plugin cuts your throttle and brakes as damage builds, online too.'
+  K5: 'Yes. Its controller plugin cuts your throttle and brakes as damage builds, and pushes your steering with a flat tyre, online too.'
   K6: 'No. It reads only your own setups and its own files.'
   K7: 'No. Only the compiled plugins are published.'
   K8: 'Yes, as far as checked; one line on the controller plugin says less than its installer does.'
@@ -166,7 +166,7 @@ sections:
             Verdict: Matches
             Evidence: >-
               Nothing in either plugin reads or changes other riders or sends anything; what it changes online is your own
-              controller's throttle and brakes, which the game then uses as your input (G3, G5).
+              controller's throttle, brakes and, with a flat tyre, steering, which the game then uses as your input (G3, G5).
   - title: Limits of this analysis
     blocks:
       - limits:
@@ -175,8 +175,10 @@ sections:
               keys); their damage model wasn't read in full.
             questions: [P9]
           - text: >-
-              No Xbox-type controller was connected in the ride, so the throttle and brake cut wasn't seen; it rests on the controller
-              plugin's calls and texts.
+              No Xbox-type controller was connected in the ride, so the throttle and brake cut and the steering push weren't seen; they
+              rest on the controller plugin's code, read around `appliquerEffets`, and its texts. That the first value it changes is the
+              steering, and that the value it adds comes from the tyres, rest on the README; the controller data's layout and the damage
+              state's fields weren't checked against the game.
             questions: [G3, G5]
           - text: >-
               `INSTALL.bat` and `UNINSTALL.bat` weren't run (they need PowerShell, `tasklist` and a Steam install); they were read line
@@ -355,12 +357,14 @@ answers:
     mark: concern
     text: >-
       By default (damage on), its controller plugin reads the damage state and changes the controller data it hands the game
-      (`appliquerEffets`): less throttle as the engine wears, none once it or the chain breaks, weaker brakes when they are worn.
-      Nothing turns it off on a server, and its README says it works on servers. Online, that changes how your own bike rides.
+      (`appliquerEffets`): it multiplies the throttle or brake value by a power factor capped at 1.0 (less throttle as the engine
+      wears, none once it or the chain breaks, weaker brakes when they are worn), and adds a value of its own to the first value of
+      that data, from a value in the damage state: up to 30 % of the stick's range either way (9830 of 32767). Its README says a flat tyre makes
+      "the steering shake and pull". Nothing turns it off on a server, and its README says it works on servers. Online, that changes
+      how your own bike rides.
     evidence: >-
-      `lab/evidence/mxb-engine-tyre-damage-2.0.1/dli-functions.txt`, `lab/evidence/mxb-engine-tyre-damage-2.0.1/online-words.txt`,
-      `lab/evidence/mxb-engine-tyre-damage-2.0.1/readme.txt` (line 143); in the ride its menu showed "Damage enabled: On" with the
-      default preset (`lab/results/mxb-engine-tyre-damage-2.0.1/ride/shot_key-ctrl+F8.png`).
+      `lab/evidence/mxb-engine-tyre-damage-2.0.1/dli.333a98c37-333a98ca0.txt` (the cap), `lab/evidence/mxb-engine-tyre-damage-2.0.1/dli.333a98ce4-333a98d10.txt` (the value read and compared), `lab/evidence/mxb-engine-tyre-damage-2.0.1/dli.333a98d60-333a98d9e.txt` and `lab/evidence/mxb-engine-tyre-damage-2.0.1/dli.333a98e89-333a98e95.txt` (the added value), `lab/evidence/mxb-engine-tyre-damage-2.0.1/dli-constants.txt`; `lab/evidence/mxb-engine-tyre-damage-2.0.1/dli-functions.txt`, `lab/evidence/mxb-engine-tyre-damage-2.0.1/online-words.txt`, `lab/evidence/mxb-engine-tyre-damage-2.0.1/readme.txt` (lines 112-113, 143); in the ride its menu showed "Damage
+      enabled: On" with the default preset (`lab/results/mxb-engine-tyre-damage-2.0.1/ride/shot_key-ctrl+F8.png`).
   G4:
     verdict: 'No'
     mark: good
@@ -373,9 +377,11 @@ answers:
     mark: concern
     text: >-
       By default its controller plugin stands between XInput controllers and the game, and hands the game a smaller throttle and
-      weaker brakes than you press as damage builds, none once the engine or chain breaks. Its game plugin also reads keys and the
+      weaker brakes than you press as damage builds, none once the engine or chain breaks, and, from a value in the damage state, a steering push
+      of up to 30 % of the stick's range that you didn't make. Its game plugin also reads keys and the
       mouse for its own menu and widget.
-    evidence: '`lab/evidence/mxb-engine-tyre-damage-2.0.1/dli-functions.txt`, `lab/evidence/mxb-engine-tyre-damage-2.0.1/security-doc.txt` (lines 6-8, 31-34).'
+    evidence: >-
+      `lab/evidence/mxb-engine-tyre-damage-2.0.1/dli-functions.txt`, `lab/evidence/mxb-engine-tyre-damage-2.0.1/dli.333a98c37-333a98ca0.txt` (the cap), `lab/evidence/mxb-engine-tyre-damage-2.0.1/dli.333a98ce4-333a98d10.txt` (the value read and compared), `lab/evidence/mxb-engine-tyre-damage-2.0.1/dli.333a98d60-333a98d9e.txt` and `lab/evidence/mxb-engine-tyre-damage-2.0.1/dli.333a98e89-333a98e95.txt` (the added value), `lab/evidence/mxb-engine-tyre-damage-2.0.1/dli-constants.txt`, `lab/evidence/mxb-engine-tyre-damage-2.0.1/security-doc.txt` (lines 6-8, 31-34).
   G6:
     verdict: 'Yes'
     mark: concern

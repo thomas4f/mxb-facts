@@ -67,6 +67,16 @@ ev dlo-draw "funcrefs.py dlo Draw Lab_Draw | grep -B2 -A2 'GetModuleHandleA'"
 # mxb_engine_damage.dlo (or a loaded mxbmrp3.dlo) exports, MxbCasse_LireEtat2 or MxbCasse_LireEtat, then applies the effects
 # (appliquerEffets) to the controller data it hands the game. Its log file is in Documents\PiBoSo\MX Bikes.
 ev dli-functions "funcrefs.py dli Startup GetControllerData _Z15appliquerEffetsPsRK9EtatCasse Update _ZN12_GLOBAL__N_113ouvrirJournalEv"
+# appliquerEffets, the effects on the controller data it hands the game (two short runs, not the whole function): the
+# power factor is capped at 1.0 (minss with the constant 1.0 at 333a9c3a0) and multiplies the throttle or brake value, which
+# is then held between 0 and 255 or 32767; and the steering value at offset 0 gets a value added from the float at offset 4
+# of the damage state (read and compared with -0.3 and 0.3 at 333a98ce4): -9830 or +9830 (the constants at 333a9c3b4 and 333a9c3b0, 30 % of the stick's range) past
+# -0.3 or 0.3, else that state times 32767 (333a9c3ac), held between -32768 and 32767. The constants: the .rdata dump.
+dis dli 333a98c37 333a98ca0
+dis dli 333a98ce4 333a98d10
+dis dli 333a98d60 333a98d9e
+dis dli 333a98e89 333a98e95
+ev dli-constants "objdump -s --start-address=0x333a9c3a0 --stop-address=0x333a9c3c4 dli"
 ev dlo-exports "objdump -p dlo | sed -n '/\\[Ordinal\\/Name Pointer\\] Table/,/^\$/p'; objdump -p dli | sed -n '/\\[Ordinal\\/Name Pointer\\] Table/,/^\$/p'"
 # Words about online play or servers in either plugin: none decides anything by them.
 ev online-words "strings -n 5 dlo dli | grep -niE 'online|en ligne|serveur|server|multijoueur|multiplayer'; echo '(end of list)'"
