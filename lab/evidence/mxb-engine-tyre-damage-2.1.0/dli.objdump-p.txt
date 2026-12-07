@@ -1,0 +1,222 @@
+$ objdump -p 'dli' | awk '/^The Function Table|^PE File Base Relocations/{exit} 1'
+
+dli:     file format pei-x86-64
+
+Characteristics 0x2026
+	executable
+	line numbers stripped
+	large address aware
+	DLL
+
+Time/Date		Sun Dec  6 14:36:28 2026
+Magic			020b	(PE32+)
+MajorLinkerVersion	2
+MinorLinkerVersion	41
+SizeOfCode		0000000000019e00
+SizeOfInitializedData	0000000000021a00
+SizeOfUninitializedData	0000000000001200
+AddressOfEntryPoint	0000000000001340
+BaseOfCode		0000000000001000
+ImageBase		0000000333a80000
+SectionAlignment	00001000
+FileAlignment		00000200
+MajorOSystemVersion	4
+MinorOSystemVersion	0
+MajorImageVersion	0
+MinorImageVersion	0
+MajorSubsystemVersion	5
+MinorSubsystemVersion	2
+Win32Version		00000000
+SizeOfImage		00075000
+SizeOfHeaders		00000600
+CheckSum		00087e22
+Subsystem		00000003	(Windows CUI)
+DllCharacteristics	00000160
+					HIGH_ENTROPY_VA
+					DYNAMIC_BASE
+					NX_COMPAT
+SizeOfStackReserve	0000000000200000
+SizeOfStackCommit	0000000000001000
+SizeOfHeapReserve	0000000000100000
+SizeOfHeapCommit	0000000000001000
+LoaderFlags		00000000
+NumberOfRvaAndSizes	00000010
+
+The Data Directory
+Entry 0 0000000000026000 000000f8 Export Directory [.edata (or where ever we found it)]
+Entry 1 0000000000027000 00000ebc Import Directory [parts of .idata]
+Entry 2 0000000000000000 00000000 Resource Directory [.rsrc]
+Entry 3 0000000000020000 000013b0 Exception Directory [.pdata]
+Entry 4 0000000000000000 00000000 Security Directory
+Entry 5 000000000002a000 000002e4 Base Relocation Directory [.reloc]
+Entry 6 0000000000000000 00000000 Debug Directory
+Entry 7 0000000000000000 00000000 Description Directory
+Entry 8 0000000000000000 00000000 Special Directory
+Entry 9 000000000001e0e0 00000028 Thread Storage Directory [.tls]
+Entry a 0000000000000000 00000000 Load Configuration Directory
+Entry b 0000000000000000 00000000 Bound Import Directory
+Entry c 0000000000027388 00000338 Import Address Table Directory
+Entry d 0000000000000000 00000000 Delay Import Directory
+Entry e 0000000000000000 00000000 CLR Runtime Header
+Entry f 0000000000000000 00000000 Reserved
+
+There is an import table in .idata at 0x333aa7000
+
+The Import Tables (interpreted .idata section contents)
+ vma:            Hint    Time      Forward  DLL       First
+                 Table   Stamp     Chain    Name      Thunk
+ 00027000	00027050 00000000 00000000 00027de4 00027388
+
+	DLL Name: KERNEL32.dll
+	vma:  Hint/Ord Member-Name Bound-To
+	276c0	   20  AddVectoredExceptionHandler
+	276de	  141  CloseHandle
+	276ec	  197  CreateEventA
+	276fc	  241  CreateSemaphoreA
+	27710	  281  DeleteCriticalSection
+	27728	  311  DuplicateHandle
+	2773a	  317  EnterCriticalSection
+	27752	  441  FreeLibrary
+	27760	  550  GetCurrentProcess
+	27774	  551  GetCurrentProcessId
+	2778a	  554  GetCurrentThread
+	2779e	  555  GetCurrentThreadId
+	277b4	  625  GetHandleInformation
+	277cc	  628  GetLastError
+	277dc	  630  GetLocalTime
+	277ec	  649  GetModuleHandleA
+	27800	  708  GetProcAddress
+	27812	  709  GetProcessAffinityMask
+	2782c	  767  GetSystemTimeAsFileTime
+	27846	  781  GetThreadContext
+	2785a	  791  GetThreadPriority
+	2786e	  798  GetTickCount64
+	27880	  890  InitializeCriticalSection
+	2789c	  917  IsDBCSLeadByteEx
+	278b0	  918  IsDebuggerPresent
+	278c4	  982  LeaveCriticalSection
+	278dc	  986  LoadLibraryA
+	278ec	 1034  MultiByteToWideChar
+	27902	 1067  OpenProcess
+	27910	 1076  OutputDebugStringA
+	27926	 1151  RaiseException
+	27938	 1194  ReleaseSemaphore
+	2794c	 1205  RemoveVectoredExceptionHandler
+	2796e	 1212  ResetEvent
+	2797c	 1219  ResumeThread
+	2798c	 1221  RtlCaptureContext
+	279a0	 1228  RtlLookupFunctionEntry
+	279ba	 1234  RtlUnwindEx
+	279c8	 1235  RtlVirtualUnwind
+	279dc	 1304  SetEvent
+	279e8	 1332  SetLastError
+	279f8	 1343  SetProcessAffinityMask
+	27a12	 1366  SetThreadContext
+	27a26	 1376  SetThreadPriority
+	27a3a	 1407  Sleep
+	27a42	 1415  SuspendThread
+	27a52	 1440  TlsAlloc
+	27a5e	 1442  TlsGetValue
+	27a6c	 1443  TlsSetValue
+	27a7a	 1449  TryEnterCriticalSection
+	27a94	 1489  VirtualProtect
+	27aa6	 1491  VirtualQuery
+	27ab6	 1498  WaitForMultipleObjects
+	27ad0	 1500  WaitForSingleObject
+	27ae6	 1544  WideCharToMultiByte
+	27afc	 1581  __C_specific_handler
+
+ 00027014	00027218 00000000 00000000 00027ea0 00027550
+
+	DLL Name: msvcrt.dll
+	vma:  Hint/Ord Member-Name Bound-To
+	27b14	   64  ___lc_codepage_func
+	27b2a	   67  ___mb_cur_max_func
+	27b40	   84  __iob_func
+	27b4e	  120  _amsg_exit
+	27b5c	  133  _beginthreadex
+	27b6e	  185  _endthreadex
+	27b7e	  188  _errno
+	27b88	  285  _initterm
+	27b94	  387  _lock
+	27b9c	  600  _setjmp
+	27ba6	  705  _ultoa
+	27bb0	  714  _unlock
+	27bba	  903  abort
+	27bc2	  920  calloc
+	27bcc	  933  exit
+	27bd4	  937  fclose
+	27bde	  940  fflush
+	27be8	  951  fopen_s
+	27bf2	  953  fprintf
+	27bfc	  955  fputc
+	27c04	  956  fputs
+	27c0c	  960  free
+	27c14	  973  fwrite
+	27c1e	  979  getenv
+	27c28	 1014  localeconv
+	27c36	 1020  longjmp
+	27c40	 1021  malloc
+	27c4a	 1028  memcmp
+	27c54	 1029  memcpy
+	27c5e	 1030  memmove
+	27c68	 1031  memset
+	27c72	 1039  printf
+	27c7c	 1050  realloc
+	27c86	 1061  signal
+	27c90	 1076  strchr
+	27c9a	 1077  strcmp
+	27ca4	 1082  strerror
+	27cb0	 1084  strlen
+	27cba	 1087  strncmp
+	27cc4	 1098  strtoul
+	27cce	 1120  vfprintf
+	27cda	 1146  wcslen
+	27ce4	 1256  _strdup
+
+ 00027028	00027378 00000000 00000000 00027eb0 000276b0
+
+	DLL Name: SHELL32.dll
+	vma:  Hint/Ord Member-Name Bound-To
+	27cee	  214  SHGetFolderPathA
+
+ 0002703c	00000000 00000000 00000000 00000000 00000000
+
+There is an export table in .edata at 0x333aa6000
+
+The Export Tables (interpreted .edata section contents)
+
+Export Flags 			0
+Time/Date stamp 		6b1572ec
+Major/Minor 			0/0
+Name 				0000000000026078 mxb_engine_damage.dli
+Ordinal Base 			1
+Number in:
+	Export Address Table 		00000008
+	[Name Pointer/Ordinal] Table	00000008
+Table Addresses
+	Export Address Table 		0000000000026028
+	Name Pointer Table 		0000000000026048
+	Ordinal Table 			0000000000026068
+
+Export Address Table -- Ordinal Base 1
+	[   0] +base[   1] 1b70 Export RVA
+	[   1] +base[   2] 1a80 Export RVA
+	[   2] +base[   3] 1a70 Export RVA
+	[   3] +base[   4] 2360 Export RVA
+	[   4] +base[   5] 1730 Export RVA
+	[   5] +base[   6] 15f0 Export RVA
+	[   6] +base[   7] 1820 Export RVA
+	[   7] +base[   8] 15e0 Export RVA
+
+[Ordinal/Name Pointer] Table
+	[   0] GetControllerData
+	[   1] GetControllerInfo
+	[   2] GetNumControllers
+	[   3] SetControllerRumble
+	[   4] Shutdown
+	[   5] Startup
+	[   6] Update
+	[   7] Version
+
+(exit 0)
