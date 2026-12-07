@@ -42,7 +42,7 @@ header:
     sandbox (`lab/sandbox.sh`), offline, with Mesa's software OpenGL, not Windows on a real GPU: the bare MX Bikes demo (beta21g)
     as baseline and a 90 s ride with the plugin, opening its F2 menu; then the installer, twice (install, uninstall), against a
     stand-in game folder holding MXB Garage marker files (`lab/results/mx-setup-lab-8.3/installer.sh`). VirusTotal: hash lookups
-    on 3 Dec 2026 (P1); the lookup couldn't reach VirusTotal from this session on 7 Dec.
+    on 7 Dec 2026 in the lookup workflow (P1).
 files:
   - name: 1796198384-setuppilot-mx-8.3-1.zip
     sha256: c1997abd8186d9ba743a395df53913571495928e9f708bc4d81c94b2a1dd29d4
@@ -66,7 +66,8 @@ files_note: >-
   7.2's (`lab/evidence/mx-setup-lab-8.3/payload.txt`), and writes the analyser page, the same file MXB Engine & Tyre Damage 2.0.1
   ships as `SetupPilot MX - Analyseur.html` (`lab/results/mx-setup-lab-8.3/installer/files.diff`).
 key:
-  K1: 'No malware found. Neither file players download is on VirusTotal yet.'
+  K1: >-
+    No malware found. 3 of 67 engines flag the download and 6 of 69 its installer, under 1 in 10; none flag the plugin.
   K2: 'No. It has no updater; you update by running a new installer.'
   K3: >-
     Yes, on request; when you click OK on its dialog, the installer removes MXB Garage's plugin files. By default it and the plugin
@@ -165,18 +166,19 @@ sections:
           - text: >-
               The real game on an online server can't be reached here (the demo has no online play).
             questions: [G3]
-          - text: The VirusTotal lookup couldn't reach VirusTotal from this session on 7 Dec 2026; P1 is from the lookups of 3 Dec.
-            questions: [P1]
 answers:
   P1:
-    verdict: 'No'
+    verdict: Partly
     mark: note
     text: >-
-      No engine flags a file, as neither file players download is on VirusTotal: `1796198384-setuppilot-mx-8.3-1.zip`, the
-      download, and `Installer_SetupPilot_MX.exe` inside it. Hash lookups on 3 Dec 2026; nothing uploaded.
+      3 of 67 engines flagged the download `1796198384-setuppilot-mx-8.3-1.zip` (Bkav, Elastic, Kaspersky) and 6 of 69 flagged
+      `Installer_SetupPilot_MX.exe` inside it (APEX, Bkav, CrowdStrike, Elastic, Kaspersky, Symantec); 0 of 69 flagged the plugin
+      `suspension_lab.dlo`. All last scanned 7 Dec 2026; the installer is not code-signed, which engines often flag. The audit
+      file holds only text and was not looked up. Hash lookups on 7 Dec 2026; nothing uploaded for this card.
     evidence: >-
       [1796198384-setuppilot-mx-8.3-1.zip](https://www.virustotal.com/gui/file/c1997abd8186d9ba743a395df53913571495928e9f708bc4d81c94b2a1dd29d4),
-      [Installer_SetupPilot_MX.exe](https://www.virustotal.com/gui/file/0b58d44c19c6fdfa4a6605f8d6dad32ff6ef6c1dd98a5f6f505919613dbf7669).
+      [Installer_SetupPilot_MX.exe](https://www.virustotal.com/gui/file/0b58d44c19c6fdfa4a6605f8d6dad32ff6ef6c1dd98a5f6f505919613dbf7669),
+      [suspension_lab.dlo](https://www.virustotal.com/gui/file/6a0b2f2e86175df7e0fdde706a3ffd25501c4b7a32657fbb3ca506368b128e2c).
   P2:
     verdict: 'No'
     mark: good
@@ -496,3 +498,7 @@ history:
     change: >-
       Files checked: the author's audit file, which the mxb-mods.com page offers since 7 Dec 2026 in place of the zip, added with
       its SHA-256; the Method row also cites the permission as published there. No answer or score changed.
+  - date: 7 Dec 2026
+    change: >-
+      P1: the download and its installer are now on VirusTotal; 3 of 67 and 6 of 69 engines flag them, under 1 in 10, so P1 is
+      Partly, a Note (was No, a Note, when neither was on VirusTotal). The score stays 82.
