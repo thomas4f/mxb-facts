@@ -108,14 +108,23 @@ jobs:
           ref: refs/pull/${{ inputs.pr }}/head
           path: pr
           fetch-depth: 0
-      - name: Find the cards the pull request adds or changes
+      # Only cards whose files are new or changed: a card edited only in its text (a history row, an answer) has hashes that were
+      # already looked up, and each lookup waits 15 s for VirusTotal's rate limit.
+      - name: Find the cards the pull request adds, or whose files it changes
         id: cards
         run: |
           read -r base cross < <(gh pr view "$PR" --json baseRefName,isCrossRepository -q '"\(.baseRefName) \(.isCrossRepository)"')
           if [ "$cross" = "true" ]; then echo "Pull request from a fork: skipped."; exit 0; fi
           cd pr
           git fetch -q origin "$base"
-          cards=$(git diff --name-only --diff-filter=AM "$(git merge-base FETCH_HEAD HEAD)" HEAD -- 'cards/*.yaml' | sed 's|^|pr/|' | tr '\n' ' ')
+          mb=$(git merge-base FETCH_HEAD HEAD)
+          cards=$(git diff --name-only --diff-filter=AM "$mb" HEAD -- 'cards/*.yaml' | python3 -I -c '
+          import re, subprocess, sys
+          def hashes(text): return set(re.findall(r"sha256: *[\x27\x22]?([0-9a-fA-F]{64})", text))
+          for f in sys.stdin.read().split():
+              old = subprocess.run(["git", "show", sys.argv[1] + ":" + f], capture_output=True, text=True)
+              if old.returncode or hashes(old.stdout) != hashes(open(f).read()): print("pr/" + f)
+          ' "$mb" | tr '\n' ' ')
           echo "Cards: ${cards:-none}"
           echo "list=$cards" >> "$GITHUB_OUTPUT"
       - name: Look up the hashes
