@@ -313,8 +313,17 @@ def check_card(f,raw):
     for title,k in SECTIONS.items():
         for b in sec.get(title,[]):
             if 'table' in b:
-                assert all(set(r)-{'mark','questions'}==set(b['table']) for r in b['rows']), f+': a table row has other columns than '+', '.join(b['table'])
+                assert all(set(r)-{'mark','questions','answers'}==set(b['table']) for r in b['rows']), f+': a table row has other columns than '+', '.join(b['table'])
                 assert not k or tuple(b['table']) in FOLDNAME, f+': no fold name for a table with columns '+', '.join(b['table'])+' (add one to FOLDNAME)'
+            # A claim from the tool's own docs that Matches what it does may name the Concern answers whose behaviour it names
+            # (answers): each of them then says so beside its mark, so a Concern that is what the tool says it does doesn't read as
+            # a hidden one. It changes no mark or cost.
+            for x in b.get('rows',[]):
+                if 'answers' not in x: continue
+                assert title=='What it says vs what it does' and x.get('Verdict','').startswith('Matches'), f+': only a claim that Matches names answers ('+x.get('Claim','')[:50]+')'
+                qs=x['answers']
+                assert all(q in QIDS for q in qs) and len(set(qs))==len(qs), f+': a claim names an unknown answer, or one twice: '+', '.join(qs)
+                assert all(d['answers'].get(q,{}).get('mark')=='concern' for q in qs), f+': a claim names answers that aren\'t Concerns: '+', '.join(q for q in qs if d['answers'].get(q,{}).get('mark')!='concern')
             # A Concern line or table row sits in an area section and names the answers it backs; it shows the costliest of them.
             for x in b.get('rows',[b]):
                 if x.get('mark')!='concern':

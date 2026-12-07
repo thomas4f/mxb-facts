@@ -301,6 +301,24 @@ def made_up_card():
 check('a made-up card with every answer Good passes the card checks', bool(B['check_card']('t.yaml', made_up_card())))
 
 
+# "Its docs name this": a claim from the tool's docs that Matches may name the Concern answers it describes; nothing else may.
+def says_card(verdict, answers, mark='concern'):
+    d = made_up_card()
+    d['answers']['G2'].update(verdict='Yes', mark=mark)
+    d['sections'] = [{'title': 'What it says vs what it does', 'blocks': [{'table': ['Claim', 'Verdict', 'Evidence'], 'rows': [
+        {'Claim': '"It patches the game in memory." (README)', 'Verdict': verdict, 'Evidence': '-', 'answers': answers}]}]}]
+    try:
+        return B['check_card']('t.yaml', d)
+    except AssertionError as e:
+        return str(e)
+
+
+check('a claim that Matches may name the Concern answers it describes', isinstance(says_card('Matches', ['G2']), dict), says_card('Matches', ['G2']))
+check("...but a claim that doesn't match may not", 'only a claim that Matches' in str(says_card("Doesn't match", ['G2'])))
+check('...nor name an answer that isn\'t a Concern', "aren't Concerns" in str(says_card('Matches', ['P2'])))
+check('...nor an unknown answer', 'unknown answer' in str(says_card('Matches', ['P99'])))
+
+
 # A question added after a card's analysis (rules/questions.md, "When a question is added or changed"): the card was asked an
 # older rubric, so it shows that question as "Not asked yet", which costs nothing; every other question it must answer.
 def asked_card(asked, drop=(), keep=True):
