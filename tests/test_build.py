@@ -101,6 +101,8 @@ check('a severe Concern is filled', sp and 'bad hi' in sp[1], sp)
 check('P3, G3, P11, D5 and G2 Partly can only be a Concern', all(B['QMARK'][q]['Partly'] == {'!'} for q in ('P3', 'G3', 'P11', 'D5', 'G2')))
 check('other Partly answers are Notes', all(B['QMARK'][q]['Partly'] == {'~'} for q in B['QIDS'] if q not in B['PARTLYC']))
 check('a checked game patch (G2 Partly) costs 10 and a plain one 25', B['qcost']('G2', 'Partly') == 10 and B['qcost']('G2', 'Yes') == 25)
+check("since v9 a copy of only the game's own stock files (C2 Yes) can be a Note, and any other copy a Concern", B['QMARK']['C2']['Yes'] == {'!', '~'})
+check('since v9 no mark rests on what a tool says it is for', not any('stated' in c for q in B['QIDS'] for c in B['QCELL'][q].values()))
 check('a port only your network reaches (D5 Partly) costs 15, a website 40', B['qcost']('D5', 'Partly') == 15 and B['qcost']('D5', 'Yes') == 40)
 
 # A choice you make never costs points (rule 5), but shows as an optional tag.

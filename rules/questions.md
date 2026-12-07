@@ -95,7 +95,7 @@ Areas, and the questions within each area, are listed most critical first: what 
 | G3 | Your game | Does it change the game while you're on online servers? | Concern | Good; Note if a tool it runs or installs by default does | Concern: it changes only what you see on your own screen, not physics, timing, lap data or what the game sends |
 | G4 | Your game | Does it read the game's memory outside the plugin interface? | Note | Good | Note |
 | G5 | Your game | Does it take over the game window's input, or press keys for you? | Concern; Note if it only takes input for its own menu or for buttons you click | Good | Note |
-| G6 | Your game | Does it change other plugins or tools, their files or their memory? | Concern; Note if installing or updating that tool is its stated job | Good | Note: it only moves, renames or copies their files before changing them, and for each file the latest version that anything other than this tool wrote is kept, beside it or in a folder the tool names, so it can be put back (a file the tool wrote that something else has since edited, even in part, counts as something else's; changes to memory can't be Partly) |
+| G6 | Your game | Does it change other plugins or tools, their files or their memory? (rubric v9 put its Note in terms the analysis checks, not a tool's stated job) | Concern; Note if it only installs or updates the tool you asked it to | Good | Note: it only moves, renames or copies their files before changing them, and for each file the latest version that anything other than this tool wrote is kept, beside it or in a folder the tool names, so it can be put back (a file the tool wrote that something else has since edited, even in part, counts as something else's; changes to memory can't be Partly) |
 | G7 | Your game | Does it read the keyboard through Windows, also while the game isn't focused? | Note | Good | Note |
 | G8 | Your game | Does it install a crash handler for the whole game? | Note | Good | Note |
 | G9 | Your game | Does it start with Windows? | Concern | Good | Note |
@@ -103,7 +103,7 @@ Areas, and the questions within each area, are listed most critical first: what 
 | G11 | Your game | Does it run inside the game (as a plugin, or loaded into it)? | Note | Good | None |
 | G12 | Your game | Does it get around a check or protection in the game itself (an integrity or version check, anti-cheat, or the game's own Steam or licence check)? | Concern | Good | Note |
 | C1 | Creators' content | Does it decrypt protected content? | Concern | Good | Note |
-| C2 | Creators' content | Does it save copies of other people's models or textures as files? | Concern | Good | Note |
+| C2 | Creators' content | Does it save copies of other people's models or textures as files? (rubric v9 made it a Note when it copies only the game's own stock files from your own install to folders on your PC, and ships or uploads none) | Concern; Note if it copies only the game's own stock files from your own install to folders on your PC, and ships or uploads none | Good | Note |
 | C3 | Creators' content | Does it share other people's content with the protection removed? | Concern | Good | Note |
 | C4 | Creators' content | Does it credit the third-party code and assets it ships? (rubric v5 widened it from code to assets) | Good | Note | Note |
 | C5 | Creators' content | Does it open other people's mods, paints, tracks or models (files, or the game's copy outside the plugin interface)? | Note | Good | None |
