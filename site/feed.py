@@ -215,14 +215,15 @@ def write_feed(SITE,CARDS):
         page=f'{SITEURL}{slug}/' if latest else f'{SITEURL}{slug}/{C["ver"]}/'
         assert re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]*',C['ver']), f+': the version must be usable as a folder name for its page'
         res=result(G,A,held,h.get('Held back'))
-        # Claims from its docs that Match and name an answer (cards.py): by answer, the claims' numbers, as the card page numbers them.
+        # Claims from its docs that Match and name an answer (cards.py): by answer, each claim's number, as the card page numbers
+        # them, and its words.
         named={}; _n=0
         for _s in d['sections']:
             if _s['title']!='What it says vs what it does': continue
             for _b in _s['blocks']:
                 for _r in (_b['rows'] if 'Verdict' in _b.get('table',[]) else []):
                     _n+=1
-                    for _q in _r.get('answers',[]): named.setdefault(_q,[]).append(_n)
+                    for _q in _r.get('answers',[]): named.setdefault(_q,[]).append({'claim':_n,'says':plain(_r['Claim'])})
         ans=[]
         for i,_a,qt in QS:
             v=A[i][1]; x=d['answers'][i]; cost,cw,op=answer_cost(i,A,SETS); st=answer_state(i,A,SETS,held)

@@ -301,7 +301,7 @@ def made_up_card():
 check('a made-up card with every answer Good passes the card checks', bool(B['check_card']('t.yaml', made_up_card())))
 
 
-# "Its docs name this": a claim from the tool's docs that Matches may name the Concern answers it describes; nothing else may.
+# A Concern its docs describe: a claim from the tool's docs that Matches may name the Concern answers it describes; nothing else may.
 def says_card(verdict, answers, mark='concern'):
     d = made_up_card()
     d['answers']['G2'].update(verdict='Yes', mark=mark)

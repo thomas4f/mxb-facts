@@ -188,6 +188,19 @@ def write_pages(SITE):
         worded = [r for r in ch['answers'] if same(r) and r['from']['verdict'] != r['to']['verdict']]
         return {'moved': moved, 'worded': worded, 'unchanged': ch['unchanged'] + len(ch['answers']) - len(moved) - len(worded)}
 
+    def docs_in(pill, x, says):
+        # A Concern its own docs describe (a claim that Matches names it): a document icon inside the mark, linking to the first such
+        # claim on its page, with the claim's words as its hover and for screen readers. It changes no mark or cost, so it adds no
+        # word to the mark. Not where the mark itself is a link (says=True: Compare, a release's changes).
+        ds = x.get('docs_name') or []
+        if not ds or says: return pill
+        n = ds[0]['claim']; words = ' '.join(f'"{d["says"]}"' if not d['says'].startswith('"') else d['says'] for d in ds)
+        cl = 'claim ' + ', '.join(str(d['claim']) for d in ds)
+        # A quote ends with its source ("... (README)"): the claim's number joins it there.
+        tip = f'Its docs say: {words[:-1]}, {cl})' if words.endswith(')') else f'Its docs say: {words} ({cl})'
+        a = Markup(f'<a class="doc" href="#claim-{n}" title="{escape(tip)}"><span class="vh">{escape(tip)}</span></a>')
+        return Markup(str(pill)[:-len('</span>')]) + a + Markup('</span>')
+
     def answer_mark(x, scored, says=False, word=True):
         # An answer's mark: its state's word in its colour, with what it costs where the tool has a score ("Concern −25", "in T1"
         # when another answer already counts the same behaviour, or "±0" when the cost is waived), then the verdict itself ("Yes").
@@ -204,9 +217,9 @@ def write_pages(SITE):
         said = x['state'] in VERDICT_STATES and x['state'] != 'malware'
         lab = STATES[x['state']]['label']; plain_tip = tip
         tip = f'{lab}: {tip}' if tip else f'{lab}: {STATES[x["state"]]["meaning"]}'
-        if said: return mark(x['state'], x['verdict'], cost, tip, said=True)
+        if said: return docs_in(mark(x['state'], x['verdict'], cost, tip, said=True), x, says)
         if not word: tip = f'{x["verdict"]}: {plain_tip}' if plain_tip else x['verdict']
-        pill = mark(x['state'], None, cost, tip)
+        pill = docs_in(mark(x['state'], None, cost, tip), x, says)
         if not word: return pill + Markup(f'<span class="vh"> {escape(x["verdict"])}</span>')
         return pill + Markup(f' <b class="vd">{escape(x["verdict"])}</b>') if x['state'] in VERDICT_STATES else pill
 
