@@ -1,0 +1,36 @@
+$ objdump -d 'suspension_lab.dlo' | awk -v a=180006882 -v b=180006912 '$1 ~ /^[0-9a-f]+:$/ { x = substr($1, 1, length($1) - 1); p = length(x) == length(a) && x >= a && x <= b } p'
+   180006882:	ff 15 38 2b 02 00    	call   *0x22b38(%rip)        # 0x1800293c0
+   180006888:	48 85 c0             	test   %rax,%rax
+   18000688b:	74 13                	je     0x1800068a0
+   18000688d:	48 8d 55 c0          	lea    -0x40(%rbp),%rdx
+   180006891:	48 89 c1             	mov    %rax,%rcx
+   180006894:	ff 15 2e 2b 02 00    	call   *0x22b2e(%rip)        # 0x1800293c8
+   18000689a:	44 8b 65 c0          	mov    -0x40(%rbp),%r12d
+   18000689e:	eb 03                	jmp    0x1800068a3
+   1800068a0:	45 31 e4             	xor    %r12d,%r12d
+   1800068a3:	ff 15 af 2c 02 00    	call   *0x22caf(%rip)        # 0x180029558
+   1800068a9:	89 c3                	mov    %eax,%ebx
+   1800068ab:	48 8d 35 ee fb 02 00 	lea    0x2fbee(%rip),%rsi        # 0x1800364a0
+   1800068b2:	48 8d 3d e7 fc 02 00 	lea    0x2fce7(%rip),%rdi        # 0x1800365a0
+   1800068b9:	41 b8 00 01 00 00    	mov    $0x100,%r8d
+   1800068bf:	48 89 f1             	mov    %rsi,%rcx
+   1800068c2:	48 89 fa             	mov    %rdi,%rdx
+   1800068c5:	e8 46 c8 00 00       	call   0x180013110
+   1800068ca:	41 bf 01 00 00 00    	mov    $0x1,%r15d
+   1800068d0:	4c 8b 2d d1 2a 02 00 	mov    0x22ad1(%rip),%r13        # 0x1800293a8
+   1800068d7:	eb 1d                	jmp    0x1800068f6
+   1800068d9:	0f 1f 80 00 00 00 00 	nopl   0x0(%rax)
+   1800068e0:	41 c6 04 3f 00       	movb   $0x0,(%r15,%rdi,1)
+   1800068e5:	49 81 ff ff 00 00 00 	cmp    $0xff,%r15
+   1800068ec:	0f 84 5c 07 00 00    	je     0x18000704e
+   1800068f2:	49 83 c7 01          	add    $0x1,%r15
+   1800068f6:	41 39 dc             	cmp    %ebx,%r12d
+   1800068f9:	75 e5                	jne    0x1800068e0
+   1800068fb:	44 89 f9             	mov    %r15d,%ecx
+   1800068fe:	41 ff d5             	call   *%r13
+   180006901:	0f b7 c0             	movzwl %ax,%eax
+   180006904:	c1 e8 0f             	shr    $0xf,%eax
+   180006907:	41 88 04 3f          	mov    %al,(%r15,%rdi,1)
+   18000690b:	49 81 ff ff 00 00 00 	cmp    $0xff,%r15
+   180006912:	75 de                	jne    0x1800068f2
+(exit 0)

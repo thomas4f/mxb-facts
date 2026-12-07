@@ -1,329 +1,491 @@
 tool: SetupPilot MX
 version: '8.3'
-asked: v6
-summary: A plugin for MX Bikes, released up to 7.2 as MX Setup Lab, that by its README reads your riding telemetry, advises setup changes and
-  writes the next setup file after each test, inside an installer. From this release on its licence forbids decompiling it, and
-  the source no longer ships, so this card covers public facts only.
+asked: v9
+summary: >-
+  An MX Bikes plugin, released up to 7.2 as MX Setup Lab, that reads your bike's telemetry while you ride, gives setup advice in
+  an F2 menu and, after each test, writes a new setup file (`<setup>_autoN`) with the one change it advises. It makes no internet
+  connection. Its installer offers to remove MXB Garage, an earlier tool by the same author, and both the installer and the
+  plugin move MXB Garage's folder in Documents to their own name. Analysed in full with the author's written permission.
 header:
-  What it is: An installer, `Installer_SetupPilot_MX.exe`, in a zip with its licence and READMEs in English and French. Its README
-    says the installer finds MX Bikes and puts the plugin (`suspension_lab.dlo` with a `suspension_lab_data` folder) in the game's
-    `plugins` folder and an analyser page on the desktop, and that the plugin writes a new setup (`<setup>_autoN`) after each
-    test. The tool was renamed SetupPilot MX in 8.2. Unlike 7.2, the zip holds no source, and its new licence forbids decompiling
-    it, so nothing in the release was run, unpacked or looked inside.
-  In one line: Setup advisor plugin, formerly MX Setup Lab; its licence forbids looking inside it
+  What it is: >-
+    A plugin (`suspension_lab.dlo`, with a font in `suspension_lab_data`) for the game's `plugins` folder, inside an installer
+    (`Installer_SetupPilot_MX.exe`) that finds the game, copies the plugin and puts an analyser page on the desktop; the zip also
+    holds its licence and READMEs in English and French. On track the plugin reads telemetry through the plugin interface, draws
+    a menu (F2) with a setup sheet, rider-feel questions and options, and keeps reports, a history and telemetry files in
+    `Documents\PiBoSo\MX Bikes\suspension_lab`. Unlike 7.2, no source ships.
+  In one line: Setup advisor plugin, formerly MX Setup Lab, that writes a new setup file after each test
   Category: Setup and coaching
   Author: cross6200 (the name on its licence, README and mxb-mods.com page)
   Game: MX Bikes
   mxb-mods.com: '[SetupPilot MX](https://mxb-mods.com/mx-setup-2/), version 8.3 posted 2 Dec 2026'
   Homepage: None found
   GitHub: None found
-  Version analysed: '8.3: `1796198384-setuppilot-mx-8.3-1.zip`, the file attached to its mxb-mods.com page, downloaded on 2 Dec 2026
-    (`lab/evidence/mx-setup-lab-8.3/mxb-mods.txt`). There are no tags or commits.'
+  Version analysed: >-
+    8.3: `1796198384-setuppilot-mx-8.3-1.zip`, the file attached to its mxb-mods.com page, downloaded on 2 Dec 2026 and again on
+    7 Dec 2026 with the same SHA-256 (`lab/evidence/mx-setup-lab-8.3/files.txt`). There are no tags or commits.
   Source commit: None. No source is public from this release on (T1).
-  Analysed on: 2 Dec 2026
-  Licence clause: '"You may not modify, decompile, repackage under another name, or publish modified versions of this mod without written
-    permission from cross6200." (`LICENCE.txt` in the zip, new in 8.3; `lab/evidence/mx-setup-lab-8.3/licence.txt`.)'
+  Analysed on: 7 Dec 2026
+  Tested in: 'MX Bikes beta21g (demo), installer SHA-256 `757d0c5ebfcbfe0d1a82784df93d93760d86a7f5ab6181662e698a81b20c4972`'
   Earlier reports: '[7.2](https://thomas4f.github.io/mxb-facts/mx-setup-lab/7.2/) (30 Nov 2026)'
-  Method: '100% AI-assisted: Claude Code with `claude-opus-5-5`, medium effort, from the published prompt (prompts/analyse-tool.md),
-    in a Claude Code cloud session rather than the "Analyse a tool" workflow. Its licence forbids decompiling it, so only public facts
-    are covered (rule 6): the download''s SHA-256 and the files it holds with theirs, the installer''s type and code-signing entry,
-    its licence and READMEs, and its mxb-mods.com page. Nothing was run, installed, unpacked or disassembled, and it wasn''t run in
-    the game, so no answer comes from a run, under Wine or on Windows. Every command is in `lab/evidence/mx-setup-lab-8.3/run.sh`. VirusTotal: the hash lookup
-    couldn''t reach VirusTotal from this session (P1); nothing was uploaded, as the licence forbids analysis.'
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-5`, medium effort, from the published prompt (prompts/analyse-tool.md), in a
+    Claude Code cloud session rather than the "Analyse a tool" workflow. Its `LICENCE.txt` forbids modifying or decompiling it
+    "without written permission from cross6200"; on 7 Dec 2026 the author gave that permission in [issue
+    #170](https://github.com/thomas4f/mxb-facts/issues/170) (`lab/evidence/mx-setup-lab-8.3/permission.txt`): a full audit,
+    disassembly and decompiling included, and publishing the results, while the source stays private. So the evidence quotes calls,
+    texts and short runs of instructions, never whole functions. The plugin was cut out of the installer (7.2's `payload.py`) and
+    both programs' imports, exports and texts read (`objdump -p`, `strings`); both are stripped, so `stripfuncs.py` names their
+    functions by address and lists, for each, the calls it makes and the texts it loads, and the steps that matter were read in
+    the disassembly (`objdump -d`). Every command is in `lab/evidence/mx-setup-lab-8.3/run.sh`. Runs under Wine 11.23 in the
+    sandbox (`lab/sandbox.sh`), offline, with Mesa's software OpenGL, not Windows on a real GPU: the bare MX Bikes demo (beta21g)
+    as baseline and a 90 s ride with the plugin, opening its F2 menu; then the installer, twice (install, uninstall), against a
+    stand-in game folder holding MXB Garage marker files (`lab/results/mx-setup-lab-8.3/installer.sh`). VirusTotal: hash lookups
+    on 3 Dec 2026 (P1); the lookup couldn't reach VirusTotal from this session on 7 Dec.
 files:
-- name: 1796198384-setuppilot-mx-8.3-1.zip
-  sha256: c1997abd8186d9ba743a395df53913571495928e9f708bc4d81c94b2a1dd29d4
-  note: The download players get, attached to the mxb-mods.com page.
-- name: Installer_SetupPilot_MX.exe
-  inside: 1796198384-setuppilot-mx-8.3-1.zip
-  sha256: 0b58d44c19c6fdfa4a6605f8d6dad32ff6ef6c1dd98a5f6f505919613dbf7669
-  note: The installer (64-bit, not code-signed); by its README it carries the plugin and the analyser (not unpacked, licence).
-files_note: The zip also holds `LICENCE.txt`, `README_EN.txt` and `LISEZMOI.txt` (French); every file and its SHA-256 is in
-  `lab/evidence/mx-setup-lab-8.3/files.txt`.
+  - name: 1796198384-setuppilot-mx-8.3-1.zip
+    sha256: c1997abd8186d9ba743a395df53913571495928e9f708bc4d81c94b2a1dd29d4
+    note: The download players get, attached to the mxb-mods.com page.
+  - name: Installer_SetupPilot_MX.exe
+    inside: 1796198384-setuppilot-mx-8.3-1.zip
+    sha256: 0b58d44c19c6fdfa4a6605f8d6dad32ff6ef6c1dd98a5f6f505919613dbf7669
+    note: The installer and uninstaller (64-bit, not code-signed); it carries the plugin and its data files.
+  - name: suspension_lab.dlo
+    inside: 1796198384-setuppilot-mx-8.3-1.zip
+    sha256: 6a0b2f2e86175df7e0fdde706a3ffd25501c4b7a32657fbb3ca506368b128e2c
+    note: The plugin (64-bit DLL, not code-signed), carried inside `Installer_SetupPilot_MX.exe` and cut out of it; the same bytes the installer wrote in the run.
+files_note: >-
+  The zip also holds `LICENCE.txt`, `README_EN.txt` and `LISEZMOI.txt` (French); every file and its SHA-256 is in
+  `lab/evidence/mx-setup-lab-8.3/files.txt`. The installer also carries the Roboto Mono font and its licence, the same files as
+  7.2's (`lab/evidence/mx-setup-lab-8.3/payload.txt`), and writes the analyser page, the same file MXB Engine & Tyre Damage 2.0.1
+  ships as `SetupPilot MX - Analyseur.html` (`lab/results/mx-setup-lab-8.3/installer/files.diff`).
 key:
-  K1: 'Not checked. The VirusTotal lookup couldn''t be made from this session; looking inside the files for malware is not allowed by its licence.'
-  K2: Not allowed. Its licence forbids looking at how it updates; its README says you update by running the new installer.
-  K3: Not allowed. Its licence forbids looking at what it writes or deletes.
-  K4: Not allowed. Its licence forbids looking at what it sends.
-  K5: Not allowed. Its licence forbids looking at what it does to the game.
-  K6: Not allowed. Its licence forbids looking at how it treats other people's content.
-  K7: No. From this release on only the installer is published, under a licence that forbids changing it.
-  K8: Not allowed. Its licence forbids comparing its docs with its code.
-  K9: No. Not code-signed, and there is no public source to trace it to.
-  K10: Not allowed. Its licence forbids looking at its connections.
+  K1: 'No malware found. Neither file players download is on VirusTotal yet.'
+  K2: 'No. It has no updater; you update by running a new installer.'
+  K3: >-
+    Yes, on request; when you click OK on its dialog, the installer removes MXB Garage's plugin files. By default it and the plugin
+    move MXB Garage's folder in Documents to their own name.
+  K4: 'No. It makes no connection.'
+  K5: 'No. It reads telemetry through the plugin interface; the setups it writes change only what you pick in the Garage.'
+  K6: 'No. It reads and writes your own setup files only.'
+  K7: 'No. From this release on only the installer is published; no source.'
+  K8: 'Yes, as far as checked; its page says Windows will ask for permission, which the installer does only when a write is refused.'
+  K9: 'No. Not code-signed, and there is no public source to trace it to.'
+  K10: 'No. It makes no connection.'
 areas:
-  Your PC and files: An installer that isn't code-signed; what it installs and changes is not allowed to be looked at.
-  Your data: Not allowed to be looked at.
-  Your game: Not allowed to be looked at; by its README, a plugin that writes a new setup file after each test.
-  Creators' content: Not allowed to be looked at.
-  Transparency: Closed source from this release on, under a licence that forbids changing or decompiling it; no source, history or build is published.
-  Money: Free to use and share; no shop or donation link in its README or page.
+  Your PC and files: >-
+    An installer with no admin request unless a write is refused; it removes MXB Garage on request and moves MXB Garage's Documents
+    folder by default; uninstalling keeps its reports and that folder; not code-signed.
+  Your data: Makes no connection; keeps reports, a history and telemetry of your rides in Documents.
+  Your game: A plugin that reads telemetry and keys through the game's plugin interface and draws a menu; writes a new setup file after each test, by default.
+  Creators' content: Reads and writes your own setup files; credits the Roboto Mono font it ships, with its licence.
+  Transparency: Closed source from this release on, under a licence that forbids changing it; no source, history or build is published.
+  Money: Free; no shop or donation link.
 sections:
-- title: Your PC and files
-  blocks: []
-- title: Your data
-  blocks: []
-- title: Your game
-  blocks: []
-- title: Creators' content
-  blocks: []
-- title: Transparency
-  blocks: []
-- title: Money
-  blocks: []
-- title: What it says vs what it does
-  blocks:
-  - table:
-    - Claim
-    - Verdict
-    - Evidence
-    rows:
-    - Claim: '"Works offline and on servers (it only reads your telemetry)." (README)'
-      Verdict: Not allowed
-      Evidence: What it reads and does online can't be looked at (licence). `lab/evidence/mx-setup-lab-8.3/readme.txt` line 16.
-    - Claim: '"Separate mod: it does not touch MXB Engine & Tyre Damage or your controller." (README)'
-      Verdict: Not allowed
-      Evidence: What it changes can't be looked at (licence). `lab/evidence/mx-setup-lab-8.3/readme.txt` line 15.
-    - Claim: '"your original setup is never modified" (README)'
-      Verdict: Not allowed
-      Evidence: What it writes can't be looked at (licence). `lab/evidence/mx-setup-lab-8.3/readme.txt` line 63.
-- title: Limits of this analysis
-  blocks:
-  - limits:
-    - text: Its licence forbids decompiling it (Licence clause), so nothing in the release was run, installed, unpacked or disassembled,
-        and it wasn't run in the game; every answer that would need it is "Not allowed". The earlier card, for 7.2, was made before
-        the licence was added and covers that release only.
-      questions: []
-    - text: Whether it asks for money or donations was read in its licence, READMEs and mxb-mods.com page only; the plugin's own screens
-        weren't seen.
-      questions:
-      - M1
-      - M2
-      - M3
-    - text: The VirusTotal lookup couldn't reach VirusTotal from this session.
-      questions:
-      - P1
+  - title: Your PC and files
+    blocks:
+      - text: >-
+          Also found: the plugin writes a report (`rapports`), a line in `historique.csv` and a telemetry file (`telemetrie`, on by
+          default, `telemetrie_brute=1`) for each test in `Documents\PiBoSo\MX Bikes\suspension_lab`; a `historique.csv` in an older
+          format is renamed `historique_ancien.csv`, after deleting an earlier file of that name
+          (`lab/evidence/mx-setup-lab-8.3/plugin-finish-test.txt`, `lab/evidence/mx-setup-lab-8.3/plugin-defaults.txt`). In the ride
+          it wrote `config.ini` and telemetry there (`lab/results/mx-setup-lab-8.3/ride/files.diff`).
+        mark: note
+  - title: Your data
+    blocks: []
+  - title: Your game
+    blocks:
+      - text: >-
+          Also found: in the ride its F2 menu opened on track (`lab/results/mx-setup-lab-8.3/ride/shot_key-F2.png`). It checks
+          whether MXBMRP3 is loaded (`GetModuleHandleA("mxbmrp3.dlo")`), to decide where it draws its panel; it reads nothing
+          from it (`lab/evidence/mx-setup-lab-8.3/plugin-mxbmrp3.txt`).
+        mark: good
+  - title: Creators' content
+    blocks: []
+  - title: Transparency
+    blocks: []
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: '"your original setup is never modified" (README)'
+            Verdict: Matches
+            Evidence: >-
+              It writes only `<setup>_autoN.stp`, counting N up from 1 until no file has that name
+              (`lab/evidence/mx-setup-lab-8.3/suspension_lab.dlo.180003109-18000317a.txt`,
+              `lab/evidence/mx-setup-lab-8.3/plugin-finish-test.txt`); `lab/evidence/mx-setup-lab-8.3/readme.txt` line 63.
+          - Claim: '"Separate mod: it does not touch MXB Engine & Tyre Damage or your controller." (README)'
+            Verdict: Matches
+            Evidence: >-
+              The installer only checks that `mxb_engine_damage.dli` exists before it puts back a parked `xinput64.dli` after removing
+              MXB Garage (`lab/evidence/mx-setup-lab-8.3/Installer_SetupPilot_MX.exe.140002280-14000240b.txt`); the plugin imports no
+              controller library (`lab/evidence/mx-setup-lab-8.3/suspension_lab.dlo.iat.txt`). `lab/evidence/mx-setup-lab-8.3/readme.txt` line 15.
+          - Claim: '"Works offline and on servers (it only reads your telemetry)." (README)'
+            Verdict: Matches
+            Evidence: >-
+              Its exports are the plugin interface's, and it imports nothing that writes the game's memory
+              (`lab/evidence/mx-setup-lab-8.3/suspension_lab.dlo.objdump-p.txt`, `lab/evidence/mx-setup-lab-8.3/imports-absent.txt`).
+              `lab/evidence/mx-setup-lab-8.3/readme.txt` line 16.
+          - Claim: '"cliquez sur Oui lorsque Windows demande l''autorisation" (click Yes when Windows asks for permission; its mxb-mods.com page)'
+            Verdict: Partly
+            Evidence: >-
+              The installer has no manifest asking for administrator rights; it starts itself again with "runas" only when writing
+              the plugin is refused (`lab/evidence/mx-setup-lab-8.3/privileges.txt`, `lab/evidence/mx-setup-lab-8.3/installer-flow.txt`).
+          - Claim: '"Pour mettre à jour ou désinstaller, relancer l''installateur : tes rapports et tes réglages sont conservés" (to update or uninstall, run the installer again: your reports and setups are kept; its mxb-mods.com page)'
+            Verdict: Matches
+            answers: [P8]
+            Evidence: >-
+              Uninstalling removed the plugin, its font and the desktop page, and kept `Documents\PiBoSo\MX Bikes\suspension_lab`
+              (`lab/results/mx-setup-lab-8.3/installer/files.diff`).
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              The runs were under Wine in a sandbox with software OpenGL (Mesa llvmpipe), not Windows on a real GPU, in the MX Bikes
+              demo, offline. A run on Windows could show other file or registry activity, mainly of the installer.
+            questions: [P6, P7, P8]
+          - text: >-
+              The ride made no report and no `_auto` setup: the held-throttle ride is too short for a test, and the demo had no
+              setup saved with "Enreg.sous", which the plugin starts from. That setup files are written only as new files, and what
+              goes in them, rests on the disassembly.
+            questions: [P4, P7, G6]
+          - text: >-
+              The installer ran against a stand-in game folder with marker files, not a real MXB Garage or MXB Engine & Tyre Damage
+              install, and only where it looks first; the Steam registry and `libraryfolders.vdf` paths and the administrator
+              relaunch weren't exercised.
+            questions: [P4, P10, D6, G6]
+          - text: >-
+              The real game on an online server can't be reached here (the demo has no online play).
+            questions: [G3]
+          - text: >-
+              The permission came in a GitHub issue signed cross6200; nothing here ties that GitHub account to the name on the
+              licence and the mxb-mods.com page.
+            questions: []
+          - text: The VirusTotal lookup couldn't reach VirusTotal from this session on 7 Dec 2026; P1 is from the lookups of 3 Dec.
+            questions: [P1]
 answers:
   P1:
     verdict: 'No'
     mark: note
     text: >-
-      No engine flags a file, as neither is on VirusTotal: `1796198384-setuppilot-mx-8.3-1.zip`, the download, and
-      `Installer_SetupPilot_MX.exe` inside it. Hash lookups on 3 Dec 2026; nothing uploaded, as the licence forbids
-      decompiling.
+      No engine flags a file, as neither file players download is on VirusTotal: `1796198384-setuppilot-mx-8.3-1.zip`, the
+      download, and `Installer_SetupPilot_MX.exe` inside it. Hash lookups on 3 Dec 2026; nothing uploaded.
     evidence: >-
       [1796198384-setuppilot-mx-8.3-1.zip](https://www.virustotal.com/gui/file/c1997abd8186d9ba743a395df53913571495928e9f708bc4d81c94b2a1dd29d4),
       [Installer_SetupPilot_MX.exe](https://www.virustotal.com/gui/file/0b58d44c19c6fdfa4a6605f8d6dad32ff6ef6c1dd98a5f6f505919613dbf7669).
   P2:
-    verdict: Not allowed
-    text: Whether it installs updates without asking can't be looked at (licence). Its README says you update or uninstall by running the
-      installer again.
-    evidence: '`lab/evidence/mx-setup-lab-8.3/licence.txt`, `lab/evidence/mx-setup-lab-8.3/readme.txt`.'
+    verdict: 'No'
+    mark: good
+    text: It has no updater; its README says to run the installer again to update.
+    evidence: '`lab/evidence/mx-setup-lab-8.3/imports-absent.txt`, `lab/evidence/mx-setup-lab-8.3/strings-urls.txt`, `lab/evidence/mx-setup-lab-8.3/readme.txt` (line 26).'
   P3:
-    verdict: Not allowed
-    text: Whether it checks an update before installing it can't be looked at (licence). No checksum is published.
-    evidence: '`lab/evidence/mx-setup-lab-8.3/licence.txt`, `lab/evidence/mx-setup-lab-8.3/mxb-mods.txt`.'
+    verdict: Doesn't apply
+    text: There is no updater.
+    evidence: '`lab/evidence/mx-setup-lab-8.3/imports-absent.txt`.'
   P4:
-    verdict: Not allowed
-    text: What it deletes or overwrites can't be looked at (licence).
-    evidence: '`lab/evidence/mx-setup-lab-8.3/licence.txt`.'
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      When MXB Garage is installed, the installer asks first, and on OK deletes MXB Garage's `mxb_garage.dlo`, `mxb_garage.dli` and
+      `mxb_garage_data` folder, puts the game's parked `xinput64.dli.off` back as `xinput64.dli` unless MXB Engine & Tyre Damage's
+      controller plugin is there, and deletes MXB Garage's analyser page on the desktop. Cancel installs nothing. Its own setup
+      files never replace one (P7).
+    evidence: >-
+      `lab/evidence/mx-setup-lab-8.3/Installer_SetupPilot_MX.exe.1400017e3-14000184b.txt` (the OK/Cancel dialog),
+      `lab/evidence/mx-setup-lab-8.3/Installer_SetupPilot_MX.exe.140002280-14000240b.txt`,
+      `lab/evidence/mx-setup-lab-8.3/installer-dialogs.txt`; the install run's dialog and files
+      (`lab/results/mx-setup-lab-8.3/installer/install-2.png`, `lab/results/mx-setup-lab-8.3/installer/files.diff`).
   P5:
     verdict: 'No'
     mark: concern
-    text: '`Installer_SetupPilot_MX.exe` isn''t code-signed, and it can''t be traced to public source.'
-    evidence: Empty Security Directory (`lab/evidence/mx-setup-lab-8.3/signature.txt`).
+    text: Neither the installer nor the plugin carries a code signature, and there is no public source to trace them to.
+    evidence: Empty Security Directory in each (`lab/evidence/mx-setup-lab-8.3/signature.txt`).
   P6:
-    verdict: Not allowed
-    text: What it changes in Windows can't be looked at (licence).
-    evidence: '`lab/evidence/mx-setup-lab-8.3/licence.txt`.'
+    verdict: 'No'
+    mark: good
+    text: >-
+      The installer only reads Steam's install path from the registry (`RegGetValueW`); neither program imports a registry write
+      function, and the plugin uses the registry not at all.
+    evidence: '`lab/evidence/mx-setup-lab-8.3/installer-flow.txt`; `lab/evidence/mx-setup-lab-8.3/Installer_SetupPilot_MX.exe.iat.txt`, `lab/evidence/mx-setup-lab-8.3/suspension_lab.dlo.iat.txt`.'
   P7:
-    verdict: Not allowed
-    text: What it writes into the game's folders can't be looked at (licence). Its README says the installer puts `suspension_lab.dlo`
-      and its `suspension_lab_data` folder into `MX Bikes\plugins`.
-    evidence: '`lab/evidence/mx-setup-lab-8.3/licence.txt`, `lab/evidence/mx-setup-lab-8.3/readme.txt`.'
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      By default (`reglage_auto=1`, switched in its F2 menu), after each test the plugin writes a new setup, `<setup>_auto1.stp`,
+      `_auto2` and so on, beside the setup you rode in the game's `profiles\<profile>\setups` folder, with the one change it
+      advises; it never replaces a file. Beyond that it writes only its plugin and font in `plugins` and its own folder in Documents.
+    evidence: >-
+      `lab/evidence/mx-setup-lab-8.3/plugin-defaults.txt`, `lab/evidence/mx-setup-lab-8.3/plugin-finish-test.txt`,
+      `lab/evidence/mx-setup-lab-8.3/suspension_lab.dlo.180003109-18000317a.txt`; the install run
+      (`lab/results/mx-setup-lab-8.3/installer/files.diff`).
   P8:
-    verdict: Not allowed
-    text: What uninstalling leaves behind can't be looked at (licence).
-    evidence: '`lab/evidence/mx-setup-lab-8.3/licence.txt`.'
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      Uninstalling removes the plugin, its font and its desktop page, and keeps `Documents\PiBoSo\MX Bikes\suspension_lab`, as its
+      page says: its reports, history and telemetry, and MXB Garage's folder that it moved there (G6), which stays under the new
+      name. The `_auto` setups stay in the game's setups folder.
+    evidence: >-
+      `lab/evidence/mx-setup-lab-8.3/installer-flow.txt`; the uninstall run (`lab/results/mx-setup-lab-8.3/installer/files.diff`,
+      `lab/results/mx-setup-lab-8.3/installer/files-uninstalled.txt`).
   P9:
-    verdict: Not allowed
-    text: Looking inside the release for signs of malware isn't allowed (licence).
-    evidence: '`lab/evidence/mx-setup-lab-8.3/licence.txt`.'
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. The plugin's own file and key calls do what its README describes; its one `VirtualProtect` is the MinGW-w64
+      runtime's start-up code, and the installer carries only the plugin and the files it writes.
+    evidence: '`lab/evidence/mx-setup-lab-8.3/payload.txt`, `lab/evidence/mx-setup-lab-8.3/import-callers.txt`, `lab/evidence/mx-setup-lab-8.3/imports-absent.txt`, `lab/evidence/mx-setup-lab-8.3/installer-flow.txt`.'
   P10:
-    verdict: Not allowed
-    text: What rights it asks Windows for can't be looked at (licence). Its mxb-mods.com page says to click Yes when Windows asks for
-      permission.
-    evidence: '`lab/evidence/mx-setup-lab-8.3/licence.txt`, `lab/evidence/mx-setup-lab-8.3/mxb-mods.txt`.'
+    verdict: Partly
+    mark: note
+    text: >-
+      Only the installer, and only when writing the plugin into the game's folder is refused: it then starts itself again with
+      "runas" (Windows' administrator prompt). It has no manifest asking for it, and installs no service or driver.
+    evidence: '`lab/evidence/mx-setup-lab-8.3/privileges.txt`, `lab/evidence/mx-setup-lab-8.3/installer-flow.txt`.'
   P11:
-    verdict: Not allowed
-    text: Whether it downloads anything, and how it checks it, can't be looked at (licence).
-    evidence: '`lab/evidence/mx-setup-lab-8.3/licence.txt`.'
+    verdict: Doesn't apply
+    text: It downloads nothing.
+    evidence: '`lab/evidence/mx-setup-lab-8.3/imports-absent.txt`.'
   D1:
-    verdict: Not allowed
-    text: Its connections can't be looked at (licence).
-    evidence: '`lab/evidence/mx-setup-lab-8.3/licence.txt`.'
+    verdict: 'No'
+    mark: good
+    text: >-
+      Neither program imports a network library, and their texts hold no web address but the font's credits. The ride tried the
+      same connections as the bare demo (its DNS lookups) and nothing more; the installer tried none.
+    evidence: >-
+      `lab/evidence/mx-setup-lab-8.3/imports-absent.txt`, `lab/evidence/mx-setup-lab-8.3/strings-urls.txt`;
+      `lab/results/mx-setup-lab-8.3/ride/network.txt` against `lab/results/mx-setup-lab-8.3/baseline/network.txt`;
+      `lab/results/mx-setup-lab-8.3/installer/network.txt` (only Wine's own interface query, no connection).
   D2:
-    verdict: Not allowed
-    text: What it sends can't be looked at (licence).
-    evidence: '`lab/evidence/mx-setup-lab-8.3/licence.txt`.'
+    verdict: 'No'
+    mark: good
+    text: It sends nothing; it makes no connection (D1).
+    evidence: '`lab/evidence/mx-setup-lab-8.3/imports-absent.txt`.'
   D3:
-    verdict: Not allowed
-    text: Whether it sends an identifier can't be looked at (licence).
-    evidence: '`lab/evidence/mx-setup-lab-8.3/licence.txt`.'
+    verdict: 'No'
+    mark: good
+    text: It sends nothing; it makes no connection (D1).
+    evidence: '`lab/evidence/mx-setup-lab-8.3/imports-absent.txt`.'
   D4:
-    verdict: Not allowed
-    text: Whether it sends other players' data can't be looked at (licence).
-    evidence: '`lab/evidence/mx-setup-lab-8.3/licence.txt`.'
+    verdict: 'No'
+    mark: good
+    text: It sends nothing, and it reads only your own bike's telemetry.
+    evidence: '`lab/evidence/mx-setup-lab-8.3/suspension_lab.dlo.objdump-p.txt`.'
   D5:
-    verdict: Not allowed
-    text: What it opens to websites or other devices can't be looked at (licence).
-    evidence: '`lab/evidence/mx-setup-lab-8.3/licence.txt`.'
+    verdict: 'No'
+    mark: good
+    text: It opens no socket.
+    evidence: '`lab/evidence/mx-setup-lab-8.3/imports-absent.txt`.'
   D6:
-    verdict: Not allowed
-    text: What it reads on your PC can't be looked at (licence).
-    evidence: '`lab/evidence/mx-setup-lab-8.3/licence.txt`.'
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      The installer reads Steam's install path and `steamapps\libraryfolders.vdf` to find the game, and lists running programs to
+      see whether the game is running; the plugin reads your setup files in the game's profiles and, once, MXB Garage's folder,
+      which it moves (G6). None of it is other people's data.
+    evidence: '`lab/evidence/mx-setup-lab-8.3/installer-flow.txt`, `lab/evidence/mx-setup-lab-8.3/import-callers.txt`, `lab/evidence/mx-setup-lab-8.3/plugin-setups-read.txt`, `lab/evidence/mx-setup-lab-8.3/plugin-startup.txt`.'
   D7:
-    verdict: Not allowed
-    text: Whether data about its users is published can't be looked at (licence).
-    evidence: '`lab/evidence/mx-setup-lab-8.3/licence.txt`.'
+    verdict: 'No'
+    mark: good
+    text: It publishes nothing.
+    evidence: '`lab/evidence/mx-setup-lab-8.3/imports-absent.txt`.'
   D8:
-    verdict: Not allowed
-    text: Whether its connections can be switched off can't be looked at (licence).
-    evidence: '`lab/evidence/mx-setup-lab-8.3/licence.txt`.'
+    verdict: 'Yes'
+    mark: good
+    text: It makes no connection, so there is nothing to switch off.
+    evidence: '`lab/evidence/mx-setup-lab-8.3/imports-absent.txt`, `lab/results/mx-setup-lab-8.3/ride/network.txt`.'
   D9:
-    verdict: Not allowed
-    text: Whether it needs an online account can't be looked at (licence).
-    evidence: '`lab/evidence/mx-setup-lab-8.3/licence.txt`.'
+    verdict: 'No'
+    mark: good
+    text: No account.
+    evidence: '`lab/evidence/mx-setup-lab-8.3/imports-absent.txt`, `lab/evidence/mx-setup-lab-8.3/strings-urls.txt`.'
   D10:
-    verdict: Not allowed
-    text: Whether it shares your game data with other programs can't be looked at (licence).
-    evidence: '`lab/evidence/mx-setup-lab-8.3/licence.txt`.'
+    verdict: 'No'
+    mark: good
+    text: >-
+      No shared memory or socket. Its reports, history and telemetry files hold your bike, track, setup name and ride data, in its
+      folder in Documents, for its analyser page; no identifier and no other rider.
+    evidence: '`lab/evidence/mx-setup-lab-8.3/plugin-finish-test.txt`, `lab/evidence/mx-setup-lab-8.3/suspension_lab.dlo.iat.txt`.'
+  D11:
+    verdict: 'No'
+    mark: good
+    text: It shows no web page, sign-in or payment; the analyser page is a local file with no web address.
+    evidence: '`lab/evidence/mx-setup-lab-8.3/strings-urls.txt`, `lab/evidence/mx-setup-lab-8.3/imports-absent.txt`; the same analyser page as MXB Engine & Tyre Damage 2.0.1 (`lab/evidence/mxb-engine-tyre-damage-2.0.1/analyser-page.txt`).'
   G1:
-    verdict: Not allowed
-    text: Whether it injects code into the game can't be looked at (licence). Its README calls it an MX Bikes plugin.
-    evidence: '`lab/evidence/mx-setup-lab-8.3/licence.txt`, `lab/evidence/mx-setup-lab-8.3/readme.txt`.'
+    verdict: 'No'
+    mark: good
+    text: It runs as a plugin the game loads; the installer opens no other process (it only lists them, to see whether the game is running).
+    evidence: '`lab/evidence/mx-setup-lab-8.3/imports-absent.txt`, `lab/evidence/mx-setup-lab-8.3/import-callers.txt`.'
   G2:
-    verdict: Not allowed
-    text: Whether it changes the game's code or memory can't be looked at (licence).
-    evidence: '`lab/evidence/mx-setup-lab-8.3/licence.txt`.'
+    verdict: 'No'
+    mark: good
+    text: It uses only the plugin interface; its one call that can change memory protection is the MinGW-w64 runtime's start-up code.
+    evidence: '`lab/evidence/mx-setup-lab-8.3/import-callers.txt`, `lab/evidence/mx-setup-lab-8.3/suspension_lab.dlo.iat.txt`.'
   G3:
-    verdict: Not allowed
-    text: Whether it changes the game on online servers can't be looked at (licence). Its README says it "Works offline and on servers"
-      and "only reads your telemetry".
-    evidence: '`lab/evidence/mx-setup-lab-8.3/licence.txt`, `lab/evidence/mx-setup-lab-8.3/readme.txt`.'
+    verdict: 'No'
+    mark: good
+    text: >-
+      It only reads telemetry and draws; it has no code that changes the game, online or offline, and no text about servers. A
+      setup it writes changes the bike only when you choose it in the Garage.
+    evidence: '`lab/evidence/mx-setup-lab-8.3/suspension_lab.dlo.objdump-p.txt`, `lab/evidence/mx-setup-lab-8.3/imports-absent.txt`, `lab/evidence/mx-setup-lab-8.3/online-words.txt`.'
   G4:
-    verdict: Not allowed
-    text: Whether it reads the game's memory can't be looked at (licence).
-    evidence: '`lab/evidence/mx-setup-lab-8.3/licence.txt`.'
+    verdict: 'No'
+    mark: good
+    text: It reads the game's data only from the plugin interface; it imports no call that reads another module's or process's memory.
+    evidence: '`lab/evidence/mx-setup-lab-8.3/imports-absent.txt`, `lab/evidence/mx-setup-lab-8.3/suspension_lab.dlo.iat.txt`.'
   G5:
-    verdict: Not allowed
-    text: Whether it takes over the game's input can't be looked at (licence).
-    evidence: '`lab/evidence/mx-setup-lab-8.3/licence.txt`.'
+    verdict: 'No'
+    mark: good
+    text: It reads F2 and the arrow keys and mouse for its own menu; it presses no keys and leaves them to the game too.
+    evidence: '`lab/evidence/mx-setup-lab-8.3/plugin-keys.txt`, `lab/evidence/mx-setup-lab-8.3/plugin-defaults.txt`; `lab/evidence/mx-setup-lab-8.3/imports-absent.txt`.'
   G6:
-    verdict: Not allowed
-    text: Whether it changes other plugins or tools can't be looked at (licence). Its README says "it does not touch MXB Engine &
-      Tyre Damage or your controller".
-    evidence: '`lab/evidence/mx-setup-lab-8.3/licence.txt`, `lab/evidence/mx-setup-lab-8.3/readme.txt`.'
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      By default, at every start the plugin (and the installer) renames MXB Garage's folder `Documents\PiBoSo\MX Bikes\mxb_garage`
+      to `suspension_lab` when that name is free, and then writes into it: MXB Garage's reports, history and values become its own,
+      with no copy left. On request (P4), the installer removes MXB Garage's plugin.
+    evidence: >-
+      `lab/evidence/mx-setup-lab-8.3/suspension_lab.dlo.1800010cc-180001133.txt`, `lab/evidence/mx-setup-lab-8.3/plugin-startup.txt`,
+      `lab/evidence/mx-setup-lab-8.3/installer-flow.txt`; the install run moved the marker `historique.csv`
+      (`lab/results/mx-setup-lab-8.3/installer/files.diff`).
   G7:
-    verdict: Not allowed
-    text: Whether it reads the keyboard through Windows can't be looked at (licence). Its README names F2 for its menu, ignored while Ctrl,
-      Alt or Shift is held.
-    evidence: '`lab/evidence/mx-setup-lab-8.3/licence.txt`, `lab/evidence/mx-setup-lab-8.3/readme.txt`.'
+    verdict: 'No'
+    mark: good
+    text: It reads keys with GetAsyncKeyState only after checking that the window in front belongs to the game; otherwise every key reads as up.
+    evidence: '`lab/evidence/mx-setup-lab-8.3/suspension_lab.dlo.180006882-180006912.txt`, `lab/evidence/mx-setup-lab-8.3/plugin-keys.txt`.'
   G8:
-    verdict: Not allowed
-    text: Whether it installs a crash handler can't be looked at (licence).
-    evidence: '`lab/evidence/mx-setup-lab-8.3/licence.txt`.'
+    verdict: 'No'
+    mark: good
+    text: The plugin sets no crash handler; the installer's is the MinGW-w64 runtime's, for the installer only.
+    evidence: '`lab/evidence/mx-setup-lab-8.3/imports-absent.txt`, `lab/evidence/mx-setup-lab-8.3/import-callers.txt`.'
   G9:
-    verdict: Not allowed
-    text: Whether it starts with Windows can't be looked at (licence).
-    evidence: '`lab/evidence/mx-setup-lab-8.3/licence.txt`.'
+    verdict: 'No'
+    mark: good
+    text: Nothing is added to Windows start-up.
+    evidence: '`lab/results/mx-setup-lab-8.3/installer/files.diff`, `lab/evidence/mx-setup-lab-8.3/imports-absent.txt`.'
   G10:
-    verdict: Not allowed
-    text: Whether it runs next to the game can't be looked at (licence).
-    evidence: '`lab/evidence/mx-setup-lab-8.3/licence.txt`.'
+    verdict: 'No'
+    mark: good
+    text: The plugin starts no program; the installer runs only when you start it.
+    evidence: '`lab/evidence/mx-setup-lab-8.3/imports-absent.txt`.'
   G11:
-    verdict: Not allowed
-    text: What of it runs inside the game can't be looked at (licence). Its README calls it a plugin, installed by the installer.
-    evidence: '`lab/evidence/mx-setup-lab-8.3/licence.txt`, `lab/evidence/mx-setup-lab-8.3/readme.txt`.'
+    verdict: 'Yes'
+    mark: note
+    text: '`suspension_lab.dlo` is a game plugin, loaded by the game from `plugins`.'
+    evidence: 'Its exports (`lab/evidence/mx-setup-lab-8.3/suspension_lab.dlo.objdump-p.txt`); the game loaded it in the ride (`lab/results/mx-setup-lab-8.3/ride/loaded.txt`).'
   G12:
-    verdict: Not allowed
-    text: Whether it gets around a check in the game can't be looked at (licence).
-    evidence: '`lab/evidence/mx-setup-lab-8.3/licence.txt`.'
+    verdict: 'No'
+    mark: good
+    text: It gets around no check; it uses the plugin interface only.
+    evidence: '`lab/evidence/mx-setup-lab-8.3/imports-absent.txt`.'
   C1:
-    verdict: Not allowed
-    text: Whether it decrypts protected content can't be looked at (licence).
-    evidence: '`lab/evidence/mx-setup-lab-8.3/licence.txt`.'
+    verdict: 'No'
+    mark: good
+    text: It decrypts nothing; it reads your own setup files, which aren't encrypted.
+    evidence: '`lab/evidence/mx-setup-lab-8.3/plugin-setups-read.txt`.'
   C2:
-    verdict: Not allowed
-    text: Whether it saves copies of other people's models or textures can't be looked at (licence).
-    evidence: '`lab/evidence/mx-setup-lab-8.3/licence.txt`.'
+    verdict: 'No'
+    mark: good
+    text: It saves no models or textures.
+    evidence: '`lab/evidence/mx-setup-lab-8.3/plugin-finish-test.txt`, `lab/results/mx-setup-lab-8.3/ride/files.diff`.'
   C3:
-    verdict: Not allowed
-    text: Whether it shares other people's content with protection removed can't be looked at (licence).
-    evidence: '`lab/evidence/mx-setup-lab-8.3/licence.txt`.'
+    verdict: 'No'
+    mark: good
+    text: It shares nothing.
+    evidence: '`lab/evidence/mx-setup-lab-8.3/imports-absent.txt`.'
   C4:
-    verdict: Not allowed
-    text: What third-party code it ships can't be looked at (licence). Its licence and README credit the Roboto Mono font
-      (SIL Open Font License 1.1), converted by the MXBMRP3 project.
-    evidence: '`lab/evidence/mx-setup-lab-8.3/licence.txt`, `lab/evidence/mx-setup-lab-8.3/readme.txt`.'
+    verdict: Partly
+    mark: note
+    text: >-
+      Its licence and README credit the one third-party asset it ships, the Roboto Mono font (SIL OFL 1.1) converted to the game's
+      format by the MXBMRP3 project, and it ships the font's licence. The MinGW-w64 runtime built into both programs isn't named.
+    evidence: '`lab/evidence/mx-setup-lab-8.3/assets.txt`, `lab/evidence/mx-setup-lab-8.3/licence.txt`, `lab/evidence/mx-setup-lab-8.3/readme.txt` (line 156), `lab/evidence/mx-setup-lab-8.3/import-callers.txt`.'
   C5:
-    verdict: Not allowed
-    text: Whether it opens other people's mods, tracks or models can't be looked at (licence).
-    evidence: '`lab/evidence/mx-setup-lab-8.3/licence.txt`.'
+    verdict: 'No'
+    mark: good
+    text: It opens only your setup files, not mods, paints, tracks or models.
+    evidence: '`lab/evidence/mx-setup-lab-8.3/plugin-setups-read.txt`.'
+  C6:
+    verdict: 'No'
+    mark: good
+    text: It uploads nothing; it makes no connection.
+    evidence: '`lab/evidence/mx-setup-lab-8.3/imports-absent.txt`.'
   T1:
     verdict: 'No'
     mark: concern
-    text: 'The source isn''t public any more: 7.2 shipped it in its zip, but 8.3''s zip holds only the installer, its licence and READMEs,
-      and no repository was found. Prebuilt program file: `Installer_SetupPilot_MX.exe` (64-bit), which by its README carries the plugin.'
-    evidence: '`lab/evidence/mx-setup-lab-8.3/files.txt`, `lab/evidence/mx-setup-lab-8.3/file.txt`.'
+    text: >-
+      No source is public from this release on. Prebuilt program files in the release: `Installer_SetupPilot_MX.exe` (PE32+
+      x86-64) and the plugin inside it (PE32+ DLL).
+    evidence: '`lab/evidence/mx-setup-lab-8.3/file.txt`, `lab/evidence/mx-setup-lab-8.3/payload.txt`.'
   T2:
-    verdict: Not allowed
-    text: Its docs can't be compared with its code (licence); the claims are in "What it says vs what it does".
-    evidence: '`lab/evidence/mx-setup-lab-8.3/licence.txt`.'
+    verdict: 'No'
+    mark: good
+    text: >-
+      Its claims about your setups, other mods, online play and uninstalling match the code. Its page says Windows will ask for
+      permission when you install; the installer asks only when writing the plugin is refused (P10). See "What it says vs what it
+      does".
+    evidence: '`lab/evidence/mx-setup-lab-8.3/mxb-mods.txt`, `lab/evidence/mx-setup-lab-8.3/readme.txt`, `lab/evidence/mx-setup-lab-8.3/privileges.txt`.'
   T3:
     verdict: 'No'
     mark: concern
-    text: It is published as a zip on its mxb-mods.com page; no public tag or build is found.
+    text: The release is a zip on the mods site; there is no public source or build to tie the files to.
     evidence: '`lab/evidence/mx-setup-lab-8.3/mxb-mods.txt`.'
   T4:
     verdict: 'No'
     mark: concern
-    text: There is no public source to rebuild from (T1).
+    text: There is no public source to rebuild from.
     evidence: '`lab/evidence/mx-setup-lab-8.3/files.txt`.'
   T5:
     verdict: 'No'
     mark: note
-    text: No development history is public; its mxb-mods.com page lists what changed in each release from 7.2 to 8.3.
+    text: No development history is public; only the zip.
     evidence: '`lab/evidence/mx-setup-lab-8.3/mxb-mods.txt`.'
   T6:
-    verdict: Not allowed
-    text: How its dependencies are pinned can't be looked at in the release (licence), and no source is public (T1).
-    evidence: '`lab/evidence/mx-setup-lab-8.3/licence.txt`.'
+    verdict: Not checked
+    text: No source or build files are public, so its dependencies can't be read; the programs import only Windows and the C runtime.
+    evidence: '`lab/evidence/mx-setup-lab-8.3/suspension_lab.dlo.iat.txt`, `lab/evidence/mx-setup-lab-8.3/Installer_SetupPilot_MX.exe.iat.txt`.'
   T7:
     verdict: 'No'
     mark: concern
-    text: Its own licence lets you use it and share it unmodified, for free and credited, and forbids modifying, decompiling or repackaging
-      it without written permission.
-    evidence: '`lab/evidence/mx-setup-lab-8.3/licence.txt`.'
+    text: >-
+      Its own licence allows sharing it unmodified and free; it forbids modifying, decompiling or republishing it without written
+      permission (given for this analysis, issue #170).
+    evidence: '`lab/evidence/mx-setup-lab-8.3/licence.txt`, `lab/evidence/mx-setup-lab-8.3/permission.txt`.'
   M1:
     verdict: 'No'
     mark: good
-    text: Its licence lets you use it "for free"; neither it, the README nor its mxb-mods.com page names a price.
-    evidence: '`lab/evidence/mx-setup-lab-8.3/licence.txt`, `lab/evidence/mx-setup-lab-8.3/readme.txt`, `lab/evidence/mx-setup-lab-8.3/mxb-mods.txt`.'
+    text: Free to download and use; its licence forbids selling it.
+    evidence: '`lab/evidence/mx-setup-lab-8.3/strings-money.txt`, `lab/evidence/mx-setup-lab-8.3/licence.txt`.'
   M2:
     verdict: 'No'
     mark: good
-    text: Its README and mxb-mods.com page offer nothing for sale; the plugin's own screens weren't seen (Limits).
-    evidence: '`lab/evidence/mx-setup-lab-8.3/readme.txt`, `lab/evidence/mx-setup-lab-8.3/mxb-mods.txt`.'
+    text: Nothing is sold.
+    evidence: '`lab/evidence/mx-setup-lab-8.3/strings-money.txt`.'
   M3:
     verdict: 'No'
     mark: good
-    text: Its README and mxb-mods.com page have no donation link; the plugin's own screens weren't seen (Limits).
-    evidence: '`lab/evidence/mx-setup-lab-8.3/readme.txt`, `lab/evidence/mx-setup-lab-8.3/mxb-mods.txt`.'
-corrections: []
+    text: No donation request in the release or on its page.
+    evidence: '`lab/evidence/mx-setup-lab-8.3/strings-money.txt`, `lab/evidence/mx-setup-lab-8.3/mxb-mods.txt`.'
+corrections:
+  - issue: 170
+    kind: context
+    questions: []
+    opened: 7 Dec 2026
+    status: fixed
+    closed: 7 Dec 2026
+    reason: The author gave the written permission its licence asks for; the card now covers the whole release.
 history:
-- date: 2 Dec 2026
-  change: First card, for 8.3.
-- date: 7 Dec 2026
-  change: The tool is named SetupPilot MX, the name this release uses (its installer, README, licence and mxb-mods.com page), not MX Setup
-    Lab, the name 7.2 came out under; the summary says so. No answer or score changed.
+  - date: 2 Dec 2026
+    change: First card, for 8.3.
+  - date: 7 Dec 2026
+    change: >-
+      The tool is named SetupPilot MX, the name this release uses (its installer, README, licence and mxb-mods.com page), not MX
+      Setup Lab, the name 7.2 came out under; the summary says so. No answer or score changed.
+  - date: 7 Dec 2026
+    change: >-
+      Analysed in full, with the written permission its licence asks for, given by the author in [issue
+      #170](https://github.com/thomas4f/mxb-facts/issues/170): the 38 answers that were "Not allowed" are answered from the
+      plugin and installer, their disassembly and runs in the sandbox, and the card is scored (Not scored before). Asked rubric v9
+      (D11, C6 and the v9 wording of G6 and C2 added).
