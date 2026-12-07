@@ -188,12 +188,18 @@ def add(d,k,v):
     if v not in d.setdefault(k,[]): d[k].append(v)
 
 NEWTHREAD=None  # set by write_feed, read by write_site
-def tool_links(name,thread):
+def tool_links(names,thread):
     """Where a tool's buttons lead, worked out once here for every page and the feed: its discussion (or a new one with its name as
-    the title, which is how the build finds it), and the issues already sent about it, so nobody opens a copy of one."""
+    the title, which is how the build finds it), and the issues already sent about it, so nobody opens a copy of one. `names` is
+    the tool's name first, then any earlier name its cards used, since issues sent before a rename carry that one."""
     q=lambda s: REPO+'issues?'+urllib.parse.urlencode({'q':s})
-    return {'discuss':thread['url'] if thread else NEWTHREAD+'&'+urllib.parse.urlencode({'title':name}),
-            'corrections':q(f'is:issue label:correction in:title "{name}"'),'requests':q(f'is:issue label:analyse in:title "{name}"')}
+    title=' OR '.join(f'in:title "{n}"' for n in names); title=f'({title})' if len(names)>1 else title
+    return {'discuss':thread['url'] if thread else NEWTHREAD+'&'+urllib.parse.urlencode({'title':names[0]}),
+            'corrections':q(f'is:issue label:correction {title}'),'requests':q(f'is:issue label:analyse {title}')}
+def tool_names(slug):
+    """A tool's names, newest first: the name its newest card uses (the tool's name everywhere a page shows the tool), then any
+    earlier name its older cards used, as each card keeps the name its release came out under."""
+    return list(dict.fromkeys(load_yaml(D+c)['tool'] for c in reversed(REG[slug]['cards'])))
 def write_feed(SITE,CARDS):
     # The commit's date, not the clock, so the same commit always writes the same files.
     when=subprocess.run(['git','-C',ROOT,'log','-1','--format=%cI'],capture_output=True,text=True).stdout.strip() or '1970-01-01T00:00:00+00:00'
@@ -201,7 +207,8 @@ def write_feed(SITE,CARDS):
     note=ai_note()
     out=SITE+'api/v1/'; os.makedirs(out+'cards',exist_ok=True)
     tools={}; hashes={}; found={'github':{},'mods_post':{},'sha256':{}}
-    THREADS=tool_threads(REPO,[e['name'] for e in REG.values()])  # read from GitHub at build time, so not fixed by the commit
+    NAMES={slug:tool_names(slug) for slug in {s for _f,s in CARDS}}
+    THREADS=tool_threads(REPO,{n:ns[0] for ns in NAMES.values() for n in ns})  # read from GitHub at build time, so not fixed by the commit
     # Not read (no token, or GitHub didn't answer): a tool with no thread links the Tools list rather than a new thread, so a
     # hiccup on one deploy doesn't open duplicates of threads that exist.
     global NEWTHREAD
@@ -267,9 +274,10 @@ def write_feed(SITE,CARDS):
              'page':page,'json':f'{SITEURL}api/v1/cards/{cid}.json','card_image':image}
         # card_image: the tool's newest card as one image, at an address that never changes, for a page that shows the tool, not
         # one release (docs/FEED.md, "Showing a card").
-        t=tools.setdefault(slug,{'id':slug,'name':C['name'],'author':reg['author'],'games':games(h),'github':reg['github'],'homepage':reg['homepage'],
+        name=NAMES[slug][0]
+        t=tools.setdefault(slug,{'id':slug,'name':name,'author':reg['author'],'games':games(h),'github':reg['github'],'homepage':reg['homepage'],
                                  'mods_sites':mods,'card_image':f'{SITEURL}badge/{slug}/card.png','releases':[None]*len(order),
-                                 'discussion':THREADS.get(C['name']),'links':tool_links(C['name'],THREADS.get(C['name']))})
+                                 'discussion':THREADS.get(name),'links':tool_links(NAMES[slug],THREADS.get(name))})
         # Newest release first, in the registry's order (rule 2: every card stays).
         t['releases'][len(order)-1-order.index(f)]=rel
         # How many answers are still open, by why, and how many comments are under review: the counts the tools list shows beside the tags.

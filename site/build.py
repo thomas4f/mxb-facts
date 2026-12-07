@@ -212,6 +212,7 @@ for _a,(_name,_ver,_G,_date,_t,_l) in GR.items():
 _seen={}
 for _a,(_name,_ver,_G,_date,_t,_l) in GR.items():
     _s=_seen.setdefault(_t,{'name':_name,'cards':set(),'newest':''}); _s['cards'].add(_ver)
+    if _l: _s['name']=_name  # a release not analysed yet goes by the name of the tool's newest card, as the tool does
     _s['newest']=max(_s['newest'],datetime.datetime.strptime(_date,'%d %b %Y').date().isoformat())
 _rel=json.load(open(ROOT+'registry/releases.json'))['tools']
 for _t,_s in _seen.items():
