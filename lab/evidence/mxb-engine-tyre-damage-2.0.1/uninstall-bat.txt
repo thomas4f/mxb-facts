@@ -1,0 +1,29 @@
+$ cat -n MXB_Engine_Tyre_Damage_2.0.1/UNINSTALL.bat
+     1	@echo off
+     2	setlocal
+     3	title MXB Engine ^& Tyre Damage - Uninstall
+     4	set "ICI=%~dp0"
+     5	set "JEU="
+     6	for /f "usebackq delims=" %%G in (`powershell -NoProfile -ExecutionPolicy Bypass -File "%ICI%tools\find_game.ps1"`) do set "JEU=%%G"
+     7	if defined JEU if exist "%JEU%\mxbikes.exe" goto jeu_ok
+     8	set /p "JEU=Paste the folder that contains mxbikes.exe / Colle le dossier qui contient mxbikes.exe : "
+     9	if not exist "%JEU%\mxbikes.exe" ( echo mxbikes.exe not found / introuvable. & pause & exit /b 1 )
+    10	
+    11	:jeu_ok
+    12	set "PL=%JEU%\plugins"
+    13	tasklist /FI "IMAGENAME eq mxbikes.exe" 2>nul | find /I "mxbikes.exe" >nul
+    14	if not errorlevel 1 ( echo Close MX Bikes first / Ferme d'abord MX Bikes. & pause & exit /b 1 )
+    15	
+    16	if exist "%PL%\mxb_engine_damage.dlo" del /F /Q "%PL%\mxb_engine_damage.dlo" || goto erreur
+    17	if exist "%PL%\mxb_engine_damage_data" rmdir /S /Q "%PL%\mxb_engine_damage_data"
+    18	if exist "%PL%\mxb_engine_damage.dli" del /F /Q "%PL%\mxb_engine_damage.dli" || goto erreur
+    19	if exist "%PL%\xinput64.dli.off" if not exist "%PL%\xinput64.dli" ren "%PL%\xinput64.dli.off" xinput64.dli || goto erreur
+    20	echo Removed, the game's controller plugin is back. / Desinstalle, la manette d'origine est remise.
+    21	pause
+    22	exit /b 0
+    23	
+    24	:erreur
+    25	echo Failed: run as administrator. / Echec : executer en tant qu'administrateur.
+    26	pause
+    27	exit /b 1
+(exit 0)

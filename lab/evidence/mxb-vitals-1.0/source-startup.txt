@@ -1,0 +1,11 @@
+$ cat -n MXB_Vitals_v1.0/source/vitals.c | sed -n '466,474p' | cut -c1-420
+   466	EXPORT int Startup(char *_szSavePath){
+   467	  size_t n; g_t0=now_ms(); body_reset();
+   468	  if(_szSavePath && _szSavePath[0]){ n=strlen(_szSavePath); if(n<500){ char c=_szSavePath[n-1]; const char *sep=(c=='\\'||c=='/')?"":SEP;
+   469	    snprintf(g_dir,sizeof g_dir,"%s%s",_szSavePath,sep); snprintf(g_logPath,sizeof g_logPath,"%smxb_vitals_log.txt",g_dir); snprintf(g_iniPath,sizeof g_iniPath,"%smxb_vitals.ini",g_dir); snprintf(g_tracePath,sizeof g_tracePath,"%smxb_vitals_trace.csv",g_dir); } }
+   470	  load_ini(); rumble_init(); logf_("==== MXB Vitals %s started (volume %.2f breath %.2f heart %.2f fitness %.2f display %d fog %d rumble %d via %s hit flash %d at %.1f) ====",VERSION,c_volume,c_breath,c_heart,c_fitness,c_display,c_fog,c_rumble,g_xname,c_hit_flash,c_hit_threshold);
+   471	  audio_start();
+   472	  return 1;                                  /* telemetry 50 times a second */
+   473	}
+   474	EXPORT void Shutdown(void){ rumble_off(); a_active=0; audio_stop(); logf_("shutdown (sound device %s)",g_audioOk==1?"opened":(g_audioOk<0?"FAILED to open":"never opened")); if(g_trace){ fclose(g_trace); g_trace=NULL; } if(g_log){ fclose(g_log); g_log=NULL; } }
+(exit 0)

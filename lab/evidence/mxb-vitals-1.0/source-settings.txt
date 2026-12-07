@@ -1,0 +1,33 @@
+$ cat -n MXB_Vitals_v1.0/source/vitals.c | sed -n '54,59p;80,104p' | cut -c1-300
+    54	static void load_ini(void){
+    55	  FILE *f; char line[240],key[64]; float v;
+    56	  if(!g_iniPath[0]) return;
+    57	  f=fopen(g_iniPath,"r");
+    58	  if(!f){ f=fopen(g_iniPath,"w"); if(f){ fprintf(f,
+    59	    "; MXB Vitals settings. Edit with the game closed, or leave the track and go back on to reload.\n"
+    80	  while(fgets(line,sizeof line,f)){
+    81	    if(line[0]==';'||line[0]=='#') continue;
+    82	    if(sscanf(line," %63[^= \t] = %f",key,&v)==2){
+    83	      if(!strcmp(key,"volume")) c_volume=clampf(v,0,1); else if(!strcmp(key,"breath")) c_breath=clampf(v,0,2); else if(!strcmp(key,"heart")) c_heart=clampf(v,0,2);
+    84	      else if(!strcmp(key,"sound")) c_sound=(v!=0); else if(!strcmp(key,"display")) c_display=(v!=0); else if(!strcmp(key,"x")) c_x=clampf(v,0,0.95f); else if(!strcmp(key,"y")) c_y=clampf(v,0,0.95f);
+    85	      else if(!strcmp(key,"size")) c_size=clampf(v,0.5f,2.5f); else if(!strcmp(key,"fog")) c_fog=(v!=0); else if(!strcmp(key,"crash_dim")) c_crash_dim=(v!=0);
+    86	      else if(!strcmp(key,"hit_flash")) c_hit_flash=(v!=0); else if(!strcmp(key,"hit_threshold")) c_hit_threshold=clampf(v,0.8f,8.0f); else if(!strcmp(key,"impact_limit")) c_impact_limit=clampf(v,1.5f,12.0f); else if(!strcmp(key,"crash_haze")) c_crash_haze=(v!=0); else if(!strcmp(key,"summary
+    87	      else if(!strcmp(key,"fitness")) c_fitness=clampf(v,0.5f,2.0f); else if(!strcmp(key,"trace")) c_trace=(v!=0); else if(!strcmp(key,"flip")) c_flip=(v!=0);
+    88	    }
+    89	  }
+    90	  fclose(f);
+    91	}
+    92	
+    93	static void save_xy(void){                         /* keep the display where it was dragged to */
+    94	  static char buf[8192]; char line[240]; size_t n=0; int hadx=0,hady=0; FILE *f;
+    95	  if(!g_iniPath[0]) return; f=fopen(g_iniPath,"r"); buf[0]=0;
+    96	  if(f){ while(fgets(line,sizeof line,f)){ char key[64]; float v; int w;
+    97	      if(line[0]!=';' && line[0]!='#' && sscanf(line," %63[^= \t] = %f",key,&v)==2 && (!strcmp(key,"x")||!strcmp(key,"y"))){ if(!strcmp(key,"x")){ w=snprintf(line,sizeof line,"x=%.3f\n",c_x); hadx=1; } else { w=snprintf(line,sizeof line,"y=%.3f\n",c_y); hady=1; } (void)w; }
+    98	      if(n+strlen(line)+64<sizeof buf){ strcpy(buf+n,line); n+=strlen(line); } } fclose(f); }
+    99	  if(n && buf[n-1]!='\n'){ buf[n++]='\n'; buf[n]=0; }
+   100	  if(!hadx) n+=(size_t)snprintf(buf+n,sizeof buf-n,"x=%.3f\n",c_x);
+   101	  if(!hady) n+=(size_t)snprintf(buf+n,sizeof buf-n,"y=%.3f\n",c_y);
+   102	  f=fopen(g_iniPath,"w"); if(f){ fwrite(buf,1,n,f); fclose(f); }
+   103	}
+   104	
+(exit 0)

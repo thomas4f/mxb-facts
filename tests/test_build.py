@@ -101,6 +101,8 @@ check('a severe Concern is filled', sp and 'bad hi' in sp[1], sp)
 check('P3, G3, P11, D5 and G2 Partly can only be a Concern', all(B['QMARK'][q]['Partly'] == {'!'} for q in ('P3', 'G3', 'P11', 'D5', 'G2')))
 check('other Partly answers are Notes', all(B['QMARK'][q]['Partly'] == {'~'} for q in B['QIDS'] if q not in B['PARTLYC']))
 check('a checked game patch (G2 Partly) costs 10 and a plain one 25', B['qcost']('G2', 'Partly') == 10 and B['qcost']('G2', 'Yes') == 25)
+check("since v9 a copy of only the game's own stock files (C2 Yes) can be a Note, and any other copy a Concern", B['QMARK']['C2']['Yes'] == {'!', '~'})
+check('since v9 no mark rests on what a tool says it is for', not any('stated' in c for q in B['QIDS'] for c in B['QCELL'][q].values()))
 check('a port only your network reaches (D5 Partly) costs 15, a website 40', B['qcost']('D5', 'Partly') == 15 and B['qcost']('D5', 'Yes') == 40)
 
 # A choice you make never costs points (rule 5), but shows as an optional tag.
@@ -297,6 +299,24 @@ def made_up_card():
 
 
 check('a made-up card with every answer Good passes the card checks', bool(B['check_card']('t.yaml', made_up_card())))
+
+
+# A Concern its docs describe: a claim from the tool's docs that Matches may name the Concern answers it describes; nothing else may.
+def says_card(verdict, answers, mark='concern'):
+    d = made_up_card()
+    d['answers']['G2'].update(verdict='Yes', mark=mark)
+    d['sections'] = [{'title': 'What it says vs what it does', 'blocks': [{'table': ['Claim', 'Verdict', 'Evidence'], 'rows': [
+        {'Claim': '"It patches the game in memory." (README)', 'Verdict': verdict, 'Evidence': '-', 'answers': answers}]}]}]
+    try:
+        return B['check_card']('t.yaml', d)
+    except AssertionError as e:
+        return str(e)
+
+
+check('a claim that Matches may name the Concern answers it describes', isinstance(says_card('Matches', ['G2']), dict), says_card('Matches', ['G2']))
+check("...but a claim that doesn't match may not", 'only a claim that Matches' in str(says_card("Doesn't match", ['G2'])))
+check('...nor name an answer that isn\'t a Concern', "aren't Concerns" in str(says_card('Matches', ['P2'])))
+check('...nor an unknown answer', 'unknown answer' in str(says_card('Matches', ['P99'])))
 
 
 # A question added after a card's analysis (rules/questions.md, "When a question is added or changed"): the card was asked an

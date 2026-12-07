@@ -12,7 +12,7 @@ from badges import BADGES
 from discussions import tool_threads
 
 
-FEED_VERSION='1.12'
+FEED_VERSION='1.13'
 SCHEMA=json.load(open(ROOT+'rules/feed.schema.json'))
 # "What it says vs what it does": each verdict drawn in the style of the mark it reads like (STATES in rules.py), with its own
 # words and meaning, since a verdict isn't a mark and costs nothing; T2 is the answer the score counts. A verdict may add words
@@ -215,11 +215,20 @@ def write_feed(SITE,CARDS):
         page=f'{SITEURL}{slug}/' if latest else f'{SITEURL}{slug}/{C["ver"]}/'
         assert re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]*',C['ver']), f+': the version must be usable as a folder name for its page'
         res=result(G,A,held,h.get('Held back'))
+        # Claims from its docs that Match and name an answer (cards.py): by answer, each claim's number, as the card page numbers
+        # them, and its words.
+        named={}; _n=0
+        for _s in d['sections']:
+            if _s['title']!='What it says vs what it does': continue
+            for _b in _s['blocks']:
+                for _r in (_b['rows'] if 'Verdict' in _b.get('table',[]) else []):
+                    _n+=1
+                    for _q in _r.get('answers',[]): named.setdefault(_q,[]).append({'claim':_n,'says':plain(_r['Claim'])})
         ans=[]
         for i,_a,qt in QS:
             v=A[i][1]; x=d['answers'][i]; cost,cw,op=answer_cost(i,A,SETS); st=answer_state(i,A,SETS,held)
             ans.append({'id':i,'area':QAREA[i],'question':qt,'verdict':VWORD.get(v,v),'state':st,
-                        'cost':cost,'counted_with':cw,'open':op,'cost_note':cost_note(i,A,SETS),'rule_note':rule_note(i,C['rows'][i],st),'asked_note':asked_note(i,d['asked'],st),
+                        'cost':cost,'counted_with':cw,'open':op,'cost_note':cost_note(i,A,SETS),'rule_note':rule_note(i,C['rows'][i],st),'asked_note':asked_note(i,d['asked'],st),'docs_name':named.get(i,[]),
                         'text':x['text'],'text_plain':plain(x['text']),
                         # A held-back answer's evidence is published with the details (rule 9), as its line on the card says.
                         'evidence':'Published with the details.' if st=='held' else x['evidence'],

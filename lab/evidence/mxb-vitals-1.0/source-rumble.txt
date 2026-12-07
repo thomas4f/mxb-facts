@@ -1,0 +1,29 @@
+$ cat -n MXB_Vitals_v1.0/source/vitals.c | sed -n '336,362p' | cut -c1-300
+   336	/* ---------------- controller rumble ---------------- */
+   337	static int g_rumbleOn=0, g_padsOk=0, g_rumbleCalls=0, g_padsMax=0, g_rumbleUsed=0; static float g_lastL=0, g_lastR=0;
+   338	#ifdef _WIN32
+   339	typedef struct { WORD l,r; } XVIB; typedef DWORD (WINAPI *XSETSTATE)(DWORD,XVIB*);
+   340	static XSETSTATE g_xset=NULL; static char g_xname[32]="none";
+   341	static void rumble_init(void){ static const char *names[3]={"xinput1_4.dll","xinput9_1_0.dll","xinput1_3.dll"}; int i; if(g_xset) return;
+   342	  for(i=0;i<3 && !g_xset;i++){ HMODULE h=LoadLibraryA(names[i]); if(h){ g_xset=(XSETSTATE)(void*)GetProcAddress(h,"XInputSetState"); if(g_xset) snprintf(g_xname,sizeof g_xname,"%s",names[i]); } } }
+   343	static void rumble_send(float l,float r){ XVIB v; int i,ok=0; static int mask=15; if(!g_xset) return;
+   344	  v.l=(WORD)(clampf(l,0,1)*65535.0f); v.r=(WORD)(clampf(r,0,1)*65535.0f);
+   345	  if((g_rumbleCalls++%250)==0) mask=15;                                           /* look for controllers again every few seconds */
+   346	  for(i=0;i<4;i++) if(mask&(1<<i)){ if(g_xset((DWORD)i,&v)==0) ok++; else mask&=~(1<<i); }
+   347	  g_padsOk=ok; }
+   348	#else
+   349	static char g_xname[32]="test";
+   350	static void rumble_init(void){}
+   351	static void rumble_send(float l,float r){ (void)l; (void)r; g_padsOk=1; g_rumbleCalls++; }
+   352	#endif
+   353	static void rumble_update(void){
+   354	  float period=60000.0f/clampf(B.hr,50,200), ph=(float)fmod((double)now_ms(),(double)period)/period, beat=ph<0.25f?1.0f:0.0f, l,r;
+   355	  if(!c_rumble){ if(g_rumbleOn){ rumble_send(0,0); g_rumbleOn=0; } return; }
+   356	  { float tremor=(B.onTrack && B.speed>2.0f)?clampf((B.pump-0.80f)/0.20f,0,1)*0.20f:0.0f;                              /* arm pump you can feel: a faint steady tremor above 80% */
+   357	    l=(B.rumble*(0.55f+0.45f*beat)+B.hitKick*0.9f+tremor*0.30f)*c_rumble_strength; r=(B.rumble*0.30f+B.hitKick*0.6f+tremor)*c_rumble_strength; }      /* the shakes pulse with your heartbeat */
+   358	  g_lastL=l; g_lastR=r;
+   359	  if(l>0.02f || r>0.02f){ rumble_send(l,r); if(g_padsOk>g_padsMax) g_padsMax=g_padsOk; g_rumbleOn=1; g_rumbleUsed=1; }
+   360	  else if(g_rumbleOn){ rumble_send(0,0); g_rumbleOn=0; }
+   361	}
+   362	static void rumble_off(void){ if(g_rumbleOn){ rumble_send(0,0); g_rumbleOn=0; } }
+(exit 0)

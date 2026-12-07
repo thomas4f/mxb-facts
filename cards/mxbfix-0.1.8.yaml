@@ -1,6 +1,6 @@
 tool: mxbfix
 version: 0.1.8
-asked: v5
+asked: v9
 summary: An MX Bikes plugin that patches the game's code in memory to stop five known crashes of MX Bikes Beta 21e, repairs damaged ghost lap files and
   writes a report when the game crashes. Its source is public and the release rebuilds from it; it checks GitHub for a new version at every start, and once
   you finish its setup it sends crash reports and daily crash counts, a box that is ticked to start with.
@@ -142,10 +142,12 @@ sections:
     - Claim: '"It doesn''t change the game''s program files. The fixes are applied in memory each time the game starts. The only game files it changes are
         damaged trainer (ghost lap) files, after backing each one up." (README)'
       Verdict: Matches
+      answers: [P4, G2]
       Evidence: Code changes go through `VirtualProtect` in memory only (`lab/evidence/mxbfix-0.1.8/src-patches.txt`); each trainer file is backed up before
         its first repair; a copy already kept is never replaced, so a later version of the same file isn't ([fix_trainer_repair.c lines 141-162](https://github.com/xAmped/mxbfix/blob/90740b49b5486f64e2b48abccc86dd61d1ace200/src/fixes/fix_trainer_repair.c#L141-L162)).
     - Claim: '"Each code fix only turns on if the game''s code is exactly what it was written for." (README)'
       Verdict: Matches
+      answers: [G2]
       Evidence: '[fixes.c lines 48-121](https://github.com/xAmped/mxbfix/blob/90740b49b5486f64e2b48abccc86dd61d1ace200/src/fixes.c#L48-L121); each fix checks
         the build first (`lab/evidence/mxbfix-0.1.8/src-patches.txt`).'
     - Claim: '"The plugin checks the download''s signature before using it [...] It never updates without that click." (README)'
@@ -154,6 +156,7 @@ sections:
         own signature checks out with the key in the plugin (`lab/evidence/mxbfix-0.1.8/sig-verify.txt`, `lab/evidence/mxbfix-0.1.8/key-find.txt`).'
     - Claim: '"No reports or counts are sent until you''ve seen that screen and pressed Continue, and only crashes from then on are sent." (README)'
       Verdict: Matches
+      answers: [D2]
       Evidence: '[ui.c line 482](https://github.com/xAmped/mxbfix/blob/90740b49b5486f64e2b48abccc86dd61d1ace200/src/ui.c#L482), [ui.c lines 395-401](https://github.com/xAmped/mxbfix/blob/90740b49b5486f64e2b48abccc86dd61d1ace200/src/ui.c#L395-L401),
         [upload.c lines 182-194](https://github.com/xAmped/mxbfix/blob/90740b49b5486f64e2b48abccc86dd61d1ace200/src/upload.c#L182-L194). Not run (see Limits).'
     - Claim: '"Never deliberately sent: Rider names, race numbers, passwords, your Windows user name, file paths, crash dumps" and "Kept on your PC only:
@@ -349,6 +352,13 @@ answers:
     mark: good
     text: 'It shares nothing with other programs: no shared memory, pipe or local server; it writes only its own files.'
     evidence: '`lab/evidence/mxbfix-0.1.8/imports-absent.txt`.'
+  D11:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It shows no website inside the game or a window of its own: its page is drawn through the plugin interface, and its buttons open
+      their address with `ShellExecuteW`, in your default browser. It asks for no sign-in or payment.
+    evidence: '[ui.c lines 180-184](https://github.com/xAmped/mxbfix/blob/90740b49b5486f64e2b48abccc86dd61d1ace200/src/ui.c#L180-L184); `lab/evidence/mxbfix-0.1.8/imports-used.txt`, `lab/evidence/mxbfix-0.1.8/src-registry.txt`.'
   G1:
     verdict: 'No'
     mark: good
@@ -458,6 +468,11 @@ answers:
     mark: good
     text: It opens no mods, paints, tracks or models; the game files it opens are your trainer (ghost lap) files.
     evidence: '`lab/evidence/mxbfix-0.1.8/src-others.txt`.'
+  C6:
+    verdict: 'No'
+    mark: good
+    text: It uploads no one's files; its only uploads are crash reports and counts (D2), which carry track and bike names only, and dumps are never uploaded.
+    evidence: '`lab/evidence/mxbfix-0.1.8/src-connections.txt`, `lab/evidence/mxbfix-0.1.8/src-payload.txt`.'
   T1:
     verdict: 'Yes'
     mark: good
@@ -551,3 +566,12 @@ history:
 - date: 29 Nov 2026
   change: >-
     C4 re-answered for rubric v5, which asks it more widely, from this card's evidence: Partly, Note. No score change.
+- date: 7 Dec 2026
+  change: >-
+    P11 checked for rubric v6, which asks it more widely, from this card's evidence: Doesn't apply, as before (its only download is its own update, P3). No score change.
+- date: 7 Dec 2026
+  change: >-
+    D11 answered for rubric v7, from this card's evidence: No, Good. No score change.
+- date: 7 Dec 2026
+  change: >-
+    C6 answered for rubric v8, from this card's evidence: No, Good. No score change.

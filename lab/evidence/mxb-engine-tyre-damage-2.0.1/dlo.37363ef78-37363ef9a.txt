@@ -1,0 +1,14 @@
+$ objdump -d 'dlo' | awk -v a=37363ef78 -v b=37363ef9a '$1 ~ /^[0-9a-f]+:$/ { x = substr($1, 1, length($1) - 1); p = length(x) == length(a) && x >= a && x <= b } p'
+   37363ef78:	41 88 04 1c          	mov    %al,(%r12,%rbx,1)
+   37363ef7c:	48 83 c3 01          	add    $0x1,%rbx
+   37363ef80:	48 81 fb 00 01 00 00 	cmp    $0x100,%rbx
+   37363ef87:	74 11                	je     37363ef9a <Lab_Draw+0x1fa>
+   37363ef89:	31 c0                	xor    %eax,%eax
+   37363ef8b:	44 39 ef             	cmp    %r13d,%edi
+   37363ef8e:	75 e8                	jne    37363ef78 <Lab_Draw+0x1d8>
+   37363ef90:	89 d9                	mov    %ebx,%ecx
+   37363ef92:	ff d6                	call   *%rsi
+   37363ef94:	66 c1 e8 0f          	shr    $0xf,%ax
+   37363ef98:	eb de                	jmp    37363ef78 <Lab_Draw+0x1d8>
+   37363ef9a:	44 39 ef             	cmp    %r13d,%edi
+(exit 0)
