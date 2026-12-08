@@ -176,9 +176,12 @@
     });
     $('#count').textContent = n + ' of ' + cards.length + ' tools' + (nf ? ', ' + nf + ' by what ' + (nf === 1 ? 'its card says' : 'their cards say') : '') +
       (waiting ? ', looking in what the cards say' : '');
-    // Clear, like Compare's, keeps its place and is off while the list is as it opened.
-    $('#clear').disabled = !S.q && !S.cat && !S.game && S.sort === 'date';
-    $('#none').hidden = n > 0 || waiting;
+    // Clear, like Compare's, keeps its place; it is off, and the page shows only the newest five (.idle), while the list is as
+    // it opened.
+    var opened = !S.q && !S.cat && !S.game && !S.all && S.sort === 'date';
+    $('#clear').disabled = opened;
+    document.documentElement.classList.toggle('idle', opened);
+    $('#none').hidden = n > 0 || waiting || opened;
   }
 
   // Compare: show the picked columns, and with "Show only differences" only the rows where they differ.
@@ -274,6 +277,7 @@
       return;
     }
     if (t.id === 'clear') { clearTools(); return; }
+    if (t.id === 'all') { S.all = true; showTools(); var a = $('#tools-grid > .card:nth-of-type(6) h3 a'); if (a) a.focus({ preventScroll: true }); return; }
     if (t.closest('[data-cmp-clear]')) {
       picked = []; store.set('compare', picked); showPicked();
       if ($('#cmp')) { history.replaceState(null, '', location.pathname); $('#picker').open = true; }  // back to picking
