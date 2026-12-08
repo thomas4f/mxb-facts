@@ -434,3 +434,32 @@ details.fold > summary h3.ft { font: inherit }
 /* A lead line and a note are framed across the page (a rule under it, a box round it), so their text stops at the measure
    through their padding instead. tests/site/tests/layout.spec.mjs fails on running text wider than --w-text on any page. */
 .lead, .notice, .wrap > .ainote { padding-right: max(var(--s4), calc(100% - var(--w-text))) }
+
+/* The tools list as rows, one per tool: score, name and line, findings, Compare. The name's link covers the row. A row has a
+   line above it only when a shown row comes before it, so rows a search hides leave no line against the list's own border. */
+.grid.list { grid-template-columns: minmax(0, 1fr); gap: 0; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); overflow: hidden }
+.grid.list > .cat.ghead, .grid.list > .cat.fhead { padding: var(--s4) var(--s4) var(--s2); background: var(--bg); margin: 0 }
+.grid.list .card { border: 0; border-radius: 0; background: none; padding: var(--s3) var(--s4); display: grid; position: relative; gap: var(--s1) var(--s4);
+  grid-template-columns: 6.5rem minmax(0, 1fr) minmax(0, 36%) auto; grid-template-areas: "sc main tags cmp"; align-items: start }
+.grid.list .card:not([hidden]) ~ .card { border-top: 1px solid var(--line) }
+.grid.list .card:hover { background: color-mix(in srgb, var(--accent) 5%, var(--surface)) }
+.grid.list .lsc { grid-area: sc; display: grid; gap: var(--s1); padding-top: var(--s0) } .grid.list .lsc .score { text-align: left; font-size: 26px } .grid.list .lsc .score.word { font-size: 13px }
+.grid.list .lmain { grid-area: main; display: grid; gap: var(--s0); min-width: 0 }
+.grid.list h3 { font-size: 18px } .grid.list h3 a::after { content: ""; position: absolute; inset: 0 }
+.grid.list .meta .cat { font-size: 11px }
+.grid.list .sum { font-size: 14px; color: var(--muted) }
+.grid.list .tags { grid-area: tags; align-content: start; position: relative; padding-top: var(--s1) } .grid.list .tags .tag { font-size: 12.5px }
+.grid.list .cmpl { grid-area: cmp; position: relative; align-self: center; min-height: 44px; padding-inline: var(--s2); border: 1px solid var(--line); border-radius: var(--r-ctl); color: var(--ink); font-size: 14px; font-weight: 600 }
+.grid.list .cmpl:has(input:checked) { border-color: var(--accent) }
+.grid.list .finds { position: relative }
+@media (max-width: 759px) {
+  .grid.list { border-inline: 0; border-radius: 0; margin-inline: calc(-1 * var(--s4)) }
+  .grid.list .card { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "main sc" "tags cmp"; padding: var(--s3) var(--s4); row-gap: var(--s2) }
+  .grid.list .meta .cat { display: block; margin-top: var(--s0) }
+  .grid.list .lsc { text-align: right; min-width: 4.5rem } .grid.list .lsc .score { text-align: right; font-size: 24px }
+  .grid.list .cmpl { align-self: end; font-weight: 500 }
+}
+/* The page as it opens (.idle, home.html): the five newest rows under "Newest analyses", the count line hidden. */
+.idle-only { display: none } .idle .idle-only { display: block } .idle #count { display: none }
+.idle #tools-grid > .card:nth-of-type(n+6) { display: none }
+#newest { margin-top: var(--s4) }

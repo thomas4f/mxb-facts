@@ -65,6 +65,35 @@ test('the tools list opens as one list, newest analysis first, each card naming 
   }
 });
 
+test('the home page opens on the search and the five newest analyses; a search, a filter or "All N tools" shows the list, Clear goes back', async ({ page }) => {
+  await page.goto('');
+  const rows = page.locator('#tools-grid > .card:visible'), total = await page.locator('#tools-grid > .card').count();
+  await expect(page.locator('#newest')).toBeVisible();
+  await expect(rows).toHaveCount(5);
+  await expect(page.locator('#count')).toBeHidden();
+  await page.fill('#q', 'holeshot');
+  await expect(page.locator('#newest')).toBeHidden();
+  await expect(page.locator('#count')).toHaveText(/^1 of \d+ tools$/);
+  await page.locator('#clear').click();
+  await expect(rows).toHaveCount(5);
+  await page.locator('#all').click();
+  await expect(rows).toHaveCount(total);
+  await expect(page.locator('#all')).toBeHidden();
+  await expect(page.locator('#clear')).toBeEnabled();
+  await page.locator('#clear').click();
+  await page.locator('#sort').selectOption('name');
+  await expect(rows).toHaveCount(total);
+});
+
+test('without the script the home page lists every tool, and the newest-five heading and button stay hidden', async ({ browser }) => {
+  const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
+  await page.goto('');
+  await expect(page.locator('#tools-grid > .card:visible')).toHaveCount(await page.locator('#tools-grid > .card').count());
+  await expect(page.locator('#newest')).toBeHidden();
+  await expect(page.locator('#all')).toBeHidden();
+  await page.context().close();
+});
+
 test('"All, by category" puts the category with the newest analysis first, and each tool newest first under its label', async ({ page }) => {
   await page.goto('?cat=grouped');
   await expect(page.locator('#cat')).toHaveValue('grouped');

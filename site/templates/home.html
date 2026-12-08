@@ -15,13 +15,17 @@
 <details class="fold sot" id="sot" data-key="{{ s.key }}" open><summary><span class="ft">All tools in short · {{ s.date }}</span></summary><div class="body pad">
   <p>{% if s.malware %}{{ s.malware }} of the {{ s.analysed }} of {{ s.tools }} tools whose licence allows analysis showed signs of malware{% else %}No signs of malware in the {{ s.analysed }} of {{ s.tools }} tools whose licence allows analysis{% endif %}.
   By default, {{ s.sends_data }} send data about you and {{ s.game_memory }} change the game's code or memory.
-  Only the releases listed below are covered; tools published anywhere else haven't been analysed.</p>
+  Only the releases with a card here are covered; tools published anywhere else haven't been analysed.</p>
 </div></details>
 <script>try { if (localStorage.getItem('sot') === JSON.stringify(document.getElementById('sot').dataset.key)) document.getElementById('sot').open = false } catch {}</script>
 
-<h2 class="sec-h" id="tools">Tools</h2>
+{# The page opens on the search and the five newest analyses (.idle, set here before the list draws so it doesn't flash, and
+   kept by site.js while nothing is searched, filtered or re-sorted). A search, a filter, another sort or "All N tools" shows
+   the list; Clear goes back. Without the script the whole list shows, as before. #}
+<script>if (!/[?&](q|game|cat)=/.test(location.search)) document.documentElement.classList.add('idle')</script>
+<h2 class="sec-h" id="tools">Find a tool</h2>
 <div class="controls">
-  <input type="search" id="q" placeholder="Search tools, authors, findings" aria-label="Search the tools">
+  <input type="search" id="q" placeholder="Search {{ IX.tools | length }} tools by name, author or finding" aria-label="Search the tools">
   <select id="sort" aria-label="Sort"><option value="date">Newest analysis</option><option value="name">Name A–Z</option><option value="score">Score, high to low</option><option value="score-lo">Score, low to high</option></select>
   <select id="game" aria-label="Game"><option value="">Both games</option><option>MX Bikes</option><option>GP Bikes</option></select>
   <select id="cat" aria-label="Category"><option value="">All, one list ({{ IX.tools | length }})</option><option value="grouped">All, by category ({{ IX.tools | length }})</option>{% for c in IX.categories %}<option value="{{ c }}">{{ c }} ({{ IX.tools | selectattr('category', 'equalto', c) | list | length }})</option>{% endfor %}</select>
@@ -34,7 +38,8 @@
    category" or one category puts the tools under the label the Compare picker uses: the script then moves each card under
    its label (data-cat), the category with the newest card first under "Newest analysis", the others in the category
    filter's order (data-i). #}
-<div class="grid flat" id="tools-grid">
+<h2 class="sec-h idle-only" id="newest">Newest analyses</h2>
+<div class="grid flat list" id="tools-grid">
 {% for c in IX.categories %}
 {% set gid = c | lower | replace(' ', '-') | replace('\'', '') %}<p class="cat ghead" id="{{ gid }}" data-cat="{{ c }}" data-i="{{ loop.index0 }}" hidden>{{ c }}<a class="anc" href="#{{ gid }}" title="Copy a link to this section"><span class="vh">Link to {{ c }}</span></a></p>
 {% endfor %}
@@ -42,16 +47,16 @@
 {% for t in IX.tools | sort(attribute='latest.analysed_iso', reverse=true) %}
 {% set r = t.latest.result %}
 {% set tg = t.latest.tags %}
-{% set shown = 4 %}
+{% set shown = 3 %}
 <article class="card" data-id="{{ t.id }}" data-name="{{ t.name | lower }}" data-score="{{ r.score if r.kind == 'score' else '' }}" data-date="{{ t.latest.analysed_iso }}" data-cat="{{ t.category }}" data-game="{{ t.games | join('|') }}"
   data-search="{{ ([t.name, t.author, t.summary, t.category] + t.games + tg | map(attribute='label') | list) | join(' ') | lower }}">
-  <div class="row1"><span class="cat">{{ t.games | join(' + ') }}<span class="incat">{{ sep() }}{{ t.category }}</span></span>
-    {% if r.kind == 'score' %}<span class="score num">{{ r.score }}{{ of100() }}</span>{% else %}<span class="score word">{{ mark(r.kind) }}</span>{% endif %}</div>
-  {% if r.kind == 'score' %}{{ bar(r.score, SITE.closed_cap if tg | selectattr('question', 'equalto', 'T1') | rejectattr('kind', 'equalto', 'positive') | list else none) }}{% else %}<div class="bar off" aria-hidden="true"></div>{% endif %}
-  <h3><a href="{{ root }}{{ t.id }}/">{{ t.name }}</a></h3>
-  <div class="meta">{{ t.latest.version }} · by {{ t.author }}</div>
-  <p class="sum">{{ t.summary }}</p>
-  <div class="finds" hidden></div>
+  <div class="lsc">{% if r.kind == 'score' %}<span class="score num">{{ r.score }}{{ of100() }}</span>{{ bar(r.score, SITE.closed_cap if tg | selectattr('question', 'equalto', 'T1') | rejectattr('kind', 'equalto', 'positive') | list else none) }}{% else %}<span class="score word">{{ mark(r.kind) }}</span>{% endif %}</div>
+  <div class="lmain">
+    <h3><a href="{{ root }}{{ t.id }}/">{{ t.name }}</a></h3>
+    <div class="meta">{{ t.latest.version }} · by {{ t.author }} · <span class="cat">{{ t.games | join(' + ') }}<span class="incat">{{ sep() }}{{ t.category }}</span></span></div>
+    <p class="sum">{{ t.summary }}</p>
+    <div class="finds" hidden></div>
+  </div>
   <div class="tags">
     {% if newer_of(t.id) %}{{ newer_chip(newer_of(t.id)) }}{% endif %}
     {% if t.latest.counts.under_review %}<a class="tag rv" href="{{ root }}{{ t.id }}/#corrections">{{ t.latest.counts.under_review }} under review</a>{% endif %}
@@ -63,10 +68,11 @@
     {% for x in ordered %}{{ tag(x, loop.index > shown, root ~ t.id ~ '/') }}{% endfor %}
     {% if ordered | length > shown %}<button type="button" class="tag more" data-more aria-expanded="false" data-label="+{{ ordered | length - shown }} more">+{{ ordered | length - shown }} more<span class="vh"> tags for {{ t.name }}</span></button>{% endif %}
   </div>
-  <div class="foot"><label class="btn cmpl"><input type="checkbox" data-cmp="{{ t.latest.card }}"> Compare<span class="vh"> {{ t.name }}</span></label><a class="btn ic dsc" href="{{ t.links.discuss }}" target="_blank" rel="noopener"><span class="lbl">Discuss</span>{% if t.discussion and t.discussion.comments %}<span class="cnt num" aria-hidden="true">{{ t.discussion.comments }}</span>{% endif %}<span class="vh"> {{ t.name }}{{ ', ' ~ t.discussion.comments ~ (' comment' if t.discussion.comments == 1 else ' comments') if t.discussion and t.discussion.comments }}</span></a><a class="btn primary fnd" href="{{ root }}{{ t.id }}/">Findings<span class="vh"> for {{ t.name }}</span> ›</a></div>
+  <label class="cmpl"><input type="checkbox" data-cmp="{{ t.latest.card }}"> Compare<span class="vh"> {{ t.name }}</span></label>
 </article>
 {% endfor %}
 </div>
+<p class="idle-only"><button type="button" class="btn primary" id="all">All {{ IX.tools | length }} tools ›</button></p>
 <p class="empty" id="none" hidden>No tool matches. Clear the search or pick another category.</p>
 <div class="cmpbar" id="cmpbar" hidden><span><b data-cmp-n></b> picked to compare</span><span class="links"><button class="btn" type="button" data-cmp-clear>Clear</button><a class="btn primary" href="{{ root }}compare/" data-cmp-go>Compare</a></span></div>
 
