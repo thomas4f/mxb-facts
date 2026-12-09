@@ -51,6 +51,8 @@ CARDS=[  # (card file, tool in registry/tools.json), alphabetical
     ('mx-dirt-mod-1.7.1.yaml', 'mx-dirt-mod'),
     ('mx-dirt-mod-1.8.0.yaml', 'mx-dirt-mod'),
     ('mx-dirt-mod-alt-1.7.1-alt.1.yaml', 'mx-dirt-mod-alt'),
+    ('mx-inertia-0.0.22.yaml', 'mx-inertia'),
+    ('mx-perspective-0.0.8.yaml', 'mx-perspective'),
     ('mx-setup-lab-7.2.yaml', 'mx-setup-lab'),
     ('mx-setup-lab-8.3.yaml', 'mx-setup-lab'),
     ('mxb-app-0.20.18.yaml', 'mxb-app'),

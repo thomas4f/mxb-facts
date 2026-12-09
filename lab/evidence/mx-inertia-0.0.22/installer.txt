@@ -1,0 +1,43 @@
+$ cat Install-MXInertia.cmd; grep -nE 'HKCU|HKLM|libraryfolders|Read-Host|Copy-Item|Remove-Item|Replace\(|Move\(|CreateDirectory|MXInertia-backups|gamefx64|Get-FileHash|expected =|Invoke-WebRequest|Start-Process|RunAs|Verb' Install-MXInertia.ps1
+@echo off
+setlocal
+title MX Inertia v0.0.22 - Installer
+echo.
+echo  MX INERTIA ^| v0.0.22
+echo  Automatic plugin installer
+echo.
+if not exist "%~dp0Install-MXInertia.ps1" (
+     echo Installer files are missing. Extract the entire ZIP first.
+     pause
+     exit /b 1
+ )
+powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File "%~dp0Install-MXInertia.ps1"
+set "RESULT=%ERRORLEVEL%"
+echo.
+if not "%RESULT%"=="0" echo Installation did not complete. See the message above.
+pause
+exit /b %RESULT%
+4:$expected = '3F1C201C7C96AEEA8DEA5985EDBD02C48FB0E69BE4CD8A97E41D49475E5CB026'
+48:    if ((Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash -ne $expected) {
+55:    foreach ($key in @('HKCU:\Software\Valve\Steam',
+56:        'HKLM:\SOFTWARE\Valve\Steam', 'HKLM:\SOFTWARE\WOW6432Node\Valve\Steam')) {
+68:        foreach ($vdf in @((Join-Path $steam 'steamapps\libraryfolders.vdf'),
+69:                           (Join-Path $steam 'config\libraryfolders.vdf'))) {
+99:    foreach ($key in @('HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*',
+100:        'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*',
+101:        'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*')) {
+120:            $choice = (Read-Host 'Select an installation (Enter for 1)').Trim()
+133:        $manual = Read-Host 'Game folder (or Q to cancel)'
+143:    if (Test-Path -LiteralPath (Join-Path $plugins 'gamefx64.dlo') -PathType Leaf) {
+146:    $confirm = Read-Host 'Install MX Inertia v0.0.22 here? [Y/n]'
+150:        if ((Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash -eq $expected) {
+160:    Copy-Item -LiteralPath $source -Destination $temp
+161:    if ((Get-FileHash -LiteralPath $temp -Algorithm SHA256).Hash -ne $expected) {
+166:        $backupDir = Join-Path $game 'MXInertia-backups'
+167:        [IO.Directory]::CreateDirectory($backupDir) | Out-Null
+169:        [IO.File]::Replace($temp,$target,$backup)
+172:        [IO.File]::Move($temp,$target)
+174:    if ((Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash -ne $expected) {
+175:        throw 'Installed file verification failed. If upgrading, restore the backup in MXInertia-backups.'
+187:        Remove-Item -LiteralPath $temp -Force -ErrorAction SilentlyContinue
+(exit 0)

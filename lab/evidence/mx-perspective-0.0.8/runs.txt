@@ -1,0 +1,47 @@
+$ cd "$RES" && for r in baseline ride; do echo "== $r: steps"; grep -E 'to-track|key-|ride|exit' "$r/host.log"; done; echo '== files the ride added, against the baseline'; diff <(sed -E 's/textures\/[0-9a-z]{8}$/textures\/<id>/' baseline/files.diff | sort -u) <(sed -E 's/textures\/[0-9a-z]{8}$/textures\/<id>/' ride/files.diff | sort -u) | grep '^[<>]'; echo '== network'; for r in baseline ride; do echo "-- $r"; cat "$r/network.txt"; done; echo '== the plugin loaded'; grep -i perspective ride/loaded.txt | head -3
+== baseline: steps
+1796837408 to-track
+1796837499 ride
+== ride: steps
+1796838028 to-track
+1796838061 key-F9
+1796838077 key-F9
+1796838092 key-F8
+1796838121 ride
+== files the ride added, against the baseline
+== network
+-- baseline
+36    socket(AF_INET, SOCK_DGRAM, IPPROTO_IP) = 32
+36    socket(AF_INET, SOCK_DGRAM, IPPROTO_IP) = 32
+95    socket(AF_INET, SOCK_DGRAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 30
+95    connect(30, {sa_family=AF_INET, sin_port=htons(53), sin_addr=inet_addr("203.0.113.53")}, 16) = -1 ENETUNREACH (Network is unreachable)
+95    socket(AF_INET, SOCK_DGRAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 30
+95    connect(30, {sa_family=AF_INET, sin_port=htons(53), sin_addr=inet_addr("10.255.255.53")}, 16) = -1 ENETUNREACH (Network is unreachable)
+95    socket(AF_INET, SOCK_DGRAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 30
+95    connect(30, {sa_family=AF_INET, sin_port=htons(53), sin_addr=inet_addr("203.0.113.53")}, 16) = -1 ENETUNREACH (Network is unreachable)
+95    socket(AF_INET, SOCK_DGRAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 30
+95    connect(30, {sa_family=AF_INET, sin_port=htons(53), sin_addr=inet_addr("10.255.255.53")}, 16) = -1 ENETUNREACH (Network is unreachable)
+95    socket(AF_INET, SOCK_DGRAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 30
+95    connect(30, {sa_family=AF_INET, sin_port=htons(53), sin_addr=inet_addr("203.0.113.53")}, 16) = -1 ENETUNREACH (Network is unreachable)
+95    socket(AF_INET, SOCK_DGRAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 30
+95    connect(30, {sa_family=AF_INET, sin_port=htons(53), sin_addr=inet_addr("10.255.255.53")}, 16) = -1 ENETUNREACH (Network is unreachable)
+16    socket(AF_INET6, SOCK_DGRAM, IPPROTO_UDP) = -1 EAFNOSUPPORT (Address family not supported by protocol)
+-- ride
+36    socket(AF_INET, SOCK_DGRAM, IPPROTO_IP) = 32
+36    socket(AF_INET, SOCK_DGRAM, IPPROTO_IP) = 32
+94    socket(AF_INET, SOCK_DGRAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 30
+94    connect(30, {sa_family=AF_INET, sin_port=htons(53), sin_addr=inet_addr("203.0.113.53")}, 16) = -1 ENETUNREACH (Network is unreachable)
+94    socket(AF_INET, SOCK_DGRAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 30
+94    connect(30, {sa_family=AF_INET, sin_port=htons(53), sin_addr=inet_addr("10.255.255.53")}, 16) = -1 ENETUNREACH (Network is unreachable)
+94    socket(AF_INET, SOCK_DGRAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 30
+94    connect(30, {sa_family=AF_INET, sin_port=htons(53), sin_addr=inet_addr("203.0.113.53")}, 16) = -1 ENETUNREACH (Network is unreachable)
+94    socket(AF_INET, SOCK_DGRAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 30
+94    connect(30, {sa_family=AF_INET, sin_port=htons(53), sin_addr=inet_addr("10.255.255.53")}, 16) = -1 ENETUNREACH (Network is unreachable)
+94    socket(AF_INET, SOCK_DGRAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 30
+94    connect(30, {sa_family=AF_INET, sin_port=htons(53), sin_addr=inet_addr("203.0.113.53")}, 16) = -1 ENETUNREACH (Network is unreachable)
+94    socket(AF_INET, SOCK_DGRAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 30
+94    connect(30, {sa_family=AF_INET, sin_port=htons(53), sin_addr=inet_addr("10.255.255.53")}, 16) = -1 ENETUNREACH (Network is unreachable)
+16    socket(AF_INET6, SOCK_DGRAM, IPPROTO_UDP) = -1 EAFNOSUPPORT (Address family not supported by protocol)
+== the plugin loaded
+Loaded L"Z:\home\user\mxb-facts\lab\real-game\build\ride\game\plugins\MXPerspective.dlo"
+(exit 0)
