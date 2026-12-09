@@ -36,6 +36,7 @@ CARDS=[  # (card file, tool in registry/tools.json), alphabetical
     ('heightmap-studio-26.11.7.yaml', 'heightmap-studio'),
     ('heightmap-studio-26.12.1.yaml', 'heightmap-studio'),
     ('heightmap-studio-26.12.2.yaml', 'heightmap-studio'),
+    ('heightmap-studio-26.12.3.yaml', 'heightmap-studio'),
     ('holeshot-0.24.0.yaml', 'holeshot'),
     ('holeshot-0.24.2.yaml', 'holeshot'),
     ('holeshot-0.25.0.yaml', 'holeshot'),
