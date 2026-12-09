@@ -420,7 +420,7 @@ test('a release that did something its newest card no longer does still finds th
   const card = page.locator('.card[data-id="holeshot"]');
   await expect(card.locator('.finds')).toBeVisible();
   await expect(card.locator('.finds mark').first()).toHaveText(/compatibility/i);
-  await expect(card.locator('.finds .where', { hasText: /earlier release 0\.24\.0/ })).toHaveCount(1);
+  await expect(card.locator('.finds .where', { hasText: /earlier release 0\.24\.2/ })).toHaveCount(1);
 });
 
 test('by category the found tools follow each category\'s own, with no extra label; Clear takes the answers away', async ({ page }) => {
