@@ -1,0 +1,29 @@
+$ cd $SRC && for f in legal/EULA.template.txt legal/apps.json; do printf '%s %s\n' $(git show $T:$f | sha256sum | cut -c1-64) $f; done; git show $T:legal/EULA.template.txt | grep -nE 'END USER|^Version|prohibits|It covers|^1\.|^2\.|reverse engineer|AI models'; git show $T:legal/apps.json | python3 -I -c 'import json,sys;d=json.load(sys.stdin);print("version",d["version"]);a=[x for x in d["apps"] if x["dir"]=="apps/converter"][0];print(json.dumps(a,indent=1));print("model one_time:",json.dumps(d["models"][a["model"]],indent=1))'; echo '== apps/converter at that commit'; git show $T:apps/converter >/dev/null 2>&1 && echo present || echo absent
+834907b3508fc2e42840b52aad36bf1a52b37fe68ed491f19836ef69a7e87db0 legal/EULA.template.txt
+b9fab853e5d381b69b869282ed79c0c15292305fc897381441b029b7374e860b legal/apps.json
+1:{{TITLE}} END USER LICENSE AGREEMENT
+2:Version {{VERSION}}. Creste LLC, Washington, USA. support@mxbsecure.com
+6:This agreement is between you and Creste LLC ("we", "us"). It covers {{PRODUCT}}, {{COVERS}}its updates and its documentation (the "Software"). By installing, opening or using the Software, or by ticking "I accept", you agree to it. If you don't agree, don't install or use the Software. Purchases are also governed by the Terms of Sale and the Terms of Service at mxbsecure.com/legal.
+8:1. License
+11:2. What you may not do
+13:- reverse engineer, decompile, disassemble, deobfuscate or otherwise try to derive the source code, algorithms, file formats handling or structure of the Software, except to the extent applicable law expressly permits it despite this restriction;
+14:- use AI models, AI-assisted tools or other automated systems to do any of the above, or feed the Software, its files or its memory to such a tool for that purpose;
+version 2026-10-20
+{
+ "dir": "apps/converter",
+ "product": "fbx3edf",
+ "model": "one_time",
+ "covers": "its command line, ",
+ "purpose": "to convert 3D models for your own use and for content you make and share.",
+ "content": "Files you convert are yours, or belong to whoever owns them. We claim no rights in them. You are responsible for having the rights to the models you convert and to anything you publish.",
+ "competing": "converter or service",
+ "output": "converted files",
+ "private": true
+}
+model one_time: {
+ "grant": "While you have a license you bought, or another license we have given you, we grant you a personal, non-exclusive, non-transferable, revocable license to install and use the Software on one computer at a time, signed in with your own Steam account, {{PURPOSE}} Signing in on another computer moves the license there; it can move once every seven days.",
+ "term": "4. Your license and ending it\nYou pay for the license once, at a price you choose at checkout that is at least the minimum shown there. It has no end date and covers this Software and its updates only, not other mxbsecure products. A monthly subscription bought before 20 October 2026 is moved to the same license. The license ends when its payment is refunded or charged back, or when you break this agreement. The Software checks your license with mxbsecure.com and keeps a signed copy so it works offline for up to seven days. When the license ends you must stop using the Software. Sections 2, 5, 6, 7 and 8 continue after it ends."
+}
+== apps/converter at that commit
+absent
+(exit 0)
