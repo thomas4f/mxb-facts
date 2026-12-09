@@ -22,8 +22,8 @@ name: Analyse a tool
 # untrusted files (releases, READMEs, pages) in a job that can only read the repository, with no git credentials kept in the
 # checkout and a spending limit (tools/agent_run.py). VirusTotal hash lookups of the release files and what they unpack
 # to are made beside the Windows run ("vt-hash", "vt-lookup"), for the analysis to answer P1 from; the files players download
-# that VirusTotal has no record of are uploaded there only when "upload" is set and the
-# plan's licence read is "allows" (rule 6; CLAUDE.md, "VirusTotal"). A last job, which runs
+# that VirusTotal has no record of are uploaded there when the plan's licence read is "allows" (rule 6), unless "upload"
+# is turned off (CLAUDE.md, "VirusTotal"). A last job, which runs
 # nothing from the analysis, applies its changes (never to workflow files), writes vt/results.json from those lookups,
 # opens the draft pull request and starts "Check cards" on it.
 on:
@@ -115,9 +115,9 @@ on:
         description: "The game demo to run the plugins in, e.g. beta21e (lab/real-game/games.json; leave empty: the tool's pin in registry/tools.json, else the newest)"
         default: ""
       upload:
-        description: "Upload to VirusTotal the public release files it has no record of (the hash lookups always run)"
+        description: "Upload to VirusTotal the public release files it has no record of, when the licence allows analysis (the hash lookups always run)"
         type: boolean
-        default: false
+        default: true
 permissions: {}
 concurrency: { group: "analyse-${{ inputs.tool }}", cancel-in-progress: false }
 jobs:
@@ -178,8 +178,8 @@ jobs:
             Read its licence (rule 6 in CLAUDE.md) and write what it says about analysing the tool in "licence": "run-only"
             if it forbids only reverse engineering, decompiling, disassembling or modifying, and names neither running the
             tool nor AI or automated tools; "forbids" if it forbids reverse engineering, decompiling or AI analysis in any
-            other way; "allows" if it allows them (an open-source licence, or terms that don't forbid them); "unclear" if
-            you can't tell or found no licence. If it is "forbids", or you can't download the files, plan no runs and say
+            other way; "allows" if it allows them (an open-source licence, terms that don't forbid them, or no licence
+            at all); "unclear" if you can't tell. If it is "forbids", or you can't download the files, plan no runs and say
             why in "note". If it is "run-only", plan one offline run only, quoting the clause in "note": one real-game run
             for its plugins or one app, no test-host cases, no trial or activation step, and read nothing in the files
             beyond the licence and readme. Otherwise read the readme and, for an open-source
@@ -233,7 +233,7 @@ jobs:
         with: { name: release, path: "${{ runner.temp }}/release", retention-days: 7 }
   # VirusTotal hash lookups for the release, before the analysis, so that it can answer P1 (rule 6 allows them for any
   # tool). The first job unpacks the release files with 7-Zip and hashes them, without any key; the second holds
-  # VT_API_KEY, reads the list of hashes and, when the licence read is "allows" and "upload" is on, uploads the
+  # VT_API_KEY, reads the list of hashes and, when the licence read is "allows" and "upload" is on (the default), uploads the
   # downloaded files VirusTotal has no record of, as bytes, and waits up to 15 minutes for their scans (tools/vt_release.py).
   # It starts with the Windows run, so the scans overlap it; one that isn't finished is recorded as pending and never holds
   # up the analysis. Neither job runs anything from the release, and this workflow only runs when the maintainer starts it.
