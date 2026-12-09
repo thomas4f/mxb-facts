@@ -1,0 +1,117 @@
+$ cd "$RES" && for r in baseline ride ride-keys; do echo "== $r: steps"; grep -E 'to-track|key-|ride' "$r/host.log"; done; echo '== files the rides added, against the baseline (texture cache names are random)'; for r in ride ride-keys; do echo "-- $r"; diff <(sed -E 's#textures/[a-z0-9]{8}#textures/<random>#' baseline/files.diff | sort -u) <(sed -E 's#textures/[a-z0-9]{8}#textures/<random>#' $r/files.diff | sort -u) | grep '^[<>]'; done; echo '== network'; for r in baseline ride ride-keys; do echo "-- $r"; cat "$r/network.txt"; done; echo '== the plugin loaded'; grep -i holeshot ride/loaded.txt; echo '== bystander'; grep -E 'Startup\(|untouched|changed|clean exit|crash|exit=' bystander-crash/host.log | sort | uniq -c; echo '== the program on its own: host names looked up, connections tried, files written'; cat app/dns.log; cat app/network.txt; cat app/files.diff
+== baseline: steps
+1796836057 to-track
+1796836148 ride
+== ride: steps
+1796836374 to-track
+1796836465 ride
+== ride-keys: steps
+1796836679 to-track
+1796836702 key-F8
+1796836718 key-F8
+1796836734 key-F9
+1796836750 key-ctrl
+1796836774 ride
+== files the rides added, against the baseline (texture cache names are random)
+-- ride
+> > users/root/AppData/Local/Holeshot HUD/logs/last-trail.txt
+-- ride-keys
+> > users/root/AppData/Local/Holeshot HUD/logs/last-trail.txt
+== network
+-- baseline
+36    socket(AF_INET, SOCK_DGRAM, IPPROTO_IP) = 32
+36    socket(AF_INET, SOCK_DGRAM, IPPROTO_IP) = 32
+94    socket(AF_INET, SOCK_DGRAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 30
+94    connect(30, {sa_family=AF_INET, sin_port=htons(53), sin_addr=inet_addr("203.0.113.53")}, 16) = -1 ENETUNREACH (Network is unreachable)
+94    socket(AF_INET, SOCK_DGRAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 30
+94    connect(30, {sa_family=AF_INET, sin_port=htons(53), sin_addr=inet_addr("10.255.255.53")}, 16) = -1 ENETUNREACH (Network is unreachable)
+94    socket(AF_INET, SOCK_DGRAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 30
+94    connect(30, {sa_family=AF_INET, sin_port=htons(53), sin_addr=inet_addr("203.0.113.53")}, 16) = -1 ENETUNREACH (Network is unreachable)
+94    socket(AF_INET, SOCK_DGRAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 30
+94    connect(30, {sa_family=AF_INET, sin_port=htons(53), sin_addr=inet_addr("10.255.255.53")}, 16) = -1 ENETUNREACH (Network is unreachable)
+94    socket(AF_INET, SOCK_DGRAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 30
+94    connect(30, {sa_family=AF_INET, sin_port=htons(53), sin_addr=inet_addr("203.0.113.53")}, 16) = -1 ENETUNREACH (Network is unreachable)
+94    socket(AF_INET, SOCK_DGRAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 30
+94    connect(30, {sa_family=AF_INET, sin_port=htons(53), sin_addr=inet_addr("10.255.255.53")}, 16) = -1 ENETUNREACH (Network is unreachable)
+16    socket(AF_INET6, SOCK_DGRAM, IPPROTO_UDP) = -1 EAFNOSUPPORT (Address family not supported by protocol)
+-- ride
+36    socket(AF_INET, SOCK_DGRAM, IPPROTO_IP) = 32
+36    socket(AF_INET, SOCK_DGRAM, IPPROTO_IP) = 32
+94    socket(AF_INET, SOCK_DGRAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 32
+94    connect(32, {sa_family=AF_INET, sin_port=htons(53), sin_addr=inet_addr("203.0.113.53")}, 16) = -1 ENETUNREACH (Network is unreachable)
+94    socket(AF_INET, SOCK_DGRAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 32
+94    connect(32, {sa_family=AF_INET, sin_port=htons(53), sin_addr=inet_addr("10.255.255.53")}, 16) = -1 ENETUNREACH (Network is unreachable)
+94    socket(AF_INET, SOCK_DGRAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 32
+94    connect(32, {sa_family=AF_INET, sin_port=htons(53), sin_addr=inet_addr("203.0.113.53")}, 16) = -1 ENETUNREACH (Network is unreachable)
+94    socket(AF_INET, SOCK_DGRAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 32
+94    connect(32, {sa_family=AF_INET, sin_port=htons(53), sin_addr=inet_addr("10.255.255.53")}, 16) = -1 ENETUNREACH (Network is unreachable)
+94    socket(AF_INET, SOCK_DGRAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 32
+94    connect(32, {sa_family=AF_INET, sin_port=htons(53), sin_addr=inet_addr("203.0.113.53")}, 16) = -1 ENETUNREACH (Network is unreachable)
+94    socket(AF_INET, SOCK_DGRAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 32
+94    connect(32, {sa_family=AF_INET, sin_port=htons(53), sin_addr=inet_addr("10.255.255.53")}, 16) = -1 ENETUNREACH (Network is unreachable)
+16    socket(AF_INET6, SOCK_DGRAM, IPPROTO_UDP) = -1 EAFNOSUPPORT (Address family not supported by protocol)
+-- ride-keys
+36    socket(AF_INET, SOCK_DGRAM, IPPROTO_IP) = 32
+36    socket(AF_INET, SOCK_DGRAM, IPPROTO_IP) = 32
+92    socket(AF_INET, SOCK_DGRAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 32
+92    connect(32, {sa_family=AF_INET, sin_port=htons(53), sin_addr=inet_addr("203.0.113.53")}, 16) = -1 ENETUNREACH (Network is unreachable)
+92    socket(AF_INET, SOCK_DGRAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 32
+92    connect(32, {sa_family=AF_INET, sin_port=htons(53), sin_addr=inet_addr("10.255.255.53")}, 16) = -1 ENETUNREACH (Network is unreachable)
+92    socket(AF_INET, SOCK_DGRAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 32
+92    connect(32, {sa_family=AF_INET, sin_port=htons(53), sin_addr=inet_addr("203.0.113.53")}, 16) = -1 ENETUNREACH (Network is unreachable)
+92    socket(AF_INET, SOCK_DGRAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 32
+92    connect(32, {sa_family=AF_INET, sin_port=htons(53), sin_addr=inet_addr("10.255.255.53")}, 16) = -1 ENETUNREACH (Network is unreachable)
+92    socket(AF_INET, SOCK_DGRAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 32
+92    connect(32, {sa_family=AF_INET, sin_port=htons(53), sin_addr=inet_addr("203.0.113.53")}, 16) = -1 ENETUNREACH (Network is unreachable)
+92    socket(AF_INET, SOCK_DGRAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 32
+92    connect(32, {sa_family=AF_INET, sin_port=htons(53), sin_addr=inet_addr("10.255.255.53")}, 16) = -1 ENETUNREACH (Network is unreachable)
+16    socket(AF_INET6, SOCK_DGRAM, IPPROTO_UDP) = -1 EAFNOSUPPORT (Address family not supported by protocol)
+== the plugin loaded
+Loaded L"Z:\home\user\mxb-facts\lab\real-game\build\ride\game\plugins\Holeshot-HUD.dlo"
+== bystander
+      4   SwapBuffers        untouched
+      4   glBegin            untouched
+      4   glBlendFunc        untouched
+      4   glClear            untouched
+      4   glDrawElements     untouched
+      4   glDrawRangeElements untouched  (global from wglGetProcAddress)
+      4   glFrustum          untouched
+      4   glGetFloatv        untouched
+      4   glLoadIdentity     untouched
+      4   glLoadMatrixf      untouched
+      4   glMatrixMode       untouched
+      4   glOrtho            untouched
+      4   glReadPixels       untouched
+      4   glScissor          untouched
+      4   glViewport         untouched
+      4   wglGetProcAddress  untouched
+      1 00e0:trace:loaddll:build_module Loaded L"Z:\\home\\user\\mxb-facts\\lab\\plugin-test-host\\build\\run\\bystander-crash\\mxbikes.exe" at 00007FF6D1CC0000: native
+      1 exit=0
+      1 host: Z:\home\user\mxb-facts\lab\plugin-test-host\build\run\bystander-crash\mxbikes.exe
+      1 host: clean exit
+== the program on its own: host names looked up, connections tried, files written
+17:20:12 api.github.com type=1
+17:20:12 api.github.com type=28
+17:20:12 api.github.com type=1
+17:20:12 api.github.com type=28
+51    socket(AF_NETLINK, SOCK_RAW, NETLINK_ROUTE) = 29
+35    socket(AF_NETLINK, SOCK_RAW|SOCK_CLOEXEC, NETLINK_ROUTE) = 32
+35    socket(AF_INET, SOCK_DGRAM, IPPROTO_IP) = 32
+35    socket(AF_INET, SOCK_DGRAM, IPPROTO_IP) = 32
+58    socket(AF_NETLINK, SOCK_RAW|SOCK_CLOEXEC|SOCK_NONBLOCK, NETLINK_KOBJECT_UEVENT) = 24
+58    socket(AF_NETLINK, SOCK_RAW|SOCK_CLOEXEC|SOCK_NONBLOCK, NETLINK_KOBJECT_UEVENT) = 27
+60    socket(AF_NETLINK, SOCK_RAW|SOCK_CLOEXEC|SOCK_NONBLOCK, NETLINK_KOBJECT_UEVENT) = 35
+64    socket(AF_NETLINK, SOCK_RAW|SOCK_CLOEXEC|SOCK_NONBLOCK, NETLINK_KOBJECT_UEVENT) = 46
+73    socket(AF_INET, SOCK_DGRAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 16
+73    connect(16, {sa_family=AF_INET, sin_port=htons(53), sin_addr=inet_addr("127.0.0.1")}, 16) = 0
+users/root/AppData/Local/Holeshot HUD/logs/boot.txt
+users/root/AppData/Local/Holeshot HUD/logs/race.jsonl
+users/root/AppData/Local/Holeshot HUD/reviews/reviews.sqlite
+users/root/AppData/Local/Holeshot HUD/reviews/reviews.sqlite-shm
+users/root/AppData/Local/Holeshot HUD/reviews/reviews.sqlite-wal
+users/root/AppData/Local/Temp/Holeshot HUD/logs/boot.txt
+users/root/Documents/PiBoSo/MX Bikes/Holeshot-HUD.ini
+users/root/Documents/PiBoSo/MX Bikes/Holeshot-HUD/pitboards/board.json
+users/root/Documents/PiBoSo/MX Bikes/Holeshot-HUD/pitboards/holeshot.png
+users/root/Documents/PiBoSo/MX Bikes/Holeshot-HUD/pitboards/sample.png
+(exit 0)

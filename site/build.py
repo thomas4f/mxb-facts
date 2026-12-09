@@ -38,6 +38,7 @@ CARDS=[  # (card file, tool in registry/tools.json), alphabetical
     ('heightmap-studio-26.12.2.yaml', 'heightmap-studio'),
     ('holeshot-0.24.0.yaml', 'holeshot'),
     ('holeshot-0.24.2.yaml', 'holeshot'),
+    ('holeshot-0.25.0.yaml', 'holeshot'),
     ('insanes-3d-model-converter-0.1.yaml', 'insanes-3d-model-converter'),
     ('knee-down-0.1.8.yaml', 'knee-down'),
     ('knee-down-0.1.9.yaml', 'knee-down'),
