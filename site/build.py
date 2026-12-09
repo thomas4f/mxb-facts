@@ -64,6 +64,7 @@ CARDS=[  # (card file, tool in registry/tools.json), alphabetical
     ('mxb-engine-tyre-damage-1.5.0.yaml', 'mxb-engine-tyre-damage'),
     ('mxb-engine-tyre-damage-2.0.1.yaml', 'mxb-engine-tyre-damage'),
     ('mxb-engine-tyre-damage-2.1.0.yaml', 'mxb-engine-tyre-damage'),
+    ('mxb-engine-tyre-damage-3.0-rc4.yaml', 'mxb-engine-tyre-damage'),
     ('mxb-exhaust-tuner-1.5.yaml', 'mxb-exhaust-tuner'),
     ('mxb-exhaust-tuner-1.6.yaml', 'mxb-exhaust-tuner'),
     ('mxb-fps-booster-v1.yaml', 'mxb-fps-booster'),
