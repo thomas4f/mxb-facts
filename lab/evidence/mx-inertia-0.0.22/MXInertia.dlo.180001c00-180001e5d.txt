@@ -1,0 +1,125 @@
+$ objdump -d 'MXInertia.dlo' | awk -v a=180001c00 -v b=180001e5d '$1 ~ /^[0-9a-f]+:$/ { x = substr($1, 1, length($1) - 1); p = length(x) == length(a) && x >= a && x <= b } p'
+   180001c00:	41 57                	push   %r15
+   180001c02:	41 56                	push   %r14
+   180001c04:	41 55                	push   %r13
+   180001c06:	41 54                	push   %r12
+   180001c08:	56                   	push   %rsi
+   180001c09:	57                   	push   %rdi
+   180001c0a:	55                   	push   %rbp
+   180001c0b:	53                   	push   %rbx
+   180001c0c:	48 83 ec 58          	sub    $0x58,%rsp
+   180001c10:	8b 05 ca fe 3a 02    	mov    0x23afeca(%rip),%eax        # 0x1823b1ae0
+   180001c16:	85 c0                	test   %eax,%eax
+   180001c18:	0f 85 3f 02 00 00    	jne    0x180001e5d
+   180001c1e:	f6 05 fb 29 2c 00 01 	testb  $0x1,0x2c29fb(%rip)        # 0x1802c4620
+   180001c25:	0f 85 32 02 00 00    	jne    0x180001e5d
+   180001c2b:	48 8d 0d bc 12 2c 00 	lea    0x2c12bc(%rip),%rcx        # 0x1802c2eee
+   180001c32:	ff 15 c8 19 2c 00    	call   *0x2c19c8(%rip)        # 0x1802c3600
+   180001c38:	48 89 05 a9 fe 3a 02 	mov    %rax,0x23afea9(%rip)        # 0x1823b1ae8
+   180001c3f:	48 85 c0             	test   %rax,%rax
+   180001c42:	0f 84 15 02 00 00    	je     0x180001e5d
+   180001c48:	31 c9                	xor    %ecx,%ecx
+   180001c4a:	ff 15 b0 19 2c 00    	call   *0x2c19b0(%rip)        # 0x1802c3600
+   180001c50:	48 85 c0             	test   %rax,%rax
+   180001c53:	0f 84 04 02 00 00    	je     0x180001e5d
+   180001c59:	66 81 38 4d 5a       	cmpw   $0x5a4d,(%rax)
+   180001c5e:	0f 85 f9 01 00 00    	jne    0x180001e5d
+   180001c64:	8b 48 3c             	mov    0x3c(%rax),%ecx
+   180001c67:	48 81 f9 00 10 00 00 	cmp    $0x1000,%rcx
+   180001c6e:	0f 87 e9 01 00 00    	ja     0x180001e5d
+   180001c74:	81 3c 08 50 45 00 00 	cmpl   $0x4550,(%rax,%rcx,1)
+   180001c7b:	0f 85 dc 01 00 00    	jne    0x180001e5d
+   180001c81:	66 81 7c 08 18 0b 02 	cmpw   $0x20b,0x18(%rax,%rcx,1)
+   180001c88:	0f 85 cf 01 00 00    	jne    0x180001e5d
+   180001c8e:	66 81 7c 08 14 80 00 	cmpw   $0x80,0x14(%rax,%rcx,1)
+   180001c95:	0f 82 c2 01 00 00    	jb     0x180001e5d
+   180001c9b:	8b 74 08 50          	mov    0x50(%rax,%rcx,1),%esi
+   180001c9f:	8d 96 ff ff ff bf    	lea    -0x40000001(%rsi),%edx
+   180001ca5:	81 fa ff 0f 00 c0    	cmp    $0xc0000fff,%edx
+   180001cab:	0f 82 ac 01 00 00    	jb     0x180001e5d
+   180001cb1:	83 bc 08 84 00 00 00 	cmpl   $0x2,0x84(%rax,%rcx,1)
+   180001cb8:	02 
+   180001cb9:	0f 82 9e 01 00 00    	jb     0x180001e5d
+   180001cbf:	44 8b b4 08 90 00 00 	mov    0x90(%rax,%rcx,1),%r14d
+   180001cc6:	00 
+   180001cc7:	8b bc 08 94 00 00 00 	mov    0x94(%rax,%rcx,1),%edi
+   180001cce:	45 85 f6             	test   %r14d,%r14d
+   180001cd1:	0f 94 c1             	sete   %cl
+   180001cd4:	83 ff 14             	cmp    $0x14,%edi
+   180001cd7:	0f 92 c2             	setb   %dl
+   180001cda:	08 ca                	or     %cl,%dl
+   180001cdc:	0f 85 7b 01 00 00    	jne    0x180001e5d
+   180001ce2:	89 f1                	mov    %esi,%ecx
+   180001ce4:	44 29 f1             	sub    %r14d,%ecx
+   180001ce7:	0f 82 70 01 00 00    	jb     0x180001e5d
+   180001ced:	39 f9                	cmp    %edi,%ecx
+   180001cef:	0f 82 68 01 00 00    	jb     0x180001e5d
+   180001cf5:	48 89 44 24 30       	mov    %rax,0x30(%rsp)
+   180001cfa:	48 8d 0d fa 11 2c 00 	lea    0x2c11fa(%rip),%rcx        # 0x1802c2efb
+   180001d01:	ff 15 f9 18 2c 00    	call   *0x2c18f9(%rip)        # 0x1802c3600
+   180001d07:	48 8d 15 eb 0e 2c 00 	lea    0x2c0eeb(%rip),%rdx        # 0x1802c2bf9
+   180001d0e:	48 8b 1d 03 19 2c 00 	mov    0x2c1903(%rip),%rbx        # 0x1802c3618
+   180001d15:	48 89 c1             	mov    %rax,%rcx
+   180001d18:	ff d3                	call   *%rbx
+   180001d1a:	48 89 05 cf fd 3a 02 	mov    %rax,0x23afdcf(%rip)        # 0x1823b1af0
+   180001d21:	48 8b 0d c0 fd 3a 02 	mov    0x23afdc0(%rip),%rcx        # 0x1823b1ae8
+   180001d28:	48 8d 15 c7 0e 2c 00 	lea    0x2c0ec7(%rip),%rdx        # 0x1802c2bf6
+   180001d2f:	ff d3                	call   *%rbx
+   180001d31:	48 89 05 c0 fd 3a 02 	mov    %rax,0x23afdc0(%rip)        # 0x1823b1af8
+   180001d38:	48 8b 0d a9 fd 3a 02 	mov    0x23afda9(%rip),%rcx        # 0x1823b1ae8
+   180001d3f:	48 8d 15 ea 13 2c 00 	lea    0x2c13ea(%rip),%rdx        # 0x1802c3130
+   180001d46:	ff d3                	call   *%rbx
+   180001d48:	48 89 05 b1 fd 3a 02 	mov    %rax,0x23afdb1(%rip)        # 0x1823b1b00
+   180001d4f:	48 8b 0d 92 fd 3a 02 	mov    0x23afd92(%rip),%rcx        # 0x1823b1ae8
+   180001d56:	48 8d 15 ec 12 2c 00 	lea    0x2c12ec(%rip),%rdx        # 0x1802c3049
+   180001d5d:	ff d3                	call   *%rbx
+   180001d5f:	48 89 05 a2 fd 3a 02 	mov    %rax,0x23afda2(%rip)        # 0x1823b1b08
+   180001d66:	48 8b 0d 7b fd 3a 02 	mov    0x23afd7b(%rip),%rcx        # 0x1823b1ae8
+   180001d6d:	48 8d 15 c7 12 2c 00 	lea    0x2c12c7(%rip),%rdx        # 0x1802c303b
+   180001d74:	ff d3                	call   *%rbx
+   180001d76:	48 89 05 93 fd 3a 02 	mov    %rax,0x23afd93(%rip)        # 0x1823b1b10
+   180001d7d:	48 8b 0d 64 fd 3a 02 	mov    0x23afd64(%rip),%rcx        # 0x1823b1ae8
+   180001d84:	48 8d 15 eb 0c 2c 00 	lea    0x2c0ceb(%rip),%rdx        # 0x1802c2a76
+   180001d8b:	ff d3                	call   *%rbx
+   180001d8d:	48 89 05 84 fd 3a 02 	mov    %rax,0x23afd84(%rip)        # 0x1823b1b18
+   180001d94:	48 8b 0d 4d fd 3a 02 	mov    0x23afd4d(%rip),%rcx        # 0x1823b1ae8
+   180001d9b:	48 8d 15 00 11 2c 00 	lea    0x2c1100(%rip),%rdx        # 0x1802c2ea2
+   180001da2:	ff d3                	call   *%rbx
+   180001da4:	48 89 05 75 fd 3a 02 	mov    %rax,0x23afd75(%rip)        # 0x1823b1b20
+   180001dab:	48 8b 0d 36 fd 3a 02 	mov    0x23afd36(%rip),%rcx        # 0x1823b1ae8
+   180001db2:	48 8d 15 80 10 2c 00 	lea    0x2c1080(%rip),%rdx        # 0x1802c2e39
+   180001db9:	ff d3                	call   *%rbx
+   180001dbb:	48 89 05 66 fd 3a 02 	mov    %rax,0x23afd66(%rip)        # 0x1823b1b28
+   180001dc2:	48 8b 0d 1f fd 3a 02 	mov    0x23afd1f(%rip),%rcx        # 0x1823b1ae8
+   180001dc9:	48 8d 15 13 0d 2c 00 	lea    0x2c0d13(%rip),%rdx        # 0x1802c2ae3
+   180001dd0:	ff d3                	call   *%rbx
+   180001dd2:	48 89 05 57 fd 3a 02 	mov    %rax,0x23afd57(%rip)        # 0x1823b1b30
+   180001dd9:	48 8b 0d 08 fd 3a 02 	mov    0x23afd08(%rip),%rcx        # 0x1823b1ae8
+   180001de0:	48 8d 15 c8 11 2c 00 	lea    0x2c11c8(%rip),%rdx        # 0x1802c2faf
+   180001de7:	ff d3                	call   *%rbx
+   180001de9:	48 89 05 48 fd 3a 02 	mov    %rax,0x23afd48(%rip)        # 0x1823b1b38
+   180001df0:	48 8b 0d f1 fc 3a 02 	mov    0x23afcf1(%rip),%rcx        # 0x1823b1ae8
+   180001df7:	48 8d 15 4e 0d 2c 00 	lea    0x2c0d4e(%rip),%rdx        # 0x1802c2b4c
+   180001dfe:	ff d3                	call   *%rbx
+   180001e00:	48 89 05 39 fd 3a 02 	mov    %rax,0x23afd39(%rip)        # 0x1823b1b40
+   180001e07:	48 c7 44 24 50 00 00 	movq   $0x0,0x50(%rsp)
+   180001e0e:	00 00 
+   180001e10:	48 8d 15 39 c1 00 00 	lea    0xc139(%rip),%rdx        # 0x18000df50
+   180001e17:	4c 8d 44 24 50       	lea    0x50(%rsp),%r8
+   180001e1c:	b9 05 00 00 00       	mov    $0x5,%ecx
+   180001e21:	ff 15 e1 17 2c 00    	call   *0x2c17e1(%rip)        # 0x1802c3608
+   180001e27:	85 c0                	test   %eax,%eax
+   180001e29:	74 32                	je     0x180001e5d
+   180001e2b:	c6 05 ee 27 2c 00 01 	movb   $0x1,0x2c27ee(%rip)        # 0x1802c4620
+   180001e32:	41 8d 04 3e          	lea    (%r14,%rdi,1),%eax
+   180001e36:	83 c0 ec             	add    $0xffffffec,%eax
+   180001e39:	89 44 24 40          	mov    %eax,0x40(%rsp)
+   180001e3d:	41 39 c6             	cmp    %eax,%r14d
+   180001e40:	48 8b 4c 24 30       	mov    0x30(%rsp),%rcx
+   180001e45:	76 32                	jbe    0x180001e79
+   180001e47:	8b 05 fb fc 3a 02    	mov    0x23afcfb(%rip),%eax        # 0x1823b1b48
+   180001e4d:	89 05 c9 27 2c 00    	mov    %eax,0x2c27c9(%rip)        # 0x1802c461c
+   180001e53:	c7 05 83 fc 3a 02 01 	movl   $0x1,0x23afc83(%rip)        # 0x1823b1ae0
+   180001e5a:	00 00 00 
+   180001e5d:	48 83 c4 58          	add    $0x58,%rsp
+(exit 0)

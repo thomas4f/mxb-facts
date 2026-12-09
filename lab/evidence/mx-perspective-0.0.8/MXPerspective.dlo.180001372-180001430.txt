@@ -1,0 +1,53 @@
+$ objdump -d 'MXPerspective.dlo' | awk -v a=180001372 -v b=180001430 '$1 ~ /^[0-9a-f]+:$/ { x = substr($1, 1, length($1) - 1); p = length(x) == length(a) && x >= a && x <= b } p'
+   180001372:	ff 15 10 31 00 00    	call   *0x3110(%rip)        # 0x180004488
+   180001378:	49 89 c6             	mov    %rax,%r14
+   18000137b:	48 85 c0             	test   %rax,%rax
+   18000137e:	48 89 74 24 50       	mov    %rsi,0x50(%rsp)
+   180001383:	48 89 bc 24 88 00 00 	mov    %rdi,0x88(%rsp)
+   18000138a:	00 
+   18000138b:	89 5c 24 60          	mov    %ebx,0x60(%rsp)
+   18000138f:	74 37                	je     0x1800013c8
+   180001391:	48 8d 54 24 2c       	lea    0x2c(%rsp),%rdx
+   180001396:	4c 89 f1             	mov    %r14,%rcx
+   180001399:	ff 15 f1 30 00 00    	call   *0x30f1(%rip)        # 0x180004490
+   18000139f:	8b 44 24 2c          	mov    0x2c(%rsp),%eax
+   1800013a3:	85 db                	test   %ebx,%ebx
+   1800013a5:	0f 94 c2             	sete   %dl
+   1800013a8:	85 c0                	test   %eax,%eax
+   1800013aa:	0f 95 c1             	setne  %cl
+   1800013ad:	20 d1                	and    %dl,%cl
+   1800013af:	80 f9 01             	cmp    $0x1,%cl
+   1800013b2:	75 1d                	jne    0x1800013d1
+   1800013b4:	3b 05 9a 3e 00 00    	cmp    0x3e9a(%rip),%eax        # 0x180005254
+   1800013ba:	0f 94 c0             	sete   %al
+   1800013bd:	89 44 24 40          	mov    %eax,0x40(%rsp)
+   1800013c1:	c6 44 24 30 01       	movb   $0x1,0x30(%rsp)
+   1800013c6:	eb 15                	jmp    0x1800013dd
+   1800013c8:	85 db                	test   %ebx,%ebx
+   1800013ca:	0f 94 44 24 30       	sete   0x30(%rsp)
+   1800013cf:	eb 04                	jmp    0x1800013d5
+   1800013d1:	88 54 24 30          	mov    %dl,0x30(%rsp)
+   1800013d5:	c7 44 24 40 00 00 00 	movl   $0x0,0x40(%rsp)
+   1800013dc:	00 
+   1800013dd:	c7 05 81 3e 00 00 00 	movl   $0x0,0x3e81(%rip)        # 0x180005268
+   1800013e4:	00 00 00 
+   1800013e7:	45 31 ff             	xor    %r15d,%r15d
+   1800013ea:	4c 8d 2d 2f 2c 00 00 	lea    0x2c2f(%rip),%r13        # 0x180004020
+   1800013f1:	48 8b 3d 78 30 00 00 	mov    0x3078(%rip),%rdi        # 0x180004470
+   1800013f8:	48 8d 1d 81 3f 00 00 	lea    0x3f81(%rip),%rbx        # 0x180005380
+   1800013ff:	4c 8d 25 7a 3e 00 00 	lea    0x3e7a(%rip),%r12        # 0x180005280
+   180001406:	48 8d 35 73 40 00 00 	lea    0x4073(%rip),%rsi        # 0x180005480
+   18000140d:	eb 19                	jmp    0x180001428
+   18000140f:	90                   	nop
+   180001410:	80 3c 31 00          	cmpb   $0x0,(%rcx,%rsi,1)
+   180001414:	0f 94 c2             	sete   %dl
+   180001417:	42 88 14 21          	mov    %dl,(%rcx,%r12,1)
+   18000141b:	88 04 31             	mov    %al,(%rcx,%rsi,1)
+   18000141e:	49 83 c7 04          	add    $0x4,%r15
+   180001422:	49 83 ff 38          	cmp    $0x38,%r15
+   180001426:	74 1f                	je     0x180001447
+   180001428:	43 8b 2c 2f          	mov    (%r15,%r13,1),%ebp
+   18000142c:	89 e9                	mov    %ebp,%ecx
+   18000142e:	ff d7                	call   *%rdi
+   180001430:	0f b7 d0             	movzwl %ax,%edx
+(exit 0)

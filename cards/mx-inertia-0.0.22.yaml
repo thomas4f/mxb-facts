@@ -1,0 +1,452 @@
+tool: MX Inertia
+version: 0.0.22
+asked: v9
+summary: >-
+  A closed-source MX Bikes plugin that adds breathing, effort and heartbeat sounds, a simulated heart rate and G-force display,
+  and camera effects: a field of view that widens on big jumps, head inertia and optional motion blur. For the camera it swaps
+  the game's own OpenGL function pointers for its own, after checking each one, and puts them back when it unloads. Its camera
+  effects are on by default and work the same on online servers, where they change only what you see. It makes no connection.
+header:
+  What it is: >-
+    One plugin for MX Bikes, `MXInertia.dlo`, with its sounds built in, and a PowerShell installer (`Install-MXInertia.cmd`
+    starts `Install-MXInertia.ps1`) that finds the game, asks before it copies the plugin into `plugins`, and keeps a replaced
+    earlier copy in `MXInertia-backups` in the game folder. F10 opens its menu. Settings go in `MXInertia.ini`, in the folder
+    the game hands its plugins (`Documents\PiBoSo\MX Bikes`).
+  In one line: Rider breathing and heartbeat sounds, a heart rate display and jump camera effects
+  Category: Gameplay and visuals
+  Author: JCMJAY (the name in its README and credits)
+  Game: MX Bikes
+  mxb-mods.com: '[MX Inertia](https://mxb-mods.com/mx-inertia-2/), posted 8 Dec 2026; it offers this file only'
+  Homepage: None found
+  GitHub: None found
+  Version analysed: >-
+    0.0.22: `1796768479-mx-inertia.zip`, the file its mxb-mods.com page offers, downloaded on 9 Dec 2026
+    (`lab/evidence/mx-inertia-0.0.22/mxb-mods.txt`). There are no tags or commits.
+  Source commit: None. No source is public (T1).
+  Analysed on: 9 Dec 2026
+  Tested in: 'MX Bikes beta21g (demo), installer SHA-256 `757d0c5ebfcbfe0d1a82784df93d93760d86a7f5ab6181662e698a81b20c4972`'
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-5`, low effort, from the published prompt (prompts/analyse-tool.md), in a
+    Claude Code cloud session rather than the "Analyse a tool" workflow. Closed source, and neither the release nor its
+    mxb-mods.com page carries a licence or a clause against analysis, so the release files were examined: imports, exports and
+    code-signing entry (`objdump -p`), text (`strings`, `strings -el`), and, as the plugin has no function names, the code
+    around each import that changes memory, reads keys or reads settings, cut by address from the disassembly (`objdump -d`);
+    the installer scripts were read as the text they are. Every command is in `lab/evidence/mx-inertia-0.0.22/run.sh`. Under
+    Wine 11.23 in a bubblewrap sandbox with no network (`lab/sandbox.sh`), with Mesa's software OpenGL, not Windows on a real
+    GPU: the bare MX Bikes demo (beta21g) as baseline, then a 90 s ride with the plugin copied into `plugins` by hand, as its
+    README's manual install says, pressing F10 twice (`lab/real-game/`); then the plugin test host with the bystander
+    plugin, for 400 frames. The installer wasn't run. VirusTotal: hash lookups only, run by the VirusTotal lookup workflow on 9 Dec 2026 (P1); nothing uploaded.
+files:
+  - name: 1796768479-mx-inertia.zip
+    sha256: f0b37095eaf8bed9a0940b989931043518416bbbbdab421f3a9415f26b48e9a5
+    note: The download players get, from its mxb-mods.com page.
+  - name: MXInertia.dlo
+    inside: 1796768479-mx-inertia.zip
+    sha256: 3f1c201c7c96aeea8dea5985edbd02c48fb0e69be4cd8a97e41d49475e5cb026
+    note: The game plugin (64-bit DLL, not code-signed), with its sounds built in.
+  - name: Install-MXInertia.ps1
+    inside: 1796768479-mx-inertia.zip
+    sha256: 149d982900650064813af50f7a10829cbf5e820c44c1656b5530b33577c470e7
+    note: The installer script.
+  - name: Install-MXInertia.cmd
+    inside: 1796768479-mx-inertia.zip
+    sha256: 9bd68db2d981a66099f5788f9efb5f4b63eb33cbac4bd7bb13d5f4117190d6eb
+    note: Starts the installer script with PowerShell.
+files_note: >-
+  The zip also holds `README.txt`, `CREDITS.txt`, `AUDIO-CREDITS.txt` and `FONT-NOTICES.txt`; every file and its SHA-256 is in
+  `lab/evidence/mx-inertia-0.0.22/files.txt`.
+key:
+  K1: 'No malware found. Its plugin was disassembled; 5 of 69 engines flag `MXInertia.dlo`, and its zip and installer aren''t on VirusTotal.'
+  K2: 'No. It has no updater; you update by installing a new zip.'
+  K3: 'No. Its installer replaces only its own plugin, keeping the earlier copy.'
+  K4: 'No. It makes no connection.'
+  K5: 'Yes. It swaps the game''s OpenGL pointers for its own to move the camera, by default, also online.'
+  K6: 'No. It opens no one else''s content.'
+  K7: 'No. Only the compiled plugin is published.'
+  K8: 'Yes, as far as checked.'
+  K9: 'No. Not code-signed, and there is no public source to trace it to.'
+  K10: 'No. It makes no connection.'
+areas:
+  Your PC and files: >-
+    An unsigned plugin with no updater; its installer asks first, replaces only its own plugin and keeps the earlier one in a
+    backup folder in the game folder, which stays, like its settings file, when you delete the plugin.
+  Your data: >-
+    No connection; the installer reads Steam's registry keys, library list and the Windows list of installed programs to find
+    the game.
+  Your game: >-
+    Runs inside the game as a plugin; by default it swaps the game's OpenGL matrix functions for its own to widen the field
+    of view and move the camera, after checking each pointer, also on online servers, where it changes only what you see.
+  Creators' content: Opens no one else's content; credits the recordings and font it ships.
+  Transparency: Closed source, with no licence.
+  Money: Free; its README and credits ask for donations by PayPal.
+sections:
+  - title: Your PC and files
+    blocks: []
+  - title: Your data
+    blocks: []
+  - title: Your game
+    blocks:
+      - text: >-
+          Also found: besides the OpenGL functions, it swaps the game's own `GetProcAddress` and `wglGetProcAddress` imports,
+          so it can hand the game its own version of OpenGL functions the game looks up later (`lab/evidence/mx-inertia-0.0.22/hook-names.txt`,
+          `lab/evidence/mx-inertia-0.0.22/MXInertia.dlo.180001c00-180001e5d.txt`). Its README says GameFX+ "has a known
+          interception conflict", and the installer warns when `gamefx64.dlo` is in `plugins`, without changing it
+          (`lab/evidence/mx-inertia-0.0.22/installer.txt`).
+        mark: note
+  - title: Creators' content
+    blocks: []
+  - title: Transparency
+    blocks: []
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: '"Motion blur is optional (off by default on fresh settings)" (README.txt)'
+            Verdict: Matches
+            Evidence: >-
+              `MotionBlur` is read with a default of 0; `DynamicFov` and `HeadInertia` with a default of 1
+              (`lab/evidence/mx-inertia-0.0.22/ini-defaults.txt`).
+          - Claim: '"it does not change your system policy, connect to the internet or automatically request administrator privileges" (README.txt, on the installer)'
+            Verdict: Matches
+            Evidence: >-
+              `Install-MXInertia.cmd` passes `-ExecutionPolicy Bypass` to this one PowerShell run; neither script holds a web
+              address, a download call or a request for administrator rights (`lab/evidence/mx-inertia-0.0.22/installer.txt`,
+              `lab/evidence/mx-inertia-0.0.22/strings-urls.txt`, `lab/evidence/mx-inertia-0.0.22/privileges.txt`).
+          - Claim: '"If an older plugin is present, its backup is placed in MXInertia-backups in the game installation directory, outside plugins. [...] Existing settings and other mods remain untouched." (README.txt)'
+            Verdict: Matches
+            Evidence: >-
+              The installer copies the new plugin to a temporary name in `plugins`, checks its SHA-256, then swaps it in with
+              the old one moved to `MXInertia-backups`; the only other file it deletes is its own temporary copy
+              (`lab/evidence/mx-inertia-0.0.22/installer.txt`).
+          - Claim: '"No diagnostic CSVs, debug controls or telemetry logs are generated by this version." (README.txt)'
+            Verdict: Matches
+            Evidence: >-
+              The plugin imports no file function beyond reading and writing its settings file
+              (`GetPrivateProfileIntA`, `WritePrivateProfileStringA`), and the ride added only `MXInertia.ini`
+              (`lab/evidence/mx-inertia-0.0.22/MXInertia.dlo.iat.txt`, `lab/evidence/mx-inertia-0.0.22/runs.txt`).
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              The plugin has no function names; its code was read only around the imports that matter to these questions (memory,
+              keys, settings) and the hooks; its sound and camera code wasn't read in full.
+            questions: [P9]
+          - text: >-
+              The demo has no online play, so the plugin wasn't seen on a server; that its effects apply there rests on the code,
+              which has no online condition.
+            questions: [G3]
+          - text: >-
+              The installer wasn't run (it needs PowerShell and a Steam install); it was read line by line.
+            questions: [P4, P7, P10]
+          - text: >-
+              The ride was under Wine with software OpenGL (Mesa llvmpipe), offline, not Windows on a real GPU; whether its camera
+              effects showed wasn't judged from the screenshots; its heart rate and G-force displays drew on the track.
+            questions: [G2]
+          - text: >-
+              In the test host its pointer swap didn't happen (the host's import table stayed untouched after start-up and 400
+              frames), so the swap and its undo at shutdown were read from the code, not seen running.
+            questions: [G2, G6]
+answers:
+  P1:
+    verdict: 'Partly'
+    mark: note
+    text: >-
+      5 of 69 engines flagged `MXInertia.dlo` (APEX, Bkav, CrowdStrike, Cynet, Elastic), last scanned 9 Dec 2026.
+      `1796768479-mx-inertia.zip`, `Install-MXInertia.ps1` and `Install-MXInertia.cmd` are not on VirusTotal. Hash
+      lookups on 9 Dec 2026; nothing uploaded.
+    evidence: >-
+      [1796768479-mx-inertia.zip](https://www.virustotal.com/gui/file/f0b37095eaf8bed9a0940b989931043518416bbbbdab421f3a9415f26b48e9a5),
+      [MXInertia.dlo](https://www.virustotal.com/gui/file/3f1c201c7c96aeea8dea5985edbd02c48fb0e69be4cd8a97e41d49475e5cb026),
+      [Install-MXInertia.ps1](https://www.virustotal.com/gui/file/149d982900650064813af50f7a10829cbf5e820c44c1656b5530b33577c470e7),
+      [Install-MXInertia.cmd](https://www.virustotal.com/gui/file/9bd68db2d981a66099f5788f9efb5f4b63eb33cbac4bd7bb13d5f4117190d6eb)
+  P2:
+    verdict: 'No'
+    mark: good
+    text: It has no updater; the plugin imports no network function and holds no web address.
+    evidence: '`lab/evidence/mx-inertia-0.0.22/imports-absent.txt`, `lab/evidence/mx-inertia-0.0.22/strings-urls.txt`.'
+  P3:
+    verdict: Doesn't apply
+    text: There is no updater.
+    evidence: '`lab/evidence/mx-inertia-0.0.22/imports-absent.txt`.'
+  P4:
+    verdict: 'No'
+    mark: good
+    text: >-
+      After you confirm, the installer replaces only `plugins\MXInertia.dlo`, moving an earlier copy to `MXInertia-backups`
+      (`[IO.File]::Replace`), and deletes only its own temporary copy. The plugin writes only its own `MXInertia.ini`.
+    evidence: '`lab/evidence/mx-inertia-0.0.22/installer.txt`, `lab/evidence/mx-inertia-0.0.22/MXInertia.dlo.iat.txt`, `lab/evidence/mx-inertia-0.0.22/runs.txt`.'
+  P5:
+    verdict: 'No'
+    mark: concern
+    text: The plugin isn't code-signed, and there is no public source to trace it to.
+    evidence: '`lab/evidence/mx-inertia-0.0.22/signature.txt`.'
+  P6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The plugin imports no registry function; the installer only reads Steam's keys and the Windows list of installed programs
+      to find the game.
+    evidence: '`lab/evidence/mx-inertia-0.0.22/imports-absent.txt`, `lab/evidence/mx-inertia-0.0.22/installer.txt`.'
+  P7:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      When an earlier `MXInertia.dlo` is in `plugins`, the installer makes `MXInertia-backups` in the game folder and keeps the
+      earlier copy there, named with the date. Otherwise it writes only its plugin in `plugins`.
+    evidence: '`lab/evidence/mx-inertia-0.0.22/installer.txt`.'
+  P8:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      There is no uninstaller; the README says to delete `MXInertia.dlo`. Its `MXInertia.ini` and any `MXInertia-backups` folder
+      stay. They are its own files; nothing in Windows is changed.
+    evidence: '`lab/evidence/mx-inertia-0.0.22/installer.txt`, `lab/evidence/mx-inertia-0.0.22/runs.txt`.'
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. The plugin's imports and text match what it shows: its OpenGL pointer hooks, which it undoes on unload,
+      its sounds through `waveOut`, its settings file and its keys; it has no network, process or file code beyond its settings.
+      Its settings file name is built from constants in the code, as compilers do for short texts.
+    evidence: '`lab/evidence/mx-inertia-0.0.22/MXInertia.dlo.iat.txt`, `lab/evidence/mx-inertia-0.0.22/imports-absent.txt`, `lab/evidence/mx-inertia-0.0.22/MXInertia.dlo.180001630-180001660.txt`, `lab/evidence/mx-inertia-0.0.22/MXInertia.dlo.180005cff-180005dad.txt`.'
+  P10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Nothing asks for administrator rights; the installer only suggests running it as administrator when a copy is refused.
+      No service or driver.
+    evidence: '`lab/evidence/mx-inertia-0.0.22/privileges.txt`, `lab/evidence/mx-inertia-0.0.22/installer.txt`.'
+  P11:
+    verdict: Doesn't apply
+    text: It downloads nothing.
+    evidence: '`lab/evidence/mx-inertia-0.0.22/imports-absent.txt`.'
+  D1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The plugin imports no network function and holds no web address; in the ride the only connections tried were the bare
+      demo's own DNS lookups.
+    evidence: >-
+      `lab/evidence/mx-inertia-0.0.22/imports-absent.txt`, `lab/evidence/mx-inertia-0.0.22/strings-urls.txt`;
+      `lab/results/mx-inertia-0.0.22/ride/network.txt` against `lab/results/mx-inertia-0.0.22/baseline/network.txt`.
+  D2:
+    verdict: 'No'
+    mark: good
+    text: It makes no connection (D1).
+    evidence: '`lab/evidence/mx-inertia-0.0.22/imports-absent.txt`.'
+  D3:
+    verdict: 'No'
+    mark: good
+    text: It makes no connection (D1).
+    evidence: '`lab/evidence/mx-inertia-0.0.22/imports-absent.txt`.'
+  D4:
+    verdict: 'No'
+    mark: good
+    text: It makes no connection (D1).
+    evidence: '`lab/evidence/mx-inertia-0.0.22/imports-absent.txt`.'
+  D5:
+    verdict: 'No'
+    mark: good
+    text: It imports no socket function.
+    evidence: '`lab/evidence/mx-inertia-0.0.22/imports-absent.txt`.'
+  D6:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      To find the game, the installer reads Steam's install path from the registry, Steam's `libraryfolders.vdf`, and the
+      Windows list of installed programs, and checks whether `gamefx64.dlo` is in `plugins`. The plugin reads only its own
+      settings and what the game hands it.
+    evidence: '`lab/evidence/mx-inertia-0.0.22/installer.txt`, `lab/evidence/mx-inertia-0.0.22/MXInertia.dlo.iat.txt`.'
+  D7:
+    verdict: 'No'
+    mark: good
+    text: It makes no connection (D1), so nothing about its users is published.
+    evidence: '`lab/evidence/mx-inertia-0.0.22/imports-absent.txt`.'
+  D8:
+    verdict: 'Yes'
+    mark: good
+    text: It makes no connection, so there is nothing to switch off.
+    evidence: '`lab/evidence/mx-inertia-0.0.22/imports-absent.txt`.'
+  D9:
+    verdict: 'No'
+    mark: good
+    text: It needs no account.
+    evidence: '`lab/evidence/mx-inertia-0.0.22/strings-urls.txt`.'
+  D10:
+    verdict: 'No'
+    mark: good
+    text: It shares nothing with other programs; it imports no shared-memory, pipe or network function.
+    evidence: '`lab/evidence/mx-inertia-0.0.22/imports-absent.txt`.'
+  D11:
+    verdict: 'No'
+    mark: good
+    text: It shows no web page, sign-in or payment; its only web addresses are in its text files.
+    evidence: '`lab/evidence/mx-inertia-0.0.22/strings-urls.txt`.'
+  G1:
+    verdict: 'No'
+    mark: good
+    text: The game loads it as a plugin from `plugins`; nothing injects code from another program.
+    evidence: '`lab/results/mx-inertia-0.0.22/ride/loaded.txt`, `lab/evidence/mx-inertia-0.0.22/imports-absent.txt`.'
+  G2:
+    verdict: Partly
+    mark: concern
+    text: >-
+      At start-up, and again at the start of drawing until it has succeeded, it walks the game's own import table and, for the
+      game's imports of `glMatrixMode`, `glLoadMatrixf`, `glMultMatrixf`, `glLoadIdentity`, `glFrustum`, `glOrtho`,
+      `glGetIntegerv`, `glGetString`, `wglGetCurrentContext`, `wglGetProcAddress` and `GetProcAddress`, swaps the pointer for its
+      own function, only when the slot still holds the real function's address; it leaves a slot that differs alone. On
+      shutdown it puts each pointer back, only where the slot still holds its own. It does so whatever its settings say.
+    evidence: >-
+      `lab/evidence/mx-inertia-0.0.22/MXInertia.dlo.180001bb0-180001bd0.txt`, `lab/evidence/mx-inertia-0.0.22/MXInertia.dlo.180008467-180008490.txt`,
+      `lab/evidence/mx-inertia-0.0.22/MXInertia.dlo.180001c00-180001e5d.txt`, `lab/evidence/mx-inertia-0.0.22/hook-names.txt`,
+      `lab/evidence/mx-inertia-0.0.22/MXInertia.dlo.18000eb77-18000ec40.txt` (the comparison at 0x18000ec03),
+      `lab/evidence/mx-inertia-0.0.22/MXInertia.dlo.180005cff-180005dad.txt`, `lab/evidence/mx-inertia-0.0.22/ini-defaults.txt`.
+  G3:
+    verdict: Partly
+    mark: concern
+    text: >-
+      Its hooks are made at start-up with no online condition (it doesn't take the game's event callbacks, which name the
+      server), so on a server its jump field of view and head inertia, on by default, change your camera as they do offline.
+      They change only what you see; no write to the game's physics, timing or what the game sends was found. Its sounds and
+      displays play and draw for you alone.
+    evidence: '`lab/evidence/mx-inertia-0.0.22/MXInertia.dlo.objdump-p.txt` (exports), `lab/evidence/mx-inertia-0.0.22/ini-defaults.txt`, `lab/evidence/mx-inertia-0.0.22/strings-online.txt`.'
+  G4:
+    verdict: 'Yes'
+    mark: note
+    text: It reads the game's import table in memory to find the OpenGL pointers it swaps (G2).
+    evidence: '`lab/evidence/mx-inertia-0.0.22/MXInertia.dlo.180001c00-180001e5d.txt`.'
+  G5:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It reads F10 and the mouse buttons and position to open its menu and drag its displays; it presses no keys, sets no window
+      hook and leaves the mouse to the game.
+    evidence: '`lab/evidence/mx-inertia-0.0.22/imports-absent.txt`, `lab/evidence/mx-inertia-0.0.22/MXInertia.dlo.180008790-180008850.txt`.'
+  G6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It changes only the game's own import table, not other plugins' files or memory. In the test host, over 400 frames
+      and its unload, the bystander plugin's and the host's OpenGL pointers stayed untouched and the host exited cleanly.
+    evidence: '`lab/evidence/mx-inertia-0.0.22/MXInertia.dlo.180001c00-180001e5d.txt`, `lab/results/mx-inertia-0.0.22/bystander/host.log`.'
+  G7:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It reads F10 and the mouse buttons with GetAsyncKeyState each frame, but acts on them only when the window in front
+      belongs to the game's process. It doesn't keep the game from seeing F10 either: in the ride each F10 press also made the
+      game save a screenshot (`hrsshots`); the ride added nothing else but `MXInertia.ini`.
+    evidence: '`lab/evidence/mx-inertia-0.0.22/MXInertia.dlo.180008790-180008850.txt`, `lab/evidence/mx-inertia-0.0.22/keys-callsites.txt`, `lab/evidence/mx-inertia-0.0.22/runs.txt`.'
+  G8:
+    verdict: 'No'
+    mark: good
+    text: It sets no crash handler (no AddVectoredExceptionHandler or SetUnhandledExceptionFilter).
+    evidence: '`lab/evidence/mx-inertia-0.0.22/imports-absent.txt`.'
+  G9:
+    verdict: 'No'
+    mark: good
+    text: It installs nothing that starts with Windows; the installer only copies its plugin.
+    evidence: '`lab/evidence/mx-inertia-0.0.22/installer.txt`.'
+  G10:
+    verdict: 'No'
+    mark: good
+    text: No program runs next to the game; it is a plugin the game loads.
+    evidence: '`lab/evidence/mx-inertia-0.0.22/imports-absent.txt`, `lab/results/mx-inertia-0.0.22/ride/loaded.txt`.'
+  G11:
+    verdict: 'Yes'
+    mark: note
+    text: '`MXInertia.dlo` is a game plugin, loaded by the game from `plugins`.'
+    evidence: 'Its exports (`lab/evidence/mx-inertia-0.0.22/MXInertia.dlo.objdump-p.txt`); the game loaded it in the ride (`lab/results/mx-inertia-0.0.22/ride/loaded.txt`).'
+  G12:
+    verdict: 'No'
+    mark: good
+    text: No integrity, licence or anti-cheat check was found being got around; its changes are to OpenGL calls.
+    evidence: '`lab/evidence/mx-inertia-0.0.22/hook-names.txt`, `lab/evidence/mx-inertia-0.0.22/imports-absent.txt`.'
+  C1:
+    verdict: 'No'
+    mark: good
+    text: It decrypts nothing; it reads only its own settings file and what the game hands it.
+    evidence: '`lab/evidence/mx-inertia-0.0.22/MXInertia.dlo.iat.txt`.'
+  C2:
+    verdict: 'No'
+    mark: good
+    text: It saves no models or textures.
+    evidence: '`lab/evidence/mx-inertia-0.0.22/MXInertia.dlo.iat.txt`, `lab/evidence/mx-inertia-0.0.22/runs.txt`.'
+  C3:
+    verdict: 'No'
+    mark: good
+    text: It shares nothing; it makes no connection.
+    evidence: '`lab/evidence/mx-inertia-0.0.22/imports-absent.txt`.'
+  C4:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      `CREDITS.txt`, `AUDIO-CREDITS.txt` and `FONT-NOTICES.txt` credit the five recordings built into the plugin, with their
+      links, licences (CC BY 4.0 and CC0 1.0) and changes, and the Inter font (SIL OFL 1.1). No other library's name was found
+      in the plugin, which imports no C runtime.
+    evidence: '`lab/evidence/mx-inertia-0.0.22/strings-thirdparty.txt`, `lab/evidence/mx-inertia-0.0.22/assets.txt`, `lab/evidence/mx-inertia-0.0.22/MXInertia.dlo.iat.txt`.'
+  C5:
+    verdict: 'No'
+    mark: good
+    text: It opens no mod, paint, track or model; it reads the game's camera matrices as the game hands them to OpenGL.
+    evidence: '`lab/evidence/mx-inertia-0.0.22/MXInertia.dlo.iat.txt`, `lab/evidence/mx-inertia-0.0.22/hook-names.txt`.'
+  C6:
+    verdict: 'No'
+    mark: good
+    text: It uploads nothing; it makes no connection.
+    evidence: '`lab/evidence/mx-inertia-0.0.22/imports-absent.txt`.'
+  T1:
+    verdict: 'No'
+    mark: concern
+    text: 'No source is public. Prebuilt program file in the release: `MXInertia.dlo` (PE32+ DLL).'
+    evidence: '`lab/evidence/mx-inertia-0.0.22/file.txt`.'
+  T2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      What its README says on these questions matches the plugin and the installer. See "What it says vs what it does".
+    evidence: '`lab/evidence/mx-inertia-0.0.22/ini-defaults.txt`, `lab/evidence/mx-inertia-0.0.22/installer.txt`.'
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: The release is a zip on the mods site; there is no public source or build to tie the file to.
+    evidence: '`lab/evidence/mx-inertia-0.0.22/mxb-mods.txt`.'
+  T4:
+    verdict: 'No'
+    mark: concern
+    text: There is no public source to rebuild from.
+    evidence: '`lab/evidence/mx-inertia-0.0.22/file.txt`.'
+  T5:
+    verdict: 'No'
+    mark: note
+    text: No development history is public; only the zip.
+    evidence: '`lab/evidence/mx-inertia-0.0.22/mxb-mods.txt`.'
+  T6:
+    verdict: Not checked
+    text: No source or build files are public, so its dependencies can't be read.
+    evidence: '`lab/evidence/mx-inertia-0.0.22/file.txt`.'
+  T7:
+    verdict: 'No'
+    mark: concern
+    text: Neither the zip nor its page has a licence for the plugin; the credit files carry only the recordings' and the font's licences.
+    evidence: '`lab/evidence/mx-inertia-0.0.22/file.txt`, `lab/evidence/mx-inertia-0.0.22/mxb-mods.txt`.'
+  M1:
+    verdict: 'No'
+    mark: good
+    text: It is free; nothing in it asks for payment or a key.
+    evidence: '`lab/evidence/mx-inertia-0.0.22/strings-money.txt`.'
+  M2:
+    verdict: 'No'
+    mark: good
+    text: No paid version or paid feature is named in the plugin, its README or its page.
+    evidence: '`lab/evidence/mx-inertia-0.0.22/strings-money.txt`, `lab/evidence/mx-inertia-0.0.22/mxb-mods.txt`.'
+  M3:
+    verdict: 'Yes'
+    mark: note
+    text: Its README and `CREDITS.txt` ask for donations, with a PayPal link.
+    evidence: '`lab/evidence/mx-inertia-0.0.22/strings-money.txt`.'
+history:
+  - date: 9 Dec 2026
+    change: First card, for 0.0.22.

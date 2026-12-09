@@ -1,0 +1,132 @@
+$ cat -n MXB_Engine_Tyre_Damage_3.0_RC4/INSTALL.bat
+     1	@echo off
+     2	setlocal EnableExtensions
+     3	title MXB Engine ^& Tyre Damage 3.0 RC4 - Installation
+     4	set "ICI=%~dp0"
+     5	
+     6	if not exist "%ICI%plugins\mxb_engine_damage.dlo" (
+     7	  echo Extract the zip first, then run INSTALL.bat from the extracted folder.
+     8	  echo Decompresse d'abord le zip, puis lance INSTALL.bat depuis le dossier decompresse.
+     9	  pause & exit /b 1
+    10	)
+    11	
+    12	set "JEU="
+    13	for /f "usebackq delims=" %%G in (`powershell -NoProfile -ExecutionPolicy Bypass -File "%ICI%tools\find_game.ps1"`) do set "JEU=%%G"
+    14	if defined JEU if exist "%JEU%\mxbikes.exe" goto jeu_ok
+    15	echo MX Bikes folder not found automatically / Dossier de MX Bikes introuvable.
+    16	set /p "JEU=Paste the folder that contains mxbikes.exe / Colle le dossier qui contient mxbikes.exe : "
+    17	if not exist "%JEU%\mxbikes.exe" ( echo mxbikes.exe not found / introuvable. Nothing changed / Rien n'a change. & pause & exit /b 1 )
+    18	
+    19	:jeu_ok
+    20	echo MX Bikes : %JEU%
+    21	set "PL=%JEU%\plugins"
+    22	tasklist /FI "IMAGENAME eq mxbikes.exe" 2>nul | find /I "mxbikes.exe" >nul
+    23	if not errorlevel 1 ( echo Close MX Bikes first / Ferme d'abord MX Bikes. & pause & exit /b 1 )
+    24	
+    25	rem A custom MXBMRP3 build with engine damage built in would double the damage (read only, nothing changed).
+    26	if not exist "%PL%\mxbmrp3.dlo" goto mrp_ok
+    27	findstr /M /C:"MxbCasse_LireEtat" "%PL%\mxbmrp3.dlo" >nul 2>&1
+    28	if errorlevel 1 goto mrp_ok
+    29	echo.
+    30	echo Your mxbmrp3.dlo is a custom build that already includes engine damage.
+    31	echo Install the official MXBMRP3 first, then run INSTALL.bat again:
+    32	echo Ton mxbmrp3.dlo est une version perso qui contient deja la casse.
+    33	echo Installe d'abord le MXBMRP3 officiel, puis relance INSTALL.bat :
+    34	echo   https://github.com/thomas4f/mxbmrp3/releases/latest
+    35	pause & exit /b 1
+    36	
+    37	:mrp_ok
+    38	rem ---- What will be changed: shown first, nothing is done before you say yes ----
+    39	set "ANCIENS="
+    40	for %%F in (mxb_casse.dlo mxb_casse.dli mxb_casse_data suspension_lab.dlo suspension_lab_data mxb_garage.dlo mxb_garage_data) do if exist "%PL%\%%F" set "ANCIENS=1"
+    41	set "XI="
+    42	if exist "%PL%\xinput64.dli" set "XI=1"
+    43	
+    44	echo.
+    45	echo ===== What INSTALL.bat will do / Ce que INSTALL.bat va faire =====
+    46	echo  1. Copy / Copier : mxb_engine_damage.dlo, mxb_engine_damage.dli, mxb_engine_damage_data
+    47	echo     into / dans : %PL%
+    48	if not defined XI goto liste_anciens
+    49	echo  2. The game's controller plugin xinput64.dli is set aside (renamed, NOT deleted):
+    50	echo     Le plugin manette du jeu xinput64.dli est mis de cote (renomme, PAS supprime) :
+    51	echo     xinput64.dli -^> xinput64.dli.off  (UNINSTALL.bat puts it back / le remet)
+    52	echo     (needed for the power loss / necessaire pour la perte de puissance)
+    53	:liste_anciens
+    54	if not defined ANCIENS goto liste_fin
+    55	echo  3. Old separate versions found. They are MOVED (not deleted) to:
+    56	echo     Anciennes versions separees trouvees. Elles sont DEPLACEES (pas supprimees) dans :
+    57	echo     %JEU%\mxb_engine_damage_backup
+    58	for %%F in (mxb_casse.dlo mxb_casse.dli mxb_casse_data suspension_lab.dlo suspension_lab_data mxb_garage.dlo mxb_garage_data) do if exist "%PL%\%%F" echo        - %%F
+    59	echo     (SetupPilot MX is now inside this mod: otherwise it would run twice)
+    60	echo     (SetupPilot MX est maintenant dans ce mod : sinon il tournerait deux fois)
+    61	:liste_fin
+    62	echo  Desktop / Bureau : "SetupPilot MX - Analyseur.html" (a web page / une page web)
+    63	echo  Nothing else is changed. Rien d'autre n'est modifie.
+    64	echo.
+    65	choice /C YN /M "Continue? Continuer ? (Y = yes/oui, N = no/non)"
+    66	if errorlevel 2 ( echo Nothing changed / Rien n'a change. & pause & exit /b 0 )
+    67	
+    68	rem ---- Old versions: moved to a backup folder outside "plugins" ----
+    69	if not defined ANCIENS goto anciens_ok
+    70	set "SAUV=%JEU%\mxb_engine_damage_backup"
+    71	if not exist "%SAUV%" mkdir "%SAUV%" || goto erreur
+    72	for %%F in (mxb_casse.dlo mxb_casse.dli mxb_casse_data suspension_lab.dlo suspension_lab_data mxb_garage.dlo mxb_garage_data) do call :sauver "%%F" || goto erreur
+    73	:anciens_ok
+    74	
+    75	copy /Y "%ICI%plugins\mxb_engine_damage.dlo" "%PL%\mxb_engine_damage.dlo" >nul || goto erreur
+    76	xcopy /E /I /Y /Q "%ICI%plugins\mxb_engine_damage_data" "%PL%\mxb_engine_damage_data" >nul || goto erreur
+    77	
+    78	rem ---- The game's xinput64.dli: renamed, never deleted ----
+    79	if not defined XI goto xi_ok
+    80	if exist "%PL%\xinput64.dli.off" goto xi_double
+    81	ren "%PL%\xinput64.dli" xinput64.dli.off || goto erreur
+    82	goto xi_ok
+    83	:xi_double
+    84	rem A .off copy already exists (for example the game was updated): keep this one too, under a free name
+    85	set /a N=2
+    86	:xi_nom
+    87	if exist "%PL%\xinput64.dli.off%N%" ( set /a N+=1 & goto xi_nom )
+    88	ren "%PL%\xinput64.dli" "xinput64.dli.off%N%" || goto erreur
+    89	echo xinput64.dli kept as / garde sous le nom xinput64.dli.off%N%
+    90	:xi_ok
+    91	copy /Y "%ICI%plugins\mxb_engine_damage.dli" "%PL%\mxb_engine_damage.dli" >nul || goto erreur
+    92	
+    93	rem SetupPilot MX analyzer on the Desktop (optional: ignored if it fails)
+    94	powershell -NoProfile -ExecutionPolicy Bypass -Command "Copy-Item -LiteralPath '%ICI%SetupPilot MX - Analyseur.html' -Destination ([Environment]::GetFolderPath('Desktop')) -Force" >nul 2>&1
+    95	
+    96	rem ---- Data of an old MXB Garage (Documents): COPIED only if you say yes, the original stays ----
+    97	set "DOCS="
+    98	for /f "usebackq delims=" %%D in (`powershell -NoProfile -Command "[Environment]::GetFolderPath('MyDocuments')"`) do set "DOCS=%%D\PiBoSo\MX Bikes"
+    99	if not defined DOCS goto fin
+   100	if not exist "%DOCS%\mxb_garage" goto fin
+   101	if exist "%DOCS%\suspension_lab" goto fin
+   102	echo.
+   103	echo An old MXB Garage data folder was found: %DOCS%\mxb_garage
+   104	echo Un ancien dossier de donnees MXB Garage a ete trouve.
+   105	choice /C YN /M "Copy its reports and setups to suspension_lab (the original stays)? Copier ses rapports et reglages (l'original reste) ? (Y/N)"
+   106	if errorlevel 2 goto fin
+   107	xcopy /E /I /Y /Q "%DOCS%\mxb_garage" "%DOCS%\suspension_lab" >nul && echo Copied / Copie.
+   108	
+   109	:fin
+   110	echo.
+   111	echo DONE / INSTALLATION REUSSIE
+   112	echo In game: Ctrl+F8 opens the menu, key 5 shows the SetupPilot setup sheet.
+   113	echo En jeu : Ctrl+F8 ouvre le menu, la touche 5 affiche la fiche SetupPilot.
+   114	pause
+   115	exit /b 0
+   116	
+   117	:sauver
+   118	if not exist "%PL%\%~1" exit /b 0
+   119	set "CIBLE=%SAUV%\%~1"
+   120	if exist "%CIBLE%" set "CIBLE=%SAUV%\%~1.%RANDOM%"
+   121	move "%PL%\%~1" "%CIBLE%" >nul || exit /b 1
+   122	echo Moved / Deplace : %~1 -^> %CIBLE%
+   123	exit /b 0
+   124	
+   125	:erreur
+   126	echo.
+   127	echo Copy failed: right-click INSTALL.bat, "Run as administrator".
+   128	echo Echec de copie : clic droit sur INSTALL.bat, "Executer en tant qu'administrateur".
+   129	pause
+   130	exit /b 1
+(exit 0)

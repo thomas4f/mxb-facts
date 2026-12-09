@@ -1,0 +1,27 @@
+$ cat Install-MXPerspective.cmd; grep -nE 'HKCU|HKLM|libraryfolders|Read-Host|Copy-Item|Remove-Item|New-Item|MXPerspective-backups|Get-FileHash|checksums.json|Invoke-WebRequest|Start-Process|RunAs|Verb' Install-MXPerspective.ps1
+@echo off
+setlocal
+cd /d "%~dp0"
+powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File "%~dp0Install-MXPerspective.ps1"
+set "RESULT=%ERRORLEVEL%"
+echo.
+if not "%RESULT%"=="0" echo Installation did not complete. See the message above.
+pause
+exit /b %RESULT%
+16:    $manifest = @(Get-Content -LiteralPath (Join-Path $PSScriptRoot 'checksums.json') -Raw | ConvertFrom-Json)
+21:        if ((Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash -ne $entry.sha256) { throw "Package checksum mismatch: $($entry.path)" }
+24:    foreach ($key in @('HKCU:\Software\Valve\Steam','HKLM:\SOFTWARE\WOW6432Node\Valve\Steam','HKLM:\SOFTWARE\Valve\Steam')) {
+34:        $vdf = Join-Path $root 'steamapps\libraryfolders.vdf'
+40:            # Older Steam libraryfolders format.
+68:        $choice = Read-Host 'Select an installation (or M)'
+74:        $game = (Read-Host 'Enter the MX Bikes game folder containing mxbikes.exe (not Documents)').Trim().Trim('"')
+80:    if ((Read-Host 'Continue? [Y/N]') -ne 'Y') { Write-Host 'Cancelled. No changes made.'; exit 0 }
+82:    $backup = Join-Path (Join-Path $game 'MXPerspective-backups') ((Get-Date -Format 'yyyyMMdd-HHmmss')+'-'+[guid]::NewGuid().ToString('N').Substring(0,8))
+89:            New-Item -ItemType Directory -Force -Path (Split-Path -Parent $bak) | Out-Null
+90:            Copy-Item -LiteralPath $target -Destination $bak -Force
+100:            New-Item -ItemType Directory -Force -Path (Split-Path -Parent $target) | Out-Null
+102:            Copy-Item -LiteralPath (Join-Path $source $rel) -Destination $target -Force
+103:            if ((Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash -ne $entry.sha256) { throw "Installed checksum mismatch: $rel" }
+110:                if ($existing.ContainsKey($rel)) { Copy-Item -LiteralPath $existing[$rel] -Destination $target -Force }
+111:                elseif (Test-Path -LiteralPath $target -PathType Leaf) { Remove-Item -LiteralPath $target -Force }
+(exit 0)

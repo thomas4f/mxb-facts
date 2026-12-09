@@ -1,0 +1,48 @@
+$ objdump -d 'MXInertia.dlo' | awk -v a=180005cff -v b=180005dad '$1 ~ /^[0-9a-f]+:$/ { x = substr($1, 1, length($1) - 1); p = length(x) == length(a) && x >= a && x <= b } p'
+   180005cff:	8b 05 43 be 3a 02    	mov    0x23abe43(%rip),%eax        # 0x1823b1b48
+   180005d05:	48 85 c0             	test   %rax,%rax
+   180005d08:	0f 84 9f 00 00 00    	je     0x180005dad
+   180005d0e:	48 c1 e0 03          	shl    $0x3,%rax
+   180005d12:	4c 8d 3c 40          	lea    (%rax,%rax,2),%r15
+   180005d16:	4c 8d 25 93 be 3a 02 	lea    0x23abe93(%rip),%r12        # 0x1823b1bb0
+   180005d1d:	48 8d 74 24 20       	lea    0x20(%rsp),%rsi
+   180005d22:	4c 8b 2d ff d8 2b 00 	mov    0x2bd8ff(%rip),%r13        # 0x1802c3628
+   180005d29:	48 8d 7c 24 24       	lea    0x24(%rsp),%rdi
+   180005d2e:	eb 0c                	jmp    0x180005d3c
+   180005d30:	ff 05 f2 e8 2b 00    	incl   0x2be8f2(%rip)        # 0x1802c4628
+   180005d36:	49 83 c7 e8          	add    $0xffffffffffffffe8,%r15
+   180005d3a:	74 71                	je     0x180005dad
+   180005d3c:	4b 8b 5c 27 e8       	mov    -0x18(%r15,%r12,1),%rbx
+   180005d41:	4b 8b 6c 27 f0       	mov    -0x10(%r15,%r12,1),%rbp
+   180005d46:	4f 8b 74 27 f8       	mov    -0x8(%r15,%r12,1),%r14
+   180005d4b:	c7 44 24 20 00 00 00 	movl   $0x0,0x20(%rsp)
+   180005d52:	00 
+   180005d53:	c7 44 24 24 00 00 00 	movl   $0x0,0x24(%rsp)
+   180005d5a:	00 
+   180005d5b:	ba 08 00 00 00       	mov    $0x8,%edx
+   180005d60:	48 89 d9             	mov    %rbx,%rcx
+   180005d63:	41 b8 04 00 00 00    	mov    $0x4,%r8d
+   180005d69:	49 89 f1             	mov    %rsi,%r9
+   180005d6c:	41 ff d5             	call   *%r13
+   180005d6f:	85 c0                	test   %eax,%eax
+   180005d71:	74 bd                	je     0x180005d30
+   180005d73:	4c 89 f0             	mov    %r14,%rax
+   180005d76:	f0 48 0f b1 2b       	lock cmpxchg %rbp,(%rbx)
+   180005d7b:	40 0f 94 c5          	sete   %bpl
+   180005d7f:	44 8b 44 24 20       	mov    0x20(%rsp),%r8d
+   180005d84:	ba 08 00 00 00       	mov    $0x8,%edx
+   180005d89:	48 89 d9             	mov    %rbx,%rcx
+   180005d8c:	49 89 f9             	mov    %rdi,%r9
+   180005d8f:	41 ff d5             	call   *%r13
+   180005d92:	85 c0                	test   %eax,%eax
+   180005d94:	74 0a                	je     0x180005da0
+   180005d96:	40 84 ed             	test   %bpl,%bpl
+   180005d99:	74 95                	je     0x180005d30
+   180005d9b:	eb 99                	jmp    0x180005d36
+   180005d9d:	0f 1f 00             	nopl   (%rax)
+   180005da0:	ff 05 82 e8 2b 00    	incl   0x2be882(%rip)        # 0x1802c4628
+   180005da6:	40 84 ed             	test   %bpl,%bpl
+   180005da9:	74 85                	je     0x180005d30
+   180005dab:	eb 89                	jmp    0x180005d36
+   180005dad:	c7 05 91 bd 3a 02 00 	movl   $0x0,0x23abd91(%rip)        # 0x1823b1b48
+(exit 0)
