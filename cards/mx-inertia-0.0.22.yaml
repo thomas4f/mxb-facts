@@ -35,8 +35,7 @@ header:
     Wine 11.23 in a bubblewrap sandbox with no network (`lab/sandbox.sh`), with Mesa's software OpenGL, not Windows on a real
     GPU: the bare MX Bikes demo (beta21g) as baseline, then a 90 s ride with the plugin copied into `plugins` by hand, as its
     README's manual install says, pressing F10 twice (`lab/real-game/`); then the plugin test host with the bystander
-    plugin, for 400 frames. The installer wasn't run. VirusTotal: the hash lookup couldn't reach VirusTotal from
-    this session (P1); nothing uploaded.
+    plugin, for 400 frames. The installer wasn't run. VirusTotal: hash lookups only, run by the VirusTotal lookup workflow on 9 Dec 2026 (P1); nothing uploaded.
 files:
   - name: 1796768479-mx-inertia.zip
     sha256: f0b37095eaf8bed9a0940b989931043518416bbbbdab421f3a9415f26b48e9a5
@@ -57,7 +56,7 @@ files_note: >-
   The zip also holds `README.txt`, `CREDITS.txt`, `AUDIO-CREDITS.txt` and `FONT-NOTICES.txt`; every file and its SHA-256 is in
   `lab/evidence/mx-inertia-0.0.22/files.txt`.
 key:
-  K1: 'Not checked. No sign of malware was found in the plugin, but the VirusTotal lookup couldn''t be made from this session.'
+  K1: 'No malware found. Its plugin was disassembled; 5 of 69 engines flag `MXInertia.dlo`, and its zip and installer aren''t on VirusTotal.'
   K2: 'No. It has no updater; you update by installing a new zip.'
   K3: 'No. Its installer replaces only its own plugin, keeping the earlier copy.'
   K4: 'No. It makes no connection.'
@@ -149,14 +148,19 @@ sections:
               In the test host its pointer swap didn't happen (the host's import table stayed untouched after start-up and 400
               frames), so the swap and its undo at shutdown were read from the code, not seen running.
             questions: [G2, G6]
-          - text: The VirusTotal lookup couldn't reach VirusTotal from this session.
-            questions: [P1]
 answers:
   P1:
-    verdict: Not checked
+    verdict: 'Partly'
+    mark: note
     text: >-
-      The VirusTotal hash lookup couldn't reach VirusTotal from this session. Nothing was uploaded.
-    evidence: '`1796768479-mx-inertia.zip` SHA-256 `f0b37095eaf8bed9a0940b989931043518416bbbbdab421f3a9415f26b48e9a5` (Files checked).'
+      5 of 69 engines flagged `MXInertia.dlo` (APEX, Bkav, CrowdStrike, Cynet, Elastic), last scanned 9 Dec 2026.
+      `1796768479-mx-inertia.zip`, `Install-MXInertia.ps1` and `Install-MXInertia.cmd` are not on VirusTotal. Hash
+      lookups on 9 Dec 2026; nothing uploaded.
+    evidence: >-
+      [1796768479-mx-inertia.zip](https://www.virustotal.com/gui/file/f0b37095eaf8bed9a0940b989931043518416bbbbdab421f3a9415f26b48e9a5),
+      [MXInertia.dlo](https://www.virustotal.com/gui/file/3f1c201c7c96aeea8dea5985edbd02c48fb0e69be4cd8a97e41d49475e5cb026),
+      [Install-MXInertia.ps1](https://www.virustotal.com/gui/file/149d982900650064813af50f7a10829cbf5e820c44c1656b5530b33577c470e7),
+      [Install-MXInertia.cmd](https://www.virustotal.com/gui/file/9bd68db2d981a66099f5788f9efb5f4b63eb33cbac4bd7bb13d5f4117190d6eb)
   P2:
     verdict: 'No'
     mark: good

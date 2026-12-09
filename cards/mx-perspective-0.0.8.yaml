@@ -34,7 +34,7 @@ header:
     Wine 11.23 in a bubblewrap sandbox with no network (`lab/sandbox.sh`), with Mesa's software OpenGL, not Windows on a real
     GPU: the bare MX Bikes demo (beta21g) as baseline, then a 90 s ride with the plugin and its folder copied into `plugins` by
     hand, as its README's manual install says, pressing F9 twice and then F8 (`lab/real-game/`). The installer wasn't run.
-    VirusTotal: the hash lookup couldn't reach VirusTotal from this session (P1); nothing uploaded.
+    VirusTotal: hash lookups only, run by the VirusTotal lookup workflow on 9 Dec 2026 (P1); nothing uploaded.
 files:
   - name: 1796783361-mx-perspective.zip
     sha256: 12e89b8820b03efb9cafd1ca5d75cf3f0b12ac8d1249e26a0cd450bb4ee9b8cf
@@ -60,7 +60,7 @@ files_note: >-
   SHA-256 is in `lab/evidence/mx-perspective-0.0.8/files.txt`, and each of the 20 files `checksums.json` lists matches it
   (`lab/evidence/mx-perspective-0.0.8/checksums.txt`).
 key:
-  K1: 'Not checked. No sign of malware was found in the plugin, but the VirusTotal lookup couldn''t be made from this session.'
+  K1: 'No malware found. Its plugin was disassembled; 1 of 67 engines flags `MXPerspective.dlo`, and its zip and installer aren''t on VirusTotal.'
   K2: 'No. It has no updater; you update by installing a new zip.'
   K3: 'No. Its installer replaces only its own files, keeping the earlier copies.'
   K4: 'No. It makes no connection.'
@@ -135,14 +135,20 @@ sections:
           - text: >-
               The ride was under Wine with software OpenGL (Mesa llvmpipe), offline, not Windows on a real GPU.
             questions: [G11]
-          - text: The VirusTotal lookup couldn't reach VirusTotal from this session.
-            questions: [P1]
 answers:
   P1:
-    verdict: Not checked
+    verdict: 'Partly'
+    mark: note
     text: >-
-      The VirusTotal hash lookup couldn't reach VirusTotal from this session. Nothing was uploaded.
-    evidence: '`1796783361-mx-perspective.zip` SHA-256 `12e89b8820b03efb9cafd1ca5d75cf3f0b12ac8d1249e26a0cd450bb4ee9b8cf` (Files checked).'
+      1 of 67 engines flagged `MXPerspective.dlo` (Cynet), last scanned 9 Dec 2026. `1796783361-mx-perspective.zip`,
+      `Install-MXPerspective.ps1`, `Install-MXPerspective.cmd` and `checksums.json` are not on VirusTotal. Hash lookups
+      on 9 Dec 2026; nothing uploaded.
+    evidence: >-
+      [1796783361-mx-perspective.zip](https://www.virustotal.com/gui/file/12e89b8820b03efb9cafd1ca5d75cf3f0b12ac8d1249e26a0cd450bb4ee9b8cf),
+      [MXPerspective.dlo](https://www.virustotal.com/gui/file/a36417f5988811130f2bbc4ba2a2039712588b345627cb9de8eb0391df5b61e7),
+      [Install-MXPerspective.ps1](https://www.virustotal.com/gui/file/fd5b41712a75a1a8b2091c16924f275e6214ea38fedc22df355eed8288e90d04),
+      [Install-MXPerspective.cmd](https://www.virustotal.com/gui/file/5def7aca8be0dc6402bef5664c85ff28c36cad3b6d413249fb716b974f7a92fa),
+      [checksums.json](https://www.virustotal.com/gui/file/000ff6a2d9d13345e6a5736a46ee19d3d9bb3e7c03faca7bd977b5fc4b2f167c)
   P2:
     verdict: 'No'
     mark: good

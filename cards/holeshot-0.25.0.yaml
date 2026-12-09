@@ -42,8 +42,7 @@ header:
     bubblewrap sandbox with no network (`lab/sandbox.sh`), with Mesa's software OpenGL, not Windows on a real GPU: the bare
     MX Bikes demo (beta21g) as baseline, a 90 s ride with the plugin, and a 90 s ride pressing F8, F8, F9 and Ctrl
     (`lab/real-game/`); then the plugin test host with the bystander plugin and a crash, and the program on its own for 60 s,
-    offline, with the host names it looked up logged. No key was pressed in the program. VirusTotal: the hash lookup couldn't
-    reach VirusTotal from this session (P1); nothing uploaded.
+    offline, with the host names it looked up logged. No key was pressed in the program. VirusTotal: hash lookups only, run by the VirusTotal lookup workflow on 9 Dec 2026 (P1); nothing uploaded.
 files:
   - name: Holeshot-HUD-0.25.0-windows-x64.zip
     sha256: 1effeb28109561d8bf1923154775c866de912c92e959e020180f159cd56b5424
@@ -98,7 +97,7 @@ files_note: >-
   ([holeshot.iss lines 46-55](https://github.com/LeadingTrendTechnologies/HoleshotHUD/blob/f61d82ee1484182534e40d2defa3464f3dd78db1/installer/holeshot.iss#L46-L55)); it wasn't unpacked (`lab/evidence/holeshot-0.25.0/setup.txt`).
   The plugin's hash matches the file the rides ran (`lab/results/holeshot-0.25.0/ride/plugins.sha256`).
 key:
-  K1: 'Not checked. No sign of malware was found in the source or the release files, but the VirusTotal lookup couldn''t be made from this session.'
+  K1: 'No malware found. Its source was read; its zip, setup, program and plugin aren''t on VirusTotal yet, and no engine flags its scripts.'
   K2: 'No by default; with "Update automatically on launch" on it installs without asking, after checking a signature.'
   K3: 'Only on your choice; its optional menus rewrite game files, with a backup, and uninstalling clears a Windows compatibility flag.'
   K4: 'Only on request; feedback sends your report and last race log, and two profile pages carry your Steam ID.'
@@ -279,14 +278,31 @@ sections:
               GitHub's API, which names who uploaded the release files and the Actions run that built them, couldn't be reached
               from this session (`lab/evidence/holeshot-0.25.0/release-api.txt`).
             questions: [T3]
-          - text: The VirusTotal lookup couldn't reach VirusTotal from this session.
-            questions: [P1]
 answers:
   P1:
-    verdict: Not checked
+    verdict: 'No'
+    mark: note
     text: >-
-      The VirusTotal hash lookup couldn't reach VirusTotal from this session. Nothing was uploaded.
-    evidence: '`Holeshot-HUD-0.25.0-windows-x64.zip` SHA-256 `1effeb28109561d8bf1923154775c866de912c92e959e020180f159cd56b5424`, `HoleshotHUD-Setup.exe` SHA-256 `e9617e7b5d984294a8128079b7bfce00e9f9b009fa83d3e2c71a37c5cf50082c` (Files checked).'
+      No engine flagged `Install.bat` (of 61), `Install.ps1` (of 60), `Install-Plugin.ps1` (of 61), `Uninstall.bat` (of
+      60), `Uninstall.ps1` (of 62), `README.txt` (of 60), `LICENSE` (of 60), `OFL.txt` (of 60) and `THIRD-PARTY.txt` (of
+      61), last scanned between 25 Aug 2026 and 24 Nov 2026. `Holeshot-HUD-0.25.0-windows-x64.zip`,
+      `Holeshot-HUD-0.25.0-windows-x64.zip.minisig`, `HoleshotHUD-Setup.exe`, `Holeshot-HUD.exe` and `Holeshot-HUD.dlo`
+      are not on VirusTotal. Hash lookups on 9 Dec 2026; nothing uploaded.
+    evidence: >-
+      [Holeshot-HUD-0.25.0-windows-x64.zip](https://www.virustotal.com/gui/file/1effeb28109561d8bf1923154775c866de912c92e959e020180f159cd56b5424),
+      [Holeshot-HUD-0.25.0-windows-x64.zip.minisig](https://www.virustotal.com/gui/file/034e2c46561477b8780420b3f79a146f63adb0ff8db50efecb8bdddd32d53ef6),
+      [HoleshotHUD-Setup.exe](https://www.virustotal.com/gui/file/e9617e7b5d984294a8128079b7bfce00e9f9b009fa83d3e2c71a37c5cf50082c),
+      [Holeshot-HUD.exe](https://www.virustotal.com/gui/file/165908f73369cc8d685f18ba11ec46e6a7b19470591da997d00e3c611503a1b1),
+      [Holeshot-HUD.dlo](https://www.virustotal.com/gui/file/5fb3a808f86d57e5a57c271663692e945622e914b2366117dd02dec886fb9c71),
+      [Install.bat](https://www.virustotal.com/gui/file/4640ea10b04ff0ccfa138b36f41bf39020235ce813a71e92971b93b821258b1a),
+      [Install.ps1](https://www.virustotal.com/gui/file/2bcd5adf57843c6fb3f35122f0ccadb9f0ca7a614e2d16c8fe50afbc71e7a1a0),
+      [Install-Plugin.ps1](https://www.virustotal.com/gui/file/24b9f5d087c8cf64ab5eee830a26693b4ebc9e4be2b591f8eb70c46c37d50de6),
+      [Uninstall.bat](https://www.virustotal.com/gui/file/2d0e85e92f493825293373b2a79023e7a94149bc5d00df79b58e1f3e206adfe7),
+      [Uninstall.ps1](https://www.virustotal.com/gui/file/967caf8601c802abaffc5bdf5c20466fa800d98c49b98d843ae10b94ca04dcf6),
+      [README.txt](https://www.virustotal.com/gui/file/a19ebe4d928c564ca80f58dc506784b0acbe3271a83f67de443fdef952bbb336),
+      [LICENSE](https://www.virustotal.com/gui/file/a18be22c4fc32edeff0acdc90ca51398c31a12a3ef52f1a6691c1983011423ec),
+      [OFL.txt](https://www.virustotal.com/gui/file/d49343b4cadd0d55f2846f1cc46b7a1eb4df691516e5fff0f348fcc7e753af8d),
+      [THIRD-PARTY.txt](https://www.virustotal.com/gui/file/33a99f01c2ba63efb8d96bea4ea5d37df8808ff165f1a9ecb4444c21665f691e)
   P2:
     verdict: Yes, not by default
     mark: concern
