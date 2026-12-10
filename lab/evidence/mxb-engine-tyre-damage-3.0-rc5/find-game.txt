@@ -1,0 +1,21 @@
+$ cat -n MXB_Engine_Tyre_Damage_3.0_RC5/tools/find_game.ps1
+     1	# Finds the MX Bikes folder (Steam, any library). Prints it, or nothing.
+     2	$ErrorActionPreference = 'SilentlyContinue'
+     3	$candidates = @()
+     4	$steam = (Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath
+     5	if (-not $steam) { $steam = (Get-ItemProperty 'HKLM:\SOFTWARE\WOW6432Node\Valve\Steam').InstallPath }
+     6	if ($steam) {
+     7	  $candidates += $steam
+     8	  $vdf = Join-Path $steam 'steamapps\libraryfolders.vdf'
+     9	  if (Test-Path $vdf) {
+    10	    Select-String -Path $vdf -Pattern '"path"\s+"([^"]+)"' | ForEach-Object {
+    11	      $candidates += ($_.Matches[0].Groups[1].Value -replace '\\\\', '\')
+    12	    }
+    13	  }
+    14	}
+    15	$candidates += 'C:\Program Files (x86)\Steam'
+    16	foreach ($c in $candidates) {
+    17	  $g = Join-Path $c 'steamapps\common\MX Bikes'
+    18	  if (Test-Path (Join-Path $g 'mxbikes.exe')) { Write-Output $g; exit }
+    19	}
+(exit 0)

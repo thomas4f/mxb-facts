@@ -1,0 +1,596 @@
+tool: MXB Engine & Tyre Damage
+version: 3.0-rc5
+asked: v10
+summary: >-
+  An open-source MX Bikes plugin that wears the engine, tyres, chain, brakes, clutch and more, and holds SetupPilot MX, the
+  author's suspension analyser. New in RC5, its source is public under the GPL-3.0, the release is built by GitHub Actions from a
+  public tag, and it was rebuilt here byte for byte. The controller plugin that cuts an Xbox-type controller's throttle and
+  brakes as damage builds, and pushes its steering, is now optional and not installed by default; online, even with it, the
+  damage is only shown unless you turn that on. It makes no connection; its installer asks first and sets the author's earlier
+  plugins aside, and its sharing with other programs is off by default.
+header:
+  What it is: >-
+    Two plugins for MX Bikes, `mxb_engine_damage.dlo` (damage, a Ctrl+F8 menu and panel, and SetupPilot MX's suspension panel,
+    sheet and reports) and `mxb_engine_damage.dli`, an optional controller plugin that takes the place of the game's
+    `xinput64.dli`, with fonts, icons and sounds, and a `pont_bridge` folder with a header and an example for programs that read
+    its shared state. `INSTALL.bat` asks whether to add the controller plugin (No unless you press Y within 60 seconds), lists
+    what it will do and waits for Y/N, then copies the plugin into `plugins`, moves the author's earlier plugins to a backup
+    folder and puts the SetupPilot MX analyser page on the desktop; `UNINSTALL.bat` removes its plugins and asks about each of
+    its leftovers. Settings, wear and SetupPilot MX's reports go in `Documents\PiBoSo\MX Bikes`. The author calls this version
+    a release candidate.
+  In one line: Engine, tyre and chain damage, an optional throttle cut and a setup analyser
+  Category: Gameplay and visuals
+  Author: cross6200 (the name on its licence, README and mxb-mods.com page)
+  Game: MX Bikes
+  mxb-mods.com: '[MXB Engine & Tyre Damage](https://mxb-mods.com/mxb-engine-tyre-damage-2/), updated 10 Dec 2026; it offers this file only'
+  Homepage: None found
+  GitHub: '[anthony-dupont02/mxb-engine-tyre-damage](https://github.com/anthony-dupont02/mxb-engine-tyre-damage)'
+  Version analysed: >-
+    3.0 RC5: `1796898442-mxb-engine-tyre-damage-3.0-rc5.zip`, the file its mxb-mods.com page offers, downloaded on 10 Dec 2026
+    (`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/mxb-mods.txt`); the same bytes as `MXB_Engine_Tyre_Damage_3.0_RC5.zip` on the
+    GitHub release `v3.0-rc5` (`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/rebuild.txt`).
+  Source commit: '`dda9e3c3902a0ac35ce006062cdff7342bcc84e6` (tag `v3.0-rc5`)'
+  Analysed on: 10 Dec 2026
+  Earlier reports: '[3.0 RC4](https://thomas4f.github.io/mxb-facts/mxb-engine-tyre-damage/3.0-rc4/) (9 Dec 2026), [2.1.0](https://thomas4f.github.io/mxb-facts/mxb-engine-tyre-damage/2.1.0/) (7 Dec 2026), [2.0.1](https://thomas4f.github.io/mxb-facts/mxb-engine-tyre-damage/2.0.1/) (6 Dec 2026), [1.5.0](https://thomas4f.github.io/mxb-facts/mxb-engine-tyre-damage/1.5.0/) (6 Dec 2026), [1.4.1](https://thomas4f.github.io/mxb-facts/mxb-engine-tyre-damage/1.4.1/) (2 Dec 2026), [1.2.3](https://thomas4f.github.io/mxb-facts/mxb-engine-tyre-damage/1.2.3/) (30 Nov 2026)'
+  Tested in: 'MX Bikes beta21g (demo), installer SHA-256 `757d0c5ebfcbfe0d1a82784df93d93760d86a7f5ab6181662e698a81b20c4972`'
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-5`, low effort, from the published prompt (prompts/analyse-tool.md), in a
+    Claude Code cloud session rather than the "Analyse a tool" workflow, at the request in issue #189. Its licence is the
+    GPL-3.0. The source was read at the tag's commit, around every point these questions ask about (files, the registry, the
+    network, processes, memory, keys, the controller effects, the online check and the bridge), and the release was rebuilt
+    from it offline, with the MinGW-w64 versions Ubuntu 24.04 ships and the repository's own `scripts/compiler.sh`: the zip and
+    both plugins came out byte for byte the same. The build attestations were looked up in Sigstore's public log by each file's
+    SHA-256. The built plugins' imports and texts were read too (`objdump -p`, `strings`), and which function calls each import
+    that can open a process, change memory protection or load a library (`objdump -d`); the scripts and the analyser page were
+    read as the text they are. The author's own list of changes, in the request, was checked against the files, not taken as
+    written. Every command is in `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/run.sh`. Under Wine 11.23 in a bubblewrap sandbox
+    with no network (`lab/sandbox.sh`), with Mesa's software OpenGL, not Windows on a real GPU: the bare MX Bikes demo (beta21g)
+    as baseline, then two 90 s rides, one as the default install leaves it (the game plugin only) and one with the controller
+    plugin too (the game's `xinput64.dli` renamed to `xinput64.dli.off`, as `INSTALL.bat` does when you press Y), each pressing
+    Ctrl+F4, its test key for a big crash, Ctrl+F8, which opens its menu, and F2 (`lab/real-game/`). `INSTALL.bat` and
+    `UNINSTALL.bat` weren't run. VirusTotal: not looked up from this session (the lookup failed); nothing uploaded.
+files:
+  - name: 1796898442-mxb-engine-tyre-damage-3.0-rc5.zip
+    sha256: ebf2fb6052adbb7af4c08dd69d3cceb808b55cb8ab2735df2d953af1a289d764
+    note: The download players get, from its mxb-mods.com page; the same file is on its GitHub release.
+  - name: MXB_Engine_Tyre_Damage_3.0_RC5/plugins/mxb_engine_damage.dlo
+    inside: 1796898442-mxb-engine-tyre-damage-3.0-rc5.zip
+    sha256: a7403bd90f05e79e7c991952f626f1ae061746aaa48f4f622f9126722dbdc728
+    note: The game plugin (64-bit DLL, not code-signed).
+  - name: MXB_Engine_Tyre_Damage_3.0_RC5/plugins/mxb_engine_damage.dli
+    inside: 1796898442-mxb-engine-tyre-damage-3.0-rc5.zip
+    sha256: 95ca7dd772eb7d5eb44d66065978deb8574392ee3988b7c1b9982ffd90bafbf4
+    note: The optional controller plugin (64-bit DLL, not code-signed), in place of the game's `xinput64.dli`.
+  - name: MXB_Engine_Tyre_Damage_3.0_RC5/INSTALL.bat
+    inside: 1796898442-mxb-engine-tyre-damage-3.0-rc5.zip
+    sha256: c6d51150ad93995f6811593c3125ad6d59d2bf2ed6bf09e8ee0f89146ac0ff73
+    note: The installer script.
+  - name: MXB_Engine_Tyre_Damage_3.0_RC5/UNINSTALL.bat
+    inside: 1796898442-mxb-engine-tyre-damage-3.0-rc5.zip
+    sha256: 6a6955d15b63eb5da6c19efc8f4b2d49e2602bec5c20d0df59cdfcd21ad6e0e2
+    note: The uninstaller script.
+  - name: MXB_Engine_Tyre_Damage_3.0_RC5/tools/find_game.ps1
+    inside: 1796898442-mxb-engine-tyre-damage-3.0-rc5.zip
+    sha256: f66b9e9b0a6429c018b3f8825e9da7eec713345e8391f7be7cd4262f1aa75080
+    note: The PowerShell script both scripts run to find the game.
+  - name: MXB_Engine_Tyre_Damage_3.0_RC5/SetupPilot MX - Analyseur.html
+    inside: 1796898442-mxb-engine-tyre-damage-3.0-rc5.zip
+    sha256: 155795489d4f03e53e4aa7c9446176182ba955fa0f401e302e133041a9ef5e8d
+    note: The analyser page `INSTALL.bat` puts on the desktop.
+  - name: MXB_Engine_Tyre_Damage_3.0_RC5/pont_bridge/mxb_engine_damage_bridge.h
+    inside: 1796898442-mxb-engine-tyre-damage-3.0-rc5.zip
+    sha256: febc7d2166d0d81e32dd316aee0daf544901cbf64e93c0d430703ab30e198d5f
+    note: The layout of the shared state block, for other programs (MIT licence, written in the file).
+files_note: >-
+  The zip also holds readmes in six languages, the bridge's readme and example program in C, `LICENCE.txt`, `CHANGELOG.txt`,
+  `SECURITE_SECURITY.txt`, `SHA256SUMS.txt`, and the plugin's fonts, icons, sounds and third-party notice; every file and its
+  SHA-256 is in `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/files.txt`, and each matches the zip's own `SHA256SUMS.txt`
+  (`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/sha256sums.txt`).
+key:
+  K1: 'No malware found. Its source was read, the release rebuilt from it matches byte for byte, and nothing in it acts against you.'
+  K2: 'No. It has no updater; you update by running a new INSTALL.bat.'
+  K3: 'On request. Its uninstaller deletes the author''s earlier plugins it set aside only if you say so; by default it only moves them, and renames the game''s controller plugin only if you add its own.'
+  K4: 'No. It makes no connection.'
+  K5: 'Not by default. Only the optional controller plugin changes your controls, and online only if you turn that on.'
+  K6: 'No. It reads only your own setups and its own files.'
+  K7: 'Yes. GPL-3.0 source, built by GitHub Actions from a public tag, and rebuilt here byte for byte.'
+  K8: 'Yes, as far as checked. One claim about uninstalling holds only partly, with the optional controller plugin.'
+  K9: 'Yes. Not code-signed, but rebuilt here byte for byte from its source, and attested by GitHub''s build.'
+  K10: 'No. It makes no connection.'
+areas:
+  Your PC and files: >-
+    Unsigned plugins, traced to their source, with no updater; the installer asks first and moves the author's earlier plugins to
+    a backup folder in the game folder, which stays after uninstalling unless you delete it; it renames the game's `xinput64.dli`
+    only if you add the controller plugin.
+  Your data: >-
+    No connection; sharing your bike's damage state with other programs, read-only, is off by default; the installer reads
+    Steam's registry key and library list to find the game, and checks `mxbmrp3.dlo`.
+  Your game: >-
+    Runs inside the game as a plugin; by default it changes none of your controls. With the optional controller plugin it cuts
+    an Xbox-type controller's throttle and brakes as damage builds and pushes its steering, offline; when the game names a server
+    or other riders are in the event, it leaves your controls alone unless you turn that on.
+  Creators' content: Opens no one else's content; credits the fonts, icons, styling and compiler runtime it ships.
+  Transparency: >-
+    Open source under the GPL-3.0; the release is built by GitHub Actions from a public tag, with build attestations, and the
+    rebuild here matches it byte for byte.
+  Money: Free; no paid version and no donation request. Its in-game workshop credits are earned by riding.
+sections:
+  - title: Your PC and files
+    blocks:
+      - text: >-
+          Also found: SetupPilot MX writes a report and a line in `historique.csv` for each test, and raw telemetry (on by
+          default, `telemetrie_brute=1`), in `Documents\PiBoSo\MX Bikes\suspension_lab`; a `historique.csv` in an older layout
+          is kept as `historique_ancien.csv` ([lab.c lines 225-260](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/setuppilot/lab.c#L225-L260), [lab.c lines 1210-1228](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/setuppilot/lab.c#L1210-L1228)); in the
+          rides it wrote its own files there and in Documents (`lab/results/mxb-engine-tyre-damage-3.0-rc5/ride/files.diff`). At
+          its first start it copies its earlier name's settings, `mxb_casse.ini`, to `mxb_engine_damage.ini` when that file
+          doesn't exist yet ([casse.cpp lines 594-601](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/casse.cpp#L594-L601)).
+        mark: note
+  - title: Your data
+    blocks: []
+  - title: Your game
+    blocks:
+      - text: >-
+          Also found: the game plugin checks whether `mxbmrp3.dlo` is loaded in the game (`GetModuleHandleA`), so as not to draw
+          a second mouse pointer ([casse.cpp lines 5006-5010](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/casse.cpp#L5006-L5010)). The controller plugin reads the damage state through the
+          functions `mxb_engine_damage.dlo` exports ([manette.cpp lines 180-205](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/manette.cpp#L180-L205)).
+        mark: note
+  - title: Creators' content
+    blocks: []
+  - title: Transparency
+    blocks:
+      - text: >-
+          Also found: the compiler versions and the actions the workflow uses were pinned in a commit on `main` after the tag
+          (`30097cc`), so they apply to later releases, not to this one (T6).
+        mark: note
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: '"The plugins use no Windows network function (no ws2_32, wininet, winhttp, urlmon). Nothing is sent, nothing is downloaded" (SECURITE_SECURITY.txt)'
+            Verdict: Matches
+            Evidence: >-
+              Neither plugin imports a network library, and the source calls none (`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/imports-absent.txt`,
+              `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/source-calls.txt`); the rides tried no connection beyond the bare demo's
+              (`lab/results/mxb-engine-tyre-damage-3.0-rc5/ride/network.txt`, `lab/results/mxb-engine-tyre-damage-3.0-rc5/ride-controller/network.txt`).
+          - Claim: '"SuspendThread, Get/SetThreadContext, VirtualProtect, OpenProcess... They do not come from the mod''s code [...] The mod''s code does not call them." (SECURITE_SECURITY.txt)'
+            Verdict: Matches
+            Evidence: >-
+              The source calls none of them (`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/source-calls.txt`); in the built plugins only
+              MinGW-w64 runtime functions call them (`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/import-callers.txt`).
+          - Claim: '"Keyboard and mouse are read only while the MX Bikes window is in the foreground" (SECURITE_SECURITY.txt)'
+            Verdict: Matches
+            Evidence: >-
+              Both places that read keys first compare the process of the window in front with its own
+              ([casse.cpp lines 729-735](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/casse.cpp#L729-L735), [casse.cpp lines 3949-3957](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/casse.cpp#L3949-L3957), [lab.c line 1668](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/setuppilot/lab.c#L1668),
+              [lab.c lines 1692-1696](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/setuppilot/lab.c#L1692-L1696)).
+          - Claim: '"plugins\mxb_engine_damage.dli: OPTIONAL controller plugin (INSTALL.bat asks, No by default; without it your inputs are never changed)" (SECURITE_SECURITY.txt)'
+            Verdict: Matches
+            Evidence: >-
+              `INSTALL.bat` copies it only when you press Y, and answers No after 60 seconds
+              (`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/install-bat.txt`, lines 50-52, 106-122); the controller data reaches the game
+              through the game's own `xinput64.dli` otherwise. In the ride without it the game loaded its own `xinput64.dli`
+              (`lab/results/mxb-engine-tyre-damage-3.0-rc5/ride/loaded.txt`).
+          - Claim: '"ONLINE (3.0): when the event has a server name (given by the game in EventInit, even if you are alone) or other riders are in it (RaceAddEntry), these effects on the controls are TURNED OFF by default and the tear-off button is no longer hidden" (SECURITE_SECURITY.txt)'
+            Verdict: Matches
+            answers: [G3]
+            Evidence: >-
+              `EventInit` notes a non-empty server name, the race callbacks count the other riders, and the effects stay on only with
+              neither, or with the setting on, which is off by default; otherwise the controller plugin is handed full power and no
+              steering push, and no button is hidden ([casse.cpp lines 445-468](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/casse.cpp#L445-L468), [casse.cpp lines 624-626](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/casse.cpp#L624-L626),
+              [casse.cpp lines 4181-4187](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/casse.cpp#L4181-L4187), [casse.cpp lines 4279-4282](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/casse.cpp#L4279-L4282)). Not seen online (Limits).
+          - Claim: '"It first shows the list of what it will do and changes NOTHING without your answer (Y/N). It deletes no file" (SECURITE_SECURITY.txt, on INSTALL.bat)'
+            Verdict: Matches
+            Evidence: >-
+              Lines 54-89 list the changes and stop unless you press Y; after that it copies, renames and moves, and the only file it
+              deletes is its own controller plugin, when you didn't pick it this time (`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/install-bat.txt`,
+              lines 101-105).
+          - Claim: '"If you answer Yes to everything, nothing from the mod is left on your PC." (SECURITE_SECURITY.txt, on UNINSTALL.bat)'
+            Verdict: Partly
+            Evidence: >-
+              True of the default install. With the controller plugin, when `INSTALL.bat` found an `xinput64.dli.off` already there,
+              it renamed the game's `xinput64.dli` to `xinput64.dli.off2` (or a higher number); `UNINSTALL.bat` handles only
+              `xinput64.dli.off`, so the `.off2` copy stays, and the older `.off` copy is the one put back
+              (`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/install-bat.txt`, lines 108-119; `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/uninstall-bat.txt`, lines 27-40).
+          - Claim: '"The mod in game no longer renames that folder" (SECURITE_SECURITY.txt, on MXB Garage''s folder in Documents)'
+            Verdict: Matches
+            Evidence: >-
+              The plugin is built with `LAB_EMBEDDED` ([CMakeLists.txt line 33](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/CMakeLists.txt#L33)), and that build copies `mxb_garage` into
+              `suspension_lab` when only the first exists, leaving it; the `MoveFileA` is in the other build only
+              ([lab.c lines 1286-1304](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/setuppilot/lab.c#L1286-L1304), [lab.c lines 95-113](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/setuppilot/lab.c#L95-L113)).
+          - Claim: '"_auto setups (SetupPilot MX, "Create _auto setups" option, OFF by default since 3.0 [...]) It never overwrites or changes your setups." (SECURITE_SECURITY.txt)'
+            Verdict: Matches
+            Evidence: >-
+              `reglage_auto` is read with a default of 0 and written as 0 the first time; a new name counts N up until no file has it,
+              and past 99 it writes nothing ([lab.c line 241](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/setuppilot/lab.c#L241), [lab.c line 270](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/setuppilot/lab.c#L270),
+              [lab.c lines 733-746](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/setuppilot/lab.c#L733-L746)).
+          - Claim: '"Sharing is off by default. [...] Other plugins can read it to react to it." (SECURITE_SECURITY.txt, on the bridge)'
+            Verdict: Matches
+            Evidence: >-
+              The `pont` setting is read with a default of 0, and with it off the block isn't created; when on, it is created with
+              access rights that let other programs only read and query it, and without them it isn't created at all
+              ([casse.cpp line 626](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/casse.cpp#L626), [casse.cpp lines 1026-1050](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/casse.cpp#L1026-L1050)).
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              No Xbox-type controller was connected in the rides, so the throttle and brake cut and the steering push weren't seen;
+              they rest on the controller plugin's source. The controller data's layout and the damage state's fields weren't
+              checked against the game.
+            questions: [G3, G5]
+          - text: >-
+              The demo has no online play, so the online check wasn't seen at work: it rests on the source. The server name is read
+              only when the game hands the plugin the event in its current, longer form (`m_szServerName`); with a game that hands
+              the shorter one, only other riders in the event turn the effects off.
+            questions: [G3]
+          - text: >-
+              The shared memory block wasn't turned on in the rides. Whether a program running as you could still change the block's
+              access rights, as Windows lets an object's owner do, wasn't tried.
+            questions: [D10]
+          - text: >-
+              `INSTALL.bat` and `UNINSTALL.bat` weren't run (they need PowerShell, `tasklist` and a Steam install); they were read
+              line by line.
+            questions: [P4, P7, P8, G6]
+          - text: >-
+              VirusTotal couldn't be reached from this session, so P1 is open until the lookup runs.
+            questions: [P1]
+          - text: >-
+              The rides were under Wine with software OpenGL (Mesa llvmpipe), offline, not Windows on a real GPU; the demo had no
+              setup saved, so no suspension test or `_auto` setup was made.
+            questions: [P7]
+answers:
+  P1:
+    verdict: Not checked
+    text: >-
+      The hash lookup failed from this session (HTTP 502), so the files haven't been looked up yet; nothing uploaded.
+    evidence: '`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/files.txt` (the hashes to look up).'
+  P2:
+    verdict: 'No'
+    mark: good
+    text: It has no updater; neither plugin imports a network function, and the source calls none.
+    evidence: '`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/imports-absent.txt`, `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/source-calls.txt`.'
+  P3:
+    verdict: Doesn't apply
+    text: There is no updater.
+    evidence: '`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/source-calls.txt`.'
+  P4:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      Only when you answer Y to the uninstaller's questions does it delete files that aren't its own: the backup folder
+      `mxb_engine_damage_backup`, which holds the author's earlier plugins the installer moved there (SetupPilot MX's
+      `suspension_lab`, MXB Garage's `mxb_garage`, and its own earlier `mxb_casse`), and a leftover `xinput64.dli.off` when an
+      `xinput64.dli` is already back; it names each before asking. Without that, it only moves or renames: `INSTALL.bat`, after it
+      has listed what it will do and you have pressed Y, moves those earlier plugins into the backup folder, under a new name when
+      one is already there, and, only if you add the controller plugin, renames the `xinput64.dli` in `plugins` (the game's, or
+      another mod's) to `xinput64.dli.off`, or to `xinput64.dli.off2` and on when a `.off` copy is already there. The files it
+      replaces are its own plugins and its analyser page on the desktop.
+    evidence: >-
+      `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/install-bat.txt` (lines 54-122, 150-156),
+      `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/uninstall-bat.txt` (lines 27-40, 91-98).
+  P5:
+    verdict: 'No'
+    mark: note
+    text: >-
+      Neither plugin is code-signed, but both are traced to their public source: the rebuild matches them byte for byte (T4), and
+      GitHub's build attestations name the workflow run that built them (T3).
+    evidence: '`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/signature.txt`, `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/rebuild.txt`, `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/attestation.txt`.'
+  P6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Neither plugin imports a registry function (the one `advapi32` import builds the bridge's access rights) and the source calls
+      none; `find_game.ps1` only reads Steam's install path from the registry.
+    evidence: '`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/imports-absent.txt`, `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/source-calls.txt`, `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/find-game.txt`.'
+  P7:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      The installer makes `mxb_engine_damage_backup` in the game folder for the earlier plugins it sets aside, and renames the game's
+      `xinput64.dli` in `plugins` only if you add the controller plugin (P4). With "Create _auto setups" on, which isn't its
+      default (`reglage_auto=0`), SetupPilot MX writes a new setup, `<setup>_autoN.stp`, beside the setup you rode, after each
+      suspension test; it never replaces a file. Beyond that it writes its plugins in `plugins` and its own files in Documents.
+    evidence: >-
+      `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/install-bat.txt` (lines 91-122), [lab.c line 270](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/setuppilot/lab.c#L270),
+      [lab.c lines 733-746](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/setuppilot/lab.c#L733-L746); in the rides it wrote only its own files (`lab/results/mxb-engine-tyre-damage-3.0-rc5/ride/files.diff`,
+      `lab/results/mxb-engine-tyre-damage-3.0-rc5/ride-controller/files.diff`).
+  P8:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      `UNINSTALL.bat` removes both plugins and the data folder and renames `xinput64.dli.off` back, unless an `xinput64.dli` is
+      already there, when it asks whether to delete the `.off` copy. It then asks, one question each, whether to delete its
+      settings and logs, SetupPilot MX's folder, the `_auto` setups, the analyser page and the backup folder; each stays when you
+      answer N. The plugins the installer moved out of `plugins` are never put back: its own earlier `mxb_casse` files, MXB
+      Garage's, and `suspension_lab.dlo`, the plugin of SetupPilot MX, which is still published on its own; they stay in the
+      backup folder, or are deleted with it. With the controller plugin, a `xinput64.dli.off2` (or higher) the installer made
+      stays.
+    evidence: '`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/uninstall-bat.txt`, `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/install-bat.txt` (lines 91-96, 108-119).'
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. The source was read around every file, key, library, memory and process call, and the release rebuilt from
+      it is byte for byte the same; the imports that could hide something (`OpenProcess`, `SuspendThread`, `SetThreadContext`,
+      `VirtualProtect`, `AddVectoredExceptionHandler`, `LoadLibraryW`) are called only by the MinGW-w64 runtime linked in.
+    evidence: '`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/source-calls.txt`, `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/source-file-calls.txt`, `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/import-callers.txt`, `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/rebuild.txt`.'
+  P10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Nothing asks for administrator rights; the scripts only tell you to run them as administrator when a copy fails. No service
+      or driver.
+    evidence: '`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/install-bat.txt` (lines 158-163), `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/privileges.txt`.'
+  P11:
+    verdict: Doesn't apply
+    text: It downloads nothing.
+    evidence: '`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/source-calls.txt`.'
+  D1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Neither plugin imports a network library and the source calls none; the only web address in them is the GCC runtime's
+      bug-report text. The rides tried no connection beyond the bare demo's own DNS lookups.
+    evidence: >-
+      `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/imports-absent.txt`, `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/source-calls.txt`,
+      `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/strings-urls.txt`; `lab/results/mxb-engine-tyre-damage-3.0-rc5/ride/network.txt` and
+      `lab/results/mxb-engine-tyre-damage-3.0-rc5/ride-controller/network.txt` against `lab/results/mxb-engine-tyre-damage-3.0-rc5/baseline/network.txt`.
+  D2:
+    verdict: 'No'
+    mark: good
+    text: It makes no connection (D1).
+    evidence: '`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/source-calls.txt`.'
+  D3:
+    verdict: 'No'
+    mark: good
+    text: It makes no connection (D1).
+    evidence: '`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/source-calls.txt`.'
+  D4:
+    verdict: 'No'
+    mark: good
+    text: It makes no connection (D1).
+    evidence: '`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/source-calls.txt`.'
+  D5:
+    verdict: 'No'
+    mark: good
+    text: It opens no socket; neither plugin imports a socket function.
+    evidence: '`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/imports-absent.txt`, `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/source-calls.txt`.'
+  D6:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      `find_game.ps1` reads Steam's install path and library list to find the game; `INSTALL.bat` searches `mxbmrp3.dlo` for the text
+      `MxbCasse_LireEtat` and stops, pointing to MXBMRP3's releases, if that build has damage built in (lines 25-35); SetupPilot MX
+      reads your own setups in the game's profiles and, once, MXB Garage's folder, which it copies (G6). None of it is other
+      people's data.
+    evidence: >-
+      `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/find-game.txt`, `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/install-bat.txt`,
+      [lab.c lines 555-575](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/setuppilot/lab.c#L555-L575), [lab.c lines 1286-1295](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/setuppilot/lab.c#L1286-L1295).
+  D7:
+    verdict: 'No'
+    mark: good
+    text: It makes no connection (D1), so nothing about its users is published.
+    evidence: '`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/source-calls.txt`.'
+  D8:
+    verdict: 'Yes'
+    mark: good
+    text: It makes no connection, so there is nothing to switch off.
+    evidence: '`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/source-calls.txt`.'
+  D9:
+    verdict: 'No'
+    mark: good
+    text: It needs no account.
+    evidence: '`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/readme.txt`, `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/source-calls.txt`.'
+  D10:
+    verdict: Yes, not by default
+    mark: note
+    text: >-
+      Only with "Share with other plugins" on (the `pont` setting, off by default): the game plugin then creates a shared memory
+      block, `Local\MXB_Engine_Damage_Bridge_v1` (320 bytes), that other programs running in your Windows session can open for
+      reading only, and keeps it up to date while you ride: your bike's wear, failures, heat, the effect on your controls, crash,
+      repair and race counts, credits and the bike's name. It holds no identifier and no other riders' data. The game plugin also
+      exports `MxbCasse_LireEtat`, `MxbCasse_LireEtat2` and `MxbCasse_Boutons`, which its controller plugin calls inside the game.
+    evidence: >-
+      [casse.cpp line 626](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/casse.cpp#L626) (the setting), [casse.cpp lines 1026-1050](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/casse.cpp#L1026-L1050) (the block, its name and its access rights),
+      `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/dlo.373625918-37362595f.txt` (its size),
+      `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/bridge-header.txt` (its fields), `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/bridge-readme.txt`,
+      `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/dlo.objdump-p.txt` (the exports).
+  D11:
+    verdict: 'No'
+    mark: good
+    text: It shows no web page, sign-in or payment; the analyser page is a local file with no web address.
+    evidence: '`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/strings-urls.txt`, `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/analyser-page.txt`.'
+  G1:
+    verdict: 'No'
+    mark: good
+    text: The game loads its plugins from `plugins`; nothing injects code from another program.
+    evidence: '`lab/results/mxb-engine-tyre-damage-3.0-rc5/ride/loaded.txt`, `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/source-calls.txt`.'
+  G2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Neither plugin writes another module's memory, and the source changes no memory protection; `VirtualProtect` is called only
+      by the MinGW-w64 runtime's start-up code (`_pei386_runtime_relocator`, `mark_section_writable`).
+    evidence: '`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/source-calls.txt`, `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/import-callers.txt`.'
+  G3:
+    verdict: Yes, not by default
+    mark: concern
+    text: >-
+      Only with the optional controller plugin installed and "Online: damage on controls" on (`effets_en_ligne`, off by default).
+      Without that setting, when the game names a server in the event (even with you alone on it) or other riders are in it, the
+      game plugin hands its controller plugin full power and no steering push, and hides no button, so your controls reach the
+      game as you make them; it only shows the damage. With both, online it cuts your throttle and brakes and pushes your steering
+      as it does offline (G5), which changes how your own bike rides.
+    evidence: >-
+      [casse.cpp lines 445-468](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/casse.cpp#L445-L468) (when the effects are on, and full power and no push otherwise), [casse.cpp lines 624-626](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/casse.cpp#L624-L626)
+      (the defaults), [casse.cpp lines 4279-4282](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/casse.cpp#L4279-L4282) (the server name), [casse.cpp lines 4442-4460](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/casse.cpp#L4442-L4460) (the riders counted),
+      [casse.cpp lines 4181-4187](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/casse.cpp#L4181-L4187) (no button hidden), `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/readme.txt` (lines 80-93).
+  G4:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It reads the game's data only from the plugin interface; the source opens no process and reads no other memory, and
+      `OpenProcess` is called only by the MinGW-w64 runtime's scheduler functions.
+    evidence: '`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/source-calls.txt`, `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/import-callers.txt`.'
+  G5:
+    verdict: Yes, not by default
+    mark: concern
+    text: >-
+      Only with the optional controller plugin, which `INSTALL.bat` adds only if you press Y (No after 60 seconds): offline, it then
+      stands between XInput controllers and the game, and hands the game a smaller throttle and weaker brakes than you press as
+      damage builds, none once the engine or chain breaks, and a steering push of up to 30 % of the stick's range that you didn't
+      make (a flat tyre, a bent handlebar or rim); if you pick a controller button for its goggles tear-off, the game no longer sees
+      that button. By default it takes over no input: the game plugin reads the keys and the mouse for its own menus, only while the
+      game's window is in front, and leaves them to the game.
+    evidence: >-
+      `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/install-bat.txt` (lines 38-52), [effets_manette.h lines 25-66](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/effets_manette.h#L25-L66),
+      [manette.cpp lines 317-354](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/manette.cpp#L317-L354), [casse.cpp lines 4181-4187](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/casse.cpp#L4181-L4187), [casse.cpp lines 3949-3957](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/casse.cpp#L3949-L3957).
+  G6:
+    verdict: Yes, on request
+    mark: concern
+    text: >-
+      Only when you answer Y to the uninstaller's question does it delete other tools' files: the backup folder, with SetupPilot
+      MX's and MXB Garage's earlier plugins in it (P4). Otherwise it only moves, renames or copies their files and keeps them: after
+      you press Y, its installer moves MXB Garage's plugin and SetupPilot MX's earlier one into its backup folder, and, only if you
+      add the controller plugin, takes the `xinput64.dli` in `plugins` out of use by renaming it, whether the game's or another
+      mod's. At its first start without a `suspension_lab` folder, the plugin copies MXB Garage's folder
+      `Documents\PiBoSo\MX Bikes\mxb_garage` into a new `suspension_lab` and leaves the original. It changes no other plugin's
+      memory.
+    evidence: >-
+      `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/install-bat.txt` (lines 91-122), `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/uninstall-bat.txt`
+      (lines 91-98), [lab.c lines 1286-1295](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/setuppilot/lab.c#L1286-L1295), [lab.c lines 95-113](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/setuppilot/lab.c#L95-L113), `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/source-file-calls.txt`.
+  G7:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It reads keys with `GetAsyncKeyState` only after checking that the window in front belongs to the game's process; otherwise
+      every key reads as up.
+    evidence: '[casse.cpp lines 729-735](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/casse.cpp#L729-L735), [casse.cpp lines 3949-3957](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/casse.cpp#L3949-L3957), [lab.c line 1668](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/setuppilot/lab.c#L1668), [lab.c lines 1692-1696](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/setuppilot/lab.c#L1692-L1696).'
+  G8:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Its one `AddVectoredExceptionHandler` call is the MinGW-w64 thread library's (`__dyn_tls_pthread`); the source sets no crash
+      handler.
+    evidence: '`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/import-callers.txt`, `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/source-calls.txt`.'
+  G9:
+    verdict: 'No'
+    mark: good
+    text: It installs nothing that starts with Windows; the scripts only copy, rename, move and delete files and copy the page to the desktop.
+    evidence: '`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/install-bat.txt`, `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/uninstall-bat.txt`.'
+  G10:
+    verdict: 'No'
+    mark: good
+    text: No program runs next to the game; both parts are plugins the game loads.
+    evidence: '`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/source-calls.txt`, `lab/results/mxb-engine-tyre-damage-3.0-rc5/ride-controller/loaded.txt`.'
+  G11:
+    verdict: 'Yes'
+    mark: note
+    text: '`mxb_engine_damage.dlo`, and `mxb_engine_damage.dli` if you add it, are game plugins, loaded by the game from `plugins`.'
+    evidence: 'Their exports (`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/dlo.objdump-p.txt`, `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/dli.objdump-p.txt`); the game loaded them in the rides (`lab/results/mxb-engine-tyre-damage-3.0-rc5/ride/loaded.txt`, `lab/results/mxb-engine-tyre-damage-3.0-rc5/ride-controller/loaded.txt`).'
+  G12:
+    verdict: 'No'
+    mark: good
+    text: It gets around no check; it uses the plugin interface only.
+    evidence: '`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/online-words.txt`, `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/source-calls.txt`.'
+  C1:
+    verdict: 'No'
+    mark: good
+    text: It decrypts nothing; it reads your own setup files and its own data folder.
+    evidence: '[lab.c lines 555-575](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/setuppilot/lab.c#L555-L575), `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/source-file-calls.txt`.'
+  C2:
+    verdict: 'No'
+    mark: good
+    text: It saves no models or textures.
+    evidence: '`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/source-file-calls.txt`, `lab/results/mxb-engine-tyre-damage-3.0-rc5/ride/files.diff`.'
+  C3:
+    verdict: 'No'
+    mark: good
+    text: It shares nothing; it makes no connection.
+    evidence: '`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/source-calls.txt`.'
+  C4:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      `THIRD_PARTY_LICENCES.txt` and the README credit MXBMRP3 (MIT, for the widget style and the API header), Roboto Mono (SIL OFL
+      1.1), Enter Sansman, Font Awesome icons (CC BY 4.0) and the MinGW-w64 / GCC runtime linked into both plugins.
+    evidence: '`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/third-party.txt`, `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/import-callers.txt`, `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/assets.txt`.'
+  C5:
+    verdict: 'No'
+    mark: good
+    text: It opens only your setup files, not mods, paints, tracks or models.
+    evidence: '[lab.c lines 555-575](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/setuppilot/lab.c#L555-L575).'
+  C6:
+    verdict: 'No'
+    mark: good
+    text: It uploads nothing; it makes no connection.
+    evidence: '`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/source-calls.txt`.'
+  T1:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      The full source is public at the tag's commit. The release's program files, `mxb_engine_damage.dlo` and
+      `mxb_engine_damage.dli` (PE32+ DLLs), are built from it (T3, T4); the repository holds no prebuilt program file.
+    evidence: '`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/file.txt`, `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/source-programs.txt`, `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/rebuild.txt`.'
+  T2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      What its README and security note say on these questions matches the plugins and scripts, on the optional controller
+      plugin, the installer, the online switch, the bridge and the `_auto` setups alike; one claim about uninstalling holds only
+      partly. See "What it says vs what it does".
+    evidence: '`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/readme.txt`, `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/security-doc.txt`.'
+  T3:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      Its `build` workflow builds the zip and both plugins on a `v*` tag, attests them and publishes them as the release. Sigstore's
+      public log holds GitHub's build attestations for the zip and both plugins, signed for `release.yml` at `refs/tags/v3.0-rc5`,
+      commit `dda9e3c`, in runs 48524261358 and 48524262172; the mods site's zip is the same file.
+    evidence: '`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/workflow.txt`, `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/attestation.txt`, `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/rebuild.txt`.'
+  T4:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      Rebuilt here from the tag's commit, offline, with its `scripts/compiler.sh` and Ubuntu 24.04's MinGW-w64 13.2.0 packages: the
+      zip and both plugins are byte for byte the release's.
+    evidence: '`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/rebuild.txt`.'
+  T5:
+    verdict: 'No'
+    mark: note
+    text: >-
+      The public history starts with this release: two commits on 10 Dec 2026, the source as released and a change to the
+      workflow; the development before it isn't public, though `docs/HISTORIQUE_DEV.txt` and the changelog describe it.
+    evidence: '`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/source-commit.txt`, `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/changelog.txt`.'
+  T6:
+    verdict: Partly
+    mark: note
+    text: >-
+      It uses no third-party library, only Windows, the C and C++ runtime and the MinGW-w64 runtime linked in; but the workflow at the
+      tag installs the compilers by package name, without a version, and uses its actions by version tag (`@v4`, `@v2`).
+    evidence: '`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/workflow.txt` (lines 22-30, 50, 61), [CMakeLists.txt lines 17-62](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/CMakeLists.txt#L17-L62).'
+  T7:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      GPL-3.0 (only), in `LICENSE` and the zip's `LICENCE.txt`; the bridge's header is under the MIT licence.
+    evidence: '`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/licence.txt`, `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/bridge-header.txt`.'
+  M1:
+    verdict: 'No'
+    mark: good
+    text: It is free; nothing is sold.
+    evidence: '`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/licence.txt`, `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/strings-money.txt`.'
+  M2:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sold; its workshop credits are earned by riding.
+    evidence: '`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/readme.txt`, `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/strings-money.txt`.'
+  M3:
+    verdict: 'No'
+    mark: good
+    text: Its README, licence and mxb-mods.com page ask for no donations.
+    evidence: '`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/strings-money.txt`, `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/mxb-mods.txt`.'
+history:
+  - date: 10 Dec 2026
+    change: First card, for 3.0 RC5.

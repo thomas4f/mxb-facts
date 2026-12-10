@@ -1,0 +1,30 @@
+$ for f in dlo dli; do echo "== $f"; objdump -d --no-show-raw-insn $f | awk '/^[0-9a-f]+ <.*>:$/{fn=$2} /__imp_(OpenProcess|SetThreadContext|SuspendThread|VirtualProtect|AddVectoredExceptionHandler|LoadLibraryA|LoadLibraryW)>/{match($0,/<__imp_[^>]+>/); print fn, substr($0,RSTART,RLENGTH)}' | sort | uniq -c; done
+== dlo
+      1 <AddVectoredExceptionHandler>: <__imp_AddVectoredExceptionHandler>
+      1 <LoadLibraryW>: <__imp_LoadLibraryW>
+      1 <OpenProcess>: <__imp_OpenProcess>
+      1 <SetThreadContext>: <__imp_SetThreadContext>
+      1 <SuspendThread>: <__imp_SuspendThread>
+      1 <VirtualProtect>: <__imp_VirtualProtect>
+      1 <__dyn_tls_pthread>: <__imp_AddVectoredExceptionHandler>
+      1 <_pei386_runtime_relocator>: <__imp_VirtualProtect>
+      1 <init_rand_s>: <__imp_LoadLibraryW>
+      1 <mark_section_writable>: <__imp_VirtualProtect>
+      1 <pthread_cancel>: <__imp_SetThreadContext>
+      1 <pthread_cancel>: <__imp_SuspendThread>
+      1 <sched_getscheduler>: <__imp_OpenProcess>
+      1 <sched_setscheduler>: <__imp_OpenProcess>
+== dli
+      1 <LoadLibraryA>: <__imp_LoadLibraryA>
+      1 <OpenProcess>: <__imp_OpenProcess>
+      1 <SetThreadContext>: <__imp_SetThreadContext>
+      1 <Startup>: <__imp_LoadLibraryA>
+      1 <SuspendThread>: <__imp_SuspendThread>
+      1 <VirtualProtect>: <__imp_VirtualProtect>
+      1 <_pei386_runtime_relocator>: <__imp_VirtualProtect>
+      1 <mark_section_writable>: <__imp_VirtualProtect>
+      1 <pthread_cancel>: <__imp_SetThreadContext>
+      1 <pthread_cancel>: <__imp_SuspendThread>
+      1 <sched_getscheduler>: <__imp_OpenProcess>
+      1 <sched_setscheduler>: <__imp_OpenProcess>
+(exit 0)
