@@ -7,7 +7,7 @@ summary: >-
   public tag, and it was rebuilt here byte for byte. The controller plugin that cuts an Xbox-type controller's throttle and
   brakes as damage builds, and pushes its steering, is now optional and not installed by default; online, even with it, the
   damage is only shown unless you turn that on. It makes no connection; its installer asks first and sets the author's earlier
-  plugins aside, and its sharing with other programs is off by default.
+  plugins (SetupPilot MX among them, now built in) aside, and its sharing with other programs is off by default.
 header:
   What it is: >-
     Two plugins for MX Bikes, `mxb_engine_damage.dlo` (damage, a Ctrl+F8 menu and panel, and SetupPilot MX's suspension panel,
@@ -89,7 +89,7 @@ files_note: >-
 key:
   K1: 'No malware found. Its source was read, the release rebuilt from it matches byte for byte, and nothing in it acts against you.'
   K2: 'No. It has no updater; you update by running a new INSTALL.bat.'
-  K3: 'On request. Its uninstaller deletes the author''s earlier plugins it set aside only if you say so; by default it only moves them, and renames the game''s controller plugin only if you add its own.'
+  K3: 'On request. Its uninstaller deletes a set-aside copy of the game''s controller plugin only if you say so; it renames that plugin only if you add its own.'
   K4: 'No. It makes no connection.'
   K5: 'Not by default. Only the optional controller plugin changes your controls, and online only if you turn that on.'
   K6: 'No. It reads only your own setups and its own files.'
@@ -99,9 +99,9 @@ key:
   K10: 'No. It makes no connection.'
 areas:
   Your PC and files: >-
-    Unsigned plugins, traced to their source, with no updater; the installer asks first and moves the author's earlier plugins to
-    a backup folder in the game folder, which stays after uninstalling unless you delete it; it renames the game's `xinput64.dli`
-    only if you add the controller plugin.
+    Unsigned plugins, traced to their source, with no updater; the installer asks first and moves its own earlier plugins
+    (including SetupPilot MX, which it now builds in) to a backup folder in the game folder, which stays after uninstalling unless
+    you delete it; it renames the game's `xinput64.dli` only if you add the controller plugin.
   Your data: >-
     No connection; sharing your bike's damage state with other programs, read-only, is off by default; the installer reads
     Steam's registry key and library list to find the game, and checks `mxbmrp3.dlo`.
@@ -258,17 +258,16 @@ answers:
     verdict: Yes, on request
     mark: note
     text: >-
-      Only when you answer Y to the uninstaller's questions does it delete files that aren't its own: the backup folder
-      `mxb_engine_damage_backup`, which holds the author's earlier plugins the installer moved there (SetupPilot MX's
-      `suspension_lab`, MXB Garage's `mxb_garage`, and its own earlier `mxb_casse`), and a leftover `xinput64.dli.off` when an
-      `xinput64.dli` is already back; it names each before asking. Without that, it only moves or renames: `INSTALL.bat`, after it
-      has listed what it will do and you have pressed Y, moves those earlier plugins into the backup folder, under a new name when
-      one is already there, and, only if you add the controller plugin, renames the `xinput64.dli` in `plugins` (the game's, or
-      another mod's) to `xinput64.dli.off`, or to `xinput64.dli.off2` and on when a `.off` copy is already there. The files it
-      replaces are its own plugins and its analyser page on the desktop.
+      Only when you answer Y to the uninstaller's question does it delete a file that isn't its own: a leftover `xinput64.dli.off`
+      (the game's controller plugin, set aside) when an `xinput64.dli` is already back. Otherwise it only renames, and only if you
+      add the controller plugin: `INSTALL.bat`, after it has listed what it will do and you have pressed Y, renames the
+      `xinput64.dli` in `plugins` (the game's, or another mod's) to `xinput64.dli.off`, or to `xinput64.dli.off2` and on when a
+      `.off` copy is already there. The earlier plugins it moves into `mxb_engine_damage_backup` (and the uninstaller deletes on
+      request) are its own: its earlier `mxb_casse`, and `suspension_lab` (SetupPilot MX) and `mxb_garage` (MXB Garage), earlier
+      builds of the SetupPilot MX code this release builds in. The files it replaces are its own plugins and its analyser page.
     evidence: >-
       `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/install-bat.txt` (lines 54-122, 150-156),
-      `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/uninstall-bat.txt` (lines 27-40, 91-98).
+      `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/uninstall-bat.txt` (lines 27-40, 91-98); the same code: [lab.c lines 1-5](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/setuppilot/lab.c#L1-L5), [lab.c lines 18-44](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/setuppilot/lab.c#L18-L44), [CMakeLists.txt line 33](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/CMakeLists.txt#L33).
   P5:
     verdict: 'No'
     mark: note
@@ -297,16 +296,17 @@ answers:
       `lab/results/mxb-engine-tyre-damage-3.0-rc5/ride-controller/files.diff`).
   P8:
     verdict: 'Yes'
-    mark: concern
+    mark: note
     text: >-
       `UNINSTALL.bat` removes both plugins and the data folder and renames `xinput64.dli.off` back, unless an `xinput64.dli` is
       already there, when it asks whether to delete the `.off` copy. It then asks, one question each, whether to delete its
       settings and logs, SetupPilot MX's folder, the `_auto` setups, the analyser page and the backup folder; each stays when you
-      answer N. The plugins the installer moved out of `plugins` are never put back: its own earlier `mxb_casse` files, MXB
-      Garage's, and `suspension_lab.dlo`, the plugin of SetupPilot MX, which is still published on its own; they stay in the
-      backup folder, or are deleted with it. With the controller plugin, a `xinput64.dli.off2` (or higher) the installer made
-      stays.
-    evidence: '`lab/evidence/mxb-engine-tyre-damage-3.0-rc5/uninstall-bat.txt`, `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/install-bat.txt` (lines 91-96, 108-119).'
+      answer N. The earlier plugins the installer moved out of `plugins` aren't put back; they are its own (P4): its earlier
+      `mxb_casse`, and earlier builds of the SetupPilot MX code it builds in. Not by default: with the controller plugin, a
+      `xinput64.dli.off2` (or higher) the installer made stays, and the older `.off` copy is the one put back.
+    evidence: >-
+      `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/uninstall-bat.txt`, `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/install-bat.txt`
+      (lines 91-96, 108-119); the same code: [lab.c lines 1-5](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/setuppilot/lab.c#L1-L5), [lab.c lines 18-44](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/setuppilot/lab.c#L18-L44), [CMakeLists.txt line 33](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/CMakeLists.txt#L33).
   P9:
     verdict: 'No'
     mark: good
@@ -447,19 +447,17 @@ answers:
       `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/install-bat.txt` (lines 38-52), [effets_manette.h lines 25-66](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/effets_manette.h#L25-L66),
       [manette.cpp lines 317-354](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/manette.cpp#L317-L354), [casse.cpp lines 4181-4187](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/casse.cpp#L4181-L4187), [casse.cpp lines 3949-3957](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/casse.cpp#L3949-L3957).
   G6:
-    verdict: Yes, on request
+    verdict: Yes, not by default
     mark: concern
     text: >-
-      Only when you answer Y to the uninstaller's question does it delete other tools' files: the backup folder, with SetupPilot
-      MX's and MXB Garage's earlier plugins in it (P4). Otherwise it only moves, renames or copies their files and keeps them: after
-      you press Y, its installer moves MXB Garage's plugin and SetupPilot MX's earlier one into its backup folder, and, only if you
-      add the controller plugin, takes the `xinput64.dli` in `plugins` out of use by renaming it, whether the game's or another
-      mod's. At its first start without a `suspension_lab` folder, the plugin copies MXB Garage's folder
-      `Documents\PiBoSo\MX Bikes\mxb_garage` into a new `suspension_lab` and leaves the original. It changes no other plugin's
+      Only if you add the controller plugin: its installer then takes the `xinput64.dli` in `plugins` out of use by renaming it,
+      whether the game's or another mod's (P4), and keeps it. The plugins it moves into its backup folder, and at its first start
+      MXB Garage's folder `Documents\PiBoSo\MX Bikes\mxb_garage`, which it copies into a new `suspension_lab` and leaves, belong
+      to earlier builds of the SetupPilot MX code this release builds in, so they are its own. It changes no other plugin's
       memory.
     evidence: >-
-      `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/install-bat.txt` (lines 91-122), `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/uninstall-bat.txt`
-      (lines 91-98), [lab.c lines 1286-1295](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/setuppilot/lab.c#L1286-L1295), [lab.c lines 95-113](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/setuppilot/lab.c#L95-L113), `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/source-file-calls.txt`.
+      `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/install-bat.txt` (lines 91-122), [lab.c lines 1286-1295](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/setuppilot/lab.c#L1286-L1295),
+      [lab.c lines 95-113](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/setuppilot/lab.c#L95-L113), [lab.c lines 1-5](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/setuppilot/lab.c#L1-L5), [lab.c lines 18-44](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/src/setuppilot/lab.c#L18-L44), [CMakeLists.txt line 33](https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/dda9e3c3902a0ac35ce006062cdff7342bcc84e6/CMakeLists.txt#L33), `lab/evidence/mxb-engine-tyre-damage-3.0-rc5/source-file-calls.txt`.
   G7:
     verdict: 'No'
     mark: good
