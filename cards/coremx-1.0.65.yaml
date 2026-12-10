@@ -1,0 +1,594 @@
+tool: CoreMX
+version: 1.0.65
+summary: A Windows app that manages MX Bikes mods, outfits, profiles and online sessions, with an optional game plugin. Nothing about you is sent until
+  you choose Sign in with Steam; gear is shared as a link to its MXB Mods download, never as a file, and it opens protected packages in memory for its 3D
+  previews, those locked to a Steam account only for that account.
+header:
+  What it is: A Windows desktop app (Electron) that installs and organises MX Bikes mods, previews bikes and gear in 3D, edits game profiles, and launches,
+    joins and hosts games. It comes with an optional game plugin (`mxbm_presence.dlo`) that you install from the app, and an online service at `coremx.app`
+    for presence, friends, gear sharing, a friends leaderboard and, if you say yes, a backup of your game settings, which you join with Sign in with
+    Steam. This release also has an experimental Linux build (AppImage and tar.gz), which this card doesn't cover.
+  In one line: Mod manager and outfit editor with an online service, gear sharing and a game plugin
+  Category: Mod managers
+  Author: GitHub user [rare621](https://github.com/rare621)
+  Game: MX Bikes
+  mxb-mods.com: '[CoreMX](https://mxb-mods.com/coremx-your-mx-bikes-companion-app-2/)'
+  Homepage: '[coremx.app](https://coremx.app)'
+  GitHub: '[rare621/Core-MX](https://github.com/rare621/Core-MX)'
+  Version analysed: '[v1.0.65](https://github.com/rare621/Core-MX/releases/tag/v1.0.65), released 10 Dec 2026 (`releaseDate` in `latest.yml`): the latest
+    release when this run started'
+  Source commit: '[0984578c473c7d3dd29dc2522f233df4f35da583](https://github.com/rare621/Core-MX/tree/0984578c473c7d3dd29dc2522f233df4f35da583) (tag v1.0.65)'
+  Analysed on: 10 Dec 2026
+  Tested in: MX Bikes beta21g (demo), installer SHA-256 `757d0c5ebfcbfe0d1a82784df93d93760d86a7f5ab6181662e698a81b20c4972`
+  Method: '100% AI-assisted: Claude Code with `claude-opus-5-5`, medium effort, from the published prompt (prompts/analyse-tool.md), in a Claude Code cloud
+    session rather than the "Analyse a tool" workflow. Read the changes from v1.0.64 to v1.0.65 and the changed files at the commit; called both builds of the new compiled preview reader offline (Linux build directly, Windows build under Wine) on test files
+    locked without and with a Steam account, with no, the owner''s and another Steam ID; unpacked the installer
+    with 7-Zip and `app.asar` with `@electron/asar` and compared them, and the server zip, with the source (ignoring the CR LF line ends of the Windows build); checked every program file for a code signature
+    with `objdump -p`; compared the bundled 7-Zip with the official 26.06 download; every command is in `lab/evidence/coremx-1.0.65/run.sh`. The plugin
+    ran in the real game (the MX Bikes demo) under Wine, in a sandbox with no network and only the run folder in view (`lab/sandbox.sh`), not on Windows
+    on a real GPU; the app was started the same way, offline, under Wine 11.23, and showed its welcome screen (`lab/results/coremx-1.0.65/app-wine/`). VirusTotal:
+    not looked up (see Limits); nothing uploaded.'
+files:
+- name: CoreMX-Setup-1.0.65-x64.exe
+  sha256: 6aeaac320e00a7ca30961d9c7011c2d07afb9efa9f23cbeb79b23933296312a6
+  note: Installer (NSIS); the release's `CoreMX-Setup-x64.exe` is the same file.
+- name: CoreMX.exe
+  inside: CoreMX-Setup-1.0.65-x64.exe
+  sha256: c0d76624ba811f20040633fa6f1f74678511750d4c27c7b4862f0d52dedc0b6b
+  note: The Electron program.
+- name: app.asar
+  inside: CoreMX-Setup-1.0.65-x64.exe
+  sha256: 98be5cbd32b371e707f3fd9bde8a986ddffa0da4d069f81f0869a87e11f1d4ad
+  note: The app code.
+- name: coremx_reader.node
+  inside: CoreMX-Setup-1.0.65-x64.exe
+  sha256: f74ba8607c748e03e3101a1f89df64ab9d5f96733e59e282039d49feadd9e57f
+  note: Compiled reader for its 3D previews, new in v1.0.65 (it now takes a Steam ID); it is committed in the repository, without its source.
+- name: linux-x64/coremx_reader.node
+  inside: CoreMX-Setup-1.0.65-x64.exe
+  sha256: 3840e14be65234a03f033c77a0c50df4eb5af6a11a0e997ba6e23cf4a91a9c84
+  note: The Linux build of the reader, new in v1.0.65 like the Windows one, also in the Windows installer; committed in the repository, without its source.
+- name: mxbm_presence.dlo
+  inside: CoreMX-Setup-1.0.65-x64.exe
+  sha256: dd9513f1a6477fcff8bca6aaa6aa2fafacc72eaebe1bca83e1bdc91ed4b917c7
+  note: Game plugin, the same file as in v1.0.64; committed in the repository.
+- name: 7z.exe
+  inside: CoreMX-Setup-1.0.65-x64.exe
+  sha256: dc0493429fe28136fcb177a0e77c9875cbb3b0bff5f2f8eeba4df302e98cef76
+  note: 7-Zip 26.06, the same file as the official download.
+- name: 7z.dll
+  inside: CoreMX-Setup-1.0.65-x64.exe
+  sha256: 500db9eb17f3c21b729ba41dd02ecfe1823da05028c7e4ba129084cc74cc364e
+  note: 7-Zip 26.06, the same file as the official download.
+- name: CoreMX-server-v34.zip
+  sha256: 838a79585d332898ae768b1ae1362c9fa911b346cb26aa67e1ec15a453469c52
+  note: Online service for people who run their own; not installed by the app. Its files are the source of `server/` at the commit.
+- name: latest.yml
+  sha256: e4107c37821f95d14b83d97b99964f74941655948e3f2412da447ce2e94ea3b2
+  note: Update manifest, not a program.
+- name: SHA256SUMS.txt
+  sha256: d869e624a913f2774a08a2d7eb719728388de11fc435256ced53a9280d8cd901
+  note: Checksums, not a program.
+- name: CoreMX-1.0.65-x86_64.AppImage
+  sha256: 5b96b80ca73521c2c528db5572a83978a596d78cc6541d6054632e26b920bb2e
+  note: Experimental Linux build; not analysed (hash from `SHA256SUMS.txt`).
+- name: CoreMX-1.0.65-x64.tar.gz
+  sha256: 53b97fff76fef6260b2a78d941fa5c7f896b49556401790cf44d0bb177f3793f
+  note: Experimental Linux build; not analysed (hash checked against `SHA256SUMS.txt`).
+files_note: None of the program files is code-signed (`lab/evidence/coremx-1.0.65/signature.txt`). The hashes match the release's own `SHA256SUMS.txt`,
+  which comes from the same place as the files (`lab/evidence/coremx-1.0.65/release-hashes.txt`, `lab/evidence/coremx-1.0.65/inner-hashes.txt`).
+key:
+  K1: Not checked. The analysis found no signs of malware (P9); the VirusTotal lookup is still open (P1)
+  K2: Asks first. It installs an update only when you click; the hash it checks comes from the same release as the file
+  K3: Only when you ask. Fix & clean, installs and Allow MX Bikes (firewall) change things when you click
+  K4: Not by default. Nothing about you is sent until you choose Sign in with Steam; then your Steam ID, your PC's name, presence, laps and gear list go to its service
+  K5: Not by default. The optional plugin swaps game pointers and writes rider records; Join or Host writes `steam_appid.txt`, which gets around the game's
+    Steam restart check
+  K6: Yes, by default. It opens protected packages for its 3D previews, in memory only, and those locked to a Steam account only for that account; it doesn't copy or share gear files
+  K7: No. Most of the source is public with an MIT licence, but its preview readers are compiled files without source
+  K8: Not always. Its README says it registers your Steam ID on first launch; the code waits for Sign in with Steam
+  K9: No. Not signed; the release wasn't tied to the CI build (T3 not checked) and only partly rebuilt (T4)
+  K10: Yes, by default. A health check to its service, the update check and mod sites
+areas:
+  Your PC and files: Unsigned; updates are checked only against a hash from the same release; mods it downloads aren't checked against their authors' files;
+    uninstalling cleans what it put in the game folder; restoring saved game settings, when you choose it, keeps a backup of your files.
+  Your data: Nothing about you is sent until you choose Sign in with Steam; after that it reports your PC's name, your session, laps and gear list (names,
+    hashes and MXB Mods links, no files) to its service by default, and your game settings if you say yes.
+  Your game: The app runs next to the game; the plugin that hooks the game is installed only when you click Install, and Join or Host writes `steam_appid.txt`.
+  Creators' content: Opens protected packages in memory for its previews, those locked to a Steam account only for that account; doesn't copy or share gear files.
+  Transparency: Source public with an MIT licence except its compiled preview reader; the app code matches the source; the README describes the old first-launch
+    registration.
+  Money: Free; it opens shops run by others.
+sections:
+- title: Your PC and files
+  blocks:
+  - mark: note
+    text: 'Also found: **Allow MX Bikes** (Online, hosting) adds an inbound UDP rule for `mxbikes.exe` to Windows Firewall and turns off its inbound block
+      rules, after Windows'' administrator prompt. [firewall.js L58-68](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/firewall.js#L58-L68)'
+  - mark: good
+    text: 'Also found: uninstalling removes the plugin, its font and the `steam_appid.txt` it wrote, using a list of exact paths; updates keep them. [installer.nsh
+      L1-44](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/build/installer.nsh#L1-L44); [main.js L339-352](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/main.js#L339-L352)'
+- title: Your data
+  blocks:
+  - table:
+    - What
+    - Where to
+    - When
+    - Switch
+    rows:
+    - What: Health check (nothing about you)
+      Where to: '`coremx.app`'
+      When: At start, then every minute until you sign in
+      Switch: '**Go offline**'
+    - mark: concern
+      questions:
+      - D3
+      - D9
+      What: 'Sign in with Steam: your Steam ID and Steam name; Steam confirms the account'
+      Where to: '`coremx.app`, Steam'
+      When: When you choose Sign in with Steam
+      Switch: On request
+    - mark: concern
+      questions:
+      - D2
+      - D4
+      What: 'Presence: game running, rider and profile names; with the plugin also server, track, bike and the server''s rider list'
+      Where to: '`coremx.app`'
+      When: Every 30 seconds once signed in
+      Switch: '**Go offline**; **Share** hides you from friends'
+    - mark: concern
+      questions:
+      - D2
+      What: Your best laps from `records.ini`, your IPv4 address, your equipped gear list with each item's SHA-256 and the MXB Mods download it came from
+        (no files)
+      Where to: '`coremx.app`'
+      When: Once signed in (IPv4 every 5 minutes)
+      Switch: '**Go offline**'
+    - mark: concern
+      questions:
+      - D2
+      What: Your PC's name (the Windows computer name), with every signed-in request; the service keeps it in your list of PCs, which only you see
+      Where to: '`coremx.app`'
+      When: Once signed in
+      Switch: '**Go offline**'
+    - mark: concern
+      questions:
+      - D2
+      What: The names of mods you installed by hand, to find their MXB Mods download (their SHA-256 is compared on your PC)
+      Where to: '`coremx.app`'
+      When: Once signed in, at most once a day per file
+      Switch: '**Go offline**'
+    - What: 'Your game settings: every control binding and the assists, camera, sound, game options, quick chat and riding style of your MX Bikes profile'
+      Where to: '`coremx.app`'
+      When: Only if you choose **Save my settings** when it asks once; then whenever they change
+      Switch: '**Friends > Sync settings** (also deletes the saved copy)'
+    - What: STUN request from the game's own socket
+      Where to: '`stun.cloudflare.com`'
+      When: Every 2 minutes in a session, with the plugin installed
+      Switch: Remove the plugin
+    - What: Update check (nothing about you)
+      Where to: GitHub
+      When: At start and every few minutes
+      Switch: None
+    - What: Mod listings and pictures
+      Where to: '`mxb-mods.com`, `shop.mxb-hub.com`, `mxbikes-shop.com`, `coremx.app`'
+      When: When you browse; pictures for your mods by default
+      Switch: '**Find pictures for my mods**'
+  - text: 'Sources: [online.js L650-664](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/online.js#L650-L664);
+      [online.js L621-646](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/online.js#L621-L646); [online.js L767-798](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/online.js#L767-L798);
+      [online.js L810-828](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/online.js#L810-L828); [README.md L31-33](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/plugin/README.md#L31-L33);
+      [online.js L408-409](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/online.js#L408-L409); [online.js L434](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/online.js#L434); [main.js L713-754](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/main.js#L713-L754);
+      [online.js L1099-1136](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/online.js#L1099-L1136); [live.js L1710-1716](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/renderer/live.js#L1710-L1716);
+      [app-updates.js L1-11](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/app-updates.js#L1-L11).'
+  - mark: good
+    text: 'Also found: the service makes an account only after Steam confirms it through OpenID (it asks Steam to check each answer), and the old route
+      that took any Steam ID without proof is closed by default. This was fixed in 1.0.48. [mxbm-server.js L1178-1208](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/server/mxbm-server.js#L1178-L1208);
+      [mxbm-server.js L470-481](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/server/mxbm-server.js#L470-L481)'
+- title: Your game
+  blocks:
+  - mark: note
+    text: The plugin's README now lists everything the plugin does, hooks and network included, and matches its code. [README.md L1-45](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/plugin/README.md#L1-L45)
+- title: Transparency
+  blocks:
+  - mark: good
+    text: The release workflow builds from the tag, records build provenance and creates the release itself, refusing a release made by hand. [windows-release.yml
+      L46-71](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/.github/workflows/windows-release.yml#L46-L71)
+- title: Money
+  blocks: []
+- title: What it says vs what it does
+  blocks:
+  - table:
+    - Claim
+    - Verdict
+    - Evidence
+    rows:
+    - Claim: '"on first launch, while Steam is signed in on the PC, the app registers your Steam ID and Steam name with the service" (README)'
+      Verdict: Doesn't match
+      Evidence: Nothing is registered until you choose Sign in with Steam. [README.md L101](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/README.md#L101);
+        [online.js L810-828](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/online.js#L810-L828)
+    - Claim: '"It never uploads gear files: it sends each item''s name, its fingerprint (SHA-256) and, when CoreMX knows it, the MXB Mods download that
+        gives exactly that file." (README)'
+      Verdict: Matches
+      Evidence: '[paintsync.js L2-5](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/paintsync.js#L2-L5); [mxbm-server.js
+        L212-214](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/server/mxbm-server.js#L212-L214)'
+    - Claim: '"Your friend''s app gets the mod from MXB Mods and checks that it is the same file." (release notes)'
+      Verdict: Partly
+      Evidence: It installs the download first and matches the installed files against the SHA-256 afterwards. [friend-gear.js L69-82](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/friend-gear.js#L69-L82)
+    - Claim: '"Go offline stops all of it." (README)'
+      Verdict: Partly
+      Evidence: 'Presence, gear sharing and settings stop, but you stay signed in, and opening your account in Settings or your own profile still calls
+        the service. [online.js L834-842](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/online.js#L834-L842); [online.js L861-868](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/online.js#L861-L868)'
+    - Claim: '"Only you can get them back; friends never see them." (game settings backup)'
+      Verdict: Matches
+      Evidence: 'The service returns them only to your own signed-in account. [live.js L1710-1716](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/renderer/live.js#L1710-L1716);
+        [mxbm-server.js L892-896](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/server/mxbm-server.js#L892-L896)'
+    - Claim: '"It downloads only after you choose Install, then restarts to apply it." (README)'
+      Verdict: Matches
+      Evidence: '[app-updates.js L7-8](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/app-updates.js#L7-L8)'
+    - Claim: '"Remove plugin or uninstalling CoreMX takes it out again." (plugin README)'
+      Verdict: Matches
+      Evidence: '[installer.nsh L1-44](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/build/installer.nsh#L1-L44)'
+    - Claim: '"CoreMX does not change or remove FrostMod." (release notes)'
+      Verdict: Matches
+      Evidence: '[serverlist.js L56-62](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/serverlist.js#L56-L62)'
+- title: Limits of this analysis
+  blocks:
+  - limits:
+    - text: 'The release files weren''t looked up on VirusTotal: this cloud session couldn''t reach the VirusTotal API. Nothing was uploaded.'
+      questions:
+      - P1
+    - text: How it opens protected content is withheld (rule 9).
+      questions: []
+    - text: Which locked gear opens was tested on both builds of the compiled reader alone, offline, with test files and Steam IDs given to it directly;
+        the app's own preview screens weren't seen, as the Wine run had no Steam and no mods.
+      questions:
+      - C1
+    - text: 'Whether the release files carry the workflow''s build attestation: GitHub''s API for this repository wasn''t reachable from this session.'
+      questions:
+      - T3
+      - P5
+    - text: The plugin ran in the MX Bikes beta21g demo, a build its hooks don't know, so they stayed off; what they do in beta21e and beta21f (also as
+        patched on 27 Nov 2026) rests on the source. It ran under Wine in a sandbox, not on Windows on a real GPU, offline and alone, so no online session, server or other rider was seen.
+        The app, started under Wine 11.23 offline with no Steam and no game, showed its welcome screen for 150 seconds with nothing clicked; it wrote
+        only its own folder (`AppData\Roaming\MX Bikes Manager`) and its `mxbm://` link handler, and looked up only `github.com`, `mxb-mods.com`, Chromium's
+        `redirector.gvt1.com` and `wpad`, all refused by the sandbox. It made no call to `coremx.app`, as with no Steam ID on the PC it doesn't connect. Its
+        other screens and sign-in weren't seen.
+      questions:
+      - G2
+      - G3
+      - G4
+      - D1
+      - D2
+    - text: 'That `coremx.app` runs this release''s service code, and what it keeps: the service can''t be seen from outside and wasn''t called.'
+      questions:
+      - D7
+      - D3
+    - text: The plugin binary wasn't rebuilt from its source, and neither `coremx_reader.node` has source or was disassembled.
+      questions:
+      - T4
+      - C1
+answers:
+  P1:
+    verdict: Not checked
+    text: 'The release files weren''t looked up on VirusTotal: this cloud session couldn''t reach the VirusTotal API. Nothing was uploaded.'
+    evidence: '`lab/evidence/coremx-1.0.65/release-hashes.txt`.'
+  P2:
+    verdict: 'No'
+    mark: good
+    text: It checks GitHub for a new version and shows a dialog; it downloads only when you choose Install update.
+    evidence: '[app-updates.js L7-8](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/app-updates.js#L7-L8)'
+  P3:
+    verdict: Partly
+    mark: concern
+    text: electron-updater checks the download against the SHA-512 in `latest.yml`, which comes from the same GitHub release, and there is no signature
+      check. The workflow now records build provenance (attestations), but the updater does not check them.
+    evidence: '[app-updates.js L1-3](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/app-updates.js#L1-L3)'
+  P4:
+    verdict: Yes, on request
+    mark: note
+    text: 'it doesn''t remove FrostMod or its files; it only shows a notice once. On request: Fix & clean moves misplaced files, installs replace files
+      with a backup, removing downloads sends files to the Recycle Bin, and restoring your saved game settings on a new PC rewrites your
+      MX Bikes profile''s `profile.ini` and `controls.txt`, keeping the old ones as `*.mxbm-settings-backup` the first time.'
+    evidence: '[serverlist.js L56-62](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/serverlist.js#L56-L62); [main.js
+      L353-362](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/main.js#L353-L362); [game-settings.js L124-144](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/game-settings.js#L124-L144)'
+  P5:
+    verdict: 'No'
+    mark: concern
+    text: 'No file is code-signed: `objdump -p` shows an empty Security Directory on the installer, `CoreMX.exe`, `mxbm_presence.dlo`, `coremx_reader.node`
+      and the bundled `7z.exe`. Not waived, because T3 is open and T4 is Partly.'
+    evidence: '`lab/evidence/coremx-1.0.65/signature.txt`.'
+  P6:
+    verdict: Yes, on request
+    mark: note
+    text: '**Allow MX Bikes** (hosting) adds an inbound UDP firewall rule for `mxbikes.exe` and turns off its inbound block rules, through Windows''
+      administrator prompt. The installer registers the `mxbm://` link handler and its uninstall entry for your user.'
+    evidence: '[firewall.js L58-68](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/firewall.js#L58-L68)'
+  P7:
+    verdict: Yes, not by default
+    mark: note
+    text: Nothing goes into the game folder on a plain first launch. The plugin, its font and five overlay textures go into `plugins` when you install it;
+      once you sign in, friends' and server riders' gear is installed into `mods` from its MXB Mods download (and, on a new PC, your own last gear if you
+      choose to restore it); `steam_appid.txt` is written when you Join or Host (G12).
+    evidence: '[game.js L48-54](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/game.js#L48-L54)'
+  P8:
+    verdict: 'Yes'
+    mark: note
+    text: 'By default only its own settings folder stays. Uninstalling removes the plugin, its font and the `steam_appid.txt` it wrote. Still left behind:
+      the plugin''s `ov_*.tga` textures in `plugins\mxbm_data` (the folder isn''t empty, so it stays), gear installed for friends in `mods`, and the firewall
+      rule if you added one.'
+    evidence: '[installer.nsh L1-44](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/build/installer.nsh#L1-L44); [main.js
+      L339-352](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/main.js#L339-L352); [mxbm_presence.c L1606-1634](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/plugin/mxbm_presence.c#L1606-L1634)'
+  P9:
+    verdict: 'No'
+    mark: good
+    text: No malware found. Every host it contacts is named in the source; the app code in the installer is the source at the commit; the server zip is
+      the source's `server/`; the bundled 7-Zip is byte-identical to the official 26.06 release. the two `coremx_reader.node` files have no public source (T1) and
+      weren't disassembled.
+    evidence: 'Source read at the commit; `app.asar` and the server zip compared with the source, 7-Zip with the official download: `lab/evidence/coremx-1.0.65/asar-vs-source.txt`,
+      `lab/evidence/coremx-1.0.65/server-vs-source.txt`, `lab/evidence/coremx-1.0.65/7zip-compare.txt`.'
+  D1:
+    verdict: 'Yes'
+    mark: note
+    text: 'By default: the `coremx.app` health check at start and then every minute until you sign in or choose Go offline, the GitHub update check, and
+      mod sites and pictures.'
+    evidence: '[online.js L650-664](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/online.js#L650-L664)'
+  D2:
+    verdict: Yes, not by default
+    mark: concern
+    text: 'Nothing is sent until you choose **Sign in with Steam**. After that, by default: presence every 30 seconds (game running, rider and profile names;
+      with the plugin also server, track, bike and rider list), your IPv4 every 5 minutes, your best laps from `records.ini`, and your equipped gear list
+      with each item''s SHA-256 and the MXB Mods download it came from. Every signed-in request also carries your PC''s name (the Windows computer
+      name), which the service keeps in your list of PCs, and the names of mods you installed by hand go to its catalog to find their MXB Mods download.
+      Your game settings (controls and most of your MX Bikes profile) are sent only if you choose **Save my settings** when it asks once. Gear files are never uploaded.'
+    evidence: '[online.js L621-646](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/online.js#L621-L646); [online.js
+      L13-14](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/online.js#L13-L14); [online.js L408-409](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/online.js#L408-L409); [online.js L434](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/online.js#L434);
+      [mxbm-server.js L344-357](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/server/mxbm-server.js#L344-L357); [main.js L713-754](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/main.js#L713-L754); [online.js L1099-1136](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/online.js#L1099-L1136)'
+  D3:
+    verdict: Yes, on request
+    mark: concern
+    text: Sign in with Steam sends your Steam ID and name; Steam confirms the account through OpenID before an account is made.
+    evidence: '[online.js L767-798](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/online.js#L767-L798)'
+  D4:
+    verdict: Yes, not by default
+    mark: concern
+    text: With the plugin and signed in, each report carries the rider list of your server.
+    evidence: '[online.js L621-646](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/online.js#L621-L646)'
+  D5:
+    verdict: 'No'
+    mark: good
+    text: 'The app accepts no connections: no `createServer` or `listen(` in `main.js`, `preload.js` or `src/`. When you host, it asks your router (UPnP)
+      to forward the game''s port to the game, which is the game''s own server.'
+    evidence: '`lab/evidence/coremx-1.0.65/search-server-startup.txt`; [online.js L329-335](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/online.js#L329-L335)'
+  D6:
+    verdict: 'Yes'
+    mark: note
+    text: By default it reads Steam's `loginusers.vdf` for your own Steam ID and name, Steam's install record of MX Bikes (`appmanifest_655500.acf`)
+      to show when a game update is waiting, and your game profiles. Reading your Steam friends' names and IDs from Steam's cache happens only when you
+      open the friends picker.
+    evidence: '[steam.js L17-27](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/steam.js#L17-L27); [paths.js L131-156](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/paths.js#L131-L156)'
+  D7:
+    verdict: Yes, not by default
+    mark: concern
+    text: Signed in with the plugin, the server you ride on, its rider list and your CoreMX name next to your rider are in the service's server list, which
+      needs no sign-in.
+    evidence: '[mxbm-server.js L654-678](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/server/mxbm-server.js#L654-L678)'
+  D8:
+    verdict: 'No'
+    mark: note
+    text: '**Go offline** pauses the service and now keeps you signed in (it no longer deletes your account), and before sign-in nothing about you is
+      sent; gear sync, sharing, game settings, mod pictures and UPnP have their own switches. While offline, opening the CoreMX account part of Settings or
+      your own profile still asks the service for your account and PCs with the kept sign-in, which also tells it this PC''s name. The background update
+      check has no off switch and carries nothing about you.'
+    evidence: '[online.js L834-842](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/online.js#L834-L842); [online.js L861-868](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/online.js#L861-L868); [app.js L972-981](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/renderer/app.js#L972-L981)'
+  D9:
+    verdict: Yes, on request
+    mark: concern
+    text: the account is made only when you choose Sign in with Steam, and Steam confirms it is yours.
+    evidence: '[online.js L810-828](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/online.js#L810-L828)'
+  D10:
+    verdict: Yes, not by default
+    mark: concern
+    text: With the plugin, your session and the server's rider list go to `mxbm_presence.json` in your game's Documents folder, readable by any program.
+    evidence: '[README.md L12-15](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/plugin/README.md#L12-L15); real-game
+      run: `lab/results/coremx-1.0.65/ride-wine/plugin-files/mxbm_presence.json`.'
+  D11:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      Its Shop tab signs you in to MXB Hub (`shop.mxb-hub.com/my-account/`) and MX Bikes Shop (`mxbikes-shop.com/wp-login.php`)
+      in a window of its own, not your browser, and opens their product and checkout pages in its own windows too. It reads
+      the shop's signed-in cookie for your user name, and with that session reads your downloads and purchase-history pages
+      to list what you own. The sessions stay in its own browser profile (`persist:mxb`) until you sign out. Sign in with
+      Steam, the other sign-in, opens Steam's page in your default browser.
+    evidence: >-
+      [main.js L1419-1445](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/main.js#L1419-L1445) (sign-in window, cookie watch),
+      [main.js L1961-1974](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/main.js#L1961-L1974) (shop pages in its own window),
+      [shops.js L1-19](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/shops.js#L1-L19) (shops and pages),
+      [shops.js L153-160](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/shops.js#L153-L160) (reads the signed-in cookie),
+      [shops.js L204-225](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/shops.js#L204-L225) (reads the account pages),
+      [main.js L2103-2106](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/main.js#L2103-L2106) (Steam in the default browser).
+  G1:
+    verdict: 'No'
+    mark: good
+    text: Nothing is injected from another program; the plugin, when installed, is loaded by the game.
+    evidence: '[online.js L698-716](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/online.js#L698-L716)'
+  G2:
+    verdict: Yes, not by default
+    mark: concern
+    text: 'With the plugin: it swaps one game UI function pointer and the game''s `recvfrom` import, writes into vehicle records and calls the game''s model
+      builder. Before each change it checks the game''s code bytes for a build it knows (beta21e or beta21f; this release adds beta21f as patched on 27 Nov
+      2026 for live looks) and that the pointer is the one it expects,
+      and leaves the game alone where they differ: in the beta21g demo it ran in, it changed nothing (its status file says "paused").'
+    evidence: '[mxbm_presence.c L541-569](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/plugin/mxbm_presence.c#L541-L569);
+      [mxbm_presence.c L717-727](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/plugin/mxbm_presence.c#L717-L727); real-game
+      run: `lab/results/coremx-1.0.65/ride-wine/plugin-files/mxbm_hook.json`.'
+  G3:
+    verdict: Yes, not by default
+    mark: concern
+    text: With the plugin, its hooks run on online servers too. Live looks change only your screen, but the plugin also sends STUN requests from the game's
+      own socket and filters the game's incoming traffic, so this is Yes, not the new visual-only Partly.
+    evidence: '[README.md L17-27](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/plugin/README.md#L17-L27)'
+  G4:
+    verdict: Yes, not by default
+    mark: note
+    text: With the plugin, it reads the server name and address, your race number and the server list from game memory.
+    evidence: '[plugin/README.md L28-29](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/plugin/README.md#L28-L29)'
+  G5:
+    verdict: Yes, not by default
+    mark: note
+    text: With the plugin, the overlay reads keys only while the game is in front and frees the mouse while open; the game still gets your keys.
+    evidence: '[plugin/README.md L35-41](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/plugin/README.md#L35-L41)'
+  G6:
+    verdict: 'No'
+    mark: good
+    text: it doesn't touch FrostMod (or any other plugin).
+    evidence: '[serverlist.js L56-62](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/serverlist.js#L56-L62)'
+  G7:
+    verdict: 'No'
+    mark: good
+    text: Keys are read only while the game window is in front; the app reads no keys.
+    evidence: '[plugin/README.md L35-41](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/plugin/README.md#L35-L41)'
+  G8:
+    verdict: Yes, not by default
+    mark: note
+    text: With the plugin, an exception handler for the whole game that switches the plugin off if it crashes.
+    evidence: '[mxbm_presence.c L1-15](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/plugin/mxbm_presence.c#L1-L15)'
+  G9:
+    verdict: 'No'
+    mark: good
+    text: Nothing is added to Windows startup (no `openAtLogin` or `setLoginItemSettings`).
+    evidence: '`lab/evidence/coremx-1.0.65/search-server-startup.txt`.'
+  G10:
+    verdict: 'Yes'
+    mark: note
+    text: CoreMX is a separate program next to the game.
+    evidence: '[main.js L2955](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/main.js#L2955)'
+  G11:
+    verdict: Yes, not by default
+    mark: note
+    text: Its plugin runs inside the game once you install it.
+    evidence: '[online.js L698-716](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/online.js#L698-L716)'
+  G12:
+    verdict: Yes, on request
+    mark: concern
+    text: Join or Host writes `steam_appid.txt` next to `mxbikes.exe`, so the game skips its Steam restart check and runs as started (still with your Steam
+      account). Uninstalling now removes it.
+    evidence: '[game.js L48-54](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/game.js#L48-L54)'
+  C1:
+    verdict: 'Yes'
+    mark: concern
+    text: For its 3D previews, in memory only. Since v1.0.65 gear locked to a Steam account opens only when the Steam account signed in on the PC is that one. Details withheld (rule 9).
+    evidence: Withheld (rule 9).
+  C2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      friends' and server riders' gear isn't received as files from them; their CoreMX sends a link to the MXB Mods download that gives exactly that
+      file, and yours installs that download (a download that works only in a browser opens there when you click **Open in browser**, and is installed from there). Paid or account-bound
+      gear has no such download and isn't shared.
+    evidence: '[paintsync.js L2-5](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/paintsync.js#L2-L5); [friend-gear.js
+      L69-82](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/friend-gear.js#L69-L82)'
+  C3:
+    verdict: 'No'
+    mark: good
+    text: 'It shares no files: gear goes out as a name, a SHA-256 and an MXB Mods link, and the service stores no gear files.'
+    evidence: '[paintsync.js L2-5](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/paintsync.js#L2-L5); [mxbm-server.js
+      L212-214](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/server/mxbm-server.js#L212-L214)'
+  C4:
+    verdict: 'Yes'
+    mark: good
+    text: '`THIRD_PARTY_NOTICES.md` credits MXB App''s readers (MIT) and ships in the app with the bundled 7-Zip licence; Settings has a licence viewer.'
+    evidence: '[THIRD_PARTY_NOTICES.md](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/THIRD_PARTY_NOTICES.md)'
+  C5:
+    verdict: 'Yes'
+    mark: note
+    text: It scans your mods and reads their paints and models for the library and 3D previews.
+    evidence: '[asset-sources.js](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/asset-sources.js)'
+  C6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It uploads no one's files: gear you wear is shared as its name, its SHA-256 and the MXB Mods download that gives that file, and the service stores
+      no gear files and asks no app to upload. Your own last gear on a new PC comes back the same way, from MXB Mods. Paid or account-bound gear has no
+      such download and isn't shared.
+    evidence: '[paintsync.js L2-5](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/paintsync.js#L2-L5); [mxbm-server.js L212-214](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/server/mxbm-server.js#L212-L214);
+      [online.js L1079-1098](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/online.js#L1079-L1098)'
+  T1:
+    verdict: 'No'
+    mark: concern
+    text: 'the reader for its 3D previews is `coremx_reader.node`, a compiled file committed without its source ("Move protected previews to compiled private
+      reader"), and since v1.0.60 a Linux build of it, also without source ("Add the Linux build of the preview reader"); the Windows installer
+      carries both. Both are new in v1.0.65 ("Restrict protected 3D previews to owning Steam accounts"). The rest of v1.0.65''s source is public at commit `0984578`, plugin and online service included; other prebuilt files: the plugin (committed,
+      same SHA-256 as in the installer), Electron, and 7-Zip 26.06 (matches the official download byte for byte).'
+    evidence: '[coremx_reader.node](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/native/coremx_reader.node); [linux-x64/coremx_reader.node](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/native/linux-x64/coremx_reader.node);
+      `lab/evidence/coremx-1.0.65/inner-hashes.txt`,
+      `lab/evidence/coremx-1.0.65/git-log.txt`, `lab/evidence/coremx-1.0.65/asar-vs-source.txt`.'
+  T2:
+    verdict: 'Yes'
+    mark: note
+    text: The README still says that on first launch the app registers your Steam ID and name with the service. The code waits for Sign in with Steam on
+      a service that asks for it, as `coremx.app` does. The README overstates what it sends; on gear it now matches the code.
+    evidence: '[README.md L101](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/README.md#L101); [online.js L810-828](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/online.js#L810-L828)'
+  T3:
+    verdict: Not checked
+    text: The workflow builds from the tag, records build provenance and creates the release itself, refusing to overwrite one made by hand. Whether v1.0.65's
+      files carry that attestation needs `gh attestation verify`, which this session couldn't reach.
+    evidence: '[windows-release.yml L46-71](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/.github/workflows/windows-release.yml#L46-L71)'
+  T4:
+    verdict: Partly
+    mark: note
+    text: The app code in `app.asar` matches the source file by file, apart from line ends (105 files; only the build's trimmed `package.json` differs),
+      both `coremx_reader.node` files and the plugin are the committed files, and 39 of 40 libraries have the lockfile's version (`semver` 7.7.4, lockfile 7.8.6, as before). The plugin
+      and the reader weren't rebuilt (the reader has no source).
+    evidence: '`lab/evidence/coremx-1.0.65/asar-vs-source.txt`.'
+  T5:
+    verdict: 'Yes'
+    mark: good
+    text: 'The work for v1.0.65 is in 4 commits, each named for its change ("Restrict protected 3D previews to owning Steam accounts", its follow-ups,
+      removing the old service addresses, and the release).'
+    evidence: '`lab/evidence/coremx-1.0.65/git-log.txt`.'
+  T6:
+    verdict: 'Yes'
+    mark: good
+    text: '`package-lock.json` pins every library with a hash; the build uses `npm ci`.'
+    evidence: '[windows-release.yml L26](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/.github/workflows/windows-release.yml#L26)'
+  T7:
+    verdict: 'Yes'
+    mark: good
+    text: MIT licence.
+    evidence: '[LICENSE](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/LICENSE)'
+  M1:
+    verdict: 'No'
+    mark: good
+    text: Free.
+    evidence: 'Search of the source at the commit for payment words: only shop sign-ins for your own purchases; `lab/evidence/coremx-1.0.65/search-money.txt`.'
+  M2:
+    verdict: 'No'
+    mark: note
+    text: Nothing of its own is sold; Get Mods opens shops run by others.
+    evidence: '[shops.js](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/shops.js)'
+  M3:
+    verdict: 'No'
+    mark: good
+    text: No donation links.
+    evidence: 'Search of `main.js`, `src/` and `README.md` for Ko-fi, Patreon, PayPal and donation links: the only match is a filter in `dependency-match.js`;
+      `lab/evidence/coremx-1.0.65/search-money.txt`.'
+  P10:
+    verdict: Yes, on request
+    mark: note
+    text: The installer installs for your user only and doesn't ask for administrator rights. **Allow MX Bikes** (hosting) starts PowerShell with `-Verb
+      RunAs`, so Windows asks for administrator rights, to change the firewall (P6). No service or driver is installed.
+    evidence: '[electron-builder.config.cjs L44-47](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/electron-builder.config.cjs#L44-L47);
+      [firewall.js L58-68](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/firewall.js#L58-L68)'
+  P11:
+    verdict: 'No'
+    mark: concern
+    text: 'Mods it downloads are installed without a check against anything their authors published: no hash check in the download and install code. For
+      a friend''s or a server rider''s gear it picks the MXB Mods download that, by the reports of other CoreMX users, gives the file they wear (same SHA-256),
+      installs it like any download, and only afterwards matches the installed files against that SHA-256.'
+    evidence: '`lab/evidence/coremx-1.0.65/search-hash-checks.txt`; [friend-gear.js L69-82](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/friend-gear.js#L69-L82);
+      [paintsync.js L345-348](https://github.com/rare621/Core-MX/blob/0984578c473c7d3dd29dc2522f233df4f35da583/src/lib/paintsync.js#L345-L348)'
+history:
+- date: 10 Dec 2026
+  change: First card, for v1.0.65.
+asked: v9

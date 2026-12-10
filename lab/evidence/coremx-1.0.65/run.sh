@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# CoreMX 1.0.65 (GitHub release v1.0.65, https://github.com/rare621/Core-MX/releases/tag/v1.0.65; MIT source at the tag's
+# commit 0984578c473c7d3dd29dc2522f233df4f35da583). Run it with the folder that holds the release's
+# CoreMX-Setup-1.0.65-x64.exe, CoreMX-server-v34.zip, latest.yml and SHA256SUMS.txt, and a clone of the repository at the
+# tag: lab/evidence/coremx-1.0.65/run.sh <folder> <checkout>. It unpacks the installer with 7-Zip into nsis/, the app
+# archive inside it into app/, the app's code (app.asar) with asar.py into asar/, and the server zip into server/; it
+# downloads the official 7-Zip 26.06 installer once, to compare the bundled 7-Zip with it.
+. "$(dirname "$0")/../ev.sh"
+(cd "$R" && rm -rf nsis app asar server 7zip-official && 7z x -y -onsis CoreMX-Setup-1.0.65-x64.exe >/dev/null \
+  && 7z x -y -oapp 'nsis/$PLUGINSDIR/app-64.7z' >/dev/null && python3 -I "$OUT/../asar.py" app/resources/app.asar asar \
+  && unzip -q CoreMX-server-v34.zip -d server)
+N=app/resources/app.asar.unpacked/src/lib/native
+ev release-hashes "sha256sum CoreMX-Setup-1.0.65-x64.exe CoreMX-server-v34.zip latest.yml SHA256SUMS.txt; echo '== against SHA256SUMS.txt (the files this card covers)'; grep -E 'Setup-1.0.65|server-v34|latest.yml' SHA256SUMS.txt | sha256sum -c; echo '== latest.yml'; cat latest.yml"
+ev inner-hashes "sha256sum app/CoreMX.exe app/resources/app.asar $N/coremx_reader.node $N/linux-x64/coremx_reader.node app/resources/plugin/mxbm_presence.dlo app/resources/7zip/7z.exe app/resources/7zip/7z.dll 'nsis/\$R0/Uninstall CoreMX.exe'; echo '== the same files in the repository at the tag'; cd \"\$SRC\" && sha256sum src/lib/native/coremx_reader.node src/lib/native/linux-x64/coremx_reader.node plugin/mxbm_presence.dlo vendor/7zip/7z.exe vendor/7zip/7z.dll"
+ev signature "for f in CoreMX-Setup-1.0.65-x64.exe 'nsis/\$R0/Uninstall CoreMX.exe' app/CoreMX.exe $N/coremx_reader.node app/resources/plugin/mxbm_presence.dlo app/resources/7zip/7z.exe app/resources/7zip/7z.dll; do printf '%s  ' \"\$f\"; objdump -p \"\$f\" | awk '/Security Directory/ {print \$3, \$4}'; done"
+# The app code in app.asar against the source at the tag, file by file (the release was built on Windows, so its text files
+# end lines with CR LF where the checkout has LF: both comparisons ignore the CR), and each bundled library's version against the lockfile.
+ev asar-vs-source "cd asar && find . -type f -not -path './node_modules/*' | sort | while read -r f; do cmp -s <(tr -d '\\r' < \"\$f\") <(tr -d '\\r' < \"\$SRC/\$f\") && echo \"same \$f\" || echo \"DIFFERS \$f\"; done | sort | uniq -c -w4 | sed -n '1,3p'; find . -type f -not -path './node_modules/*' | sort | while read -r f; do cmp -s <(tr -d '\\r' < \"\$f\") <(tr -d '\\r' < \"\$SRC/\$f\") || echo \"differs: \$f\"; done; echo '== libraries: version in app.asar vs package-lock.json'; for p in node_modules/*/package.json node_modules/@*/*/package.json; do [ -f \"\$p\" ] || continue; n=\${p#node_modules/}; n=\${n%/package.json}; v=\$(python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1]))[\"version\"])' \"\$p\"); l=\$(python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1]))[\"packages\"].get(\"node_modules/\"+sys.argv[2],{}).get(\"version\",\"?\"))' \"\$SRC/package-lock.json\" \"\$n\"); [ \"\$v\" = \"\$l\" ] && echo \"same \$n \$v\" || echo \"DIFFERS \$n \$v lockfile \$l\"; done | sort | awk '{print} /^same/{s++} /^DIFFERS/{d++} END{print s\" same, \"d+0\" differ\"}' | grep -vE '^same '"
+ev server-vs-source "diff -rq --strip-trailing-cr server \"\$SRC/server\" && echo 'server zip = server/ at the tag'; ls server"
+ev 7zip-compare "curl -sSL -o \$W/7z2606-x64.exe https://www.7-zip.org/a/7z2606-x64.exe && sha256sum \$W/7z2606-x64.exe && 7z x -y -o\$W/7zo \$W/7z2606-x64.exe 7z.exe 7z.dll >/dev/null && sha256sum \$W/7zo/7z.exe \$W/7zo/7z.dll app/resources/7zip/7z.exe app/resources/7zip/7z.dll | sed \"s#\$W/##\""
+ev search-server-startup "cd \"\$SRC\" && git grep -nE 'createServer|\\.listen\\(' v1.0.65 -- main.js preload.js src; echo '== startup'; git grep -nE 'openAtLogin|setLoginItemSettings' v1.0.65 -- main.js preload.js src; echo '(end)'"
+ev search-money "cd \"\$SRC\" && git grep -niE 'donat|ko-?fi|patreon|paypal|buymeacoffee' v1.0.65 -- main.js src README.md; echo '== payment words'; git grep -nicE 'premium|subscription|purchase|checkout' v1.0.65 -- main.js src"
+ev search-hash-checks "cd \"\$SRC\" && git grep -nE \"createHash\\('sha|sha256|sha512\" v1.0.65 -- src/lib/downloader.js src/lib/installer.js src/lib/site.js src/lib/friend-gear.js main.js | head -40"
+ev git-log "cd \"\$SRC\" && git log --format='%H %cs %s' v1.0.64..v1.0.65; echo; git tag -l 'v1.0.5*' 'v1.0.6*' | sort -V | while read t; do echo \"\$t \$(git rev-list -n1 \$t)\"; done; echo; git log --format='%H %cs %s' -1 v1.0.65 -- src/lib/native/coremx_reader.node; git log --format='%H %cs %s' -1 v1.0.65 -- src/lib/native/linux-x64/coremx_reader.node"
