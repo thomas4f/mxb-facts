@@ -27,7 +27,7 @@ header:
     with `objdump -p`; compared the bundled 7-Zip with the official 26.06 download; every command is in `lab/evidence/coremx-1.0.65/run.sh`. The plugin
     ran in the real game (the MX Bikes demo) under Wine, in a sandbox with no network and only the run folder in view (`lab/sandbox.sh`), not on Windows
     on a real GPU; the app was started the same way, offline, under Wine 11.23, and showed its welcome screen (`lab/results/coremx-1.0.65/app-wine/`). VirusTotal:
-    not looked up (see Limits); nothing uploaded.'
+    hash lookups and uploads of the downloads it lacked by the "VirusTotal lookup" workflow on this card''s pull request (P1).'
 files:
 - name: CoreMX-Setup-1.0.65-x64.exe
   sha256: 6aeaac320e00a7ca30961d9c7011c2d07afb9efa9f23cbeb79b23933296312a6
@@ -78,7 +78,7 @@ files:
 files_note: None of the program files is code-signed (`lab/evidence/coremx-1.0.65/signature.txt`). The hashes match the release's own `SHA256SUMS.txt`,
   which comes from the same place as the files (`lab/evidence/coremx-1.0.65/release-hashes.txt`, `lab/evidence/coremx-1.0.65/inner-hashes.txt`).
 key:
-  K1: Not checked. The analysis found no signs of malware (P9); the VirusTotal lookup is still open (P1)
+  K1: No malware found. Its source was read, and no engine flags any of its downloads; the program files inside the installer aren't on VirusTotal
   K2: Asks first. It installs an update only when you click; the hash it checks comes from the same release as the file
   K3: Only when you ask. Fix & clean, installs and Allow MX Bikes (firewall) change things when you click
   K4: Not by default. Nothing about you is sent until you choose Sign in with Steam; then your Steam ID, your PC's name, presence, laps and gear list go to its service
@@ -234,9 +234,6 @@ sections:
 - title: Limits of this analysis
   blocks:
   - limits:
-    - text: 'The release files weren''t looked up on VirusTotal: this cloud session couldn''t reach the VirusTotal API. Nothing was uploaded.'
-      questions:
-      - P1
     - text: How it opens protected content is withheld (rule 9).
       questions: []
     - text: Which locked gear opens was tested on both builds of the compiled reader alone, offline, with test files and Steam IDs given to it directly;
@@ -269,9 +266,23 @@ sections:
       - C1
 answers:
   P1:
-    verdict: Not checked
-    text: 'The release files weren''t looked up on VirusTotal: this cloud session couldn''t reach the VirusTotal API. Nothing was uploaded.'
-    evidence: '`lab/evidence/coremx-1.0.65/release-hashes.txt`.'
+    verdict: 'No'
+    mark: good
+    text: >-
+      No engine flagged `CoreMX-Setup-1.0.65-x64.exe` (of 62), `CoreMX-server-v34.zip` (of 64), `latest.yml` (of 61), `SHA256SUMS.txt` (of 61),
+      `CoreMX-1.0.65-x86_64.AppImage` (of 64) or `CoreMX-1.0.65-x64.tar.gz` (of 60), all scanned on 10 Dec 2026, nor the bundled `7z.exe` (of 68) and
+      `7z.dll` (of 69). The installer, server zip, `latest.yml`, `SHA256SUMS.txt`, AppImage and tar.gz weren't on VirusTotal, so the "VirusTotal
+      lookup" workflow uploaded them from the GitHub release on 10 Dec 2026. `CoreMX.exe`, `app.asar`, both `coremx_reader.node` files and
+      `mxbm_presence.dlo`, which players get only inside the installer, aren't on VirusTotal. Hash lookups on 10 Dec 2026.
+    evidence: >-
+      [CoreMX-Setup-1.0.65-x64.exe](https://www.virustotal.com/gui/file/6aeaac320e00a7ca30961d9c7011c2d07afb9efa9f23cbeb79b23933296312a6),
+      [CoreMX-server-v34.zip](https://www.virustotal.com/gui/file/838a79585d332898ae768b1ae1362c9fa911b346cb26aa67e1ec15a453469c52),
+      [latest.yml](https://www.virustotal.com/gui/file/e4107c37821f95d14b83d97b99964f74941655948e3f2412da447ce2e94ea3b2),
+      [SHA256SUMS.txt](https://www.virustotal.com/gui/file/d869e624a913f2774a08a2d7eb719728388de11fc435256ced53a9280d8cd901),
+      [CoreMX-1.0.65-x86_64.AppImage](https://www.virustotal.com/gui/file/5b96b80ca73521c2c528db5572a83978a596d78cc6541d6054632e26b920bb2e),
+      [CoreMX-1.0.65-x64.tar.gz](https://www.virustotal.com/gui/file/53b97fff76fef6260b2a78d941fa5c7f896b49556401790cf44d0bb177f3793f),
+      [7z.exe](https://www.virustotal.com/gui/file/dc0493429fe28136fcb177a0e77c9875cbb3b0bff5f2f8eeba4df302e98cef76),
+      [7z.dll](https://www.virustotal.com/gui/file/500db9eb17f3c21b729ba41dd02ecfe1823da05028c7e4ba129084cc74cc364e).
   P2:
     verdict: 'No'
     mark: good
