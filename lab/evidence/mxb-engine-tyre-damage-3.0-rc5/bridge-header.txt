@@ -1,0 +1,124 @@
+$ grep -v '^\s*$' MXB_Engine_Tyre_Damage_3.0_RC5/pont_bridge/mxb_engine_damage_bridge.h | cat -n
+     1	/* ============================================================================
+     2	 * mxb_engine_damage_bridge.h - MXB Engine & Tyre Damage bridge (version 1)
+     3	 * by cross6200 - this header is free to use (MIT licence, see the end).
+     4	 *
+     5	 * MXB Engine & Tyre Damage (2.1 and later) publishes the mechanical state of
+     6	 * YOUR bike in a small read-only shared memory block, so other plugins
+     7	 * (visual damage, ragdoll, stream overlay...) can react to it.
+     8	 * Nothing leaves the PC: it is local memory of the current Windows session.
+     9	 *
+    10	 * How to read it (C or C++, Windows):
+    11	 *
+    12	 *   HANDLE h = OpenFileMappingA(FILE_MAP_READ, FALSE, MXED_BRIDGE_NAME);
+    13	 *   const MXED_Bridge* b = h ? (const MXED_Bridge*)MapViewOfFile(h, FILE_MAP_READ, 0, 0, sizeof(MXED_Bridge)) : NULL;
+    14	 *   MXED_Bridge copy;
+    15	 *   if (b && mxed_bridge_read(b, &copy)) { ... use copy ... }
+    16	 *   // at the end: UnmapViewOfFile(b); CloseHandle(h);
+    17	 *
+    18	 * The block exists while MX Bikes runs with the plugin. Open it again if it is
+    19	 * not there yet (the plugin starts after yours, for example).
+    20	 * Event counters only go up: compare them with your previous copy to see that
+    21	 * something just happened (a crash, a flat, a repair...).
+    22	 * ==========================================================================*/
+    23	#ifndef MXB_ENGINE_DAMAGE_BRIDGE_H
+    24	#define MXB_ENGINE_DAMAGE_BRIDGE_H
+    25	#include <stdint.h>
+    26	#include <string.h>
+    27	#define MXED_BRIDGE_NAME    "Local\\MXB_Engine_Damage_Bridge_v1"
+    28	#define MXED_BRIDGE_MAGIC   0x4445584Du   /* "MXED" */
+    29	#define MXED_BRIDGE_VERSION 1u
+    30	/* flags */
+    31	#define MXED_FLAG_ACTIVE    1u   /* damage is on */
+    32	#define MXED_FLAG_ON_TRACK  2u   /* the rider is on track (not in the pits / menus) */
+    33	#define MXED_FLAG_RUNNING   4u   /* the simulation runs (not paused) */
+    34	#define MXED_FLAG_ECONOMY   8u   /* paid parts (workshop) */
+    35	#pragma pack(push, 4)
+    36	typedef struct {
+    37		uint32_t magic;            /* MXED_BRIDGE_MAGIC */
+    38		uint32_t version;          /* MXED_BRIDGE_VERSION */
+    39		uint32_t size;             /* sizeof(MXED_Bridge) written by the plugin */
+    40		volatile uint32_t sequence;/* odd while the plugin is writing: use mxed_bridge_read */
+    41		uint32_t flags;            /* MXED_FLAG_* */
+    42		float    gameTime;         /* session time of the last update, s */
+    43		/* Wear in % (0 = new, 100 = worn out / broken) */
+    44		float    engineWear;
+    45		float    tyreWear[2];      /* 0 = front, 1 = rear */
+    46		float    brakeWear;
+    47		float    clutchWear;
+    48		float    chainWear;
+    49		float    radiatorLeak[2];  /* 2.1: radiator damage, 0 = left, 1 = right */
+    50		float    brakeHeat;        /* 0..1 (hot above 0.5) */
+    51		float    clutchHeat;       /* 0..1 (hot above 0.6) */
+    52		float    handlebarBend;    /* 2.1: steering offset, -0.08..0.08 (stick fraction, sign = side) */
+    53		float    goggleMud;        /* 2.1: 0..1, part of the goggles covered */
+    54		int32_t  engineBlown;
+    55		int32_t  misfiring;        /* a misfire (power cut) right now */
+    56		int32_t  flat[2];
+    57		int32_t  chainBroken;
+    58		int32_t  goggleCracks;     /* 0..3 */
+    59		int32_t  serviceDue;
+    60		/* Effect on the controls (what the plugin does to the pad) */
+    61		float    throttleFactor;   /* 0..1 */
+    62		float    brakeFactor;      /* 0..1 */
+    63		float    steerOffset;      /* flat tyre + bent bar */
+    64		float    ridingHours;
+    65		float    lastLandingImpact;/* m/s, suspension speed of the last landing */
+    66		int32_t  credits;          /* workshop credits (economy) */
+    67		/* Event counters (only go up while MX Bikes runs) */
+    68		uint32_t crashCount;
+    69		uint32_t landingCount;
+    70		uint32_t flatCount;
+    71		uint32_t engineBlowCount;
+    72		uint32_t chainBreakCount;
+    73		uint32_t radiatorHitCount;
+    74		uint32_t handlebarBendCount;
+    75		uint32_t repairCount;      /* any repair (key, pits, workshop) */
+    76		char     bikeName[100];
+    77		/* Added in 3.0 beta 3.1 (taken from the reserved area: size and version unchanged) */
+    78		float    airFilterClog;    /* 0..100 % */
+    79		float    forkSealWear;     /* 0..100 %, the seals leak from 60 % */
+    80		int32_t  lastRacePlace;    /* finishing position of the last race (0 = none yet) */
+    81		int32_t  lastRaceEntrants; /* riders classified in that race */
+    82		/* Added in 3.0 beta 3.2 (reserved area, size and version unchanged) */
+    83		float    rimBend[2];       /* 0..100 %, 0 = front, 1 = rear */
+    84		float    coolantLevel;     /* 0..100 % */
+    85		float    exhaustDamage;    /* 0..100 % */
+    86		float    engineTempEstimated; /* deg C: game temperature + coolant loss (estimate) */
+    87		/* Added in 3.0 beta 3.4 (reserved area, size and version unchanged).
+    88		   The game's own fuel level is in its telemetry; these are the mod's estimates. */
+    89		float    fuelRangeMinutes; /* estimated range at the current consumption, -1 = unknown */
+    90		float    fuelPerHour;      /* liters per hour of riding (measured from the game's fuel level) */
+    91		float    engineOilLife;    /* 4-stroke oil, 100 = fresh, 0 = change due */
+    92		char     reserved[16];
+    93	} MXED_Bridge;
+    94	#pragma pack(pop)
+    95	#if defined(_MSC_VER) && !defined(__clang__)
+    96	#  include <intrin.h>
+    97	#  define MXED_FENCE() do { _ReadWriteBarrier(); _mm_mfence(); } while (0)
+    98	#else
+    99	#  define MXED_FENCE() __sync_synchronize()
+   100	#endif
+   101	/* Consistent copy of the block. Returns 1 if valid, 0 otherwise. */
+   102	static inline int mxed_bridge_read(const MXED_Bridge* src, MXED_Bridge* dst)
+   103	{
+   104		int essai;
+   105		if (!src || !dst) return 0;
+   106		for (essai = 0; essai < 8; ++essai) {
+   107			const uint32_t s1 = src->sequence;
+   108			if (s1 & 1u) continue;
+   109			MXED_FENCE();
+   110			memcpy(dst, (const void*)src, sizeof(*dst));
+   111			MXED_FENCE();
+   112			if (src->sequence == s1)
+   113				return dst->magic == MXED_BRIDGE_MAGIC && dst->version == MXED_BRIDGE_VERSION;
+   114		}
+   115		return 0;
+   116	}
+   117	/* MIT License - Copyright (c) 2026 cross6200
+   118	 * Permission is hereby granted, free of charge, to any person obtaining a copy of this header file,
+   119	 * to deal in it without restriction, including the rights to use, copy, modify, merge, publish,
+   120	 * distribute, sublicense, and/or sell copies, subject to keeping this notice.
+   121	 * THE FILE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. */
+   122	#endif
+(exit 0)

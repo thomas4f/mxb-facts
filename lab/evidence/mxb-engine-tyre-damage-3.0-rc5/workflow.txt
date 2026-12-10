@@ -1,0 +1,82 @@
+$ cat -n $SRC/.github/workflows/release.yml
+     1	name: build
+     2	
+     3	on:
+     4	  push:
+     5	    branches: [main]
+     6	    tags: ['v*']
+     7	  release:
+     8	    types: [published]
+     9	  pull_request:
+    10	
+    11	permissions:
+    12	  contents: read
+    13	
+    14	jobs:
+    15	  build:
+    16	    runs-on: ubuntu-24.04
+    17	    permissions:
+    18	      contents: write        # create the GitHub release (tags only)
+    19	      id-token: write        # build provenance attestation
+    20	      attestations: write
+    21	    steps:
+    22	      - uses: actions/checkout@v4
+    23	
+    24	      - name: Install the compilers
+    25	        run: |
+    26	          sudo apt-get update
+    27	          sudo apt-get install -y --no-install-recommends cmake g++ python3 \
+    28	            g++-mingw-w64-x86-64-posix gcc-mingw-w64-x86-64-posix binutils-mingw-w64-x86-64
+    29	          x86_64-w64-mingw32-g++-posix --version | head -1
+    30	          dpkg -l | grep mingw-w64 | awk '{print $2, $3}'
+    31	
+    32	      - name: Version
+    33	        id: v
+    34	        run: |
+    35	          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+    36	            V="${GITHUB_REF_NAME#v}"; V="${V//-rc/ RC}"; V="${V//-/ }"
+    37	          else
+    38	            V="dev"
+    39	          fi
+    40	          echo "version=$V" >> "$GITHUB_OUTPUT"
+    41	
+    42	      - name: Translations, tests, plugins, zip
+    43	        run: scripts/compiler.sh "${{ steps.v.outputs.version }}"
+    44	
+    45	      - name: Hashes
+    46	        run: |
+    47	          cd build-win && sha256sum mxb_engine_damage.dlo mxb_engine_damage.dli | tee ../dist/plugins.sha256
+    48	          cd ../dist && sha256sum *.zip | tee -a plugins.sha256
+    49	
+    50	      - uses: actions/upload-artifact@v4
+    51	        with:
+    52	          name: mxb-engine-tyre-damage
+    53	          path: |
+    54	            dist/*.zip
+    55	            dist/plugins.sha256
+    56	            build-win/mxb_engine_damage.dlo
+    57	            build-win/mxb_engine_damage.dli
+    58	
+    59	      - name: Build provenance attestation
+    60	        if: startsWith(github.ref, 'refs/tags/v')
+    61	        uses: actions/attest-build-provenance@v2
+    62	        with:
+    63	          subject-path: |
+    64	            dist/*.zip
+    65	            build-win/mxb_engine_damage.dlo
+    66	            build-win/mxb_engine_damage.dli
+    67	
+    68	      - name: GitHub release
+    69	        if: startsWith(github.ref, 'refs/tags/v')
+    70	        env:
+    71	          GH_TOKEN: ${{ github.token }}
+    72	        run: |
+    73	          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+    74	            gh release upload "$GITHUB_REF_NAME" dist/*.zip dist/plugins.sha256 --clobber
+    75	            exit 0
+    76	          fi
+    77	          gh release create "$GITHUB_REF_NAME" dist/*.zip dist/plugins.sha256 \
+    78	            --title "MXB Engine & Tyre Damage ${{ steps.v.outputs.version }}" \
+    79	            --notes "Built by GitHub Actions from tag $GITHUB_REF_NAME (commit $GITHUB_SHA). SHA-256 in plugins.sha256. Verify: gh attestation verify <file> --repo $GITHUB_REPOSITORY" \
+    80	            ${{ contains(github.ref_name, 'rc') && '--prerelease' || '' }}
+(exit 0)
