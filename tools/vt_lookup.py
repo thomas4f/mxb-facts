@@ -40,6 +40,8 @@ import time
 import urllib.error
 import urllib.request
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # vt_release.py sits beside this file; -I leaves it off the path
+
 API = 'https://www.virustotal.com/api/v3/files/'
 GUI = 'https://www.virustotal.com/gui/file/'
 WAIT = 15
