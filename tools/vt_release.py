@@ -13,10 +13,13 @@ vt/results.json (tools/vt_lookup.py --from). The two are separate steps, so the 
 
 With --upload, each file players download (the release files themselves, not what they unpack to) that VirusTotal has no
 record of is uploaded from <release folder>, after its SHA-256 is checked against release.json again, then looked up again
-once VirusTotal has scanned it. The workflow passes --upload only when the plan's licence read says analysis is allowed
-(rule 6) and the run's "upload" input is on. Uploads never hold the run up: a scan that hasn't finished after
+once VirusTotal has scanned it. The workflow passes --upload only when the plan's licence read is "allows" (rule 6).
+tools/vt_lookup.py --upload does the same for cards that already exist (upload_cards): it takes each missing download
+from a public place the tool publishes it, and only for a card without a "Licence clause" row. Both go through
+upload_missing, so there is one way to upload. Uploads never hold the run up: a scan that hasn't finished after
 SCAN_WAIT seconds is recorded as not on VirusTotal, with the upload date and "pending", and a failed upload is recorded
-the same way with its error. Files over MAX_UPLOAD bytes aren't uploaded; over 32 MB they go to an upload URL.
+the same way with its error. Files over MAX_UPLOAD bytes aren't uploaded; over 32 MB they go to an upload URL. At most
+MAX_UPLOADS files are uploaded in one run, to stay inside the public API's 500 requests a day.
 
 The public API allows 4 lookups a minute, so the downloaded files come first, then program files, then the rest
 (shallowest folder first), and at most MAX_HASHES are looked up; the rest are listed as not looked up.
@@ -32,11 +35,13 @@ import urllib.error
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # vt_lookup.py sits beside this file
+import fetch_release  # noqa: E402
 import vt_lookup  # noqa: E402
 
 MAX_HASHES = 40
 MAX_UPLOAD = 650 * 1024 ** 2  # VirusTotal's limit for one file
 DIRECT_UPLOAD = 32 * 1024 ** 2  # larger files go to the URL /files/upload_url gives
+MAX_UPLOADS = 10  # each costs about four requests: the upload, a check of its scan or two, the lookup after it
 SCAN_WAIT = 15 * 60  # how long the uploads' scans are waited for, all together
 POLL = 60  # seconds between two checks of a scan (4 requests a minute in all)
 MAX_DEPTH = 3
@@ -115,7 +120,9 @@ def lookup_release(hashes_path, out_path, upload_from=None):
     order = sorted(found, key=lambda h: (found[h]['depth'] > 0, not found[h]['program'], found[h]['name'].count('/'), found[h]['name']))
     results = vt_lookup.lookup_all(key, order[:MAX_HASHES])
     if upload_from:
-        results.update(upload_missing(key, upload_from, {h: r for h, r in results.items() if r.get('found') is False and found[h]['depth'] == 0}))
+        files = {f['sha256']: os.path.join(upload_from, os.path.basename(f['name'])) for f in json.load(open(os.path.join(upload_from, 'release.json')))}
+        missing = [h for h, r in results.items() if r.get('found') is False and found[h]['depth'] == 0]
+        results.update(upload_missing(key, {h: files.get(h) for h in missing}))
     today, url = time.strftime('%Y-%m-%d', time.gmtime()), vt_lookup.run_url()
     out = {}
     for h in order:
@@ -160,15 +167,20 @@ def upload(key, path):
     return request(key, url, body, 'multipart/form-data; boundary=' + boundary)['data']['id']
 
 
-def upload_missing(key, folder, missing):
-    """Uploads the downloaded files in <missing> (by hash) and looks each up again once it is scanned, waiting at most
-    SCAN_WAIT seconds for all of them. Returns {hash: result}, each with 'uploaded' (the date) and, while its scan isn't
-    finished, 'pending'; a failed upload keeps 'found': False with 'upload_error'."""
-    files = {f['sha256']: os.path.join(folder, os.path.basename(f['name'])) for f in json.load(open(os.path.join(folder, 'release.json')))}
+def upload_missing(key, paths):
+    """Uploads the downloaded files in <paths> ({hash: path, or None when no public copy was found}) and looks each up
+    again once it is scanned, waiting at most SCAN_WAIT seconds for all of them. Returns {hash: result}, each with
+    'uploaded' (the date) and, while its scan isn't finished, 'pending'; a file not uploaded keeps 'found': False with
+    'upload_error'."""
     today, out, analyses = time.strftime('%Y-%m-%d', time.gmtime()), {}, {}
-    for h in missing:
-        p = files.get(h)
-        if not p or not os.path.isfile(p) or sha256(p) != h:
+    for h, p in paths.items():
+        if len(analyses) >= MAX_UPLOADS:
+            out[h] = {'found': False, 'upload_error': 'not uploaded yet: over %d uploads in this run' % MAX_UPLOADS}
+            continue
+        if not p:
+            out[h] = {'found': False, 'upload_error': 'not uploaded: no public download of this file was found'}
+            continue
+        if not os.path.isfile(p) or sha256(p) != h:
             out[h] = {'found': False, 'upload_error': "not uploaded: the downloaded file doesn't match its SHA-256"}
             continue
         if os.path.getsize(p) > MAX_UPLOAD:
@@ -198,6 +210,82 @@ def upload_missing(key, folder, missing):
             time.sleep(vt_lookup.WAIT)
     for h in analyses:
         print('%s  uploaded; its scan wasn\'t finished after %d minutes' % (h, SCAN_WAIT // 60))
+    return out
+
+
+def card_slug(card_path):
+    """The tool a card belongs to, from registry/tools.json beside its cards/ folder."""
+    root = os.path.dirname(os.path.dirname(os.path.abspath(card_path)))
+    name = os.path.basename(card_path)
+    reg = json.load(open(os.path.join(root, 'registry', 'tools.json')))
+    return root, next((slug for slug, t in reg.items() if name in t.get('cards', [])), None)
+
+
+def why_not_upload(card):
+    """None when a card's downloads may be uploaded, else why not. A card with a "Licence clause" row is one whose
+    licence forbids analysis (rule 6), run-only included: VirusTotal runs, unpacks and shares what it gets."""
+    if 'Licence clause' in card.get('header', {}):
+        return 'not uploaded: its licence forbids analysis (rule 6)'
+    return None
+
+
+def public_links(root, slug, h):
+    """Where the tool publishes the file with SHA-256 <h>: the places registry/releases.json records, then its GitHub
+    releases (GitHub keeps each file's SHA-256). Nothing sent to us privately is ever among them."""
+    links = []
+    rel = json.load(open(os.path.join(root, 'registry', 'releases.json')))['tools'].get(slug, {})
+    for place in rel.values():
+        for f in (place.get('files') or []) if isinstance(place, dict) else []:
+            if (f.get('sha256') or '').lower() == h and f.get('url'):
+                links.append(f['url'])
+    repo = json.load(open(os.path.join(root, 'registry', 'tools.json')))[slug].get('github')
+    if repo:
+        headers = {'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28'}
+        for page in (1, 2, 3):
+            try:
+                with urllib.request.urlopen(urllib.request.Request(
+                        'https://api.github.com/repos/%s/releases?per_page=100&page=%d' % (repo, page), headers=headers), timeout=60) as r:
+                    releases = json.load(r)
+            except (urllib.error.URLError, TimeoutError, ValueError):
+                break
+            links += [a['browser_download_url'] for x in releases for a in x.get('assets', []) if a.get('digest') == 'sha256:' + h]
+            if len(releases) < 100:
+                break
+    return list(dict.fromkeys(links))
+
+
+def upload_cards(key, card_paths, results, folder):
+    """For tools/vt_lookup.py --upload: each file players download (a card's files without "inside") that the lookups
+    in <results> found nowhere on VirusTotal is downloaded again from a public place the tool publishes it, checked
+    against its SHA-256 and uploaded with upload_missing, unless the card's licence rules it out. Returns {hash: result}."""
+    import yaml
+    paths, out = {}, {}
+    for card_path in card_paths:
+        card = yaml.safe_load(open(card_path, encoding='utf-8'))
+        root, slug = card_slug(card_path)
+        for f in card.get('files', []):
+            h = str(f.get('sha256', '')).lower()
+            if f.get('inside') or results.get(h, {}).get('found') is not False or h in paths or h in out:
+                continue
+            why = why_not_upload(card) or (None if slug else 'not uploaded: the card is in no tool of registry/tools.json')
+            if why:
+                out[h] = {'found': False, 'upload_error': why}
+                continue
+            paths[h] = None
+            for link in public_links(root, slug, h):
+                into = os.path.join(folder, h)
+                os.makedirs(into, exist_ok=True)
+                try:
+                    p, got = fetch_release.fetch(link, into)
+                except (AssertionError, urllib.error.URLError, TimeoutError, OSError, ValueError, ImportError) as e:
+                    print('%s  %s: %s' % (h, link, e))
+                    continue
+                if got == h:
+                    paths[h] = p
+                    break
+    # Programs and archives first, so the run's MAX_UPLOADS go to what can carry malware rather than signatures or feeds.
+    first = PROGRAMS + ('.zip', '.7z', '.rar', '.gz', '.pkz')
+    out.update(upload_missing(key, dict(sorted(paths.items(), key=lambda x: not (x[1] or '').lower().endswith(first)))))
     return out
 
 

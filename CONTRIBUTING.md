@@ -21,11 +21,11 @@ All three run in CI on every pull request, with the corrections check.
 
 ## VirusTotal
 
-`tools/vt_lookup.py` looks up file hashes only; it never uploads. The "Analyse a tool" run uploads the downloaded release files VirusTotal has no record of, within the limits in `CLAUDE.md`, "VirusTotal". It needs your own key in the `VT_API_KEY` environment variable (`--card <file>` for one card, `--all` for every card).
+`tools/vt_lookup.py` looks up file hashes; with `--upload <folder>` it also uploads the downloads VirusTotal has no record of, within the limits in `CLAUDE.md`, "VirusTotal" (the workflows use it; run by hand, it uploads under your own key, so leave it off unless you mean to). The "Analyse a tool" run uploads the same way. It needs your own key in the `VT_API_KEY` environment variable (`--card <file>` for one card, `--all` for every card).
 
-The "VirusTotal lookup" workflow does this with the repository secret. It runs only when the maintainer starts it by hand:
+The "VirusTotal lookup" workflow does this with the repository secret, and uploads unless its `upload` input is turned off. It runs only when the maintainer starts it by hand:
 
-- With `pr`, it looks up the hashes of the cards that pull request adds or changes and posts the results as a comment on it (one comment, updated on each run). Pull requests from forks are skipped.
+- With `pr`, it looks up the hashes of the cards that pull request adds or changes, writes the results to `vt/results.json` on the pull request's branch, starts "Check cards" there and posts the results as a comment on it (one comment, updated on each run). Pull requests from forks are skipped.
 - With `tool` (pick `all` or one tool from the dropdown, which the build keeps in step with `registry/tools.json`), it looks up that tool's cards, writes the results to `vt/results.json` and commits it to `main`. Each entry has the counts, the engines that flagged the file, the scan date, the lookup date, the permalink and the run that looked it up.
 
 How a result is quoted on a card (P1) is in [`rules/questions.md`](rules/questions.md).
