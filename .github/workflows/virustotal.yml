@@ -1,8 +1,11 @@
 name: VirusTotal lookup
-# Looks up the SHA-256 hashes of the cards' files (tools/vt_lookup.py). It never uploads files; "Analyse a tool" uploads
-# the release files VirusTotal has no record of, or the maintainer by hand (CLAUDE.md, "VirusTotal"). Needs the repository secret VT_API_KEY. By hand only, to save runner minutes:
-# - with "pr": looks up the cards that pull request adds or changes and posts the results as one comment on it (updated on
-#   each run); pull requests from forks are skipped;
+# Looks up the SHA-256 hashes of the cards' files (tools/vt_lookup.py) and, with "upload" on (the default), uploads each
+# file players download that VirusTotal has no record of, unless the card has a "Licence clause" row (rule 6), from a
+# public place the tool publishes it, then waits up to 15 minutes for the scans (tools/vt_release.py, the same code
+# "Analyse a tool" uploads with; CLAUDE.md, "VirusTotal"). Needs the repository secret VT_API_KEY. By hand only:
+# - with "pr": looks up the cards that pull request adds or changes, writes the results to vt/results.json on its branch,
+#   starts "Check cards" there and posts the results as one comment on it (updated on each run); pull requests from forks
+#   are skipped;
 # - otherwise, with "tool": looks up that tool's cards (or all), writes the results to vt/results.json and commits it to main.
 on:
   workflow_dispatch:
@@ -84,8 +87,12 @@ on:
           - tyre-changer
           # tools:end
       pr:
-        description: "Pull request number: look up the cards it adds or changes and comment there (leave empty otherwise)"
+        description: "Pull request number: look up the cards it adds or changes, write the results to its branch and comment there (leave empty otherwise)"
         default: ""
+      upload:
+        description: "Upload the downloads VirusTotal has no record of (never for a card whose licence forbids analysis)"
+        type: boolean
+        default: true
 permissions:
   contents: read
 
@@ -93,32 +100,44 @@ jobs:
   pull-request:
     if: inputs.pr != ''
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     permissions:
-      contents: read
+      contents: write
       pull-requests: write
+      actions: write
     concurrency: vt-lookup-pr-${{ inputs.pr }}
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       PR: ${{ inputs.pr }}
     steps:
+      - name: Read the pull request
+        id: pr
+        run: |
+          read -r base head cross < <(gh pr view "$PR" --json baseRefName,headRefName,isCrossRepository -q '"\(.baseRefName) \(.headRefName) \(.isCrossRepository)"')
+          if [ "$cross" = "true" ]; then echo "Pull request from a fork: skipped."; exit 0; fi
+          { echo "base=$base"; echo "head=$head"; } >> "$GITHUB_OUTPUT"
       # The lookup script comes from the branch the run starts on (never the pull request's code, since it runs with the key);
-      # the cards from the pull request.
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      # the cards from the pull request's branch, which gets the results. Nothing from the pull request is run.
+      - if: steps.pr.outputs.head != ''
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - if: steps.pr.outputs.head != ''
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          ref: refs/pull/${{ inputs.pr }}/head
+          ref: ${{ steps.pr.outputs.head }}
           path: pr
           fetch-depth: 0
       # Only cards whose files are new or changed, or whose P1 is still Not checked: a card edited only in its text (a history
       # row, an answer) has hashes that were already looked up, and each lookup waits 15 s for VirusTotal's rate limit.
       - name: Find the cards the pull request adds, changes the files of, or leaves with P1 Not checked
+        if: steps.pr.outputs.head != ''
         id: cards
+        env:
+          BASE: ${{ steps.pr.outputs.base }}
         run: |
-          read -r base cross < <(gh pr view "$PR" --json baseRefName,isCrossRepository -q '"\(.baseRefName) \(.isCrossRepository)"')
-          if [ "$cross" = "true" ]; then echo "Pull request from a fork: skipped."; exit 0; fi
           cd pr
-          git fetch -q origin "$base"
+          git fetch -q origin "$BASE"
           mb=$(git merge-base FETCH_HEAD HEAD)
           cards=$(git diff --name-only --diff-filter=AM "$mb" HEAD -- 'cards/*.yaml' | python3 -I -c '
           import re, subprocess, sys
@@ -131,14 +150,33 @@ jobs:
           ' "$mb" | tr '\n' ' ')
           echo "Cards: ${cards:-none}"
           echo "list=$cards" >> "$GITHUB_OUTPUT"
-      - name: Look up the hashes
+      - if: steps.cards.outputs.list != ''
+        run: pip install -q -r requirements.txt cryptography==44.0.2  # pyyaml for the cards, cryptography for MEGA downloads
+      - name: Look up the hashes, and upload the downloads VirusTotal has no record of
         if: steps.cards.outputs.list != ''
         env:
           VT_API_KEY: ${{ secrets.VT_API_KEY }}
           CARDS: ${{ steps.cards.outputs.list }}
+          UPLOAD: ${{ inputs.upload }}
         run: |
           read -r -a cards <<< "$CARDS"
-          python3 -I tools/vt_lookup.py --markdown "$RUNNER_TEMP/vt.md" --card "${cards[@]}"
+          if [ "$UPLOAD" = true ]; then up=(--upload "$RUNNER_TEMP/vt-files"); else up=(); fi
+          python3 -I tools/vt_lookup.py --json pr/vt/results.json --markdown "$RUNNER_TEMP/vt.md" "${up[@]}" --card "${cards[@]}"
+      # The workflow's own token starts no other workflow, so "Check cards" is started by hand on the branch, as
+      # "Analyse a tool" does; the build then says whether P1 still fits the results.
+      - name: Commit vt/results.json to the pull request's branch
+        if: ${{ !cancelled() && steps.cards.outputs.list != '' }}
+        env:
+          HEAD: ${{ steps.pr.outputs.head }}
+        run: |
+          cd pr
+          git add vt/results.json 2>/dev/null || exit 0
+          git diff --cached --quiet && { echo "No change"; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Update VirusTotal lookups (vt/results.json)"
+          for i in 1 2 3; do git pull -q --rebase origin "$HEAD" && git push -q origin "HEAD:$HEAD" && break; sleep 5; done
+          gh workflow run check.yml --ref "$HEAD"
       - name: Post or update the pull request comment
         if: ${{ !cancelled() && steps.cards.outputs.list != '' }}
         run: |
@@ -155,6 +193,7 @@ jobs:
   main:
     if: inputs.pr == ''
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     permissions:
       contents: write
     concurrency: vt-lookup-main
@@ -172,14 +211,18 @@ jobs:
           fi
           echo "Arguments: ${args:-none}"
           echo "args=$args" >> "$GITHUB_OUTPUT"
-      - name: Look up the hashes
+      - if: steps.cards.outputs.args != ''
+        run: pip install -q -r requirements.txt cryptography==44.0.2  # pyyaml for the cards, cryptography for MEGA downloads
+      - name: Look up the hashes, and upload the downloads VirusTotal has no record of
         if: steps.cards.outputs.args != ''
         env:
           VT_API_KEY: ${{ secrets.VT_API_KEY }}
           ARGS: ${{ steps.cards.outputs.args }}
+          UPLOAD: ${{ inputs.upload }}
         run: |
           read -r -a args <<< "$ARGS"
-          python3 -I tools/vt_lookup.py --json vt/results.json --markdown "$RUNNER_TEMP/vt.md" "${args[@]}"
+          if [ "$UPLOAD" = true ]; then up=(--upload "$RUNNER_TEMP/vt-files"); else up=(); fi
+          python3 -I tools/vt_lookup.py --json vt/results.json --markdown "$RUNNER_TEMP/vt.md" "${up[@]}" "${args[@]}"
       - name: Commit vt/results.json if changed
         if: ${{ !cancelled() && steps.cards.outputs.args != '' }}
         run: |

@@ -1,9 +1,11 @@
-"""Look up release files on VirusTotal by SHA-256. This script never uploads anything.
+"""Look up release files on VirusTotal by SHA-256, and with --upload, upload the downloads it has no record of.
 
 A hash lookup only reads results that already exist; a file VirusTotal has never seen comes
-back as "not found". Such a file is uploaded by the "Analyse a tool" run (tools/vt_release.py),
-or by hand by the maintainer, and only when it is a publicly released file of a tool whose
-licence allows analysis (CLAUDE.md, "VirusTotal"). An entry keeps the date it was uploaded.
+back as "not found". Without --upload nothing is uploaded. With it, each card's downloads that
+came back "not found" are uploaded, when the card has no "Licence clause" row (rule 6), from a
+public place the tool publishes them, through tools/vt_release.py (upload_cards), the same
+code the "Analyse a tool" run uploads with (CLAUDE.md, "VirusTotal"). An entry keeps the date
+it was uploaded.
 
 The API key is read from the VT_API_KEY environment variable (a GitHub Actions secret, or
 your shell). It is never written to the repository or to the output.
@@ -20,6 +22,7 @@ Options for --card and --all:
                            (--all also drops cards that no longer exist)
   --markdown <file>        also write the results as a Markdown table (for a PR comment)
   --from <lookups.json>    use these results instead of looking up; a hash they lack is left out of --json
+  --upload <folder>        upload the downloads not found, as above (<folder> holds the copies)
 
 A card's hashes are the sha256 values of its files list.
 Prints one line per hash: detections / engines, scan date, and the names of the engines
@@ -132,7 +135,7 @@ def write_json(path, cards, results, today, url, prune):
         new[name] = entry
     out = {
         'about': 'VirusTotal hash lookups for the files listed in each card, written by tools/vt_lookup.py; '
-                 '"uploaded" is the date the "Analyse a tool" run (or the maintainer) uploaded a file VirusTotal had no '
+                 '"uploaded" is the date a VirusTotal workflow (or the maintainer) uploaded a file VirusTotal had no '
                  'record of. How a card quotes them (P1) is in rules/questions.md.',
         'cards': dict(sorted(new.items())),
     }
@@ -143,9 +146,11 @@ def write_json(path, cards, results, today, url, prune):
 
 
 def write_markdown(path, cards, results, today, url):
+    uploaded = any(r.get('uploaded') for r in results.values())
     lines = ['<!-- vt-lookup -->', '### VirusTotal hash lookup', '',
              f'Looked up on {today}' + (f' in [this run]({url})' if url else '') +
-             '. Hash lookups only; nothing was uploaded.', '',
+             ('. Downloads VirusTotal had no record of were uploaded where the card allows it (marked "uploaded").' if uploaded
+              else '. Nothing was uploaded.'), '',
              '| Card | File hash | Result | Permalink |', '|---|---|---|---|']
     for name, hashes in cards.items():
         if not hashes:
@@ -181,6 +186,7 @@ def main(argv):
     json_path = take(argv, '--json')
     md_path = take(argv, '--markdown')
     from_path = take(argv, '--from')
+    upload_dir = take(argv, '--upload')
     key = os.environ.get('VT_API_KEY')
     if not key and not from_path:
         print('Set VT_API_KEY first.', file=sys.stderr)
@@ -205,6 +211,9 @@ def main(argv):
         results, cards, today, url = from_lookups(from_path, cards)
     else:
         results = lookup_all(key, [h for hs in cards.values() for h in hs])
+        if upload_dir:
+            import vt_release  # beside this file; only needed for uploads
+            results.update(vt_release.upload_cards(key, paths, results, upload_dir))
         today = time.strftime('%Y-%m-%d', time.gmtime())
         url = run_url()
     for name, hashes in cards.items():
