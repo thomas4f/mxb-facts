@@ -102,7 +102,7 @@ Areas, and the questions within each area, are listed most critical first: what 
 | G10 | Your game | Does it run a separate program next to the game? | Note | Good | Note |
 | G11 | Your game | Does it run inside the game (as a plugin, or loaded into it)? | Note | Good | None |
 | G12 | Your game | Does it get around a check or protection in the game itself (an integrity or version check, anti-cheat, or the game's own Steam or licence check)? | Concern | Good | Note |
-| C1 | Creators' content | Does it decrypt protected content? | Concern | Good | Note |
+| C1 | Creators' content | Does it decrypt protected content? (rubric v10 added Partly, a Note, for content opened only in memory to show on your own PC, with content locked to one player's account opened only for that account) | Concern | Good | Note: it opens protected content only in memory, to show it on your own PC, and content locked to one player's account only when that account is the one in use; it writes no unlocked copy and sends none |
 | C2 | Creators' content | Does it save copies of other people's models or textures as files? (rubric v9 made it a Note when it copies only the game's own stock files from your own install to folders on your PC, and ships or uploads none) | Concern; Note if it copies only the game's own stock files from your own install to folders on your PC, and ships or uploads none | Good | Note |
 | C3 | Creators' content | Does it share other people's content with the protection removed? | Concern | Good | Note |
 | C4 | Creators' content | Does it credit the third-party code and assets it ships? (rubric v5 widened it from code to assets) | Good | Note | Note |

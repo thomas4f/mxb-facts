@@ -198,7 +198,7 @@ def withheld_error(q,x):
     w=x.get('evidence','').strip()==WITHHELD_EV or x.get('text','').rstrip().endswith(WITHHELD_TEXT)
     if not w: return None
     if q not in PROTECTED_QS: return q+': only '+', '.join(PROTECTED_QS)+' can withhold the how (rule 9)'
-    if not x['verdict'].startswith('Yes'): return q+': only a Yes withholds the how (rule 9); a No shows its evidence'
+    if not (x['verdict'].startswith('Yes') or x['verdict']=='Partly'): return q+': only a Yes or Partly withholds the how (rule 9); a No shows its evidence'
     if x.get('evidence','').strip()!=WITHHELD_EV: return q+': its evidence reads only "'+WITHHELD_EV+'" (rule 9)'
     if not x.get('text','').rstrip().endswith(WITHHELD_TEXT): return q+': its text ends "'+WITHHELD_TEXT+'" (rule 9)'
     if 'second_check' in x: return q+': a withheld answer has no second check'
