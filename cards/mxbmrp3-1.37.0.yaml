@@ -50,7 +50,7 @@ header:
     key; all reached the track. Then the plugin test host with the bystander plugin (keys and the crash flag, and the helmet
     view), and Setup.exe installing silently into a test game folder, followed by its uninstaller
     (`lab/results/mxbmrp3-1.37.0/setup-wine/run.sh`). The MSI wasn't run. VirusTotal couldn't be reached from the session;
-    the hash lookup runs on the pull request (P1).
+    the hash lookup ran on the pull request on 11 Dec 2026 (P1).
 files:
   - name: mxbmrp3-Setup.exe
     sha256: dec8ccb0841c2aa20aea94a578b0bad4fbbbd153e4130705f87ca8db3d4179d8
@@ -110,7 +110,7 @@ files_note: >-
   match the files the runs used (`lab/results/mxbmrp3-1.37.0/ride-defaults/plugins.sha256`,
   `lab/results/mxbmrp3-1.37.0/ride-gpb/plugins.sha256`).
 key:
-  K1: No malware found. The VirusTotal hash lookup hasn't run yet for this release (P1).
+  K1: No malware found. 5 of 63 engines flagged Setup.exe and 1 of 68 an NSIS plugin inside it; none flagged the zip, the MSI or the plugins.
   K2: 'No, it asks; it checks GitHub at game start, but the only check on the download is the hash GitHub lists beside it.'
   K3: 'Only its own files. With spoken spotter audio on (off by default), Windows writes its default speech voice to the registry, which stays.'
   K4: 'Yes, by Setup''s default; an anonymous usage survey with a random install ID, your OS, region format and features.'
@@ -280,10 +280,30 @@ sections:
             questions: [P1]
 answers:
   P1:
-    verdict: Not checked
+    verdict: Partly
+    mark: note
     text: >-
-      VirusTotal couldn't be reached from the session that made this card; the hash lookup runs on the pull request.
-    evidence: '`lab/evidence/mxbmrp3-1.37.0/files.txt` (the hashes to look up).'
+      5 of 63 engines flagged `mxbmrp3-Setup.exe` (APEX, Elastic, Google, Ikarus, Trapmine) and 1 of 68 its NSIS plugin
+      `System.dll` (Cynet, last scanned 26 Jul 2026); 0 flagged `mxbmrp3-Setup.msi` (of 60), `mxbmrp3.zip` (66),
+      `mxbmrp3.dlo` (68), `mxbmrp3_gpb.dlo` (67), `mxbmrp3_krp.dlo` (67), `nsDialogs.dll` (71), `LangDLL.dll` (69),
+      `LICENSE` (62) or `Binary.Wix4UtilCA_X64` (69), on the hash lookup of 11 Dec 2026. The three downloads were already on
+      VirusTotal and nothing was uploaded. `README.txt` and `THIRD_PARTY_LICENSES.md` from the zip and the MSI's
+      custom-action DLL `Binary.MxbCa` aren't on VirusTotal (hash lookup on 11 Dec 2026).
+    evidence: >-
+      [mxbmrp3-Setup.exe](https://www.virustotal.com/gui/file/dec8ccb0841c2aa20aea94a578b0bad4fbbbd153e4130705f87ca8db3d4179d8),
+      [mxbmrp3-Setup.msi](https://www.virustotal.com/gui/file/d0db617da978d791813745a05ad0179739edf52405210e39f3a22a6660b063f1),
+      [mxbmrp3.zip](https://www.virustotal.com/gui/file/04686064bf15d3044265b8eb2c2c98e574c538033d5bad51bce0e863d86e399c),
+      [mxbmrp3.dlo](https://www.virustotal.com/gui/file/f837c255335684928ff52cbc82bf82916bb2285c571165eda7cec8428b10354c),
+      [mxbmrp3_gpb.dlo](https://www.virustotal.com/gui/file/61609e7f10de0f845d8572ac68dfe46c493ee85732141b1e389b9cb9187ab65e),
+      [mxbmrp3_krp.dlo](https://www.virustotal.com/gui/file/3ffa53eabc3c944a8b6c3e320beab3863d3be87783c325145b5db03bc2a36089),
+      [LICENSE](https://www.virustotal.com/gui/file/7b458f0a37c5318168f4d82f9e786dea982e512a3d835b7affbc14fc2030f828),
+      [System.dll](https://www.virustotal.com/gui/file/51815942c614424480d2e4f0e1fe0122b1b4201c4cfe0ef273c4bb22d14de24a),
+      [nsDialogs.dll](https://www.virustotal.com/gui/file/86b26a9b93e4ba5fc59454228515d13b9b30593d3f194dc1d168e15a9be63ede),
+      [LangDLL.dll](https://www.virustotal.com/gui/file/85a60644cd508ddc83c206b373f1bf7f07193df03268fd1a3842592c83de00b6),
+      [Binary.MxbCa](https://www.virustotal.com/gui/file/f8d9546f1e2f4eef7f16ce7baba932a5cf196d97e62a8dca5eda6d12a0fd914e),
+      [Binary.Wix4UtilCA_X64](https://www.virustotal.com/gui/file/7aacd4c18710e9bc4ff2034895a0a0c8f80f21809fb177d520e93f7688216e6d),
+      [README.txt](https://www.virustotal.com/gui/file/1c6d41aee28b5926614e950ee27e1cd70c3d7b9ed1dd4e2f37f91429a5bba0e3),
+      [THIRD_PARTY_LICENSES.md](https://www.virustotal.com/gui/file/4fde2138ff0f73b2c962a1074b0b20089957241b89b51480c6243d0712c3b067)
   P2:
     verdict: 'No'
     mark: good
