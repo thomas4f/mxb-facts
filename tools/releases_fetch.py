@@ -325,8 +325,8 @@ def newer_than_card(slug, e, cards, seen, shared=()):
     files is one no card lists, even beside a file a card does list. The same file found in two places (the mods-site
     page and the GitHub release it links to) counts once, under the first place, which is the mods-site page when there
     is one, since that is where players download it; the entry then takes its version from the later place. shared holds the
-    cards of other tools tied to the same mods-site post (a page offering two editions, each a tool of its own): a file on
-    that page that one of them lists is covered too."""
+    cards of every other tool (other_cards): a file on a mods-site page that one of them lists is covered too, as a page
+    can offer another tool's download (its other edition, or a tool it works with)."""
     known = {str(f.get('sha256', '')).lower() for c in cards for f in c.get('files', [])}
     versions = {str(c.get('version')) for c in cards}
     card = cards[-1]
@@ -409,6 +409,12 @@ def stale(prev, rel):
     # A file whose reader gives no size (Google Drive) can't show it was replaced under the same name: its hash is taken
     # again every RECHECK_DAYS.
     return any(f['size'] is None for f in rel['files']) and any(days_since(f.get('hashed')) >= RECHECK_DAYS for f in prev['files'])
+
+
+def other_cards(slug, reg):
+    """The card files of every tool but slug. A file one of them lists is covered on slug's mods-site page too: SetupPilot
+    MX's page offers MXB Engine & Tyre Damage's zip, which that tool's card covers, so it needs no card of SetupPilot's."""
+    return [c for o, oe in reg.items() if o != slug for c in oe.get('cards', [])]
 
 
 def own_files(slug, key, reg, rel):
@@ -512,9 +518,7 @@ def main():
                 report.append('%s: a download on its %s page that this run can\'t read or hash: %s' % (slug, place, u))
         if e['cards']:
             cards = [yaml.safe_load(open(ROOT + 'cards/' + c)) for c in e['cards']]
-            posts = {(k, e[k]['post']) for k in SITES if e.get(k, {}).get('post')}
-            shared = [yaml.safe_load(open(ROOT + 'cards/' + c)) for o, oe in reg.items() if o != slug
-                      and posts & {(k, oe[k]['post']) for k in SITES if oe.get(k, {}).get('post')} for c in oe['cards']]
+            shared = [yaml.safe_load(open(ROOT + 'cards/' + c)) for c in other_cards(slug, reg)]
             found = newer_than_card(slug, e, cards, seen, shared)
             for n in found:
                 report.append('%s: not covered by any of its cards (newest %s): %s' % (slug, e['cards'][-1], describe(seen[n['place']])))

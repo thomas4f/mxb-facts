@@ -184,6 +184,9 @@ check('a page offering two tools\' programs gives each tool its own file and the
       and len(releases_fetch.own_files('solo', 'mxb-mods', _reg, _page())['files']) == 3)
 check('a mods-site file another tool on the same post lists (its other edition) is covered', releases_fetch.newer_than_card(
       'tool', tool, [{'version': '1.8.0', 'files': [{'sha256': 'ab' * 32}]}], two, [{'version': '1.1.6', 'files': [{'sha256': 'ef' * 32}]}]) == [])
+check('every other tool\'s cards count, not only those tied to the same post', releases_fetch.other_cards(
+      'setup', {'setup': {'cards': ['s-1.yaml'], 'mxb-mods': {'post': 1}}, 'damage': {'cards': ['d-2.yaml'], 'mxb-mods': {'post': 2}},
+                'nocard': {'cards': []}}) == ['d-2.yaml'])
 check('a GitHub release with a checksum file no card lists is still covered', releases_fetch.newer_than_card(
       'tool', tool, [{'version': '1.8.0', 'files': [{'sha256': 'ab' * 32}]}], extra) == [])
 linked = {'mxb-mods': {'version': None, 'url': 'm', 'date': '2026-12-03', 'files': [], 'points_to': ['https://github.com/o/tool/releases/tag/v2.9.0']}}
