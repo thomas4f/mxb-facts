@@ -1,0 +1,92 @@
+$ cd "$SRC" && grep -nE '^\s*(Delete|RMDir)|SetOutPath "\$\{InstallPath\}"|WriteUninstaller|Setup writes files and never deletes' packaging/mxbmrp3.nsi; grep -nE 'RemoveFolderEx|RemoveFile ' packaging/msi/game.wxi; grep -rnE 'DeleteFileA|RemoveDirectoryA|MoveFileExA' mxbmrp3 --include=*.cpp | grep -v test_; grep -n 'mxbmrp3_update_backup' README.md
+87:    RMDir /r "$userDocuments\PiBoSo\${DocsFolder}\${PLUGIN_NAME_LC}"
+99:; Setup writes files and never deletes any. It briefly pruned each pack's
+112:  Delete "${InstallPath}\mxbmrp3_data\gamepads\xbox-${Colour}\background.tga"
+113:  Delete "${InstallPath}\mxbmrp3_data\gamepads\ds4-${Colour}\background.tga"
+114:  Delete "${InstallPath}\mxbmrp3_data\pitboards\${Colour}\background.tga"
+122:  SetOutPath "${InstallPath}"
+215:  Delete "${InstallPath}\mxbmrp3_data\themes\modern-dark\deck_*.tga"
+216:  Delete "${InstallPath}\mxbmrp3_data\themes\modern-light\deck_*.tga"
+217:  Delete "${InstallPath}\mxbmrp3_data\themes\retro-dark\deck_*.tga"
+218:  Delete "${InstallPath}\mxbmrp3_data\themes\retro-light\deck_*.tga"
+306:    DeleteRegValue HKLM64 "Software\${PLUGIN_NAME}" "_wtest"
+307:    DeleteRegKey /ifempty HKLM64 "Software\${PLUGIN_NAME}"
+322:    Delete "${Folder}\.mxbmrp3_wtest.tmp"
+361:    DeleteRegKey ${ROOT} "${REG_UNINSTALL_KEY_PATH}\${PLUGIN_NAME}"
+1432:  WriteUninstaller "$INSTDIR\${PLUGIN_NAME_LC}_uninstall.exe"
+1802:    Delete "$MXBikesInstallPath\${MXBIKES_DLO}"
+1803:    RMDir /r "$MXBikesInstallPath\mxbmrp3_data"
+1806:    RMDir /r "$MXBikesInstallPath\mxbmrp3_update_backup"
+1813:    Delete /REBOOTOK "$MXBikesInstallPath\${PLUGIN_NAME_LC}_uninstall.exe"
+1815:    DeleteRegValue HKLM64 "${REG_UNINSTALL_KEY_PATH}\${PLUGIN_NAME}" "MXBikesPath"
+1816:    DeleteRegValue HKCU64 "${REG_UNINSTALL_KEY_PATH}\${PLUGIN_NAME}" "MXBikesPath"
+1824:    Delete "$GPBikesInstallPath\${GPBIKES_DLO}"
+1825:    RMDir /r "$GPBikesInstallPath\mxbmrp3_data"
+1826:    RMDir /r "$GPBikesInstallPath\mxbmrp3_update_backup"  ; see the MX Bikes note
+1827:    Delete /REBOOTOK "$GPBikesInstallPath\${PLUGIN_NAME_LC}_uninstall.exe"  ; see the MX Bikes note
+1829:    DeleteRegValue HKLM64 "${REG_UNINSTALL_KEY_PATH}\${PLUGIN_NAME}" "GPBikesPath"
+1830:    DeleteRegValue HKCU64 "${REG_UNINSTALL_KEY_PATH}\${PLUGIN_NAME}" "GPBikesPath"
+1838:    Delete "$KRPInstallPath\${KRP_DLO}"
+1839:    RMDir /r "$KRPInstallPath\mxbmrp3_data"
+1840:    RMDir /r "$KRPInstallPath\mxbmrp3_update_backup"  ; see the MX Bikes note
+1841:    Delete /REBOOTOK "$KRPInstallPath\${PLUGIN_NAME_LC}_uninstall.exe"  ; see the MX Bikes note
+1843:    DeleteRegValue HKLM64 "${REG_UNINSTALL_KEY_PATH}\${PLUGIN_NAME}" "KRPPath"
+1844:    DeleteRegValue HKCU64 "${REG_UNINSTALL_KEY_PATH}\${PLUGIN_NAME}" "KRPPath"
+118:  <!-- Paths the util:RemoveFolderEx entries below delete. Each is set ONLY when
+119:       that removal was asked for, and each RemoveFolderEx row is conditioned on its
+122:       the RemoveFolderEx action (which runs before CostInitialize). -->
+203:      <RemoveFile Id="$(var.G)OldPrefs" Directory="$(var.G)DATA" Name="install_prefs.ini" On="install" />
+210:      <RemoveFile Id="$(var.G)NsisUninst" Name="mxbmrp3_uninstall.exe" On="install" />
+213:      <RemoveFile Id="$(var.G)OldDeckMd" Property="$(var.G)_OLD_MD" Name="deck_*.tga" On="install" />
+214:      <RemoveFile Id="$(var.G)OldDeckMl" Property="$(var.G)_OLD_ML" Name="deck_*.tga" On="install" />
+215:      <RemoveFile Id="$(var.G)OldDeckRd" Property="$(var.G)_OLD_RD" Name="deck_*.tga" On="install" />
+216:      <RemoveFile Id="$(var.G)OldDeckRl" Property="$(var.G)_OLD_RL" Name="deck_*.tga" On="install" />
+218:      <RemoveFile Id="$(var.G)OldBgXCrim" Property="$(var.G)_OLD_XCRIM" Name="background.tga" On="install" />
+219:      <RemoveFile Id="$(var.G)OldBgDCrim" Property="$(var.G)_OLD_DCRIM" Name="background.tga" On="install" />
+220:      <RemoveFile Id="$(var.G)OldBgBCrim" Property="$(var.G)_OLD_BCRIM" Name="background.tga" On="install" />
+221:      <RemoveFile Id="$(var.G)OldBgXCyan" Property="$(var.G)_OLD_XCYAN" Name="background.tga" On="install" />
+222:      <RemoveFile Id="$(var.G)OldBgDCyan" Property="$(var.G)_OLD_DCYAN" Name="background.tga" On="install" />
+223:      <RemoveFile Id="$(var.G)OldBgBCyan" Property="$(var.G)_OLD_BCYAN" Name="background.tga" On="install" />
+224:      <RemoveFile Id="$(var.G)OldBgXGrap" Property="$(var.G)_OLD_XGRAP" Name="background.tga" On="install" />
+225:      <RemoveFile Id="$(var.G)OldBgDGrap" Property="$(var.G)_OLD_DGRAP" Name="background.tga" On="install" />
+226:      <RemoveFile Id="$(var.G)OldBgBGrap" Property="$(var.G)_OLD_BGRAP" Name="background.tga" On="install" />
+227:      <RemoveFile Id="$(var.G)OldBgXLime" Property="$(var.G)_OLD_XLIME" Name="background.tga" On="install" />
+228:      <RemoveFile Id="$(var.G)OldBgDLime" Property="$(var.G)_OLD_DLIME" Name="background.tga" On="install" />
+229:      <RemoveFile Id="$(var.G)OldBgBLime" Property="$(var.G)_OLD_BLIME" Name="background.tga" On="install" />
+230:      <RemoveFile Id="$(var.G)OldBgXNavy" Property="$(var.G)_OLD_XNAVY" Name="background.tga" On="install" />
+231:      <RemoveFile Id="$(var.G)OldBgDNavy" Property="$(var.G)_OLD_DNAVY" Name="background.tga" On="install" />
+232:      <RemoveFile Id="$(var.G)OldBgBNavy" Property="$(var.G)_OLD_BNAVY" Name="background.tga" On="install" />
+233:      <RemoveFile Id="$(var.G)OldBgXOran" Property="$(var.G)_OLD_XORAN" Name="background.tga" On="install" />
+234:      <RemoveFile Id="$(var.G)OldBgDOran" Property="$(var.G)_OLD_DORAN" Name="background.tga" On="install" />
+235:      <RemoveFile Id="$(var.G)OldBgBOran" Property="$(var.G)_OLD_BORAN" Name="background.tga" On="install" />
+236:      <RemoveFile Id="$(var.G)OldBgXRoya" Property="$(var.G)_OLD_XROYA" Name="background.tga" On="install" />
+237:      <RemoveFile Id="$(var.G)OldBgDRoya" Property="$(var.G)_OLD_DROYA" Name="background.tga" On="install" />
+238:      <RemoveFile Id="$(var.G)OldBgBRoya" Property="$(var.G)_OLD_BROYA" Name="background.tga" On="install" />
+239:      <RemoveFile Id="$(var.G)OldBgXSilv" Property="$(var.G)_OLD_XSILV" Name="background.tga" On="install" />
+240:      <RemoveFile Id="$(var.G)OldBgDSilv" Property="$(var.G)_OLD_DSILV" Name="background.tga" On="install" />
+241:      <RemoveFile Id="$(var.G)OldBgBSilv" Property="$(var.G)_OLD_BSILV" Name="background.tga" On="install" />
+242:      <RemoveFile Id="$(var.G)OldBgXYell" Property="$(var.G)_OLD_XYELL" Name="background.tga" On="install" />
+243:      <RemoveFile Id="$(var.G)OldBgDYell" Property="$(var.G)_OLD_DYELL" Name="background.tga" On="install" />
+244:      <RemoveFile Id="$(var.G)OldBgBYell" Property="$(var.G)_OLD_BYELL" Name="background.tga" On="install" />
+249:      <util:RemoveFolderEx Id="$(var.G)PayloadWipe" Property="$(var.G)_PAYLOAD" Condition="$(var.G)_PAYLOAD" On="uninstall" />
+253:      <util:RemoveFolderEx Id="$(var.G)BackupWipe" Property="$(var.G)_BACKUP" Condition="$(var.G)_BACKUP" On="uninstall" />
+256:      <util:RemoveFolderEx Id="$(var.G)DataWipeUn" Property="$(var.G)_WIPE_UN" Condition="$(var.G)_WIPE_UN" On="uninstall" />
+257:      <util:RemoveFolderEx Id="$(var.G)DataWipeFresh" Property="$(var.G)_WIPE_FRESH" Condition="$(var.G)_WIPE_FRESH" On="install" />
+mxbmrp3/hud/benchmark_widget_report.cpp:156:    // file + MoveFileExA replace) — the same path every persisted file uses. snprintf per line
+mxbmrp3/core/update_downloader_install.cpp:149:                RemoveDirectoryA(self.c_str());
+mxbmrp3/core/update_downloader_install.cpp:171:            RemoveDirectoryA(path.c_str());   // the link, not what it points to
+mxbmrp3/core/update_downloader_install.cpp:175:            DeleteFileA(path.c_str());
+mxbmrp3/core/update_downloader_install.cpp:180:    RemoveDirectoryA(dir.c_str());
+mxbmrp3/core/update_downloader_install.cpp:257:        DeleteFileA(filePath.c_str());
+mxbmrp3/core/update_downloader_install.cpp:273:        DeleteFileA(dloDst.c_str());
+mxbmrp3/core/update_downloader_install.cpp:308:        DeleteFileA(filePath.c_str());
+mxbmrp3/core/update_downloader.cpp:282:    if (DeleteFileA(oldFile.c_str())) {
+mxbmrp3/core/update_downloader.cpp:299:        DeleteFileA((std::string(savePath) + "\\" MXB_USER_DIR_NAME "\\donation_nudge_pending").c_str());
+mxbmrp3/core/update_downloader.cpp:312:        DeleteFileA(nudgePath.c_str());
+mxbmrp3/core/stats_manager_persistence.cpp:815:            DeleteFileA(pbPath.c_str());
+mxbmrp3/core/stats_manager_persistence.cpp:816:            DeleteFileA(odomPath.c_str());
+mxbmrp3/core/atomic_file_writer.cpp:347:    if (!MoveFileExA(temp.c_str(), path.c_str(),
+mxbmrp3/core/analytics_manager.cpp:687:    DeleteFileA(m_pendingCrashPath.c_str());
+491:If you used the installer, remove the plugin like any other Windows app: open **Settings > Apps > Installed apps** (or **Control Panel > Programs and Features**), find **MXBMRP3**, and choose **Uninstall**. You can also run `mxbmrp3_uninstall.exe` directly from any game's `plugins\` folder. The uninstaller lets you pick which games to remove from, then deletes the plugin DLO, the `mxbmrp3_data\` and `mxbmrp3_update_backup\` folders, and the registry entry.
+501:- the `mxbmrp3_update_backup\` folder, if you've ever updated from inside the plugin
+(exit 0)
