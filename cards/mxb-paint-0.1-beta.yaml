@@ -1,0 +1,434 @@
+tool: MXB Paint
+version: 0.1-beta
+asked: v10
+summary: >-
+  A closed-source Windows app that serves a paint editor page on your own PC and opens it in an Edge or Chrome app window,
+  where you put your number, name and logos on an unlocked bike or rider gear paint and save it into the game's paints
+  folder. The page loads its fonts from Google; the app accepts connections only from your own PC and refuses other
+  websites.
+header:
+  What it is: >-
+    A zip with one program, `MXB Paint.exe`, written in Go. It starts a small web server on `127.0.0.1:47821` that serves
+    the editor page stored inside it, and opens that page in an Edge or Chrome app window. The page opens `.pnt` paints
+    and `.tga`, `.png` or Photoshop files, places your number and name on the plates or the jersey back, and exports a
+    `.pnt`; the app lists the paints folders of your MX Bikes mods and saves into them. It is not a plugin.
+  In one line: Local paint editor that puts your number, name and logos on bike and gear paints
+  Category: Content creation
+  Author: CHIEFLEGACY (the name on its mxb-mods.com page)
+  Game: MX Bikes
+  mxb-mods.com: '[MXB Paint (Beta v0.1)](https://mxb-mods.com/mxb-paint-beta-v0-1/), published 11 Dec 2026'
+  Homepage: None found
+  GitHub: None found
+  Version analysed: >-
+    Beta v0.1: `MXB Paint.zip`, the one file its mxb-mods.com page offers (a Google Drive link), downloaded on 11 Dec 2026.
+    The program has no version resource; the version is the one on its page.
+  Source commit: None. No source is public.
+  Analysed on: 11 Dec 2026
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-5`, low effort, from the published prompt (prompts/analyse-tool.md),
+    in a Claude Code cloud session rather than the "Analyse a tool" workflow. No licence was found (none in the zip, the
+    program or on its page), so nothing forbids the analysis; closed source, so the release files were examined. The
+    program's headers, Go build details and texts were read, and the editor page stored inside it, readable HTML and
+    JavaScript, was cut out and read. Every command is in `lab/evidence/mxb-paint-0.1-beta/run.sh`. Under Wine 11.23 (not
+    Windows) in a bubblewrap sandbox with no network (`lab/sandbox.sh`), the program was run for two minutes with a
+    stand-in `msedge.exe` that only records how it is started, and a made-up Documents folder with two test bikes; its
+    server was asked for every route, with file names that try to leave the folder and with another site's `Origin` and
+    `Host`, and its page was loaded in Playwright's Chromium (Linux, headless) in the same sandbox
+    (`lab/results/mxb-paint-0.1-beta/app-wine11/run.sh`). Real Edge or Chrome on Windows wasn't run. VirusTotal: not
+    looked up yet (P1).
+files:
+  - name: MXB Paint.zip
+    sha256: fea12413f9684b3300fceb2af422f0cbbde97dd9468c8b7d20cc0eadb6672909
+    note: The release download, from its mxb-mods.com page.
+  - name: MXB Paint.exe
+    sha256: 9be0a8cee13645f2a4b2ea34eb8158597ee04cb3c0648783cf6f15258c9197ab
+    note: >-
+      The app: a 64-bit Windows program built with Go 1.24.7, with the editor page inside it
+      (`lab/evidence/mxb-paint-0.1-beta/file.txt`, `lab/evidence/mxb-paint-0.1-beta/go-build.txt`).
+files_note: >-
+  The program isn't code-signed (`lab/evidence/mxb-paint-0.1-beta/signature.txt`). The editor page was cut out of it for
+  reading; its SHA-256 is in `lab/evidence/mxb-paint-0.1-beta/files.txt`.
+key:
+  K1: 'No malware found. Not looked up on VirusTotal yet.'
+  K2: 'No. It has no updater.'
+  K3: 'Saves paints you choose. It writes into a model''s paints folder only when you save, and asks before it replaces a paint.'
+  K4: 'No. The page loads fonts from Google; nothing about you is sent.'
+  K5: 'No. It doesn''t run in or touch the game; it reads and writes paints in the mods folders.'
+  K6: 'No. It refuses locked paints and saves only the paint you made.'
+  K7: 'No. The page ships readable, but the program has no public source and there is no licence.'
+  K8: 'Yes, as far as checked.'
+  K9: 'No. Not code-signed, and there is no public source to trace it to.'
+  K10: 'Partly. The fonts from Google have no switch; the page works without them.'
+areas:
+  Your PC and files: >-
+    One program, nothing installed; saves paints into the game's paints folders when you save, asking before it replaces
+    one; not code-signed.
+  Your data: >-
+    The page loads its fonts from Google on every start; its local server answers only your own PC and refuses other
+    websites.
+  Your game: A separate program that reads and writes paints in the game's mods folders; it changes nothing in the game.
+  Creators' content: Opens unlocked paints you pick and refuses locked ones; saves only the paint you made.
+  Transparency: Closed-source program with no licence and no public history; the page ships as readable code.
+  Money: Free; no shop or donation link.
+sections:
+  - title: Your PC and files
+    blocks: []
+  - title: Your data
+    blocks:
+      - mark: note
+        text: >-
+          Also found: its server checks every request. A request that names another site in its `Origin` header, or
+          another host than `127.0.0.1:47821` in its `Host` header, gets "403 forbidden", and file or folder names that
+          try to leave the model's paints folder (`../`, `..\`) or don't end in `.pnt` get "400". Saving needs a file that
+          starts with a paint header. `lab/results/mxb-paint-0.1-beta/app-wine11/api.txt`
+  - title: Your game
+    blocks: []
+  - title: Creators' content
+    blocks: []
+  - title: Transparency
+    blocks: []
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: '"Locked (encrypted) paints can''t be opened." (its mxb-mods.com page)'
+            Verdict: Matches
+            Evidence: >-
+              A file that doesn't start with the plain paint header is refused with "This paint is locked"
+              (`lab/evidence/mxb-paint-0.1-beta/page-locked.txt`).
+          - Claim: '"Save to MX Bikes: the Windows app saves straight into the right bike or rider paints folder." (its mxb-mods.com page)'
+            Verdict: Matches
+            Evidence: >-
+              The save wrote `mods\bikes\OtherBike\paints\lab.pnt` in the made-up Documents folder and nothing else
+              (`lab/results/mxb-paint-0.1-beta/app-wine11/api.txt`, `lab/results/mxb-paint-0.1-beta/app-wine11/files.txt`).
+          - Claim: '"needs internet for the fonts" (its mxb-mods.com page)'
+            Verdict: Matches
+            Evidence: >-
+              Its only outside address is Google Fonts; offline the page opened and worked with fallback fonts
+              (`lab/evidence/mxb-paint-0.1-beta/page-urls.txt`, `lab/results/mxb-paint-0.1-beta/app-wine11/log.txt`).
+          - Claim: '"They''re saved in My logos for next time." (its mxb-mods.com page, on your logos)'
+            Verdict: Matches
+            Evidence: >-
+              Logos are kept in the browser window's own storage (IndexedDB `mxbpaint`), not sent anywhere
+              (`lab/evidence/mxb-paint-0.1-beta/page-storage.txt`).
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              Real Edge or Chrome wasn't run: under Wine a stand-in only recorded how the app starts the browser, and the
+              page ran in Linux Chromium. What the browser itself does with a new profile (its own connections to Microsoft
+              or Google, and what it keeps in `%LOCALAPPDATA%\MXBPaintEditor`) wasn't seen.
+            questions: [D1, D8, P8]
+          - text: >-
+              The program holds the paths of Edge and Chrome and the word `rundll32`; what it does when neither browser is
+              found wasn't run, since the stand-in Edge was always there.
+            questions: [P8]
+          - text: >-
+              The program was run under Wine 11.23 and the page under Linux Chromium, not on Windows on a real GPU. A saved
+              paint wasn't loaded and looked at in the game.
+            questions: []
+answers:
+  P1:
+    verdict: Not checked
+    text: Not looked up on VirusTotal yet; the session can't reach it.
+    evidence: None yet.
+  P2:
+    verdict: 'No'
+    mark: good
+    text: It has no updater; the page's only outside address is Google Fonts, and the program holds none.
+    evidence: '`lab/evidence/mxb-paint-0.1-beta/page-urls.txt`, `lab/evidence/mxb-paint-0.1-beta/strings-money.txt`.'
+  P3:
+    verdict: Doesn't apply
+    text: There is no updater (P2).
+    evidence: '`lab/evidence/mxb-paint-0.1-beta/page-urls.txt`.'
+  P4:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      Save to MX Bikes writes the paint you made, `<name>.pnt`, into the paints folder of the model you pick. When a paint
+      of that name is already there, the app answers "exists" and the page asks "Replace the existing paint?"; it replaces
+      it only after you say so. Nothing else is written or deleted.
+    evidence: >-
+      `lab/evidence/mxb-paint-0.1-beta/page-save.txt`; the run: `lab/results/mxb-paint-0.1-beta/app-wine11/api.txt` (409
+      without overwrite, 200 with it), `lab/results/mxb-paint-0.1-beta/app-wine11/files.txt`.
+  P5:
+    verdict: 'No'
+    mark: concern
+    text: The program isn't code-signed, and it can't be traced to public source.
+    evidence: 'Empty Security Directory (`lab/evidence/mxb-paint-0.1-beta/signature.txt`).'
+  P6:
+    verdict: 'No'
+    mark: good
+    text: It changes no Windows setting; the run under Wine added no registry value.
+    evidence: '`lab/results/mxb-paint-0.1-beta/app-wine11/registry.txt`.'
+  P7:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      Only when you save: it writes the paint you made into `mods\bikes\<model>\paints` or the rider gear paints folder
+      (`mods\rider\riders`, `helmets`, `gloves` or `boots`) under `Documents\PiBoSo\MX Bikes`, or the folder the
+      `MXB_ROOT` environment variable names. Nothing else goes into the game's folders.
+    evidence: >-
+      `lab/evidence/mxb-paint-0.1-beta/strings-app.txt`, `lab/evidence/mxb-paint-0.1-beta/page-save.txt`;
+      `lab/results/mxb-paint-0.1-beta/app-wine11/files.txt`.
+  P8:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      There is no uninstaller. Deleting the program leaves the browser profile it gives Edge or Chrome,
+      `%LOCALAPPDATA%\MXBPaintEditor`, which holds the page's settings and your logos, and the paints you saved.
+    evidence: '`lab/results/mxb-paint-0.1-beta/app-wine11/log.txt` (the stand-in Edge''s command line), `lab/evidence/mxb-paint-0.1-beta/page-storage.txt`.'
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. The program, read through its headers, Go build details and texts and run under Wine, serves the
+      page, lists and reads paints and saves the ones you send it; the page, read in full, does what its mods page
+      describes and talks only to the program and Google Fonts.
+    evidence: >-
+      `lab/evidence/mxb-paint-0.1-beta/go-build.txt`, `lab/evidence/mxb-paint-0.1-beta/strings-app.txt`,
+      `lab/evidence/mxb-paint-0.1-beta/page-network.txt`; `lab/results/mxb-paint-0.1-beta/app-wine11/api.txt`.
+  P10:
+    verdict: 'No'
+    mark: good
+    text: 'The program has no manifest, so it runs with your own rights (`asInvoker`); nothing installs a service or driver.'
+    evidence: '`lab/evidence/mxb-paint-0.1-beta/privileges.txt`.'
+  P11:
+    verdict: Doesn't apply
+    text: It downloads no mod, program or model.
+    evidence: '`lab/evidence/mxb-paint-0.1-beta/page-urls.txt`, `lab/evidence/mxb-paint-0.1-beta/page-network.txt`.'
+  D1:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      Each time the page opens it loads 27 fonts from Google Fonts (`fonts.googleapis.com`, which serves the files from
+      `fonts.gstatic.com`). Everything else it asks for comes from the app on your own PC. The program itself made no
+      internet connection in the run.
+    evidence: >-
+      `lab/evidence/mxb-paint-0.1-beta/page-urls.txt`, `lab/evidence/mxb-paint-0.1-beta/page-network.txt`;
+      `lab/results/mxb-paint-0.1-beta/app-wine11/requests.txt`, `lab/results/mxb-paint-0.1-beta/app-wine11/network.txt`.
+  D2:
+    verdict: 'No'
+    mark: good
+    text: Nothing about you or your game is sent; the font request names only the fonts.
+    evidence: '`lab/evidence/mxb-paint-0.1-beta/page-urls.txt`, `lab/results/mxb-paint-0.1-beta/app-wine11/requests.txt`.'
+  D3:
+    verdict: 'No'
+    mark: good
+    text: No identifier is sent.
+    evidence: '`lab/evidence/mxb-paint-0.1-beta/page-network.txt`.'
+  D4:
+    verdict: 'No'
+    mark: good
+    text: Nothing about other players is sent.
+    evidence: '`lab/evidence/mxb-paint-0.1-beta/page-network.txt`.'
+  D5:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Its server listens on `127.0.0.1:47821`, your own PC only, and refuses requests from pages on other websites (their
+      `Origin`) and requests for another host name (`Host`), so neither other devices nor a website in your browser can
+      use it.
+    evidence: >-
+      `lab/results/mxb-paint-0.1-beta/app-wine11/network.txt` (the one `bind`), `lab/results/mxb-paint-0.1-beta/app-wine11/api.txt`.
+  D6:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It reads the game's mods folders: the names of the bike and rider gear model folders, the list of paints in a
+      model's paints folder, and the paint you open. Nothing of other people's data.
+    evidence: >-
+      `lab/evidence/mxb-paint-0.1-beta/strings-app.txt`; `lab/results/mxb-paint-0.1-beta/app-wine11/api.txt` (`/api/info`,
+      `/api/paints`, `/api/read`).
+  D7:
+    verdict: 'No'
+    mark: good
+    text: It publishes nothing.
+    evidence: '`lab/evidence/mxb-paint-0.1-beta/page-network.txt`.'
+  D8:
+    verdict: 'No'
+    mark: note
+    text: >-
+      The font request has no switch; it carries nothing about you, and without it the page still works with fallback
+      fonts.
+    evidence: '`lab/evidence/mxb-paint-0.1-beta/page-urls.txt`, `lab/results/mxb-paint-0.1-beta/app-wine11/log.txt`.'
+  D9:
+    verdict: 'No'
+    mark: good
+    text: No account.
+    evidence: '`lab/evidence/mxb-paint-0.1-beta/page-network.txt`.'
+  D10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It has no game data to share. Its server, which only programs on your own PC can reach, lists the model folders and
+      serves and saves the paint files in them, which those programs can read on disk anyway.
+    evidence: '`lab/results/mxb-paint-0.1-beta/app-wine11/api.txt`.'
+  D11:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Its window shows only its own page, served by the app on your PC; it holds no sign-in or payment.
+    evidence: '`lab/evidence/mxb-paint-0.1-beta/page-urls.txt`, `lab/evidence/mxb-paint-0.1-beta/strings-money.txt`.'
+  G1:
+    verdict: 'No'
+    mark: good
+    text: It doesn't open or write into the game's process.
+    evidence: '`lab/evidence/mxb-paint-0.1-beta/go-build.txt`, `lab/evidence/mxb-paint-0.1-beta/strings-app.txt`.'
+  G2:
+    verdict: 'No'
+    mark: good
+    text: It doesn't touch the game's code or memory.
+    evidence: '`lab/evidence/mxb-paint-0.1-beta/go-build.txt`.'
+  G3:
+    verdict: 'No'
+    mark: good
+    text: It doesn't run with the game; it makes paint files the game loads like any other.
+    evidence: '`lab/evidence/mxb-paint-0.1-beta/page-save.txt`.'
+  G4:
+    verdict: 'No'
+    mark: good
+    text: It doesn't read the game's memory.
+    evidence: '`lab/evidence/mxb-paint-0.1-beta/go-build.txt`.'
+  G5:
+    verdict: 'No'
+    mark: good
+    text: It takes input only in its own window; nothing in it presses keys.
+    evidence: '`lab/evidence/mxb-paint-0.1-beta/go-build.txt`.'
+  G6:
+    verdict: 'No'
+    mark: good
+    text: It changes no other plugin or tool.
+    evidence: '`lab/results/mxb-paint-0.1-beta/app-wine11/files.txt`.'
+  G7:
+    verdict: 'No'
+    mark: good
+    text: It reads no keys through Windows; the page sees keys only while its own window is in front.
+    evidence: '`lab/evidence/mxb-paint-0.1-beta/paint.exe.iat.txt`.'
+  G8:
+    verdict: 'No'
+    mark: good
+    text: It doesn't run in the game, so it sets no crash handler there.
+    evidence: '`lab/evidence/mxb-paint-0.1-beta/file.txt`.'
+  G9:
+    verdict: 'No'
+    mark: good
+    text: Nothing is added to Windows start-up; the run added no registry value and no file outside the paints folder.
+    evidence: '`lab/results/mxb-paint-0.1-beta/app-wine11/registry.txt`, `lab/results/mxb-paint-0.1-beta/app-wine11/files.txt`.'
+  G10:
+    verdict: 'Yes'
+    mark: note
+    text: The tool is a separate program you open yourself; it doesn't need the game running.
+    evidence: '`lab/evidence/mxb-paint-0.1-beta/file.txt`.'
+  G11:
+    verdict: 'No'
+    mark: good
+    text: It ships no plugin and loads nothing into the game.
+    evidence: '`lab/evidence/mxb-paint-0.1-beta/file.txt`.'
+  G12:
+    verdict: 'No'
+    mark: good
+    text: No integrity, version, licence or anti-cheat check of the game is got around.
+    evidence: '`lab/evidence/mxb-paint-0.1-beta/strings-app.txt`.'
+  C1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It decrypts nothing. A paint that doesn't start with the plain paint header, which is how a locked paint is saved,
+      is refused with "This paint is locked … cannot be opened or edited".
+    evidence: '`lab/evidence/mxb-paint-0.1-beta/page-locked.txt`.'
+  C2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It keeps no copy of a paint you open. The `.pnt` it saves or exports is your edit of the paint you opened, as its job
+      is; what it keeps in the browser is your own logos, number, name and layouts.
+    evidence: '`lab/evidence/mxb-paint-0.1-beta/page-save.txt`, `lab/evidence/mxb-paint-0.1-beta/page-storage.txt`.'
+  C3:
+    verdict: 'No'
+    mark: good
+    text: It shares nothing; the only outside request is for fonts.
+    evidence: '`lab/evidence/mxb-paint-0.1-beta/page-network.txt`.'
+  C4:
+    verdict: 'No'
+    mark: note
+    text: >-
+      The release credits nothing. The program carries the Go runtime and Go's `golang.org/x` libraries built in, which
+      aren't named. The page carries two masks of the jersey and pants pieces on the rider texture (2048 x 2048 PNG
+      shapes), which its comment says the app made. The 27 fonts are loaded from Google Fonts, not shipped.
+    evidence: >-
+      `lab/evidence/mxb-paint-0.1-beta/go-build.txt`, `lab/evidence/mxb-paint-0.1-beta/page-masks.txt`,
+      `lab/evidence/mxb-paint-0.1-beta/thirdparty.txt`, `lab/evidence/mxb-paint-0.1-beta/page-urls.txt`.
+  C5:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      It opens the bike or rider gear paint you pick, from the game's paints folders or from a file, and reads the images
+      in it to edit them; locked paints are refused (C1).
+    evidence: '`lab/evidence/mxb-paint-0.1-beta/page-network.txt` (`/api/read`), `lab/evidence/mxb-paint-0.1-beta/page-locked.txt`.'
+  C6:
+    verdict: 'No'
+    mark: good
+    text: It uploads nothing; the only outside request is for fonts.
+    evidence: '`lab/evidence/mxb-paint-0.1-beta/page-urls.txt`, `lab/evidence/mxb-paint-0.1-beta/page-network.txt`.'
+  T1:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      The source isn't public. The editor page inside the program is readable HTML and JavaScript, but the program `MXB
+      Paint.exe` (PE32+, Go 1.24.7) is prebuilt and its source isn't published.
+    evidence: '`lab/evidence/mxb-paint-0.1-beta/file.txt`, `lab/evidence/mxb-paint-0.1-beta/go-build.txt`, `lab/evidence/mxb-paint-0.1-beta/mxb-mods.txt`.'
+  T2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No claim on a point these questions ask about reads "Doesn't match" ("What it says vs what it does").
+    evidence: '`lab/evidence/mxb-paint-0.1-beta/mxb-mods.txt`.'
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: The release is a zip on Google Drive, linked from its mxb-mods.com page; there is no public source or build.
+    evidence: '[Its mxb-mods.com page](https://mxb-mods.com/mxb-paint-beta-v0-1/), `lab/evidence/mxb-paint-0.1-beta/mxb-mods.txt`.'
+  T4:
+    verdict: 'No'
+    mark: concern
+    text: There is no public source to rebuild the program from.
+    evidence: '`lab/evidence/mxb-paint-0.1-beta/file.txt`.'
+  T5:
+    verdict: 'No'
+    mark: note
+    text: No development history is public; this is its first release.
+    evidence: '`lab/evidence/mxb-paint-0.1-beta/mxb-mods.txt`.'
+  T6:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      The page loads no library or script from elsewhere, and the program's Go libraries are built into it. The fonts come
+      from Google Fonts by name, without a version.
+    evidence: '`lab/evidence/mxb-paint-0.1-beta/page-urls.txt`, `lab/evidence/mxb-paint-0.1-beta/go-build.txt`.'
+  T7:
+    verdict: 'No'
+    mark: concern
+    text: No licence for the tool was found in the zip, the program or on its page.
+    evidence: '`lab/evidence/mxb-paint-0.1-beta/thirdparty.txt`, `lab/evidence/mxb-paint-0.1-beta/mxb-mods.txt`.'
+  M1:
+    verdict: 'No'
+    mark: good
+    text: Free to download and use; no payment or key is asked for.
+    evidence: '`lab/evidence/mxb-paint-0.1-beta/strings-money.txt`, `lab/evidence/mxb-paint-0.1-beta/mxb-mods.txt`.'
+  M2:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sold or unlocked.
+    evidence: '`lab/evidence/mxb-paint-0.1-beta/strings-money.txt`.'
+  M3:
+    verdict: 'No'
+    mark: good
+    text: It asks for no donations; its page has no donation link either.
+    evidence: '`lab/evidence/mxb-paint-0.1-beta/strings-money.txt`, `lab/evidence/mxb-paint-0.1-beta/mxb-mods.txt`.'
+corrections: []
+history:
+  - date: 11 Dec 2026
+    change: First card, for Beta v0.1.

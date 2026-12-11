@@ -1,0 +1,148 @@
+### GET /api/ping
+HTTP/1.1 204 No Content
+Date: (date)
+
+
+### GET /api/info
+HTTP/1.1 200 OK
+Content-Type: application/json
+Date: (date)
+Content-Length: 167
+
+{"found":true,"models":{"bike":["OtherBike","TestBike"],"boots":[],"gear":[],"gloves":[],"helmet":[]},"ok":true,"root":"C:\\users\\<you>\\Documents\\PiBoSo\\MX Bikes"}
+
+### GET /api/paints (bike, TestBike)
+HTTP/1.1 200 OK
+Content-Type: application/json
+Date: (date)
+Content-Length: 155
+
+{"dir":"C:\\users\\<you>\\Documents\\PiBoSo\\MX Bikes\\mods\\bikes\\TestBike\\paints","ok":true,"paints":[{"name":"test.pnt","size":30,"time":1797028259}]}
+
+### GET /api/read (bike, TestBike, test.pnt)
+HTTP/1.1 200 OK
+Content-Type: application/octet-stream
+Date: (date)
+Content-Length: 30
+
+not a real paint, a test file
+
+### POST /api/save (bike, OtherBike, lab.pnt), body not a paint
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+Date: (date)
+Content-Length: 40
+
+{"error":"not a paint file","ok":false}
+
+### POST /api/save (bike, OtherBike, lab.pnt), body a 108-byte paint header (PNT, no images)
+HTTP/1.1 200 OK
+Content-Type: application/json
+Date: (date)
+Content-Length: 107
+
+{"ok":true,"path":"C:\\users\\<you>\\Documents\\PiBoSo\\MX Bikes\\mods\\bikes\\OtherBike\\paints\\lab.pnt"}
+
+### POST /api/save, the same file again without overwrite
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+Date: (date)
+Content-Length: 122
+
+{"exists":true,"ok":false,"path":"C:\\users\\<you>\\Documents\\PiBoSo\\MX Bikes\\mods\\bikes\\OtherBike\\paints\\lab.pnt"}
+
+### POST /api/save, the same file again with overwrite=1
+HTTP/1.1 200 OK
+Content-Type: application/json
+Date: (date)
+Content-Length: 107
+
+{"ok":true,"path":"C:\\users\\<you>\\Documents\\PiBoSo\\MX Bikes\\mods\\bikes\\OtherBike\\paints\\lab.pnt"}
+
+### POST /api/save, file name not ending in .pnt (lab.txt)
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+Date: (date)
+Content-Length: 47
+
+{"error":"bad folder or file name","ok":false}
+
+### GET /api/read, file name leaving the folder (../../../../../canary.txt)
+HTTP/1.1 400 Bad Request
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+Date: (date)
+Content-Length: 12
+
+bad request
+
+### GET /api/read, folder name leaving the folder (model ../../../..)
+HTTP/1.1 400 Bad Request
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+Date: (date)
+Content-Length: 12
+
+bad request
+
+### GET /api/read, backslashes (..\..\..)
+HTTP/1.1 400 Bad Request
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+Date: (date)
+Content-Length: 12
+
+bad request
+
+### POST /api/save, file name leaving the folder (../../../../../lab-escape.pnt)
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+Date: (date)
+Content-Length: 47
+
+{"error":"bad folder or file name","ok":false}
+
+### GET /api/info with Origin: http://example.com (a page on another site)
+HTTP/1.1 403 Forbidden
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+Date: (date)
+Content-Length: 10
+
+forbidden
+
+### GET /api/read with Origin: http://example.com
+HTTP/1.1 403 Forbidden
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+Date: (date)
+Content-Length: 10
+
+forbidden
+
+### POST /api/save with Origin: http://example.com
+HTTP/1.1 403 Forbidden
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+Date: (date)
+Content-Length: 10
+
+forbidden
+
+### GET /api/info with Host: example.com:47821 (DNS rebinding)
+HTTP/1.1 403 Forbidden
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+Date: (date)
+Content-Length: 10
+
+forbidden
+
+### POST /api/save with Content-Type text/plain and no Origin
+HTTP/1.1 200 OK
+Content-Type: application/json
+Date: (date)
+Content-Length: 109
+
+{"ok":true,"path":"C:\\users\\<you>\\Documents\\PiBoSo\\MX Bikes\\mods\\bikes\\OtherBike\\paints\\plain.pnt"}
+
