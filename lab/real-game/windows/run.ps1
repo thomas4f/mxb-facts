@@ -6,8 +6,8 @@
 # The plan is the one lab/plugin-test-host/windows/run.ps1 reads (game, game_version, release files by URL and SHA-256), with its real-game
 # runs under "realgame": [{"name": ..., "ride": <seconds>, "keys": [[<second>, "<key>"], ...]}]. The bare demo runs first,
 # as "baseline", ridden as long as the longest run, so the others can be read against it. Each run gets a fresh game
-# folder, an outbound firewall block on every program in it, and Process Monitor; the screen is clicked through to a track
-# as games.json says, the throttle is held for "ride" seconds and each key is pressed at its second. Its evidence goes to
+# folder, an outbound firewall block on every program in it, and Process Monitor; the game starts in its testing mode with the
+# testing.ini games.json gives (a demo without one is clicked through its menus) and is clicked to the track as games.json says, the throttle is held for "ride" seconds and each key is pressed at its second. Its evidence goes to
 # <Out>/<name>/ in the layout of the Windows test host.
 param([Parameter(Mandatory)][string]$Plan, [Parameter(Mandatory)][string]$Release, [Parameter(Mandatory)][string]$Installer, [Parameter(Mandatory)][string]$Out)
 $ErrorActionPreference = 'Stop'
@@ -17,7 +17,11 @@ $games = Get-Content (Join-Path $PSScriptRoot '..\games.json') -Raw | ConvertFro
 $gg = $games.($cfg.game ?? 'mxbikes')
 $v = if ($cfg.game_version) { $gg.versions | Where-Object version -eq $cfg.game_version } else { $gg.versions[0] }
 if (-not $v) { throw "games.json has no demo $($cfg.game_version) of $($cfg.game)" }
-$g = [pscustomobject]@{ name = $v.name; sha256 = $v.sha256; exe = $gg.exe; steps = $v.steps ?? $gg.steps }
+# Its testing.ini (the game's -testing switch: it opens on the Testing pit screen with that bike and track), else the game's; a
+# demo with "testing": null is clicked through its menus.
+$t = if ($v.PSObject.Properties['testing']) { $v.testing } else { $gg.testing }
+$ini = if ($t) { ($t.PSObject.Properties | ForEach-Object { "[$($_.Name)]"; $_.Value.PSObject.Properties | ForEach-Object { "$($_.Name)=$($_.Value)" } }) -join "`r`n" } else { '' }
+$g = [pscustomobject]@{ name = $v.name; sha256 = $v.sha256; exe = $gg.exe; steps = $v.steps ?? $gg.steps; ini = $ini }
 $work = Join-Path $env:RUNNER_TEMP 'realgame'
 New-Item -ItemType Directory -Force $work, $Out | Out-Null
 $Out = (Resolve-Path $Out).Path
@@ -157,9 +161,10 @@ function Invoke-Press($o, $x, $y, $secs) {
     Write-Step $o "no change after clicking $x,$y (try $i)"
   }
 }
+# Points at x, y first, moving a pixel before each look: the game lights a button only as the pointer moves over it.
 function Wait-Colour($o, $secs, $x, $y, $r, $gg, $b) {
-  $end = (Get-Date).AddSeconds($secs)
-  while ((Get-Date) -lt $end) { $c = Get-Patch (SX $x) (SY $y); if ((($c[0]-$r)*($c[0]-$r) + ($c[1]-$gg)*($c[1]-$gg) + ($c[2]-$b)*($c[2]-$b)) -lt 1600) { return }; Start-Sleep 3 }
+  $end = (Get-Date).AddSeconds($secs); $n = 0
+  while ((Get-Date) -lt $end) { if ($script:win) { [void][Input]::Focus($script:win) }; [Input]::Move((SX $x) + ($n++ % 2), (SY $y)); Start-Sleep -Milliseconds 500; $c = Get-Patch (SX $x) (SY $y); if ((($c[0]-$r)*($c[0]-$r) + ($c[1]-$gg)*($c[1]-$gg) + ($c[2]-$b)*($c[2]-$b)) -lt 1600) { return }; Start-Sleep 3 }
   Write-Step $o "timed out waiting for the colour at $x,$y"
 }
 
@@ -174,11 +179,14 @@ function Invoke-RealGame($run) {
   $o = New-Item -ItemType Directory -Force (Join-Path $Out $name)
   $docs = [Environment]::GetFolderPath('MyDocuments'); Remove-Item -Recurse -Force "$docs\PiBoSo" -ErrorAction SilentlyContinue
   Get-ChildItem $dir -Recurse -File -Filter *.exe | ForEach-Object { New-NetFirewallRule -DisplayName "realgame $name $($_.Name)" -Direction Outbound -Program $_.FullName -Action Block | Out-Null }
+  # testing.ini goes in before the file list is taken, for the baseline and every run alike, so it never reads as written by a plugin.
+  if ($g.ini) { [IO.File]::WriteAllText("$dir\testing.ini", $g.ini + "`r`n") }
   Get-ChildItem $dir -Recurse -File | ForEach-Object { $_.FullName.Substring($dir.Length + 1) } | Sort-Object | Set-Content "$o\before.lst"
   Start-Process $pm -ArgumentList '/AcceptEula', '/Quiet', '/Minimized', '/BackingFile', "$work\$name.pml"
   Start-Sleep 8
   $rc = [Input]::SetResolution(1280, 720); $script:W = [Input]::W; $script:H = [Input]::H
-  $p = Start-Process -FilePath "$dir\$($g.exe)" -WorkingDirectory $dir -PassThru
+  $sa = @{ FilePath = "$dir\$($g.exe)"; WorkingDirectory = $dir; PassThru = $true }; if ($g.ini) { $sa.ArgumentList = '-testing' }
+  $p = Start-Process @sa
   # Wait for the game's window, then bring it to the front: until then the screen shows the desktop.
   $script:win = [IntPtr]::Zero; $end = (Get-Date).AddSeconds(120)
   while ($script:win -eq [IntPtr]::Zero -and (Get-Date) -lt $end) { Start-Sleep 2; $p.Refresh(); $script:win = $p.MainWindowHandle }
@@ -201,7 +209,8 @@ function Invoke-RealGame($run) {
   Write-Host "${name}: saving the Process Monitor log"
   & $pm /AcceptEula /Quiet /OpenLog "$work\$name.pml" /SaveAs "$work\$name.csv"
   Wait-ProcmonCsv "$work\$name.csv"
-  @("game: $($g.name), $($g.exe), installer SHA-256 $($g.sha256)", 'steps (unix time, step):') + (Get-Content "$o\steps.log") | Set-Content "$o\host.log"
+  $how = if ($g.ini) { @("started: $($g.exe) -testing, with testing.ini:") + ($g.ini -split "`r`n" | ForEach-Object { "  $_" }) } else { @("started: $($g.exe), clicked through its menus") }
+  @("game: $($g.name), $($g.exe), installer SHA-256 $($g.sha256)") + $how + @('steps (unix time, step):') + (Get-Content "$o\steps.log") | Set-Content "$o\host.log"
   Remove-Item "$o\steps.log"
   Write-Evidence $name $dir $o $p.Id "$work\$name.csv"
 }
