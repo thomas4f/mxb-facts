@@ -1,0 +1,158 @@
+$ if [ -f v01.html ]; then diff v01.html paint.html | grep -E '^[<>]' | cut -c1-220; echo '(end of diff)'; else echo 'v01.html missing'; fi
+< <meta name="claude:search" content="MXB Paint, a browser editor for MX Bikes paint files, with a built-in blank gear set in any colours and your own logos. Open an unlocked bike or rider gear .pnt paint or .tga images,
+> <link rel="artifact-thumbnail" href="thumb.png">
+> <meta name="claude:search" content="MXB Paint, a browser editor for MX Bikes paint files, with a built-in blank gear set in any colors and your own logos. Open an unlocked bike or rider gear .pnt paint or .tga images, 
+< .field input{width:200px}
+> .field input{width:150px}
+> header{gap:8px 10px}
+> @media(max-width:1180px){h1{font-size:20px}.tabs button{padding:0 10px}}
+<   <button class="btn" id="pngBtn">Save image as PNG</button>
+>   <button class="btn" id="pngBtn" title="Save the selected image as a PNG">Save PNG</button>
+<     <p class="note" id="blankNote" hidden>You are editing an opened paint. Start a blank set to pick gear colours.</p>
+>     <p class="note" id="blankNote" hidden>You are editing an opened paint. Start a blank set to pick gear colors.</p>
+<   <p class="note">Each spot is a box: the text fills its height and shrinks to fit its width. Drag a spot to move it, the red corner to resize, the round handle to rotate (Shift snaps). The round handle marks the top o
+>   <p class="note">Each spot is a box: the text fills its height and shrinks to fit its width. Drag a spot to move it: it snaps to the center of the jersey and lines up with your other spots (hold Alt to stop snapping).
+>         <button class="btn" id="centerBtn">Center on jersey</button>
+<       <label class="l-only check"><input type="checkbox" id="pTintOn"> One colour <input type="color" id="pTint" style="width:44px;height:36px;border:1px solid var(--line);border-radius:8px;padding:2px;background:var(-
+>       <label class="l-only check"><input type="checkbox" id="pTintOn"> One color <input type="color" id="pTint" style="width:44px;height:36px;border:1px solid var(--line);border-radius:8px;padding:2px;background:var(--
+>       <label class="l-only check"><input type="checkbox" id="pBgOn"> Remove background</label>
+>       <label class="l-only" id="pBgStrRow"><span>Background strength <output id="oBgStr"></output></span><input type="range" id="pBgStr" min="15" max="150" step="1"></label>
+>       <label id="alignRow">Line up with <select id="alignSel"></select></label>
+<     { role: 'name', label: 'Back name', x: 2310, y: 425, w: 880, h: 150, rot: 0 },
+<     { role: 'number', label: 'Back number', x: 2310, y: 840, w: 820, h: 540, rot: 0 }
+<   ].map(s => ({ ...s, x: s.x / 4096, y: s.y / 4096, w: s.w / 4096, h: s.h / 4096 })) }
+>     { role: 'name', label: 'Back name', x: 2306.5, y: 425, w: 880, h: 150, rot: 0 },
+>     { role: 'number', label: 'Back number', x: 2306.5, y: 840, w: 820, h: 540, rot: 0 }
+>   ].map(s => ({ ...s, x: s.x / 4096, y: s.y / 4096, w: s.w / 4096, h: s.h / 4096 })),
+>   // Each gear piece and its centre line (cx), measured from the piece outlines.
+>   pieces: [
+>     { label: 'jersey front', x0: 38, x1: 1518, y0: 151, y1: 1823, cx: 777.5 },
+>     { label: 'jersey back', x0: 1607, x1: 3006, y0: 137, y1: 1835, cx: 2306.5 },
+>     { label: 'sleeve', x0: 2963, x1: 4057, y0: 74, y1: 1616, cx: 3533.5 },
+>     { label: 'sleeve', x0: 34, x1: 1126, y0: 1947, y1: 3472, cx: 559.8 },
+>     { label: 'pant leg', x0: 1042, x1: 2550, y0: 2251, y1: 4016, cx: 1817 },
+>     { label: 'pant leg', x0: 2563, x1: 4070, y0: 2251, y1: 4016, cx: 3295.5 }
+>   ] }
+> // ---------- centring and snapping ----------
+> function piecesFor(e) {
+>   if (!e) return [];
+>   const p = PRESETS.find(p => p.pieces && p.match.test(e.name)); if (!p) return [];
+>   const kx = e.w / 4096, ky = e.h / 4096;
+>   return p.pieces.map(q => ({ label: q.label, x0: q.x0 * kx, x1: q.x1 * kx, y0: q.y0 * ky, y1: q.y1 * ky, cx: q.cx * kx }));
+> }
+> const pieceAt = (e, x, y) => piecesFor(e).find(q => x >= q.x0 && x <= q.x1 && y >= q.y0 && y <= q.y1);
+> let guide = null; // {x, y0, y1} and/or {y, x0, x1} drawn while snapping
+> function snapTo(L, ev) {
+>   guide = null; if (ev && ev.altKey) return;
+>   const e = E(), th = 12 / view.s, g = {};
+>   const q = pieceAt(e, L.x, L.y);
+>   const xs = [], ys = [];
+>   if (q) xs.push([q.cx, q.y0, q.y1]);
+>   for (const o of e.layers) if (o !== L && !o.hidden) { xs.push([o.x, Math.min(o.y, L.y) - o.bh, Math.max(o.y, L.y) + o.bh]); ys.push([o.y, Math.min(o.x, L.x) - o.bw, Math.max(o.x, L.x) + o.bw]); }
+>   let bx = null; for (const c of xs) if (Math.abs(L.x - c[0]) < th && (!bx || Math.abs(L.x - c[0]) < Math.abs(L.x - bx[0]))) bx = c;
+>   let by = null; for (const c of ys) if (Math.abs(L.y - c[0]) < th && (!by || Math.abs(L.y - c[0]) < Math.abs(L.y - by[0]))) by = c;
+>   if (bx) { L.x = bx[0]; g.x = bx[0]; g.vy0 = bx[1]; g.vy1 = bx[2]; }
+>   if (by) { L.y = by[0]; g.y = by[0]; g.hx0 = by[1]; g.hx1 = by[2]; }
+>   if (bx || by) guide = g;
+> }
+> $('centerBtn').onclick = () => {
+>   if (!sel) return; const q = pieceAt(E(), sel.x, sel.y);
+>   if (!q) return toast('Move it onto a jersey or pant piece first.');
+>   pushUndo(); sel.x = q.cx; syncProps(); draw(); toast('Centered on the ' + q.label + '.');
+> };
+> $('alignSel').onchange = () => {
+>   const o = E() && E().layers.find(l => String(l.id) === $('alignSel').value); $('alignSel').value = '';
+>   if (!sel || !o) return; pushUndo(); sel.x = o.x; syncProps(); draw(); toast('Lined up with ' + (o.label || 'that spot') + '.');
+> };
+> function syncAlign() {
+>   if (document.activeElement === $('alignSel')) return;
+>   const e = E(), s = $('alignSel'); s.replaceChildren();
+>   const others = e ? e.layers.filter(l => l !== sel && !l.hidden) : [];
+>   const add = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; s.append(o); };
+>   add('', others.length ? 'Pick a spot to center under or over' : 'No other spots');
+>   others.forEach(o => add(o.id, o.label || o.role));
+>   $('centerBtn').hidden = !piecesFor(e).length;
+> }
+>   if (guide) {
+>     ctx.save(); ctx.strokeStyle = '#00c2ff'; ctx.lineWidth = 2 * k; ctx.setLineDash([10 * k, 6 * k]);
+>     if (guide.x != null) { ctx.beginPath(); ctx.moveTo(guide.x, guide.vy0); ctx.lineTo(guide.x, guide.vy1); ctx.stroke(); }
+>     if (guide.y != null) { ctx.beginPath(); ctx.moveTo(guide.hx0, guide.y); ctx.lineTo(guide.hx1, guide.y); ctx.stroke(); }
+>     ctx.restore();
+>   }
+<     if (isNormal(e)) { const t = document.createElement('span'); t.className = 'tag'; t.textContent = 'bumps'; t.title = 'Normal map: surface bumps, not colours'; b.append(t); }
+>     if (isNormal(e)) { const t = document.createElement('span'); t.className = 'tag'; t.textContent = 'bumps'; t.title = 'Normal map: surface bumps, not colors'; b.append(t); }
+<   if (e && !e.layers.length) list.append(P(isNormal(e) ? 'This is a normal map (surface bumps). Numbers go on the colour image.' : 'No spots yet. Pick a layout above, or add spots yourself.'));
+>   if (e && !e.layers.length) list.append(P(isNormal(e) ? 'This is a normal map (surface bumps). Numbers go on the color image.' : 'No spots yet. Pick a layout above, or add spots yourself.'));
+>   syncAlign();
+>     const lgp = LOGOS.get(sel.logo);
+>     $('pBgOn').checked = !!(lgp && lgp.bgRemoved); $('pBgStrRow').hidden = !(lgp && lgp.bgRemoved);
+>     if (lgp) { if (document.activeElement !== $('pBgStr')) $('pBgStr').value = lgp.tol || DEFAULT_LOGO_TOL; $('oBgStr').textContent = lgp.tol || DEFAULT_LOGO_TOL; }
+<     : isNormal(e) ? 'This is a normal map (surface bumps). Pick the colour image to add numbers.'
+>     : isNormal(e) ? 'This is a normal map (surface bumps). Pick the color image to add numbers.'
+<   if (drag.mode === 'move') { L.x = Math.round(drag.x + (sx - drag.sx) / view.s); L.y = Math.round(drag.y + (sy - drag.sy) / view.s); }
+>   if (drag.mode === 'move') { L.x = Math.round(drag.x + (sx - drag.sx) / view.s); L.y = Math.round(drag.y + (sy - drag.sy) / view.s); snapTo(L, ev); }
+< const endPtr = ev => { pts.delete(ev.pointerId); if (pts.size < 2 && drag && drag.mode === 'pinch') drag = null; if (!pts.size) { if (drag && drag.L) renderLayers(); drag = null; } };
+> const endPtr = ev => { if (guide) { guide = null; draw(); } pts.delete(ev.pointerId); if (pts.size < 2 && drag && drag.mode === 'pinch') drag = null; if (!pts.size) { if (drag && drag.L) renderLayers(); drag = null; } 
+> const DEFAULT_LOGO_TOL = 60;
+> // Make a near-solid background transparent by flooding in from the edges, with a soft border.
+> // Returns a new canvas, or null if no uniform edge colour was found (or the image is already transparent).
+> function cutoutCanvas(src, tol) {
+>   try {
+>     const w = src.width, h = src.height, N = w * h;
+>     const d = src.getContext('2d').getImageData(0, 0, w, h).data;
+>     let transp = 0; const lim = N * 0.01;
+>     for (let i = 3; i < d.length; i += 4) if (d[i] < 250 && ++transp > lim) return null;  // already cut out
+>     const bs = [], step = Math.max(1, Math.floor((w + h) / 200));
+>     for (let x = 0; x < w; x += step) { bs.push(x); bs.push((h - 1) * w + x); }
+>     for (let y = 0; y < h; y += step) { bs.push(y * w); bs.push(y * w + w - 1); }
+>     const med = c => { const a = bs.map(i => d[i * 4 + c]).sort((p, q) => p - q); return a[a.length >> 1]; };
+>     const br = med(0), bgc = med(1), bb = med(2);
+>     const tol2 = tol * tol, feather = 45, tolLow = Math.max(0, tol - feather), tolLow2 = tolLow * tolLow;
+>     const d2 = i => { const o = i * 4, a = d[o] - br, b2 = d[o + 1] - bgc, c2 = d[o + 2] - bb; return a * a + b2 * b2 + c2 * c2; };
+>     let near = 0; for (const i of bs) if (d2(i) < tol2) near++;
+>     if (near / bs.length < 0.7) return null;                        // border is not a solid colour
+>     const out = new Uint8ClampedArray(d), seen = new Uint8Array(N), st = [];
+>     const seed = i => { if (!seen[i] && d2(i) < tol2) { seen[i] = 1; st.push(i); } };
+>     for (let x = 0; x < w; x++) { seed(x); seed((h - 1) * w + x); }
+>     for (let y = 0; y < h; y++) { seed(y * w); seed(y * w + w - 1); }
+>     while (st.length) {
+>       const i = st.pop(), dd2 = d2(i);
+>       if (dd2 >= tolLow2) { out[i * 4 + 3] = Math.round(d[i * 4 + 3] * (Math.sqrt(dd2) - tolLow) / feather); continue; }
+>       out[i * 4 + 3] = 0;
+>       const x = i % w, y = (i / w) | 0;
+>       if (x > 0) seed(i - 1); if (x < w - 1) seed(i + 1); if (y > 0) seed(i - w); if (y < h - 1) seed(i + w);
+>     }
+>     const c = document.createElement('canvas'); c.width = w; c.height = h;
+>     c.getContext('2d').putImageData(new ImageData(out, w, h), 0, 0);
+>     return c;
+>   } catch { return null; }
+> }
+> function applyLogoBg(entry) {
+>   if (entry.bgRemoved) { const c = cutoutCanvas(entry.orig, entry.tol || DEFAULT_LOGO_TOL); if (c) { entry.canvas = c; return true; } entry.canvas = entry.orig; return false; }
+>   entry.canvas = entry.orig; return false;
+> }
+> function persistLogo(lg) { if (lg.blob) idb.put({ id: lg.id, name: lg.name, blob: lg.blob, added: lg.added || Date.now(), bgRemoved: !!lg.bgRemoved, tol: lg.tol || DEFAULT_LOGO_TOL }).catch(() => {}); }
+<       const canvas = await logoCanvas(f, f.name), id = 'lg' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+>       const orig = await logoCanvas(f, f.name), id = 'lg' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+<       LOGOS.set(id, { id, name, canvas }); n++; firstId = firstId || id;
+<       const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+<       idb.put({ id, name, blob, added: Date.now() }).catch(() => {});
+>       await busy('Removing background…');
+>       const blob = await new Promise(r => orig.toBlob(r, 'image/png'));
+>       const entry = { id, name, orig, canvas: orig, blob, added: Date.now(), bgRemoved: true, tol: DEFAULT_LOGO_TOL };
+>       entry.bgRemoved = applyLogoBg(entry);
+>       LOGOS.set(id, entry); n++; firstId = firstId || id;
+>       idb.put({ id, name, blob, added: entry.added, bgRemoved: entry.bgRemoved, tol: entry.tol }).catch(() => {});
+> $('pBgOn').onchange = () => { const lg = sel && sel.role === 'logo' && LOGOS.get(sel.logo); if (!lg) return; lg.bgRemoved = $('pBgOn').checked; const ok = applyLogoBg(lg); if (lg.bgRemoved && !ok) { lg.bgRemoved = fals
+> $('pBgStr').addEventListener('input', () => { const lg = sel && sel.role === 'logo' && LOGOS.get(sel.logo); if (!lg) return; lg.tol = +$('pBgStr').value || DEFAULT_LOGO_TOL; $('oBgStr').textContent = lg.tol; if (lg.bgR
+> $('pBgStr').addEventListener('change', () => { const lg = sel && sel.role === 'logo' && LOGOS.get(sel.logo); if (lg) persistLogo(lg); });
+<     try { LOGOS.set(o.id, { id: o.id, name: o.name, canvas: await logoCanvas(o.blob, o.name + '.png') }); } catch {}
+>     try {
+>       const orig = await logoCanvas(o.blob, o.name + '.png');
+>       const entry = { id: o.id, name: o.name, orig, canvas: orig, blob: o.blob, added: o.added, bgRemoved: !!o.bgRemoved, tol: o.tol || DEFAULT_LOGO_TOL };
+>       applyLogoBg(entry); LOGOS.set(o.id, entry);
+>     } catch {}
+<   const pick = document.createElement('input'); pick.type = 'color'; pick.className = 'swc'; pick.title = 'Any colour'; pick.setAttribute('aria-label', 'Any colour');
+>   const pick = document.createElement('input'); pick.type = 'color'; pick.className = 'swc'; pick.title = 'Any color'; pick.setAttribute('aria-label', 'Any color');
+(end of diff)
+(exit 0)

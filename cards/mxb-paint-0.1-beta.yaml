@@ -35,13 +35,14 @@ header:
     server was asked for every route, with file names that try to leave the folder and with another site's `Origin` and
     `Host`, and its page was loaded in Playwright's Chromium (Linux, headless) in the same sandbox
     (`lab/results/mxb-paint-0.1-beta/app-wine11/run.sh`). Real Edge or Chrome on Windows wasn't run. VirusTotal: hash
-    lookups on the pull request on 11 Dec 2026 (P1); nothing uploaded.
+    lookups on the pull request on 11 Dec 2026, and on 12 Dec 2026, when the zip was uploaded (P1).
 files:
   - name: MXB Paint.zip
     sha256: fea12413f9684b3300fceb2af422f0cbbde97dd9468c8b7d20cc0eadb6672909
     note: The release download, from its mxb-mods.com page.
   - name: MXB Paint.exe
     sha256: 9be0a8cee13645f2a4b2ea34eb8158597ee04cb3c0648783cf6f15258c9197ab
+    inside: MXB Paint.zip
     note: >-
       The app: a 64-bit Windows program built with Go 1.24.7, with the editor page inside it
       (`lab/evidence/mxb-paint-0.1-beta/file.txt`, `lab/evidence/mxb-paint-0.1-beta/go-build.txt`).
@@ -49,7 +50,7 @@ files_note: >-
   The program isn't code-signed (`lab/evidence/mxb-paint-0.1-beta/signature.txt`). The editor page was cut out of it for
   reading; its SHA-256 is in `lab/evidence/mxb-paint-0.1-beta/files.txt`.
 key:
-  K1: 'No malware found. Neither file is on VirusTotal.'
+  K1: 'No malware found. Two antivirus engines flag the zip (P1).'
   K2: 'No. It has no updater.'
   K3: 'Saves paints you choose. It writes into a model''s paints folder only when you save, and asks before it replaces a paint.'
   K4: 'No. The page loads fonts from Google; nothing about you is sent.'
@@ -131,11 +132,12 @@ sections:
             questions: []
 answers:
   P1:
-    verdict: 'No'
+    verdict: Partly
     mark: note
     text: >-
-      No engine has scanned either file: `MXB Paint.zip` and `MXB Paint.exe` are not on VirusTotal. Hash lookups on 11 Dec
-      2026; nothing uploaded.
+      2 of 67 engines flagged `MXB Paint.zip` (Sangfor, Tamiza); it was uploaded for this card on 12 Dec 2026, as it wasn't
+      on VirusTotal, and scanned the same day. `MXB Paint.exe`, inside the zip, is not on VirusTotal (hash lookup on 12 Dec
+      2026).
     evidence: >-
       [MXB Paint.zip](https://www.virustotal.com/gui/file/fea12413f9684b3300fceb2af422f0cbbde97dd9468c8b7d20cc0eadb6672909),
       [MXB Paint.exe](https://www.virustotal.com/gui/file/9be0a8cee13645f2a4b2ea34eb8158597ee04cb3c0648783cf6f15258c9197ab)
@@ -437,3 +439,7 @@ corrections: []
 history:
   - date: 11 Dec 2026
     change: First card, for Beta v0.1.
+  - date: 12 Dec 2026
+    change: >-
+      P1: `MXB Paint.zip` was uploaded to VirusTotal and 2 of 67 engines flag it (was: not on VirusTotal). P1 stays a
+      Note, so the score stays 85.
