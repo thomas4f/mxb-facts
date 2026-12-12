@@ -7,7 +7,8 @@ Reads registry/tools.json. Every tool is looked up in each place it publishes re
 - mxb-mods / gpb-mods
              its tied post: the newest file attached to it (public WordPress API, as in
              tools/mxbmods_fetch.py), or, when the download button points at Mega, MediaFire or
-             Google Drive, that file read as below; and the post's last update.
+             Google Drive, that file read as below (for a Google Drive folder, every file it lists); and the
+             post's last update.
 - downloads  any other links in its "downloads" list (registry/README.md), each read by its host:
              mediafire.com (file name, size, upload date and SHA-256 from MediaFire's public file API),
              drive.google.com (file name from the public page), mega.nz (size and name through Mega's
@@ -55,6 +56,7 @@ REG = ROOT + 'registry/tools.json'
 OUT = ROOT + 'registry/releases.json'
 SITES = {'mxb-mods': 'https://mxb-mods.com', 'gpb-mods': 'https://gpb-mods.com'}
 UA = 'mxb-facts-fetch/1.0'
+GDRIVE_FOLDER = re.compile(r'drive\.google\.com/drive/(?:u/\d+/)?folders/([\w-]+)')
 MAXHASH = 4 << 30  # files over 4 GiB are listed without a hash (hashing streams the file; nothing is kept)
 TODAY = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d')
 
@@ -169,7 +171,7 @@ def from_mods_site(key, post):
             if folder and (folder.group(3) or folder.group(6)):
                 files = [mega_folder_file(u, folder)]
             elif host.endswith('mediafire.com') and '/file' in u or host in ('mega.nz', 'mega.co.nz') and fetch_release.MEGA.match(u) \
-                    or host == 'drive.google.com' and '/file/d/' in u:
+                    or host == 'drive.google.com' and ('/file/d/' in u or GDRIVE_FOLDER.search(u)):
                 got = read_link(u)
                 if got.get('gone'):
                     rel.setdefault('gone_links', []).append(u)
@@ -251,6 +253,18 @@ def from_gdrive(url):
             'files': [{'name': html.unescape(name.group(1)) if name else None, 'size': None, 'sha256': None, 'url': direct}]}
 
 
+def from_gdrive_folder(url):
+    """Every file a public Google Drive folder lists itself (not what its subfolders hold), read from Drive's plain
+    listing of the folder; each is hashed past the virus-scan page, like a single Drive file."""
+    fid = GDRIVE_FOLDER.search(url).group(1)
+    t = get_text('https://drive.google.com/embeddedfolderview?id=' + fid)
+    files = []
+    for f, name in re.findall(r'href="https://drive\.google\.com/file/d/([\w-]+)/[^"]*".*?class="flip-entry-title">([^<]*)<', t, re.S):
+        direct = 'https://drive.usercontent.google.com/download?' + urllib.parse.urlencode({'id': f, 'export': 'download', 'confirm': 't'})
+        files.append({'name': html.unescape(name).strip() or None, 'size': None, 'sha256': None, 'url': direct})
+    return {'source': 'drive.google.com', 'version': None, 'date': None, 'url': url, 'files': files}
+
+
 def from_mega(url):
     m = re.search(r'mega\.nz/(?:file/|#!)([\w-]+)', url)
     assert m, 'downloads: a Mega link must be a file link (mega.nz/file/...): ' + url
@@ -311,7 +325,7 @@ def read_link(url):
     if host.endswith('mediafire.com'):
         return from_mediafire(url)
     if host == 'drive.google.com':
-        return from_gdrive(url)
+        return from_gdrive_folder(url) if GDRIVE_FOLDER.search(url) else from_gdrive(url)
     if host in ('mega.nz', 'mega.co.nz'):
         return from_mega(url)
     return from_link(url)
@@ -438,6 +452,14 @@ def same_files(a, b):
     return all((y['name'] is None or x['name'] == y['name']) and (y['size'] is None or x['size'] == y['size']) for x, y in zip(fa, fb))
 
 
+def robots_allow(site):
+    """Whether a mods site's robots.txt lets this script read its public API (asked before anything else is read there)."""
+    rp = urllib.robotparser.RobotFileParser()
+    with request(site + '/robots.txt') as r:
+        rp.parse(r.read().decode('utf-8', 'replace').splitlines())
+    return rp.can_fetch(UA, site + '/wp-json/wp/v2/media')
+
+
 def main():
     reg = json.load(open(REG))
     try:
@@ -446,10 +468,7 @@ def main():
         old = {}
     for key, site in SITES.items():
         if any(key in e and e[key]['post'] for e in reg.values()):
-            rp = urllib.robotparser.RobotFileParser()
-            with request(site + '/robots.txt') as r:
-                rp.parse(r.read().decode('utf-8', 'replace').splitlines())
-            if not rp.can_fetch(UA, site + '/wp-json/wp/v2/media'):
+            if not robots_allow(site):
                 sys.exit('robots.txt of ' + site + ' does not allow ' + UA + ' to read /wp-json/; nothing fetched')
     tools, report, failed, newer, complete, read_any = {}, [], [], [], [], set()
     for slug, e in sorted(reg.items()):

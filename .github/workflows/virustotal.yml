@@ -129,9 +129,10 @@ jobs:
           ref: ${{ steps.pr.outputs.head }}
           path: pr
           fetch-depth: 0
-      # Only cards whose files are new or changed, or whose P1 is still Not checked: a card edited only in its text (a history
-      # row, an answer) has hashes that were already looked up, and each lookup waits 15 s for VirusTotal's rate limit.
-      - name: Find the cards the pull request adds, changes the files of, or leaves with P1 Not checked
+      # Only cards whose files are new or changed, whose P1 is still Not checked, or with a download an earlier run could not
+      # upload yet: any other card edited only in its text (a history row, an answer) has hashes that were already looked up,
+      # and each lookup waits 15 s for VirusTotal's rate limit.
+      - name: Find the cards the pull request adds, changes the files of, leaves with P1 Not checked, or has an upload waiting for
         if: steps.pr.outputs.head != ''
         id: cards
         env:
@@ -141,13 +142,18 @@ jobs:
           git fetch -q origin "$BASE"
           mb=$(git merge-base FETCH_HEAD HEAD)
           cards=$(git diff --name-only --diff-filter=AM "$mb" HEAD -- 'cards/*.yaml' | python3 -I -c '
-          import re, subprocess, sys
+          import json, os, re, subprocess, sys
           def hashes(text): return set(re.findall(r"sha256: *[\x27\x22]?([0-9a-fA-F]{64})", text))
           def open_p1(text): return re.search(r"\n  P1:\n    verdict: *[\x27\x22]?Not checked", text) is not None
+          try: vt = json.load(open("vt/results.json"))["cards"]
+          except (OSError, ValueError, KeyError): vt = {}
+          # A download an earlier run could not upload yet (no public copy found then, over the run\x27s uploads, scan pending).
+          def waiting(f): return any(r.get("found") is False and (r.get("pending") or re.search("no public download|not uploaded yet", r.get("upload_error", "")))
+                                     for r in vt.get(os.path.basename(f), {}).values())
           for f in sys.stdin.read().split():
               new = open(f).read()
               old = subprocess.run(["git", "show", sys.argv[1] + ":" + f], capture_output=True, text=True)
-              if old.returncode or hashes(old.stdout) != hashes(new) or open_p1(new): print("pr/" + f)
+              if old.returncode or hashes(old.stdout) != hashes(new) or open_p1(new) or waiting(f): print("pr/" + f)
           ' "$mb" | tr '\n' ' ')
           echo "Cards: ${cards:-none}"
           echo "list=$cards" >> "$GITHUB_OUTPUT"
