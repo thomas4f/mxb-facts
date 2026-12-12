@@ -231,7 +231,8 @@ def why_not_upload(card):
 
 def public_links(root, slug, h):
     """Where the tool publishes the file with SHA-256 <h>: the places registry/releases.json records, then its GitHub
-    releases (GitHub keeps each file's SHA-256). Nothing sent to us privately is ever among them."""
+    releases (GitHub keeps each file's SHA-256); when neither has it, the files its public places offer right now
+    (live_links). Nothing sent to us privately is ever among them."""
     links = []
     rel = json.load(open(os.path.join(root, 'registry', 'releases.json')))['tools'].get(slug, {})
     for place in rel.values():
@@ -251,7 +252,34 @@ def public_links(root, slug, h):
             links += [a['browser_download_url'] for x in releases for a in x.get('assets', []) if a.get('digest') == 'sha256:' + h]
             if len(releases) < 100:
                 break
-    return list(dict.fromkeys(links))
+    return list(dict.fromkeys(links)) or live_links(root, slug)
+
+
+LIVE = {}  # what live_links read for each tool in this run, so a card's second missing file doesn't read the pages again
+
+
+def live_links(root, slug):
+    """The files a tool's public places offer right now, for a tool registry/releases.json has no such file of yet: a
+    tool new on a pull request, which the inventory only reads once it is on main. Read as the inventory reads them
+    (tools/releases_fetch.py): the tool's tied mods-site page and the links in its "downloads". No hash is known here,
+    so upload_cards downloads each and keeps only the one that matches the card's SHA-256. Nothing is written."""
+    if (root, slug) in LIVE:
+        return LIVE[root, slug]
+    import releases_fetch  # beside this file; needs pyyaml, so only loaded when a card's file was found nowhere else
+    e = json.load(open(os.path.join(root, 'registry', 'tools.json')))[slug]
+    reads = [lambda key=key, site=site: releases_fetch.from_mods_site(key, e[key]['post']) if releases_fetch.robots_allow(site) else None
+             for key, site in releases_fetch.SITES.items() if e.get(key, {}).get('post')]
+    reads += [lambda url=url: releases_fetch.read_link(url) for url in e.get('downloads', [])]
+    links = []
+    for read in reads:
+        try:
+            rel = read()
+        except Exception as x:  # one place failing doesn't stop the others, as in the inventory
+            print('%s  not read: %s' % (slug, x))
+            continue
+        links += [f['url'] for f in (rel or {}).get('files', []) if f.get('url')]
+    LIVE[root, slug] = list(dict.fromkeys(links))
+    return LIVE[root, slug]
 
 
 def upload_cards(key, card_paths, results, folder):
