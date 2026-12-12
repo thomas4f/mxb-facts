@@ -1,0 +1,28 @@
+$ echo 'app.exe (cut from paint.exe at byte offset, length):'; cat app-offset.txt; sha256sum app.exe; file app.exe; objdump -p app.exe | grep -E 'Security Directory|DLL Name'; strings -n 6 app.exe | grep -oE '^go1\.[0-9.]+' | sort -u; echo '-- functions of package main:'; strings -n 4 app.exe | grep -oE 'main\.[A-Za-z_]+' | sort -u; echo '-- is paint.html inside it:'; python3 -I -c "print(open('app.exe','rb').read().find(open('paint.html','rb').read()))"
+app.exe (cut from paint.exe at byte offset, length):
+1642304 6376448
+b2eaf07cade6c2c27d17d3e80e1f981b96b4686b24d48fae85db334d9f646e5c  app.exe
+app.exe: PE32+ executable (GUI) x86-64, for MS Windows, 9 sections
+Entry 4 0000000000000000 00000000 Security Directory
+	DLL Name: kernel32.dll
+go1.24.7
+-- functions of package main:
+main.cleanName
+main.documentsDir
+main.func
+main.go
+main.guard
+main.hide
+main.info
+main.init
+main.listModels
+main.main
+main.mxbRoot
+main.openWindow
+main.paints
+main.paintsDir
+main.read
+main.save
+-- is paint.html inside it:
+5726816
+(exit 0)

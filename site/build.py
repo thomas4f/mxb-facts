@@ -76,6 +76,7 @@ CARDS=[  # (card file, tool in registry/tools.json), alphabetical
     ('mxb-fps-booster-v1.yaml', 'mxb-fps-booster'),
     ('mxb-haptics-ps5-1.0.yaml', 'mxb-haptics-ps5'),
     ('mxb-paint-0.1-beta.yaml', 'mxb-paint'),
+    ('mxb-paint-1.0.1.yaml', 'mxb-paint'),
     ('mxb-ragdoll-1.0.yaml', 'mxb-ragdoll'),
     ('mxb-server-configurator-0.9a.yaml', 'mxb-server-configurator'),
     ('mxb-studio-1.0.0.yaml', 'mxb-studio'),
