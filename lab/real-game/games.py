@@ -2,14 +2,17 @@
 
 usage:
   python3 -I lab/real-game/games.py pick <game> [<version>]
-      Prints the demo as JSON (name, version, url, sha256, exe, steps): the version asked for, else the newest.
+      Prints the demo as JSON (name, version, url, sha256, exe, testing, steps): the version asked for, else the newest.
+  python3 -I lab/real-game/games.py ini <game> [<version>]
+      Prints the testing.ini that demo starts from, with Windows line ends (nothing for a demo clicked through its menus).
   python3 -I lab/real-game/games.py plan <plan.json> <tool> [<version>]
       Writes "game_version" into a Windows run plan: the version asked for, else the tool's pin in registry/tools.json
       ("game_version": {"<game>": {"version": ..., "why": ...}}, for a tool that needs an older demo), else the newest.
       Prints the choice.
 
-games.json lists each game's demos newest first, as {"version", "name", "url", "sha256"}, with the exe and the menu
-steps at the game's level; a demo whose buttons moved has "steps" of its own.
+games.json lists each game's demos newest first, as {"version", "name", "url", "sha256"}, with the exe, the testing.ini
+the game starts from ("testing": section -> key -> value) and the steps to the track at the game's level; a demo that
+needs another route has "testing" and "steps" of its own ("testing": null for one clicked through its menus).
 """
 import json, os, sys
 
@@ -24,11 +27,11 @@ def versions(game):
 
 
 def pick(game, version=None):
-    # The demo of one game, with its exe and steps: the version named, else the newest (the first listed).
+    # The demo of one game, with its exe, testing.ini and steps: the version named, else the newest (the first listed).
     vs = versions(game)
     assert not version or version in vs, '%s has no demo %r in games.json (%s)' % (game, version, ', '.join(vs))
     g = GAMES[game]; v = g['versions'][vs.index(version) if version else 0]
-    return {'game': game, 'exe': g['exe'], 'steps': g['steps'], **v}
+    return {'game': game, 'exe': g['exe'], 'testing': g.get('testing'), 'steps': g['steps'], **v}
 
 
 def by_sha(sha):
@@ -44,8 +47,17 @@ def choose(game, tool, version=None):
     return versions(game)[0], 'the newest'
 
 
+def testing_ini(demo):
+    # The testing.ini a demo starts from (PiBoSo's documented "-testing" switch), with Windows line ends, or '' for a demo
+    # clicked through its menus.
+    t = demo.get('testing') or {}
+    return ''.join('[%s]\r\n%s' % (sec, ''.join('%s=%s\r\n' % kv for kv in keys.items())) for sec, keys in t.items())
+
+
 def main(a):
-    if a[:1] == ['pick'] and len(a) in (2, 3):
+    if a[:1] == ['ini'] and len(a) in (2, 3):
+        sys.stdout.write(testing_ini(pick(a[1], a[2] if len(a) > 2 else None)))
+    elif a[:1] == ['pick'] and len(a) in (2, 3):
         print(json.dumps(pick(a[1], a[2] if len(a) > 2 else None), indent=1))
     elif a[:1] == ['plan'] and len(a) in (3, 4):
         plan = json.load(open(a[1])); game = plan.get('game', 'mxbikes')

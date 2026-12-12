@@ -1,8 +1,10 @@
 #!/bin/bash
 # usage: run.sh <game> <case> <card-slug> [--game-version <version>] [--ride <seconds>] [--key <second> <key>]... [--off <file>]... <plugin file or folder>...
 # Runs the real game (the public demo of mxbikes or gpbikes, games.json: the --game-version named, else the newest) with the plugins under test in its plugins folder:
-# offline, in the sandbox (../sandbox.sh), on a virtual screen (Xvfb), traced by strace and WINEDEBUG=+loaddll. It clicks through the menus to
-# Testing on the demo's first track (each step waits for the screen to settle), rides for --ride seconds (default 30) holding the throttle, presses each --key (an
+# offline, in the sandbox (../sandbox.sh), on a virtual screen (Xvfb), traced by strace and WINEDEBUG=+loaddll. It starts the game in its
+# testing mode (-testing, with the testing.ini games.json gives, which opens on the Testing pit screen with that bike and track) and clicks
+# To Track (a demo without it is clicked through its menus instead; each step waits for the screen to settle), rides for --ride seconds
+# (default 30) holding the throttle, presses each --key (an
 # xdotool key name, such as F8 or ctrl+r) that many seconds after reaching the track, and quits. The evidence goes to
 # lab/results/<card-slug>/<case>/, in the layout of the test host's collect.sh. Each --off names a file of the game's own (a path in
 # its folder, such as plugins/xinput64.dli) to rename to <file>.off before the run, as a tool's README asks for a by-hand install.
@@ -47,6 +49,10 @@ G="$R/game"; mkdir -p "$G"
 (cd "$C/game" && find . -type d -exec mkdir -p "$G/{}" \; && find . -type f ! -name '*.pkz' ! -name .ok -exec cp {} "$G/{}" \; && find . -type f -name '*.pkz' -exec ln -s "$C/game/{}" "$G/{}" \;)
 for p in "${plugins[@]}"; do cp -r "$p" "$G/plugins/"; done
 for f in "${off[@]}"; do mv "$G/$f" "$G/$f.off"; done
+# The game's testing mode: its testing.ini goes into the game folder before the file list is taken, the same for the baseline and
+# every plugin run, so it is never read as a file the plugin wrote.
+args=; ini=$(python3 -I "$H/games.py" ini "$game" $gver)
+[ -n "$ini" ] && { printf '%s\n' "$ini" > "$G/testing.ini"; args=-testing; }
 cp -a "$PT/build/wpfx" "$R/wpfx"
 lists() { (cd "$G" && find . -type f | sort; cd "$R/wpfx/drive_c/users" && find . -type f | sed 's|^\.|users|' | sort); }
 lists > "$R/before.lst"
@@ -59,7 +65,8 @@ Xvfb :77 -screen 0 1280x720x24 -nolisten tcp >/dev/null 2>&1 & sleep 2
 export WINEPREFIX="$R/wpfx" WINEDEBUG=+loaddll,err+all WINEDLLOVERRIDES="mscoree,mshtml="
 unset ANTHROPIC_API_KEY GH_TOKEN GITHUB_TOKEN VT_API_KEY
 cd "$G"
-strace -f -qq -o "$R/strace.log" -e trace=socket,connect,sendto,bind,openat,unlinkat,renameat,renameat2,mkdirat,execve wine "$exe" > "$R/game.log" 2> "$R/wine.log" &
+strace -f -qq -o "$R/strace.log" -e trace=socket,connect,sendto,bind,openat,unlinkat,renameat,renameat2,mkdirat,execve wine "$exe" $args > "$R/game.log" 2> "$R/wine.log" &
+echo "\$(date +%s) started" >> "$R/steps.log"
 shot() { import -window root "$R/shot_\$1.png"; echo "\$(date +%s) \$1" >> "$R/steps.log"; }
 # The button is held 0.6 s: the game reads the mouse once a frame, and under Wine 11.23 its software-rendered menu can be
 # slow enough to miss a 0.2 s press (the Testing button did, every time).
@@ -74,8 +81,9 @@ settle() { local end=\$((SECONDS + \$1)) prev= h t0=; while [ \$SECONDS -lt \$en
 press() { local b i; xdotool mousemove \$1 \$2; sleep 2; b=\$(look); for i in 1 2 3; do click \$1 \$2; settle \$3 \$b && return 0; echo "\$(date +%s) no change after clicking \$1,\$2 (try \$i)" >> "$R/steps.log"; done; }
 # The average colour of a 24 by 10 patch at x,y, as "r g b".
 patch() { import -window root -crop 24x10+\$((\$1 - 12))+\$((\$2 - 5)) +repage -resize 1x1 -format '%[fx:int(255*r)] %[fx:int(255*g)] %[fx:int(255*b)]' info: 2>/dev/null; }
-# Wait (at most \$1 seconds) until the patch at \$2,\$3 is within 40 of the colour \$4 \$5 \$6: a button that shows only on the right screen.
-until_colour() { local end=\$((SECONDS + \$1)) c; while [ \$SECONDS -lt \$end ]; do c=(\$(patch \$2 \$3)); [ \${#c[@]} = 3 ] && [ \$(( (c[0]-\$4)*(c[0]-\$4) + (c[1]-\$5)*(c[1]-\$5) + (c[2]-\$6)*(c[2]-\$6) )) -lt 1600 ] && return 0; sleep 3; done; echo "\$(date +%s) timed out waiting for the colour at \$2,\$3" >> "$R/steps.log"; }
+# Point at \$2,\$3 and wait (at most \$1 seconds) until the patch there is within 40 of the colour \$4 \$5 \$6: a button that shows, lit by
+# the pointer, only on the right screen. The pointer moves a pixel before each look: the game lights a button only as the pointer moves.
+until_colour() { local end=\$((SECONDS + \$1)) c n=0; while [ \$SECONDS -lt \$end ]; do xdotool mousemove \$((\$2 + n++ % 2)) \$3; sleep 0.5; c=(\$(patch \$2 \$3)); [ \${#c[@]} = 3 ] && [ \$(( (c[0]-\$4)*(c[0]-\$4) + (c[1]-\$5)*(c[1]-\$5) + (c[2]-\$6)*(c[2]-\$6) )) -lt 1600 ] && return 0; sleep 3; done; echo "\$(date +%s) timed out waiting for the colour at \$2,\$3" >> "$R/steps.log"; }
 EOF
 printf '%s' "$demo" > "$R/demo.json"
 python3 -I - "$R/demo.json" "$R" >> "$R/drive.sh" <<'PY'
@@ -108,7 +116,9 @@ lists > "$R/after.lst"
 # compressed: the whole trace, everything Wine printed and everything the game printed.
 "$ROOT/lab/copy-out-check.sh" "$R" strace.log wine.log game.log steps.log before.lst after.lst "shot_*.png"
 O="$ROOT/lab/results/$slug/$case"; rm -rf "$O"; mkdir -p "$O"
-{ echo "game: $(cfg "['name']"), $exe, installer SHA-256 $sha"; echo "steps (unix time, step):"; cat "$R/steps.log"; } > "$O/host.log"
+{ echo "game: $(cfg "['name']"), $exe, installer SHA-256 $sha"
+  if [ -n "$args" ]; then echo "started: $exe -testing, with testing.ini:"; tr -d '\r' < "$G/testing.ini" | sed 's/^/  /'; else echo "started: $exe, clicked through its menus"; fi
+  echo "steps (unix time, step):"; cat "$R/steps.log"; } > "$O/host.log"
 mkdir -p "$O/raw"; for f in strace.log wine.log game.log; do gzip -9 -n -c "$R/$f" > "$O/raw/$f.gz"; done
 diff "$R/before.lst" "$R/after.lst" | grep '^[<>]' > "$O/files.diff" || true
 grep -E 'AF_INET6?' "$R/strace.log" > "$O/network.txt" || echo "No internet sockets (AF_INET or AF_INET6) in the trace. The run had no network (the sandbox), so this shows attempts, not traffic." > "$O/network.txt"
