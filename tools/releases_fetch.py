@@ -8,7 +8,10 @@ Reads registry/tools.json. Every tool is looked up in each place it publishes re
              its tied post: the newest file attached to it (public WordPress API, as in
              tools/mxbmods_fetch.py), or, when the download button points at Mega, MediaFire or
              Google Drive, that file read as below (for a Google Drive folder, every file it lists); and the
-             post's last update.
+             post's last update. The page is only read again when tools/mods_changes.py's listing shows
+             the post changed since its last read, on its day of the week, or with MODS_FULL=1; otherwise
+             every button that points off the site is read again where it points, and the files on the
+             site itself are kept as last read.
 - downloads  any other links in its "downloads" list (registry/README.md), each read by its host:
              mediafire.com (file name, size, upload date and SHA-256 from MediaFire's public file API),
              drive.google.com (file name from the public page), mega.nz (size and name through Mega's
@@ -48,13 +51,14 @@ import datetime, hashlib, html, json, os, re, sys, time, urllib.error, urllib.pa
 
 import yaml  # pinned in requirements.txt
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # fetch_release.py sits beside this file
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # fetch_release.py and mods_changes.py sit beside this file
 import fetch_release  # noqa: E402  (MEGA download and decryption, as the "Analyse a tool" workflow fetches)
+import mods_changes  # noqa: E402  (which tied mods-site posts changed, from a few listing requests)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 REG = ROOT + 'registry/tools.json'
 OUT = ROOT + 'registry/releases.json'
-SITES = {'mxb-mods': 'https://mxb-mods.com', 'gpb-mods': 'https://gpb-mods.com'}
+SITES = mods_changes.SITES
 UA = 'mxb-facts-fetch/1.0'
 GDRIVE_FOLDER = re.compile(r'drive\.google\.com/drive/(?:u/\d+/)?folders/([\w-]+)')
 MAXHASH = 4 << 30  # files over 4 GiB are listed without a hash (hashing streams the file; nothing is kept)
@@ -145,46 +149,16 @@ def from_github(repo):
 FILE_EXT = re.compile(r'\.(?:zip|rar|7z|exe|dlo|msi|dmg|tar\.gz|nupkg|pkz)$', re.I)
 
 
-def from_mods_site(key, post):
+def from_mods_site(key, post, listed=None):
     """Every file the post's download buttons offer (the site's "download-container" boxes, one per file), each read by
-    where it points: a file on the site itself, MediaFire, Mega or Google Drive, or a GitHub release file. A button that
-    points at a GitHub release page, the newest release or the repository is kept as points_to: the GitHub place reads
-    that release. A button that points anywhere else (a forum topic, a manual, a host that needs an account) is kept as
-    not_read, so the run says which download it couldn't hash. A post without buttons falls back to its attached files.
-    The date is the post's last update."""
+    where it points (read_buttons). A post without buttons falls back to its attached files. The date is the post's last
+    update. listed is the post as tools/mods_changes.py listed it (link, modified_gmt), which saves reading it again."""
     site = SITES[key]
-    p = get_json(site + '/wp-json/wp/v2/posts/%d?_fields=link,modified_gmt' % post)
+    p = listed or get_json(site + '/wp-json/wp/v2/posts/%d?_fields=link,modified_gmt' % post)
     t = get_text(p['link'])
     rel = {'source': key, 'version': None, 'date': p['modified_gmt'][:10], 'url': p['link'], 'files': []}
-    gh, other = [], []
     buttons = re.findall(r'class="download-container[^"]*">(.*?)</a>', t, re.S)
-    for b in buttons:
-        for u in re.findall(r'href="([^"]+)"', b):
-            u = html.unescape(u)
-            if u in gh or u in other or any(f.get('button') == u for f in rel['files']):
-                continue
-            host = urllib.parse.urlparse(u).hostname or ''
-            if host == 'github.com' and not re.search(r'/releases/(?:latest/)?download/', u):
-                gh.append(u)
-                continue
-            folder = fetch_release.FOLDER.match(u)
-            if folder and (folder.group(3) or folder.group(6)):
-                files = [mega_folder_file(u, folder)]
-            elif host.endswith('mediafire.com') and '/file' in u or host in ('mega.nz', 'mega.co.nz') and fetch_release.MEGA.match(u) \
-                    or host == 'drive.google.com' and ('/file/d/' in u or GDRIVE_FOLDER.search(u)):
-                got = read_link(u)
-                if got.get('gone'):
-                    rel.setdefault('gone_links', []).append(u)
-                files = got['files']
-            elif host == 'github.com' or host == urllib.parse.urlparse(site).hostname and FILE_EXT.search(urllib.parse.urlparse(u).path):
-                files = [file_head(u)]
-            else:
-                other.append(u)
-                continue
-            for f in files:
-                f['button'] = u
-            # A file that is no program or archive (a manual as a PDF) is not the tool's release.
-            rel['files'] += [f for f in files if not f['name'] or FILE_EXT.search(f['name'])]
+    read_buttons(key, [html.unescape(u) for b in buttons for u in re.findall(r'href="([^"]+)"', b)], rel)
     if not buttons:
         # No buttons: the newest file attached to the post, as the page then offers it.
         media = get_json(site + '/wp-json/wp/v2/media?' + urllib.parse.urlencode(
@@ -192,10 +166,84 @@ def from_mods_site(key, post):
         files = sorted((m for m in media if m['mime_type'].startswith('application/')), key=lambda m: m['date_gmt'], reverse=True)
         if files:
             rel['files'] = [file_head(files[0]['source_url'])]
+    return rel
+
+
+def read_buttons(key, urls, rel, kept=None):
+    """Reads the download buttons' links (urls) of a mods-site page into rel: a file on the site itself, MediaFire, Mega
+    or Google Drive, or a GitHub release file. A button that points at a GitHub release page, the newest release or the
+    repository is kept as points_to: the GitHub place reads that release. A button that points anywhere else (a forum
+    topic, a manual, a host that needs an account) is kept as not_read, so the run says which download it couldn't hash.
+    With kept ({button: files} from the last read), a button to a file on the site itself isn't read again: its files
+    are kept as they were (refresh_mods_site)."""
+    site_host = urllib.parse.urlparse(SITES[key]).hostname
+    gh, other = [], []
+    for u in urls:
+        if u in gh or u in other or any(f.get('button') == u for f in rel['files']):
+            continue
+        host = urllib.parse.urlparse(u).hostname or ''
+        if host == 'github.com' and not re.search(r'/releases/(?:latest/)?download/', u):
+            gh.append(u)
+            continue
+        folder = fetch_release.FOLDER.match(u)
+        if folder and (folder.group(3) or folder.group(6)):
+            files = [mega_folder_file(u, folder)]
+        elif host.endswith('mediafire.com') and '/file' in u or host in ('mega.nz', 'mega.co.nz') and fetch_release.MEGA.match(u) \
+                or host == 'drive.google.com' and ('/file/d/' in u or GDRIVE_FOLDER.search(u)):
+            got = read_link(u)
+            if got.get('gone'):
+                rel.setdefault('gone_links', []).append(u)
+            files = got['files']
+        elif host == site_host and FILE_EXT.search(urllib.parse.urlparse(u).path) and kept is not None:
+            rel['files'] += [dict(f) for f in kept.get(u, [])]
+            continue
+        elif host == 'github.com' or host == site_host and FILE_EXT.search(urllib.parse.urlparse(u).path):
+            files = [file_head(u)]
+        else:
+            other.append(u)
+            continue
+        for f in files:
+            f['button'] = u
+        # A file that is no program or archive (a manual as a PDF) is not the tool's release.
+        rel['files'] += [f for f in files if not f['name'] or FILE_EXT.search(f['name'])]
     if gh:
         rel['points_to'] = gh
     if other:
         rel['not_read'] = other
+
+
+def refresh_mods_site(key, prev, listed):
+    """A mods-site page whose post hasn't changed since its last read (prev), without reading the page: every button
+    that points off the site is read again where it points, as read_buttons reads it (a GitHub "latest" file, a Mega,
+    MediaFire or Google Drive file can change behind the same link), the files on the site itself are kept, and the date
+    and link come from the listing."""
+    rel = {'source': key, 'version': None, 'date': listed['modified_gmt'][:10], 'url': listed['link'], 'files': []}
+    buttons = [f['button'] for f in prev['files'] if f.get('button')] + prev.get('gone_links', []) + prev.get('points_to', []) \
+        + prev.get('not_read', [])
+    kept = {}
+    for f in prev['files']:
+        kept.setdefault(f.get('button'), []).append(f)
+    read_buttons(key, list(dict.fromkeys(buttons)), rel, kept)
+    rel['files'] += [dict(f) for f in kept.get(None, [])]  # a post without buttons: its attached file, as last read
+    return rel
+
+
+def read_mods_place(slug, key, reg, lst, prev):
+    """The tool's tied mods-site page, its own files only (own_files): read in full when the listing (lst, or the error
+    listing it gave) shows the post changed since prev was read, when it is the post's day of the week, or with
+    MODS_FULL=1; else refresh_mods_site. The release keeps the post's stamp, taken with the files it now offers."""
+    if isinstance(lst, Exception):
+        raise lst
+    pid = reg[slug][key]['post']
+
+    def stamp(rel):
+        return mods_changes.stamp(key, reg, lst, pid, [f.get('button') for f in (rel or {}).get('files', [])])
+    st = stamp(prev)
+    if st and prev and prev.get('stamp') == st and not mods_changes.due(pid):
+        rel = own_files(slug, key, reg, refresh_mods_site(key, prev, lst['posts'][pid]))
+    else:
+        rel = own_files(slug, key, reg, from_mods_site(key, pid, lst['posts'].get(pid)))  # a post the listing lacks fails as before
+    rel['stamp'] = stamp(rel)
     return rel
 
 
@@ -375,32 +423,21 @@ def newer_than_card(slug, e, cards, seen, shared=()):
     return found
 
 
-# The categories of each mods site where tools are posted (by ID: mxb-mods.com Tools, Plugins, Code Mods, Other > Others
-# and Tweaks; gpb-mods.com Plugins and Tools). Every post in them is either tied to a tool in registry/tools.json or
-# listed in registry/mods-posts-skipped.json with why it isn't one; any other is new, and the run says so.
-TOOL_CATEGORIES = {'mxb-mods': [55, 56, 609, 567, 130], 'gpb-mods': [31, 32]}
 SKIPPED = ROOT + 'registry/mods-posts-skipped.json'
 
 
-def untracked(reg):
-    """The posts in the tool categories that neither the registry ties to a tool nor mods-posts-skipped.json lists."""
+def untracked(reg, listings):
+    """The posts in the tool categories (mods_changes.TOOL_CATEGORIES, as each site's listing found them) that neither
+    the registry ties to a tool nor mods-posts-skipped.json lists."""
     skipped = json.load(open(SKIPPED))
     out = []
-    for key, cats in TOOL_CATEGORIES.items():
-        tied = {e[key]['post'] for e in reg.values() if e.get(key, {}).get('post')}
-        known = tied | {int(p) for p in skipped.get(key, {})}
-        for c in cats:
-            page = 1
-            while True:
-                posts = get_json(SITES[key] + '/wp-json/wp/v2/posts?' + urllib.parse.urlencode(
-                    {'categories': c, 'per_page': 100, 'page': page, '_fields': 'id,link,title,date_gmt'}))
-                for p in posts:
-                    if p['id'] not in known and all(p['id'] != o['post'] for o in out):
-                        out.append({'site': key, 'post': p['id'], 'title': html.unescape(p['title']['rendered']),
-                                    'url': p['link'], 'date': p['date_gmt'][:10]})
-                if len(posts) < 100:
-                    break
-                page += 1
+    for key, lst in listings.items():
+        if isinstance(lst, Exception):
+            raise lst
+        known = set(mods_changes.tied_posts(key, reg)) | {int(p) for p in skipped.get(key, {})}
+        for pid, p in lst['posts'].items():
+            if pid in lst['in_tool_categories'] and pid not in known:
+                out.append({'site': key, 'post': pid, 'title': html.unescape(p['title']['rendered']), 'url': p['link'], 'date': p['date_gmt'][:10]})
     return out
 
 
@@ -452,12 +489,7 @@ def same_files(a, b):
     return all((y['name'] is None or x['name'] == y['name']) and (y['size'] is None or x['size'] == y['size']) for x, y in zip(fa, fb))
 
 
-def robots_allow(site):
-    """Whether a mods site's robots.txt lets this script read its public API (asked before anything else is read there)."""
-    rp = urllib.robotparser.RobotFileParser()
-    with request(site + '/robots.txt') as r:
-        rp.parse(r.read().decode('utf-8', 'replace').splitlines())
-    return rp.can_fetch(UA, site + '/wp-json/wp/v2/media')
+robots_allow = mods_changes.robots_allow  # tools/vt_release.py asks it too
 
 
 def main():
@@ -466,10 +498,15 @@ def main():
         old = json.load(open(OUT)).get('tools', {})
     except (OSError, ValueError):
         old = {}
+    listings = {}
     for key, site in SITES.items():
         if any(key in e and e[key]['post'] for e in reg.values()):
             if not robots_allow(site):
                 sys.exit('robots.txt of ' + site + ' does not allow ' + UA + ' to read /wp-json/; nothing fetched')
+            try:
+                listings[key] = mods_changes.listing(key, reg)
+            except Exception as x:  # every page of the site then fails, keeping its last entry (blocking_failures)
+                listings[key] = x
     tools, report, failed, newer, complete, read_any = {}, [], [], [], [], set()
     for slug, e in sorted(reg.items()):
         # The mods-site page comes first: it is where players download a tool, so its file is the one a re-check
@@ -479,7 +516,7 @@ def main():
             # A page someone else uploaded (tied only by the maintainer's confirmation) is no release place
             # when the tool lists its own downloads.
             if key in e and e[key]['post'] and (e[key].get('tied_by') or not e.get('downloads')):
-                places.append((key, lambda key=key, e=e, slug=slug: own_files(slug, key, reg, from_mods_site(key, e[key]['post']))))
+                places.append((key, lambda key=key, slug=slug: read_mods_place(slug, key, reg, listings[key], old.get(slug, {}).get(key))))
         if e.get('github'):
             places.append(('github', lambda e=e: from_github(e['github'])))
         for url in e.get('downloads', []):
@@ -499,7 +536,7 @@ def main():
                 continue
             if prev and same_files(prev, rel) and not unhashed(prev, rel) and not stale(prev, rel) and prev.get('points_to') == rel.get('points_to') \
                     and prev.get('not_read') == rel.get('not_read') and prev.get('gone_links') == rel.get('gone_links'):
-                seen[place] = prev  # unchanged: keep its hashes and the date it was first seen
+                seen[place] = with_stamp(prev, rel)  # unchanged: keep its hashes and the date it was first seen
                 continue
             for f in rel['files']:
                 if not f['sha256'] and f['url']:
@@ -519,7 +556,7 @@ def main():
                     and prev.get('points_to') == rel.get('points_to') and prev.get('not_read') == rel.get('not_read') and prev.get('gone_links') == rel.get('gone_links'):
                 for a, b in zip(prev['files'], rel['files']):  # hashed again, and nothing changed: keep it, with the new dates
                     a.update({k: b[k] for k in ('hashed', 'hash_tried') if k in b})
-                seen[place] = prev
+                seen[place] = with_stamp(prev, rel)
                 continue
             rel['seen'] = TODAY
             seen[place] = rel
@@ -547,7 +584,7 @@ def main():
             if not any(s == slug for s, _, _ in failed):
                 complete.append(slug)
     try:
-        new_posts = untracked(reg)
+        new_posts = untracked(reg, listings)
     except Exception as x:
         new_posts = None
         failed.append(('', 'mods-site categories', 'listing the tool categories: %s' % x))
@@ -575,6 +612,11 @@ def main():
         print('wrote ' + os.path.relpath(OUT, ROOT))
     if blocking_failures(failed, read_any):
         sys.exit(1)
+
+
+def with_stamp(prev, rel):
+    """The last entry of a place, kept, with the stamp of the post it was just read or refreshed from (mods-site pages)."""
+    return dict(prev, stamp=rel['stamp']) if 'stamp' in rel and prev.get('stamp') != rel['stamp'] else prev
 
 
 def blocking_failures(failed, read_any):

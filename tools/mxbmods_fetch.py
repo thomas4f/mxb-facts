@@ -10,6 +10,10 @@ the questions that check a tool's claims against its code, never shown as a fact
 It also checks that the post (its body, attached files or public page) still holds the "tied_by" text (a GitHub link, a file name
 or a hash) that ties it to the tool; a post that no longer does is kept but marked.
 
+A post is only read in full (post, attached files, public page) when tools/mods_changes.py's listing shows it changed
+since its last read, on its day of the week, or with MODS_FULL=1; otherwise its entry is kept, with the title, link,
+dates and categories the listing gives. Each entry keeps the listing's stamp of the post it was read from.
+
 The "Update inventory" workflow runs it every day and commits any change to main.
 By hand:  python3 -I tools/mxbmods_fetch.py
 A file is only rewritten when a page changed, so its "fetched" date is when the text was
@@ -19,12 +23,15 @@ Rules it keeps: robots.txt is checked first; one request at a time, a second apa
 a generic User-Agent; no user or author lookups (the site forbids them, and the
 registry holds each author's published name already); nothing sent but GET requests.
 """
-import datetime, html, json, os, re, sys, time, urllib.parse, urllib.request, urllib.robotparser
+import datetime, html, json, os, re, sys, time, urllib.parse, urllib.request
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # mods_changes.py sits beside this file
+import mods_changes  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 REG = ROOT + 'registry/tools.json'
-SITES = {'mxb-mods': 'https://mxb-mods.com', 'gpb-mods': 'https://gpb-mods.com'}  # registry key: site; snapshot registry/<key>.json
-UA = 'mxb-facts-fetch/1.0'
+SITES = mods_changes.SITES  # registry key: site; snapshot registry/<key>.json
+UA = mods_changes.UA
 WORDS = 60
 
 
@@ -58,17 +65,26 @@ def snapshot(key, site, reg):
     """Fetches the tied pages of one site. Returns the tools whose page no longer holds its tie."""
     out = ROOT + 'registry/' + key + '.json'
     tied_here = {slug: e[key] for slug, e in reg.items() if key in e and e[key]['post']}
-    if tied_here:
-        # robots.txt is read with the same User-Agent as the pages (gpb-mods.com refuses Python's default one).
-        rp = urllib.robotparser.RobotFileParser(site + '/robots.txt')
-        req = urllib.request.Request(site + '/robots.txt', headers={'User-Agent': UA})
-        with urllib.request.urlopen(req, timeout=30) as r:
-            rp.parse(r.read().decode('utf-8', 'replace').splitlines())
-        if not rp.can_fetch(UA, site + '/wp-json/wp/v2/posts'):
-            sys.exit('robots.txt of ' + site + ' does not allow ' + UA + ' to read /wp-json/; nothing fetched')
+    try:
+        old = json.load(open(out))
+    except (OSError, ValueError):
+        old = {}
+    if tied_here and not mods_changes.robots_allow(site):
+        sys.exit('robots.txt of ' + site + ' does not allow ' + UA + ' to read /wp-json/; nothing fetched')
+    lst = mods_changes.listing(key, reg) if tied_here else None
     posts, cats, bad = {}, set(), []
     for slug, m in tied_here.items():
         pid = m['post']
+        st = mods_changes.stamp(key, reg, lst, pid)
+        prev = old.get('tools', {}).get(slug)
+        if st and prev and prev.get('post') == pid and prev.get('stamp') == st and prev.get('still_tied') is not False \
+                and not mods_changes.due(pid):
+            # Unchanged since its last read: the listing's fields, and the excerpt and tie as read then.
+            lp = lst['posts'][pid]
+            cats.update(lp['categories'])
+            posts[slug] = dict(prev, link=lp['link'], title=html.unescape(lp['title']['rendered']), published=lp['date_gmt'][:10],
+                               updated=lp['modified_gmt'][:10], categories=lp['categories'])
+            continue
         p = get(site, '/wp-json/wp/v2/posts/%d' % pid, {'_fields': 'id,status,link,title,excerpt,content,date_gmt,modified_gmt,categories'})
         media = get(site, '/wp-json/wp/v2/media', {'parent': pid, 'per_page': 100, '_fields': 'source_url'})
         tie = m.get('tied_by')
@@ -90,6 +106,7 @@ def snapshot(key, site, reg):
             'updated': p['modified_gmt'][:10],
             'categories': p['categories'],
             'still_tied': tied,
+            'stamp': st,
         }
     names = {}
     if cats:
@@ -98,10 +115,6 @@ def snapshot(key, site, reg):
     for p in posts.values():
         p['categories'] = [names.get(c, str(c)) for c in p['categories']]
     tools = dict(sorted(posts.items()))
-    try:
-        old = json.load(open(out))
-    except (OSError, ValueError):
-        old = {}
     if old.get('tools') == tools:
         print('No change since %s; %s left as it is' % (old.get('fetched'), os.path.relpath(out, ROOT)))
         return bad
