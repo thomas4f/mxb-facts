@@ -1,0 +1,18 @@
+# network calls (strace), local sockets (AF_UNIX) and Wine's interface queries (AF_NETLINK) left out
+## setup
+      1 listen(8, 5)      
+## app1
+      3 connect(26, {sa_family=AF_INET, sin_port=htons(53), sin_addr=inet_addr("203.0.113.53")}, 16) = -1 ENETUNREACH (Network is unreachable)
+      3 connect(26, {sa_family=AF_INET, sin_port=htons(53), sin_addr=inet_addr("10.255.255.53")}, 16) = -1 ENETUNREACH (Network is unreachable)
+      1 listen(8, 5)      
+      1 connect(17, {sa_family=AF_INET, sin_port=htons(631), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+      1 bind(381, {sa_family=AF_INET, sin_port=htons(30001), sin_addr=inet_addr("127.0.0.1")}, 16 <unfinished ...>
+## app2
+      3 connect(26, {sa_family=AF_INET, sin_port=htons(53), sin_addr=inet_addr("203.0.113.53")}, 16) = -1 ENETUNREACH (Network is unreachable)
+      3 connect(26, {sa_family=AF_INET, sin_port=htons(53), sin_addr=inet_addr("10.255.255.53")}, 16) = -1 ENETUNREACH (Network is unreachable)
+      1 listen(8, 5)      
+      1 connect(17, {sa_family=AF_INET, sin_port=htons(631), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+      1 bind(381, {sa_family=AF_INET, sin_port=htons(30001), sin_addr=inet_addr("127.0.0.1")}, 16 <unfinished ...>
+      1 bind(370, {sa_family=AF_INET, sin_port=htons(30001), sin_addr=inet_addr("127.0.0.1")}, 16) 
+## uninstall
+      1 listen(8, 5)      
