@@ -50,12 +50,12 @@ if [ ! -f "$W/.ok" ] || [ "$(cat "$W/.ok")" != "$WINE_VER" ]; then
   rm -rf "$W"; mkdir -p "$W/dl"
   for d in "${WINE_DEBS[@]}"; do
     set -- $d
-    curl -fsSL --retry 3 -o "$W/dl/$1" "https://dl.winehq.org/wine-builds/ubuntu/pool/main/w/wine/$1"
+    curl -fsSL --retry 3 -A mxb-facts-fetch/1.0 -o "$W/dl/$1" "https://dl.winehq.org/wine-builds/ubuntu/pool/main/w/wine/$1"
     echo "$2  $W/dl/$1" | sha256sum -c --status || { echo "setup: $1 doesn't match its SHA-256" >&2; exit 1; }
     dpkg -x "$W/dl/$1" "$W/root"
   done
   set -- $MONO
-  curl -fsSL --retry 3 -o "$W/$1" "https://dl.winehq.org/wine/wine-mono/11.3.0/$1"
+  curl -fsSL --retry 3 -A mxb-facts-fetch/1.0 -o "$W/$1" "https://dl.winehq.org/wine/wine-mono/11.3.0/$1"
   echo "$2  $W/$1" | sha256sum -c --status || { echo "setup: $1 doesn't match its SHA-256" >&2; exit 1; }
   rm -rf "$W/dl"; echo "$WINE_VER" > "$W/.ok"
 fi

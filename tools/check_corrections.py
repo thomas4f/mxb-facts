@@ -15,6 +15,8 @@ import urllib.request
 
 import yaml
 
+UA = 'mxb-facts-fetch/1.0'  # the one name every outside request of ours sends (tools/mxbmods_fetch.py)
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -23,7 +25,8 @@ def open_issues(repo, token):
     out, page = {}, 1
     while True:
         req = urllib.request.Request(f'https://api.github.com/repos/{repo}/issues?state=open&labels=correction&per_page=100&page={page}',
-                                     headers={'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json'})
+                                     headers={'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json',
+                                              'User-Agent': UA})
         batch = json.load(urllib.request.urlopen(req, timeout=30))
         for i in batch:
             if 'pull_request' in i:

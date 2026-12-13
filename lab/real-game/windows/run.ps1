@@ -27,7 +27,7 @@ New-Item -ItemType Directory -Force $work, $Out | Out-Null
 $Out = (Resolve-Path $Out).Path
 
 function Get-Pinned($url, $sha, $file) {
-  if (-not (Test-Path $file)) { Invoke-WebRequest $url -OutFile $file }
+  if (-not (Test-Path $file)) { Invoke-WebRequest $url -OutFile $file -UserAgent mxb-facts-fetch/1.0 }
   $h = (Get-FileHash $file -Algorithm SHA256).Hash.ToLower()
   if ($sha -and $h -ne $sha) { throw "$url has SHA-256 $h, expected $sha" }
   $h

@@ -17,4 +17,4 @@ ev signature "unzip -q -o $Z -d \$W && cd \$W && for f in \$(find . -name '*.dl?
 ev licence "unzip -p $Z '*LICENCE.txt' | sha256sum | cut -c1-64; unzip -p $Z '*LICENCE.txt'"
 ev readme "unzip -p $Z '*README_EN.txt'"
 ev third-party "unzip -p $Z '*THIRD_PARTY_LICENCES.txt'"
-ev mxb-mods "curl -sSL -A 'Mozilla/5.0' https://mxb-mods.com/mxb-engine-tyre-damage-2/ | python3 -I -c \"import html,re,sys;t=sys.stdin.read();t=re.sub(r'(?s)<(script|style).*?</\\\\1>','',t);t=re.sub(r'<br\\\\s*/?>|</p>|</li>|</h[0-9]>|</div>','\\\\n',t);t=re.sub(r'<[^>]+>','',t);[print(l.strip()) for l in html.unescape(t).splitlines() if l.strip()]\" | sed -n '/^Description\$/,/^Mod Rating/p'"
+ev mxb-mods "curl -sSL -A 'mxb-facts-fetch/1.0' https://mxb-mods.com/mxb-engine-tyre-damage-2/ | python3 -I -c \"import html,re,sys;t=sys.stdin.read();t=re.sub(r'(?s)<(script|style).*?</\\\\1>','',t);t=re.sub(r'<br\\\\s*/?>|</p>|</li>|</h[0-9]>|</div>','\\\\n',t);t=re.sub(r'<[^>]+>','',t);[print(l.strip()) for l in html.unescape(t).splitlines() if l.strip()]\" | sed -n '/^Description\$/,/^Mod Rating/p'"

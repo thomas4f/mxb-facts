@@ -44,6 +44,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # vt_release.py 
 
 API = 'https://www.virustotal.com/api/v3/files/'
 GUI = 'https://www.virustotal.com/gui/file/'
+UA = 'mxb-facts-fetch/1.0'  # the one name every outside request of ours sends (tools/mxbmods_fetch.py)
 WAIT = 15
 MAX_LOOKUPS = 400
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -51,7 +52,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 def lookup(key, h):
     """One hash. Returns a result dict; 'error' is set when the lookup failed."""
-    req = urllib.request.Request(API + h, headers={'x-apikey': key, 'accept': 'application/json'})
+    req = urllib.request.Request(API + h, headers={'x-apikey': key, 'accept': 'application/json', 'User-Agent': UA})
     for attempt in range(4):
         try:
             with urllib.request.urlopen(req, timeout=30) as r:

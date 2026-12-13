@@ -17,7 +17,7 @@ $Out = (Resolve-Path $Out).Path
 
 # Process Monitor and Mesa's software OpenGL (llvmpipe, the same renderer as the Wine lab), pinned by SHA-256.
 function Get-Pinned($url, $sha, $file) {
-  Invoke-WebRequest $url -OutFile $file
+  Invoke-WebRequest $url -OutFile $file -UserAgent mxb-facts-fetch/1.0
   $h = (Get-FileHash $file -Algorithm SHA256).Hash.ToLower()
   if ($sha -and $h -ne $sha) { throw "$url has SHA-256 $h, expected $sha" }
   $h
