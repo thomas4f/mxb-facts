@@ -45,4 +45,4 @@ ev thirdparty "grep -iE 'licen|copying|notice|credits' \"\$OUT/carchive.txt\"; e
 ev logos "grep -E 'assets' \"\$OUT/carchive.txt\"; cd \"\$OUT\"; grep -oE \"LOAD_CONST '[A-Z0-9]+\\.png'\" main.txt | sort -u"
 ev privileges "privileges.py bh5oDragnDrop_Creator_V4.1.zip"
 ev assets "assets.py bh5oDragnDrop_Creator_V4.1.zip"
-ev mxb-mods "curl -sSL -A 'Mozilla/5.0' https://mxb-mods.com/drag-n-drop-creator/ | python3 -I -c \"import html,re,sys;t=sys.stdin.read();t=re.sub(r'(?s)<(script|style).*?</\\\\1>','',t);t=re.sub(r'<br\\\\s*/?>|</p>|</li>|</h[0-9]>|</div>','\\\\n',t);t=re.sub(r'<[^>]+>','',t);[print(l.strip()) for l in html.unescape(t).splitlines() if l.strip()]\" | sed -n '/^Drag n Drop Creator$/,/^Mod Rating/p'"
+ev mxb-mods "curl -sSL -A 'mxb-facts-fetch/1.0' https://mxb-mods.com/drag-n-drop-creator/ | python3 -I -c \"import html,re,sys;t=sys.stdin.read();t=re.sub(r'(?s)<(script|style).*?</\\\\1>','',t);t=re.sub(r'<br\\\\s*/?>|</p>|</li>|</h[0-9]>|</div>','\\\\n',t);t=re.sub(r'<[^>]+>','',t);[print(l.strip()) for l in html.unescape(t).splitlines() if l.strip()]\" | sed -n '/^Drag n Drop Creator$/,/^Mod Rating/p'"

@@ -51,7 +51,7 @@ def save(resp, path, decrypt=None):
 
 def api(call, folder=None):
     req = urllib.request.Request(API + ('?id=0&n=' + folder if folder else ''), data=json.dumps([call]).encode(),
-                                 headers={'Content-Type': 'application/json'})
+                                 headers={'Content-Type': 'application/json', 'User-Agent': UA})
     with urllib.request.urlopen(req, timeout=60) as r:
         return json.load(r)[0]
 
@@ -78,7 +78,7 @@ def download(info, k, folder):
     assert isinstance(info, dict) and 'g' in info, 'MEGA has no such file (answer %r)' % (info,)
     ctr = Cipher(algorithms.AES(aes_key(k)), modes.CTR(k[16:24] + b'\0' * 8)).decryptor()
     path = os.path.join(folder, clean(attrs(info['at'], k)['n']))
-    with urllib.request.urlopen(info['g'], timeout=300) as r:
+    with urllib.request.urlopen(urllib.request.Request(info['g'], headers={'User-Agent': UA}), timeout=300) as r:
         return path, save(r, path, ctr)
 
 

@@ -22,6 +22,6 @@ ev licence "git -C \$SRC show $T:LICENSE.md | sha256sum | cut -c1-64; git -C \$S
 ev readme "git -C \$SRC show origin/HEAD:README.md"
 ev changelog "git -C \$SRC show origin/HEAD:CHANGELOG.md; echo; printf 'published checksum matches the file: '; grep -qi \"\$(sha256sum MXPulse_Setup.exe | cut -c1-64)\" <(git -C \$SRC show origin/HEAD:CHANGELOG.md) && echo yes || echo no"
 ev support "git -C \$SRC show origin/HEAD:SUPPORT.md"
-ev mxb-mods "curl -sSL -A 'Mozilla/5.0' https://mxb-mods.com/mxpulse/ | python3 -I -c \"import html,re,sys;t=sys.stdin.read();t=re.sub(r'(?s)<(script|style).*?</\\\\1>','',t);t=re.sub(r'<br\\\\s*/?>|</p>|</li>|</h[0-9]>|</div>','\\\\n',t);t=re.sub(r'<[^>]+>','',t);[print(l.strip()) for l in html.unescape(t).splitlines() if l.strip()]\" | sed -n '/^Description\$/,/^Mod Rating/p'"
+ev mxb-mods "curl -sSL -A 'mxb-facts-fetch/1.0' https://mxb-mods.com/mxpulse/ | python3 -I -c \"import html,re,sys;t=sys.stdin.read();t=re.sub(r'(?s)<(script|style).*?</\\\\1>','',t);t=re.sub(r'<br\\\\s*/?>|</p>|</li>|</h[0-9]>|</div>','\\\\n',t);t=re.sub(r'<[^>]+>','',t);[print(l.strip()) for l in html.unescape(t).splitlines() if l.strip()]\" | sed -n '/^Description\$/,/^Mod Rating/p'"
 # Where the latest-release download link (README, mxb-mods.com page) leads.
 ev download "curl -sS -I https://github.com/daf0707pro-lgtm/MXPulse/releases/latest/download/MXPulse_Setup.exe | grep -iE '^(HTTP/[0-9.]+ 30|location)'"

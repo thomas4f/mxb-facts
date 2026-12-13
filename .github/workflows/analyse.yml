@@ -350,7 +350,7 @@ jobs:
         if: steps.game.outputs.runs == 'yes' && steps.cache.outputs.cache-hit != 'true'
         run: |
           $f = '${{ steps.game.outputs.file }}'
-          New-Item -ItemType Directory -Force (Split-Path $f) | Out-Null; curl.exe -fsSL --retry 3 -o $f '${{ steps.game.outputs.url }}'
+          New-Item -ItemType Directory -Force (Split-Path $f) | Out-Null; curl.exe -fsSL --retry 3 -A mxb-facts-fetch/1.0 -o $f '${{ steps.game.outputs.url }}'
           if ((Get-FileHash $f -Algorithm SHA256).Hash.ToLower() -ne '${{ steps.game.outputs.sha }}') { throw "the demo doesn't match its SHA-256 in games.json" }
       - if: steps.game.outputs.runs == 'yes' && steps.cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3

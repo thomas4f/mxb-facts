@@ -137,7 +137,7 @@ def lookup_release(hashes_path, out_path, upload_from=None):
 
 def request(key, url, data=None, content_type=None):
     """One VirusTotal API request; waits a minute and retries on "too many requests". Returns the JSON answer."""
-    headers = {'x-apikey': key, 'accept': 'application/json'}
+    headers = {'x-apikey': key, 'accept': 'application/json', 'User-Agent': vt_lookup.UA}
     if content_type:
         headers['content-type'] = content_type
     for attempt in range(4):
@@ -241,7 +241,7 @@ def public_links(root, slug, h):
                 links.append(f['url'])
     repo = json.load(open(os.path.join(root, 'registry', 'tools.json')))[slug].get('github')
     if repo:
-        headers = {'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28'}
+        headers = {'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': vt_lookup.UA}
         for page in (1, 2, 3):
             try:
                 with urllib.request.urlopen(urllib.request.Request(

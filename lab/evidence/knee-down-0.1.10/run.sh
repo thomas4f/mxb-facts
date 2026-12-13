@@ -64,7 +64,7 @@ ev release "python3 -I -c 'import json,sys;r=json.load(open(sys.argv[1]))[\"tool
 ev repo "cd \"\$SRC\" && echo \"tag v0.1.10 -> \$(git rev-parse 'v0.1.10^{commit}')\" && git ls-tree -r --name-only v0.1.10 && git log --format='%H %cs %s' v0.1.10 && git tag -l"
 ev readme "cd \"\$SRC\" && git show v0.1.10:README.md"
 # Its gpb-mods.com page, tags removed, the lines the card quotes.
-ev gpb-mods "curl -sSL https://gpb-mods.com/knee-down-launcher/ | python3 -I -c \"import html,re,sys;t=sys.stdin.read();t=re.sub(r'(?s)<(script|style).*?</\\\\1>','',t);t=re.sub(r'<br\\\\s*/?>|</p>|</li>|</h[0-9]>|</div>','\\\\n',t);t=re.sub(r'<[^>]+>','',t);[print(l.strip()) for l in html.unescape(t).splitlines() if l.strip()]\" | sed -n '/^Installation Guide/,/^Mod Rating/p'"
+ev gpb-mods "curl -sSL -A 'mxb-facts-fetch/1.0' https://gpb-mods.com/knee-down-launcher/ | python3 -I -c \"import html,re,sys;t=sys.stdin.read();t=re.sub(r'(?s)<(script|style).*?</\\\\1>','',t);t=re.sub(r'<br\\\\s*/?>|</p>|</li>|</h[0-9]>|</div>','\\\\n',t);t=re.sub(r'<[^>]+>','',t);[print(l.strip()) for l in html.unescape(t).splitlines() if l.strip()]\" | sed -n '/^Installation Guide/,/^Mod Rating/p'"
 # P10: what the release asks of Windows in rights: each program's manifest, the service and driver calls, and every place a file asks
 # for administrator rights or checks for them (privileges.py unpacks the release files itself, into a scratch folder).
 ev privileges "privileges.py KneeDown.exe"

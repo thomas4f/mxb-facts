@@ -19,7 +19,7 @@ MAX_BUDGET_USD = 10  # a full analysis has cost about $8 (HoleShot HUD 0.24.0)
 async def main(prompt_file, result_file, budget):
     opts = ClaudeAgentOptions(model=MODEL, max_turns=MAX_TURNS, max_budget_usd=budget,
                               permission_mode='bypassPermissions', setting_sources=['project'], cwd='.',
-                              disallowed_tools=['Agent', 'Task'])
+                              disallowed_tools=['Agent', 'Task', 'WebFetch'])  # outside pages go through curl -A mxb-facts-fetch/1.0 (CLAUDE.md)
     res = None
     async for m in query(prompt=open(prompt_file).read(), options=opts):
         if isinstance(m, ResultMessage): res = m

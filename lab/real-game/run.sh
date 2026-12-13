@@ -34,7 +34,7 @@ command -v xdotool >/dev/null && command -v import >/dev/null || DEBIAN_FRONTEND
 # 2. The demo, downloaded and unpacked once, checked by SHA-256 (the installer is a self-extracting zip).
 C="$H/cache/$game/$ver"; mkdir -p "$C"; inst="$C/$(basename "$url")"
 if [ ! -f "$C/game/.ok" ]; then
-  [ -f "$inst" ] && echo "$sha  $inst" | sha256sum -c --status || curl -fsSL --retry 3 -o "$inst" "$url"
+  [ -f "$inst" ] && echo "$sha  $inst" | sha256sum -c --status || curl -fsSL --retry 3 -A mxb-facts-fetch/1.0 -o "$inst" "$url"
   echo "$sha  $inst" | sha256sum -c --status || { echo "real game: $inst doesn't match its SHA-256 in games.json" >&2; exit 1; }
   rm -rf "$C/game"; 7z x -y -o"$C/game" "$inst" >/dev/null || true
   [ -f "$C/game/$exe" ] || { echo "real game: unpacking $inst gave no $exe" >&2; exit 1; }
