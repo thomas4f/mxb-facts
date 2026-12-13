@@ -707,6 +707,50 @@ check('a Drive file hashed today is kept', not releases_fetch.stale(_drive(sha25
 check('a Drive file hashed RECHECK_DAYS ago is hashed again', releases_fetch.stale(_drive(sha256=_A, hashed=_old), _drive()))
 check('a file whose reader gives a size is never hashed again for age', not releases_fetch.stale(_drive(sha256=_A, hashed=_old), {'date': '2026-11-01', 'version': None, 'files': [{'name': 'a', 'size': 5, 'url': 'u'}]}))
 
+# The daily inventory reads a mods-site page again only when the site's listing shows its post changed (mods_changes).
+import mods_changes  # noqa: E402
+_mreg = {'t': {'mxb-mods': {'post': 70, 'tied_by': 'x.zip'}}, 'u': {'mxb-mods': {'post': 71, 'tied_by': 'y.zip'}}}
+_lst = {'posts': {70: {'id': 70, 'link': 'https://mxb-mods.com/t/', 'modified_gmt': '2026-12-10T10:30:49', 'categories': [56],
+                       'title': {'rendered': 'T'}, 'date_gmt': '2026-11-28T18:47:36'},
+                  71: {'id': 71, 'link': 'https://mxb-mods.com/u/', 'modified_gmt': '2026-12-01T00:00:00', 'categories': [22],
+                       'title': {'rendered': 'U'}, 'date_gmt': '2026-11-01T00:00:00'},
+                  72: {'id': 72, 'link': 'https://mxb-mods.com/n/', 'modified_gmt': '2026-12-12T00:00:00', 'categories': [55],
+                       'title': {'rendered': 'New &amp; shiny'}, 'date_gmt': '2026-12-12T00:00:00'}},
+        'in_tool_categories': {70, 72},
+        'files': {70: [('https://mxb-mods.com/x.zip', '2026-12-10T10:27:22')], 71: [('https://mxb-mods.com/y.zip', '2026-12-01T00:00:00')]},
+        'by_url': {'https://mxb-mods.com/x.zip': '2026-12-10T10:27:22', 'https://mxb-mods.com/y.zip': '2026-12-01T00:00:00'}}
+_st = mods_changes.stamp('mxb-mods', _mreg, _lst, 70)
+check('a post\'s stamp is its last update, its attached files and its tie', _st == {'modified': '2026-12-10T10:30:49', 'files': 1,
+      'files_modified': '2026-12-10T10:27:22', 'tied_by': ['x.zip']}, _st)
+check('a file of another tied post that a button offers is in the stamp', mods_changes.stamp('mxb-mods', _mreg, _lst, 70, ['https://mxb-mods.com/y.zip'])['files'] == 2)
+check('a post the listing no longer finds has no stamp (it is read in full, and fails)', mods_changes.stamp('mxb-mods', _mreg, _lst, 99) is None)
+_lst2 = dict(_lst, files={70: [('https://mxb-mods.com/x.zip', '2026-12-13T08:00:00')]}, by_url={})
+check('a file replaced on the post changes its stamp', mods_changes.stamp('mxb-mods', _mreg, _lst2, 70) != _st)
+check('a new tie changes the stamp', mods_changes.stamp('mxb-mods', {'t': {'mxb-mods': {'post': 70, 'tied_by': 'z.zip'}}}, _lst, 70) != _st)
+_d0 = __import__('datetime').date(2026, 12, 13)
+check('every post is read in full once a week, a seventh of them each day',
+      all(sum(mods_changes.due(p, _d0 + __import__('datetime').timedelta(days=d)) for d in range(7)) == 1 for p in range(70, 84)))
+os.environ['MODS_FULL'] = '1'
+check('MODS_FULL=1 reads every post in full', mods_changes.due(71, _d0) and mods_changes.due(72, _d0))
+del os.environ['MODS_FULL']
+check('a post in the tool categories that is neither tied nor skipped is new, wherever the listing found it',
+      [(n['post'], n['title']) for n in releases_fetch.untracked(_mreg, {'mxb-mods': _lst})] == [(72, 'New & shiny')])
+_prev = {'source': 'mxb-mods', 'version': None, 'date': '2026-12-10', 'url': 'https://mxb-mods.com/t/', 'stamp': _st,
+         'files': [{'name': 'x.zip', 'size': 5, 'sha256': _A, 'url': 'https://mxb-mods.com/x.zip', 'button': 'https://mxb-mods.com/x.zip'},
+                   {'name': 'T.exe', 'size': 7, 'sha256': _A, 'url': 'https://github.com/o/t/releases/latest/download/T.exe',
+                    'button': 'https://github.com/o/t/releases/latest/download/T.exe'}],
+         'points_to': ['https://github.com/o/t'], 'not_read': ['https://forum.example/t']}
+_heads = []
+_fh = releases_fetch.file_head
+releases_fetch.file_head = lambda u: _heads.append(u) or {'name': 'T.exe', 'size': 8, 'sha256': None, 'url': u}
+_r = releases_fetch.refresh_mods_site('mxb-mods', _prev, _lst['posts'][70])
+releases_fetch.file_head = _fh
+check('an unchanged page keeps its files on the site and reads every button off the site again, where it points',
+      _heads == ['https://github.com/o/t/releases/latest/download/T.exe'] and [(f['name'], f['size'], f['sha256']) for f in _r['files']]
+      == [('x.zip', 5, _A), ('T.exe', 8, None)] and _r['points_to'] == _prev['points_to'] and _r['not_read'] == _prev['not_read'], _r)
+check('a kept entry takes the new stamp, and only then is a new entry', releases_fetch.with_stamp(_prev, {'stamp': _st}) is _prev
+      and releases_fetch.with_stamp(_prev, {'stamp': None})['stamp'] is None and _prev['stamp'] == _st)
+
 # A tool's discussion (discussions.tool_threads): the oldest Tools thread titled with its name, comments and replies counted.
 import discussions  # noqa: E402
 _th = [{'title': 'Pitbox', 'url': 'u1', 'category': {'slug': 'tools'}, 'comments': {'totalCount': 2, 'nodes': [{'replies': {'totalCount': 3}}, {'replies': {'totalCount': 0}}]}},

@@ -11,6 +11,9 @@ name: Update inventory
 # the run fails, so it shows, unless another place of the same tool was read (a file host that challenges bots).
 # It also runs when a merge changes registry/tools.json (a new tool, a new card), so a new card's "Where it's published"
 # tiles are filled minutes after it goes live, not at the next daily run; and when this file changes.
+# The mods sites are read lightly (tools/mods_changes.py): a few listing requests per site, then a post's page and files
+# only when the listing shows the post changed, and every post once a week. Run it by hand with "full" to read every
+# post now (after a change to how pages are read, for example).
 on:
   schedule:
     - cron: "17 5 * * *"
@@ -18,6 +21,11 @@ on:
     branches: [main]
     paths: ["registry/tools.json", ".github/workflows/inventory.yml"]
   workflow_dispatch:
+    inputs:
+      full:
+        description: "Read every mods-site post in full, not only those that changed"
+        type: boolean
+        default: false
 permissions:
   contents: write
   issues: write
@@ -32,12 +40,15 @@ jobs:
       - run: pip install -r requirements.txt cryptography==44.0.2  # MEGA downloads (tools/fetch_release.py)
       - id: pages
         continue-on-error: true
+        env:
+          MODS_FULL: ${{ inputs.full && '1' || '' }}
         run: python3 -I tools/mxbmods_fetch.py
       - id: releases
         continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ github.token }}
           NEWER_OUT: ${{ runner.temp }}/newer.json
+          MODS_FULL: ${{ inputs.full && '1' || '' }}
         run: python3 -I tools/releases_fetch.py
       - name: Commit if changed
         run: |
