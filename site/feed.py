@@ -5,14 +5,14 @@ docs/FEED.md; its shape is rules/feed.schema.json, which every file is checked a
 Usage: from build.py, write_feed(SITE, CARDS) and write_site(SITE, skill, agents_line) after the cards are checked.
 """
 import datetime, json, jsonschema, os, re, subprocess, urllib.parse
-from rules import (AREAK, AREAN, CATS, CONCERN, GCOST, GCOVER, GSC, GT, HEADER, HELD, KEYS, MDTXT, MLAB, MLEFT, PMEANS, QCELL, QCHANGE, QCHANGED, QIDS, QS, RUBRICV,
+from rules import (AREAK, AREAN, CATS, CONCERN, GCOST, GCOVER, GSC, GT, HEADER, HELD, KEYS, MDTXT, MLAB, MLEFT, PMEANS, QCELL, QCHANGE, QCHANGED, QIDS, QS, RUBRICV, RULESTAG, RULESV,
     SC, SCHEMA as CARD_SCHEMA, STATES, ans_md, concern_span, goodwhen, load_yaml, maxcost, money, qcost, scored, sround, state_of, tagsof, verdict, ROOT, D)
 from cards import COMMIT, CORR, DEMO_GAME, CORRFORM, REQFORM, SITEURL, FOLDNAME, LIMS, MM, REG, REPO, SITES, SLUG, check_card, correction_link, files_table, games, sites, newer_releases, pending_versions
 from badges import BADGES
 from discussions import tool_threads
 
 
-FEED_VERSION='1.14'
+FEED_VERSION='1.15'
 SCHEMA=json.load(open(ROOT+'rules/feed.schema.json'))
 # "What it says vs what it does": each verdict drawn in the style of the mark it reads like (STATES in rules.py), with its own
 # words and meaning, since a verdict isn't a mark and costs nothing; T2 is the answer the score counts. A verdict may add words
@@ -203,7 +203,7 @@ def tool_names(slug):
 def write_feed(SITE,CARDS):
     # The commit's date, not the clock, so the same commit always writes the same files.
     when=subprocess.run(['git','-C',ROOT,'log','-1','--format=%cI'],capture_output=True,text=True).stdout.strip() or '1970-01-01T00:00:00+00:00'
-    base={'feed_version':FEED_VERSION,'built_at':when,'commit':COMMIT,'rubric':RUBRICV,'licence':LICENCE}
+    base={'feed_version':FEED_VERSION,'built_at':when,'commit':COMMIT,'rubric':RUBRICV,'rules_version':RULESV,'rules_tag':RULESTAG,'licence':LICENCE}
     note=ai_note()
     out=SITE+'api/v1/'; os.makedirs(out+'cards',exist_ok=True)
     tools={}; hashes={}; found={'github':{},'mods_post':{},'sha256':{}}
@@ -357,7 +357,7 @@ def closed_cap():
 def write_site(SITE,skill,agents_line):
     # The site's own text and rules, so a design can draw How it works and For authors from data, like the tools.
     when=subprocess.run(['git','-C',ROOT,'log','-1','--format=%cI'],capture_output=True,text=True).stdout.strip() or '1970-01-01T00:00:00+00:00'
-    base={'feed_version':FEED_VERSION,'built_at':when,'commit':COMMIT,'rubric':RUBRICV,'licence':LICENCE}
+    base={'feed_version':FEED_VERSION,'built_at':when,'commit':COMMIT,'rubric':RUBRICV,'rules_version':RULESV,'rules_tag':RULESTAG,'licence':LICENCE}
     prm=open(ROOT+'prompts/analyse-tool.md').read()
     assert '\n## The prompt\n' in prm, 'prompts/analyse-tool.md: no "## The prompt" section'
     # The drop-in check, CLAUDE.md and the For authors page say "steps 1 to 5" (analyse and run, no card) and "skip step 6"

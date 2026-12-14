@@ -791,5 +791,25 @@ check('threads are read page by page, so one on a later page is found', discussi
 del os.environ['GITHUB_TOKEN']
 check('without a token, discussions are not read', discussions.tool_threads('https://github.com/o/r/', {'Pitbox': 'Pitbox'}) is None)
 
+# The rules version (rules.rules_version): the last row's version under this rubric, or <rubric>.0 once the rubric moves on;
+# every row from the first versioned one has a version, counting up by one, so a release can't be skipped or left unnamed.
+_md = lambda *rows: '\n## Changes to these rules\n\n| Rules | Date | Change |\n|---|---|---|\n' + '\n'.join(f'| {v} | 1 Dec 2026 | {c} |' for v, c in rows) + '\n'
+
+
+def _rver(md, rubric):
+    try: return rules.rules_version(rules.rules_rows(md), rubric)
+    except AssertionError: return None
+
+
+check('the rules version is the last row\'s, and rows before the first versioned one need none',
+      _rver(_md(('', 'old'), ('v10.1', 'a'), ('v10.2', 'b')), 'v10') == 'v10.2')
+check('a new rubric version with no rules change since is <rubric>.0', _rver(_md(('v10.1', 'a'), ('v10.2', 'b')), 'v11') == 'v11.0')
+check('the first rules change under a new rubric is .1', _rver(_md(('v10.2', 'b'), ('v11.1', 'c')), 'v11') == 'v11.1')
+check('a row without its version after a versioned one is refused', _rver(_md(('v10.1', 'a'), ('', 'b')), 'v10') is None)
+check('a skipped or repeated rules version is refused', _rver(_md(('v10.1', 'a'), ('v10.3', 'b')), 'v10') is None
+      and _rver(_md(('v10.1', 'a'), ('v10.1', 'b')), 'v10') is None and _rver(_md(('v10.2', 'a'), ('v11.2', 'b')), 'v11') is None)
+check('a rules version newer than the rubric is refused', _rver(_md(('v11.1', 'a'),), 'v10') is None)
+check('the rules version is compared by number, not as text', rules.rv('v10.12') > rules.rv('v10.7') and rules.rv('v11.0') > rules.rv('v10.12'))
+
 print(f'{len(FAILED)} failed' if FAILED else 'all passed')
 sys.exit(1 if FAILED else 0)

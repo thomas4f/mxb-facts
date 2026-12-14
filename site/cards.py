@@ -6,7 +6,7 @@ lookups (vt/results.json).
 import datetime, importlib.util, json, jsonschema, os, re, subprocess, urllib.parse
 from rules import (
     ANS, AREAN, DNA, GAMEONLY, HEADER, HELD, KEYS, KMODE, KNAMES, NOPARTLY, ONREQ, QIDS, QMARK, QTXT, RANK, ROOT, SECOND,
-    QADDED, RUBRICN, SCHEMA, SECTIONS, SYM, WITHHELD_EV, WITHHELD_LIM, ans_md, charges, concern_span, heldq, money, verdict, withheld_error)
+    QADDED, RUBRICN, RULESTAG, SCHEMA, SECTIONS, SYM, WITHHELD_EV, WITHHELD_LIM, ans_md, charges, concern_span, heldq, money, verdict, withheld_error)
 def glance(A,G,held=()):
     # What each area shows: a scored area's score (rules/scores.md), and the Money label from M1 and M2. A tool that isn't
     # scored, or shows signs of malware, gets no numbers at all, its areas included.
@@ -106,6 +106,11 @@ REPO='https://github.com/thomas4f/mxb-facts/'
 try: COMMIT=subprocess.run(['git','-C',ROOT,'rev-parse','HEAD'],capture_output=True,text=True,check=True).stdout.strip()
 except (OSError,subprocess.CalledProcessError): COMMIT=''
 assert re.fullmatch(r'[0-9a-f]{40}',COMMIT), 'site/build.py needs the repository\'s git history, for the commit that test-host evidence and the For authors check point at'
+# The commit the rules release tags (rules.RULESTAG), or this commit until the release exists: the build that makes it runs at the
+# commit it tags (tools/rules_release.py), and a pull request's build shows what that commit will be called.
+_rc=subprocess.run(['git','-C',ROOT,'rev-parse','-q','--verify',RULESTAG+'^{commit}'],capture_output=True,text=True)
+RULESCOMMIT=_rc.stdout.strip() if _rc.returncode==0 else COMMIT
+assert _rc.returncode==0 or not os.environ.get('PUBLISH'), 'the published site needs the tag '+RULESTAG+', which the Publish workflow\'s rules release job makes before the build (tools/rules_release.py): without it, the authors\' check would pin this commit under that tag'
 CORRFORM=REPO+'issues/new?template=correction.yml'
 REQFORM=REPO+'issues/new?template=analyse-tool.yml'  # a request to analyse a tool, or to re-check a new release
 SITEURL='https://thomas4f.github.io/mxb-facts/'

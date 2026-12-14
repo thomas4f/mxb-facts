@@ -8,9 +8,9 @@ unless SET_OUT is set, prints what the change does to each card compared with CH
 """
 import datetime, glob, json, os, re, shutil, subprocess, sys, yaml
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))  # rules.py, cards.py, feed.py, render.py and badges.py sit beside this file
-from rules import AREAN, CATS, CONCERN, D, RUBRICV, OUT, ROOT, SC, charges, scored, gtext, load_yaml, sround, stale_refs, tagsof, verdict
+from rules import AREAN, CATS, CONCERN, D, RUBRICV, RULESTAG, RULESV, OUT, ROOT, SC, charges, scored, gtext, load_yaml, sround, stale_refs, tagsof, verdict
 from cards import check_card, glance, sites, JUDGE, MM, pending_versions, REG, SITES, SLUG, strings, VT
-from cards import COMMIT, GAMESPY
+from cards import GAMESPY, RULESCOMMIT
 from badges import BADGES, PENDING, badge_json, btitle, ptitle
 from feed import SITEURL
 CARDS=[  # (card file, tool in registry/tools.json), alphabetical
@@ -210,11 +210,13 @@ for f,slug in CARDS:
 # added or changed"): listed on every build, so the queue for those re-checks can't be forgotten.
 _old=sorted(f for f,_t in CARDS if load_yaml(D+f)['asked']!=RUBRICV)
 if _old: print(f'{len(_old)} of {len(CARDS)} cards were asked an older rubric than {RUBRICV}; each re-check answers what was added or changed since: '+', '.join(x[:-len(".yaml")] for x in _old))
-# For authors: made from the rules, so it can't drift from them. The drop-in check is authors/mxb-facts-check/SKILL.md, pinned to this commit.
+# For authors: made from the rules, so it can't drift from them. The drop-in check is authors/mxb-facts-check/SKILL.md, pinned to the
+# rules release (RULESTAG, tools/rules_release.py) and the commit it tags: until the release exists (a local build, a pull request, or
+# the first build after the merge that makes it), that commit is this one.
 SKILLP='authors/mxb-facts-check/SKILL.md'
 skill=open(ROOT+SKILLP).read()
-assert skill.startswith('---\nname: mxb-facts-check\n') and '{{COMMIT}}' in skill, SKILLP+': the skill starts with its frontmatter and points at {{COMMIT}}'
-skill=skill.replace('{{COMMIT}}',COMMIT)
+assert skill.startswith('---\nname: mxb-facts-check\n') and all(x in skill for x in ('{{RULES_TAG}}','{{RULES_VERSION}}','{{RULES_COMMIT}}')), SKILLP+': the skill starts with its frontmatter and points at {{RULES_TAG}}, {{RULES_VERSION}} and {{RULES_COMMIT}}'
+skill=skill.replace('{{RULES_TAG}}',RULESTAG).replace('{{RULES_VERSION}}',RULESV).replace('{{RULES_COMMIT}}',RULESCOMMIT)
 AGENTSLINE='Before tagging a release, run the MXB Facts check in .claude/skills/mxb-facts-check/SKILL.md.'
 # The files the page offers to download sit next to it: each card as it is in cards/ (rule 9: a card holds no held-back details,
 # only its "Held back" row), and the For authors check with its commit filled in.

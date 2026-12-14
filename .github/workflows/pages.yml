@@ -25,12 +25,32 @@ permissions:
 # Never cancelled: a run of comments would otherwise keep stopping a push's deploy part way; a newer run waits its turn.
 concurrency: { group: pages, cancel-in-progress: false }
 jobs:
+  # Every rules version is a release tagged rules-<version> (rules/template.md, "Changes to these rules"), made here before the
+  # build, so the authors' check the site offers always pins a tag that exists (tools/rules_release.py). A run whose rules
+  # version already has its tag makes nothing.
+  rules:
+    if: (github.event_name != 'discussion' && github.event_name != 'discussion_comment') || github.event.discussion.category.slug == 'tools'
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { fetch-tags: true }
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - id: v
+        run: python3 -I tools/rules_release.py --out "$RUNNER_TEMP/rules" >> "$GITHUB_OUTPUT"
+      - if: steps.v.outputs.new == 'true'
+        env: { GH_TOKEN: "${{ github.token }}", TAG: "${{ steps.v.outputs.tag }}", VERSION: "${{ steps.v.outputs.version }}" }
+        run: gh release create "$TAG" --target "$GITHUB_SHA" --title "Rules $VERSION" --notes-file "$RUNNER_TEMP/rules/notes.md" "$RUNNER_TEMP/rules/mxb-facts-rules-$VERSION.zip" "$RUNNER_TEMP/rules/SHA256SUMS"
   build:
+    needs: rules
     # Only a Tools thread changes what the site shows; talk under General publishes nothing.
     if: (github.event_name != 'discussion' && github.event_name != 'discussion_comment') || github.event.discussion.category.slug == 'tools'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { fetch-tags: true }  # the rules release's tag, for the commit the authors' check pins (site/cards.py, RULESCOMMIT)
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with: { python-version: "3.12" }
       - run: pip install -r requirements.txt
