@@ -49,8 +49,19 @@
 {%- endmacro %}
 
 {# How to show a tool's card elsewhere, the same on every card's page: the card image (always the tool's newest card), the
-   page's address (chat apps draw the same image from it), and the badges, pinned to the release on this page. The addresses
-   and what each shows are in docs/FEED.md, "Showing a card", and on the For authors page. #}
+   page's address (chat apps draw the same image from it), and the badges: the tool's newest first, then pinned to the release
+   on this page. The addresses and what each shows are in docs/FEED.md, "Showing a card", and on the For authors page. #}
+{# One set of badge styles, ready to copy, linked to page; the shields.io endpoint is the flat shield's .json. #}
+{% macro badge_set(id, badges, page, root, site, label='Badge styles, ready to copy') -%}
+<details><summary>{{ label }}</summary><div class="badges">
+{% for name, url in badges.items() %}
+  <div class="bopt"><img src="{{ url | replace(site, root) }}" alt="MXB Facts score, {{ name }} style" loading="lazy">{{ snippet(id ~ '-' ~ name, name | replace('-', ' ') | capitalize ~ ', Markdown', '[![MXB Facts score](' ~ url ~ ')](' ~ page ~ ')') }}</div>
+{% endfor %}
+  {% set ep = 'https://img.shields.io/endpoint?url=' ~ (badges.flat | replace('.svg', '.json')) %}
+  <div class="bopt"><p class="small">Or have shields.io draw it, in any of its styles (add <code>&amp;style=</code> and its options): the same words and colours, with shields.io's own text for the label.</p>{{ snippet(id ~ '-endpoint', 'shields.io, Markdown', '[![MXB Facts score](' ~ ep ~ ')](' ~ page ~ ')') }}</div>
+</div></details>
+{%- endmacro %}
+
 {% macro embeds(t, c, root, site) -%}
 {% set alt = 'MXB Facts card for ' ~ t.name %}
 <div class="embeds">
@@ -66,14 +77,10 @@
     {{ snippet('emb-link', 'Address', t.page) }}
   </div>
   <div class="emb">
-    <p><b>Badge</b>: for a README. A badge shows a score without the release it belongs to, so each is pinned to one release ({{ c.version }}) and links to its card; when you move it to a new release, it says "Not analysed yet" until that card is published, from when our weekly check has seen the release.</p>
-    <details><summary>Badge styles, ready to copy</summary><div class="badges">
-    {% for name, url in c.badges.items() %}
-      <div class="bopt"><img src="{{ url | replace(site, root) }}" alt="MXB Facts score, {{ name }} style" loading="lazy">{{ snippet('badge-' ~ name, name | replace('-', ' ') | capitalize ~ ', Markdown', '[![MXB Facts score](' ~ url ~ ')](' ~ c.page ~ ')') }}</div>
-    {% endfor %}
-      {% set ep = 'https://img.shields.io/endpoint?url=' ~ (c.badges.flat | replace('.svg', '.json')) %}
-      <div class="bopt"><p class="small">Or have shields.io draw it, in any of its styles (add <code>&amp;style=</code> and its options): the same score and colours, with shields.io's own text for the label.</p>{{ snippet('badge-endpoint', 'shields.io, Markdown', '[![MXB Facts score](' ~ ep ~ ')](' ~ c.page ~ ')') }}</div>
-    </div></details>
+    <p><b>Badge</b>: for a README. It always shows your tool's newest card and names the release it scored, so you never update it; a newer release that has no card yet is named on it.</p>
+    {{ badge_set('badge', t.badges, t.page, root, site) }}
+    <p>Or pin a badge to this release ({{ c.version }}): it links to this card and keeps its score. Moved to a new release, it says "Not analysed yet" until that card is published, from when our weekly check has seen the release.</p>
+    {{ badge_set('pin', c.badges, c.page, root, site, 'Pinned to ' ~ c.version ~ ', ready to copy') }}
   </div>
 </div>
 {%- endmacro %}

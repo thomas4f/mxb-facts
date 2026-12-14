@@ -23,20 +23,31 @@ GINK={'score':DARK['accent-ink'],'notscored':'#fff','malware':'#fff','pending':'
 BW=json.load(open(ROOT+'site/badge-widths.json'))
 def _tw(t,k):
     # As shields.io does: the text's width, rounded down, then up to an odd number of pixels.
-    w=math.floor(sum(BW[k][ord(c)-32] if 32<=ord(c)<127 else BW[k][ord('m')-32] for c in t)); return w if w%2 else w+1
+    # The middle dot the newest badges use between their parts is as wide as a full stop.
+    w=math.floor(sum(BW[k][ord(c)-32] if 32<=ord(c)<127 else BW[k][ord('.')-32] if c=='·' else BW[k][ord('m')-32] for c in t)); return w if w%2 else w+1
 BFONT='Verdana,Geneva,DejaVu Sans,sans-serif'
 BLABEL='MXB Facts'  # the wordmark's words, for titles and the shields.io label
 PENDING={'kind':'pending'}  # a release the inventory has seen, with no card yet: the badge says so and scores nothing
 def _gtext(G): return 'Not analysed yet' if G['kind']=='pending' else gtext(G)
+# The tool's newest badges, beside its card.png at an address that never changes (badge/<tool>/badge.svg, badge-plastic.svg, …,
+# badge.json): a badge that isn't pinned must name the release it scored, so its message does ("1.37.0 · 90/100"), and, as on
+# card.png, a newer release with no card yet ("· 1.37.1 not analysed yet"). pin: (version, newer releases), or None for a pinned badge.
+NEWEST='badge'
+def _msg(G,pin):
+    if not pin: return _gtext(G)
+    ver,newer=pin
+    return ' · '.join([ver,_gtext(G)]+([', '.join(newer)+' not analysed yet'] if newer else []))
+def ntitle(name,ver,G,date,newer):
+    return btitle(name,ver,G,date)+(f' Newer, not analysed yet: {", ".join(newer)}.' if newer else '')+' Always the tool\'s newest card.'
 def ptitle(name,ver): return f'{BLABEL}, {name} {ver}: not analysed yet. The badge shows the score once its card is published.'
 def btitle(name,ver,G,date): return f'{BLABEL}, {name} {ver}: {gtext(G)} (rubric {RUBRICV}, analysed {date}). Worked out from the answers\' costs.'
 def _n(x): return f'{x:g}'
-def shield(style,G,title,uid):
+def shield(style,G,title,uid,pin=None):
     # style: flat, plastic, flat-square or for-the-badge, sized the way shields.io sizes them; the label side is the wordmark.
     # Flat and plastic carry shields.io's sheen and a 1 px text shadow (the wordmark's too); the square styles have neither.
     big=style=='for-the-badge'; plastic=style=='plastic'; shade=style in SHEEN; kind=G['kind']
     h=28 if big else 18 if plastic else 20; ty=175 if big else 130 if plastic else 140
-    msg=_gtext(G).upper() if big else _gtext(G)
+    msg=_msg(G,pin).upper() if big else _msg(G,pin)
     cap=9 if big else 8; pad=12 if big else 6
     lw=round(wordmark_width(cap)+2*pad); mt=_tw(msg,'10b' if big else '11')+(1.25*len(msg) if big else 0); mw=mt+2*(12 if big else 5); w=lw+mw
     label=((f'<g fill-opacity=".3">{wordmark(pad,(h+cap)/2+1,cap,ink="#010101",accent="#010101")}</g>' if shade else '')
@@ -50,7 +61,11 @@ def shield(style,G,title,uid):
           if shade else f'<g shape-rendering="crispEdges">{rects}</g>')
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{_n(w)}" height="{h}" role="img" aria-label="{esc(title)}"><title>{esc(title)}</title>{body}{label}'
             f'<g fill="{GINK[kind]}" text-anchor="middle" font-family="{BFONT}" text-rendering="geometricPrecision" font-size="{100 if big else 110}">{text}</g></svg>')
-def _tile(G,x,y,s):
+def _line(t,cx,yb,size,w,fill):
+    # One line of text centred at cx, shrunk until it fits w (sized from the same DejaVu widths as the shields).
+    fs=min(size,w*11/max(_tw(t,'11'),1))
+    return f'<text x="{cx:g}" y="{yb:g}" text-anchor="middle" font-family="{BFONT}" font-size="{fs:.1f}" fill="{fill}">{esc(t)}</text>'
+def _tile(G,x,y,s,pin=None):
     # The score square, as the tool page's big score: the score in the site's figures with a small "/100" on its baseline, the
     # slash in the accent and 100 in grey (or the icon for ? and X), the wordmark at the foot, on the pit board's dark (red for
     # signs of malware alone).
@@ -63,14 +78,18 @@ def _tile(G,x,y,s):
         wn,ws,wh=figures_width(n,cb),figures_width('/',cs),figures_width('100',cs)
         k=min(1,s*.82/(wn+gap+ws+wh))  # a score of 100 is a digit wider: the whole score shrinks to keep its margins
         cb,cs,gap,wn,ws,wh=cb*k,cs*k,gap*k,wn*k,ws*k,wh*k
-        x0=x+(s-(wn+gap+ws+wh))/2; yb=y+s*.62
+        x0=x+(s-(wn+gap+ws+wh))/2; yb=y+s*(.56 if pin and pin[1] else .62)  # room for the newer release's line
         big=(figures(n,x0,yb,cb,DARK['ink'])+figures('/',x0+wn+gap,yb,cs,DARK['accent'])
              +figures('100',x0+wn+gap+ws,yb,cs,DARK['muted']))
+    if pin:  # the newest badge names its release under the score, and a newer one with no card yet in the accent, as card.png
+        ver,newer=pin
+        big+=_line(ver,x+s/2,y+s*(.68 if newer else .755),s*.1,s*.86,DARK['muted'])
+        if newer: big+=_line(', '.join(newer)+' not analysed',x+s/2,y+s*.775,s*.085,s*.86,DARK['accent'])
     return (f'<rect x="{x+.5}" y="{y+.5}" width="{s-1}" height="{s-1}" rx="{s*.11:.1f}" fill="{bg}" stroke="{DARK["line"]}"/>'
             f'{big}{wordmark(x+(s-wordmark_width(s*.075))/2,y+s*.88,s*.075)}')
-def badge_tile(G,title):
-    return f'<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" role="img" aria-label="{esc(title)}"><title>{esc(title)}</title>{_tile(G,0,0,96)}</svg>'
-def badge_areas(G,title):
+def badge_tile(G,title,pin=None):
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" role="img" aria-label="{esc(title)}"><title>{esc(title)}</title>{_tile(G,0,0,96,pin)}</svg>'
+def badge_areas(G,title,pin=None):
     # The tile beside one bar per area, as on the tool's page; no area numbers when there is no score.
     nn=G['kind'] in ('notscored','malware','pending'); rows=''
     for i,ar in enumerate(x for x in AREAN if x in CONCERN):
@@ -79,17 +98,17 @@ def badge_areas(G,title):
         rows+=(f'<text x="124" y="{y+4}" font-size="11" fill="{DARK["muted"]}">{esc(ar)}</text>{figures(v,270,y+5,9,DARK["ink"],"end")}'
                f'<rect x="278" y="{y-3}" width="76" height="6" rx="3" fill="{DARK["sunk"]}"/><rect x="278" y="{y-3}" width="{fw:.1f}" height="6" rx="3" fill="{DARK["accent"]}"/>')
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="366" height="108" role="img" aria-label="{esc(title)}"><title>{esc(title)}</title>'
-            f'<rect x=".5" y=".5" width="365" height="107" rx="10" fill="{DARK["surface"]}" stroke="{DARK["line"]}"/>{_tile(G,6,6,96)}<g font-family="{BFONT}">{rows}</g></svg>')
-BADGES=[  # (file suffix, name shown to authors, how it is drawn)
-    ('','Shield',lambda G,t,u:shield('flat',G,t,u)),
-    ('-plastic','Shield, plastic',lambda G,t,u:shield('plastic',G,t,u)),
-    ('-flat-square','Shield, square corners',lambda G,t,u:shield('flat-square',G,t,u)),
-    ('-for-the-badge','Large shield',lambda G,t,u:shield('for-the-badge',G,t,u)),
-    ('-score','Score',lambda G,t,u:badge_tile(G,t)),
-    ('-areas','Score and areas',lambda G,t,u:badge_areas(G,t)),
+            f'<rect x=".5" y=".5" width="365" height="107" rx="10" fill="{DARK["surface"]}" stroke="{DARK["line"]}"/>{_tile(G,6,6,96,pin)}<g font-family="{BFONT}">{rows}</g></svg>')
+BADGES=[  # (file suffix, name shown to authors, how it is drawn; pin as in _msg)
+    ('','Shield',lambda G,t,u,pin=None:shield('flat',G,t,u,pin)),
+    ('-plastic','Shield, plastic',lambda G,t,u,pin=None:shield('plastic',G,t,u,pin)),
+    ('-flat-square','Shield, square corners',lambda G,t,u,pin=None:shield('flat-square',G,t,u,pin)),
+    ('-for-the-badge','Large shield',lambda G,t,u,pin=None:shield('for-the-badge',G,t,u,pin)),
+    ('-score','Score',lambda G,t,u,pin=None:badge_tile(G,t,pin)),
+    ('-areas','Score and areas',lambda G,t,u,pin=None:badge_areas(G,t,pin)),
 ]
-def badge_json(ver,G):
+def badge_json(ver,G,pin=None):
     # The shields.io "endpoint" format, so shields.io can draw it in any of its styles, in the same colours.
     # The same words as the drawn shields: the label is the site's name alone (a version beside it reads as the site's own), and,
-    # like them, the file is pinned to its release by its address.
-    return json.dumps({'schemaVersion':1,'label':BLABEL,'message':_gtext(G),'color':GCOL[G['kind']].lstrip('#'),'labelColor':LABEL.lstrip('#')})
+    # like them, the file is pinned to its release by its address, or, as the tool's newest, names its release (pin).
+    return json.dumps({'schemaVersion':1,'label':BLABEL,'message':_msg(G,pin),'color':GCOL[G['kind']].lstrip('#'),'labelColor':LABEL.lstrip('#')})

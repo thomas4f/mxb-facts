@@ -8,11 +8,11 @@ import datetime, json, jsonschema, os, re, subprocess, urllib.parse
 from rules import (AREAK, AREAN, CATS, CONCERN, GCOST, GCOVER, GSC, GT, HEADER, HELD, KEYS, MDTXT, MLAB, MLEFT, PMEANS, QCELL, QCHANGE, QCHANGED, QIDS, QS, RUBRICV, RULESTAG, RULESV,
     SC, SCHEMA as CARD_SCHEMA, STATES, ans_md, concern_span, goodwhen, load_yaml, maxcost, money, qcost, scored, sround, state_of, tagsof, verdict, ROOT, D)
 from cards import COMMIT, CORR, DEMO_GAME, CORRFORM, REQFORM, SITEURL, FOLDNAME, LIMS, MM, REG, REPO, SITES, SLUG, check_card, correction_link, files_table, games, sites, newer_releases, pending_versions
-from badges import BADGES
+from badges import BADGES, NEWEST
 from discussions import tool_threads
 
 
-FEED_VERSION='1.15'
+FEED_VERSION='1.16'
 SCHEMA=json.load(open(ROOT+'rules/feed.schema.json'))
 # "What it says vs what it does": each verdict drawn in the style of the mark it reads like (STATES in rules.py), with its own
 # words and meaning, since a verdict isn't a mark and costs nothing; T2 is the answer the score counts. A verdict may add words
@@ -272,11 +272,12 @@ def write_feed(SITE,CARDS):
         json.dump(card,open(out+f'cards/{cid}.json','w'),indent=1,ensure_ascii=False)
         rel={'version':C['ver'],'card':cid,'analysed':h['Analysed on'],'analysed_iso':iso(h['Analysed on']),'kind':res['kind'],'score':res['score'],
              'page':page,'json':f'{SITEURL}api/v1/cards/{cid}.json','card_image':image}
-        # card_image: the tool's newest card as one image, at an address that never changes, for a page that shows the tool, not
-        # one release (docs/FEED.md, "Showing a card").
+        # card_image and badges: the tool's newest card as one image and as badges, at addresses that never change, for a page
+        # that shows the tool, not one release (docs/FEED.md, "Showing a card").
         name=NAMES[slug][0]
         t=tools.setdefault(slug,{'id':slug,'name':name,'author':reg['author'],'games':games(h),'github':reg['github'],'homepage':reg['homepage'],
-                                 'mods_sites':mods,'card_image':f'{SITEURL}badge/{slug}/card.png','releases':[None]*len(order),
+                                 'mods_sites':mods,'card_image':f'{SITEURL}badge/{slug}/card.png',
+                                 'badges':{(suf or '-flat').lstrip('-'):f'{SITEURL}badge/{slug}/{NEWEST}{suf}.svg' for suf,_x,_y in BADGES},'releases':[None]*len(order),
                                  'discussion':THREADS.get(name),'links':tool_links(NAMES[slug],THREADS.get(name))})
         # Newest release first, in the registry's order (rule 2: every card stays).
         t['releases'][len(order)-1-order.index(f)]=rel
