@@ -64,6 +64,9 @@ ev update-source "curl -sSL -A 'mxb-facts-fetch/1.0' 'https://drive.usercontent.
 # found by its texts): longer than 50,000 bytes (cmp $0xc350), a match of a pattern kept elsewhere, and the bytes
 # '<canvas id="cv"' (two 8-byte immediates). Nothing else: no signature or hash.
 ev looks-like-app "objdump -d --start-address=0x69a120 --stop-address=0x69a1fc app.exe | grep -vE '^\\s*$' | tail -n +3"
+# What that page does differently from 1.4.0's (read, not run): its web addresses, every way it reaches the network or the
+# app, the lines that open the Logo Library, its locked-paint refusal, and how many lines changed.
+ev update-source-page "grep -noE 'https?://[^\"'\\'' )<>\\\`]+' update-source.html; grep -noE 'fetch\\([^)]{0,60}|sendBeacon\\([^)]{0,30}|XMLHttpRequest|WebSocket|EventSource|RTCPeerConnection|<iframe[^>]*>|window\\.open' update-source.html; grep -nE 'LIB_URL|libFrame' update-source.html | cut -c1-200; grep -nE 'This paint is locked|e\\.locked = true' update-source.html | cut -c1-160; echo 'api routes in 1.4.0:' \$(grep -oE '/api/[a-z]+' paint.html | sort -u); echo 'api routes in the update:' \$(grep -oE '/api/[a-z]+' update-source.html | sort -u); echo 'lines added or removed since 1.4.0:' \$(diff paint.html update-source.html | grep -cE '^[<>]')"
 # The page's side: a quiet check 2.5 s after it opens (/api/update?auto=1), the "Check for updates" button, and what it shows.
 ev page-update "grep -nE 'checkUpdate|/api/update|j[.]updated|Reload for v|not configured|update server' paint.html | cut -c1-240"
 # What changed in the page since v1.0.1 (needs v101.html beside it): the lines added and removed.
