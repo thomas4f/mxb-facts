@@ -110,7 +110,7 @@ assert re.fullmatch(r'[0-9a-f]{40}',COMMIT), 'site/build.py needs the repository
 # commit it tags (tools/rules_release.py), and a pull request's build shows what that commit will be called.
 _rc=subprocess.run(['git','-C',ROOT,'rev-parse','-q','--verify',RULESTAG+'^{commit}'],capture_output=True,text=True)
 RULESCOMMIT=_rc.stdout.strip() if _rc.returncode==0 else COMMIT
-assert _rc.returncode==0 or not os.environ.get('PUBLISH'), 'the published site needs the tag '+RULESTAG+', which the Publish workflow\'s rules release job makes before the build (tools/rules_release.py): without it, the authors\' check would pin this commit under that tag'
+assert _rc.returncode==0 or not os.environ.get('NEED_RULES_TAG'), 'the published site (NEED_RULES_TAG, set only by the Pages build) needs the tag '+RULESTAG+', which the Publish workflow\'s rules release job makes before the build (tools/rules_release.py): without it, the authors\' check would pin this commit under that tag'
 CORRFORM=REPO+'issues/new?template=correction.yml'
 REQFORM=REPO+'issues/new?template=analyse-tool.yml'  # a request to analyse a tool, or to re-check a new release
 SITEURL='https://thomas4f.github.io/mxb-facts/'
