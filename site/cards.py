@@ -5,7 +5,7 @@ lookups (vt/results.json).
 """
 import datetime, importlib.util, json, jsonschema, os, re, subprocess, urllib.parse
 from rules import (
-    ANS, AREAN, DNA, HEADER, HELD, KEYS, KMODE, KNAMES, NOPARTLY, ONREQ, QIDS, QMARK, QTXT, RANK, ROOT, SECOND,
+    ANS, AREAN, DNA, GAMEONLY, HEADER, HELD, KEYS, KMODE, KNAMES, NOPARTLY, ONREQ, QIDS, QMARK, QTXT, RANK, ROOT, SECOND,
     QADDED, RUBRICN, SCHEMA, SECTIONS, SYM, WITHHELD_EV, WITHHELD_LIM, ans_md, charges, concern_span, heldq, money, verdict, withheld_error)
 def glance(A,G,held=()):
     # What each area shows: a scored area's score (rules/scores.md), and the Money label from M1 and M2. A tool that isn't
@@ -27,7 +27,8 @@ def key_answers(f,d,rows,A,SETS,held):
             mk=None
         elif marks: mk=best
         else:
-            assert re.match(r'Not (checked|allowed)\. ',ans), f+': '+k+': its sources carry no mark, so it starts "Not checked." or "Not allowed."'
+            dna=all(rows[i].startswith("Doesn't apply") for i in src)
+            assert re.match(r"Doesn't apply\. " if dna else r'Not (checked|allowed)\. ',ans), f+': '+k+': its sources carry no mark, so it starts '+('"Doesn\'t apply."' if dna else '"Not checked." or "Not allowed."')
             mk=None
         # A source the key question must name (scoring.yaml, names): while it is a Concern by default, the answer says so in those words.
         for q,w in KNAMES[k].items():
@@ -44,6 +45,8 @@ def answer_rows(f,d,held):
     # The card answers the questions of the rubric version it was asked (rules/questions.md, "When a question is added"): one
     # added since is "Not asked yet" until the tool's next re-check, and costs nothing; every other question is answered.
     asked=int(d['asked'][1:])
+    # A tool for another game, or for none (Game row Other): the questions about MX Bikes or GP Bikes themselves don't apply.
+    other=games(d['header'])==['Other']; dna=DNA|GAMEONLY if other else DNA
     assert asked<=RUBRICN, f+': asked '+d['asked']+', a rubric version after the current one'
     later=[q for q in QIDS if QADDED.get(q,0)>asked]
     missing=[q for q in QIDS if q not in d['answers'] and q not in later]; extra=[q for q in d['answers'] if q not in QTXT]
@@ -60,7 +63,8 @@ def answer_rows(f,d,held):
         ans=ans_md(x)+('' if i not in held or x['text'].startswith('Held back') else ' An item on this question is held back (rule 9); it counts at its highest cost until it is published.')
         assert ANS.match(ans), f+': '+i+' answer must start with a mark and Yes, "Yes, not by default.", "Yes, on request.", No or Partly, or with "Not checked.", "Not allowed." or "Doesn\'t apply." and the reason'
         assert not (i in NOPARTLY and ans[4:].startswith('Partly')), f+': '+i+' has no Partly (see questions.md)'
-        assert not (ans.startswith("Doesn't apply") and i not in DNA), f+': '+i+' can\'t be answered "Doesn\'t apply"'
+        assert not (ans.startswith("Doesn't apply") and i not in dna), f+': '+i+' can\'t be answered "Doesn\'t apply"'+(' (only on a card whose Game row is Other)' if i in GAMEONLY else '')
+        assert not (other and i in GAMEONLY) or ans.startswith("Doesn't apply"), f+': '+i+' asks about MX Bikes or GP Bikes themselves, so on a card whose Game row is Other it is "Doesn\'t apply."'
         assert ev.strip() and (ev.strip()!='-' or ans.startswith('Not ')), f+': '+i+' has no evidence'
         mv=re.match(r'\{(.)\} (Yes|No|Partly)\b',ans)
         if mv: assert mv.group(1) in QMARK[i][mv.group(2)], f+': '+i+' '+mv.group(2)+' can\'t be marked {'+mv.group(1)+'} (see the Yes and No columns in questions.md)'
@@ -365,6 +369,9 @@ JUDGE=r'\b(safe|unsafe|spyware|malicious|shady|sketchy|trustworthy|untrustworthy
 # Each game's mods site: the registry key, its snapshot and the card's header row.
 SITES={'MX Bikes':('mxb-mods','mxb-mods.com'),'GP Bikes':('gpb-mods','gpb-mods.com')}
 MM={k:json.load(open(ROOT+'registry/'+k+'.json')) for k,_ in SITES.values()}
-def games(h): return h['Game'].split('; ')  # the games a card's Game row names, MX Bikes first
+def games(h): return ['Other'] if h['Game'].startswith('Other') else h['Game'].split('; ')  # the games a card's Game row names, MX Bikes first, or ['Other']
+def sites(h):
+    # The mods sites a card names a row for: each game's own, or for a tool for another game (Other), the ones its header names.
+    return [g for g in SITES if g in games(h)] if games(h)!=['Other'] else [g for g,(_k,ms) in SITES.items() if h.get(ms)]
 SLUG={c:s for s,e in REG.items() for c in e['cards']}
 def esc(s): return s.replace('&','&amp;').replace('"','&quot;').replace('<','&lt;')

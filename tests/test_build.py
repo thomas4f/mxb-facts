@@ -305,6 +305,26 @@ def made_up_card():
 check('a made-up card with every answer Good passes the card checks', bool(B['check_card']('t.yaml', made_up_card())))
 
 
+# A tool for another game, or for none (Game row "Other: ..."): every question about MX Bikes or GP Bikes themselves is
+# "Doesn't apply", and costs nothing; on any other card those questions can't be "Doesn't apply".
+def other_card(dna, game='Other: Example game'):
+    d = made_up_card(); d['header']['Game'] = game
+    for q in dna:
+        d['answers'][q] = {'verdict': "Doesn't apply", 'text': 'Made for another game.', 'evidence': 'https://example.com/evidence'}
+    if set(dna) >= {'G1', 'G2', 'G3', 'G12'}:
+        d['key']['K5'] = "Doesn't apply. Made for another game"
+    try:
+        return B['check_card']('t.yaml', d)
+    except AssertionError as e:
+        return str(e)
+
+
+_go = sorted(q for q, x in B['SC']['questions'].items() if x.get('game_only'))
+check('an Other card answers every game question "Doesn\'t apply" and keeps its full score', isinstance(other_card(_go), dict)
+      and B['scored'](other_card(_go)['A'])['score'] == 100, other_card(_go))
+check('an Other card can\'t answer a game question otherwise', isinstance(other_card([q for q in _go if q != 'G2']), str))
+check('an MX Bikes card can\'t answer a game question "Doesn\'t apply"', isinstance(other_card(['G2'], 'MX Bikes'), str))
+
 # A Concern its docs describe: a claim from the tool's docs that Matches may name the Concern answers it describes; nothing else may.
 def says_card(verdict, answers, mark='concern'):
     d = made_up_card()

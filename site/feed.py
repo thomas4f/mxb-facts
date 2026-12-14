@@ -7,12 +7,12 @@ Usage: from build.py, write_feed(SITE, CARDS) and write_site(SITE, skill, agents
 import datetime, json, jsonschema, os, re, subprocess, urllib.parse
 from rules import (AREAK, AREAN, CATS, CONCERN, GCOST, GCOVER, GSC, GT, HEADER, HELD, KEYS, MDTXT, MLAB, MLEFT, PMEANS, QCELL, QCHANGE, QCHANGED, QIDS, QS, RUBRICV,
     SC, SCHEMA as CARD_SCHEMA, STATES, ans_md, concern_span, goodwhen, load_yaml, maxcost, money, qcost, scored, sround, state_of, tagsof, verdict, ROOT, D)
-from cards import COMMIT, CORR, DEMO_GAME, CORRFORM, REQFORM, SITEURL, FOLDNAME, LIMS, MM, REG, REPO, SITES, SLUG, check_card, correction_link, files_table, games, newer_releases, pending_versions
+from cards import COMMIT, CORR, DEMO_GAME, CORRFORM, REQFORM, SITEURL, FOLDNAME, LIMS, MM, REG, REPO, SITES, SLUG, check_card, correction_link, files_table, games, sites, newer_releases, pending_versions
 from badges import BADGES
 from discussions import tool_threads
 
 
-FEED_VERSION='1.13'
+FEED_VERSION='1.14'
 SCHEMA=json.load(open(ROOT+'rules/feed.schema.json'))
 # "What it says vs what it does": each verdict drawn in the style of the mark it reads like (STATES in rules.py), with its own
 # words and meaning, since a verdict isn't a mark and costs nothing; T2 is the answer the score counts. A verdict may add words
@@ -110,8 +110,8 @@ def short(v):
 
 def facts(h,slug):
     # The facts at the top of a tool's page, in order, as Markdown. A mods site shows its address, never the page's own title (author text).
-    gs=games(h); out=[{'label':'Games' if len(gs)>1 else 'Game','text':', '.join(gs)}]
-    for label in ('Version analysed','Category','Author',*(SITES[g][1] for g in gs),'Homepage','GitHub','Analysed on'):
+    gs=games(h); out=[{'label':'Games' if len(gs)>1 else 'Game','text':h['Game'] if gs==['Other'] else ', '.join(gs)}]
+    for label in ('Version analysed','Category','Author',*(SITES[g][1] for g in sites(h)),'Homepage','GitHub','Analysed on'):
         v=h.get(label); k=next((k for k,ms in SITES.values() if ms==label),None)
         if k and slug in MM[k]['tools']: v=f'[{re.sub(r"^https?://(www\.)?|/$","",MM[k]["tools"][slug]["link"])}]({MM[k]["tools"][slug]["link"]})'
         if v: out.append({'label':{'Version analysed':'Version'}.get(label,label),'text':short(v)})
