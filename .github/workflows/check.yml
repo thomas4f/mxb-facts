@@ -43,12 +43,23 @@ jobs:
           restore-keys: repos-
       - run: python3 -I tools/check_links.py
   # The built site, as players get it: every page is valid HTML (the W3C Nu validator), meets WCAG 2.2 AA in both themes (axe),
-  # behaves and looks as its screenshots on a phone and a desktop (Playwright), keeps its Lighthouse budgets, and its script
-  # passes ESLint. tests/site/README.md says how to run them and how to update a screenshot on purpose.
+  # behaves and looks as its screenshots on a phone and a desktop (Playwright), and its script passes ESLint; the lighthouse
+  # job below keeps its Lighthouse budgets. tests/site/README.md says how to run them and how to update a screenshot on purpose.
   site:
     runs-on: ubuntu-latest
     steps:
+      # The Playwright image downloads in the background while the site is built: it usually takes 15 s, now and then minutes.
+      - run: nohup docker pull -q mcr.microsoft.com/playwright:v1.63.0-noble > "$RUNNER_TEMP/pull.log" 2>&1 &
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        # Without the 1 GB of run evidence in lab/results/: the build reads only each run's host.log there, and finds the rest
+        # in git (site/cards.py, TRACKED).
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/lab/results/
+            /lab/results/*/*/host.log
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with: { python-version: "3.12" }
       - run: pip install -r requirements.txt
@@ -63,14 +74,37 @@ jobs:
       # Playwright runs in its own image, at the version package.json pins, so a screenshot is drawn with the same browser, fonts
       # and font settings here as where it was taken (npm run screenshots:update uses the same image).
       - run: docker run --rm --ipc=host -v "$PWD:/w" -w /w/tests/site mcr.microsoft.com/playwright:v1.63.0-noble npx playwright test
-      - run: npm run lighthouse
-        working-directory: tests/site
-      # On a failure, the screenshots that differ and the Lighthouse reports, to look at.
+      # On a failure, the screenshots that differ, to look at.
       - if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: site-checks
-          path: |
-            tests/site/test-results/
-            tests/site/.lighthouseci/
+          path: tests/site/test-results/
+          retention-days: 7
+  # Lighthouse, beside the site job rather than after it: its three runs of four pages take the longest of all the checks.
+  lighthouse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/lab/results/
+            /lab/results/*/*/host.log
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - run: python3 -I site/build.py
+      - run: npm ci
+        working-directory: tests/site
+      - run: npm run lighthouse
+        working-directory: tests/site
+      # On a failure, the Lighthouse reports, to look at.
+      - if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: lighthouse
+          path: tests/site/.lighthouseci/
           retention-days: 7

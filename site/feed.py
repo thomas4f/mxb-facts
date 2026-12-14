@@ -4,10 +4,10 @@ docs/FEED.md; its shape is rules/feed.schema.json, which every file is checked a
 
 Usage: from build.py, write_feed(SITE, CARDS) and write_site(SITE, skill, agents_line) after the cards are checked.
 """
-import datetime, json, jsonschema, os, re, subprocess, urllib.parse
+import datetime, json, os, re, subprocess, urllib.parse
 from rules import (AREAK, AREAN, CATS, CONCERN, GCOST, GCOVER, GSC, GT, HEADER, HELD, KEYS, MDTXT, MLAB, MLEFT, PMEANS, QCELL, QCHANGE, QCHANGED, QIDS, QS, RUBRICV, RULESTAG, RULESV,
     SC, SCHEMA as CARD_SCHEMA, STATES, ans_md, concern_span, goodwhen, load_yaml, maxcost, money, qcost, scored, sround, state_of, tagsof, verdict, ROOT, D)
-from cards import COMMIT, CORR, DEMO_GAME, CORRFORM, REQFORM, SITEURL, FOLDNAME, LIMS, MM, REG, REPO, SITES, SLUG, check_card, correction_link, files_table, games, sites, newer_releases, pending_versions
+from cards import COMMIT, CORR, DEMO_GAME, CORRFORM, REQFORM, SITEURL, FOLDNAME, LIMS, MM, REG, REPO, SITES, SLUG, check_card, correction_link, validator, files_table, games, sites, newer_releases, pending_versions
 from badges import BADGES, NEWEST
 from discussions import tool_threads
 
@@ -70,8 +70,10 @@ def ai_note(text=None):
     # Rule 8's words as plain text, for apps: the first two sentences of the site's AI note.
     return ' '.join(x.strip() for x in re.findall(r'[^.]+\.',plain(text or CONTENT['ai_note']))[:2])
 
+_VALID={}  # one validator per kind of object, made once (cards.validator)
 def check(obj,kind):
-    jsonschema.validate(obj,{**SCHEMA,'$ref':'#/$defs/'+kind})
+    if kind not in _VALID: _VALID[kind]=validator({**SCHEMA,'$ref':'#/$defs/'+kind})
+    _VALID[kind](obj)
     # Markdown with https links only: no link a consumer would resolve against its own site.
     assert not re.search(r'\]\((?!https://)',json.dumps(obj,ensure_ascii=False)), kind+': a link in the feed is not https://'
     # A reference-style link definition ("[ref]: address" on a line of its own) is refused too: its address isn't checked above.
