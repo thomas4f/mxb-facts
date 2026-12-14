@@ -9,7 +9,7 @@ unless SET_OUT is set, prints what the change does to each card compared with CH
 import datetime, glob, json, os, re, shutil, subprocess, sys, yaml
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))  # rules.py, cards.py, feed.py, render.py and badges.py sit beside this file
 from rules import AREAN, CATS, CONCERN, D, RUBRICV, OUT, ROOT, SC, charges, scored, gtext, load_yaml, sround, stale_refs, tagsof, verdict
-from cards import check_card, games, glance, JUDGE, MM, pending_versions, REG, SITES, SLUG, strings, VT
+from cards import check_card, glance, sites, JUDGE, MM, pending_versions, REG, SITES, SLUG, strings, VT
 from cards import COMMIT, GAMESPY
 from badges import BADGES, PENDING, badge_json, btitle, ptitle
 from feed import SITEURL
@@ -23,6 +23,7 @@ CARDS=[  # (card file, tool in registry/tools.json), alphabetical
     ('dirt-gear-1.1.1.yaml', 'dirt-gear'),
     ('dirt-gear-1.2.0.yaml', 'dirt-gear'),
     ('dirt-gear-1.2.1.yaml', 'dirt-gear'),
+    ('dirt-town-heightmap-converter-3.1-beta.yaml', 'dirt-town-heightmap-converter'),
     ('drag-n-drop-creator-4.1.yaml', 'drag-n-drop-creator'),
     ('e10-wheel-fix-2026-11-16.yaml', 'e10-wheel-fix'),
     ('fixxers-rumble-1.0.yaml', 'fixxers-rumble'),
@@ -134,9 +135,10 @@ for s,e in REG.items():
     # A pinned demo (lab/real-game/README.md, "Which demo"): one games.json lists, with what the tool shows that needs it.
     for g,pin in e.get('game_version',{}).items():
         assert g in GAMESPY.GAMES and set(pin)=={'version','why'} and pin['why'] and pin['version'] in GAMESPY.versions(g), 'registry/tools.json: '+s+' game_version names a game of lab/real-game/games.json and, for it, {"version": <one it lists>, "why": <what the tool shows>}'
-    # Each game a tool's cards name brings its mods site's entry ("mxb-mods" for MX Bikes, "gpb-mods" for GP Bikes), and no other.
+    # Each game a tool's cards name brings its mods site's entry ("mxb-mods" for MX Bikes, "gpb-mods" for GP Bikes), and no other;
+    # a card for another game (Other) brings the entry of each mods site its header names.
     ks=[k for k,_ in SITES.values() if k in e]
-    want={SITES[g][0] for c in e['cards'] for g in games(yaml.safe_load(open(D+c))['header'])}
+    want={SITES[g][0] for c in e['cards'] for g in sites(yaml.safe_load(open(D+c))['header'])}
     assert set(ks)==want if e['cards'] else ks, 'registry/tools.json: '+s+' needs '+(', '.join(sorted(want)) or 'one of '+', '.join(k for k,_ in SITES.values()))+(', for the games its cards name,' if want else '')+' and has '+(', '.join(ks) or 'none')
     for k in ks:
         m=e[k]; pid=m['post']
@@ -158,7 +160,8 @@ for f,slug in CARDS:
     a=slug if latest else f[:-len('.yaml')]
     CARD=load_yaml(D+f); C=check_card(f,CARD)
     name,ver,h,rows,V,HELDQ=C['name'],C['ver'],C['h'],C['rows'],C['A'],C['held']
-    for label in ('In one line','Category','Author','Game',*(SITES[g][1] for g in games(h)),'Homepage','GitHub','Version analysed'): assert h.get(label), f+': no "'+label+'" row'
+    for label in ('In one line','Category','Author','Game',*(SITES[g][1] for g in sites(h)),'Homepage','GitHub','Version analysed'): assert h.get(label), f+': no "'+label+'" row'
+    assert sites(h), f+': a tool for another game (Game row Other) is covered because a mods site offers it; name that site\'s row'
     one=h['In one line']; assert len(one)<=90, f+': "In one line" is longer than 90 characters'
     _miss=[o for o in older if '('+SITEURL+slug+'/'+load_yaml(D+o)['version']+'/)' not in h.get('Earlier reports','')]
     assert not _miss, f+': "Earlier reports" must link each earlier card of the tool, newest first, as [<version>]('+SITEURL+'<tool>/<version>/): '+', '.join(_miss)

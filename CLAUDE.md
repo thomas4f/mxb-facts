@@ -1,6 +1,6 @@
 # CLAUDE.md: rules for working on MXB Facts
 
-MXB Facts publishes fact-only cards about MX Bikes and GP Bikes tools (plugins, apps, mods), for players: tools that stay within what the game, its online servers and content creators intend. Whether a card is published never changes what it says or scores. Both are PiBoSo games with the same plugin interface; each card names its game. Read `rules/template.md` before touching a card. It is the source of truth for the card format, the marks and the scoring rules; this file only adds how to work.
+MXB Facts publishes fact-only cards about MX Bikes and GP Bikes tools (plugins, apps, mods), for players: tools that stay within what the game, its online servers and content creators intend. Whether a card is published never changes what it says or scores. Both are PiBoSo games with the same plugin interface; each card names its game. A tool their mods sites (mxb-mods.com, gpb-mods.com) offer that is made for another game, or for none, gets a card too: its Game row is "Other", named with the game it is for, and the questions about MX Bikes or GP Bikes themselves are "Doesn't apply" (`rules/questions.md`). Read `rules/template.md` before touching a card. It is the source of truth for the card format, the marks and the scoring rules; this file only adds how to work.
 
 ## Who you work for
 

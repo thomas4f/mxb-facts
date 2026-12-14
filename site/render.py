@@ -337,7 +337,7 @@ def write_pages(SITE):
         for k, name in mods_sites.values():
             post = mm[k].get(slug)
             if not post:
-                if any(mods_sites[g][0] == k for g in c['games']):
+                if any(mods_sites.get(g, ('',))[0] == k for g in c['games']):
                     missing.append(name + ' page')
                 continue
             # The page's address, as at the top of the feed's facts (site/feed.py, facts): never its title, which is author text.

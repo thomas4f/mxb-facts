@@ -119,7 +119,7 @@ def verdict(ans):
     return m.group(1),{'Yes, not by default':'Opt','Yes, on request':'Req'}.get(m.group(2),m.group(2))
 QS=[];QMARK={};QCELL={};ONREQ=set();MK={'Good':'+','Note':'~','Concern':'!'}
 for _i,_x in SC['questions'].items():
-    assert re.fullmatch(r'[A-Z]\d+',_i) and _i[0] in SC['areas'] and set(_x)<={'text','added','changed','change','yes_mark','no_mark','partly','partly_means','doesnt_apply','note_on_request','second_check'} and _x.get('partly') in (None,'concern','never'), 'rules/scoring.yaml: question '+_i+' is malformed'
+    assert re.fullmatch(r'[A-Z]\d+',_i) and _i[0] in SC['areas'] and set(_x)<={'text','added','changed','change','yes_mark','no_mark','partly','partly_means','doesnt_apply','game_only','note_on_request','second_check'} and _x.get('partly') in (None,'concern','never'), 'rules/scoring.yaml: question '+_i+' is malformed'
     QS.append((_i,SC['areas'][_i[0]]['name'],_x['text']))
     QCELL[_i]={'Yes':yes_cell(_x),'No':_x['no_mark']}
     QMARK[_i]={v:{MK[w] for w in re.findall(r'Good|Note|Concern',c)} for v,c in QCELL[_i].items()}
@@ -167,6 +167,10 @@ QIDS=[q[0] for q in QS]; QTXT={q[0]:q[2] for q in QS}
 NOPARTLY={i for i,x in SC['questions'].items() if x.get('partly')=='never'}; DNA={i for i,x in SC['questions'].items() if x.get('doesnt_apply')}
 _dna=re.search(r"\*\*Doesn't apply\.\*\* only where a question allows it: ([^*]*)\*\*", MDTXT['questions.md'])
 assert _dna and set(re.findall(r'\b[A-Z]\d+\b', _dna.group(1)))==DNA, 'rules/questions.md: the "Doesn\'t apply" line must name exactly the questions with doesnt_apply in rules/scoring.yaml: '+', '.join(sorted(DNA))
+# The questions about MX Bikes or GP Bikes themselves: on a card whose Game row is Other, each of them is "Doesn't apply".
+GAMEONLY={i for i,x in SC['questions'].items() if x.get('game_only')}
+_go=re.search(r"\*\*Other\*\* game row[^:]*: ([^.]*)\.", MDTXT['questions.md'])
+assert _go and set(re.findall(r'\b[A-Z]\d+\b', _go.group(1)))==GAMEONLY, 'rules/questions.md: the "Other" game row line must name exactly the questions with game_only in rules/scoring.yaml: '+', '.join(sorted(GAMEONLY))
 QAREA={q:AREAN[PFX.index(q[0])] for q in QIDS}
 assert len(QIDS)==len(set(QIDS)) and QIDS, 'rules/scoring.yaml: no questions, or a question listed twice'
 ANS=re.compile(r'^(\{[+~!]\} (Yes, not by default\. |Yes, on request\. |Yes\b|No\b|Partly\b)|(Not checked|Not allowed|Doesn\'t apply|Not asked yet)\. \S)')

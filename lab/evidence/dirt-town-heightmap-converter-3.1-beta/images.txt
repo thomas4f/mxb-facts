@@ -1,0 +1,12 @@
+$ python3 -I -c "
+import re; b = open('app.exe', 'rb').read()
+for m in re.finditer(rb'\x89PNG\r\n\x1a\n', b):
+    i = m.start(); print('PNG signature at', i, 'width x height', int.from_bytes(b[i+16:i+20], 'big'), 'x', int.from_bytes(b[i+20:i+24], 'big'), b[i+40:i+160].split(b'IDAT')[0][-40:])
+for k in (b'Segoe UI', b'Copyright', b'icense'): print(k.decode(), [m.start() for m in re.finditer(k, b)])"
+PNG signature at 894714 width x height 1953764424 x 2365940843 b'H\x89\\$hH\x89D$`H\x8b\x15\xa5\x8e\x1d\x00H\x8b\x02H\x8b\r\x83\x8e\x1d\x00H\x89L$(\xff\xd0H\x8d\x05\x05\x0e\x04'
+PNG signature at 1253593 width x height 1182100588 x 1348564072 b' is not  pointerBAD RANK status unknown('
+PNG signature at 2336512 width x height 1520 x 1324 b'\x00\x00\x19tEXtSoftware\x00www.inkscape.org\x9b\xee<\x1a\x00\x00 \x00'
+Segoe UI [1253561]
+Copyright []
+icense []
+(exit 0)

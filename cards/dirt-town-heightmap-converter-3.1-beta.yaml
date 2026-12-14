@@ -1,0 +1,412 @@
+tool: Dirt Town Heightmap Converter
+version: 3.1-beta
+asked: v10
+summary: >-
+  A closed-source Windows app for another game, Dirt Town, offered on mxb-mods.com: it turns a square PNG heightmap you
+  pick into a new site in your Dirt Town profile's sites folder, as one `.toml` file in a new folder, and refuses a
+  folder that already holds a site. It makes no internet connection, keeps no settings, needs no installing and isn't
+  code-signed.
+header:
+  What it is: >-
+    A zip with one program, `DirtTown_HM_Installer.exe` (64-bit, written in Go), and a `QuickStart.txt`. The program
+    opens one window: you pick a PNG heightmap, the sites folder of your Dirt Town player profile
+    (`%APPDATA%\Dirt Town\<player ID>\sites`, which it finds itself when there is one profile), a site name, the width,
+    height range and grid spacing, and it writes `sites\<name>\<name>.toml` for Dirt Town to load. It is not a plugin and
+    touches no MX Bikes or GP Bikes file.
+  In one line: Turns a PNG heightmap into a new terrain site for the game Dirt Town
+  Category: Content creation
+  Author: SmokstaJ (the name on its mxb-mods.com page; the app says Smoksta)
+  Game: 'Other: Dirt Town'
+  mxb-mods.com: '[Dirt Town HM Installer](https://mxb-mods.com/dirt-town-hm-installer/), published 13 Dec 2026'
+  Homepage: None found
+  GitHub: None found
+  Version analysed: >-
+    v3.1 beta: `1797168038-smoksta-dirttown-hm-installer.zip`, the file its mxb-mods.com page offers, downloaded on 14
+    Dec 2026. The program has no version resource; the version is the one in its window title, its folder name
+    (`Smoksta_Windows_v3_1`) and `QuickStart.txt` ("Standalone v3.1 beta").
+  Source commit: None. No source is public.
+  Analysed on: 14 Dec 2026
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-5`, low effort, from the published prompt (prompts/analyse-tool.md),
+    in a Claude Code cloud session rather than the "Analyse a tool" workflow. No licence was found (none in the zip, the
+    program or on its page), so nothing forbids the analysis; closed source, so the release files were examined: the
+    program's headers, the Go packages and functions compiled into it, its texts and the picture it carries. Every
+    command is in `lab/evidence/dirt-town-heightmap-converter-3.1-beta/run.sh`. Under Wine 11.23 (not Windows) in a
+    bubblewrap sandbox with no network (`lab/sandbox.sh`), under strace, the program was run three times in a fresh
+    Wine prefix with a made-up Dirt Town player profile (Dirt Town itself isn't installed): it converted a 64 x 64
+    16-bit test PNG into a new site, then was asked to install into the folder of a site already there, then started
+    again (`lab/results/dirt-town-heightmap-converter-3.1-beta/app-wine11/run.sh`). The game is Dirt Town, not MX Bikes
+    or GP Bikes, so no game demo was run and the questions about MX Bikes or GP Bikes themselves don't apply.
+    VirusTotal: hash lookups on the pull request on 14 Dec 2026, which uploaded the download VirusTotal had no record of (P1).
+files:
+  - name: 1797168038-smoksta-dirttown-hm-installer.zip
+    sha256: 7960a71fe6ec0ac08a2cba2f0a955ea707bb1941dc20ea333b9f3cce90540f0a
+    note: The release download, from its mxb-mods.com page.
+  - name: DirtTown_HM_Installer.exe
+    sha256: 4329a1fc700089067476789ec5833788b1e52067cc60b61723626e7efeae8d07
+    inside: 1797168038-smoksta-dirttown-hm-installer.zip
+    note: >-
+      The app: a 64-bit Windows program (GUI) built with Go 1.26.6, in the zip's folder `Smoksta_Windows_v3_1`
+      (`lab/evidence/dirt-town-heightmap-converter-3.1-beta/file.txt`, `lab/evidence/dirt-town-heightmap-converter-3.1-beta/go-build.txt`).
+  - name: QuickStart.txt
+    sha256: 27fdf9a131cf021b3e0b08f99e2f825e38fb19fd374c9571d2983d6e0fa50a6d
+    inside: 1797168038-smoksta-dirttown-hm-installer.zip
+    note: How to use it (`lab/evidence/dirt-town-heightmap-converter-3.1-beta/quickstart.txt`).
+files_note: >-
+  The program isn't code-signed (`lab/evidence/dirt-town-heightmap-converter-3.1-beta/signature.txt`).
+key:
+  K1: 'No malware found. 2 of 66 engines flag the download (P1).'
+  K2: 'No. It has no updater.'
+  K3: 'No. It writes only the new site you name, in a new or empty folder.'
+  K4: 'No. It sends nothing; it makes no connection.'
+  K5: 'Doesn''t apply. It is for Dirt Town and touches no MX Bikes or GP Bikes file.'
+  K6: 'No. It shares nothing and unlocks nothing.'
+  K7: 'No. No public source and no licence.'
+  K8: 'Yes, as far as checked.'
+  K9: 'No. Not code-signed, and there is no public source to trace it to.'
+  K10: 'No. It makes no connection.'
+areas:
+  Your PC and files: >-
+    Runs from its folder with your own rights; writes only the new site folder you name in Dirt Town's sites folder and
+    refuses one that already holds a site; not code-signed.
+  Your data: Makes no connection; it lists the player profile folders under `%APPDATA%\Dirt Town` to find your sites folder.
+  Your game: Made for Dirt Town; it touches no MX Bikes or GP Bikes file, so the questions about those games don't apply.
+  Creators' content: Opens only the PNG you pick; it decrypts, copies and shares nothing.
+  Transparency: A closed-source program with no licence and no public history.
+  Money: Free; no shop or donation link.
+sections:
+  - title: Your PC and files
+    blocks:
+      - mark: note
+        text: >-
+          Also found: it writes the site to `<name>.tmp` in the new folder, made only if no such file exists, and then
+          renames it to `<name>.toml`, so a stopped conversion doesn't leave a half-written site under the real name. It
+          refuses the names Windows reserves (`con`, `prn`, `aux`, `nul`, `com1` to `com9`, `lpt1` to `lpt9`) and
+          `workshop`. `lab/results/dirt-town-heightmap-converter-3.1-beta/app-wine11/file-calls.txt`,
+          `lab/evidence/dirt-town-heightmap-converter-3.1-beta/strings-app.txt`
+  - title: Your data
+    blocks: []
+  - title: Your game
+    blocks: []
+  - title: Creators' content
+    blocks: []
+  - title: Transparency
+    blocks: []
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: '"A matching empty folder can be reused. Occupied folders are protected." (QuickStart.txt)'
+            Verdict: Matches
+            Evidence: >-
+              Asked to install into the folder of a site already there, it showed "The folder … is occupied or
+              inaccessible. Use a new site name." and wrote nothing; the existing site's file kept its SHA-256
+              (`lab/results/dirt-town-heightmap-converter-3.1-beta/app-wine11/files.txt`,
+              `lab/results/dirt-town-heightmap-converter-3.1-beta/app-wine11/shot-2-done.png`).
+          - Claim: '"The app creates sites\name\name.toml directly." (QuickStart.txt)'
+            Verdict: Matches
+            Evidence: >-
+              The conversion made `sites\labtrack\labtrack.toml` and nothing else
+              (`lab/results/dirt-town-heightmap-converter-3.1-beta/app-wine11/files.txt`).
+          - Claim: '"Creates a new site. Existing tracks stay untouched." (its window)'
+            Verdict: Matches
+            Evidence: >-
+              The only file it opened for writing was the new site's; it opened no file of the site already there
+              (`lab/results/dirt-town-heightmap-converter-3.1-beta/app-wine11/file-calls.txt`).
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              Dirt Town isn't installed: the run used a made-up player profile, so whether Dirt Town loads the site, and
+              what the game does with it, wasn't seen. The "Browse..." and "Choose..." pickers weren't used (the paths
+              were typed into the boxes), and the case of several player profiles ("Multiple profiles found") wasn't run.
+            questions: [D6]
+          - text: >-
+              The program was run under Wine 11.23, not on Windows on a real GPU.
+            questions: []
+answers:
+  P1:
+    verdict: Partly
+    mark: note
+    text: >-
+      2 of 66 engines flagged the download `1797168038-smoksta-dirttown-hm-installer.zip` (DeepInstinct, Elastic), on
+      the hash lookup of 14 Dec 2026; VirusTotal had no record of it, so it was uploaded for this card on 14 Dec 2026.
+      `DirtTown_HM_Installer.exe` and `QuickStart.txt` are not on VirusTotal as files of their own.
+    evidence: >-
+      [1797168038-smoksta-dirttown-hm-installer.zip](https://www.virustotal.com/gui/file/7960a71fe6ec0ac08a2cba2f0a955ea707bb1941dc20ea333b9f3cce90540f0a),
+      [DirtTown_HM_Installer.exe](https://www.virustotal.com/gui/file/4329a1fc700089067476789ec5833788b1e52067cc60b61723626e7efeae8d07),
+      [QuickStart.txt](https://www.virustotal.com/gui/file/27fdf9a131cf021b3e0b08f99e2f825e38fb19fd374c9571d2983d6e0fa50a6d)
+  P2:
+    verdict: 'No'
+    mark: good
+    text: It has no updater; the program holds no web address and has no network code.
+    evidence: '`lab/evidence/dirt-town-heightmap-converter-3.1-beta/go-packages.txt`, `lab/evidence/dirt-town-heightmap-converter-3.1-beta/strings-money.txt`.'
+  P3:
+    verdict: Doesn't apply
+    text: There is no updater (P2).
+    evidence: '`lab/evidence/dirt-town-heightmap-converter-3.1-beta/go-packages.txt`.'
+  P4:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It writes only the new site: `<name>.toml` in `sites\<name>`, a folder it makes or one that is empty. A folder that
+      already holds anything is refused with a message, and nothing in it is opened. It deletes nothing.
+    evidence: >-
+      `lab/results/dirt-town-heightmap-converter-3.1-beta/app-wine11/files.txt`,
+      `lab/results/dirt-town-heightmap-converter-3.1-beta/app-wine11/file-calls.txt`,
+      `lab/results/dirt-town-heightmap-converter-3.1-beta/app-wine11/shot-2-done.png`.
+  P5:
+    verdict: 'No'
+    mark: concern
+    text: The program isn't code-signed, and it can't be traced to public source.
+    evidence: 'Empty Security Directory (`lab/evidence/dirt-town-heightmap-converter-3.1-beta/signature.txt`).'
+  P6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It writes nothing to the registry; the only lines that changed in the run are Wine's own device list.
+    evidence: '`lab/results/dirt-town-heightmap-converter-3.1-beta/app-wine11/registry.txt`.'
+  P7:
+    verdict: Doesn't apply
+    text: It is made for Dirt Town and writes into no MX Bikes or GP Bikes folder.
+    evidence: '`lab/results/dirt-town-heightmap-converter-3.1-beta/app-wine11/files.txt`.'
+  P8:
+    verdict: 'No'
+    mark: good
+    text: >-
+      There is nothing to uninstall: it runs from its folder and keeps no settings (started again, it wrote nothing). The
+      sites it made stay in Dirt Town's sites folder, as the sites you asked for.
+    evidence: '`lab/results/dirt-town-heightmap-converter-3.1-beta/app-wine11/files.txt`, `lab/results/dirt-town-heightmap-converter-3.1-beta/app-wine11/registry.txt`.'
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. The program, read through its headers, the Go packages and functions compiled into it and its
+      texts, holds only a window, PNG reading, folder checks and file writing, and under Wine it did only that: it read
+      the PNG, listed the Dirt Town folders and wrote the one site.
+    evidence: >-
+      `lab/evidence/dirt-town-heightmap-converter-3.1-beta/go-build.txt`,
+      `lab/evidence/dirt-town-heightmap-converter-3.1-beta/go-packages.txt`,
+      `lab/evidence/dirt-town-heightmap-converter-3.1-beta/strings-app.txt`;
+      `lab/results/dirt-town-heightmap-converter-3.1-beta/app-wine11/file-calls.txt`,
+      `lab/results/dirt-town-heightmap-converter-3.1-beta/app-wine11/log.txt`.
+  P10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The program has no manifest, so it runs with your own rights (`asInvoker`), and it installs no service or driver.
+    evidence: '`lab/evidence/dirt-town-heightmap-converter-3.1-beta/privileges.txt`.'
+  P11:
+    verdict: Doesn't apply
+    text: It downloads nothing.
+    evidence: '`lab/evidence/dirt-town-heightmap-converter-3.1-beta/go-packages.txt`.'
+  D1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It makes no connection: none of Go's network packages (`net`, `net/http`, `crypto/tls`) is compiled into it, and
+      the run made no connection.
+    evidence: >-
+      `lab/evidence/dirt-town-heightmap-converter-3.1-beta/go-packages.txt`,
+      `lab/results/dirt-town-heightmap-converter-3.1-beta/app-wine11/network.txt`.
+  D2:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sent; it makes no connection (D1).
+    evidence: '`lab/evidence/dirt-town-heightmap-converter-3.1-beta/go-packages.txt`.'
+  D3:
+    verdict: 'No'
+    mark: good
+    text: No identifier is sent; it makes no connection (D1).
+    evidence: '`lab/evidence/dirt-town-heightmap-converter-3.1-beta/go-packages.txt`.'
+  D4:
+    verdict: 'No'
+    mark: good
+    text: Nothing about other players is sent.
+    evidence: '`lab/evidence/dirt-town-heightmap-converter-3.1-beta/go-packages.txt`.'
+  D5:
+    verdict: 'No'
+    mark: good
+    text: It accepts no connections; it opens no network port.
+    evidence: '`lab/results/dirt-town-heightmap-converter-3.1-beta/app-wine11/network.txt`, `lab/evidence/dirt-town-heightmap-converter-3.1-beta/go-packages.txt`.'
+  D6:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It reads Dirt Town's folder: it lists the player profile folders under `%APPDATA%\Dirt Town` (named by player ID)
+      to find your sites folder, and the sites folder, to check that the name you give is free. It opens no file in them.
+      Nothing of other people's data.
+    evidence: >-
+      `lab/results/dirt-town-heightmap-converter-3.1-beta/app-wine11/file-calls.txt`,
+      `lab/evidence/dirt-town-heightmap-converter-3.1-beta/strings-app.txt`.
+  D7:
+    verdict: 'No'
+    mark: good
+    text: It publishes nothing.
+    evidence: '`lab/evidence/dirt-town-heightmap-converter-3.1-beta/go-packages.txt`.'
+  D8:
+    verdict: 'Yes'
+    mark: good
+    text: It makes no connection, so there is nothing to switch off.
+    evidence: '`lab/evidence/dirt-town-heightmap-converter-3.1-beta/go-packages.txt`.'
+  D9:
+    verdict: 'No'
+    mark: good
+    text: No account.
+    evidence: '`lab/evidence/dirt-town-heightmap-converter-3.1-beta/go-packages.txt`.'
+  D10:
+    verdict: Doesn't apply
+    text: It is made for Dirt Town and reads no MX Bikes or GP Bikes data.
+    evidence: '`lab/results/dirt-town-heightmap-converter-3.1-beta/app-wine11/file-calls.txt`.'
+  D11:
+    verdict: 'No'
+    mark: good
+    text: Its window shows only its own boxes and buttons; it opens no web page.
+    evidence: '`lab/evidence/dirt-town-heightmap-converter-3.1-beta/go-packages.txt`, `lab/evidence/dirt-town-heightmap-converter-3.1-beta/strings-money.txt`.'
+  G1:
+    verdict: Doesn't apply
+    text: It is made for Dirt Town, not MX Bikes or GP Bikes.
+    evidence: '`lab/evidence/dirt-town-heightmap-converter-3.1-beta/strings-app.txt`.'
+  G2:
+    verdict: Doesn't apply
+    text: It is made for Dirt Town, not MX Bikes or GP Bikes.
+    evidence: '`lab/evidence/dirt-town-heightmap-converter-3.1-beta/strings-app.txt`.'
+  G3:
+    verdict: Doesn't apply
+    text: It is made for Dirt Town, not MX Bikes or GP Bikes.
+    evidence: '`lab/evidence/dirt-town-heightmap-converter-3.1-beta/strings-app.txt`.'
+  G4:
+    verdict: Doesn't apply
+    text: It is made for Dirt Town, not MX Bikes or GP Bikes.
+    evidence: '`lab/evidence/dirt-town-heightmap-converter-3.1-beta/strings-app.txt`.'
+  G5:
+    verdict: Doesn't apply
+    text: It is made for Dirt Town, not MX Bikes or GP Bikes.
+    evidence: '`lab/evidence/dirt-town-heightmap-converter-3.1-beta/strings-app.txt`.'
+  G6:
+    verdict: 'No'
+    mark: good
+    text: It changes no other plugin or tool.
+    evidence: '`lab/results/dirt-town-heightmap-converter-3.1-beta/app-wine11/files.txt`.'
+  G7:
+    verdict: Doesn't apply
+    text: It is made for Dirt Town, not MX Bikes or GP Bikes.
+    evidence: '`lab/evidence/dirt-town-heightmap-converter-3.1-beta/strings-app.txt`.'
+  G8:
+    verdict: Doesn't apply
+    text: It is made for Dirt Town, not MX Bikes or GP Bikes.
+    evidence: '`lab/evidence/dirt-town-heightmap-converter-3.1-beta/strings-app.txt`.'
+  G9:
+    verdict: 'No'
+    mark: good
+    text: Nothing is added to Windows start-up; it writes no registry key and no shortcut.
+    evidence: '`lab/results/dirt-town-heightmap-converter-3.1-beta/app-wine11/registry.txt`, `lab/results/dirt-town-heightmap-converter-3.1-beta/app-wine11/files.txt`.'
+  G10:
+    verdict: Doesn't apply
+    text: It is made for Dirt Town, not MX Bikes or GP Bikes; it is a program you open yourself, with Dirt Town closed.
+    evidence: '`lab/evidence/dirt-town-heightmap-converter-3.1-beta/quickstart.txt`.'
+  G11:
+    verdict: Doesn't apply
+    text: It is made for Dirt Town, not MX Bikes or GP Bikes; it ships no plugin.
+    evidence: '`lab/evidence/dirt-town-heightmap-converter-3.1-beta/file.txt`.'
+  G12:
+    verdict: Doesn't apply
+    text: It is made for Dirt Town, not MX Bikes or GP Bikes.
+    evidence: '`lab/evidence/dirt-town-heightmap-converter-3.1-beta/strings-app.txt`.'
+  C1:
+    verdict: 'No'
+    mark: good
+    text: It decrypts nothing; it reads only the PNG you pick.
+    evidence: '`lab/evidence/dirt-town-heightmap-converter-3.1-beta/go-packages.txt`, `lab/results/dirt-town-heightmap-converter-3.1-beta/app-wine11/file-calls.txt`.'
+  C2:
+    verdict: 'No'
+    mark: good
+    text: It saves no copy of anyone's model or texture; the site it writes is the terrain made from your PNG.
+    evidence: '`lab/results/dirt-town-heightmap-converter-3.1-beta/app-wine11/files.txt`.'
+  C3:
+    verdict: 'No'
+    mark: good
+    text: It shares nothing; it makes no connection (D1).
+    evidence: '`lab/evidence/dirt-town-heightmap-converter-3.1-beta/go-packages.txt`.'
+  C4:
+    verdict: 'No'
+    mark: note
+    text: >-
+      The release credits nothing. The program carries the Go runtime and standard library built in, which aren't named,
+      and one picture, the window's artwork (1520 x 1324 PNG, made with Inkscape), with no credit. It uses Windows' own
+      Segoe UI font.
+    evidence: >-
+      `lab/evidence/dirt-town-heightmap-converter-3.1-beta/go-build.txt`,
+      `lab/evidence/dirt-town-heightmap-converter-3.1-beta/images.txt`, `lab/evidence/dirt-town-heightmap-converter-3.1-beta/assets.txt`.
+  C5:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      It opens the PNG heightmap you pick, which may be another track's: `QuickStart.txt` says to "Match the source
+      track settings". It reads nothing else of anyone's.
+    evidence: >-
+      `lab/evidence/dirt-town-heightmap-converter-3.1-beta/quickstart.txt`,
+      `lab/results/dirt-town-heightmap-converter-3.1-beta/app-wine11/file-calls.txt`.
+  C6:
+    verdict: 'No'
+    mark: good
+    text: It uploads nothing; it makes no connection (D1).
+    evidence: '`lab/evidence/dirt-town-heightmap-converter-3.1-beta/go-packages.txt`.'
+  T1:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      The source isn't public: `DirtTown_HM_Installer.exe` (PE32+, Go 1.26.6) is prebuilt, and its source (package
+      `main`, files `smoksta/terrain.go`, `ui_windows.go`, `theme_windows.go`) isn't published.
+    evidence: '`lab/evidence/dirt-town-heightmap-converter-3.1-beta/file.txt`, `lab/evidence/dirt-town-heightmap-converter-3.1-beta/go-build.txt`, `lab/evidence/dirt-town-heightmap-converter-3.1-beta/mxb-mods.txt`.'
+  T2:
+    verdict: 'No'
+    mark: good
+    text: No claim on a point these questions ask about reads "Doesn't match" ("What it says vs what it does").
+    evidence: '`lab/evidence/dirt-town-heightmap-converter-3.1-beta/quickstart.txt`, `lab/evidence/dirt-town-heightmap-converter-3.1-beta/mxb-mods.txt`.'
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: The release is a zip uploaded to its mxb-mods.com page; there is no public source or build.
+    evidence: '[Its mxb-mods.com page](https://mxb-mods.com/dirt-town-hm-installer/), `lab/evidence/dirt-town-heightmap-converter-3.1-beta/mxb-mods.txt`.'
+  T4:
+    verdict: 'No'
+    mark: concern
+    text: There is no public source to rebuild the program from.
+    evidence: '`lab/evidence/dirt-town-heightmap-converter-3.1-beta/file.txt`.'
+  T5:
+    verdict: 'No'
+    mark: note
+    text: No development history is public; its mxb-mods.com page and `QuickStart.txt` have no changelog.
+    evidence: '`lab/evidence/dirt-town-heightmap-converter-3.1-beta/mxb-mods.txt`, `lab/evidence/dirt-town-heightmap-converter-3.1-beta/quickstart.txt`.'
+  T6:
+    verdict: 'Yes'
+    mark: good
+    text: It has no dependencies of its own; it uses only Go's standard library, built in, and Windows' own DLLs.
+    evidence: '`lab/evidence/dirt-town-heightmap-converter-3.1-beta/go-build.txt`, `lab/evidence/dirt-town-heightmap-converter-3.1-beta/dlls.txt`.'
+  T7:
+    verdict: 'No'
+    mark: concern
+    text: No licence for the tool was found in the zip, the program or on its page.
+    evidence: '`lab/evidence/dirt-town-heightmap-converter-3.1-beta/images.txt` (no licence or copyright text), `lab/evidence/dirt-town-heightmap-converter-3.1-beta/mxb-mods.txt`.'
+  M1:
+    verdict: 'No'
+    mark: good
+    text: Free to download and use; no payment or key is asked for.
+    evidence: '`lab/evidence/dirt-town-heightmap-converter-3.1-beta/strings-money.txt`, `lab/evidence/dirt-town-heightmap-converter-3.1-beta/mxb-mods.txt`.'
+  M2:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sold or unlocked.
+    evidence: '`lab/evidence/dirt-town-heightmap-converter-3.1-beta/strings-money.txt`.'
+  M3:
+    verdict: 'No'
+    mark: good
+    text: It asks for no donations; its page has no donation link either.
+    evidence: '`lab/evidence/dirt-town-heightmap-converter-3.1-beta/strings-money.txt`, `lab/evidence/dirt-town-heightmap-converter-3.1-beta/mxb-mods.txt`.'
+corrections: []
+history:
+  - date: 14 Dec 2026
+    change: First card, for v3.1 beta.

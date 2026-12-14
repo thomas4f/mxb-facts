@@ -84,18 +84,18 @@
     },
     "Game": {
      "type": "string",
-     "pattern": "^(MX Bikes|GP Bikes|MX Bikes; GP Bikes)$",
-     "description": "One or both of: MX Bikes; GP Bikes, in that order. The PiBoSo games the release shows it is made for: a plugin or setting for that game in its files, or code that reads that game's folders, never only the author's word. Each game named is run in its demo, or a Limits line says it wasn't"
+     "pattern": "^(MX Bikes|GP Bikes|MX Bikes; GP Bikes|Other: [^;]+)$",
+     "description": "One or both of: MX Bikes; GP Bikes, in that order, or Other. The PiBoSo games the release shows it is made for: a plugin or setting for that game in its files, or code that reads that game's folders, never only the author's word. Each game named is run in its demo, or a Limits line says it wasn't. \"Other: <what it is for>\" (\"Other: Dirt Town\", \"Other: any game\") for a tool a mods site offers that is made for neither: its header names that mods site's row, and the questions about MX Bikes or GP Bikes themselves (game_only in rules/scoring.yaml) are \"Doesn't apply\""
     },
     "mxb-mods.com": {
      "type": "string",
      "minLength": 1,
-     "description": "For a tool whose Game row names MX Bikes: its mxb-mods.com page, \"None found\", or \"Not checked\" with the reason"
+     "description": "For a tool whose Game row names MX Bikes, or is Other and offered there: its mxb-mods.com page, \"None found\", or \"Not checked\" with the reason"
     },
     "gpb-mods.com": {
      "type": "string",
      "minLength": 1,
-     "description": "For a tool whose Game row names GP Bikes: its gpb-mods.com page, \"None found\", or \"Not checked\" with the reason"
+     "description": "For a tool whose Game row names GP Bikes, or is Other and offered there: its gpb-mods.com page, \"None found\", or \"Not checked\" with the reason"
     },
     "Homepage": {
      "type": "string",
@@ -169,10 +169,20 @@
       ]
      },
      "else": {
-      "not": {
-       "required": [
-        "mxb-mods.com"
-       ]
+      "if": {
+       "properties": {
+        "Game": {
+         "pattern": "^Other: "
+        }
+       }
+      },
+      "then": true,
+      "else": {
+       "not": {
+        "required": [
+         "mxb-mods.com"
+        ]
+       }
       }
      }
     },
@@ -190,10 +200,20 @@
       ]
      },
      "else": {
-      "not": {
-       "required": [
-        "gpb-mods.com"
-       ]
+      "if": {
+       "properties": {
+        "Game": {
+         "pattern": "^Other: "
+        }
+       }
+      },
+      "then": true,
+      "else": {
+       "not": {
+        "required": [
+         "gpb-mods.com"
+        ]
+       }
       }
      }
     }
