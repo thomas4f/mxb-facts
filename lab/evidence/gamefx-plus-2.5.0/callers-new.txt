@@ -1,0 +1,31 @@
+$ for i in SetWindowLongPtrW MoveFileA DragQueryFileA SHGetKnownFolderPath CreateFileA ReadFile glReadPixels WinHttpOpen; do echo "== $i"; objdump -d gamefx64.dlo | awk -v i="<__imp_$i>" '/^[0-9a-f]+ <.*>:$/{fn=$2} index($0, i){print fn}' | c++filt | sort | uniq -c; done
+== SetWindowLongPtrW
+      1 <SetWindowLongPtrW>:
+      1 <ui::frame()>:
+== MoveFileA
+      1 <MoveFileA>:
+      1 <presets::move(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)>:
+      1 <presets::remove(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)>:
+      1 <presets::rename(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)>:
+== DragQueryFileA
+      1 <DragQueryFileA>:
+      1 <presets::(anonymous namespace)::clip(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&, std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > >&) [clone .constprop.0]>:
+== SHGetKnownFolderPath
+      1 <SHGetKnownFolderPath>:
+== CreateFileA
+      1 <CreateFileA>:
+      1 <trackcfg::(anonymous namespace)::pkz_entry(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::vector<unsigned char, std::allocator<unsigned char> >&, unsigned long long) [clone .constprop.0] [clone .isra.0]>:
+      1 <trackcfg::(anonymous namespace)::read_pkz(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, bool, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&) [clone .isra.0]>:
+      1 <trackcfg::on_event(void const*, int)>:
+      1 <trackcfg::read_track_file(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, char const*, std::vector<unsigned char, std::allocator<unsigned char> >&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&)>:
+== ReadFile
+      1 <ReadFile>:
+      1 <trackcfg::(anonymous namespace)::read_at(void*, unsigned long long, void*, unsigned long)>:
+      1 <trackcfg::on_event(void const*, int)>:
+== glReadPixels
+      1 <dust::probe_ground(M4 const&, M4 const&, int const*)>:
+      1 <dust::sample_track_colour(M4 const&, M4 const&, int const*, int, bool, dust::Light const&)>:
+      1 <glReadPixels>:
+      1 <panel::on_swap()>:
+== WinHttpOpen
+(exit 0)

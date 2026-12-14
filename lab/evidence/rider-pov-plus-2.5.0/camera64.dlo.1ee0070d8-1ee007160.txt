@@ -1,0 +1,36 @@
+$ objdump -d 'camera64.dlo' | awk -v a=1ee0070d8 -v b=1ee007160 '$1 ~ /^[0-9a-f]+:$/ { x = substr($1, 1, length($1) - 1); p = length(x) == length(a) && x >= a && x <= b } p'
+   1ee0070d8:	48 8d 84 24 20 02 00 	lea    0x220(%rsp),%rax
+   1ee0070df:	00 
+   1ee0070e0:	f2 0f 10 0d 38 3d 0d 	movsd  0xd3d38(%rip),%xmm1        # 1ee0dae20 <.rdata+0x500>
+   1ee0070e7:	00 
+   1ee0070e8:	48 89 c1             	mov    %rax,%rcx
+   1ee0070eb:	48 89 84 24 00 01 00 	mov    %rax,0x100(%rsp)
+   1ee0070f2:	00 
+   1ee0070f3:	e8 18 29 04 00       	call   1ee049a10 <_ZN4bike3getERNS_5StateEd>
+   1ee0070f8:	84 c0                	test   %al,%al
+   1ee0070fa:	75 14                	jne    1ee007110 <_ZN6camera6updateEd+0x1b10>
+   1ee0070fc:	e8 7f d3 ff ff       	call   1ee004480 <_ZN6camera12_GLOBAL__N_1L13boost_restoreEv>
+   1ee007101:	e9 14 e9 ff ff       	jmp    1ee005a1a <_ZN6camera6updateEd+0x41a>
+   1ee007106:	66 2e 0f 1f 84 00 00 	cs nopw 0x0(%rax,%rax,1)
+   1ee00710d:	00 00 00 
+   1ee007110:	80 bb cc 04 00 00 00 	cmpb   $0x0,0x4cc(%rbx)
+   1ee007117:	74 e3                	je     1ee0070fc <_ZN6camera6updateEd+0x1afc>
+   1ee007119:	f3 0f 10 ab d4 04 00 	movss  0x4d4(%rbx),%xmm5
+   1ee007120:	00 
+   1ee007121:	66 0f ef c0          	pxor   %xmm0,%xmm0
+   1ee007125:	f3 0f 11 ac 24 98 00 	movss  %xmm5,0x98(%rsp)
+   1ee00712c:	00 00 
+   1ee00712e:	0f 2f c5             	comiss %xmm5,%xmm0
+   1ee007131:	73 c9                	jae    1ee0070fc <_ZN6camera6updateEd+0x1afc>
+   1ee007133:	f3 44 0f 10 0d 8c 86 	movss  0x11868c(%rip),%xmm9        # 1ee11f7c8 <_ZN6camera12_GLOBAL__N_1L7s_lensYE>
+   1ee00713a:	11 00 
+   1ee00713c:	41 0f 2f c1          	comiss %xmm9,%xmm0
+   1ee007140:	73 ba                	jae    1ee0070fc <_ZN6camera6updateEd+0x1afc>
+   1ee007142:	8b 05 18 86 11 00    	mov    0x118618(%rip),%eax        # 1ee11f760 <_ZN6camera12_GLOBAL__N_1L1BE>
+   1ee007148:	83 f8 03             	cmp    $0x3,%eax
+   1ee00714b:	0f 84 42 02 00 00    	je     1ee007393 <_ZN6camera6updateEd+0x1d93>
+   1ee007151:	85 c0                	test   %eax,%eax
+   1ee007153:	0f 85 a7 00 00 00    	jne    1ee007200 <_ZN6camera6updateEd+0x1c00>
+   1ee007159:	41 0f 28 c1          	movaps %xmm9,%xmm0
+   1ee00715d:	f3 0f 5c 05 2b 86 11 	subss  0x11862b(%rip),%xmm0        # 1ee11f790 <_ZN6camera12_GLOBAL__N_1L1BE+0x30>
+(exit 0)

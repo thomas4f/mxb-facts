@@ -1,0 +1,11 @@
+$ grep -nE 'checkUpdate|/api/update|j[.]updated|Reload for v|not configured|update server' paint.html | cut -c1-240
+1336:    upd.onclick = () => { if (upd.dataset.reload) location.reload(); else checkUpdate(true); };
+1337:    setTimeout(() => checkUpdate(false), 2500); // quiet check shortly after launch
+1340:async function checkUpdate(manual) {
+1344:  try { j = await (await fetch('/api/update' + (manual ? '' : '?auto=1'), { cache: 'no-store' })).json(); } catch {}
+1346:  if (!j) { if (manual) toast('Couldn’t reach the update server. Check your internet and try again.'); return; }
+1347:  if (j.updated) {
+1348:    if (upd) { upd.textContent = 'Reload for v' + j.latest; upd.dataset.reload = '1'; upd.classList.add('go'); }
+1349:    toast('Update v' + j.latest + ' downloaded — click “Reload for v' + j.latest + '” up top.', 9000);
+1353:    toast(j.error === 'not configured' ? 'Auto-update isn’t set up yet.' : 'Update check failed — ' + (j.error || 'try again later') + '.');
+(exit 0)

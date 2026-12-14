@@ -1,0 +1,21 @@
+$ for i in SetWindowLongPtrW MoveFileA DragQueryFileA SHGetKnownFolderPath CreateFileA ReadFile glReadPixels WinHttpOpen; do echo "== $i"; objdump -d camera64.dlo | awk -v i="<__imp_$i>" '/^[0-9a-f]+ <.*>:$/{fn=$2} index($0, i){print fn}' | c++filt | sort | uniq -c; done
+== SetWindowLongPtrW
+      1 <SetWindowLongPtrW>:
+      1 <ui::frame()>:
+== MoveFileA
+      1 <MoveFileA>:
+      1 <presets::move(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)>:
+      1 <presets::remove(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)>:
+      1 <presets::rename(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)>:
+== DragQueryFileA
+      1 <DragQueryFileA>:
+      1 <presets::(anonymous namespace)::clip(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&, std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > >&) [clone .constprop.0]>:
+== SHGetKnownFolderPath
+      1 <SHGetKnownFolderPath>:
+== CreateFileA
+== ReadFile
+== glReadPixels
+      1 <glReadPixels>:
+      1 <visor::draw(bool, float, float)>:
+== WinHttpOpen
+(exit 0)

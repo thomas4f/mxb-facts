@@ -1,0 +1,53 @@
+$ objdump -d 'overhaul64.dlo' | awk -v a=38c5fb650 -v b=38c5fb6f0 '$1 ~ /^[0-9a-f]+:$/ { x = substr($1, 1, length($1) - 1); p = length(x) == length(a) && x >= a && x <= b } p'
+   38c5fb650:	41 57                	push   %r15
+   38c5fb652:	41 56                	push   %r14
+   38c5fb654:	41 55                	push   %r13
+   38c5fb656:	41 54                	push   %r12
+   38c5fb658:	55                   	push   %rbp
+   38c5fb659:	57                   	push   %rdi
+   38c5fb65a:	56                   	push   %rsi
+   38c5fb65b:	53                   	push   %rbx
+   38c5fb65c:	48 83 ec 38          	sub    $0x38,%rsp
+   38c5fb660:	31 ed                	xor    %ebp,%ebp
+   38c5fb662:	48 8b 31             	mov    (%rcx),%rsi
+   38c5fb665:	4c 8b 69 08          	mov    0x8(%rcx),%r13
+   38c5fb669:	49 89 d7             	mov    %rdx,%r15
+   38c5fb66c:	4d 89 c4             	mov    %r8,%r12
+   38c5fb66f:	49 39 f5             	cmp    %rsi,%r13
+   38c5fb672:	74 75                	je     38c5fb6e9 <_ZN12_GLOBAL__N_1L13swap_pointersERKSt6vectorINS_5RangeESaIS1_EEPvS6_+0x99>
+   38c5fb674:	48 8b 3d 05 d9 14 00 	mov    0x14d905(%rip),%rdi        # 38c748f80 <__imp_VirtualProtect>
+   38c5fb67b:	0f 1f 44 00 00       	nopl   0x0(%rax,%rax,1)
+   38c5fb680:	48 8b 06             	mov    (%rsi),%rax
+   38c5fb683:	48 8d 58 07          	lea    0x7(%rax),%rbx
+   38c5fb687:	48 83 e3 f8          	and    $0xfffffffffffffff8,%rbx
+   38c5fb68b:	0f 1f 44 00 00       	nopl   0x0(%rax,%rax,1)
+   38c5fb690:	48 83 c3 08          	add    $0x8,%rbx
+   38c5fb694:	48 39 5e 08          	cmp    %rbx,0x8(%rsi)
+   38c5fb698:	72 46                	jb     38c5fb6e0 <_ZN12_GLOBAL__N_1L13swap_pointersERKSt6vectorINS_5RangeESaIS1_EEPvS6_+0x90>
+   38c5fb69a:	4c 39 7b f8          	cmp    %r15,-0x8(%rbx)
+   38c5fb69e:	75 f0                	jne    38c5fb690 <_ZN12_GLOBAL__N_1L13swap_pointersERKSt6vectorINS_5RangeESaIS1_EEPvS6_+0x40>
+   38c5fb6a0:	4c 8d 4c 24 2c       	lea    0x2c(%rsp),%r9
+   38c5fb6a5:	41 b8 04 00 00 00    	mov    $0x4,%r8d
+   38c5fb6ab:	ba 08 00 00 00       	mov    $0x8,%edx
+   38c5fb6b0:	48 8d 4b f8          	lea    -0x8(%rbx),%rcx
+   38c5fb6b4:	ff d7                	call   *%rdi
+   38c5fb6b6:	85 c0                	test   %eax,%eax
+   38c5fb6b8:	74 d6                	je     38c5fb690 <_ZN12_GLOBAL__N_1L13swap_pointersERKSt6vectorINS_5RangeESaIS1_EEPvS6_+0x40>
+   38c5fb6ba:	4c 89 63 f8          	mov    %r12,-0x8(%rbx)
+   38c5fb6be:	48 8d 4b f8          	lea    -0x8(%rbx),%rcx
+   38c5fb6c2:	44 8b 44 24 2c       	mov    0x2c(%rsp),%r8d
+   38c5fb6c7:	83 c5 01             	add    $0x1,%ebp
+   38c5fb6ca:	4c 8d 4c 24 2c       	lea    0x2c(%rsp),%r9
+   38c5fb6cf:	ba 08 00 00 00       	mov    $0x8,%edx
+   38c5fb6d4:	48 83 c3 08          	add    $0x8,%rbx
+   38c5fb6d8:	ff d7                	call   *%rdi
+   38c5fb6da:	48 39 5e 08          	cmp    %rbx,0x8(%rsi)
+   38c5fb6de:	73 ba                	jae    38c5fb69a <_ZN12_GLOBAL__N_1L13swap_pointersERKSt6vectorINS_5RangeESaIS1_EEPvS6_+0x4a>
+   38c5fb6e0:	48 83 c6 10          	add    $0x10,%rsi
+   38c5fb6e4:	49 39 f5             	cmp    %rsi,%r13
+   38c5fb6e7:	75 97                	jne    38c5fb680 <_ZN12_GLOBAL__N_1L13swap_pointersERKSt6vectorINS_5RangeESaIS1_EEPvS6_+0x30>
+   38c5fb6e9:	89 e8                	mov    %ebp,%eax
+   38c5fb6eb:	48 83 c4 38          	add    $0x38,%rsp
+   38c5fb6ef:	5b                   	pop    %rbx
+   38c5fb6f0:	5e                   	pop    %rsi
+(exit 0)

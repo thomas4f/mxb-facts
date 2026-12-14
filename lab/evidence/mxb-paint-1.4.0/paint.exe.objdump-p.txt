@@ -1,0 +1,120 @@
+$ objdump -p 'paint.exe' | awk '/^The Function Table|^PE File Base Relocations/{exit} 1'
+
+paint.exe:     file format pei-x86-64
+
+Characteristics 0x22
+	executable
+	large address aware
+
+Time/Date		Thu Jan  1 00:00:00 1970
+Magic			020b	(PE32+)
+MajorLinkerVersion	3
+MinorLinkerVersion	0
+SizeOfCode		00000000000a8200
+SizeOfInitializedData	00000000008cca00
+SizeOfUninitializedData	0000000000000000
+AddressOfEntryPoint	00000000000712e0
+BaseOfCode		0000000000001000
+ImageBase		0000000000400000
+SectionAlignment	00001000
+FileAlignment		00000200
+MajorOSystemVersion	6
+MinorOSystemVersion	1
+MajorImageVersion	1
+MinorImageVersion	0
+MajorSubsystemVersion	6
+MinorSubsystemVersion	1
+Win32Version		00000000
+SizeOfImage		00ab3000
+SizeOfHeaders		00000600
+CheckSum		00000000
+Subsystem		00000002	(Windows GUI)
+DllCharacteristics	00008160
+					HIGH_ENTROPY_VA
+					DYNAMIC_BASE
+					NX_COMPAT
+					TERMINAL_SERVICE_AWARE
+SizeOfStackReserve	0000000000200000
+SizeOfStackCommit	0000000000001000
+SizeOfHeapReserve	0000000000100000
+SizeOfHeapCommit	0000000000001000
+LoaderFlags		00000000
+NumberOfRvaAndSizes	00000010
+
+The Data Directory
+Entry 0 0000000000000000 00000000 Export Directory [.edata (or where ever we found it)]
+Entry 1 0000000000a9b000 0000053e Import Directory [parts of .idata]
+Entry 2 0000000000aa1000 000112ac Resource Directory [.rsrc]
+Entry 3 0000000000a95000 00004ec0 Exception Directory [.pdata]
+Entry 4 0000000000000000 00000000 Security Directory
+Entry 5 0000000000a9c000 00003d60 Base Relocation Directory [.reloc]
+Entry 6 0000000000000000 00000000 Debug Directory
+Entry 7 0000000000000000 00000000 Description Directory
+Entry 8 0000000000000000 00000000 Special Directory
+Entry 9 0000000000000000 00000000 Thread Storage Directory [.tls]
+Entry a 0000000000000000 00000000 Load Configuration Directory
+Entry b 0000000000000000 00000000 Bound Import Directory
+Entry c 000000000017f1a0 00000178 Import Address Table Directory
+Entry d 0000000000000000 00000000 Delay Import Directory
+Entry e 0000000000000000 00000000 CLR Runtime Header
+Entry f 0000000000000000 00000000 Reserved
+
+There is an import table in .idata at 0xe9b000
+
+The Import Tables (interpreted .idata section contents)
+ vma:            Hint    Time      Forward  DLL       First
+                 Table   Stamp     Chain    Name      Thunk
+ 00a9b000	00a9b3c6 00000000 00000000 00a9b028 0017f1a0
+
+	DLL Name: kernel32.dll
+	vma:  Hint/Ord Member-Name Bound-To
+	a9b036	    0  WriteFile
+	a9b042	    0  WriteConsoleW
+	a9b052	    0  WerSetFlags
+	a9b060	    0  WerGetFlags
+	a9b06e	    0  WaitForMultipleObjects
+	a9b088	    0  WaitForSingleObject
+	a9b09e	    0  VirtualQuery
+	a9b0ae	    0  VirtualFree
+	a9b0bc	    0  VirtualAlloc
+	a9b0cc	    0  TlsAlloc
+	a9b0d8	    0  SwitchToThread
+	a9b0ea	    0  SuspendThread
+	a9b0fa	    0  SetWaitableTimer
+	a9b10e	    0  SetProcessPriorityBoost
+	a9b128	    0  SetEvent
+	a9b134	    0  SetErrorMode
+	a9b144	    0  SetConsoleCtrlHandler
+	a9b15c	    0  RtlVirtualUnwind
+	a9b170	    0  RtlLookupFunctionEntry
+	a9b18a	    0  ResumeThread
+	a9b19a	    0  RaiseFailFastException
+	a9b1b4	    0  PostQueuedCompletionStatus
+	a9b1d2	    0  LoadLibraryW
+	a9b1e2	    0  LoadLibraryExW
+	a9b1f4	    0  SetThreadContext
+	a9b208	    0  GetThreadContext
+	a9b21c	    0  GetSystemInfo
+	a9b22c	    0  GetSystemDirectoryA
+	a9b242	    0  GetStdHandle
+	a9b252	    0  GetQueuedCompletionStatusEx
+	a9b270	    0  GetProcessAffinityMask
+	a9b28a	    0  GetProcAddress
+	a9b29c	    0  GetErrorMode
+	a9b2ac	    0  GetEnvironmentStringsW
+	a9b2c6	    0  GetCurrentThreadId
+	a9b2dc	    0  GetConsoleMode
+	a9b2ee	    0  FreeEnvironmentStringsW
+	a9b308	    0  ExitProcess
+	a9b316	    0  DuplicateHandle
+	a9b328	    0  CreateWaitableTimerExW
+	a9b342	    0  CreateThread
+	a9b352	    0  CreateIoCompletionPort
+	a9b36c	    0  CreateEventA
+	a9b37c	    0  CloseHandle
+	a9b38a	    0  AddVectoredExceptionHandler
+	a9b3a8	    0  AddVectoredContinueHandler
+
+ 00a9b014	00000000 00000000 00000000 00000000 00000000
+
+(exit 0)

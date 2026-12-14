@@ -1,0 +1,35 @@
+### GET / before the update (its title and version marker)
+HTTP/1.1 200 OK
+<!--MXBVER:1.4.0-->
+### GET /api/update?auto=1 (as the page asks 2.5 s after it opens)
+HTTP/1.1 200 OK
+Content-Type: application/json
+Date: (date)
+Content-Length: 62
+
+{"current":"1.4.0","latest":"9.9.9","ok":true,"updated":true}
+
+### GET / after the update (its title and version marker)
+HTTP/1.1 200 OK
+<!--MXBVER:9.9.9-->
+<!-- LAB-UPDATE-PAGE: not the real app -->
+### GET /api/update (asked again, as its Check for updates button does)
+HTTP/1.1 200 OK
+Content-Type: application/json
+Date: (date)
+Content-Length: 63
+
+{"current":"9.9.9","latest":"9.9.9","ok":true,"updated":false}
+
+### GET / after a restart without MXB_UPDATE_URL (its title and version marker)
+HTTP/1.1 200 OK
+<!--MXBVER:9.9.9-->
+<!-- LAB-UPDATE-PAGE: not the real app -->
+### GET /api/update?auto=1 after the restart (default source, no network in the sandbox)
+HTTP/1.1 200 OK
+Content-Type: application/json
+Date: (date)
+Content-Length: 63
+
+{"current":"9.9.9","latest":"9.9.9","ok":true,"updated":false}
+
