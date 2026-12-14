@@ -1,0 +1,552 @@
+tool: Graphics Overhaul
+version: 2.5.0
+asked: v10
+summary: >-
+  An MX Bikes plugin that redraws the game with its own lighting, weather and camera effects, by swapping the game's OpenGL
+  function pointers for its own, also inside other loaded plugins. New in 2.5.0, it asks graphicsoverhaul.com once per start
+  whether a newer version is out (a setting turns that off), and it reads the roost colour from the track's own file. Its
+  effects run the same on online servers, and its menu links to its paid Advanced and RTX versions.
+header:
+  What it is: >-
+    A closed-source plugin (`overhaul64.dlo`) for the game's `plugins` folder, with its shader pack, a rider rig file and two rain
+    sounds in `plugins\overhaul\`, and one preset in `plugins\presets\`, in a zip from its mxb-mods.com page. In the game it replaces
+    the game's material shaders and adds lighting, shadows, sky, rain, puddles, fog, HDR output and camera effects, with a settings
+    menu on F5 and an on/off key on F9.
+  In one line: Plugin that redraws the game's lighting and weather by redirecting its OpenGL calls
+  Category: Gameplay and visuals
+  Author: Finner24 (the name in its menu and on its mxb-mods.com page)
+  Game: MX Bikes
+  mxb-mods.com: '[Graphics Overhaul](https://mxb-mods.com/graphics-overhaul-2/), published 3 Nov 2026, updated 14 Dec 2026'
+  Homepage: '[graphicsoverhaul.com](https://graphicsoverhaul.com/), the author''s site for its paid Advanced and RTX versions, linked from the menu'
+  GitHub: None found
+  Version analysed: >-
+    Graphics Overhaul 2.5.0 (the version in its README and its log): `1797233413-graphics-overhaul.zip`, the file on its mxb-mods.com
+    page; the newest release in the inventory (`registry/releases.json`, from that page, dated 14 Dec 2026). There are no tags or
+    commits: the source isn't public.
+  Analysed on: 14 Dec 2026
+  Earlier reports: '[2.4.0](https://thomas4f.github.io/mxb-facts/graphics-overhaul/2.4.0/) (27 Nov 2026)'
+  Tested in: MX Bikes beta21g (demo), installer SHA-256 `757d0c5ebfcbfe0d1a82784df93d93760d86a7f5ab6181662e698a81b20c4972`
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-5`, low effort, from the published prompt (prompts/analyse-tool.md), in a
+    Claude Code cloud session rather than the "Analyse a tool" workflow. Closed source, and the release carries no licence or clause
+    against analysis, so the release files were examined: imports, exports and code-signing entries (`objdump -p`), text (`strings`,
+    `strings -el`), the plugin's own function names (it ships with them) and chosen call sites (`objdump -d`), and its shader pack
+    decoded entry by entry (`lab/evidence/ovpak.py`); every command is in `lab/evidence/graphics-overhaul-2.5.0/run.sh`. The release
+    was not rebuilt (no public source). Under Wine 11.23 (not Windows, no GPU: Mesa llvmpipe software OpenGL), offline, in a
+    bubblewrap sandbox (`lab/sandbox.sh`), the plugin ran in the MX Bikes demo (beta21g, started in its testing mode): the bare demo
+    as baseline, and a 60 s ride on a track pressing F5, Escape, F9 and F9; then in the plugin test host, 400 frames pressing F5
+    twice, with the bystander plugin's checks (`lab/results/graphics-overhaul-2.5.0/runs.sh`). The real game online was not run. The
+    rig file it ships was compared vertex by vertex (`lab/evidence/rigcmp.py`) with the game's own default rider model, from the
+    `rider.pkz` of the public MX Bikes demo installer (beta21g, pinned in `lab/real-game/games.json`); no game file is in the
+    repository. VirusTotal: filled in by the lookup on the pull request (P1).
+files:
+  - name: 1797233413-graphics-overhaul.zip
+    sha256: 195339d27e6e3665ad1813e857e9ab63ce9038e5d2f0517fecb83707d92f41d8
+    note: The only download.
+  - name: overhaul64.dlo
+    inside: 1797233413-graphics-overhaul.zip
+    sha256: 6d76a07a84f5828d2cdb3ec6e2b9459c8bccffc264dad4892bc53ba8acd05f0b
+    note: The plugin, in `plugins\`.
+  - name: shaders.pak
+    inside: 1797233413-graphics-overhaul.zip
+    sha256: b78f4c3da6675548251c18c66923c3bca4abe02df39d18c8b033ad9bcf43d569
+    note: Its 46 shaders, encoded, in `plugins\overhaul\`.
+  - name: rig_default_mx.bin
+    inside: 1797233413-graphics-overhaul.zip
+    sha256: 53830a7173e21744a770d2e64e9338977e781bc5174214984a720bc5f5ed4fe9
+    note: A rider skeleton with five meshes, for its ragdoll, in `plugins\overhaul\`, the same file as in 2.4.0; four of the meshes are the game's default rider (C2).
+  - name: rain_heavy.wav
+    inside: 1797233413-graphics-overhaul.zip
+    sha256: 3769834ffad20828793910ec4e99b844e1ddbf06715c45cbc0cae2a21b17b6a0
+    note: In `plugins\overhaul\sounds\`.
+  - name: rain_light.wav
+    inside: 1797233413-graphics-overhaul.zip
+    sha256: a362a5c2c154c556e51bd58b42bcc155d656f7bd42f53c01d5fa353288666091
+    note: In `plugins\overhaul\sounds\`.
+  - name: CREDITS.txt
+    inside: 1797233413-graphics-overhaul.zip
+    sha256: 80fd6d1137af7964e9cf7b51f654430b8e1dd56ba38610eb714c052fcde2ec3e
+    note: The rain sounds' sources and licences.
+  - name: Low-end.ini
+    inside: 1797233413-graphics-overhaul.zip
+    sha256: 4a1ad5591eea717e12d68fcd1894622f170da86998b4bf1b6e2d2aeeac3698af
+    note: A preset, in `plugins\presets\`.
+  - name: README.txt
+    inside: 1797233413-graphics-overhaul.zip
+    sha256: ef904c72841944143c617bffc7310e7229e87b5cbe2adcac7aa51c89ebe1051f
+files_note: >-
+  The plugin isn't code-signed (`lab/evidence/graphics-overhaul-2.5.0/signature.txt`). The runs checked the zip's hash before
+  unpacking it (`lab/results/graphics-overhaul-2.5.0/runs.sh`), and every hash is in `lab/evidence/graphics-overhaul-2.5.0/files.txt`.
+key:
+  K1: 'No malware found. VirusTotal: filled in by the lookup on the pull request.'
+  K2: 'No updater. It asks graphicsoverhaul.com whether a newer version is out and shows a line in its menu; it downloads and installs nothing.'
+  K3: 'No. It writes only its own files, in `plugins\overhaul\` and `plugins\presets\`.'
+  K4: 'Yes, once per start; it asks graphicsoverhaul.com for its version list, with nothing about you in the request, and a setting turns that off.'
+  K5: 'Yes, changes game memory; it swaps the game''s OpenGL function pointers for its own at start-up, and its effects run the same on servers, where they change only what you see.'
+  K6: 'Yes, copies; its release ships meshes of the game''s own default rider, copied from the game''s model files. It decrypts and shares nothing.'
+  K7: 'No. The plugin has no public source.'
+  K8: 'Yes. No line of its README or mxb-mods.com page was found that its code contradicts.'
+  K9: 'No. Not code-signed, and there is no public source to trace it to.'
+  K10: 'Yes. Its one connection, the version check, can be switched off in its menu.'
+areas:
+  Your PC and files: No updater; writes only its own files in the game's `plugins` folder, and deleting the plugin, as its README says, leaves its folder and presets; not code-signed.
+  Your data: Asks graphicsoverhaul.com once per start whether a newer version is out, with nothing about you in the request (a setting turns it off); its preset browser lists your folders and reads a file you pick or drop on it.
+  Your game: Swaps the game's OpenGL function pointers for its own at start-up, also in other loaded plugins' memory, replaces the game's material shaders, takes keys for its menu and adds a crash logger for the whole game.
+  Creators' content: Ships meshes copied from the game's own default rider model; reads the vertex data of rider models, rewrites the game's shaders while it draws, and reads the roost colour from the track's own file.
+  Transparency: Closed source with no licence; its docs' claims that could be checked match its code.
+  Money: Free; its menu links to the author's site for Graphics Overhaul Advanced and RTX, paid versions, and has their store texts.
+sections:
+  - title: Your PC and files
+    blocks:
+      - text: >-
+          Also found: its shaders are stored encoded in `shaders.pak` (each byte XORed with a fixed number sequence, the plugin's
+          `pak_lookup`); decoded, the file holds 46 GLSL shaders with their comments, and nothing else
+          (`lab/evidence/graphics-overhaul-2.5.0/shaders-pak.txt`, the decode loop in
+          `lab/evidence/graphics-overhaul-2.5.0/overhaul64.dlo.38c5fc708-38c5fc770.txt`).
+        mark: note
+  - title: Your data
+    blocks: []
+  - title: Your game
+    blocks:
+      - text: >-
+          Also found: code for Vulkan ray tracing (`rtvk`) and NVIDIA DLSS, which would load `vulkan-1.dll` and `dlss_bridge.dll` /
+          `nvngx_dlss.dll` from `plugins\overhaul\` (not in this release), is built in, but nothing in this plugin calls its start,
+          `rtvk::init`, or keeps its address (`lab/evidence/graphics-overhaul-2.5.0/uncalled.txt`,
+          `lab/evidence/graphics-overhaul-2.5.0/strings-rtx.txt`). Its HDR output (`hdr=1` by default) draws through Direct3D 11 on the
+          game window (`hdrout::present`, `lab/evidence/graphics-overhaul-2.5.0/symbols.txt`,
+          `lab/evidence/graphics-overhaul-2.5.0/imports-present.txt`).
+        mark: note
+      - text: >-
+          Also found: the link to a separate ruts plugin that 2.4.0 had is gone; the settings it writes still include `physical=0`,
+          "EXPERIMENTAL, offline testing sessions only: physical=1 digs the ruts into the game's own track deformation"; no code in this
+          plugin writes the game's track (`lab/evidence/graphics-overhaul-2.5.0/strings-ini.txt`,
+          `lab/evidence/graphics-overhaul-2.5.0/strings-online.txt`, `lab/evidence/graphics-overhaul-2.5.0/symbols.txt`).
+        mark: note
+      - text: >-
+          Also found: when the game unloads it, the game's import-table entries it redirected still point into it ("after unload" in
+          `lab/results/graphics-overhaul-2.5.0/hotkeys-wine/host.log`). The game unloads plugins only as it exits.
+        mark: note
+      - text: >-
+          Also found: by default, when you crash, it draws your rider as its own ragdoll (`ragdoll=1`), pulled along the game's own crash
+          path; it finds your rider's mesh among the vertex data the game uploads and matches it against its rig file
+          (`lab/evidence/graphics-overhaul-2.5.0/strings-ini.txt`, `lab/evidence/graphics-overhaul-2.5.0/strings-ragdoll.txt`). No
+          crash was ridden here (see Limits).
+        mark: note
+      - text: >-
+          Also found: the settings file it writes has sections for the author's other plugins, none of them in this release, and its menu
+          has Spotify and lyrics settings that need "the internet to find them"; its own only connection is the version check (D1)
+          (`lab/evidence/graphics-overhaul-2.5.0/strings-ini.txt`, `lab/evidence/graphics-overhaul-2.5.0/strings-money.txt`,
+          `lab/evidence/graphics-overhaul-2.5.0/callers.txt`).
+        mark: note
+  - title: Creators' content
+    blocks: []
+  - title: Transparency
+    blocks: []
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: '"One quiet request a few seconds after the game starts, with nothing about you in it. Off = never asks." (its menu)'
+            Verdict: Matches
+            Evidence: 'One HTTPS GET of `/versions.json` from graphicsoverhaul.com, with its own user agent, no extra headers and no body, started once from Startup and only while `update_check` is on (`lab/evidence/graphics-overhaul-2.5.0/overhaul64.dlo.38c5c5150-38c5c5290.txt`, `lab/evidence/graphics-overhaul-2.5.0/update-strings.txt`, `lab/evidence/graphics-overhaul-2.5.0/update-start.txt`).'
+          - Claim: '"F9 effects on / off (compare with the normal game)" (README.txt)'
+            Verdict: Matches
+            Evidence: 'F9 on the track logged "graphics off", then "graphics on" (`lab/results/graphics-overhaul-2.5.0/ride-keys-wine/overhaul.log`).'
+          - Claim: '"F5 settings (change them while you ride)" (README.txt)'
+            Verdict: Matches
+            Evidence: 'F5 on the track opened its menu and Escape closed it (`lab/results/graphics-overhaul-2.5.0/ride-keys-wine/shot_key-F5.png`).'
+          - Claim: '"UNINSTALL: Delete plugins\overhaul64.dlo" (README.txt)'
+            Verdict: Partly
+            Evidence: 'That stops it, but leaves `plugins\overhaul\` (its settings, log, shaders and sounds) and `plugins\presets\` (P8; `lab/results/graphics-overhaul-2.5.0/ride-keys-wine/written.txt`).'
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              The runs were under Wine 11.23 on Linux with software OpenGL (Mesa llvmpipe), not Windows on a real GPU, in the MX
+              Bikes demo (beta21g) in its testing mode, offline, in a Claude Code cloud session rather than the "Analyse a tool"
+              workflow; a run on Windows could show more of what its effects, HDR output and menu do. Frame times say nothing about
+              real performance.
+            questions: []
+          - text: >-
+              The sandbox has no network, so its version check could only be tried, not answered: what graphicsoverhaul.com sends back
+              and what the menu then shows were read from its code and texts.
+            questions: [D1, D2, P2]
+          - text: >-
+              No crash was ridden, so the ragdoll and its reads of rider meshes were read from its text, function names and settings, not
+              seen.
+            questions: [C5]
+          - text: >-
+              The real game on an online server can't be reached here (the demo has no online play). That its hooks and effects run the
+              same there rests on the code: they are made at start-up, and no text or check about servers or online play was found.
+            questions: [G3]
+          - text: >-
+              The menu's presets page (browse, import, export, move, rename, delete, Discord share), its Advanced and RTX pages and the
+              buttons that open graphicsoverhaul.com weren't clicked; what they do was read from their code and texts.
+            questions: [P4, D6, G5, M2]
+answers:
+  P1:
+    verdict: Not checked
+    text: Filled in by the VirusTotal lookup on the pull request.
+    evidence: Pending.
+  P2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It installs nothing. Its version check (D1) only reads graphicsoverhaul.com's version list and, when a newer version is
+      listed, shows a line in its menu whose button opens graphicsoverhaul.com's updates page in your browser; it downloads no file.
+    evidence: >-
+      `lab/evidence/graphics-overhaul-2.5.0/overhaul64.dlo.38c5c5150-38c5c5290.txt`, `lab/evidence/graphics-overhaul-2.5.0/update-strings.txt`, `lab/evidence/graphics-overhaul-2.5.0/update-start.txt`, `lab/evidence/graphics-overhaul-2.5.0/overhaul64.dlo.38c606224-38c606253.txt`, `lab/evidence/graphics-overhaul-2.5.0/overhaul64.dlo.38c515aff-38c515b18.txt`; `lab/evidence/graphics-overhaul-2.5.0/strings-urls.txt`.
+  P3:
+    verdict: Doesn't apply
+    text: It installs no updates; its version check only shows a line in its menu.
+    evidence: '`lab/evidence/graphics-overhaul-2.5.0/overhaul64.dlo.38c5c5150-38c5c5290.txt`, `lab/evidence/graphics-overhaul-2.5.0/update-strings.txt`.'
+  P4:
+    verdict: 'No'
+    mark: good
+    text: >-
+      In the runs it wrote only its own files in `plugins\overhaul\` (`overhaul.ini`, `keybinds.ini`, `overhaul.log`,
+      `race_offset.txt`). At start-up it renames an old `plugins\overhaul\shaders` folder, from an earlier version, to
+      `shaders_old_unused`, and moves presets from `plugins\overhaul\presets\` to `plugins\presets\` without replacing any file there.
+      The menu's presets page moves, renames or deletes a preset in `plugins\presets\` only when you pick that.
+    evidence: >-
+      `lab/results/graphics-overhaul-2.5.0/ride-keys-wine/files.diff` against `lab/results/graphics-overhaul-2.5.0/baseline/files.diff`, `lab/results/graphics-overhaul-2.5.0/ride-keys-wine/written.txt`;
+      `lab/evidence/graphics-overhaul-2.5.0/callers.txt` (MoveFileExA, DeleteFileA, RemoveDirectoryA, MoveFileA in `presets::move`, `remove`, `rename`),
+      `lab/evidence/graphics-overhaul-2.5.0/strings-files.txt`, `lab/evidence/graphics-overhaul-2.5.0/startup-calls.txt`,
+      `lab/evidence/graphics-overhaul-2.5.0/overhaul64.dlo.38c601ad0-38c601bc0.txt` (the presets folder).
+  P5:
+    verdict: 'No'
+    mark: concern
+    text: The plugin carries no code signature, and it can't be traced to public source.
+    evidence: Empty Security Directory (`lab/evidence/graphics-overhaul-2.5.0/signature.txt`).
+  P6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The plugin imports no registry function (no `advapi32.dll`).
+    evidence: '`lab/evidence/graphics-overhaul-2.5.0/imports-absent.txt`, `lab/evidence/graphics-overhaul-2.5.0/overhaul64.dlo.objdump-p.txt`.'
+  P7:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Everything it writes in the game folder is its own, in `plugins\overhaul\` (its settings, key bindings, log, a position file,
+      and, when you ask for them, comparison screenshots in `compare\`) and `plugins\presets\` (the presets you save or import).
+    evidence: >-
+      `lab/results/graphics-overhaul-2.5.0/ride-keys-wine/files.diff`, `lab/results/graphics-overhaul-2.5.0/hotkeys-wine/files.diff`;
+      `lab/evidence/graphics-overhaul-2.5.0/strings-files.txt`.
+  P8:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      Its README's uninstall is "Delete plugins\overhaul64.dlo": that leaves `plugins\overhaul\` (its settings, log, shaders, sounds and
+      rig) and `plugins\presets\`. They are its own files; nothing in Windows is changed.
+    evidence: >-
+      `README.txt` (SHA-256 ef904c72841944143c617bffc7310e7229e87b5cbe2adcac7aa51c89ebe1051f), "UNINSTALL";
+      `lab/results/graphics-overhaul-2.5.0/ride-keys-wine/written.txt`.
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. The plugin ships with its function names, and its imports and text match what it shows and logs (its OpenGL
+      hooks, effects, menu, presets, ragdoll, crash log and version check); its encoded shader pack decodes to 46 GLSL shaders and
+      nothing else; its only network code is the version check. The licence and trial functions its menu texts name return fixed
+      values in this free build (`licence::ok` returns 1; the RTX trial does nothing).
+    evidence: >-
+      `lab/evidence/graphics-overhaul-2.5.0/overhaul64.dlo.iat.txt`, `lab/evidence/graphics-overhaul-2.5.0/callers.txt`, `lab/evidence/graphics-overhaul-2.5.0/symbols.txt`, `lab/evidence/graphics-overhaul-2.5.0/shaders-pak.txt`, `lab/evidence/graphics-overhaul-2.5.0/imports-absent.txt`,
+      `lab/evidence/graphics-overhaul-2.5.0/overhaul64.dlo.38c5e7ce0-38c5e7d1c.txt`, `lab/evidence/graphics-overhaul-2.5.0/overhaul64.dlo.38c56bdb0-38c56bdec.txt`.
+  P10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Its release is a zip you unpack yourself, with no installer or program: the plugin runs inside the game with the game's rights. No file asks for administrator rights, and nothing installs a service or driver.
+    evidence: >-
+      `lab/evidence/graphics-overhaul-2.5.0/privileges.txt`.
+  P11:
+    verdict: Doesn't apply
+    text: >-
+      It downloads no mod, program or model: its one request reads a version list (D1).
+    evidence: '`lab/evidence/graphics-overhaul-2.5.0/overhaul64.dlo.38c5c5150-38c5c5290.txt`, `lab/evidence/graphics-overhaul-2.5.0/callers.txt` (WinHttp only in `updatecheck::look`).'
+  D1:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      Once per start, a few seconds after the game loads it and only while `update_check` is on (as it is by default), it sends one
+      HTTPS GET for `/versions.json` to graphicsoverhaul.com, with the user agent "GraphicsOverhaul-updates/1", no extra headers and
+      no body. In the ride, offline, that lookup of graphicsoverhaul.com was tried and failed, and it logged "updates: nothing newer on the website". Its other web addresses (Discord and
+      graphicsoverhaul.com pages) are opened in your browser when you click them in its menu.
+    evidence: >-
+      `lab/evidence/graphics-overhaul-2.5.0/overhaul64.dlo.38c5c5150-38c5c5290.txt`, `lab/evidence/graphics-overhaul-2.5.0/update-strings.txt`, `lab/evidence/graphics-overhaul-2.5.0/update-start.txt`, `lab/evidence/graphics-overhaul-2.5.0/overhaul64.dlo.38c606224-38c606253.txt`, `lab/evidence/graphics-overhaul-2.5.0/overhaul64.dlo.38c515aff-38c515b18.txt`; `lab/evidence/graphics-overhaul-2.5.0/callers.txt` (WinHttp only in `updatecheck::look`, ShellExecuteA); `lab/results/graphics-overhaul-2.5.0/ride-keys-wine/network.txt` against
+      `lab/results/graphics-overhaul-2.5.0/baseline/network.txt`, `lab/results/graphics-overhaul-2.5.0/ride-keys-wine/overhaul.log`.
+  D2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Its version check sends only the request for the list, with nothing about you or your game in it. "Share" on a preset copies
+      its settings to your clipboard and opens the Discord channel, where you paste it yourself.
+    evidence: '`lab/evidence/graphics-overhaul-2.5.0/overhaul64.dlo.38c5c5150-38c5c5290.txt`, `lab/evidence/graphics-overhaul-2.5.0/update-strings.txt`; `lab/evidence/graphics-overhaul-2.5.0/strings-money.txt` ("copied: paste it in #presets").'
+  D3:
+    verdict: 'No'
+    mark: good
+    text: Its one request carries no identifier, only its own user agent.
+    evidence: '`lab/evidence/graphics-overhaul-2.5.0/overhaul64.dlo.38c5c5150-38c5c5290.txt`, `lab/evidence/graphics-overhaul-2.5.0/update-strings.txt`.'
+  D4:
+    verdict: 'No'
+    mark: good
+    text: Its one request carries nothing about other riders. Their positions, read through the plugin interface, are used for effects on your screen only.
+    evidence: '`lab/evidence/graphics-overhaul-2.5.0/overhaul64.dlo.38c5c5150-38c5c5290.txt`; exports RaceVehicleData and RaceTrackPosition (`lab/evidence/graphics-overhaul-2.5.0/overhaul64.dlo.objdump-p.txt`).'
+  D5:
+    verdict: 'No'
+    mark: good
+    text: It imports no Winsock library and no listening call; its WinHTTP calls only make the outgoing request.
+    evidence: '`lab/evidence/graphics-overhaul-2.5.0/imports-absent.txt`, `lab/evidence/graphics-overhaul-2.5.0/overhaul64.dlo.iat.txt`.'
+  D6:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      Its preset browser, when you open it, lists your drives, `Documents`, `OneDrive` and their folders, and copies an `.ini` you pick,
+      or drop on the game window, into `plugins\presets\`; Ctrl+V in its menu reads text from your clipboard as a preset. It reads
+      no other program's files by default.
+    evidence: >-
+      `lab/evidence/graphics-overhaul-2.5.0/callers.txt` (GetLogicalDrives in `presets::browse_to`, CopyFileA, GetClipboardData, DragQueryFileA);
+      `lab/evidence/graphics-overhaul-2.5.0/strings-files.txt`.
+  D7:
+    verdict: 'No'
+    mark: good
+    text: Nothing about its users is sent, so nothing is published.
+    evidence: '`lab/evidence/graphics-overhaul-2.5.0/imports-absent.txt`.'
+  D8:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      Its one connection, the version check, can be switched off: "Tell me about updates" in its menu (`update_check=0`); "Off = never
+      asks".
+    evidence: '`lab/evidence/graphics-overhaul-2.5.0/overhaul64.dlo.38c5c5150-38c5c5290.txt`, `lab/evidence/graphics-overhaul-2.5.0/update-strings.txt`, `lab/evidence/graphics-overhaul-2.5.0/update-start.txt`, `lab/evidence/graphics-overhaul-2.5.0/overhaul64.dlo.38c606224-38c606253.txt`, `lab/evidence/graphics-overhaul-2.5.0/overhaul64.dlo.38c515aff-38c515b18.txt`.'
+  D9:
+    verdict: 'No'
+    mark: good
+    text: No account; its only request needs none.
+    evidence: '`lab/evidence/graphics-overhaul-2.5.0/overhaul64.dlo.38c5c5150-38c5c5290.txt`.'
+  D10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It shares no game data. It makes one 40-byte shared memory block, `Local\OverhaulPanels_<process id>`, which other programs in
+      your session could open; it holds its menu's state, so the author's plugins show one menu at a time.
+    evidence: >-
+      `lab/evidence/graphics-overhaul-2.5.0/overhaul64.dlo.38c556c40-38c556cbf.txt` (CreateFileMappingA, size 0x28), `lab/evidence/graphics-overhaul-2.5.0/bus-uses.txt` (every use).
+  D11:
+    verdict: 'No'
+    mark: good
+    text: It shows no website inside the game; its links open your own browser.
+    evidence: '`lab/evidence/graphics-overhaul-2.5.0/callers.txt` (ShellExecuteA), `lab/evidence/graphics-overhaul-2.5.0/imports-absent.txt`.'
+  G1:
+    verdict: 'No'
+    mark: good
+    text: It runs as a plugin the game loads; it imports nothing that writes into another process.
+    evidence: '`lab/evidence/graphics-overhaul-2.5.0/imports-absent.txt`.'
+  G2:
+    verdict: Partly
+    mark: concern
+    text: >-
+      At start-up, and again when the game asks for more OpenGL functions, it looks for the pointers to the OpenGL functions it hooks in
+      the game's import table and writable memory and swaps those it finds for its own, so every draw call goes through it; through those
+      hooks it swaps the game's material shaders for patched copies, inside its own OpenGL functions, not in the game's code. It
+      overwrites a slot only after checking that it holds that function's address (`swap_pointers`), on any game build.
+    evidence: >-
+      Log "hook glDrawElements: … pointer(s) swapped" and the shader lines (`lab/results/graphics-overhaul-2.5.0/ride-keys-wine/overhaul.log`); "REDIRECTED to
+      overhaul64.dlo" (`lab/results/graphics-overhaul-2.5.0/hotkeys-wine/host.log`); `lab/evidence/graphics-overhaul-2.5.0/overhaul64.dlo.38c5fb7c0-38c5fbcf0.txt` (which memory it scans),
+      `lab/evidence/graphics-overhaul-2.5.0/overhaul64.dlo.38c5fb650-38c5fb6f0.txt` (the swap: the compare before VirtualProtect and the write), `lab/evidence/graphics-overhaul-2.5.0/callers.txt`
+      (its other VirtualProtect calls are the runtime's own, on its sections), `lab/evidence/graphics-overhaul-2.5.0/symbols.txt` (its shader swap,
+      `materials::on_use_program`, and its `hk_` OpenGL functions).
+  G3:
+    verdict: Partly
+    mark: concern
+    text: >-
+      Its hooks are made at start-up with no online condition, and no text or check about servers or online play was found, so on a
+      server it changes what you see as it does offline: lighting, sky, weather, effects and the ragdoll. No write into the game's
+      physics, timing or what the game sends was found. Not seen online (see Limits).
+    evidence: >-
+      `lab/evidence/graphics-overhaul-2.5.0/startup-calls.txt` (hooks_install in Startup), `lab/evidence/graphics-overhaul-2.5.0/strings-online.txt`;
+      `lab/evidence/graphics-overhaul-2.5.0/overhaul64.dlo.38c5fb650-38c5fb6f0.txt`.
+  G4:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It reads the game's writable memory and import table to find the OpenGL pointers it swaps. When no new frame comes for 2 s, its
+      freeze watch pauses the game's render thread and reads its registers and stack, to log where it is.
+    evidence: >-
+      `lab/evidence/graphics-overhaul-2.5.0/overhaul64.dlo.38c5fb7c0-38c5fbcf0.txt`; `lab/evidence/graphics-overhaul-2.5.0/callers.txt` (SuspendThread, GetThreadContext, ReadProcessMemory in
+      `hang_watch`).
+  G5:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      While its menu is open it takes the game window's messages (typing, Esc, Enter) for the menu, through a window hook that hands
+      them on when the menu is closed. Clicking the arrows of the Spotify player in its menu presses Windows' media keys (next,
+      previous, play/pause). It presses no key in the game.
+    evidence: >-
+      `lab/evidence/graphics-overhaul-2.5.0/overhaul64.dlo.38c5c64e0-38c5c6556.txt` (the window hook checks that the menu is open); `lab/evidence/graphics-overhaul-2.5.0/callers.txt`
+      (SetWindowLongPtrA and SetWindowLongPtrW in `ui::frame`, keybd_event in the menu); `lab/evidence/graphics-overhaul-2.5.0/overhaul64.dlo.38c588f18-38c588f32.txt`,
+      `lab/evidence/graphics-overhaul-2.5.0/overhaul64.dlo.38c58bc62-38c58bcb3.txt` (keys 0xB0, 0xB1, 0xB3).
+  G6:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      Its pointer swap also covers every other loaded plugin (`.dlo`) that isn't one of the author's own (those export
+      `OverhaulHookFor`): it overwrites the OpenGL pointers in their writable memory. In the test host, the bystander plugin's OpenGL
+      pointers were redirected to it.
+    evidence: >-
+      "bystander plugin (victim.dlo) pointer table … REDIRECTED to …overhaul64.dlo" (`lab/results/graphics-overhaul-2.5.0/hotkeys-wine/host.log`);
+      `lab/evidence/graphics-overhaul-2.5.0/overhaul64.dlo.38c5fb7c0-38c5fbcf0.txt` (the `.dlo` and `OverhaulHookFor` checks), `lab/evidence/graphics-overhaul-2.5.0/hook-strings.txt`.
+  G7:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It reads keys with GetAsyncKeyState, but its frame hook and its menu do so only after checking that the window in front belongs to
+      the game.
+    evidence: >-
+      Every use (`lab/evidence/graphics-overhaul-2.5.0/keys-callsites.txt`); the checks (`lab/evidence/graphics-overhaul-2.5.0/overhaul64.dlo.38c518f39-38c518f80.txt`,
+      `lab/evidence/graphics-overhaul-2.5.0/overhaul64.dlo.38c58dbfd-38c58dc40.txt`).
+  G8:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It adds a vectored exception handler for the whole game process. For an access violation it writes the fault and a call stack to
+      `overhaul.log`, then returns 0, so the crash goes on as it would without it. A thread of its own also logs the render thread's
+      place when the game stops drawing for 2 s.
+    evidence: >-
+      `lab/evidence/graphics-overhaul-2.5.0/startup-calls.txt` (AddVectoredExceptionHandler and CreateThread in Startup), `lab/evidence/graphics-overhaul-2.5.0/overhaul64.dlo.38c51aaa0-38c51aacb.txt`
+      (access violations only, returns 0); `lab/evidence/graphics-overhaul-2.5.0/callers.txt` (`hang_watch`).
+  G9:
+    verdict: 'No'
+    mark: good
+    text: Nothing is added to Windows start-up; it doesn't write the registry.
+    evidence: '`lab/evidence/graphics-overhaul-2.5.0/imports-absent.txt`.'
+  G10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It starts no program; its only ShellExecuteA calls open its web links in your browser when you click them in its menu.
+    evidence: '`lab/evidence/graphics-overhaul-2.5.0/imports-absent.txt` (no CreateProcess), `lab/evidence/graphics-overhaul-2.5.0/callers.txt`.'
+  G11:
+    verdict: 'Yes'
+    mark: note
+    text: '`overhaul64.dlo` is a game plugin, loaded by the game from `plugins`.'
+    evidence: 'Exports Startup, EventInit, RunTelemetry, RaceVehicleData and the other plugin functions (`lab/evidence/graphics-overhaul-2.5.0/overhaul64.dlo.objdump-p.txt`).'
+  G12:
+    verdict: 'No'
+    mark: good
+    text: No integrity, licence or anti-cheat check was found being got around; its changes are to OpenGL calls and the shaders the game draws with.
+    evidence: '`lab/evidence/graphics-overhaul-2.5.0/symbols.txt`, `lab/evidence/graphics-overhaul-2.5.0/strings-online.txt`.'
+  C1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It decrypts no one else's content. The only file it decodes is its own shader pack; the track's `gfx.cfg` it reads only as
+      stored or packed (C5).
+    evidence: '`lab/evidence/graphics-overhaul-2.5.0/shaders-pak.txt`, `lab/evidence/graphics-overhaul-2.5.0/overhaul64.dlo.38c5b9380-38c5b93b0.txt`.'
+  C2:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      It saves no model or texture as it runs, but its release ships one: `rig_default_mx.bin` holds the game's own default MX rider
+      as meshes. Every vertex position and normal of its three detail levels is in the game's `rider/riders/default_mx/rider.edf`, and
+      every vertex position of its first-person mesh in `c_rider.edf`, byte for byte (the same file as in 2.4.0, compared again with
+      beta21g); its fifth mesh (shadow) wasn't found. Installing the plugin puts that copy in `plugins\overhaul\`.
+    evidence: >-
+      `lab/evidence/graphics-overhaul-2.5.0/rig-vs-game.txt` (the comparison with the MX Bikes demo's `rider.pkz`);
+      `lab/evidence/graphics-overhaul-2.5.0/rig.txt`; what it writes as it runs (`lab/results/graphics-overhaul-2.5.0/ride-keys-wine/written.txt`,
+      `lab/evidence/graphics-overhaul-2.5.0/strings-files.txt`).
+  C3:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It shares nothing over a network. The rider meshes it ships come from the game's `rider.pkz`, which has no encrypted entries, so no
+      protection was removed; the copy itself is C2.
+    evidence: '`lab/evidence/graphics-overhaul-2.5.0/imports-absent.txt`; "encrypted entries: 0" (`lab/evidence/graphics-overhaul-2.5.0/rig-vs-game.txt`).'
+  C4:
+    verdict: 'No'
+    mark: note
+    text: >-
+      The release credits the two rain sounds, with their sources and licences, but no code. The plugin carries the GCC 16.2 MinGW-w64 runtime (libgcc, libstdc++, winpthreads) built in, which isn't named; no other library's name was found. The game's rider meshes it ships in `rig_default_mx.bin` are C2.
+    evidence: >-
+      `CREDITS.txt` (SHA-256 80fd6d1137af7964e9cf7b51f654430b8e1dd56ba38610eb714c052fcde2ec3e); `lab/evidence/graphics-overhaul-2.5.0/strings-thirdparty.txt`, `lab/evidence/graphics-overhaul-2.5.0/assets.txt`.
+  C5:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      Through its OpenGL hooks it reads the vertex data the game uploads for every rider model, third-party ones included, to find your
+      rider's mesh for its ragdoll, and it rewrites the game's material shaders. Neither is through the plugin interface. For its roost
+      colour it also opens the track's `.pkz` (in `mods\tracks\`, or the game's `tracks.pkz`) and reads its `gfx.cfg`, stored or packed
+      (zip methods 0 and 8, no decryption).
+    evidence: >-
+      `lab/evidence/graphics-overhaul-2.5.0/strings-ragdoll.txt` ("VBO %u is rider mesh"); the shader lines in `lab/results/graphics-overhaul-2.5.0/ride-keys-wine/overhaul.log`;
+      `lab/evidence/graphics-overhaul-2.5.0/trackcfg-strings.txt`, `lab/evidence/graphics-overhaul-2.5.0/overhaul64.dlo.38c5b9380-38c5b93b0.txt` (methods 0 and 8), `lab/evidence/graphics-overhaul-2.5.0/callers.txt` (CreateFileA and
+      ReadFile only in `trackcfg`).
+  C6:
+    verdict: 'No'
+    mark: good
+    text: It uploads nothing; its one request reads a version list.
+    evidence: '`lab/evidence/graphics-overhaul-2.5.0/overhaul64.dlo.38c5c5150-38c5c5290.txt`.'
+  T1:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      Prebuilt program file: `overhaul64.dlo` (64-bit plugin); no source is public for it. Its shaders, in `shaders.pak`, are readable once
+      decoded.
+    evidence: '`lab/evidence/graphics-overhaul-2.5.0/file.txt`, `lab/evidence/graphics-overhaul-2.5.0/shaders-pak.txt`.'
+  T2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No line of its README, menu or mxb-mods.com page was found that its code contradicts; see "What it says vs what it does".
+    evidence: '`README.txt` (SHA-256 ef904c72841944143c617bffc7310e7229e87b5cbe2adcac7aa51c89ebe1051f); `lab/results/graphics-overhaul-2.5.0/ride-keys-wine/overhaul.log`.'
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: There is no public repository or build workflow; the zip is a file on the mxb-mods.com page.
+    evidence: '`lab/evidence/graphics-overhaul-2.5.0/file.txt`; its [mxb-mods.com page](https://mxb-mods.com/graphics-overhaul-2/) links only the download.'
+  T4:
+    verdict: 'No'
+    mark: concern
+    text: There is no public source to rebuild from.
+    evidence: '`lab/evidence/graphics-overhaul-2.5.0/file.txt`.'
+  T5:
+    verdict: 'No'
+    mark: note
+    text: No development history is public; the README lists only what is new in 2.5.0.
+    evidence: '`lab/evidence/graphics-overhaul-2.5.0/file.txt`; no repository is named in the README, the plugin or its mxb-mods.com page.'
+  T6:
+    verdict: Not checked
+    text: No source or build files are public, so its dependencies can't be read.
+    evidence: '`lab/evidence/graphics-overhaul-2.5.0/file.txt`.'
+  T7:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      The zip has no licence file and its README names none; the only licences in it are the two rain sounds' (CC BY-SA 4.0 and CC BY
+      3.0).
+    evidence: '`lab/evidence/graphics-overhaul-2.5.0/file.txt`; `CREDITS.txt` (SHA-256 80fd6d1137af7964e9cf7b51f654430b8e1dd56ba38610eb714c052fcde2ec3e).'
+  M1:
+    verdict: 'No'
+    mark: good
+    text: This plugin costs nothing to download or use; nothing in it is locked behind a payment or a key (M2).
+    evidence: '`lab/evidence/graphics-overhaul-2.5.0/strings-money.txt`, `lab/evidence/graphics-overhaul-2.5.0/overhaul64.dlo.38c5e7ce0-38c5e7d1c.txt`.'
+  M2:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      Its menu has pages for Graphics Overhaul Advanced and RTX, paid versions, with "Buy Advanced", "I have a key", "Start 1-hour free
+      trial" and "LOCKED TO YOUR MX BIKES GUID"; its home page shows RTX ("Buy RTX") and Advanced ("Get Advanced") panels beside the
+      settings; and links that open graphicsoverhaul.com's Advanced and RTX pages. In this plugin those
+      functions return fixed values: nothing is locked, and the trial does nothing.
+    evidence: '`lab/evidence/graphics-overhaul-2.5.0/strings-money.txt`, `lab/evidence/graphics-overhaul-2.5.0/strings-rtx.txt`, `lab/evidence/graphics-overhaul-2.5.0/overhaul64.dlo.38c5e7ce0-38c5e7d1c.txt`, `lab/evidence/graphics-overhaul-2.5.0/overhaul64.dlo.38c56bdb0-38c56bdec.txt`, `lab/results/graphics-overhaul-2.5.0/ride-keys-wine/shot_key-F5.png`; [graphicsoverhaul.com](https://graphicsoverhaul.com/).'
+  M3:
+    verdict: 'No'
+    mark: good
+    text: No donation link or request was found in the plugin or its text files.
+    evidence: '`lab/evidence/graphics-overhaul-2.5.0/strings-money.txt`, `lab/evidence/graphics-overhaul-2.5.0/strings-urls.txt`.'
+history:
+  - date: 14 Dec 2026
+    change: First card, for 2.5.0.

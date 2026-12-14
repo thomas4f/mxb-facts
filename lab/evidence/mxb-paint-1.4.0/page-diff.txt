@@ -1,0 +1,182 @@
+$ if [ -f v101.html ]; then diff v101.html paint.html | grep -E '^[<>]' | cut -c1-220; echo '(end of diff)'; else echo 'v101.html missing'; fi
+> <!--MXBVER:1.4.0-->
+< <meta name="claude:search" content="MXB Paint, a browser editor for MX Bikes paint files, with a built-in blank gear set in any colors and your own logos. Open an unlocked bike or rider gear .pnt paint or .tga images, 
+> <meta name="claude:search" content="MXB Paint, a browser editor for MX Bikes paint files, with a built-in blank gear set in any colors and your own logos. Open an unlocked bike or rider gear .pnt paint or .tga images, 
+>   <button class="btn" id="updBtn" title="Check for a newer version of MXB Paint" hidden>Check for updates</button>
+> #inlineEdit{position:absolute;display:none;z-index:15;transform:translateY(-50%);height:42px;min-width:120px;padding:4px 10px;border:2px solid var(--acc);border-radius:8px;background:var(--panel);color:var(--ink);font:
+<     <h2>Blank gear set</h2>
+>     <h2>Gear design</h2>
+>     <div id="designGrid"></div>
+<     <p class="note" id="blankNote" hidden>You are editing an opened paint. Start a blank set to pick gear colors.</p>
+<     <button class="btn" id="blankBtn" style="margin-top:8px;width:100%">Start a new blank set</button>
+>     <p class="note" id="blankNote" hidden>You're editing an opened paint. Pick a design above to start fresh.</p>
+<       <button class="btn go" id="addNum">+ Number spot</button>
+<       <button class="btn go" id="addName">+ Name spot</button>
+>       <button class="btn go" id="addNum">+ Number</button>
+>       <button class="btn go" id="addName">+ Name</button>
+>       <button class="btn go" id="addText">+ Text</button>
+<   <p class="note">Each spot is a box: the text fills its height and shrinks to fit its width. Drag a spot to move it: it snaps to the center of the jersey and lines up with your other spots (hold Alt to stop snapping).
+>   <p class="note">Each spot is a box: the text fills its height and shrinks to fit its width. Drag a spot to move it: it snaps to the center of the jersey and lines up with your other spots (hold Alt to stop snapping).
+>   <input id="inlineEdit" autocomplete="off" spellcheck="false" maxlength="40" aria-label="Edit text">
+> #designGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px;margin:6px 0 10px}
+> .dtile{display:grid;gap:3px;padding:4px;border:1px solid var(--line);border-radius:8px;background:var(--bg);justify-items:center;cursor:pointer}
+> .dtile.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+> .dtile img,.dblank{width:100%;aspect-ratio:1;border-radius:5px;object-fit:cover;background:repeating-conic-gradient(color-mix(in srgb,var(--ink) 8%,transparent) 0 25%,transparent 0 50%) 0 0/12px 12px}
+> .dblank{border:1px solid var(--line)}
+> .dtile span{font-size:12px;color:var(--dim);line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+<         <label><span>Letter width <output id="oStretch"></output></span><input type="range" id="pStretch" min="40" max="200" step="1"></label>
+>         <label><span>Letter width <output id="oStretch"></output></span><input type="range" id="pStretch" min="20" max="400" step="1"></label>
+> <script id="presetData">window.__PRESETS = [{"name": "Liquid Marble", "data": "data:image/webp;base64,UklGRraTAwBXRUJQVlA4WAoAAAAQAAAA/wcA/wcAQUxQSDYdAAABDzD/ERGSFLRtIznlz/oeDBExAbDToVJkIh2fDvndNpt3KjqVnh7fTlzStkWy7eYn
+> function textNaturalW(L, bh) {
+>   const t = spotText(L) || ''; ctx.font = fontAt(L, 100);
+>   const chars = [...t], ws = chars.map(ch => ctx.measureText(ch).width);
+>   const m = ctx.measureText(t || 'H'); let asc = m.actualBoundingBoxAscent, desc = m.actualBoundingBoxDescent;
+>   if (!(asc + desc > 1)) { asc = 72; desc = 0; }
+>   const total = ws.reduce((a, b) => a + b, 0) + L.space * Math.max(0, chars.length - 1);
+>   return total * (bh / (asc + desc));
+> }
+<   ['replaceBtn', 'renameBtn', 'removeBtn', 'addNum', 'addName', 'pngBtn', 'exportBtn', 'saveLayout', 'copyLayout'].forEach(id => $(id).disabled = !has);
+>   ['replaceBtn', 'renameBtn', 'removeBtn', 'addNum', 'addName', 'addText', 'pngBtn', 'exportBtn', 'saveLayout', 'copyLayout'].forEach(id => $(id).disabled = !has);
+<   const L = role === 'number' ? makeSpot('number', 'Number ' + n, x, y, Math.round(mn * 0.12), Math.round(mn * 0.06)) : makeSpot('name', 'Name ' + n, x, y, Math.round(mn * 0.1), Math.round(mn * 0.015));
+>   let L;
+>   if (role === 'number') L = makeSpot('number', 'Number ' + n, x, y, Math.round(mn * 0.12), Math.round(mn * 0.06));
+>   else if (role === 'name') L = makeSpot('name', 'Name ' + n, x, y, Math.round(mn * 0.1), Math.round(mn * 0.015));
+>   else { L = makeSpot('text', 'Text ' + n, x, y, Math.round(mn * 0.2), Math.round(mn * 0.032)); L.text = 'TEXT'; }
+> $('addText').onclick = () => addSpot('text');
+<     drag = { mode: h.mode, L, sx, sy, x: L.x, y: L.y, bw: L.bw, bh: L.bh, s1: L.s1, s2: L.s2, ang: Math.atan2(iy - L.y, ix - L.x), rot: L.rot, dist: Math.hypot(ix - L.x, iy - L.y) };
+>     drag = { mode: h.mode, L, sx, sy, x: L.x, y: L.y, bw: L.bw, bh: L.bh, s1: L.s1, s2: L.s2, stretch: L.stretch, ang: Math.atan2(iy - L.y, ix - L.x), rot: L.rot, dist: Math.hypot(ix - L.x, iy - L.y) };
+<   if (drag.mode === 'size') { const f = Math.max(0.05, Math.hypot(ix - L.x, iy - L.y) / Math.max(1, drag.dist)); L.bw = Math.max(8, Math.round(drag.bw * f)); L.bh = Math.max(6, Math.round(drag.bh * f)); L.s1 = Math.rou
+>   if (drag.mode === 'size') {
+>     const a = -L.rot * Math.PI / 180, dx = ix - L.x, dy = iy - L.y;
+>     const lx = dx * Math.cos(a) - dy * Math.sin(a), ly = dx * Math.sin(a) + dy * Math.cos(a);
+>     if (ev.shiftKey) {                                  // keep the shape
+>       const f = Math.max(0.05, Math.hypot(ix - L.x, iy - L.y) / Math.max(1, drag.dist));
+>       L.bh = Math.max(6, Math.round(drag.bh * f));
+>       if (L.role === 'logo') L.bw = Math.max(8, Math.round(drag.bw * f));
+>       else { L.stretch = Math.max(20, Math.min(400, Math.round(drag.stretch * f))); L.bw = Math.max(8, Math.round(drag.bw * f)); }
+>       L.s1 = Math.round(drag.s1 * f); L.s2 = Math.round(drag.s2 * f);
+>     } else {                                            // free stretch
+>       const tw = Math.max(8, Math.round(Math.abs(lx) * 2)), th = Math.max(6, Math.round(Math.abs(ly) * 2));
+>       const hf = th / Math.max(1, drag.bh);
+>       if (L.role === 'logo') { L.bw = tw; L.bh = th; }
+>       else {
+>         L.bh = th;
+>         const nat = textNaturalW(L, th);
+>         L.stretch = Math.max(20, Math.min(400, Math.round(tw / Math.max(1, nat) * 100)));
+>         L.bw = Math.round(tw * 1.15);
+>         L.s1 = Math.round(drag.s1 * hf); L.s2 = Math.round(drag.s2 * hf);
+>       }
+>     }
+>   }
+> 
+> // double-click a text/number/name spot to edit it right on the canvas
+> const inEdit = $('inlineEdit');
+> let editingSpot = null, editDirty = false, editOrig = '';
+> function applyEditText(v) {
+>   const L = editingSpot; if (!L) return;
+>   if (L.role === 'number') { rider.number = v; store.set('rider', rider); syncRider(); }
+>   else if (L.role === 'name') { rider.name = v; store.set('rider', rider); syncRider(); }
+>   else L.text = v;
+> }
+> function positionEdit(L) {
+>   const sx = L.x * view.s + view.ox, sy = L.y * view.s + view.oy;
+>   const w = Math.max(120, Math.min(L.bw * view.s * 1.1, cv.clientWidth - 16));
+>   inEdit.style.width = w + 'px';
+>   inEdit.style.left = Math.max(8, Math.min(sx - w / 2, cv.clientWidth - w - 8)) + 'px';
+>   inEdit.style.top = Math.max(26, Math.min(sy, cv.clientHeight - 26)) + 'px';
+> }
+> function startEdit(L) {
+>   editingSpot = L; editDirty = false; editOrig = spotText(L);
+>   select(L); positionEdit(L);
+>   inEdit.value = editOrig;
+>   inEdit.placeholder = L.role === 'number' ? 'number' : L.role === 'name' ? 'name' : 'text';
+>   inEdit.style.display = 'block'; inEdit.focus(); inEdit.select();
+> }
+> function endEdit(save) {
+>   const L = editingSpot; if (!L) return;
+>   editingSpot = null; inEdit.style.display = 'none';
+>   if (!save) { editingSpot = L; applyEditText(editOrig); editingSpot = null; }
+>   renderLayers(); syncProps(); draw();
+> }
+> inEdit.addEventListener('input', () => {
+>   if (!editingSpot) return;
+>   if (!editDirty) { pushUndo(); editDirty = true; }
+>   applyEditText(inEdit.value); positionEdit(editingSpot); draw();
+> });
+> inEdit.addEventListener('keydown', ev => {
+>   ev.stopPropagation();
+>   if (ev.key === 'Enter') { ev.preventDefault(); endEdit(true); }
+>   else if (ev.key === 'Escape') { ev.preventDefault(); endEdit(false); }
+> });
+> inEdit.addEventListener('blur', () => endEdit(true));
+> cv.addEventListener('dblclick', ev => {
+>   const r = cv.getBoundingClientRect();
+>   const ix = (ev.clientX - r.left - view.ox) / view.s, iy = (ev.clientY - r.top - view.oy) / view.s;
+>   const h = hit(ix, iy);
+>   if (h && h.L.role !== 'logo') { ev.preventDefault(); startEdit(h.L); }
+> });
+>   const upd = $('updBtn');
+>   if (upd) {
+>     upd.hidden = false;
+>     upd.onclick = () => { if (upd.dataset.reload) location.reload(); else checkUpdate(true); };
+>     setTimeout(() => checkUpdate(false), 2500); // quiet check shortly after launch
+>   }
+> }
+> async function checkUpdate(manual) {
+>   const upd = $('updBtn');
+>   if (upd && !upd.dataset.reload) upd.textContent = manual ? 'Checking…' : upd.textContent;
+>   let j = null;
+>   try { j = await (await fetch('/api/update' + (manual ? '' : '?auto=1'), { cache: 'no-store' })).json(); } catch {}
+>   if (upd && !upd.dataset.reload) upd.textContent = 'Check for updates';
+>   if (!j) { if (manual) toast('Couldn’t reach the update server. Check your internet and try again.'); return; }
+>   if (j.updated) {
+>     if (upd) { upd.textContent = 'Reload for v' + j.latest; upd.dataset.reload = '1'; upd.classList.add('go'); }
+>     toast('Update v' + j.latest + ' downloaded — click “Reload for v' + j.latest + '” up top.', 9000);
+>   } else if (j.ok) {
+>     if (manual) toast('You’re on the latest version' + (j.current ? ' (v' + j.current + ')' : '') + '.');
+>   } else if (manual) {
+>     toast(j.error === 'not configured' ? 'Auto-update isn’t set up yet.' : 'Update check failed — ' + (j.error || 'try again later') + '.');
+>   }
+> const DESIGNS = (typeof window !== 'undefined' && Array.isArray(window.__PRESETS)) ? window.__PRESETS : [];
+> async function decodeToRaw(src) {
+>   const blob = await (await fetch(src)).blob();
+>   const bmp = await createImageBitmap(blob, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+>   const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height;
+>   const x = c.getContext('2d'); x.drawImage(bmp, 0, 0);
+>   const d = x.getImageData(0, 0, c.width, c.height).data, raw = new Uint8Array(d.length), rb = c.width * 4;
+>   for (let y = 0; y < c.height; y++) raw.set(d.subarray(y * rb, y * rb + rb), (c.height - 1 - y) * rb);
+>   return { w: c.width, h: c.height, raw };
+> }
+> async function loadPreset(p) {
+>   try {
+>     await busy('Loading ' + p.name + '…');
+>     let img = await decodeToRaw(p.data);
+>     if (img.w !== 4096 || img.h !== 4096) img = resample(img, 4096, 4096);
+>     const e = { name: 'rider', w: 4096, h: 4096, raw: img.raw, disp: null, comp: null, hash: null, layers: [], layout: '', dirty: true };
+>     paint = { name: p.name + ' gear', sample: false, blank: false, preset: p.name, entries: [e] };
+>     undoStack = []; redoStack = []; sel = null;
+>     delete $('paintName').dataset.touched; $('paintName').value = p.name + ' ' + rider.number;
+>     await selectEntry(0);
+>     toast(p.name + ' loaded. Add your number, name and logos.');
+>   } catch (err) { await busy(''); toast('Could not load that design: ' + (err.message || err)); }
+> }
+> function renderDesigns() {
+>   const g = $('designGrid'); if (!g) return; g.replaceChildren();
+>   const blankTile = document.createElement('button'); blankTile.type = 'button'; blankTile.className = 'dtile' + (paint.blank ? ' on' : ''); blankTile.title = 'Blank — pick your own colors';
+>   const sw = document.createElement('div'); sw.className = 'dblank'; sw.style.background = blankCfg.jersey;
+>   const bl = document.createElement('span'); bl.textContent = 'Blank';
+>   blankTile.append(sw, bl); blankTile.onclick = () => { if (!paint.blank) blankGear(); };
+>   g.append(blankTile);
+>   for (const p of DESIGNS) {
+>     const t = document.createElement('button'); t.type = 'button'; t.className = 'dtile' + (paint.preset === p.name ? ' on' : ''); t.title = p.name;
+>     const im = document.createElement('img'); im.src = p.data; im.alt = p.name; im.loading = 'lazy';
+>     const l = document.createElement('span'); l.textContent = p.name;
+>     t.append(im, l); t.onclick = () => loadPreset(p); g.append(t);
+>   }
+> }
+<   $('blankCtl').hidden = !paint.blank; $('blankNote').hidden = !!paint.blank;
+>   if (tab === 'gear') renderDesigns();
+>   $('blankCtl').hidden = !paint.blank; $('blankNote').hidden = !!(paint.blank || paint.preset);
+< $('blankBtn').onclick = () => { if (tab !== 'gear') return; blankGear().then(() => toast('Blank gear set ready. Your number and name are on the back.')); };
+(end of diff)
+(exit 0)

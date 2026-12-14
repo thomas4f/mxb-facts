@@ -1,0 +1,153 @@
+$ for i in VirtualProtect K32EnumProcessModules ReadProcessMemory SuspendThread GetThreadContext AddVectoredExceptionHandler keybd_event SetWindowLongPtrA SetWindowLongPtrW GetAsyncKeyState GetForegroundWindow ShellExecuteA WinHttpOpen WinHttpConnect WinHttpOpenRequest WinHttpSendRequest D3D11CreateDevice CreateDXGIFactory1 CreateFileA ReadFile SetEnvironmentVariableA SHGetKnownFolderPath DragQueryFileA MoveFileA LoadLibraryA CreateFileMappingA MoveFileExA DeleteFileA CopyFileA RemoveDirectoryA CreateDirectoryA GetLogicalDrives GetClipboardData SetClipboardData; do echo "== $i"; objdump -d overhaul64.dlo | awk -v i="<__imp_$i>" '/^[0-9a-f]+ <.*>:$/{fn=$2} index($0, i){print fn}' | c++filt | sort | uniq -c; done
+== VirtualProtect
+      1 <(anonymous namespace)::swap_pointers(std::vector<(anonymous namespace)::Range, std::allocator<(anonymous namespace)::Range> > const&, void*, void*)>:
+      1 <VirtualProtect>:
+      1 <mark_section_writable>:
+      1 <restore_modified_sections>:
+== K32EnumProcessModules
+      1 <K32EnumProcessModules>:
+== ReadProcessMemory
+      1 <ReadProcessMemory>:
+      1 <crash_catcher.part.0>:
+      1 <hang_watch>:
+== SuspendThread
+      1 <SuspendThread>:
+      1 <hang_watch>:
+      1 <pthread_cancel>:
+== GetThreadContext
+      1 <GetThreadContext>:
+      1 <hang_watch>:
+      1 <pthread_cancel>:
+== AddVectoredExceptionHandler
+      1 <AddVectoredExceptionHandler>:
+      1 <Startup>:
+== keybd_event
+      1 <keybd_event>:
+      3 <panel::(anonymous namespace)::draw(int, int, bool)>:
+== SetWindowLongPtrA
+      1 <SetWindowLongPtrA>:
+      1 <ui::frame()>:
+== SetWindowLongPtrW
+      1 <SetWindowLongPtrW>:
+      1 <ui::frame()>:
+== GetAsyncKeyState
+      1 <(anonymous namespace)::hk_SwapBuffers(HDC__*)>:
+      1 <GetAsyncKeyState>:
+      1 <panel::(anonymous namespace)::draw(int, int, bool)>:
+      1 <panel::(anonymous namespace)::pressed(int, bool)>:
+      1 <panel::on_swap()>:
+      1 <ui::(anonymous namespace)::key_hit(int)>:
+      3 <ui::frame()>:
+== GetForegroundWindow
+      1 <(anonymous namespace)::hk_SwapBuffers(HDC__*)>:
+      1 <GetForegroundWindow>:
+      1 <hdrout::display_hdr() [clone .part.0]>:
+      1 <panel::on_swap()>:
+      1 <ui::frame()>:
+== ShellExecuteA
+      1 <ShellExecuteA>:
+      2 <panel::(anonymous namespace)::share_preset(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)>:
+      1 <panel::rtx_open_site(int)>:
+      1 <std::thread::_State_impl<std::thread::_Invoker<std::tuple<presets::(anonymous namespace)::open_url(char const*)::{lambda()#1}> > >::_M_run()>:
+      1 <std::thread::_State_impl<std::thread::_Invoker<std::tuple<ui::frame()::{lambda()#1}> > >::_M_run()>:
+== WinHttpOpen
+      1 <WinHttpOpen>:
+      1 <updatecheck::look()::{lambda()#1}::operator()() const>:
+== WinHttpConnect
+      1 <WinHttpConnect>:
+      1 <updatecheck::look()::{lambda()#1}::operator()() const>:
+== WinHttpOpenRequest
+      1 <WinHttpOpenRequest>:
+      1 <updatecheck::look()::{lambda()#1}::operator()() const>:
+== WinHttpSendRequest
+      1 <WinHttpSendRequest>:
+      1 <updatecheck::look()::{lambda()#1}::operator()() const>:
+== D3D11CreateDevice
+== CreateDXGIFactory1
+      1 <CreateDXGIFactory1>:
+== CreateFileA
+      1 <CreateFileA>:
+      1 <trackcfg::(anonymous namespace)::pkz_entry(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::vector<unsigned char, std::allocator<unsigned char> >&, unsigned long long) [clone .constprop.0] [clone .isra.0]>:
+      1 <trackcfg::(anonymous namespace)::read_pkz(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, bool, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&) [clone .isra.0]>:
+      1 <trackcfg::on_event(void const*, int)>:
+      1 <trackcfg::read_track_file(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, char const*, std::vector<unsigned char, std::allocator<unsigned char> >&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&)>:
+== ReadFile
+      1 <ReadFile>:
+      1 <trackcfg::(anonymous namespace)::read_at(void*, unsigned long long, void*, unsigned long)>:
+      1 <trackcfg::on_event(void const*, int)>:
+== SetEnvironmentVariableA
+      1 <SetEnvironmentVariableA>:
+      1 <rtvk::init()>:
+== SHGetKnownFolderPath
+      1 <SHGetKnownFolderPath>:
+== DragQueryFileA
+      1 <DragQueryFileA>:
+      1 <presets::(anonymous namespace)::clip(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&, std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > >&) [clone .constprop.0]>:
+== MoveFileA
+      1 <MoveFileA>:
+      1 <presets::move(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)>:
+      1 <presets::remove(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)>:
+      1 <presets::rename(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)>:
+== LoadLibraryA
+      1 <LoadLibraryA>:
+      1 <__gcc_register_frame>:
+      1 <jpeg_rgba(unsigned char const*, unsigned long long, std::vector<unsigned char, std::allocator<unsigned char> >&, int&, int&)>:
+      2 <panel::(anonymous namespace)::draw(int, int, bool)>:
+      1 <panel::(anonymous namespace)::open_updates()>:
+      2 <panel::(anonymous namespace)::user_dir(char const*)>:
+      1 <rtvk::(anonymous namespace)::vk_device()>:
+== CreateFileMappingA
+      1 <CreateFileMappingA>:
+      1 <panel::(anonymous namespace)::bus()>:
+== MoveFileExA
+      1 <MoveFileExA>:
+      1 <Startup>:
+      1 <ini_write(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::vector<IniSet, std::allocator<IniSet> > const&)>:
+      1 <make_presets_dir()>:
+      1 <panel::(anonymous namespace)::move_preset_to(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)>:
+      1 <panel::on_swap()>:
+== DeleteFileA
+      1 <(anonymous namespace)::hk_SwapBuffers(HDC__*)>:
+      1 <DeleteFileA>:
+      1 <ini_write(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::vector<IniSet, std::allocator<IniSet> > const&)>:
+      1 <panel::(anonymous namespace)::draw(int, int, bool)>:
+== CopyFileA
+      1 <CopyFileA>:
+      1 <panel::(anonymous namespace)::import_clipboard()>:
+      1 <panel::(anonymous namespace)::import_folder(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >)::{lambda(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)#1}::operator()(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) const>:
+      1 <panel::on_swap()>:
+== RemoveDirectoryA
+      1 <RemoveDirectoryA>:
+      1 <make_presets_dir()>:
+      1 <panel::(anonymous namespace)::draw(int, int, bool)>:
+      1 <presets::remove(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)>:
+== CreateDirectoryA
+      1 <(anonymous namespace)::hk_SwapBuffers(HDC__*)>:
+      1 <CreateDirectoryA>:
+      1 <Startup>:
+      1 <make_presets_dir()>:
+      1 <panel::(anonymous namespace)::browse_start(bool)>:
+      1 <panel::(anonymous namespace)::draw(int, int, bool)>:
+      1 <panel::(anonymous namespace)::export_preset()>:
+      1 <panel::(anonymous namespace)::import_clipboard()>:
+      1 <panel::(anonymous namespace)::import_folder(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >)::{lambda(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)#1}::operator()(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) const>:
+      2 <panel::on_swap()>:
+      1 <presets::(anonymous namespace)::keep(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)>:
+      1 <presets::dir[abi:cxx11]()>:
+      1 <presets::new_folder(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&)>:
+      1 <presets::remove(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)>:
+== GetLogicalDrives
+      1 <GetLogicalDrives>:
+      1 <panel::(anonymous namespace)::fb_list()>:
+      1 <presets::browse_to(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)>:
+== GetClipboardData
+      1 <GetClipboardData>:
+      1 <panel::(anonymous namespace)::import_clipboard()>:
+      1 <panel::on_swap()>:
+      1 <presets::(anonymous namespace)::clip(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&, std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > >&) [clone .constprop.0]>:
+== SetClipboardData
+      1 <SetClipboardData>:
+      1 <panel::(anonymous namespace)::export_preset()>:
+      1 <panel::(anonymous namespace)::share_preset(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)>:
+      1 <presets::(anonymous namespace)::put(unsigned int, void const*, unsigned long long) [clone .part.0]>:
+(exit 0)

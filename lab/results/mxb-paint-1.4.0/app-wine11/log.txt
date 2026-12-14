@@ -1,0 +1,80 @@
+# message boxes and windows seen, by stage
+# stage 1: setup
+MXB Paint Setup
+# stage 1b: update from a server in the sandbox
+# stage 2: uninstall
+MXB Paint Uninstall
+
+# setup output
+exit 0
+
+# uninstall: the UninstallString the setup registered, and its output
+"C:\users\<you>\AppData\Local\Programs\MXB Paint\Uninstall MXB Paint.exe" /uninstall
+exit 0
+
+# programs started (setup and app)
+      1 execve("/bin/dbus-launch"
+      1 execve("/home/user/mxb-facts/lab/plugin-test-host/build/wine/root/opt/wine-devel/bin/dbus-launch"
+      1 execve("/home/user/mxb-facts/lab/plugin-test-host/build/wine/root/opt/wine-devel/bin/wine"
+      1 execve("/home/user/mxb-facts/lab/plugin-test-host/build/wine/root/opt/wine-devel/lib/wine/../../bin/wineserver"
+      1 execve("/home/user/mxb-facts/lab/plugin-test-host/build/wine/root/opt/wine-devel/lib/wine/i386-unix/wine-preloader"
+     31 execve("/home/user/mxb-facts/lab/plugin-test-host/build/wine/root/opt/wine-devel/lib/wine/x86_64-unix/wine-preloader"
+      2 execve("/usr/bin/dbus-launch"
+      1 execve("/usr/bin/timeout"
+      1 execve("/usr/local/bin/dbus-launch"
+# programs started (uninstall)
+      1 execve("/bin/dbus-launch"
+      1 execve("/home/user/mxb-facts/lab/plugin-test-host/build/wine/root/opt/wine-devel/bin/dbus-launch"
+      1 execve("/home/user/mxb-facts/lab/plugin-test-host/build/wine/root/opt/wine-devel/bin/wine"
+      1 execve("/home/user/mxb-facts/lab/plugin-test-host/build/wine/root/opt/wine-devel/lib/wine/../../bin/wineserver"
+      1 execve("/home/user/mxb-facts/lab/plugin-test-host/build/wine/root/opt/wine-devel/lib/wine/i386-unix/wine-preloader"
+     16 execve("/home/user/mxb-facts/lab/plugin-test-host/build/wine/root/opt/wine-devel/lib/wine/x86_64-unix/wine-preloader"
+      2 execve("/usr/bin/dbus-launch"
+      1 execve("/usr/bin/timeout"
+      1 execve("/usr/local/bin/dbus-launch"
+# Windows command lines the uninstall started (Wine passes them to its preloader)
+"cmd", "/c", "ping 127.0.0.1 -n 3 >nul & rmdir /s /q \"C:\\users\\<you>\\AppData\\Local\\Programs\\MXB Paint\""
+
+# the stand-ins (Edge, PowerShell): command lines and input
+## stub-msedge.exe.txt
+"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --app=http://127.0.0.1:47821/ --user-data-dir=C:\users\<you>\AppData\Local\MXBPaintEditor --window-size=1440,900 --no-first-run --no-default-browser-check
+"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --app=http://127.0.0.1:47821/ --user-data-dir=C:\users\<you>\AppData\Local\MXBPaintEditor --window-size=1440,900 --no-first-run --no-default-browser-check
+## stub-powershell.exe.txt
+powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File C:\users\<you>\AppData\Local\Temp\mxb3047621808.ps1
+--- script:
+$ErrorActionPreference='SilentlyContinue'
+$w = New-Object -ComObject WScript.Shell
+foreach ($dir in @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs'))) {
+  if (-not $dir) { continue }
+  $lnk = Join-Path $dir 'MXB Paint.lnk'
+  $s = $w.CreateShortcut($lnk)
+  $s.TargetPath = 'C:\users\<you>\AppData\Local\Programs\MXB Paint\MXB Paint.exe'
+  $s.WorkingDirectory = 'C:\users\<you>\AppData\Local\Programs\MXB Paint'
+  $s.IconLocation = 'C:\users\<you>\AppData\Local\Programs\MXB Paint\MXB Paint.ico,0'
+  $s.Description = 'MXB Paint'
+  $s.Save()
+}
+--- end of script
+powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File C:\users\<you>\AppData\Local\Temp\mxb2098022188.ps1
+--- script:
+$ErrorActionPreference='SilentlyContinue'
+foreach ($dir in @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs'))) {
+  Remove-Item (Join-Path $dir 'MXB Paint.lnk') -Force -ErrorAction SilentlyContinue
+}
+--- end of script
+
+# page run (Chromium)
+console: Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+title: MXB Paint
+after Open from MX Bikes: MXB Paint Bike Rider gear PSD to PNT Open .pnt or images Open from MX Bikes Paint name Save PNG Check for updates Save to MX Bikes Your number and name Number Name Style all numbers alike and all names alike Plate spots on this image Layout None (place spots yourself) Yamaha YZ plastics Rider gear: jersey back Right plate number 123 Right plate name RIDER Left plate name RIDER ⟲ Left plate number 123 ⟲ Front number 123 Front name RIDER + Number + Name + Text Duplicate Delete ▲ ▼ Save layout Copy layout code Logos + Add logo files Click a logo to put it on this image, then drag it into place. P
+
+# stage 1b: the page offered (SHA-256), the server's log, the app's output
+lastcheck removed:
+wpfx/drive_c/users/<you>/AppData/Local/MXB Paint/lastcheck
+fbc2ff0460a75a9f0526af13b7258ca573cb5ccb7b02216fdd8b59b9ca02935a  upd/update.html
+127.0.0.1 - - [14/Dec/2026 12:24:52] "GET /update.html HTTP/1.1" 200 -
+127.0.0.1 - - [14/Dec/2026 12:24:55] "GET /update.html HTTP/1.1" 200 -
+exit 1
+
+# stage 1b, the restart without MXB_UPDATE_URL: the app's output
+exit 1
