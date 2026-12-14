@@ -294,6 +294,32 @@ def stale_refs(text):
     return sorted({m for m in REFID.findall(text) if m not in QCELL and m not in SC['keys']})
 # Scores (rules/scores.md; every number in rules/scoring.yaml, "scores"): each area starts at 100, every Concern by default takes off its cost.
 GSC=SC['scores']; RUBRICV=GSC['version']; GT=GSC['tiers']
+# The rules version (rules/template.md, "Changes to these rules"): the rubric version and a count of the rules changes made under it
+# (v10.6); a new rubric version starts at .0. Every rules version is a release tagged rules-<version> (tools/rules_release.py), which
+# the authors' check pins and the feed names, so a change to how we work is versioned like a change to the questions. Each row from
+# the first that has one carries its version, counting up by one within its rubric, and none names a rubric newer than this one, so
+# the column can't be forgotten or skipped.
+def rules_rows(md):
+    # The rows of "Changes to these rules": (rules version or None, date, change).
+    rows=[]
+    for l in md.split('\n## Changes to these rules\n',1)[1].split('\n## ',1)[0].splitlines():
+        m=re.match(r'\| *(v\d+\.\d+)? *\| (\d+ \w+ \d{4}) \| (.*) \|$',l)
+        if m: rows.append((m.group(1),m.group(2),m.group(3)))
+    return rows
+def rv(v): return tuple(int(x) for x in v[1:].split('.'))
+def rules_version(rows,rubric):
+    assert rows and rows[-1][0], 'rules/template.md: "Changes to these rules" must end with a row that has its rules version (| v10.7 | date | change |)'
+    first=next(i for i,r in enumerate(rows) if r[0])
+    for a,b in zip(rows[first:],rows[first+1:]):
+        assert b[0], 'rules/template.md: the row of '+b[1]+' in "Changes to these rules" has no rules version; it follows '+a[0]
+        x,y=rv(a[0]),rv(b[0])
+        assert y==(x[0],x[1]+1) or (y[0]>x[0] and y[1]==1), 'rules/template.md: rules version '+b[0]+' follows '+a[0]+'; each counts up by one within its rubric, and a new rubric starts at .1'
+    last,rub=rv(rows[-1][0])[0],int(rubric[1:])
+    assert last<=rub, 'rules/template.md: rules version '+rows[-1][0]+' names a rubric newer than '+rubric+' (rules/scoring.yaml)'
+    return rows[-1][0] if last==rub else rubric+'.0'
+RULESROWS=rules_rows(MDTXT['template.md'])
+RULESV=rules_version(RULESROWS,RUBRICV)
+RULESTAG='rules-'+RULESV
 GCOST={q:({v:GT[x] for v,x in c.items()} if isinstance(c,dict) else GT[c]) for q,c in GSC['costs'].items()}
 assert all(isinstance(v,str) for c in GCOST.values() if isinstance(c,dict) for v in c), 'rules/scoring.yaml: a scores cost names a verdict YAML read as true/false: quote "Yes" and "No"'
 GGROUP={q:x['name'] for x in GSC['groups'] for q in x['questions']}

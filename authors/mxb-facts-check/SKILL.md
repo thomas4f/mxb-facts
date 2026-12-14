@@ -8,11 +8,14 @@ description: Before releasing this MX Bikes or GP Bikes plugin, app or mod, chec
 MXB Facts answers the same questions about every MX Bikes and GP Bikes tool, with evidence for each answer. This check answers them for this repository before a release, so the author sees what a card would say while there is still time to change things. It is the author's own check, not a card.
 
 1. Get the rules at a fixed version, in a folder outside this repository:
-   `git clone https://github.com/thomas4f/mxb-facts <folder>` and `git -C <folder> checkout {{COMMIT}}`.
-   This copy of the check was made at that commit, so its result is what a card made then would say. The rules can change
-   since: if the `commit` in https://thomas4f.github.io/mxb-facts/api/v1/index.json differs, tell the author that a newer
-   version of the rules exists (they can download this check again from https://thomas4f.github.io/mxb-facts/authors/), and
-   ask which to use before going on.
+   `git clone https://github.com/thomas4f/mxb-facts <folder>` and
+   `git -C <folder> checkout {{RULES_TAG}}  # rules {{RULES_VERSION}}, commit {{RULES_COMMIT}}`.
+   Check that `git -C <folder> rev-parse HEAD` is that commit; if it isn't, stop and tell the author. This copy of the check
+   uses rules {{RULES_VERSION}}, so its result is what a card made under them would say. The rules can change since: if the
+   `rules_version` in https://thomas4f.github.io/mxb-facts/api/v1/index.json is newer (compare the numbers: v10.12 is newer than
+   v10.7, v11.0 newer than both), tell the author that newer rules exist,
+   with the release notes at https://github.com/thomas4f/mxb-facts/releases (they can download this check again from
+   https://thomas4f.github.io/mxb-facts/authors/), and ask which to use before going on.
    Read its `CLAUDE.md`, `rules/template.md`, `rules/questions.md` and `prompts/analyse-tool.md` in full.
 2. Follow steps 1 to 5 of the prompt in `prompts/analyse-tool.md` ("The prompt") for this repository as it will be released: the release files are the ones its build makes, or the files the author is about to upload. The real-game run is `lab/real-game/` and the plugin test host is `lab/plugin-test-host/` in that folder. Keep the evidence in that folder; don't commit or push anything there.
 3. Skip steps 6 to 10: no card file, no build, no pull request. Look up hashes on VirusTotal only if the author gives you their own key, and upload nothing; otherwise P1 is "Not checked".
