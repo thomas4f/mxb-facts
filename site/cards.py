@@ -262,11 +262,19 @@ def strings(d):
     if isinstance(d,dict): return [s for v in d.values() for s in strings(v)]
     if isinstance(d,list): return [s for v in d for s in strings(v)]
     return [d] if isinstance(d,str) else []
+def validator(schema):
+    # jsonschema.validate(), with the schema checked once instead of on every call: the same check and the same error.
+    cls=jsonschema.validators.validator_for(schema); cls.check_schema(schema); v=cls(schema)
+    def validate(obj):
+        e=jsonschema.exceptions.best_match(v.iter_errors(obj))
+        if e is not None: raise e
+    return validate
+CARDV=validator(SCHEMA)
 def check_card(f,raw):
     # One card, checked against the schema and the rules, with what the rules work out from it: its answers as lines
     # ("rows"), their verdicts ("A") and costs ("SETS"), the held-back questions and the key answers. Nothing here is HTML:
     # feed.py makes the feed from this.
-    jsonschema.validate(raw,SCHEMA); no_html(f,raw)
+    CARDV(raw); no_html(f,raw)
     check_files(raw)
     # T2 is Yes only when a "What it says vs what it does" claim reads "Doesn't match" (rules/template.md, section 9): a Partly
     # claim leaves it No, the same on every card.
@@ -360,13 +368,18 @@ def tested_in(f):
             assert GAMESPY.by_sha(m.group(1)), p+': names a demo lab/real-game/games.json doesn\'t list; keep every demo a card used there'
             shas.add(m.group(1))
     return [GAMESPY.pick(k,v['version']) for k,g in GAMESPY.GAMES.items() for v in g['versions'] if v['sha256'] in shas]
+# Every file git tracks and every folder above one: Publish and the site checks check out only the host.log files of
+# lab/results/, so evidence there is found in git when it isn't on the disk.
+_ls=subprocess.run(['git','-C',ROOT,'ls-files','-z'],capture_output=True,text=True)
+TRACKED=set(_ls.stdout.split('\0'))-{''} if _ls.returncode==0 else set()
+TRACKED_DIRS={x.rsplit('/',i)[0] for x in TRACKED for i in range(1,x.count('/')+1)}
 def lablinks(f,t):
     # Evidence from the test host is named by its path in this repository; the build checks it exists and links it at
     # the commit the site is built from, so the link keeps showing that file as it was.
     def one(m):
-        p=m.group(1)
-        assert os.path.exists(ROOT+p), f+': evidence '+p+' is not in the repository'
-        return f'[`{p}`]({REPO}{"tree" if os.path.isdir(ROOT+p) else "blob"}/{COMMIT}/{p.rstrip("/")})'
+        p=m.group(1); isdir=os.path.isdir(ROOT+p) or p.rstrip('/') in TRACKED_DIRS
+        assert isdir or os.path.exists(ROOT+p) or p in TRACKED, f+': evidence '+p+' is not in the repository'
+        return f'[`{p}`]({REPO}{"tree" if isdir else "blob"}/{COMMIT}/{p.rstrip("/")})'
     return re.sub(r'(?<!\[)`(lab/[^`\s]+)`',one,t)
 REG=json.load(open(ROOT+'registry/tools.json'))
 VT=json.load(open(ROOT+'vt/results.json'))['cards']

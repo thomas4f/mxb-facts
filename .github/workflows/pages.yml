@@ -34,7 +34,17 @@ jobs:
     permissions: { contents: write }
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with: { fetch-depth: 0 }  # every tag: a shallow clone misses the rules tag once main has moved past its commit
+        # Every tag: a shallow clone misses the rules tag once main has moved past its commit. Only the folders the release is
+        # made from, and no file of an older commit (blob:none): the history alone is quick to fetch.
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: |
+            authors
+            prompts
+            rules
+            site
+            tools
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with: { python-version: "3.12" }
       - run: pip install -r requirements.txt
@@ -50,7 +60,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with: { fetch-depth: 0 }  # every tag: the rules release's tag, for the commit the authors' check pins (site/cards.py, RULESCOMMIT)
+        # Every tag: the rules release's tag, for the commit the authors' check pins (site/cards.py, RULESCOMMIT). Without the
+        # 1 GB of run evidence in lab/results/: the build reads only each run's host.log there, and finds the rest in git
+        # (site/cards.py, TRACKED); no file of an older commit is fetched (blob:none).
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/lab/results/
+            /lab/results/*/*/host.log
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with: { python-version: "3.12" }
       - run: pip install -r requirements.txt

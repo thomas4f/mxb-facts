@@ -1,6 +1,6 @@
 # Checks on the built site
 
-These check `_site/` as players get it, after `python3 -I site/build.py`. CI runs them on every pull request (the `site` job in `.github/workflows/check.yml`); the versions of every checker are pinned in `package-lock.json`.
+These check `_site/` as players get it, after `python3 -I site/build.py`. CI runs them on every pull request (the `site` and `lighthouse` jobs in `.github/workflows/check.yml`, side by side); the versions of every checker are pinned in `package-lock.json`.
 
 | Check | Command | What it catches |
 |---|---|---|

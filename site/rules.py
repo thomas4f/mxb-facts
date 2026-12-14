@@ -12,7 +12,8 @@ D=ROOT+'cards/'
 RULESDIR=ROOT+'rules/'
 OUT=os.environ.get('OUT',ROOT+'_site/index.html')
 # YAML lets a second entry with the same name silently replace the first (a copy-paste not renamed); this loader refuses it.
-class _Strict(yaml.SafeLoader): pass
+# libyaml's parser when PyYAML has it (its wheels do): the same documents, read several times faster.
+class _Strict(getattr(yaml,'CSafeLoader',yaml.SafeLoader)): pass
 def _nodup(loader,node,deep=False):
     keys=[loader.construct_object(k,deep=deep) for k,_v in node.value]
     dup=sorted({str(k) for k in keys if keys.count(k)>1})
