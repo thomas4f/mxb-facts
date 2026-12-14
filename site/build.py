@@ -11,7 +11,7 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))  # rules.py, cards
 from rules import AREAN, CATS, CONCERN, D, RUBRICV, RULESTAG, RULESV, OUT, ROOT, SC, charges, scored, gtext, load_yaml, sround, stale_refs, tagsof, verdict
 from cards import check_card, glance, sites, JUDGE, MM, pending_versions, REG, SITES, SLUG, strings, VT
 from cards import GAMESPY, RULESCOMMIT
-from badges import BADGES, PENDING, badge_json, btitle, ptitle
+from badges import BADGES, NEWEST, PENDING, badge_json, btitle, ntitle, ptitle
 from feed import SITEURL
 CARDS=[  # (card file, tool in registry/tools.json), alphabetical
     ('akit-studio-1.7.0.yaml', 'akit-studio'),
@@ -253,6 +253,15 @@ json.dump({'rubric':RUBRICV,'cards':[{'tool':_t,'name':_n,'version':_v,'page':f'
 # The versioned data feed, api/v1/ (site/feed.py, docs/FEED.md), checked against rules/feed.schema.json.
 from feed import write_feed, write_site
 write_feed(SITE,CARDS); write_site(SITE,skill,AGENTSLINE)
+# The tool's newest badges (badges.py, NEWEST), beside its card.png and like it: from the tool's newest card, naming its release and
+# any newer one the feed has seen with no card yet (not_analysed), at addresses that never change, so a README never needs a bump.
+for _t in json.load(open(SITE+'api/v1/index.json'))['tools']:
+    _name,_ver,_G,_date,_x,_l=GR[_t['id']]; assert _l and _ver==_t['latest']['version'] and _ver!=NEWEST, _t['id']+': a version named "'+NEWEST+'" would take the newest badges\' address'
+    _pin=(_ver,_t['not_analysed'])
+    for _suf,_lab,_draw in BADGES: open(SITE+f'badge/{_t["id"]}/{NEWEST}{_suf}.svg','w').write(_draw(_G,ntitle(_name,_ver,_G,_date,_pin[1]),'',_pin)+'\n')
+    open(SITE+f'badge/{_t["id"]}/{NEWEST}.json','w').write(badge_json(_ver,_G,_pin)+'\n')
+    _miss=[u for u in _t['badges'].values() if not os.path.isfile(SITE+u[len(SITEURL):])]
+    assert not _miss, _t['id']+': the feed names newest badges the build didn\'t write: '+', '.join(_miss)
 # The pages, from the feed alone (site/render.py, site/templates/).
 from render import write_pages
 write_pages(SITE)

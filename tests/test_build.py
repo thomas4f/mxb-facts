@@ -681,6 +681,15 @@ check('a release that has a card, written with a v, gets none', _pv({'3.0.4'}, '
 check('a release dated on or before the newest card gets none (an old or lagging entry)', _pv({'0.24.2'}, '2026-11-24', {'github': {'version': 'v0.23.0', 'date': '2026-10-01'}, 'mxb-mods': {'version': '0.25', 'date': '2026-11-24'}}) == [])
 check('a release with no date, or a version that is not one, gets none', _pv({'1.0'}, '2026-11-24', {'a': {'version': '1.1'}, 'b': {'version': '../x', 'date': '2026-12-01'}, 'c': None}) == [])
 
+# The tool's newest badges (badges.NEWEST, beside card.png): not pinned, so they name the release they scored, and a newer one
+# with no card yet; pinned badges keep the score alone.
+import badges  # noqa: E402
+_G = {'kind': 'score', 'score': 90}
+check('a newest badge names the release it scored', badges._msg(_G, ('1.37.0', [])) == '1.37.0 · ' + rules.gtext(_G))
+check('a newest badge names a newer release with no card yet', badges._msg(_G, ('1.37.0', ['1.37.1'])).endswith('· 1.37.1 not analysed yet'))
+check('a pinned badge shows the score alone', badges._msg(_G, None) == rules.gtext(_G))
+check('the newest shield and endpoint carry the same words', json.loads(badges.badge_json('1.37.0', _G, ('1.37.0', ['1.37.1'])))['message'] == badges._msg(_G, ('1.37.0', ['1.37.1'])) and '1.37.1 not analysed yet' in badges.shield('flat', _G, 't', '', ('1.37.0', ['1.37.1'])))
+
 # The "newer release" notice (cards.newer_releases): the weekly run's rule, dated after the newest card, a hash for a mods-site post.
 _nr = B['newer_releases']
 _gh = {'version': 'v3.0.5', 'date': '2026-11-30', 'url': 'https://github.com/a/b/releases/tag/v3.0.5', 'files': [{'sha256': 'AB' * 32}]}
