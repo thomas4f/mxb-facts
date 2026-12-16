@@ -1,0 +1,60 @@
+$ cd "$SRC" && git rev-parse HEAD && git log -1 --format='%ad %s' --date=short && head -3 LICENSE && sed -n '1,13p' README.md && git ls-files src/setuppilot 'SetupPilot MX - Analyseur.html' && git log --format='%ad %h %s' --date=short -- src/setuppilot | head -8 && sed -n '1,5p;17,22p' src/setuppilot/lab.c && sed -n '17,34p' CMakeLists.txt && git tag
+53d7a148ef4108eb2748ede2e79654fa60f1e9a6
+2026-12-13 Copie de secours automatique des sauvegardes (RC7)
+                    GNU GENERAL PUBLIC LICENSE
+                       Version 3, 29 June 2007
+
+# MXB Engine & Tyre Damage (with SetupPilot MX)
+
+A plugin for **MX Bikes**. The engine wears out, tyres wear and go flat, brakes and clutch heat up,
+the chain snaps, crashes leave marks, and there is a workshop with credits.
+**SetupPilot MX** (a suspension analyzer) is built in. Available in English, French, Spanish,
+Italian, German and Portuguese.
+
+![MXB Engine & Tyre Damage](docs/images/mxb_engine_tyre_damage.jpg)
+
+- Author: **cross6200**
+- Download: [MXB-Mods](https://mxb-mods.com/mxb-engine-tyre-damage-2/) or the [GitHub releases](../../releases)
+- Licence: **GNU GPL v3** ([LICENSE](LICENSE)). The bridge header `pont_bridge/mxb_engine_damage_bridge.h` is MIT.
+
+SetupPilot MX - Analyseur.html
+src/setuppilot/analysis.c
+src/setuppilot/analysis.h
+src/setuppilot/lab.c
+src/setuppilot/lab.h
+src/setuppilot/stp.c
+src/setuppilot/stp.h
+src/setuppilot/traductions_lab.h
+2026-12-13 80a45bf SetupPilot : la touche 5 et Echap ferment la fiche affichee toute seule (RC7)
+2026-12-10 b5abd8f MXB Engine & Tyre Damage 3.0 RC5: public source under GPL-3.0
+/* SetupPilot MX (ex MX Setup Lab) - plugin MX Bikes (Windows, .dlo)
+ * Enregistre la télémétrie des suspensions, affiche un panneau en jeu,
+ * écrit un rapport + historique pour comparer les réglages.
+ * Auteur : cross6200
+ */
+
+/* Compilé à l'intérieur de MXB Garage (LAB_EMBEDDED) : les fonctions du jeu
+   sont renommées Lab_* et appelées par casse.cpp, qui garde les vraies. */
+#ifdef LAB_EMBEDDED
+#define EXPORT
+#define Startup      Lab_Startup
+add_library(mxb_casse SHARED
+  src/casse.cpp
+  src/degats.cpp
+  src/degats.h
+  src/embrayage.h
+  src/freins.h
+  src/profil_moteur.h
+  src/traductions.h
+  src/etat_partage.h
+  src/mxb_api.h
+  src/usure.h
+  # SetupPilot MX (analyse des suspensions), compilé en mode intégré
+  src/setuppilot/lab.c
+  src/setuppilot/analysis.c
+  src/setuppilot/stp.c
+)
+target_compile_definitions(mxb_casse PRIVATE LAB_EMBEDDED NOMINMAX)
+set_target_properties(mxb_casse PROPERTIES OUTPUT_NAME "mxb_engine_damage" SUFFIX ".dlo" PREFIX "")
+v3.0-rc5
+(exit 0)
