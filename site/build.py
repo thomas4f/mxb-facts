@@ -87,6 +87,7 @@ CARDS=[  # (card file, tool in registry/tools.json), alphabetical
     ('mxb-studio-1.0.0.yaml', 'mxb-studio'),
     ('mxb-studio-1.0.1.yaml', 'mxb-studio'),
     ('mxb-studio-1.1.0.yaml', 'mxb-studio'),
+    ('mxb-studio-1.1.1.yaml', 'mxb-studio'),
     ('mxb-vitals-1.0.yaml', 'mxb-vitals'),
     ('mxbfix-0.1.8.yaml', 'mxbfix'),
     ('mxbmrp3-1.35.0.yaml', 'mxbmrp3'),
