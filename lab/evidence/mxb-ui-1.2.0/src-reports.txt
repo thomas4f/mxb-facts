@@ -1,0 +1,29 @@
+$ cd "$SRC" && sed -n '1,12p' src/report.h; sed -n '1,8p' src/crash.h; grep -n 'SetUnhandledExceptionFilter' src/crash.h; grep -n 'int crashReports' src/modules/modhost.cpp; grep -n 'report_url' src/htmlui.cpp
+// MXB-UI "Report a problem": Alt+Shift+F everywhere (menus, track, pause menu), or the button on the MXB-UI
+// settings page "Menus". The page (report.js) shows the categories, an optional text and "Show what is sent"; this part builds the
+// report and sends it to report_url (htmlui.ini; default: the report service, services/report-worker - it opens a GitHub issue).
+// Included by htmlui.cpp (uses its helpers: Log, PostJs, JsonStr, U2W, W2U, g_dataDir, g_lastPage, g_userIni, g_theme ...).
+//
+// Anonymized BEFORE anything leaves the PC (and before the preview): the Windows user name and the user folder, the computer name,
+// the game profile name, the own Steam name, the names of the riders of the session, Steam IDs / MX Bikes GUIDs and IP addresses
+// are replaced. Sent: the last 2000 lines of the plugin's log (it never contains chat or field contents), the plugin / game
+// version, edition, theme, Windows version, the page and the names of the open dialogs - no field contents, no state file.
+#pragma once
+#include <string>
+#include <vector>
+// MXB-UI crash reports: when the game crashes, a small note of where it crashed is written; at the next start - only when
+// MXB-UI or MXB TrackTalk took part in the crash - it becomes an anonymous report (report.h: the same anonymizing, the same report
+// service -> a public GitHub issue in dmkrtz/mxb-ui, label "report: crash"). Setting (Features page, config.ini [crash] reports):
+// ask after a crash (default), send automatically, off. Crashes of the game alone (or other plugins) are only logged.
+//
+// The note: exception code, the crashing address and up to 32 frames of the call stack as "module+offset" (module FILE NAMES only,
+// no paths), the game version, the plugins that were loaded, how long the game ran. No memory dump, no registers, no data.
+// With the note the log of that session goes along (the log of the previous start: htmlui.prev.log - htmlui.cpp keeps it).
+99:    s_prev = SetUnhandledExceptionFilter(Filter); s_installed = true;
+106:    LPTOP_LEVEL_EXCEPTION_FILTER cur = SetUnhandledExceptionFilter(Filter);
+112:    LPTOP_LEVEL_EXCEPTION_FILTER cur = SetUnhandledExceptionFilter(s_prev);
+113:    if (cur != Filter) SetUnhandledExceptionFilter(cur);   // (someone came after us: theirs stays)
+680:int crashReports() { const int v = g_cfgIni.empty() ? 0 : GetPrivateProfileIntA("crash", "reports", 0, g_cfgIni.c_str()); return v == 1 || v == 2 ? v : 0; }   // 0 ask, 1 send, 2 off
+210:static std::wstring g_reportUrlCfg;   // htmlui.ini report_url ("Report a problem", report.h)
+412:        { wchar_t rb[1024] = {}; GetPrivateProfileStringW(L"htmlui", L"report_url", L"https://reports.mxb-mods.com/", rb, 1024, ini.c_str()); g_reportUrlCfg = rb; }
+(exit 0)

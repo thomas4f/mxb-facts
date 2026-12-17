@@ -1,0 +1,14 @@
+$ cd "$SRC" && grep -n -A8 '^struct Cfg' src/tracktalk.cpp; grep -n 'srvaddr::Start\|srvaddr::Stop' src/tracktalk.cpp; git log --format='%h %s' -1 e8df16b
+70:struct Cfg {
+71-    int enabled = 0, volume = 100, mic = 100, range = 30, mode = 0, ptt = 'P', muteAll = 0, vad = 50;   // (P and I: free in the game's default controls - V changes the view, F7 shows telemetry)
+72-    int pttPad = 0;                        // push to talk on a controller button instead (XInput button bit, 0 = none)
+73-    int bgTalk = 0;                        // 1: the microphone may send while another program is in front (default: only with the game in front)
+74-    int micMuted = 0, muteKey = 'M', muteMods = 1, mutePad = 0;
+75-    int direct = 0;                        // 1: also peer-to-peer connections (the IP addresses can be visible to each other in the connection data); 0: only through the relay (TURN)
+76-    int filter = 1, echo = 1, agc = 1;     // microphone filters: noise 0 off / 1 normal / 2 strong (+ voice band only), echo cancellation, automatic gain   // own microphone muted (stays until pressed again); the key: Ctrl+M (mods 1 Ctrl, 2 Shift, 4 Alt) or a pad button
+77-    int overlay = 0, overlayKey = 'I';     // card: 0 auto, 1 always, 2 off (the key still opens it)
+78-    int list = 1, listCorner = 0, listSize = 100;   // voice list (who you hear, who speaks, your microphone): on, corner 0 top left / 1 top right / 2 bottom left / 3 bottom right, size %
+696:    if (c.enabled) srvaddr::Start(); else srvaddr::Stop();   // (the sendto watch - the server's address for the room - only while TrackTalk is on)
+810:    srvaddr::Stop();
+e8df16b Off on a new installation, first-start setup window through MXB-UI (1.0.17)
+(exit 0)

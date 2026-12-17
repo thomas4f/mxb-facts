@@ -1,0 +1,40 @@
+$ cd "$SRC" && sed -n '41,61p' core.cpp; sed -n '219,229p' mxbui_plugin_api.h; grep -n 'soft_oal' spatial.h buzz.h | cut -c1-160
+// Another graphics plugin that replaces shadows (ray traced or shadow mapped)?
+static void checkBlocked(){
+    static ULONGLONG next;auto now=GetTickCount64();if(now<next)return;next=now+3000;
+    bool b=false;
+    if(auto g=GetModuleHandleW(L"mxb_graphics.dlo"))
+        if(auto rt=(int(*)())GetProcAddress(g,"MXBGRtActive"))b=rt()!=0;
+    HMODULE mods[512];DWORD bytes=0;
+    if(!b&&EnumProcessModules(GetCurrentProcess(),mods,sizeof mods,&bytes)){
+        for(DWORD i=0;i<bytes/sizeof(HMODULE)&&!b;i++){
+            wchar_t n[MAX_PATH];if(!GetModuleBaseNameW(GetCurrentProcess(),mods[i],n,MAX_PATH))continue;
+            _wcslwr_s(n);if(wcsstr(n,L"overhaul")||wcsstr(n,L"dirtworks"))b=true;
+        }
+    }
+    if(!b){
+        // Graphics Overhaul writes its log at startup of this game process.
+        FILETIME created,x1,x2,x3;WIN32_FILE_ATTRIBUTE_DATA a;
+        if(GetProcessTimes(GetCurrentProcess(),&created,&x1,&x2,&x3)&&
+           GetFileAttributesExW((root.parent_path()/L"overhaul"/L"overhaul.log").c_str(),GetFileExInfoStandard,&a))
+            b=CompareFileTime(&a.ftLastWriteTime,&created)>0;
+    }
+    if(b!=shadow::blocked)fx::note("simple shadow %s\n",b?"off (graphics plugin with own shadows)":"on");
+/* Finds MXB-UI in the game process; if the game has not loaded it yet (plugins load in any order), loads it from the
+   game's plugins folder (the game then uses the same module). NULL = not installed / too old. */
+static inline const MXBUI_Api* MXBUI_Load(void) {
+    HMODULE m = GetModuleHandleA("mxb_htmlui.dlo");
+    if (!m && GetFileAttributesA("plugins\\mxb_htmlui.dlo") != INVALID_FILE_ATTRIBUTES) m = LoadLibraryA("plugins\\mxb_htmlui.dlo");
+    MXBUI_GetApiFn get;
+    const MXBUI_Api* api;
+    if (!m) return NULL;
+    get = (MXBUI_GetApiFn)(void*)GetProcAddress(m, "MXBUI_GetApi");
+    if (!get) return NULL;
+    api = get(MXBUI_API_VERSION);
+spatial.h:19:    auto lib=GetModuleHandleW(L"soft_oal.dll");if(!lib)return;
+spatial.h:50:    if(moving&&context&&context()==owner && GetModuleHandleW(L"soft_oal.dll")){
+spatial.h:61:        auto lib=GetModuleHandleW(L"soft_oal.dll");if(!lib)return;
+spatial.h:73:    if(!context||!set||!get){say("soft_oal not found");return;}
+spatial.h:109:        auto lib=GetModuleHandleW(L"soft_oal.dll");
+buzz.h:200:    auto lib=GetModuleHandleW(L"soft_oal.dll");if(!lib)return g;
+(exit 0)

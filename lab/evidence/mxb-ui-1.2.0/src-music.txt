@@ -1,0 +1,36 @@
+$ cd "$SRC" && sed -n '1,8p' src/modules/musicsrv.cpp; sed -n '1,20p' src/modules/ytedge.cpp; grep -n 'YouTube sign-in\|ytedge.*ignored' src/modules/music.cpp; grep -n 'remote-debugging\|--app=\|inprivate' src/modules/spotify.cpp src/modules/ytedge.cpp | cut -c1-200
+// A small HTTP server on 127.0.0.1:8765 for Spotify (the old UI's port: the redirect URI registered in the user's Spotify
+// app is http://127.0.0.1:8765/api/spotify/callback). Only what Spotify needs, nothing else:
+//   /api/spotify/callback?code&state&error   the browser back from Spotify's sign-in (the PKCE state protects it)
+//   /spotify-player.html?k=KEY                the hidden "MX Bikes" player page (Edge with Widevine, see spotify.cpp)
+//   /api/spotify/token?k=KEY                  its access token        (only with the key - the old UI gave it to anyone)
+//   /api/spotify/device?k=KEY&id|error|log|playing   its reports
+//   /api/spotify/ctl?k=KEY                    volume and fade orders for the page (the old UI's WebSocket "musicFade")
+// KEY: random per game process (kept in an environment variable of the game, so a reloaded core keeps the player page).
+// MXB-UI music module, taken over from the old UI (src/ytedge.cpp, handoff 02 "YouTube"). Change: the DevTools port is
+// not fixed (9233) any more - Edge picks a free one (--remote-debugging-port=0) and writes it into DevToolsActivePort in
+// its profile; read from there (also by a reloaded core). The links played are never logged.
+//
+// YouTube videos that may not be embedded (official music videos, labels): played on
+// youtube.com itself in a hidden Microsoft Edge, controlled over Edge's DevTools protocol.
+//
+// The embedded player in the UI (ui/youtube.js) plays everything it may; on "not allowed to
+// be embedded" it hands the video (and its playlist) over to this. Edge runs with its own
+// profile (mxb_webui_data\edge-youtube) and a DevTools port on 127.0.0.1 only, in a job
+// object (it ends with the game), its window parked off-screen like the Spotify player.
+// A small script on every page of it keeps the volume at 0 until a fade-in (also during
+// ads), skips ads when YouTube allows it, loops a single video and, on YouTube's cookie
+// page, picks "reject all".
+// Private: Edge runs InPrivate (no cookies, history or sign-in are kept - it starts empty every time; Edge's strict tracking
+// prevention applies there) and loads nothing of the ad / tracking addresses in ytedge.h (kBlockedUrls). No YouTube sign-in.
+#include <windows.h>
+#include <winhttp.h>
+
+#include <atomic>
+296:// (no YouTube sign-in any more - YouTube in Edge is always private: the old setting "ytedge" is ignored)
+src/modules/spotify.cpp:552:    std::wstring cmd = L"\"" + exe + L"\" --user-data-dir=\"" + profile + L"\" --app=http://127.0.0.1:" + std::to_wstring(port) +
+src/modules/ytedge.cpp:2:// not fixed (9233) any more - Edge picks a free one (--remote-debugging-port=0) and writes it into DevToolsActivePort in
+src/modules/ytedge.cpp:222:    std::wstring cmd = L"\"" + exe + L"\" --user-data-dir=\"" + widen(g_profile) + L"\" --remote-debugging-port=0 --inprivate" +
+src/modules/ytedge.cpp:223:                       L" --app=about:blank --autoplay-policy=no-user-gesture-required --no-first-run --no-default-browser-check"
+src/modules/ytedge.cpp:264:                // (newer Edge opens "--app=about:blank" as edge://newtab/: that is our tab too, 2026-12-07)
+(exit 0)

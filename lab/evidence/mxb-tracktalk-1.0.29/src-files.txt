@@ -1,0 +1,24 @@
+$ cd "$SRC" && grep -nE 'LOCALAPPDATA|MXBTrackTalk|tracktalk.log|settings.ini|DeleteFile|RemoveDirectory|MoveFileEx' src/*.cpp src/*.h | cut -c1-200 | head -30; grep -rnE 'RegSetValue|RegCreateKey|CreateProcess|ShellExecute|SetWindowsHookEx|SendInput|SetUnhandledExceptionFilter' src || echo 'none of: registry writes, CreateProcess, ShellExecute, SetWindowsHookEx, SendInput, crash handler'
+src/tracktalk.cpp:15://   - Settings: Documents\PiBoSo\MX Bikes\tracktalk\settings.ini (written with all keys on the first start, read again
+src/tracktalk.cpp:45:static std::wstring g_pluginDir, g_dataFolder, g_webDir, g_localDir;   // plugins folder, plugins\mxb_tracktalk_data, its web folder, %LOCALAPPDATA%\MXBTrackTalk
+src/tracktalk.cpp:46:static std::string g_ini;                                               // <save path>\tracktalk\settings.ini
+src/tracktalk.cpp:54:        if (GetFileAttributesExW((g_localDir + L"tracktalk.log").c_str(), GetFileExInfoStandard, &a) && a.nFileSizeHigh == 0 && a.nFileSizeLow > 1024 * 1024)
+src/tracktalk.cpp:55:            MoveFileExW((g_localDir + L"tracktalk.log").c_str(), (g_localDir + L"tracktalk.old.log").c_str(), MOVEFILE_REPLACE_EXISTING);
+src/tracktalk.cpp:57:    FILE* f = _wfopen((g_localDir + L"tracktalk.log").c_str(), L"a");
+src/tracktalk.cpp:227:static std::atomic<bool> g_setup{false};   // the first-start setup page is open (settings.ini setup_done=0)
+src/tracktalk.cpp:701:    static ULONGLONG nextIni = 0; static FILETIME iniTime = {};   // settings.ini changed by hand (players without MXB-UI): read again
+src/tracktalk.cpp:739:    WNDCLASSW wc = {}; wc.lpfnWndProc = WndProc; wc.hInstance = g_self; wc.lpszClassName = L"MXBTrackTalkHost"; RegisterClassW(&wc);
+src/tracktalk.cpp:784:    if (SUCCEEDED(SHGetKnownFolderPath(FOLDERID_LocalAppData, 0, nullptr, &la))) { g_localDir = std::wstring(la) + L"\\MXBTrackTalk\\"; CoTaskMemFree(la); }
+src/tracktalk.cpp:788:    g_ini = sp + "tracktalk\\settings.ini";
+src/ttloader.cpp:4://    private copy of it (%LOCALAPPDATA%\MXBTrackTalk\core\), so an update can replace the file while the game runs.
+src/ttloader.cpp:33:    FILE* f = _wfopen((g_localDir + L"tracktalk.log").c_str(), L"a"); if (!f) return;
+src/ttloader.cpp:78:    if (!m) { LogL("core: could not load (%lu)", GetLastError()); DeleteFileW(copy.c_str()); return false; }
+src/ttloader.cpp:85:    if (!ok) { LogL("core: not a TrackTalk core (functions missing)"); FreeLibrary(m); DeleteFileW(copy.c_str()); return false; }
+src/ttloader.cpp:135:    do { DeleteFileW((g_copyDir + fd.cFileName).c_str()); } while (FindNextFileW(h, &fd));
+src/ttloader.cpp:155:    if (SUCCEEDED(SHGetKnownFolderPath(FOLDERID_LocalAppData, 0, nullptr, &la))) { g_localDir = std::wstring(la) + L"\\MXBTrackTalk\\"; CoTaskMemFree(la); }
+src/mxbui_plugin_api.h:52: *   "status": "Saved to mxbmrp3_settings.ini"    // optional one-line status (bottom)
+src/mxbui_plugin_api.h:213:     MXBUI_UserDir: <savePath>\<name>\                  what the player changes (settings.ini, profiles, logs ...);
+src/mxbui_plugin_api.h:214:                    MXB-UI: <savePath>\mxb-ui\settings.ini. savePath = what the game passed to your Startup()
+src/overlay.h:129:    if (g_pinned && !g_ui) { k.hint2 = "Settings: tracktalk\\settings.ini"; k.hint3 = "or get MXB-UI: settings in the game"; }
+none of: registry writes, CreateProcess, ShellExecute, SetWindowsHookEx, SendInput, crash handler
+(exit 0)

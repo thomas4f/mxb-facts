@@ -1,0 +1,33 @@
+$ cd "$SRC" && sed -n '1,12p' src/betterchat.h; sed -n '1,6p' src/sigs.h; sed -n '1,13p' src/gameassets.h
+// MXB-UI module "Better chat": chat lines with the rider's Steam avatar and Steam name; a click on the name opens
+// the Steam profile in the Steam overlay. Included by htmlui.cpp (uses its helpers: rd, g_base, G, PostJs, Log, U2W, JsonStr).
+//
+// Riders with a Steam ID: the player (Steam tells the own ID) and the MXB-UI riders who show themselves through Online Services -
+// each of them sends only his own ID (online.h). The game gives no other riders' IDs, and none are searched for in its memory
+// (a test as a spectator on a full server, 2026-12-12: nothing found - the search was removed). Names and race numbers come
+// from the plugin API (the event's entries); nothing of this is sent anywhere.
+// Steam: steam_api64.dll of the game (SteamClient017 / SteamFriends015 / SteamUtils009, flat API) - name, avatar (64x64 RGBA),
+// overlay profile. Without Steam (standalone edition) the chat shows the plain lines.
+#pragma once
+#include <string>
+#include <vector>
+// Version-independent address resolution via byte patterns (signatures).
+// Finds functions, their call sites, global data (from RIP-relative accesses
+// in the code) and structure offsets (from immediates in the code). This makes the plugin work with
+// Standalone, Steam (SteamStub: .text is decrypted at runtime) and future updates,
+// as long as PiBoSo does not fundamentally rework these functions. Every signature must match EXACTLY ONCE.
+// Derivation of the patterns: Documentation\MXBIKES-HTMLUI-ANALYSIS.md (Standalone beta21g).
+// gameassets.h - the game's own UI graphics, fonts and texts for the HTML pages, made on the player's PC from the
+// player's own ui.pkz (they are PiBoSo's: MXB-UI does not ship them). Included by htmlui.cpp (Log, W2U).
+// A decision, not a necessity: anyone can open these files in their own game, but we do not redistribute them - so the plugin
+// writes them on the player's PC. (A side effect: writing files is what a single antivirus heuristic on VirusTotal reported as
+// "BehavesLike...Dropper" for mxbui_core.dll - documented on the Privacy & Safety page and in the MXB Facts notes.)
+//
+// <web>\img\ui\<name>.png        every ui\*.tga of ui.pkz (but the splash screens)
+// <web>\img\fonts\<name>.png     glyph atlas of a game font (white, alpha from the .fnt)
+// <web>\img\fonts\<name>.json    its metrics: size, atlas w/h, glyphs[code] = [left, width, right, x1, x2, y1, y2]
+// <web>\img\fonts\<name>.otf     the same font as outlines (traced from the atlas): the browser draws it sharp at any size
+// <web>\img\strings-<lang>.json  the language texts (ui.pkz, then loose ui\*.str in the game folder, which the game prefers)
+// <web>\img\source.txt           what they were made from: made again when ui.pkz or a loose .str file changes
+//
+(exit 0)

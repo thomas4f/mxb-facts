@@ -1,0 +1,55 @@
+$ cd "$SRC" && grep -n -A12 'the room: POST /api/voice/join' src/tracktalk.cpp | cut -c1-260; grep -n 'ICE\|wss://\|stun:\|turn:\|iceTransportPolicy\|relay\|direct' web/voice.js src/tracktalk.cpp | cut -c1-240 | head -40
+481:// ---------------------------------------------------------------- the room: POST /api/voice/join (always our own - MXB-UI has no part in it)
+482-static std::mutex g_tokMx; static std::string g_tok, g_tokKey; static long long g_tokExp = 0; static std::atomic<int> g_joinBusy{0};
+483-static ULONGLONG g_joinNext = 0;
+484-static std::mutex g_joinedMx; static std::string g_joinedHost;   // the API that gave us a room (empty: in none) - for the leave below
+485-static std::string JsonEsc(const std::string& s) { std::string o = "\""; for (unsigned char c : s) { if (c == '"' || c == '\\') { o += '\\'; o += (char)c; } else if (c < 0x20) { char t[8]; snprintf(t, sizeof t, "\\u%04x", c); o += t; } else o += (char)c; }
+486-struct JoinJob { std::string host, body, key; };
+487-static DWORD WINAPI JoinWorker(void* p) {
+488-    JoinJob* j = (JoinJob*)p; int status = 0; std::string answer;
+489-    HINTERNET s = WinHttpOpen(L"MXB-TrackTalk/" PV_VERSION_W, WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
+490-    HINTERNET c = s ? WinHttpConnect(s, U2W(j->host).c_str(), INTERNET_DEFAULT_HTTPS_PORT, 0) : nullptr;
+491-    HINTERNET r = c ? WinHttpOpenRequest(c, L"POST", L"/api/voice/join", nullptr, WINHTTP_NO_REFERER, WINHTTP_DEFAULT_ACCEPT_TYPES, WINHTTP_FLAG_SECURE) : nullptr;
+492-    if (r) {
+493-        WinHttpSetTimeouts(r, 5000, 8000, 10000, 10000);
+web/voice.js:2: * In:  {"type":"tick", cfg:{enabled,volume,mic,range,mode,muteAll,vad,server,direct,idle (not riding: muted + nothing heard)}, ptt, inEvent, room:{token,exp}|null,
+web/voice.js:4: * Out: {"type":"status","text":...,"peers":n,"relay":m}, {"type":"log","text":...}.
+web/voice.js:5: * Connections: through the voice service's relay (TURN) only - nobody sees your IP address - unless cfg.direct (the setting "Direct
+web/voice.js:6: * connections"): then also directly, which shows your IP address to the riders you talk to. Both kinds talk to each other: a rider
+web/voice.js:7: * with direct connections also has the relay, and a relay-only rider's relay reaches him.
+web/voice.js:21:  function status(t) { var n = Object.keys(peers).filter(function (k) { return peers[k].connected; }).length, r = Math.min(quality.relay, n);
+web/voice.js:23:    if (k !== lastStatus) { lastStatus = k; post({ type: "status", text: t, peers: n, relay: r, rtt: qNow.rtt, loss: Math.round(qNow.loss) }); } }
+web/voice.js:25:  var ICE = [{ urls: "stun:stun.cloudflare.com:3478" }];   // (default - the voice service sends its list in "welcome": STUN and TURN)
+web/voice.js:26:  var direct = false;   // cfg.direct: direct connections allowed (else relay only - the policy of every new link)
+web/voice.js:27:  function hasTurn() { return ICE.some(function (x) { return [].concat(x.urls || []).some(function (u) { return /^turns?:/i.test(String(u)); }); }); }
+web/voice.js:206:    if (m.type === "welcome") { if (Array.isArray(m.ice) && m.ice.length) { ICE = m.ice; log("ice: " + m.ice.length + " server group(s)" + (hasTurn() ? " incl. TURN" : "") + ", " + (direct ? "direct connections allowed" : "
+web/voice.js:207:      if (!direct && !hasTurn()) log("relay only, but the voice service sent no relay (TURN) server - no link can start");
+web/voice.js:219:    var p = { num: num, pc: new RTCPeerConnection({ iceServers: ICE, iceTransportPolicy: direct ? "all" : "relay" }), connected: false, micAdded: false, el: null, src: null,
+web/voice.js:228:      if (p.pc.connectionState === "failed") {   // (e.g. a strict NAT without a relay): the list shows "no connection"; the
+web/voice.js:242:    if (caller) { p.tx = p.pc.addTransceiver("audio", { direction: "sendrecv" }); addMic(p); }   // (the called side takes the transceiver of the offer)
+web/voice.js:254:  var statLast = "", statAt = 0, quality = { rtt: 0, loss: 0, relay: 0 }, qualityAt = 0;
+web/voice.js:255:  // usage of the relays (the voice service's admin view adds it up per month - the Cloudflare TURN allowance): bytes through OUR OWN
+web/voice.js:256:  // relay only (the other side reports its own), split Cloudflare / the service's own TURN, and link time relayed / direct. Sent as
+web/voice.js:264:    var rtt = [], lost = 0, got = 0, relay = 0;
+web/voice.js:282:        var relayed = (lc && lc.candidateType === "relay") || (rc && rc.candidateType === "relay");
+web/voice.js:283:        if (relayed) relay++;
+web/voice.js:284:        if (el > 0) { if (relayed) usage.rs += el; else usage.ds += el; }
+web/voice.js:285:        if (pair && lc && lc.candidateType === "relay") {   // our own allocation: what went through it since the last sample
+web/voice.js:293:                  loss: got + lost ? Math.round(1000 * lost / (got + lost)) / 10 : 0, relay: relay };
+web/voice.js:303:              links: links, rtt: quality.rtt, loss: quality.loss, relay: quality.relay, direct: direct ? 1 : 0, filter: cfg.filter | 0 }, j = JSON.stringify(m);
+web/voice.js:310:  // our microphone state to the peers (signalling relay, {st:{mic}}): their voice list shows "microphone off"
+web/voice.js:324:        if (d.sdp.type === "offer" && !p.tx) { p.tx = p.pc.getTransceivers()[0]; if (p.tx) { p.tx.direction = "sendrecv"; addMic(p); } }
+web/voice.js:341:  // speed and direction (at most MAX_EXTRA_MS of it), then he is gone. The game's positions come ten times a second.
+web/voice.js:518:    if (!!cfg.direct !== direct) {   // the setting changed: every link again with the new policy
+web/voice.js:519:      direct = !!cfg.direct; log("connections: " + (direct ? "direct allowed" : "relay only"));
+src/tracktalk.cpp:4:// Talk to the riders near you on the same multiplayer server: the closer, the louder, from the direction they are in.
+src/tracktalk.cpp:13://     encrypted; through a relay (TURN) unless the rider allows direct connections), 3D sound with Web Audio. The signalling service only
+src/tracktalk.cpp:75:    int direct = 0;                        // 1: also peer-to-peer connections (the IP addresses can be visible to each other in the connection data); 0: only through the relay (TURN)
+src/tracktalk.cpp:80:    std::string server = "wss://voice.mxb-mods.com/ws";   // signalling service (mxb-mods.com)
+src/tracktalk.cpp:92:    g_cfg.direct = IniInt("direct", d.direct) ? 1 : 0;
+src/tracktalk.cpp:118:          "; direct: 0 = voice through the voice service's relay - the other riders do not see your IP address (default); 1 = also\n"
+src/tracktalk.cpp:125:    fprintf(f, "ptt_pad=%d\nmic_device=\nmute_key=%d\nmute_mods=%d\nmute_pad=%d\nmic_muted=%d\nfilter=%d\necho=%d\nagc=%d\ntalk_unfocused=%d\ndirect=%d\nsetup_done=0\n",
+src/tracktalk.cpp:126:            d.pttPad, d.muteKey, d.muteMods, d.mutePad, d.micMuted, d.filter, d.echo, d.agc, d.bgTalk, d.direct);
+src/tracktalk.cpp:226:static std::mutex g_stMx; static std::string g_status = "Starting ..."; static int g_peers = 0, g_relayed = 0, g_rtt = 0, g_loss = 0;
+src/tracktalk.cpp:231:    std::string st; int peers, relayed, rtt, loss; { std::lock_guard<std::mutex> g(g_stMx); st = g_status; peers = g_peers; relayed = g_relayed; rtt = g_rtt; loss = g_loss; }
+(exit 0)
