@@ -36,8 +36,8 @@ header:
     imports and text were listed (`objdump -p`, `strings`). Every command is in `lab/evidence/mxb-tracktalk-1.0.29/run.sh`.
     Under Wine 11.23 in a bubblewrap sandbox with no network (`lab/sandbox.sh`), with Mesa's software OpenGL and no WebView2
     runtime, not Windows on a real GPU: the bare MX Bikes demo (beta21g) as baseline, then a 60 s ride with TrackTalk alone in
-    `plugins`, pressing I and P (`lab/real-game/`). Its installer was unpacked with 7-Zip, not run. VirusTotal: not looked up
-    from this session (no connection to it); nothing uploaded.
+    `plugins`, pressing I and P (`lab/real-game/`). Its installer was unpacked with 7-Zip, not run. VirusTotal: hash lookups
+    on 17 Dec 2026 in the lookup workflow (P1), which uploaded the downloads it had no record of.
 files:
   - name: mxb-tracktalk-1.0.29.zip
     sha256: 3c5f74f4ed4dd163df93b82ca4bdeab8d40952b12d5fc9e496a806b08d88bf15
@@ -75,7 +75,7 @@ files_note: >-
   Its data folder also holds the sound page (`web/voice.html`, `web/voice.js`), its translations (`lang`) and licences; the
   update zip, its installer and MXB-UI 1.2.0's installer hold the same program files. Every file and its SHA-256 is in `lab/evidence/mxb-tracktalk-1.0.29/files.txt`.
 key:
-  K1: 'No malware found. Its source was read and the release rebuilt from it.'
+  K1: 'No malware found. Its source was read and the release rebuilt from it; 1 of 68 engines flagged the installer.'
   K2: 'No. Only MXB-UI updates it, after asking, from its own signed channel; it has no updater of its own.'
   K3: 'No. It writes only its own folders; its installer adds MXB-UI or Runtime Fixes only if you tick them.'
   K4: 'Not by default. Switched on, on a server your Steam ID, rider name and server go to servers.mxb-mods.com, and your voice through the voice service''s relay to the riders you talk with.'
@@ -139,9 +139,16 @@ sections:
             questions: [G2, G11]
 answers:
   P1:
-    verdict: Not checked
-    text: The VirusTotal lookup hasn't run for this card yet; this session has no connection to VirusTotal.
-    evidence: '`lab/evidence/mxb-tracktalk-1.0.29/files.txt`.'
+    verdict: Partly
+    mark: note
+    text: >-
+      1 of 68 engines flagged `MXB-TrackTalk-Setup.exe` (APEX); 0 flagged `mxb-tracktalk-1.0.29.zip` (of 67),
+      `SHA256SUMS.txt` (60), `tracktalk-update-1.0.29.zip` (65), `tracktalk-update.json` (47), `tracktalk-update.json.sig`
+      (51), `mxb_tracktalk.dlo` (63), `tracktalk_core.dll` (68) or `WebView2Loader.dll` (67), on the hash lookup of 17 Dec
+      2026. `SHA256SUMS.txt`, `tracktalk-update.json` and `tracktalk-update.json.sig` weren't on VirusTotal and were
+      uploaded that day.
+    evidence: >-
+      [MXB-TrackTalk-Setup.exe](https://www.virustotal.com/gui/file/c16d9258901fd8ad1c485b5c185736dfc6a091eb9c690959a2432b6aeaa35669), [mxb-tracktalk-1.0.29.zip](https://www.virustotal.com/gui/file/3c5f74f4ed4dd163df93b82ca4bdeab8d40952b12d5fc9e496a806b08d88bf15), [SHA256SUMS.txt](https://www.virustotal.com/gui/file/3e5ebc99c21b9f9cdc9da8a3b342650fc8f91904b2735da90e4dcbf650ef3543), [tracktalk-update-1.0.29.zip](https://www.virustotal.com/gui/file/38dc6c096e6f62c11d673798e23f6dd3f288d68e9d21ff04f8ef41eaa6e7db7e), [tracktalk-update.json](https://www.virustotal.com/gui/file/67d0b5df915ed684e68eb3fad541b869f99a7fb7eab04272ecc58298e8c001b1), [tracktalk-update.json.sig](https://www.virustotal.com/gui/file/c241db1c874d045af169ebec6d468f4781b6733041777a08dff80ddb8710fb3e), [mxb_tracktalk.dlo](https://www.virustotal.com/gui/file/d05d255ce02c522b8120692c91fcd49bd3978f6af152d17b38da09373a0c605e), [tracktalk_core.dll](https://www.virustotal.com/gui/file/ac5c1bc797eb97a1f52618aefe1b2355e95b1dfa2236d57d39668e3c30a30dc3), [WebView2Loader.dll](https://www.virustotal.com/gui/file/37996d81f0f3a13e93549f74f722fce25d70b00e93e4a470c34b75d7231bfd1d).
   P2:
     verdict: 'No'
     mark: good
