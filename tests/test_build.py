@@ -10,6 +10,7 @@ import json
 import os
 import re
 import sys
+import urllib.error
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
@@ -198,6 +199,17 @@ check('a place that fails beside one that was read does not fail the run', relea
       [('a', 'https://a.example/dl', 'a (dl): 403'), ('b', 'github', 'b (github): 404')], {'a'}) == ['b (github): 404'])
 check('a mods-site page that fails always fails the run', releases_fetch.blocking_failures(
       [('a', 'mxb-mods', 'a (mxb-mods): 403')], {'a'}) == ['a (mxb-mods): 403'])
+# A post the site took down (made private: 401, deleted: 404/410) and that its listing lacks too is gone, and no longer
+# stops the daily inventory (post 5737, 17 Dec 2026); a bot check's 403, or a post still listed, still fails it.
+import mods_changes
+def _http(code):
+    return urllib.error.HTTPError('https://mxb-mods.com/wp-json/wp/v2/posts/5', code, 'x', {}, None)
+_lst = {'posts': {7: {}}}
+check('a post that answers 401 and is not listed is gone', mods_changes.post_gone(_http(401), _lst, 5))
+check('a deleted post (404, 410) is gone', mods_changes.post_gone(_http(404), _lst, 5) and mods_changes.post_gone(_http(410), _lst, 5))
+check('a 403 is not taken as gone', not mods_changes.post_gone(_http(403), _lst, 5))
+check('a post the listing still has is not gone', not mods_changes.post_gone(_http(401), _lst, 7))
+check('a network error is not taken as gone', not mods_changes.post_gone(OSError('reset'), _lst, 5))
 
 # A re-check issue the inventory opened is closed once its release no longer needs a card (issue #61), also while a
 # newer release of the same tool is still behind (issue #145); a person's request never is.

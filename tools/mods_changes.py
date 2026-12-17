@@ -24,7 +24,7 @@ Dec 2026). tools/releases_fetch.py reads those links again every day straight fr
 With MODS_FULL=1 in the environment, every post is read in full, as before (the workflow's "full" input).
 Requests here are GET only, one at a time, a second apart, with the inventory's User-Agent, after robots.txt.
 """
-import datetime, json, os, time, urllib.parse, urllib.request, urllib.robotparser
+import datetime, json, os, time, urllib.error, urllib.parse, urllib.request, urllib.robotparser
 
 SITES = {'mxb-mods': 'https://mxb-mods.com', 'gpb-mods': 'https://gpb-mods.com'}  # registry key: site
 UA = 'mxb-facts-fetch/1.0'
@@ -107,6 +107,13 @@ def stamp(key, reg, lst, pid, urls=()):
     files = sorted(set(own) | {(u, lst['by_url'][u]) for u in urls if u in lst['by_url']})
     return {'modified': p['modified_gmt'], 'files': len(files), 'files_modified': max((t for _u, t in files), default=None),
             'tied_by': sorted(tied_posts(key, reg).get(pid, []))}
+
+
+def post_gone(x, lst, pid):
+    """Whether error x, from reading post pid, means the site no longer shows the post: it answered 401 (made private or
+    a draft), 404 or 410 (deleted), and the listing (lst) lacks the post too. Any other refusal (a bot check's 403, a
+    server error) is not taken as gone, so it still fails the run."""
+    return isinstance(x, urllib.error.HTTPError) and x.code in (401, 404, 410) and pid not in lst['posts']
 
 
 def full():
