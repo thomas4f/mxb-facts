@@ -1,0 +1,37 @@
+$ cd "$SRC" && grep -n 'GetModuleHandleW(nullptr)' *.h *.cpp | cut -c1-200; sed -n '61,66p' drone.h; sed -n '12,26p' hud.h; sed -n '1,4p' hwwatch.h; grep -n 'hwwatch.flag' hwwatch.h | head -3
+camhook.h:38:    site=(BYTE*)GetModuleHandleW(nullptr)+RVA;
+drone.h:63:    {int& savedMode=H->persist->savedMode;auto mode=(int*)((BYTE*)GetModuleHandleW(nullptr)+0x3df798);
+hud.h:15:    const char* base=(const char*)GetModuleHandleW(nullptr)+0x599044;
+hwwatch.h:60:        auto exe=uintptr_t(GetModuleHandleW(nullptr));
+hwwatch.h:72:        auto exe=uintptr_t(GetModuleHandleW(nullptr));
+spatial.h:96:    {float* lp=(float*)((char*)GetModuleHandleW(nullptr)+0x399608);DWORD o;
+loader.cpp:181:    auto base=(BYTE*)GetModuleHandleW(nullptr);
+    // Camera mode exe+0x3df798: 0 static onboard, 1 helmet, 2 external.
+    // Onboard modes skip body, helmet, swingarm, chain and rear wheel, so force external.
+    {int& savedMode=H->persist->savedMode;auto mode=(int*)((BYTE*)GetModuleHandleW(nullptr)+0x3df798);
+     if(on&&savedMode<0&&*mode>=0&&*mode<=2){savedMode=*mode;*mode=2;fx::note("drone camera mode %d -> 2\n",savedMode);}
+     else if(!on&&savedMode>=0){*mode=savedMode;fx::note("drone camera mode restored %d\n",savedMode);savedMode=-1;}}
+    if(!on){fovmem::restore();spatial::restore();H->camera->override_=false;}
+// Ping of a player from the game's own client table (read only): 50 entries of
+// 0x2E0 bytes at exe+0x599044 - state, client id, ping (ms), name at +0x14.
+static int pingScan(const char* want){   // no C++ objects here: SEH guard around the raw reads
+    const char* base=(const char*)GetModuleHandleW(nullptr)+0x599044;
+    __try{
+        for(int i=0;i<50;i++){const char* e=base+i*0x2E0;
+            if(*(const int*)e<1)continue;
+            char nm[33]={};memcpy(nm,e+0x14,32);
+            int n=(int)strlen(nm);while(n>0&&nm[n-1]==' ')nm[--n]=0;
+            const char* s=nm;while(*s==' ')s++;
+            if(!strcmp(s,want))return *(const int*)(e+8);}
+    }__except(1){}
+    return -1;
+}
+static int pingOf(int raceId){
+#pragma once
+// Developer tool: hwwatch.flag in plugins/mxb_fpvdrone ("exe+<hex>") logs the code that
+// reads/writes that address for 3 s (debug registers on all threads), then removes itself.
+// Developer: hardware watchpoint (hwwatch.flag) on the race camera position.
+2:// Developer tool: hwwatch.flag in plugins/mxb_fpvdrone ("exe+<hex>") logs the code that
+4:// Developer: hardware watchpoint (hwwatch.flag) on the race camera position.
+55:    bool flag=GetFileAttributesW((root/L"hwwatch.flag").c_str())!=INVALID_FILE_ATTRIBUTES;
+(exit 0)

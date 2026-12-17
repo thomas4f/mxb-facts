@@ -1,0 +1,455 @@
+tool: MXB TrackTalk
+version: 1.0.29
+asked: v10
+summary: >-
+  A source-available MX Bikes plugin for voice chat with the riders near you on a server, louder the closer they are. It is
+  off on a new installation; switched on, it sends your Steam ID, rider name and server to servers.mxb-mods.com to join the
+  server's voice room, then talks to the other riders through the voice service's relay (directly only if you allow it). It
+  ships on its own GitHub release (zip and installer), linked from its mxb-mods.com page, and as an option of MXB-UI's installer, and MXB-UI updates it after
+  asking, from its own signed channel. Its program files rebuild byte for byte from its source.
+header:
+  What it is: >-
+    A plugin for MX Bikes: a small loader, `plugins\mxb_tracktalk.dlo`, that runs the core,
+    `plugins\mxb_tracktalk_data\tracktalk_core.dll`, which plays the voice chat in a hidden WebView2 page (WebRTC between the
+    players, with 3D sound). It works with or without MXB-UI; its settings are in
+    `Documents\PiBoSo\MX Bikes\tracktalk\settings.ini` and, with MXB-UI, on its settings page (F8). The I key opens its card
+    while riding.
+  In one line: Plugin for proximity voice chat with the riders near you on a server
+  Category: Social
+  Author: dmkrtz (GitHub [dmkrtz](https://github.com/dmkrtz), the name in its licence)
+  Game: MX Bikes
+  mxb-mods.com: '[MXB TrackTalk – proximity voice chat](https://mxb-mods.com/mxb-tracktalk-proximity-voice-chat/), published 17 Dec 2026'
+  Homepage: '[dmkrtz.github.io/mxb-ui/tracktalk.html](https://dmkrtz.github.io/mxb-ui/tracktalk.html)'
+  GitHub: '[dmkrtz/mxb-tracktalk](https://github.com/dmkrtz/mxb-tracktalk)'
+  Version analysed: >-
+    1.0.29, its GitHub release v1.0.29 of 17 Dec 2026 (`mxb-tracktalk-1.0.29.zip` and `MXB-TrackTalk-Setup.exe`). The same
+    program files are in MXB-UI 1.2.0's installer and in its signed update (`tracktalk-update-1.0.29.zip`, on its own GitHub
+    release "updates").
+  Source commit: '[1c50b8d65716c45cce0acbad020b2ed88c358476](https://github.com/dmkrtz/mxb-tracktalk/tree/1c50b8d65716c45cce0acbad020b2ed88c358476) (the commit tag v1.0.29 points at; MXB-UI v1.2.0''s submodule voice/ is the next commit, 7370ce3c, which changes only docs/TRACKTALK.md)'
+  Analysed on: 17 Dec 2026
+  Tested in: 'MX Bikes beta21g (demo), installer SHA-256 `757d0c5ebfcbfe0d1a82784df93d93760d86a7f5ab6181662e698a81b20c4972`'
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-5`, low effort, from the published prompt (prompts/analyse-tool.md), in a
+    Claude Code cloud session rather than the "Analyse a tool" workflow. Its licence (section 1) allows analysis by any means,
+    so the source was read at the commit, its two program files were rebuilt with MXB-UI's build (winlibs GCC 16.2.0 UCRT
+    posix-seh r3, run under Wine) and matched the release byte for byte (`lab/evidence/mxb-ui-1.2.0/rebuild.txt`), and the
+    imports and text were listed (`objdump -p`, `strings`). Every command is in `lab/evidence/mxb-tracktalk-1.0.29/run.sh`.
+    Under Wine 11.23 in a bubblewrap sandbox with no network (`lab/sandbox.sh`), with Mesa's software OpenGL and no WebView2
+    runtime, not Windows on a real GPU: the bare MX Bikes demo (beta21g) as baseline, then a 60 s ride with TrackTalk alone in
+    `plugins`, pressing I and P (`lab/real-game/`). Its installer was unpacked with 7-Zip, not run. VirusTotal: hash lookups
+    on 17 Dec 2026 in the lookup workflow (P1), which uploaded the downloads it had no record of.
+files:
+  - name: mxb-tracktalk-1.0.29.zip
+    sha256: 3c5f74f4ed4dd163df93b82ca4bdeab8d40952b12d5fc9e496a806b08d88bf15
+    note: The zip of its GitHub release v1.0.29.
+  - name: MXB-TrackTalk-Setup.exe
+    sha256: c16d9258901fd8ad1c485b5c185736dfc6a091eb9c690959a2432b6aeaa35669
+    note: >-
+      The installer of its GitHub release v1.0.29 (NSIS, not code-signed): MXB-UI's installer script built for TrackTalk,
+      offering MXB-UI 1.2.0 and MXB Runtime Fixes as unticked options; its TrackTalk files are the zip's byte for byte.
+  - name: SHA256SUMS.txt
+    sha256: 3e5ebc99c21b9f9cdc9da8a3b342650fc8f91904b2735da90e4dcbf650ef3543
+    note: The release's list of the zip's and the installer's SHA-256.
+  - name: tracktalk-update-1.0.29.zip
+    sha256: 38dc6c096e6f62c11d673798e23f6dd3f288d68e9d21ff04f8ef41eaa6e7db7e
+    note: Its signed update, which MXB-UI offers; its SHA-256 is in the signed `tracktalk-update.json`.
+  - name: tracktalk-update.json
+    sha256: 67d0b5df915ed684e68eb3fad541b869f99a7fb7eab04272ecc58298e8c001b1
+    note: The update's description, on its GitHub release "updates".
+  - name: tracktalk-update.json.sig
+    sha256: c241db1c874d045af169ebec6d468f4781b6733041777a08dff80ddb8710fb3e
+    note: Its ECDSA P-256 signature, valid for the key in its source (`lab/evidence/mxb-tracktalk-1.0.29/update-sig.txt`).
+  - name: plugins/mxb_tracktalk.dlo
+    inside: mxb-tracktalk-1.0.29.zip
+    sha256: d05d255ce02c522b8120692c91fcd49bd3978f6af152d17b38da09373a0c605e
+    note: The loader the game loads (64-bit DLL, not code-signed).
+  - name: plugins/mxb_tracktalk_data/tracktalk_core.dll
+    inside: mxb-tracktalk-1.0.29.zip
+    sha256: ac5c1bc797eb97a1f52618aefe1b2355e95b1dfa2236d57d39668e3c30a30dc3
+    note: The core (64-bit DLL, not code-signed).
+  - name: plugins/mxb_tracktalk_data/WebView2Loader.dll
+    inside: mxb-tracktalk-1.0.29.zip
+    sha256: 37996d81f0f3a13e93549f74f722fce25d70b00e93e4a470c34b75d7231bfd1d
+    note: Microsoft's WebView2 loader, the interface to Windows' WebView2 runtime.
+files_note: >-
+  Its data folder also holds the sound page (`web/voice.html`, `web/voice.js`), its translations (`lang`) and licences; the
+  update zip, its installer and MXB-UI 1.2.0's installer hold the same program files. Every file and its SHA-256 is in `lab/evidence/mxb-tracktalk-1.0.29/files.txt`.
+key:
+  K1: 'No malware found. Its source was read and the release rebuilt from it; 1 of 68 engines flagged the installer.'
+  K2: 'No. Only MXB-UI updates it, after asking, from its own signed channel; it has no updater of its own.'
+  K3: 'No. It writes only its own folders; its installer adds MXB-UI or Runtime Fixes only if you tick them.'
+  K4: 'Not by default. Switched on, on a server your Steam ID, rider name and server go to servers.mxb-mods.com, and your voice through the voice service''s relay to the riders you talk with.'
+  K5: 'Not by default. Switched on, it reads where the game sends its packets, passing them on unchanged; nothing in the game changes.'
+  K6: 'No. It opens no one else''s content.'
+  K7: 'Yes. The source is public under a source-available licence, and the release rebuilds from it byte for byte.'
+  K8: 'Yes, as far as checked.'
+  K9: 'Yes. Not code-signed, but rebuilt from its source byte for byte, and its updates are signed.'
+  K10: 'No. Its servers are run by its author; nothing goes to advertisers.'
+areas:
+  Your PC and files: >-
+    Unsigned files, rebuilt from the source byte for byte; updated only through MXB-UI, after asking, with its own signed
+    update; writes only its own folders, and its installer adds MXB-UI or Runtime Fixes only if you tick them.
+  Your data: >-
+    Off until you switch it on; then on a server it sends your Steam ID, name and server to servers.mxb-mods.com for the voice
+    room, and the other riders' voices reach it through the voice service's relay (directly only if you allow it).
+  Your game: Switched on, reads where the game sends its packets through one import slot, passing them on unchanged; acts on keys only with the game in front.
+  Creators' content: Opens no one else's content; credits the fonts, icons and code it ships.
+  Transparency: Source public at the tag and rebuilt byte for byte; its own build workflow keeps no public release; a source-available licence, not an open-source one.
+  Money: Free; no donation link.
+sections:
+  - title: Your PC and files
+    blocks: []
+  - title: Your data
+    blocks: []
+  - title: Your game
+    blocks: []
+  - title: Creators' content
+    blocks: []
+  - title: Transparency
+    blocks: []
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: '"Positions are never sent." (README)'
+            Verdict: Matches
+            answers: [D2]
+            Evidence: >-
+              The room request carries no positions, and the sound page sends only its join, connection offers and its own
+              microphone and range state (`lab/evidence/mxb-tracktalk-1.0.29/src-join.txt`, `lab/evidence/mxb-tracktalk-1.0.29/src-about.txt`).
+          - Claim: '"Private by default - voice goes from rider to rider, end-to-end encrypted, through a relay [...]: the other riders do not see your IP address." (README)'
+            Verdict: Matches
+            answers: [D5]
+            Evidence: >-
+              Every link starts with the relay-only policy unless the setting `direct` (off by default) is on, the voice
+              service sends the relay (TURN) servers, and the signalling service only introduces the riders ([voice.js lines 5-7](https://github.com/dmkrtz/mxb-tracktalk/blob/1c50b8d65716c45cce0acbad020b2ed88c358476/web/voice.js#L5-L7), [voice.js line 219](https://github.com/dmkrtz/mxb-tracktalk/blob/1c50b8d65716c45cce0acbad020b2ed88c358476/web/voice.js#L219), [tracktalk.cpp lines 1-16](https://github.com/dmkrtz/mxb-tracktalk/blob/1c50b8d65716c45cce0acbad020b2ed88c358476/src/tracktalk.cpp#L1-L16),
+              `lab/evidence/mxb-tracktalk-1.0.29/src-join.txt`).
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              Wine has no WebView2 runtime, so the sound engine didn't start in the ride, and the demo has no online play: no
+              room was joined and no voice was sent; what it does once switched on comes from the source.
+            questions: [D1, D2, D3, D5, G3]
+          - text: >-
+              The ride was under Wine with software OpenGL (Mesa llvmpipe), offline, without MXB-UI, not Windows on a real GPU.
+              The installer was unpacked, not run: what it writes and asks comes from its script.
+            questions: [G2, G11]
+answers:
+  P1:
+    verdict: Partly
+    mark: note
+    text: >-
+      1 of 68 engines flagged `MXB-TrackTalk-Setup.exe` (APEX); 0 flagged `mxb-tracktalk-1.0.29.zip` (of 67),
+      `SHA256SUMS.txt` (60), `tracktalk-update-1.0.29.zip` (65), `tracktalk-update.json` (47), `tracktalk-update.json.sig`
+      (51), `mxb_tracktalk.dlo` (63), `tracktalk_core.dll` (68) or `WebView2Loader.dll` (67), on the hash lookup of 17 Dec
+      2026. `SHA256SUMS.txt`, `tracktalk-update.json` and `tracktalk-update.json.sig` weren't on VirusTotal and were
+      uploaded that day.
+    evidence: >-
+      [MXB-TrackTalk-Setup.exe](https://www.virustotal.com/gui/file/c16d9258901fd8ad1c485b5c185736dfc6a091eb9c690959a2432b6aeaa35669), [mxb-tracktalk-1.0.29.zip](https://www.virustotal.com/gui/file/3c5f74f4ed4dd163df93b82ca4bdeab8d40952b12d5fc9e496a806b08d88bf15), [SHA256SUMS.txt](https://www.virustotal.com/gui/file/3e5ebc99c21b9f9cdc9da8a3b342650fc8f91904b2735da90e4dcbf650ef3543), [tracktalk-update-1.0.29.zip](https://www.virustotal.com/gui/file/38dc6c096e6f62c11d673798e23f6dd3f288d68e9d21ff04f8ef41eaa6e7db7e), [tracktalk-update.json](https://www.virustotal.com/gui/file/67d0b5df915ed684e68eb3fad541b869f99a7fb7eab04272ecc58298e8c001b1), [tracktalk-update.json.sig](https://www.virustotal.com/gui/file/c241db1c874d045af169ebec6d468f4781b6733041777a08dff80ddb8710fb3e), [mxb_tracktalk.dlo](https://www.virustotal.com/gui/file/d05d255ce02c522b8120692c91fcd49bd3978f6af152d17b38da09373a0c605e), [tracktalk_core.dll](https://www.virustotal.com/gui/file/ac5c1bc797eb97a1f52618aefe1b2355e95b1dfa2236d57d39668e3c30a30dc3), [WebView2Loader.dll](https://www.virustotal.com/gui/file/37996d81f0f3a13e93549f74f722fce25d70b00e93e4a470c34b75d7231bfd1d).
+  P2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It has no updater of its own: it names its own signed update channel (its GitHub release "updates") for MXB-UI's update
+      window, which asks before it installs anything. Without MXB-UI it isn't updated.
+    evidence: '[tracktalk.cpp line 38](https://github.com/dmkrtz/mxb-tracktalk/blob/1c50b8d65716c45cce0acbad020b2ed88c358476/src/tracktalk.cpp#L38), `lab/evidence/mxb-tracktalk-1.0.29/src-update.txt`.'
+  P3:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      Its update, through MXB-UI, is checked with an ECDSA P-256 signature over the description, with TrackTalk's own key
+      (since 1.0.26), and the SHA-256 of the zip and the core it names; the 1.0.29 update's signature is valid and its zip
+      matches.
+    evidence: '[tracktalk.cpp line 38](https://github.com/dmkrtz/mxb-tracktalk/blob/1c50b8d65716c45cce0acbad020b2ed88c358476/src/tracktalk.cpp#L38), `lab/evidence/mxb-tracktalk-1.0.29/update-sig.txt`, `lab/evidence/mxb-tracktalk-1.0.29/files.txt`, `lab/evidence/mxb-ui-1.2.0/src-update.txt`.'
+  P4:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It writes only its own files: its data folder (a file in use is moved aside to `.old`), `%LOCALAPPDATA%\MXBTrackTalk` and
+      its settings file. Its installer replaces only the plugins' own folders, and for a part you leave out writes a marker
+      file in `%LOCALAPPDATA%\MXBikesHtmlUI` so that MXB-UI's updates don't add it.
+    evidence: '[MXB-UI.nsi lines 296-320](https://github.com/dmkrtz/mxb-ui/blob/c2dc2e4d9322b2eaa9267d3282c49840392ca77f/package/MXB-UI.nsi#L296-L320), `lab/evidence/mxb-tracktalk-1.0.29/src-files.txt`, `lab/evidence/mxb-tracktalk-1.0.29/runs.txt`.'
+  P5:
+    verdict: 'No'
+    mark: note
+    text: The program files aren't code-signed; they can be traced to their source by rebuilding them (T4).
+    evidence: '`lab/evidence/mxb-tracktalk-1.0.29/signature.txt`, `lab/evidence/mxb-ui-1.2.0/rebuild.txt`.'
+  P6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The plugin has no registry or Windows settings call; its installer writes only its own "Installed apps" entry, which its
+      uninstaller removes.
+    evidence: '`lab/evidence/mxb-tracktalk-1.0.29/src-files.txt`.'
+  P7:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      Its installer offers MXB-UI and MXB Runtime Fixes, unticked for a new installation (ticked only when they are already in
+      the game folder), so by default only TrackTalk goes into `plugins`; its zip holds TrackTalk only. The plugin writes its
+      settings in `Documents\PiBoSo\MX Bikes\tracktalk`.
+    evidence: '[MXB-UI.nsi lines 43-61](https://github.com/dmkrtz/mxb-ui/blob/c2dc2e4d9322b2eaa9267d3282c49840392ca77f/package/MXB-UI.nsi#L43-L61), [lines 244-298](https://github.com/dmkrtz/mxb-ui/blob/c2dc2e4d9322b2eaa9267d3282c49840392ca77f/package/MXB-UI.nsi#L244-L298), `lab/evidence/mxb-tracktalk-1.0.29/setup.txt`, `lab/evidence/mxb-tracktalk-1.0.29/files.txt`, `lab/evidence/mxb-tracktalk-1.0.29/runs.txt`.'
+  P8:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      Its installer's uninstaller removes what it installed, the plugins' folders in `%LOCALAPPDATA%`, their settings and its
+      "Installed apps" entry. Deleting the zip's `mxb_tracktalk.dlo` and `mxb_tracktalk_data` by hand leaves its settings in
+      `Documents\PiBoSo\MX Bikes\tracktalk` and its log, core copy and browser data in `%LOCALAPPDATA%\MXBTrackTalk`. Nothing
+      else in Windows is changed.
+    evidence: '[MXB-UI.nsi lines 462-572](https://github.com/dmkrtz/mxb-ui/blob/c2dc2e4d9322b2eaa9267d3282c49840392ca77f/package/MXB-UI.nsi#L462-L572), `lab/evidence/mxb-tracktalk-1.0.29/runs.txt`, `lab/evidence/mxb-tracktalk-1.0.29/src-files.txt`.'
+  P9:
+    verdict: 'No'
+    mark: good
+    text: No malware found. The source was read and both program files rebuilt from it byte for byte.
+    evidence: '`lab/evidence/mxb-ui-1.2.0/rebuild.txt`.'
+  P10:
+    verdict: Partly
+    mark: note
+    text: >-
+      Its installer runs without administrator rights and asks Windows for them only when the game's `plugins` folder can't be
+      written without them (a game in `Program Files`); the plugin asks for none, and the zip needs none. No service or driver.
+    evidence: '[MXB-UI.nsi line 23](https://github.com/dmkrtz/mxb-ui/blob/c2dc2e4d9322b2eaa9267d3282c49840392ca77f/package/MXB-UI.nsi#L23), `lab/evidence/mxb-tracktalk-1.0.29/privileges.txt`.'
+  P11:
+    verdict: Doesn't apply
+    text: It downloads nothing but its own updates.
+    evidence: '`lab/evidence/mxb-tracktalk-1.0.29/src-update.txt`.'
+  D1:
+    verdict: Yes, not by default
+    mark: note
+    text: >-
+      It is off on a new installation and connects to nothing. Switched on, it connects to servers.mxb-mods.com (the voice
+      room), voice.mxb-mods.com (signalling) and the relay (TURN) servers the voice service names (Cloudflare Realtime TURN,
+      the service's own as a fallback); with the setting "Direct connections" also a STUN server (stun.cloudflare.com) and the
+      other riders in your room directly.
+    evidence: '`lab/evidence/mxb-tracktalk-1.0.29/src-defaults.txt`, `lab/evidence/mxb-tracktalk-1.0.29/strings-urls.txt`, `lab/evidence/mxb-tracktalk-1.0.29/src-join.txt`, `lab/evidence/mxb-tracktalk-1.0.29/runs.txt`.'
+  D2:
+    verdict: Yes, not by default
+    mark: concern
+    text: >-
+      Once you switch it on, on a server it sends servers.mxb-mods.com its install ID, your GUID, rider name and race number,
+      and the server's name, track and address; the signalling service gets your version, name, microphone state, link quality
+      and relay usage; your voice goes through the relay to the riders in your room, who see your IP address only if you
+      allow direct connections.
+    evidence: '[tracktalk.cpp lines 1-16](https://github.com/dmkrtz/mxb-tracktalk/blob/1c50b8d65716c45cce0acbad020b2ed88c358476/src/tracktalk.cpp#L1-L16), [tracktalk.cpp lines 566-570](https://github.com/dmkrtz/mxb-tracktalk/blob/1c50b8d65716c45cce0acbad020b2ed88c358476/src/tracktalk.cpp#L566-L570), [voice.js lines 298-308](https://github.com/dmkrtz/mxb-tracktalk/blob/1c50b8d65716c45cce0acbad020b2ed88c358476/web/voice.js#L298-L308), `lab/evidence/mxb-tracktalk-1.0.29/src-join.txt`, `lab/evidence/mxb-tracktalk-1.0.29/src-defaults.txt`.'
+  D3:
+    verdict: Yes, not by default
+    mark: concern
+    text: >-
+      Once you switch it on, it sends your MX Bikes GUID ("FF" and your SteamID64, as the game gives it) with a random install
+      ID.
+    evidence: '[tracktalk.cpp lines 566-570](https://github.com/dmkrtz/mxb-tracktalk/blob/1c50b8d65716c45cce0acbad020b2ed88c358476/src/tracktalk.cpp#L566-L570), `lab/evidence/mxb-tracktalk-1.0.29/src-join.txt`.'
+  D4:
+    verdict: 'No'
+    mark: good
+    text: It sends no other rider's data; their positions are read from the game and used only on your PC.
+    evidence: '`lab/evidence/mxb-tracktalk-1.0.29/src-join.txt`.'
+  D5:
+    verdict: Yes, not by default
+    mark: concern
+    text: >-
+      Once you switch it on, the other riders in your server's voice room connect to it over the internet (WebRTC) through the
+      voice service's relay, and directly too if you allow direct connections; it plays what they send, and the signalling
+      service introduces them.
+    evidence: '[voice.js line 219](https://github.com/dmkrtz/mxb-tracktalk/blob/1c50b8d65716c45cce0acbad020b2ed88c358476/web/voice.js#L219), `lab/evidence/mxb-tracktalk-1.0.29/src-join.txt`, `lab/evidence/mxb-tracktalk-1.0.29/src-about.txt`.'
+  D6:
+    verdict: 'No'
+    mark: good
+    text: It reads no other program's files; it asks MXB-UI, when loaded, through its plugin interface.
+    evidence: '`lab/evidence/mxb-tracktalk-1.0.29/src-files.txt`.'
+  D7:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Nothing about its users is published; the riders in your room see your race number and whether you are connected or
+      talking.
+    evidence: '`lab/evidence/mxb-tracktalk-1.0.29/src-join.txt`.'
+  D8:
+    verdict: 'Yes'
+    mark: good
+    text: Every connection is off until you switch the voice chat on (`enabled`, or its switch in MXB-UI), and can be switched off again.
+    evidence: '`lab/evidence/mxb-tracktalk-1.0.29/src-defaults.txt`.'
+  D9:
+    verdict: 'No'
+    mark: good
+    text: It needs no account.
+    evidence: '`lab/evidence/mxb-tracktalk-1.0.29/src-join.txt`.'
+  D10:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      Its export `TrackTalk_State` gives any plugin in the game every rider in your room by race number, with whether they are
+      connected and talking; no names or IDs.
+    evidence: '`lab/evidence/mxb-tracktalk-1.0.29/src-api.txt`.'
+  D11:
+    verdict: 'No'
+    mark: good
+    text: It shows no web page, sign-in or payment; its WebView2 page is hidden and its own.
+    evidence: '`lab/evidence/mxb-tracktalk-1.0.29/src-about.txt`.'
+  G1:
+    verdict: 'No'
+    mark: good
+    text: The game loads it as a plugin from `plugins`; nothing injects code from another program.
+    evidence: '`lab/results/mxb-tracktalk-1.0.29/ride-tt/loaded.txt`.'
+  G2:
+    verdict: Yes, not by default
+    mark: concern
+    text: >-
+      Only while it is switched on, it points one entry of the game's import table, `sendto` of WS2_32, at its own function,
+      which counts where packets go and passes every packet on unchanged; it first checks that the slot holds WS2_32's real
+      `sendto`, and puts it back when switched off.
+    evidence: '[srvaddr.h lines 1-8](https://github.com/dmkrtz/mxb-tracktalk/blob/1c50b8d65716c45cce0acbad020b2ed88c358476/src/srvaddr.h#L1-L8), [tracktalk.cpp line 696](https://github.com/dmkrtz/mxb-tracktalk/blob/1c50b8d65716c45cce0acbad020b2ed88c358476/src/tracktalk.cpp#L696), `lab/evidence/mxb-tracktalk-1.0.29/src-about.txt`, `lab/evidence/mxb-tracktalk-1.0.29/src-defaults.txt`.'
+  G3:
+    verdict: 'No'
+    mark: good
+    text: >-
+      On a server it changes nothing in the game: switched on, the import slot only counts packet destinations, and the voice
+      runs beside the game.
+    evidence: '[srvaddr.h lines 1-8](https://github.com/dmkrtz/mxb-tracktalk/blob/1c50b8d65716c45cce0acbad020b2ed88c358476/src/srvaddr.h#L1-L8).'
+  G4:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      Switched on, it reads the game's import table and where the game's UDP packets go, to find the server's address.
+    evidence: '`lab/evidence/mxb-tracktalk-1.0.29/src-about.txt`.'
+  G5:
+    verdict: 'No'
+    mark: good
+    text: It reads its keys (push to talk, card, mute) and leaves them to the game; it presses no keys and takes no input.
+    evidence: '`lab/evidence/mxb-tracktalk-1.0.29/src-input.txt`, `lab/evidence/mxb-tracktalk-1.0.29/src-files.txt`.'
+  G6:
+    verdict: 'No'
+    mark: good
+    text: It changes no other plugin; it uses the import slot instead of MXB-UI's hooked function so the two don't clash.
+    evidence: '[srvaddr.h lines 1-7](https://github.com/dmkrtz/mxb-tracktalk/blob/1c50b8d65716c45cce0acbad020b2ed88c358476/src/srvaddr.h#L1-L7).'
+  G7:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It reads its keys with GetAsyncKeyState, but acts on them only while the game is in front; with the default
+      `talk_unfocused=0` nothing goes out while another program is in front.
+    evidence: '`lab/evidence/mxb-tracktalk-1.0.29/src-input.txt`.'
+  G8:
+    verdict: 'No'
+    mark: good
+    text: It sets no crash handler.
+    evidence: '`lab/evidence/mxb-tracktalk-1.0.29/src-files.txt`.'
+  G9:
+    verdict: 'No'
+    mark: good
+    text: It installs nothing that starts with Windows.
+    evidence: '`lab/evidence/mxb-tracktalk-1.0.29/src-files.txt`.'
+  G10:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      Its sound engine runs in a hidden WebView2, whose browser processes run next to the game, also while the voice chat is
+      off.
+    evidence: '`lab/evidence/mxb-tracktalk-1.0.29/src-about.txt`.'
+  G11:
+    verdict: 'Yes'
+    mark: note
+    text: '`mxb_tracktalk.dlo` is a game plugin, loaded by the game from `plugins`; it runs the core inside the game.'
+    evidence: '`lab/evidence/mxb-tracktalk-1.0.29/mxb_tracktalk.dlo.objdump-p.txt` (exports); `lab/results/mxb-tracktalk-1.0.29/ride-tt/loaded.txt`.'
+  G12:
+    verdict: 'No'
+    mark: good
+    text: It gets around no check in the game.
+    evidence: '`lab/evidence/mxb-tracktalk-1.0.29/src-about.txt`.'
+  C1:
+    verdict: 'No'
+    mark: good
+    text: It decrypts nothing.
+    evidence: '`lab/evidence/mxb-tracktalk-1.0.29/src-files.txt`.'
+  C2:
+    verdict: 'No'
+    mark: good
+    text: It saves no models or textures.
+    evidence: '`lab/evidence/mxb-tracktalk-1.0.29/src-files.txt`.'
+  C3:
+    verdict: 'No'
+    mark: good
+    text: It shares no one's content; only voice.
+    evidence: '`lab/evidence/mxb-tracktalk-1.0.29/src-join.txt`.'
+  C4:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      Its notices and licence files credit the Inter font, Font Awesome icons, MXBMRP3 (MIT, for the font rasterizing and the
+      icons), WebView2 and the GCC and winpthreads runtime.
+    evidence: '`lab/evidence/mxb-tracktalk-1.0.29/src-credits.txt`, `lab/evidence/mxb-tracktalk-1.0.29/assets.txt`.'
+  C5:
+    verdict: 'No'
+    mark: good
+    text: It opens no mods, paints, tracks or models.
+    evidence: '`lab/evidence/mxb-tracktalk-1.0.29/src-files.txt`.'
+  C6:
+    verdict: 'No'
+    mark: good
+    text: It uploads no one's files.
+    evidence: '`lab/evidence/mxb-tracktalk-1.0.29/src-join.txt`.'
+  T1:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      The full source is public: this repository at the tag, plus the MXB-UI headers it builds with (its plugin interface),
+      public in MXB-UI's repository.
+    evidence: '`lab/evidence/mxb-tracktalk-1.0.29/repo-files.txt`.'
+  T2:
+    verdict: 'No'
+    mark: good
+    text: What its README says on these questions matches the code. See "What it says vs what it does".
+    evidence: '`lab/evidence/mxb-tracktalk-1.0.29/src-join.txt`.'
+  T3:
+    verdict: Partly
+    mark: note
+    text: >-
+      It has its own build workflow on GitHub's runners, started by hand on a version tag, but it keeps the build as a run
+      artifact, not a public release, and MXB-UI's CI release carries only MXB-UI since 1.1.3; so its release zip and
+      installer aren't shown to be CI builds. Their program files rebuild from the source byte for byte (T4).
+    evidence: '[build.yml](https://github.com/dmkrtz/mxb-tracktalk/blob/1c50b8d65716c45cce0acbad020b2ed88c358476/.github/workflows/build.yml), `lab/evidence/mxb-ui-1.2.0/ci.txt`, `lab/evidence/mxb-tracktalk-1.0.29/files.txt`, `lab/evidence/mxb-tracktalk-1.0.29/repo-files.txt`.'
+  T4:
+    verdict: 'Yes'
+    mark: good
+    text: 'Rebuilt with MXB-UI''s build.ps1 steps: `tracktalk_core.dll` and `mxb_tracktalk.dlo` are the release files byte for byte.'
+    evidence: '`lab/evidence/mxb-ui-1.2.0/rebuild.txt`.'
+  T5:
+    verdict: 'Yes'
+    mark: good
+    text: The history is public, with 48 commits from 11 to 17 Dec 2026.
+    evidence: '`lab/evidence/mxb-tracktalk-1.0.29/repo-files.txt`.'
+  T6:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      It uses no third-party library beyond the WebView2 SDK 1.0.4370.26, now in its own repository; the compiler is pinned by
+      version and checksum in its build workflow and MXB-UI's.
+    evidence: '`lab/evidence/mxb-tracktalk-1.0.29/repo-files.txt`, `lab/evidence/mxb-ui-1.2.0/deps.txt`.'
+  T7:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      Its own licence is source-available: it allows reading, analysing and building it to check it, but not handing on builds
+      or publishing changed versions or forks; that isn't an open-source licence.
+    evidence: '[LICENSE](https://github.com/dmkrtz/mxb-tracktalk/blob/1c50b8d65716c45cce0acbad020b2ed88c358476/LICENSE).'
+  M1:
+    verdict: 'No'
+    mark: good
+    text: It is free; nothing in it asks for payment or a key.
+    evidence: '`lab/evidence/mxb-tracktalk-1.0.29/strings-money.txt`.'
+  M2:
+    verdict: 'No'
+    mark: good
+    text: No paid version or feature is named.
+    evidence: '`lab/evidence/mxb-tracktalk-1.0.29/strings-money.txt`.'
+  M3:
+    verdict: 'No'
+    mark: good
+    text: It asks for no donations.
+    evidence: '`lab/evidence/mxb-tracktalk-1.0.29/strings-money.txt`.'
+history:
+  - date: 17 Dec 2026
+    change: First card, for 1.0.29.

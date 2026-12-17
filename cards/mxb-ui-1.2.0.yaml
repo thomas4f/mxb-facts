@@ -1,0 +1,518 @@
+tool: MXB-UI
+version: 1.2.0
+asked: v10
+summary: >-
+  A source-available MX Bikes plugin that replaces the game's menus with an HTML interface and adds modules: scenes and
+  camera, menu music, chat, a server browser with live riders, an in-game mxb-mods.com browser and problem reports. After
+  you agree in its first-start window it sends your Steam ID, name and the riders of your server with their lap times to
+  servers.mxb-mods.com, where "Public" (preselected) shows you. Its installer offers MXB TrackTalk and MXB Runtime Fixes,
+  unticked for a new installation. Updates are signed and asked for, and the release rebuilds byte for byte.
+header:
+  What it is: >-
+    A plugin for MX Bikes: a small loader, `plugins\mxb_htmlui.dlo`, that runs the core, `mxbui_core.dll`, and its web pages
+    in a WebView2 layer drawn into the game's frame; it changes the game's code in memory to drive its menus. It gives other
+    plugins a settings page (F8) and updates itself from its author's GitHub. Its installer also offers two plugins of its own
+    author, MXB TrackTalk (which has its own card) and MXB Runtime Fixes; the download zip holds MXB-UI only.
+  In one line: Plugin that replaces the game's menus with an HTML interface and adds online modules
+  Category: Gameplay and visuals
+  Author: dmkrtz (GitHub [dmkrtz](https://github.com/dmkrtz), the name in its licence)
+  Game: MX Bikes
+  mxb-mods.com: '[MXB-UI – Complete UI System Replacement – themes, gamepad, server browser, chat, one settings window for all plugins](https://mxb-mods.com/mxb-ui/), published 17 Dec 2026'
+  Homepage: '[dmkrtz.github.io/mxb-ui](https://dmkrtz.github.io/mxb-ui/)'
+  GitHub: '[dmkrtz/mxb-ui](https://github.com/dmkrtz/mxb-ui)'
+  Version analysed: >-
+    1.2.0, the GitHub release v1.2.0 of 17 Dec 2026 (`MXB-UI-Setup.exe` and `mxb-htmlui-latest.zip`), which is also the
+    signed update its Stable channel offers (`update.json`, naming `mxb-ui-update-1.2.0.zip`, on the GitHub release "updates").
+  Source commit: '[c2dc2e4d9322b2eaa9267d3282c49840392ca77f](https://github.com/dmkrtz/mxb-ui/tree/c2dc2e4d9322b2eaa9267d3282c49840392ca77f) (the commit tag v1.2.0 points at, with its submodules mxb-tracktalk 7370ce3c and mxb-runtime-fixes 6d25daa5)'
+  Analysed on: 17 Dec 2026
+  Tested in: 'MX Bikes beta21g (demo), installer SHA-256 `757d0c5ebfcbfe0d1a82784df93d93760d86a7f5ab6181662e698a81b20c4972`'
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-5`, low effort, from the published prompt (prompts/analyse-tool.md), in a
+    Claude Code cloud session rather than the "Analyse a tool" workflow. Its licence (section 1) allows analysis by any means,
+    so the source was read at the commit, the four program files were rebuilt with the compiler its build.ps1 and workflow
+    name (winlibs GCC 16.2.0 UCRT posix-seh r3, run under Wine) and matched the release byte for byte, the release zip was
+    compared with its CI build, the update's signature was checked with the key in the source, the installer was unpacked
+    with 7-Zip, and the imports and text were listed (`objdump -p`, `strings`). Every command is in
+    `lab/evidence/mxb-ui-1.2.0/run.sh`. Under Wine 11.23 in a bubblewrap sandbox with no network (`lab/sandbox.sh`), with
+    Mesa's software OpenGL and no WebView2 runtime, not Windows on a real GPU: the bare MX Bikes demo (beta21g) as baseline,
+    then a 60 s ride with the loader and its data folder from the zip in `plugins`, pressing F8 twice (`lab/real-game/`).
+    VirusTotal: hash lookups on 17 Dec 2026 in the lookup workflow (P1), which uploaded the downloads it had no record of.
+files:
+  - name: MXB-UI-Setup.exe
+    sha256: 8ab521ee0fca8a24ab79fff0345df877cfd418f964befb5429899bccdba60748
+    note: >-
+      The installer of the release v1.2.0 (NSIS, not code-signed), built by its author (the CI build's pre-release carries
+      only the zip since 1.1.3); its MXB-UI files are the zip's byte for byte.
+  - name: mxb-htmlui-latest.zip
+    sha256: 25b208160890a960ec144055a2c3e389bb86ad01290e4d95420830f3519a638c
+    note: The download zip of the release v1.2.0 (its `plugins` folder, MXB-UI only); the same file as the CI build's.
+  - name: mxb-ui-sdk.zip
+    sha256: 19464e6f660414495302a685694e088aa007255c13ebe54b3e97a2300e8ce028
+    note: The kit for plugin authors on the same release (header, example source and its build); players don't install it.
+  - name: mxb-ui-update-1.2.0.zip
+    sha256: d2562f8a45ffe7b39cf9d3a5a15050e507d0779d728b8911ea6eb5c52fffcaf2
+    note: The update package its Stable channel offers; its SHA-256 is in the signed `update.json`.
+  - name: update.json
+    sha256: 5fe2a5f57789cff4c35ba64cac03c31b712569c314ab13eb83c8fb1286115630
+    note: The signed update description (version, zip, SHA-256).
+  - name: update.json.sig
+    sha256: 9bf676cce4468970d8540445d417b946403ae109686f844e5d94432e707ee9fb
+    note: Its ECDSA P-256 signature.
+  - name: plugins/mxb_htmlui_data/mxbui_core.dll
+    inside: mxb-htmlui-latest.zip
+    sha256: 814d24335f7129bda1debf233a32504fb05db9af758553c076b5bc683e425942
+    note: The core (64-bit DLL, not code-signed), run by the loader from its data folder.
+  - name: plugins/mxb_htmlui.dlo
+    inside: mxb-htmlui-latest.zip
+    sha256: 1ed4d395e64761937684f0f8fcb7384398ffebfa1aa39ce8e19be641e681852c
+    note: The loader the game loads (64-bit DLL, not code-signed).
+  - name: plugins/mxb_tracktalk.dlo
+    inside: MXB-UI-Setup.exe
+    sha256: d05d255ce02c522b8120692c91fcd49bd3978f6af152d17b38da09373a0c605e
+    note: MXB TrackTalk 1.0.29's loader (see its card), an option of the installer, unticked for a new installation.
+  - name: plugins/mxb_tracktalk_data/tracktalk_core.dll
+    inside: MXB-UI-Setup.exe
+    sha256: ac5c1bc797eb97a1f52618aefe1b2355e95b1dfa2236d57d39668e3c30a30dc3
+    note: MXB TrackTalk 1.0.29's core.
+  - name: plugins/mxb_fixes.dlo
+    inside: MXB-UI-Setup.exe
+    sha256: 25a36890ab3c3c8acf533d6471e5e6ab1d6eaf66bab7c220ee391baeabe0eeb9
+    note: MXB Runtime Fixes 1.0.10, an option of the installer, unticked for a new installation.
+files_note: >-
+  The installer holds the same MXB-UI program files as the zip, and the two optional plugins. The zip also holds the web pages,
+  Microsoft's `WebView2Loader.dll` and the licences; every file and its SHA-256 is in `lab/evidence/mxb-ui-1.2.0/files.txt` and
+  `lab/evidence/mxb-ui-1.2.0/setup.txt`.
+key:
+  K1: 'No malware found. Its source was read and the release rebuilt from it; 1 of 61 engines flagged the installer and 2 of 69 its core.'
+  K2: 'No. It checks for a signed update at start and installs one only when you click Install.'
+  K3: 'No. It deletes only its own old files; its installer adds TrackTalk and Runtime Fixes to `plugins` only when you tick them.'
+  K4: 'Yes, once you agree. After its first-start window your Steam ID, rider name and the riders of your server with their lap times go to servers.mxb-mods.com, which shows you with "Public" (preselected); nothing goes before.'
+  K5: 'Yes, in memory. It hooks and patches the game to drive its menus, camera and input; nothing in physics.'
+  K6: 'No. It decrypts no one''s content; it makes the game''s own menu graphics into pictures on your PC.'
+  K7: 'Yes. The source is public under a source-available licence, and the release rebuilds from it byte for byte.'
+  K8: 'Yes, as far as checked.'
+  K9: 'Yes. Not code-signed, but its zip is the CI build, the release rebuilds from its source byte for byte, and updates are signed.'
+  K10: 'No. Its servers are run by its author; nothing goes to advertisers.'
+areas:
+  Your PC and files: >-
+    Unsigned files, rebuilt from the source byte for byte (the zip is its CI build); signed updates installed only on your
+    click; its installer offers two more plugins of its author, unticked for a new installation.
+  Your data: >-
+    Sends nothing until you answer its first-start window; after you agree, your Steam ID, name and server, and the other
+    riders' names and lap times, go to servers.mxb-mods.com, which lists you with "Public" (preselected); each connection
+    has a switch. Its in-game mxb-mods.com browser shows that site's own sign-in in a window it controls.
+  Your game: >-
+    Changes the game's code and memory to drive its menus, camera and input, online too, only in what you see; installs a
+    crash handler and can start a hidden private Edge for music.
+  Creators' content: Decrypts nothing; makes the game's own menu graphics into pictures on your PC; credits what it ships.
+  Transparency: Source public at the tag, the zip built by CI, the release rebuilt byte for byte; a source-available licence, not an open-source one.
+  Money: Free; no donation link.
+sections:
+  - title: Your PC and files
+    blocks: []
+  - title: Your data
+    blocks: []
+  - title: Your game
+    blocks: []
+  - title: Creators' content
+    blocks: []
+  - title: Transparency
+    blocks: []
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: '"Signed self-update (Stable / Preview), installer and uninstaller" (README)'
+            Verdict: Matches
+            Evidence: >-
+              [update.h lines 1-9](https://github.com/dmkrtz/mxb-ui/blob/c2dc2e4d9322b2eaa9267d3282c49840392ca77f/src/update.h#L1-L9); the 1.2.0 update's signature checks out with the key in the
+              source and the zip matches its signed SHA-256 (`lab/evidence/mxb-ui-1.2.0/update-sig.txt`).
+          - Claim: '"servers.mxb-mods.com: Online Services (optional, can be switched off): live server list, player presence." (README)'
+            Verdict: Matches
+            answers: [D2]
+            Evidence: >-
+              It can be switched off, and nothing is sent until the first-start window is answered
+              ([htmlui.cpp lines 580-592](https://github.com/dmkrtz/mxb-ui/blob/c2dc2e4d9322b2eaa9267d3282c49840392ca77f/src/htmlui.cpp#L625-L637), [online.h line 248](https://github.com/dmkrtz/mxb-ui/blob/c2dc2e4d9322b2eaa9267d3282c49840392ca77f/src/online.h#L257)).
+          - Claim: '"MXB-UI''s ZIP holds MXB-UI only; its setup offers the two as options (not ticked for a new installation)." (README)'
+            Verdict: Matches
+            Evidence: >-
+              The zip holds only MXB-UI's files, and the installer's two sections are unticked unless the plugin is already in
+              the game folder ([MXB-UI.nsi lines 244-298](https://github.com/dmkrtz/mxb-ui/blob/c2dc2e4d9322b2eaa9267d3282c49840392ca77f/package/MXB-UI.nsi#L244-L298),
+              [lines 344-376](https://github.com/dmkrtz/mxb-ui/blob/c2dc2e4d9322b2eaa9267d3282c49840392ca77f/package/MXB-UI.nsi#L344-L376); `lab/evidence/mxb-ui-1.2.0/files.txt`).
+          - Claim: '"Problem reports (report_url): When the player sends a report (anonymised, with a preview) - and crash reports: by default after a question" (README)'
+            Verdict: Matches
+            answers: [D2]
+            Evidence: >-
+              Problem reports go only on your send, and crash reports by default only after you are asked
+              ([report.h lines 1-12](https://github.com/dmkrtz/mxb-ui/blob/c2dc2e4d9322b2eaa9267d3282c49840392ca77f/src/report.h#L1-L12), [crash.h lines 1-8](https://github.com/dmkrtz/mxb-ui/blob/c2dc2e4d9322b2eaa9267d3282c49840392ca77f/src/crash.h#L1-L8)).
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              Wine has no WebView2 runtime, so the HTML layer, the first-start window, the music and browser modules didn't
+              show in the ride; they were read in the source.
+            questions: [D2, D11, G5, G10]
+          - text: >-
+              The installer was unpacked and read, not run: its components page (what is ticked), its administrator prompt and
+              its uninstaller come from its script.
+            questions: [P7, P8, P10]
+          - text: >-
+              The demo has no online play and the sandbox no network, so nothing was seen reaching servers.mxb-mods.com or a
+              server; what is sent comes from the source.
+            questions: [D2, D3, D4, D7, G3]
+          - text: >-
+              The ride was under Wine with software OpenGL (Mesa llvmpipe), offline, not Windows on a real GPU.
+            questions: [G2, G11]
+answers:
+  P1:
+    verdict: Partly
+    mark: note
+    text: >-
+      1 of 61 engines flagged `MXB-UI-Setup.exe` (APEX) and 2 of 69 `mxbui_core.dll` (Microsoft, Skyhigh); 0 flagged
+      `mxb-htmlui-latest.zip` (of 65), `mxb-ui-sdk.zip` (65), `mxb-ui-update-1.2.0.zip` (65), `update.json` (59),
+      `update.json.sig` (59), `mxb_htmlui.dlo` (69), `mxb_tracktalk.dlo` (63), `tracktalk_core.dll` (68) or `mxb_fixes.dlo`
+      (68), on the hash lookup of 17 Dec 2026. `update.json` and `update.json.sig` weren't on VirusTotal and were uploaded
+      that day.
+    evidence: >-
+      [MXB-UI-Setup.exe](https://www.virustotal.com/gui/file/8ab521ee0fca8a24ab79fff0345df877cfd418f964befb5429899bccdba60748), [mxbui_core.dll](https://www.virustotal.com/gui/file/814d24335f7129bda1debf233a32504fb05db9af758553c076b5bc683e425942), [mxb-htmlui-latest.zip](https://www.virustotal.com/gui/file/25b208160890a960ec144055a2c3e389bb86ad01290e4d95420830f3519a638c), [mxb-ui-sdk.zip](https://www.virustotal.com/gui/file/19464e6f660414495302a685694e088aa007255c13ebe54b3e97a2300e8ce028), [mxb-ui-update-1.2.0.zip](https://www.virustotal.com/gui/file/d2562f8a45ffe7b39cf9d3a5a15050e507d0779d728b8911ea6eb5c52fffcaf2), [update.json](https://www.virustotal.com/gui/file/5fe2a5f57789cff4c35ba64cac03c31b712569c314ab13eb83c8fb1286115630), [update.json.sig](https://www.virustotal.com/gui/file/9bf676cce4468970d8540445d417b946403ae109686f844e5d94432e707ee9fb), [mxb_htmlui.dlo](https://www.virustotal.com/gui/file/1ed4d395e64761937684f0f8fcb7384398ffebfa1aa39ce8e19be641e681852c), [mxb_tracktalk.dlo](https://www.virustotal.com/gui/file/d05d255ce02c522b8120692c91fcd49bd3978f6af152d17b38da09373a0c605e), [tracktalk_core.dll](https://www.virustotal.com/gui/file/ac5c1bc797eb97a1f52618aefe1b2355e95b1dfa2236d57d39668e3c30a30dc3), [mxb_fixes.dlo](https://www.virustotal.com/gui/file/25a36890ab3c3c8acf533d6471e5e6ab1d6eaf66bab7c220ee391baeabe0eeb9).
+  P2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      At start it checks for a signed update and shows the offer in the main menu; it installs only when you click Install
+      ("Later" and "Skip" put it off). The check can be switched off.
+    evidence: '[update.h lines 685-713](https://github.com/dmkrtz/mxb-ui/blob/c2dc2e4d9322b2eaa9267d3282c49840392ca77f/src/update.h#L738-L766), `lab/evidence/mxb-ui-1.2.0/src-update.txt`.'
+  P3:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      The update description is checked against an ECDSA P-256 signature with the public key built into the plugin, and the
+      zip and the core against the SHA-256 it names, before anything is installed; the loader checks the core again before it
+      loads it. The 1.2.0 update's signature and hash check out.
+    evidence: '[update.h lines 1-9](https://github.com/dmkrtz/mxb-ui/blob/c2dc2e4d9322b2eaa9267d3282c49840392ca77f/src/update.h#L1-L9), `lab/evidence/mxb-ui-1.2.0/update-sig.txt`.'
+  P4:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It deletes only its own files: older versions of its core and data folders and `.old` files it moved aside. Into
+      `plugins` it writes only its own loader and data folder, and the parts of its installer you tick (P7).
+    evidence: '`lab/evidence/mxb-ui-1.2.0/src-files.txt`, `lab/evidence/mxb-ui-1.2.0/src-update.txt`.'
+  P5:
+    verdict: 'No'
+    mark: note
+    text: >-
+      Neither the program files nor the installer are code-signed; they can be traced to their source (T3, T4).
+    evidence: '`lab/evidence/mxb-ui-1.2.0/signature.txt`, `lab/evidence/mxb-ui-1.2.0/rebuild.txt`, `lab/evidence/mxb-ui-1.2.0/ci.txt`.'
+  P6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It writes nothing in the registry; it only reads where Steam, Edge or Chrome are installed.
+    evidence: '`lab/evidence/mxb-ui-1.2.0/src-registry.txt`.'
+  P7:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      Its installer offers MXB TrackTalk and MXB Runtime Fixes, unticked for a new installation (ticked only when they are
+      already in the game folder, to keep them current), so by default only MXB-UI goes into `plugins`; its zip holds MXB-UI
+      only, and its update carries only its own loader. It also makes the game's menu graphics into pictures in its data
+      folder and keeps its settings in `Documents\PiBoSo\MX Bikes\mxb-ui`.
+    evidence: >-
+      [MXB-UI.nsi lines 244-298](https://github.com/dmkrtz/mxb-ui/blob/c2dc2e4d9322b2eaa9267d3282c49840392ca77f/package/MXB-UI.nsi#L244-L298), [lines 344-376](https://github.com/dmkrtz/mxb-ui/blob/c2dc2e4d9322b2eaa9267d3282c49840392ca77f/package/MXB-UI.nsi#L344-L376), [update.h lines 175-182](https://github.com/dmkrtz/mxb-ui/blob/c2dc2e4d9322b2eaa9267d3282c49840392ca77f/src/update.h#L175-L182);
+      `lab/evidence/mxb-ui-1.2.0/src-installer.txt`, `lab/evidence/mxb-ui-1.2.0/files.txt`, `lab/evidence/mxb-ui-1.2.0/file.txt`, `lab/evidence/mxb-ui-1.2.0/runs.txt`.
+  P8:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      Its uninstaller, with what it ticks, removes MXB-UI, TrackTalk and Runtime Fixes where they are installed, their
+      folders in `%LOCALAPPDATA%`, its settings and its "Installed apps" entry; it leaves the `music` and `downloads`
+      folders in `Documents\PiBoSo\MX Bikes`, which hold your files. Nothing else in Windows is changed.
+    evidence: '[MXB-UI.nsi lines 462-572](https://github.com/dmkrtz/mxb-ui/blob/c2dc2e4d9322b2eaa9267d3282c49840392ca77f/package/MXB-UI.nsi#L462-L572), `lab/evidence/mxb-ui-1.2.0/src-installer.txt`.'
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. The source was read and all four program files rebuilt from it byte for byte; the release is the CI
+      build of the tag.
+    evidence: '`lab/evidence/mxb-ui-1.2.0/rebuild.txt`, `lab/evidence/mxb-ui-1.2.0/ci.txt`.'
+  P10:
+    verdict: Partly
+    mark: note
+    text: >-
+      Its installer runs without administrator rights and asks Windows for them only when the game's `plugins` folder can't be
+      written without them (a game in `Program Files`); the plugin itself asks for none. No service or driver.
+    evidence: '[MXB-UI.nsi line 23](https://github.com/dmkrtz/mxb-ui/blob/c2dc2e4d9322b2eaa9267d3282c49840392ca77f/package/MXB-UI.nsi#L23), `lab/evidence/mxb-ui-1.2.0/src-installer.txt`, `lab/evidence/mxb-ui-1.2.0/privileges.txt`.'
+  P11:
+    verdict: Doesn't apply
+    text: >-
+      Its in-game mxb-mods.com browser downloads files to `Documents\PiBoSo\MX Bikes\downloads`, but it installs and runs none of
+      them.
+    evidence: '`lab/evidence/mxb-ui-1.2.0/src-mxbmods.txt`.'
+  D1:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It connects to GitHub (updates), servers.mxb-mods.com (Online Services), mxb-mods.com (the MXB-Mods widget and browser),
+      reports.mxb-mods.com (reports you send), and, when you use them, Spotify and YouTube.
+    evidence: '`lab/evidence/mxb-ui-1.2.0/strings-urls.txt`, `lab/evidence/mxb-ui-1.2.0/src-online.txt`, `lab/evidence/mxb-ui-1.2.0/src-mxbmods.txt`.'
+  D2:
+    verdict: Yes, on request
+    mark: concern
+    text: >-
+      Nothing is sent until you answer its first-start window ("I agree" with Public or Anonymous; Off sends nothing), which
+      preselects "Public". After that, about once a minute while the game runs, it sends servers.mxb-mods.com its install ID,
+      your Steam ID, rider name and number, and on a server its address, name, track and session, with the event's rider
+      list; it also sends the server list the game gets. Problem reports go only when you send one, crash reports after you
+      are asked.
+    evidence: >-
+      [htmlui.cpp lines 580-592](https://github.com/dmkrtz/mxb-ui/blob/c2dc2e4d9322b2eaa9267d3282c49840392ca77f/src/htmlui.cpp#L625-L637), [online.h line 248](https://github.com/dmkrtz/mxb-ui/blob/c2dc2e4d9322b2eaa9267d3282c49840392ca77f/src/online.h#L257),
+      [serverlist.h line 281](https://github.com/dmkrtz/mxb-ui/blob/c2dc2e4d9322b2eaa9267d3282c49840392ca77f/src/serverlist.h#L281), `lab/evidence/mxb-ui-1.2.0/src-online.txt`, `lab/evidence/mxb-ui-1.2.0/src-reports.txt`.
+  D3:
+    verdict: Yes, on request
+    mark: concern
+    text: >-
+      After you agree with "Public" (preselected) it sends your MX Bikes GUID ("FF" and your SteamID64) with a random install
+      ID; with "Anonymous" only the install ID goes; before you answer, nothing.
+    evidence: '[modhost.cpp lines 138-141](https://github.com/dmkrtz/mxb-ui/blob/c2dc2e4d9322b2eaa9267d3282c49840392ca77f/src/modules/modhost.cpp#L163-L166), `lab/evidence/mxb-ui-1.2.0/src-online.txt`.'
+  D4:
+    verdict: Yes, on request
+    mark: concern
+    text: >-
+      Once you have agreed, on a server it sends every rider of the event (up to 64): race number, name, bike, category, and
+      once the game has them their position, laps, last and best lap times, gaps and status. They didn't choose this tool.
+    evidence: '`lab/evidence/mxb-ui-1.2.0/src-online.txt`.'
+  D5:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Its Spotify helper listens on 127.0.0.1 only (this PC), and only for a player who sets up Spotify: its pages need a random
+      key, and the sign-in callback is checked against its own state. The DevTools port of its hidden Edge is on 127.0.0.1 too.
+      Nothing listens on the network.
+    evidence: '[musicsrv.cpp lines 1-8](https://github.com/dmkrtz/mxb-ui/blob/c2dc2e4d9322b2eaa9267d3282c49840392ca77f/src/modules/musicsrv.cpp#L1-L8), `lab/evidence/mxb-ui-1.2.0/src-music.txt`.'
+  D6:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It reads where Steam, Edge and Chrome are installed from the registry; it reads no other program's files.
+    evidence: '`lab/evidence/mxb-ui-1.2.0/src-registry.txt`.'
+  D7:
+    verdict: Yes, on request
+    mark: concern
+    text: >-
+      After you agree with "Public" (preselected) you are listed on servers.mxb-mods.com's live server list (which riders are
+      on which server) with your name and Steam avatar; reports you send become public GitHub issues, anonymised first.
+    evidence: '`lab/evidence/mxb-ui-1.2.0/src-online.txt`, `lab/evidence/mxb-ui-1.2.0/src-reports.txt`.'
+  D8:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      Every connection has a switch: Online Services, sharing the server list, the MXB-Mods widget, the update check ("off"),
+      and crash reports; Spotify, YouTube and reports connect only when you use them.
+    evidence: '`lab/evidence/mxb-ui-1.2.0/src-online.txt`, `lab/evidence/mxb-ui-1.2.0/update-sig.txt` (update_url), `lab/evidence/mxb-ui-1.2.0/src-reports.txt`.'
+  D9:
+    verdict: 'No'
+    mark: good
+    text: It needs no account; signing in to Spotify or mxb-mods.com is up to you.
+    evidence: '`lab/evidence/mxb-ui-1.2.0/src-music.txt`, `lab/evidence/mxb-ui-1.2.0/src-mxbmods.txt`.'
+  D10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Other plugins in the game can hand it their settings and status cards to show; it hands them no data about you or other
+      riders.
+    evidence: '`lab/evidence/mxb-ui-1.2.0/src-plugin-api.txt`.'
+  D11:
+    verdict: Partly
+    mark: concern
+    text: >-
+      Its in-game mxb-mods.com browser, a WebView2 window it controls, shows mxb-mods.com's own pages, its sign-in included, and
+      the file hosts its download buttons lead to; every other site, Discord's, Google's and Steam's sign-in pages among them,
+      opens in your own browser. No script of its own runs in it and it reads none of its cookies. YouTube plays in a private
+      Edge window with no sign-in.
+    evidence: '[modsweb.h lines 49-59](https://github.com/dmkrtz/mxb-ui/blob/c2dc2e4d9322b2eaa9267d3282c49840392ca77f/src/modsweb.h#L49-L59), [music.cpp line 296](https://github.com/dmkrtz/mxb-ui/blob/c2dc2e4d9322b2eaa9267d3282c49840392ca77f/src/modules/music.cpp#L296), `lab/evidence/mxb-ui-1.2.0/src-mxbmods.txt`, `lab/evidence/mxb-ui-1.2.0/src-music.txt`.'
+  G1:
+    verdict: 'No'
+    mark: good
+    text: The game loads it as a plugin from `plugins`; nothing injects code from another program.
+    evidence: '`lab/results/mxb-ui-1.2.0/ride-ui/loaded.txt`.'
+  G2:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      It finds the game's menu, drawing and camera code by byte patterns (all must match once, else it stays passive) and hooks
+      it, patches entries of the game's import table (PeekMessageA, sendto, recvfrom), hooks OpenGL functions, DirectInput and
+      the rider's skeleton code, swaps the game window's message handler, draws its interface into the game's frame, and writes
+      camera and sun values into the game's memory. Some of these (the window's handler, fixed offsets in the menu structures)
+      aren't checked against what they replace first. Its "Heading dead zone" module (off by default) reshapes the axis that
+      the game's controls.txt binds Heading to, in the DirectInput joystick reads the game makes; its XInput filter has no
+      caller in this release.
+    evidence: '[modhost.cpp lines 133-147](https://github.com/dmkrtz/mxb-ui/blob/c2dc2e4d9322b2eaa9267d3282c49840392ca77f/src/modules/modhost.cpp#L133-L147), [dimouse.cpp line 64](https://github.com/dmkrtz/mxb-ui/blob/c2dc2e4d9322b2eaa9267d3282c49840392ca77f/src/modules/dimouse.cpp#L64), [htmlui.cpp lines 8-14](https://github.com/dmkrtz/mxb-ui/blob/c2dc2e4d9322b2eaa9267d3282c49840392ca77f/src/htmlui.cpp#L8-L14), [sigs.h lines 1-6](https://github.com/dmkrtz/mxb-ui/blob/c2dc2e4d9322b2eaa9267d3282c49840392ca77f/src/sigs.h#L1-L6), `lab/evidence/mxb-ui-1.2.0/src-hooks.txt`, `lab/evidence/mxb-ui-1.2.0/src-memory.txt`; `lab/results/mxb-ui-1.2.0/ride-ui/htmlui.log`.'
+  G3:
+    verdict: Partly
+    mark: concern
+    text: >-
+      Its hooks stay on while you ride on a server; they change the menus, camera, scene and what is drawn, and read the game's
+      network packets without changing them. Nothing found changes physics, timing, lap data or what the game sends. Turned
+      on, the "Heading dead zone" module also changes the steering input the game reads, online too.
+    evidence: '[headingmod.cpp lines 88-119](https://github.com/dmkrtz/mxb-ui/blob/c2dc2e4d9322b2eaa9267d3282c49840392ca77f/src/modules/headingmod.cpp#L88-L119), `lab/evidence/mxb-ui-1.2.0/src-hooks.txt`, `lab/evidence/mxb-ui-1.2.0/src-online.txt`.'
+  G4:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It reads the game's memory outside the plugin interface: menu state, and the server-list packets the game receives, which
+      it reads with the game's own key found in memory. Steam IDs come only from Steam and from riders who show themselves.
+    evidence: '[betterchat.h lines 1-9](https://github.com/dmkrtz/mxb-ui/blob/c2dc2e4d9322b2eaa9267d3282c49840392ca77f/src/betterchat.h#L1-L9), [serverlist.h lines 1-12](https://github.com/dmkrtz/mxb-ui/blob/c2dc2e4d9322b2eaa9267d3282c49840392ca77f/src/serverlist.h#L1-L12), `lab/evidence/mxb-ui-1.2.0/src-memory.txt`.'
+  G5:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      While its interface is open it takes the mouse and keys for itself (the game's DirectInput mouse reads "nothing", Esc is
+      held back on its player view), and it presses the game's keys for buttons you click: the chat key for a private message,
+      and Cancel, the server and Join (with the password you typed, kept in memory only) for "Retry". Otherwise input goes to
+      the game. Turned on, its "Heading dead zone" module applies a dead zone, curve and smoothing to the Heading axis before
+      the game reads it.
+    evidence: '`lab/evidence/mxb-ui-1.2.0/src-input.txt`, [headingmod.cpp lines 88-119](https://github.com/dmkrtz/mxb-ui/blob/c2dc2e4d9322b2eaa9267d3282c49840392ca77f/src/modules/headingmod.cpp#L88-L119).'
+  G6:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It updates MXB TrackTalk and MXB Runtime Fixes when they are installed and loaded, signed like its own updates. It changes
+      no other plugin: its key filter acts only on the game's own calls.
+    evidence: '[update.h line 429](https://github.com/dmkrtz/mxb-ui/blob/c2dc2e4d9322b2eaa9267d3282c49840392ca77f/src/update.h#L446), `lab/evidence/mxb-ui-1.2.0/src-update.txt`, `lab/evidence/mxb-ui-1.2.0/src-input.txt`.'
+  G7:
+    verdict: 'No'
+    mark: good
+    text: It reads its keys with GetAsyncKeyState, but acts on them only while the game window is in front.
+    evidence: '`lab/evidence/mxb-ui-1.2.0/src-input.txt`.'
+  G8:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It sets an unhandled-exception filter for the game, passing crashes on to the one set before it, to note where the game
+      crashed.
+    evidence: '[crash.h lines 1-8](https://github.com/dmkrtz/mxb-ui/blob/c2dc2e4d9322b2eaa9267d3282c49840392ca77f/src/crash.h#L1-L8), `lab/evidence/mxb-ui-1.2.0/src-reports.txt`.'
+  G9:
+    verdict: 'No'
+    mark: good
+    text: It installs nothing that starts with Windows.
+    evidence: '`lab/evidence/mxb-ui-1.2.0/src-registry.txt`, `lab/evidence/mxb-ui-1.2.0/src-processes.txt`.'
+  G10:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      When you use them, it starts a hidden private Microsoft Edge for YouTube videos that can't be embedded and for the
+      Spotify player, which ends with the game; "Restart now" after an update starts a hidden PowerShell that starts the game
+      again; Windows' tar.exe unpacks updates.
+    evidence: '`lab/evidence/mxb-ui-1.2.0/src-processes.txt`, `lab/evidence/mxb-ui-1.2.0/src-music.txt`.'
+  G11:
+    verdict: 'Yes'
+    mark: note
+    text: '`mxb_htmlui.dlo` is a game plugin, loaded by the game from `plugins`; it runs the core inside the game.'
+    evidence: '`lab/evidence/mxb-ui-1.2.0/mxb_htmlui.dlo.objdump-p.txt` (exports); `lab/results/mxb-ui-1.2.0/ride-ui/loaded.txt`.'
+  G12:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No integrity, version, licence or anti-cheat check is got around; on the Steam version it scans the game's code only
+      after Steam has unpacked it.
+    evidence: '[sigs.h lines 1-6](https://github.com/dmkrtz/mxb-ui/blob/c2dc2e4d9322b2eaa9267d3282c49840392ca77f/src/sigs.h#L1-L6).'
+  C1:
+    verdict: 'No'
+    mark: good
+    text: It decrypts no creator's content; the game's `ui.pkz` it reads is a plain zip.
+    evidence: '`lab/evidence/mxb-ui-1.2.0/src-memory.txt`.'
+  C2:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It makes the game's own menu graphics, fonts and texts from your `ui.pkz` into files in its data folder's `web\img`;
+      neither its installer nor its zips ship them.
+    evidence: '[gameassets.h lines 1-13](https://github.com/dmkrtz/mxb-ui/blob/c2dc2e4d9322b2eaa9267d3282c49840392ca77f/src/gameassets.h#L1-L13), `lab/evidence/mxb-ui-1.2.0/files.txt`, `lab/evidence/mxb-ui-1.2.0/runs.txt`.'
+  C3:
+    verdict: 'No'
+    mark: good
+    text: It shares no one's content.
+    evidence: '`lab/evidence/mxb-ui-1.2.0/src-online.txt`.'
+  C4:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      The package ships the licences of MinHook, libdeflate, WebView2, MXBMRP3 (MIT) and the GCC and winpthreads runtime, and of
+      Runtime Fixes' parts; THIRD-PARTY-NOTICES.md lists them.
+    evidence: '`lab/evidence/mxb-ui-1.2.0/assets.txt`, `lab/evidence/mxb-ui-1.2.0/deps.txt`.'
+  C5:
+    verdict: 'Yes'
+    mark: note
+    text: It reads the rider model's skeleton in the game's memory to pose it in its menu scenes.
+    evidence: '`lab/evidence/mxb-ui-1.2.0/src-hooks.txt`; `lab/results/mxb-ui-1.2.0/ride-ui/htmlui.log` ("skeleton: 73 bones").'
+  C6:
+    verdict: 'No'
+    mark: good
+    text: It uploads no one's files; its browser only downloads.
+    evidence: '`lab/evidence/mxb-ui-1.2.0/src-mxbmods.txt`.'
+  T1:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      The full source is public at the commit tag v1.2.0 points at, with TrackTalk and Runtime Fixes as submodules; the only
+      prebuilt file in it is Microsoft's `WebView2Loader.dll`, the interface to Windows' WebView2 runtime.
+    evidence: '`lab/evidence/mxb-ui-1.2.0/repo-files.txt`.'
+  T2:
+    verdict: 'No'
+    mark: good
+    text: What its README says on these questions matches the code. See "What it says vs what it does".
+    evidence: '`lab/evidence/mxb-ui-1.2.0/src-update.txt`, `lab/evidence/mxb-ui-1.2.0/src-online.txt`.'
+  T3:
+    verdict: Partly
+    mark: note
+    text: >-
+      Its workflow built the tag v1.2.0 on GitHub's runners (started by hand) into the pre-release ci-v1.2.0, which since 1.1.3
+      carries only the zip: the release's zip is that file byte for byte. The installer is built by its author on their own
+      PC; its MXB-UI files are the zip's, and every program file in it rebuilds from the source (T4).
+    evidence: '`lab/evidence/mxb-ui-1.2.0/ci.txt`, `lab/evidence/mxb-ui-1.2.0/repo-files.txt`, `lab/evidence/mxb-ui-1.2.0/deps.txt`.'
+  T4:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      Rebuilt from the commit with winlibs GCC 16.2.0 UCRT posix-seh r3, as build.ps1 does (under Wine): `mxbui_core.dll`,
+      `mxb_htmlui.dlo`, `tracktalk_core.dll` and `mxb_tracktalk.dlo` are the release files byte for byte; `mxb_fixes.dlo` wasn't rebuilt for this card.
+    evidence: '`lab/evidence/mxb-ui-1.2.0/rebuild.txt`, `lab/evidence/mxb-ui-1.2.0/rebuild.sh`.'
+  T5:
+    verdict: 'Yes'
+    mark: good
+    text: The history is public, with 224 commits from 11 to 17 Dec 2026, several a day.
+    evidence: '`lab/evidence/mxb-ui-1.2.0/repo-files.txt`.'
+  T6:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      Its libraries are in the repository at named versions, the workflow pins the compiler by URL and SHA-256 and its actions
+      by commit.
+    evidence: '`lab/evidence/mxb-ui-1.2.0/deps.txt`.'
+  T7:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      Its own licence is source-available: it allows reading, analysing and building it to check it, but not handing on builds
+      or publishing changed versions or forks; that isn't an open-source licence.
+    evidence: '[LICENSE](https://github.com/dmkrtz/mxb-ui/blob/c2dc2e4d9322b2eaa9267d3282c49840392ca77f/LICENSE).'
+  M1:
+    verdict: 'No'
+    mark: good
+    text: It is free; nothing in it asks for payment or a key.
+    evidence: '`lab/evidence/mxb-ui-1.2.0/strings-money.txt`.'
+  M2:
+    verdict: 'No'
+    mark: good
+    text: No paid version or feature is named in the plugin or its README; its music modules use your own Spotify or YouTube.
+    evidence: '`lab/evidence/mxb-ui-1.2.0/strings-money.txt`.'
+  M3:
+    verdict: 'No'
+    mark: good
+    text: It asks for no donations.
+    evidence: '`lab/evidence/mxb-ui-1.2.0/strings-money.txt`.'
+history:
+  - date: 17 Dec 2026
+    change: First card, for 1.2.0.

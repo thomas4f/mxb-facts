@@ -1,0 +1,17 @@
+$ cd "$SRC" && grep -n '_wfopen\|CopyFileW\|fs::remove\|create_directories\|CreateProcessW\|explorer.exe\|OpenClipboard' *.h *.cpp | cut -c1-200; grep -rnE 'Reg(Set|Create|Delete|Open)|SHGetKnownFolderPath|APPDATA|AddVectoredExceptionHandler|SetUnhandledExceptionFilter|CreateService|Run\\\\' --include=*.h --include=*.cpp . || echo 'no registry, app data folder, crash handler, service or autostart call'
+hwwatch.h:59:        if(auto f=_wfopen((root/L"hwwatch.flag").c_str(),L"r")){fgets(txt,sizeof txt,f);fclose(f);}
+tune.h:101:static void save(){if(auto f=_wfopen(file.c_str(),L"w")){fprintf(f,"preset=%d\nsound_on=%d\nsound_vol=%g\nfmode=%d\nthr_in=%d\nlayout=%d\ninv_pitch=%d\nair_mode=%d\nalt_hold=%d\nturtle=%d\n
+tune.h:117:    if(auto f=_wfopen(file.c_str(),L"r")){char l[128];while(fgets(l,sizeof l,f)){char k[64];float v;
+tune.h:131:    if(!OpenClipboard(nullptr))return false;EmptyClipboard();bool ok=false;
+tune.h:136:    std::string s;if(!OpenClipboard(nullptr))return s;
+tune.h:139:static std::string readFile(const fs::path& f){std::string s;if(auto h=_wfopen(f.c_str(),L"rb")){char b[512];size_t n;while(s.size()<20000&&(n=fread(b,1,sizeof b,h))>0)s.append(b,n);fclose(
+tune.h:143:    if(auto h=_wfopen(f.c_str(),L"w")){fputs(code.c_str(),h);fputc('\n',h);fclose(h);wrote=true;}
+tune.h:160:    std::wstring cmd=fs::exists(f)?L"explorer.exe /select,\""+f.wstring()+L"\"":L"explorer.exe \""+file.parent_path().wstring()+L"\"";
+tune.h:162:    if(CreateProcessW(nullptr,cmd.data(),nullptr,nullptr,FALSE,0,nullptr,nullptr,&si,&pi)){CloseHandle(pi.hThread);CloseHandle(pi.hProcess);}
+loader.cpp:27:    if(FILE* f=_wfopen((root/L"fpvdrone.log").c_str(),L"a")){fputs(text,f);fclose(f);}
+loader.cpp:122:    if(!CopyFileW(source.c_str(),copy.c_str(),FALSE))return;
+loader.cpp:138:        if(n.rfind(L"core-",0)==0&&e.path()!=copy)fs::remove(e.path(),ec);
+loader.cpp:217:        std::error_code ec;fs::create_directories(root,ec);
+loader.cpp:218:        if(auto f=_wfopen((root/L"fpvdrone.log").c_str(),L"w"))fclose(f);
+./hwwatch.h:68:        veh=AddVectoredExceptionHandler(1,handler);arm(true);armed=true;started=now;
+(exit 0)

@@ -1,0 +1,85 @@
+$ cd "$RES" && for d in baseline ride-tt; do echo "== $d"; sed -n 1p $d/host.log; grep -v 'htons(53)' $d/network.txt | grep -v 'SOCK_DGRAM'; echo; sed 's|/[^/]*$||' $d/files.diff | sort | uniq -c; done; echo '== the plugin log of the ride'; cat ride-tt/tracktalk.log 2>/dev/null; echo '== settings.ini written'; cat ride-tt/settings.ini 2>/dev/null
+== baseline
+game: MX Bikes beta21g (demo), mxbikes.exe, installer SHA-256 757d0c5ebfcbfe0d1a82784df93d93760d86a7f5ab6181662e698a81b20c4972
+
+      2 > .
+      1 > users/root/Documents/PiBoSo/MX Bikes/cache/paints/bikes
+      1 > users/root/Documents/PiBoSo/MX Bikes/cache/paints/rider/boots
+      1 > users/root/Documents/PiBoSo/MX Bikes/cache/paints/rider/helmets
+      1 > users/root/Documents/PiBoSo/MX Bikes/cache/paints/rider/helmets/default
+      2 > users/root/Documents/PiBoSo/MX Bikes/cache/paints/rider/riders/default_mx
+     16 > users/root/Documents/PiBoSo/MX Bikes/cache/textures
+      2 > users/root/Documents/PiBoSo/MX Bikes/profiles/unnamedProfile
+== ride-tt
+game: MX Bikes beta21g (demo), mxbikes.exe, installer SHA-256 757d0c5ebfcbfe0d1a82784df93d93760d86a7f5ab6181662e698a81b20c4972
+
+      2 > .
+      1 > users/root/AppData/Local/MXBTrackTalk
+      1 > users/root/AppData/Local/MXBTrackTalk/core
+      1 > users/root/Documents/PiBoSo/MX Bikes/cache/paints/bikes
+      1 > users/root/Documents/PiBoSo/MX Bikes/cache/paints/rider/boots
+      1 > users/root/Documents/PiBoSo/MX Bikes/cache/paints/rider/helmets
+      1 > users/root/Documents/PiBoSo/MX Bikes/cache/paints/rider/helmets/default
+      2 > users/root/Documents/PiBoSo/MX Bikes/cache/paints/rider/riders/default_mx
+     16 > users/root/Documents/PiBoSo/MX Bikes/cache/textures
+      2 > users/root/Documents/PiBoSo/MX Bikes/profiles/unnamedProfile
+      1 > users/root/Documents/PiBoSo/MX Bikes/profiles/unnamedProfile/cockpit
+      1 > users/root/Documents/PiBoSo/MX Bikes/tracktalk
+== the plugin log of the ride
+11:48:17.878 loader: version 2, core Z:\home\user\mxb-facts\lab\real-game\build\ride-tt\game\plugins\mxb_tracktalk_data\tracktalk_core.dll
+11:48:18.090 MXB TrackTalk (proximity voice) 1.0.29 starting
+11:48:18.096 MXB-UI not found - running on its own (settings: C:\users\root\Documents\PiBoSo\MX Bikes\tracktalk\settings.ini, room from the API; updates only through MXB-UI)
+11:48:18.479 starting WebView2: 0x80070002
+11:48:24.398 event: offline, no GUID
+11:48:24.402 own race number 2 (by name)
+11:49:34.106 draw state 0 (on the track)
+11:50:00.782 card key: pressed - in an event, card not pinned -> pinned
+11:50:03.169 draw state 2 (replay)
+11:50:12.357 draw state 0 (on the track)
+== settings.ini written
+; MXB TrackTalk (proximity voice) - read again while the game runs. With MXB-UI: F8 > MXB TrackTalk.
+; mode: 0 push to talk, 1 voice activation, 2 always on, 3 off (listen only). ptt_key: Windows key code (80 = P);
+;   ptt_pad: a controller button instead (XInput: 4096 A, 8192 B, 16384 X, 32768 Y, 256 LB, 512 RB; 0 = the key).
+; mic_device: the microphone's name as Windows shows it (empty = the Windows default).
+; volume / mic: 0-200 %, range: 5-50 m, vad: 0-100 (higher = speak louder).
+; card (the TrackTalk panel while riding): 0 auto (on changes / talking), 1 always, 2 off. card_key: opens / closes it (73 = I),
+;   while it is open + and - change the range.
+; list: the voice list (who you hear, who speaks, your microphone) 1 on / 0 off; list_corner: 0 top left, 1 top right,
+;   2 bottom left, 3 bottom right; list_size: 50-200 %.
+; mute_key / mute_mods: mutes / unmutes your microphone at once (77 = M, mods 1 = Ctrl, 2 = Shift, 4 = Alt: Ctrl+M);
+;   mute_pad: a controller button instead (see ptt_pad); mic_muted: 1 = muted now.
+; filter: noise filter 0 off, 1 normal, 2 strong (also only the voice band); echo / agc: echo cancellation / automatic gain 1 on, 0 off.
+; talk_unfocused: 1 = your microphone may also send while another program is in front (0: only with the game in front).
+; direct: 0 = voice through the voice service's relay - the other riders do not see your IP address (default); 1 = also
+;   encrypted peer-to-peer connections (a little less delay; your IP addresses can then be visible to each other in the
+;   connection data, never in the game).
+; updates: through MXB-UI's update window (without MXB-UI: from GitHub / mxb-mods.com).
+; enabled: TrackTalk is off until you switch it on (with MXB-UI: the setup window at the first start, or F8; without: hold the
+;   card key - I - on the track for a second). setup_done: 1 = the first-start setup was shown.
+[voice]
+enabled=0
+volume=100
+mic=100
+range=30
+mode=0
+ptt_key=80
+mute_all=0
+vad=50
+card=0
+card_key=73
+list=1
+list_corner=0
+list_size=100
+ptt_pad=0
+mic_device=
+mute_key=77
+mute_mods=1
+mute_pad=0
+mic_muted=0
+filter=1
+echo=1
+agc=1
+talk_unfocused=0
+direct=0
+setup_done=0
+(exit 0)
