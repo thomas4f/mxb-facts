@@ -42,8 +42,8 @@ header:
     silently, the installed app was started twice and "Start listening" clicked (once with `proxy_udp.ini` pointing to
     another program), and the uninstaller was run (`lab/results/suspension-tuner-2.0.1/app-wine11/run.sh`); the app from
     the zip was run twice more to see what its backup keeps after a hand edit
-    (`lab/results/suspension-tuner-2.0.1/backup-wine11/run.sh`). No game data was sent to it. VirusTotal: the hash lookups
-    couldn't be made from this session (P1).
+    (`lab/results/suspension-tuner-2.0.1/backup-wine11/run.sh`). No game data was sent to it. VirusTotal: hash lookups
+    on 18 Dec 2026 in the lookup workflow (P1), which uploaded the downloads it had no record of.
 files:
   - name: SuspensionTuner.zip
     sha256: cda8a2c6e476ac7861710de32001b932cb0eaf0cfc22649ae92a858c55519a0d
@@ -65,7 +65,7 @@ files:
 files_note: >-
   None of the installer, the launcher or the app is code-signed (`lab/evidence/suspension-tuner-2.0.1/signature.txt`).
 key:
-  K1: 'No malware found. VirusTotal not looked up yet (P1).'
+  K1: 'No malware found. See P1 for VirusTotal.'
   K2: 'No. It checks GitHub for a newer version and only tells you; it installs nothing.'
   K3: >-
     Partly. With its default settings, starting to listen rewrites the game's `proxy_udp.ini` to switch the plugin on,
@@ -185,11 +185,17 @@ sections:
             questions: [P10]
 answers:
   P1:
-    verdict: Not checked
+    verdict: 'No'
+    mark: note
     text: >-
-      The hash lookups of the four files couldn't be made from the session that made this card; the "VirusTotal lookup"
-      workflow fills this answer in on the card's pull request.
-    evidence: '`lab/evidence/suspension-tuner-2.0.1/files.txt` (the four SHA-256 to look up).'
+      No engine flagged `SuspensionTuner.zip` (of 62) or `SuspensionTuner_Setup.exe` (of 59), uploaded and
+      scanned on 18 Dec 2026. The launcher `SuspensionTuner.exe` and the app `app\SuspensionTuner.exe` aren't on
+      VirusTotal (hash lookup on 18 Dec 2026).
+    evidence: >-
+      [SuspensionTuner.zip](https://www.virustotal.com/gui/file/cda8a2c6e476ac7861710de32001b932cb0eaf0cfc22649ae92a858c55519a0d),
+      [SuspensionTuner_Setup.exe](https://www.virustotal.com/gui/file/6a85618ca0d5a652c1e56331cb804fa53c7f96c60540457d02f7f983968b4018),
+      [SuspensionTuner.exe](https://www.virustotal.com/gui/file/ad3e5ca1c2a8f5db3d3e58f59cc0925b27997f7913d8c837eedac6e1ef74dc22),
+      [app\SuspensionTuner.exe](https://www.virustotal.com/gui/file/ee47f3b45dc42d4944225f7420cdd5c76741f8b278235ca719abc702d7a1b19c)
   P2:
     verdict: 'No'
     mark: good
