@@ -1,0 +1,437 @@
+tool: MXB FPV Drone
+version: 1.2.0
+asked: v10
+summary: >-
+  An MX Bikes plugin that turns your camera into a drone you fly with the keyboard or a controller: free flight, real quad
+  flight modes, or following a rider, now also the one you pick in the game's standings. Its source is public on GitHub,
+  without a licence; this release was built from a later commit than its tag. At start it routes six of the game's graphics
+  calls through itself, which pass through unchanged until you press F6; then it hooks the game's view setup, holds your
+  controller away from the bike and replaces your view, also on a server, and in a replay sets the game's replay camera. It
+  makes no connection of its own; MXB-UI, if installed, offers its signed updates.
+header:
+  What it is: >-
+    A plugin for MX Bikes: a small loader, `plugins\mxb_fpvdrone.dlo`, that runs the drone core,
+    `plugins\mxb_fpvdrone\fpvdrone_core.dll`, and reloads it when the file changes. F6 (or Options on a controller) switches
+    the drone on and off while on a track or in a replay; its settings are on MXB-UI's plugin page (F8), else it runs with its
+    defaults.
+  In one line: Plugin that flies your camera as an FPV drone, free or following a rider
+  Category: Gameplay and visuals
+  Author: dmkrtz (GitHub [dmkrtz](https://github.com/dmkrtz))
+  Game: MX Bikes
+  mxb-mods.com: '[MXB FPV Drone – free-flight, acro and follower drone camera](https://mxb-mods.com/mxb-fpv-drone/), published 17 Dec 2026; it links the GitHub releases'
+  GitHub: '[dmkrtz/mxb-fpvdrone](https://github.com/dmkrtz/mxb-fpvdrone)'
+  Homepage: None found
+  Version analysed: >-
+    1.2.0, its GitHub release v1.2.0 of 17 Dec 2026 (`mxb_fpvdrone-1.2.0.zip`). Its signed update,
+    `fpvdrone-update-1.2.0.zip` on its GitHub release "updates", is the same file.
+  Source commit: '[c09f0b90e2befbf7d4f11e167f55c3ebe3894e46](https://github.com/dmkrtz/mxb-fpvdrone/tree/c09f0b90e2befbf7d4f11e167f55c3ebe3894e46) (on branches, not tagged; tag v1.2.0 points at an earlier commit, version 1.1.6)'
+  Analysed on: 18 Dec 2026
+  Earlier reports: '[1.1.1](https://thomas4f.github.io/mxb-facts/mxb-fpv-drone/1.1.1/) (17 Dec 2026)'
+  Tested in: 'MX Bikes beta21g (demo), installer SHA-256 `757d0c5ebfcbfe0d1a82784df93d93760d86a7f5ab6181662e698a81b20c4972`'
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-5`, low effort, from the published prompt (prompts/analyse-tool.md), in a
+    Claude Code cloud session rather than the "Analyse a tool" workflow, as a re-check opened by the daily inventory. Its
+    repository has no licence file, so nothing forbids analysis: the source was read at the commit whose version and exports the
+    release carries (`lab/evidence/mxb-fpv-drone-1.2.0/tag.txt`), and the release's imports, exports and text were listed (`objdump -p`, `strings`). It is
+    built with Visual Studio 2022, which this setup doesn't have, so it wasn't rebuilt. Every command is in `lab/evidence/mxb-fpv-drone-1.2.0/run.sh`. Under
+    Wine 11.23 in a bubblewrap sandbox with no network (`lab/sandbox.sh`), with Mesa's software OpenGL, not Windows on a real
+    GPU: the bare MX Bikes demo (beta21g) as baseline, then a 70 s ride with the plugin alone in `plugins`, pressing F6 (drone
+    on, refused in the demo), W, M, R and F6 again (`lab/real-game/`). VirusTotal: hash lookups
+    on 18 Dec 2026 in the lookup workflow (P1), which uploaded the download it had no record of.
+files:
+  - name: mxb_fpvdrone-1.2.0.zip
+    sha256: eab7add2e09ab9faa5fd87272221ebbf9e3b6cafbca8468ac006098d78855cb8
+    note: The zip of its GitHub release v1.2.0, which its mxb-mods.com page links; `fpvdrone-update-1.2.0.zip` on its release "updates" is the same file.
+  - name: mxb_fpvdrone.dlo
+    inside: mxb_fpvdrone-1.2.0.zip
+    sha256: 4e48b0618f88a9ee335c3685dcd768320c20222ca1e024b30664895bc413a55c
+    note: The loader the game loads (64-bit DLL, not code-signed).
+  - name: mxb_fpvdrone/fpvdrone_core.dll
+    inside: mxb_fpvdrone-1.2.0.zip
+    sha256: 4c5a92a5b880e5be7bed2acb6f03826fb6cb1ec155b0efc721da2083917796bf
+    note: The drone core (64-bit DLL, not code-signed).
+files_note: >-
+  Its folder also holds 19 controller and key pictures (Kenney's Input Prompts, with their licence file). The zip names its
+  files with backslashes. Every file and its SHA-256 is in `lab/evidence/mxb-fpv-drone-1.2.0/files.txt`. The signed update description on its release
+  "updates" (`fpvdrone-update.json`) already names a later version, 1.3.2 (`lab/evidence/mxb-fpv-drone-1.2.0/update-sig.txt`).
+key:
+  K1: 'No malware found. Its source was read; the release wasn''t rebuilt from it. No engine flagged its zip.'
+  K2: 'No. Only MXB-UI updates it, after asking, from its own signed channel; it has no updater of its own.'
+  K3: 'No. It writes only its own folder next to the plugin.'
+  K4: 'No. It makes no connection.'
+  K5: 'Yes. At start it routes six of the game''s graphics calls through itself; with the drone on, it also hooks the game''s view setup and holds your controller away from the bike, on a server too, and in a replay sets the game''s replay camera.'
+  K6: 'No. It opens no one else''s content.'
+  K7: 'Partly. The source is public, without a licence; the release wasn''t rebuilt from it.'
+  K8: 'Yes, as far as checked.'
+  K9: 'Partly. Not code-signed, not built from its tag and not rebuilt here; its updates are signed.'
+  K10: 'No. It makes no connection.'
+areas:
+  Your PC and files: >-
+    Unsigned files, not rebuilt here; updated only through MXB-UI, after asking, with its own signed update; writes only its
+    own folder next to the plugin, which deleting the plugin removes.
+  Your data: Makes no connection and sends nothing; with the drone on it reads where Graphics Overhaul's log was last written.
+  Your game: >-
+    Routes six of the game's graphics calls through itself from the start, after checking each; they pass through unchanged
+    until F6. With the drone on it hooks the game's view setup, holds your controller away from the bike, hides the game's
+    interface and moves its sound, also on a server; in a replay or while spectating it sets the game's replay camera to Free
+    Roam and puts it back after.
+  Creators' content: Opens no one else's content; ships Kenney's Input Prompts with their licence.
+  Transparency: Source public with its history, no licence; the release was built from a commit after its tag, not from the tag; not rebuilt here (Visual Studio).
+  Money: Free; no donation link.
+sections:
+  - title: Your PC and files
+    blocks: []
+  - title: Your data
+    blocks: []
+  - title: Your game
+    blocks: []
+  - title: Creators' content
+    blocks: []
+  - title: Transparency
+    blocks:
+      - text: >-
+          Also found: the signed update description on its release "updates" already offers 1.3.2 to MXB-UI, a version with no
+          GitHub release or tag yet (`lab/evidence/mxb-fpv-drone-1.2.0/update-sig.txt`). This card covers 1.2.0 only.
+        mark: note
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: '"The drone only changes your own camera: it works in single player and online, but other riders do not see your drone." (README)'
+            Verdict: Partly
+            Evidence: >-
+              It makes no connection, so other riders see nothing of it; but with the drone on, besides the camera it holds
+              your controller away from the bike ([pad_route.cpp lines 19-25](https://github.com/dmkrtz/mxb-fpvdrone/blob/c09f0b90e2befbf7d4f11e167f55c3ebe3894e46/pad_route.cpp#L19-L25)), hides the game's interface and changes the
+              game's sound (`lab/evidence/mxb-fpv-drone-1.2.0/src-hooks.txt`, `lab/evidence/mxb-fpv-drone-1.2.0/src-input.txt`, `lab/evidence/mxb-fpv-drone-1.2.0/src-other.txt`).
+          - Claim: '"Updates arrive through MXB-UI''s plugin updater." (README)'
+            Verdict: Matches
+            Evidence: >-
+              The plugin has no network code; it names its signed update channel and key for MXB-UI ([version.h lines 4-10](https://github.com/dmkrtz/mxb-fpvdrone/blob/c09f0b90e2befbf7d4f11e167f55c3ebe3894e46/version.h#L4-L10),
+              `lab/evidence/mxb-fpv-drone-1.2.0/update-sig.txt`).
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              The release wasn't rebuilt: it is built with Visual Studio 2022, which this setup doesn't have, and GitHub's
+              API and Actions pages couldn't be reached from this session, so how and from what its release was built isn't
+              known beyond its version text and exports, which match commit `c09f0b9` and not the tag.
+            questions: [T3, T4, P9]
+          - text: >-
+              The ride was under Wine with software OpenGL (Mesa llvmpipe), offline, without MXB-UI and without a
+              controller, not Windows on a real GPU; the demo has no online play, so what it does on a server comes from the
+              source.
+            questions: [G2, G3, G5, G11]
+          - text: >-
+              In the demo (beta21g) its check of the game's view setup failed, so the drone never came on in the ride; what
+              it does with the drone on, the replay camera included, comes from the source. The full game may hold the bytes
+              it expects; that wasn't seen.
+            questions: [G2, G3, G4, G5, D6]
+answers:
+  P1:
+    verdict: 'No'
+    mark: note
+    text: >-
+      No engine flagged `mxb_fpvdrone-1.2.0.zip` (of 67), uploaded and scanned on 18 Dec 2026.
+      `mxb_fpvdrone.dlo` and `fpvdrone_core.dll` aren't on VirusTotal (hash lookup on 18 Dec 2026).
+    evidence: >-
+      [mxb_fpvdrone-1.2.0.zip](https://www.virustotal.com/gui/file/eab7add2e09ab9faa5fd87272221ebbf9e3b6cafbca8468ac006098d78855cb8),
+      [mxb_fpvdrone.dlo](https://www.virustotal.com/gui/file/4e48b0618f88a9ee335c3685dcd768320c20222ca1e024b30664895bc413a55c),
+      [fpvdrone_core.dll](https://www.virustotal.com/gui/file/4c5a92a5b880e5be7bed2acb6f03826fb6cb1ec155b0efc721da2083917796bf)
+  P2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It has no updater of its own: it names its own signed update channel (its GitHub release "updates") for MXB-UI's update
+      window, which asks before it installs anything. Without MXB-UI it isn't updated. The loader takes a new
+      `fpvdrone_core.dll` that appears in its folder within a second, which is how MXB-UI's update replaces it while the game
+      runs.
+    evidence: '[version.h lines 4-10](https://github.com/dmkrtz/mxb-fpvdrone/blob/c09f0b90e2befbf7d4f11e167f55c3ebe3894e46/version.h#L4-L10), [loader.cpp lines 137-162](https://github.com/dmkrtz/mxb-fpvdrone/blob/c09f0b90e2befbf7d4f11e167f55c3ebe3894e46/loader.cpp#L137-L162), `lab/evidence/mxb-fpv-drone-1.2.0/update-sig.txt`.'
+  P3:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      Its update, through MXB-UI, is checked with an ECDSA P-256 signature over the description, with the plugin's own key,
+      and the SHA-256 of the zip it names. The 1.2.0 update zip is the release zip, byte for byte; the description signed now,
+      for 1.3.2, is valid for that key.
+    evidence: '[version.h lines 4-10](https://github.com/dmkrtz/mxb-fpvdrone/blob/c09f0b90e2befbf7d4f11e167f55c3ebe3894e46/version.h#L4-L10), `lab/evidence/mxb-fpv-drone-1.2.0/update-sig.txt`, `lab/evidence/mxb-fpv-drone-1.2.0/files.txt`.'
+  P4:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It writes only its own folder, `plugins\mxb_fpvdrone`: its log, settings, its copies of the core (`core-<n>.dll`, the old
+      ones deleted at the next load) and the settings codes you export.
+    evidence: '[loader.cpp lines 137-162](https://github.com/dmkrtz/mxb-fpvdrone/blob/c09f0b90e2befbf7d4f11e167f55c3ebe3894e46/loader.cpp#L137-L162), `lab/evidence/mxb-fpv-drone-1.2.0/src-files.txt`, `lab/evidence/mxb-fpv-drone-1.2.0/runs.txt`.'
+  P5:
+    verdict: 'No'
+    mark: concern
+    text: The program files aren't code-signed, and weren't rebuilt here (T4); its updates are signed (P3).
+    evidence: '`lab/evidence/mxb-fpv-drone-1.2.0/signature.txt`.'
+  P6:
+    verdict: 'No'
+    mark: good
+    text: It has no registry or Windows settings call; "Open folder" opens its folder in Explorer.
+    evidence: '`lab/evidence/mxb-fpv-drone-1.2.0/src-files.txt`.'
+  P7:
+    verdict: 'No'
+    mark: good
+    text: In the game's folders it writes only its plugin and its own folder next to it.
+    evidence: '`lab/evidence/mxb-fpv-drone-1.2.0/src-files.txt`, `lab/evidence/mxb-fpv-drone-1.2.0/runs.txt`.'
+  P8:
+    verdict: 'No'
+    mark: good
+    text: Deleting `mxb_fpvdrone.dlo` and its folder removes everything it wrote; nothing in Windows is changed.
+    evidence: '`lab/evidence/mxb-fpv-drone-1.2.0/src-files.txt`, `lab/evidence/mxb-fpv-drone-1.2.0/runs.txt`.'
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. The source was read; the release's imports and exports match what the source calls and offers, but it
+      wasn't rebuilt (T4).
+    evidence: '`lab/evidence/mxb-fpv-drone-1.2.0/mxb_fpvdrone.dlo.objdump-p.txt`, `lab/evidence/mxb-fpv-drone-1.2.0/fpvdrone_core.dll.objdump-p.txt`, `lab/evidence/mxb-fpv-drone-1.2.0/strings-urls.txt`.'
+  P10:
+    verdict: 'No'
+    mark: good
+    text: It asks for no administrator rights and installs no service or driver; it is a zip you unpack into `plugins`.
+    evidence: '`lab/evidence/mxb-fpv-drone-1.2.0/privileges.txt`, `lab/evidence/mxb-fpv-drone-1.2.0/src-files.txt`.'
+  P11:
+    verdict: Doesn't apply
+    text: It downloads nothing.
+    evidence: '`lab/evidence/mxb-fpv-drone-1.2.0/update-sig.txt`.'
+  D1:
+    verdict: 'No'
+    mark: good
+    text: It makes no connection; neither program file imports a network function, and the ride made none.
+    evidence: '`lab/evidence/mxb-fpv-drone-1.2.0/mxb_fpvdrone.dlo.objdump-p.txt`, `lab/evidence/mxb-fpv-drone-1.2.0/fpvdrone_core.dll.objdump-p.txt`, `lab/evidence/mxb-fpv-drone-1.2.0/update-sig.txt`, `lab/evidence/mxb-fpv-drone-1.2.0/runs.txt`.'
+  D2:
+    verdict: 'No'
+    mark: good
+    text: It sends nothing.
+    evidence: '`lab/evidence/mxb-fpv-drone-1.2.0/update-sig.txt`.'
+  D3:
+    verdict: 'No'
+    mark: good
+    text: It sends no identifier.
+    evidence: '`lab/evidence/mxb-fpv-drone-1.2.0/update-sig.txt`.'
+  D4:
+    verdict: 'No'
+    mark: good
+    text: It sends no other rider's data; their names, positions and pings are shown only on your screen.
+    evidence: '`lab/evidence/mxb-fpv-drone-1.2.0/src-memory.txt`.'
+  D5:
+    verdict: 'No'
+    mark: good
+    text: It accepts no connections.
+    evidence: '`lab/evidence/mxb-fpv-drone-1.2.0/mxb_fpvdrone.dlo.objdump-p.txt`, `lab/evidence/mxb-fpv-drone-1.2.0/fpvdrone_core.dll.objdump-p.txt`.'
+  D6:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      With the drone on, every 3 s it lists the modules loaded in the game, asks MXB Graphics (if loaded) whether its own
+      shadows are on, and reads when Graphics Overhaul's `overhaul.log` was last written, to leave out its own shadow; it
+      reads no file's contents.
+    evidence: '[core.cpp lines 43-63](https://github.com/dmkrtz/mxb-fpvdrone/blob/c09f0b90e2befbf7d4f11e167f55c3ebe3894e46/core.cpp#L43-L63), [core.cpp line 195](https://github.com/dmkrtz/mxb-fpvdrone/blob/c09f0b90e2befbf7d4f11e167f55c3ebe3894e46/core.cpp#L195), `lab/evidence/mxb-fpv-drone-1.2.0/src-other.txt`.'
+  D7:
+    verdict: 'No'
+    mark: good
+    text: Nothing about its users is published.
+    evidence: '`lab/evidence/mxb-fpv-drone-1.2.0/update-sig.txt`.'
+  D8:
+    verdict: 'Yes'
+    mark: good
+    text: It makes no connection, so there is nothing to switch off.
+    evidence: '`lab/evidence/mxb-fpv-drone-1.2.0/update-sig.txt`.'
+  D9:
+    verdict: 'No'
+    mark: good
+    text: It needs no account.
+    evidence: '`lab/evidence/mxb-fpv-drone-1.2.0/update-sig.txt`.'
+  D10:
+    verdict: 'No'
+    mark: good
+    text: It offers other programs nothing; its exports are the game's plugin functions and the update details for MXB-UI.
+    evidence: '`lab/evidence/mxb-fpv-drone-1.2.0/mxb_fpvdrone.dlo.objdump-p.txt`, `lab/evidence/mxb-fpv-drone-1.2.0/fpvdrone_core.dll.objdump-p.txt`.'
+  D11:
+    verdict: 'No'
+    mark: good
+    text: It shows no web page, sign-in or payment.
+    evidence: '`lab/evidence/mxb-fpv-drone-1.2.0/strings-urls.txt`.'
+  G1:
+    verdict: 'No'
+    mark: good
+    text: The game loads it as a plugin from `plugins`; nothing injects code from another program.
+    evidence: '`lab/results/mxb-fpv-drone-1.2.0/ride-fpv/loaded.txt`.'
+  G2:
+    verdict: Partly
+    mark: concern
+    text: >-
+      From the start it points six entries of the game's import table (`SwapBuffers`, `glLoadMatrixf`, `glMatrixMode`,
+      `glOrtho`, `glFrustum`, `glLightfv`) at its own functions, only if it finds all six and each still holds what it read;
+      they pass every call on and change nothing until the drone is on. With the drone on (F6) it also replaces the first 16
+      bytes of the game's view setup with a jump to its own code, only if they are the bytes it expects; points the game's
+      controller adapter's `XInputGetState` slot at its own; sets the game's camera mode to external at a fixed address, if
+      it holds 0 to 2; and writes the drone's view and field of view into the game's camera. It puts the camera mode back when
+      switched off, and the hooks when the game ends. New in 1.2.0, switched on in a replay or while spectating, it also finds the
+      game's replay camera setting by a byte pattern in the game's code, only if the pattern matches exactly once and the value
+      it reads is plausible, writes 99 to it (the game turns that into its last camera, Free Roam), sets it again if it changes
+      while the drone flies, and puts the earlier camera back when switched off. It sets the camera mode and the replay camera
+      before it checks the view setup, and when that check fails it leaves the drone off without putting them back: in the demo
+      ride the view setup's bytes didn't match, so F6 left the drone off and the camera on external.
+    evidence: '[replaycam.h lines 1-56](https://github.com/dmkrtz/mxb-fpvdrone/blob/c09f0b90e2befbf7d4f11e167f55c3ebe3894e46/replaycam.h#L1-L56), [drone.h lines 62-70](https://github.com/dmkrtz/mxb-fpvdrone/blob/c09f0b90e2befbf7d4f11e167f55c3ebe3894e46/drone.h#L62-L70), [loader.cpp lines 186-226](https://github.com/dmkrtz/mxb-fpvdrone/blob/c09f0b90e2befbf7d4f11e167f55c3ebe3894e46/loader.cpp#L186-L226), [loader.cpp lines 232-255](https://github.com/dmkrtz/mxb-fpvdrone/blob/c09f0b90e2befbf7d4f11e167f55c3ebe3894e46/loader.cpp#L232-L255), [camhook.h lines 36-52](https://github.com/dmkrtz/mxb-fpvdrone/blob/c09f0b90e2befbf7d4f11e167f55c3ebe3894e46/camhook.h#L36-L52), [pad_route.cpp lines 31-61](https://github.com/dmkrtz/mxb-fpvdrone/blob/c09f0b90e2befbf7d4f11e167f55c3ebe3894e46/pad_route.cpp#L31-L61), [drone.h lines 62-66](https://github.com/dmkrtz/mxb-fpvdrone/blob/c09f0b90e2befbf7d4f11e167f55c3ebe3894e46/drone.h#L62-L66), `lab/evidence/mxb-fpv-drone-1.2.0/src-hooks.txt`, `lab/evidence/mxb-fpv-drone-1.2.0/src-memory.txt`; `lab/results/mxb-fpv-drone-1.2.0/ride-fpv/fpvdrone.log`.'
+  G3:
+    verdict: Yes, on request
+    mark: concern
+    text: >-
+      With the drone off it changes nothing on a server. Switched on there (F6), it replaces your view, holds your controller
+      at neutral for the bike while you fly, hides the game's interface, moves the game's sound listener to the drone and
+      turns down distant sounds; nothing is sent, so other riders see nothing of it.
+    evidence: '[README.md line 13](https://github.com/dmkrtz/mxb-fpvdrone/blob/c09f0b90e2befbf7d4f11e167f55c3ebe3894e46/README.md#L13), [pad_route.cpp lines 19-25](https://github.com/dmkrtz/mxb-fpvdrone/blob/c09f0b90e2befbf7d4f11e167f55c3ebe3894e46/pad_route.cpp#L19-L25), [loader.cpp line 78](https://github.com/dmkrtz/mxb-fpvdrone/blob/c09f0b90e2befbf7d4f11e167f55c3ebe3894e46/loader.cpp#L78), `lab/evidence/mxb-fpv-drone-1.2.0/src-hooks.txt`, `lab/evidence/mxb-fpv-drone-1.2.0/src-other.txt`.'
+  G4:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      With the drone on it reads the game's camera, its camera mode setting and, for the rider it follows, the ping in the
+      game's client table, at fixed addresses in `mxbikes.exe`; in a replay or while spectating it also reads the game's replay
+      camera setting, found by a byte pattern in the game's code (G2). Which rider the game spectates it learns from the plugin
+      interface (`SpectateVehicles`), only reading it.
+    evidence: '[hud.h lines 12-26](https://github.com/dmkrtz/mxb-fpvdrone/blob/c09f0b90e2befbf7d4f11e167f55c3ebe3894e46/hud.h#L12-L26), [drone.h lines 62-66](https://github.com/dmkrtz/mxb-fpvdrone/blob/c09f0b90e2befbf7d4f11e167f55c3ebe3894e46/drone.h#L62-L66), `lab/evidence/mxb-fpv-drone-1.2.0/src-memory.txt`, `lab/evidence/mxb-fpv-drone-1.2.0/src-replaycam.txt`, [race_host.h lines 39-47](https://github.com/dmkrtz/mxb-fpvdrone/blob/c09f0b90e2befbf7d4f11e167f55c3ebe3894e46/race_host.h#L39-L47).'
+  G5:
+    verdict: Yes, on request
+    mark: concern
+    text: >-
+      While the drone flies, the bike gets a neutral controller (the drone takes the sticks and buttons), until you let go of
+      them after switching it off; switched on in a replay or while spectating, it presses Space once to hide the replay
+      overlay, and again when switched off.
+    evidence: '[pad_route.cpp lines 9-30](https://github.com/dmkrtz/mxb-fpvdrone/blob/c09f0b90e2befbf7d4f11e167f55c3ebe3894e46/pad_route.cpp#L9-L30), [drone.h lines 41-55](https://github.com/dmkrtz/mxb-fpvdrone/blob/c09f0b90e2befbf7d4f11e167f55c3ebe3894e46/drone.h#L41-L55), `lab/evidence/mxb-fpv-drone-1.2.0/src-input.txt`.'
+  G6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It changes no other plugin's files or memory. With the drone on and the interface hidden, it switches off colour writes
+      while plugins later in the game's `SwapBuffers` chain draw, so MXB-UI's interface isn't drawn; it loads MXB-UI's plugin
+      file to reach its settings interface, if that file is there.
+    evidence: '[loader.cpp lines 163-184](https://github.com/dmkrtz/mxb-fpvdrone/blob/c09f0b90e2befbf7d4f11e167f55c3ebe3894e46/loader.cpp#L163-L184), [mxbui_plugin_api.h lines 219-229](https://github.com/dmkrtz/mxb-fpvdrone/blob/c09f0b90e2befbf7d4f11e167f55c3ebe3894e46/mxbui_plugin_api.h#L219-L229), `lab/evidence/mxb-fpv-drone-1.2.0/src-other.txt`.'
+  G7:
+    verdict: 'No'
+    mark: good
+    text: It reads its keys with GetAsyncKeyState, but acts on them only while the game is in front.
+    evidence: '[drone.h lines 110-116](https://github.com/dmkrtz/mxb-fpvdrone/blob/c09f0b90e2befbf7d4f11e167f55c3ebe3894e46/drone.h#L110-L116), `lab/evidence/mxb-fpv-drone-1.2.0/src-input.txt`.'
+  G8:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It sets no crash handler; a developer tool adds an exception handler for 3 s only when a file named `hwwatch.flag` is put
+      into its folder.
+    evidence: '`lab/evidence/mxb-fpv-drone-1.2.0/src-files.txt`, `lab/evidence/mxb-fpv-drone-1.2.0/src-memory.txt`.'
+  G9:
+    verdict: 'No'
+    mark: good
+    text: It installs nothing that starts with Windows.
+    evidence: '`lab/evidence/mxb-fpv-drone-1.2.0/src-files.txt`.'
+  G10:
+    verdict: 'No'
+    mark: good
+    text: Nothing runs next to the game; its drone sound plays in a thread inside the game (XAudio2).
+    evidence: '`lab/evidence/mxb-fpv-drone-1.2.0/src-files.txt`, `lab/evidence/mxb-fpv-drone-1.2.0/src-other.txt`.'
+  G11:
+    verdict: 'Yes'
+    mark: note
+    text: '`mxb_fpvdrone.dlo` is a game plugin, loaded by the game from `plugins`; it runs the core inside the game.'
+    evidence: '`lab/evidence/mxb-fpv-drone-1.2.0/mxb_fpvdrone.dlo.objdump-p.txt` (exports); `lab/results/mxb-fpv-drone-1.2.0/ride-fpv/loaded.txt`.'
+  G12:
+    verdict: 'No'
+    mark: good
+    text: It gets around no check in the game.
+    evidence: '`lab/evidence/mxb-fpv-drone-1.2.0/src-hooks.txt`.'
+  C1:
+    verdict: 'No'
+    mark: good
+    text: It decrypts nothing.
+    evidence: '`lab/evidence/mxb-fpv-drone-1.2.0/src-files.txt`.'
+  C2:
+    verdict: 'No'
+    mark: good
+    text: It saves no models or textures.
+    evidence: '`lab/evidence/mxb-fpv-drone-1.2.0/src-files.txt`.'
+  C3:
+    verdict: 'No'
+    mark: good
+    text: It shares no one's content.
+    evidence: '`lab/evidence/mxb-fpv-drone-1.2.0/src-files.txt`.'
+  C4:
+    verdict: 'Yes'
+    mark: good
+    text: Its README credits Kenney's Input Prompts (CC0), which it ships with their licence file.
+    evidence: '[README.md line 43](https://github.com/dmkrtz/mxb-fpvdrone/blob/c09f0b90e2befbf7d4f11e167f55c3ebe3894e46/README.md#L43), `lab/evidence/mxb-fpv-drone-1.2.0/assets.txt`, `lab/evidence/mxb-fpv-drone-1.2.0/src-credits.txt`.'
+  C5:
+    verdict: 'No'
+    mark: good
+    text: It opens no mods, paints, tracks or models.
+    evidence: '`lab/evidence/mxb-fpv-drone-1.2.0/src-files.txt`.'
+  C6:
+    verdict: 'No'
+    mark: good
+    text: It uploads no one's files.
+    evidence: '`lab/evidence/mxb-fpv-drone-1.2.0/update-sig.txt`.'
+  T1:
+    verdict: 'Yes'
+    mark: good
+    text: The full source of both program files is public in the repository at the commit the release carries the version and exports of.
+    evidence: '`lab/evidence/mxb-fpv-drone-1.2.0/repo-files.txt`, `lab/evidence/mxb-fpv-drone-1.2.0/deps.txt`, `lab/evidence/mxb-fpv-drone-1.2.0/tag.txt`.'
+  T2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Nothing found that its docs say and its code doesn't do. One claim matches only partly: its README says the drone "only
+      changes your own camera", and with the drone on it also holds your controller away from the bike, hides the game's
+      interface and changes the game's sound, all on your own game. See "What it says vs what it does".
+    evidence: '[README.md line 13](https://github.com/dmkrtz/mxb-fpvdrone/blob/c09f0b90e2befbf7d4f11e167f55c3ebe3894e46/README.md#L13), `lab/evidence/mxb-fpv-drone-1.2.0/src-hooks.txt`, `lab/evidence/mxb-fpv-drone-1.2.0/src-input.txt`.'
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      Its tag v1.2.0 points at a commit whose version is 1.1.6 and whose loader doesn't export `SpectateVehicles`; the release's
+      loader exports it and its core names version 1.2.0, as the later commit `c09f0b9` on other branches does, which no tag
+      holds. So the release wasn't built from its tag. It has a release workflow on GitHub's Windows runners, started by hand;
+      whether this zip came from it couldn't be seen.
+    evidence: '`lab/evidence/mxb-fpv-drone-1.2.0/tag.txt`, `lab/evidence/mxb-fpv-drone-1.2.0/src-release.txt`.'
+  T4:
+    verdict: Not checked
+    text: "Not rebuilt: it is built with Visual Studio 2022 (CMake) on Windows, which this setup doesn't have."
+    evidence: '`lab/evidence/mxb-fpv-drone-1.2.0/deps.txt`, `lab/evidence/mxb-fpv-drone-1.2.0/signature.txt`.'
+  T5:
+    verdict: 'Yes'
+    mark: good
+    text: The history is public, with 151 commits from 16 to 17 Dec 2026 up to the release's commit.
+    evidence: '`lab/evidence/mxb-fpv-drone-1.2.0/repo-files.txt`.'
+  T6:
+    verdict: Partly
+    mark: note
+    text: >-
+      It uses no third-party library, only Windows, OpenGL and the C and C++ runtime, and its workflow now names its checkout
+      action by commit; but the build names Visual Studio 2022 and the runner image, not an exact compiler version.
+    evidence: '`lab/evidence/mxb-fpv-drone-1.2.0/deps.txt`, `lab/evidence/mxb-fpv-drone-1.2.0/src-release.txt`.'
+  T7:
+    verdict: 'No'
+    mark: concern
+    text: The repository has no licence file, so it has no open-source licence.
+    evidence: '`lab/evidence/mxb-fpv-drone-1.2.0/repo-files.txt`.'
+  M1:
+    verdict: 'No'
+    mark: good
+    text: It is free.
+    evidence: '`lab/evidence/mxb-fpv-drone-1.2.0/strings-money.txt`.'
+  M2:
+    verdict: 'No'
+    mark: good
+    text: No paid version or feature is named.
+    evidence: '`lab/evidence/mxb-fpv-drone-1.2.0/strings-money.txt`.'
+  M3:
+    verdict: 'No'
+    mark: good
+    text: It asks for no donations.
+    evidence: '`lab/evidence/mxb-fpv-drone-1.2.0/strings-money.txt`.'
+history:
+  - date: 18 Dec 2026
+    change: First card, for 1.2.0.

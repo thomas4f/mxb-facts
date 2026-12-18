@@ -1,0 +1,9 @@
+$ cd "$SRC" && sed -n '1,5p' src/modules/dimouse.cpp; grep -n 'GetForegroundWindow() == g_hwnd' src/htmlui.cpp | head -8; grep -n 'SendInput\|static void DmKey' src/htmlui.cpp
+// The game reads the mouse through DirectInput (buttons, motion, wheel) -
+// straight from the hardware, past the window messages we route. So a click
+// or a wheel turn on our UI also reached the game's camera (it orbited /
+// zoomed while the user clicked menu buttons). This filters the mouse device:
+// while the UI owns the mouse, the game reads "no buttons, no motion".
+2097:static void DmKey(bool up) {
+2100:    SendInput(1, &in, sizeof(INPUT));
+(exit 0)

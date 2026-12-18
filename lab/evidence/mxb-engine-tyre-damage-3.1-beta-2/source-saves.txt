@@ -1,0 +1,20 @@
+$ cd $SRC/src && sed -n '1,11p' secours.h; grep -n 'CreateThread\|WritePrivateProfile' ini_groupe.h | head; grep -n 'g_dossier, sizeof(g_dossier)' casse.cpp
+// MXB Engine & Tyre Damage - par cross6200 - GPL-3.0
+// 3.0 RC7 : copie de secours des sauvegardes (.ini).
+//
+// Au lancement du jeu, chaque sauvegarde est vérifiée :
+//  - lisible et bien formée : elle est copiée dans <fichier>.sauvegarde (l'ancienne copie
+//    passe en <fichier>.sauvegarde2) ;
+//  - abîmée (fichier vide, octets nuls, ligne coupée après une coupure de courant ou un plantage) :
+//    elle est gardée sous <fichier>.corrompu et remplacée par la dernière copie saine.
+// Un fichier absent n'est jamais recréé : l'effacer reste la façon de tout remettre à zéro.
+// Fichiers ordinaires seulement (fopen / rename), aucune autre partie du jeu n'est touchée.
+#pragma once
+3:// WritePrivateProfileStringA rouvre, relit et réécrit tout le fichier à
+8:// une seule lecture + une seule écriture par section (Get/WritePrivateProfileSectionA).
+58:		return WritePrivateProfileSectionA(section.c_str(), bloc.c_str(), chemin.c_str()) != 0;
+72:					WritePrivateProfileStringA(e->section.c_str(), e->cle.c_str(), e->efface ? nullptr : e->valeur.c_str(), e->chemin.c_str());
+113:		if (!f.fil && !f.arret) f.fil = CreateThread(nullptr, 0, boucleFil, nullptr, 0, nullptr);
+189:			return WritePrivateProfileStringA(section, cle, valeur, chemin);
+5805:		if (_szSavePath) snprintf(g_dossier, sizeof(g_dossier), "%s", _szSavePath);
+(exit 0)

@@ -1,0 +1,20 @@
+$ cd "$SRC" && git rev-parse v1.2.0^{commit} HEAD && git log --format='%H %ad %s' --date=iso -3 HEAD | cut -c1-160 && git branch -r --contains HEAD && git tag --contains HEAD | grep . || echo 'no tag contains HEAD'; echo '-- version.h at the tag and at HEAD:'; git show v1.2.0:version.h | sed -n 3p; sed -n 3p version.h; echo '-- SpectateVehicles in the source at the tag and at HEAD:'; git grep -c SpectateVehicles v1.2.0 -- race_host.h || echo 'none at the tag'; git grep -c SpectateVehicles HEAD -- race_host.h; cd - >/dev/null; echo '-- the release loader:'; objdump -p mxb_fpvdrone.dlo | grep -E '\] (SpectateVehicles|RunTelemetry)$'; strings -n 6 fpvdrone_core.dll | grep -E 'FPVCORE-VERSION:[0-9]'
+e07e3f45e2e5b5d892cfd592f98b44029ed8879d
+c09f0b90e2befbf7d4f11e167f55c3ebe3894e46
+c09f0b90e2befbf7d4f11e167f55c3ebe3894e46 2026-12-17 20:06:53 +0000 1.2.0: F6 starts in follow; rider switch by click in the game's standings / MXB-MRP3 (Spectat
+e07e3f45e2e5b5d892cfd592f98b44029ed8879d 2026-12-17 16:16:12 +0000 1.1.6: the loader reports the version of the core file to MXB-UI (no more 'installed: old' af
+32a884edf1f14faf9c2279e33c4017d41af6365d 2026-12-17 13:57:04 +0000 1.1.5: replay camera Free Roam through the game's camera variable (replaces the dialog route)
+  origin/claude/project-thread-5s2yvv
+  origin/claude/project-thread-z2379i
+no tag contains HEAD
+-- version.h at the tag and at HEAD:
+#define FPV_VERSION "1.1.6"
+#define FPV_VERSION "1.2.0"
+-- SpectateVehicles in the source at the tag and at HEAD:
+none at the tag
+HEAD:race_host.h:2
+-- the release loader:
+	[  17] RunTelemetry
+	[  19] SpectateVehicles
+FPVCORE-VERSION:1.2.0;
+(exit 0)

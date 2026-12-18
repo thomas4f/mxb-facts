@@ -1,0 +1,49 @@
+$ cd "$SRC" && sed -n '1,11p;24,56p' replaycam.h; grep -n 'replaycam::' drone.h | cut -c1-200
+#pragma once
+// Replay / spectate: put the game's replay camera on "Free Roam" while the drone flies, so the
+// game does not switch cameras under it - and put the previous camera back afterwards.
+// The selected replay camera is one global int in the game (the index of the camera dropdown:
+// 0 Auto, then the bike cameras, Orbit, Free, Free Roam = the last entry). Writing a too large
+// value (99) makes the game clamp it to the last entry = Free Roam, effective at once, also with
+// the replay bar hidden, independent of the game language and of MXB-UI. Found by the byte pattern
+// of the code that reads it (RIP-relative MOV R9D,[global]); the pattern must match exactly once,
+// otherwise the feature stays off. Analysis by the MXB-UI project (Ghidra, offline replay).
+// Standalone beta21g: exe+0x4CA04C, Steam: exe+0x4CA2A0. Logged as "replaycam: ...".
+namespace replaycam {
+static bool init(){
+    uintptr_t base=(uintptr_t)GetModuleHandleW(nullptr);
+    auto dos=(const IMAGE_DOS_HEADER*)base;auto nt=(const IMAGE_NT_HEADERS64*)(base+dos->e_lfanew);auto sec=IMAGE_FIRST_SECTION(nt);
+    uintptr_t ts=0;size_t tsz=0;for(int i=0;i<nt->FileHeader.NumberOfSections;i++)if(!memcmp(sec[i].Name,".text",5)){ts=base+sec[i].VirtualAddress;tsz=sec[i].Misc.VirtualSize;}
+    if(!ts){fx::note("replaycam: no .text\n");return false;}
+    // Steam: MOV EDX,[rsp+70]; Standalone: MOV EDX,[rsp+90] - the rest is the same
+    uintptr_t a=0,b=0;
+    int h=scan(ts,tsz,"44 8B 0D ?? ?? ?? ?? 8B 54 24 70 48 8D 84 24 A0 00 00 00 4C 8D 84 24 10 0D 00 00 B9 ?? ?? 00 00 48 89 44 24 20 FF 15",a)
+         +scan(ts,tsz,"44 8B 0D ?? ?? ?? ?? 8B 94 24 90 00 00 00 48 8D 84 24 A0 00 00 00 4C 8D 84 24 10 0D 00 00 B9 ?? ?? 00 00 48 89 44 24 20 FF 15",b);
+    if(h!=1){fx::note("replaycam: replay camera variable: %d pattern matches (need 1) - off\n",h);return false;}
+    uintptr_t hit=a?a:b;addr=hit+7+*(const int32_t*)(hit+3);
+    int v=0;if(addr<base||addr>=base+nt->OptionalHeader.SizeOfImage||!rd(addr,v)||v<0||v>200){fx::note("replaycam: replay camera variable at exe+%llx not plausible - off\n",(unsigned long long)(addr-base));return false;}
+    fx::note("replaycam: replay camera variable at exe+%llx (now %d)\n",(unsigned long long)(addr-base),v);return true;}
+static void reset(){saved=-1;freeVal=-1;fixes=0;next=0;}
+// Drone starts in a replay / spectate session.
+static void start(bool replay){
+    if(!replay)return;
+    if(!tried){tried=true;ready=init();}
+    int v=0;if(!ready||!rd(addr,v))return;
+    saved=v;wr(addr,99);fx::note("replaycam: camera %d -> Free Roam\n",v);}
+// Per frame: the game clamps 99 to the last entry; if something else changes the camera, set it again.
+static void tick(bool replay,bool droneOn){
+    if(!droneOn||!replay||!ready||saved<0)return;
+    ULONGLONG now=GetTickCount64();if(now<next)return;next=now+300;
+    int v=0;if(!rd(addr,v))return;
+    if(v==99)return;
+    if(freeVal<0){freeVal=v;fx::note("replaycam: Free Roam is entry %d\n",v);return;}
+    if(v!=freeVal&&fixes<12){fixes++;wr(addr,99);fx::note("replaycam: camera was changed to %d, Free Roam again\n",v);}}
+// Drone ended: the camera that was selected before.
+static void restore(){
+    if(ready&&saved>=0&&wr(addr,saved))fx::note("replaycam: camera back to %d\n",saved);
+    saved=-1;freeVal=-1;fixes=0;}
+}
+67:    if(on){replaycam::reset();replaycam::start(*H->stage==1||menuReplay());}   // before Space hides the replay UI
+68:    if(!on){replaycam::restore();fovmem::restore();spatial::restore();H->camera->override_=false;}
+322:    replaycam::tick(*H->stage==1||menuReplay(),enabled);
+(exit 0)

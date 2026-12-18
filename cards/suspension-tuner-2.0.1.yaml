@@ -1,0 +1,512 @@
+tool: Suspension Tuner
+version: 2.0.1
+asked: v10
+summary: >-
+  A Windows app that listens for the ride data MX Bikes' own proxy_udp plugin sends, analyses your laps (now also with a
+  simulation of your bike) and writes a new `.stp` suspension setup into the game's setups folder. With its default
+  settings it switches the game's proxy_udp plugin on itself, keeping your latest version of that file to put back, and
+  asks first if the plugin sends to another program; it checks GitHub for a newer version each time it starts.
+header:
+  What it is: >-
+    A closed-source Windows app you run beside the game: a small .NET launcher, `SuspensionTuner.exe`, that starts the real
+    program in `app\`, a Python app compiled with Nuitka. It receives the game's proxy_udp data over UDP on your own PC,
+    analyses the suspension, replays the session with a model of the bike (read from the bike's game files) and writes
+    `ST_<track>_<bike>.stp` setup files. It is offered as a zip and as an Inno Setup installer; it is not a plugin.
+  In one line: App that reads MX Bikes telemetry and writes suggested suspension setups (.stp)
+  Category: Setup and coaching
+  Author: Lilian1134 (GitHub name)
+  Game: MX Bikes
+  mxb-mods.com: '[Suspension Tuner](https://mxb-mods.com/suspension-tuner/), published 9 Oct 2026, updated 12 Dec 2026'
+  Homepage: None found
+  GitHub: '[Lilian1134/Suspension-Tuner](https://github.com/Lilian1134/Suspension-Tuner)'
+  Version analysed: >-
+    2.0.1: the GitHub release [2.0.1](https://github.com/Lilian1134/Suspension-Tuner/releases/tag/2.0.1) of 17 Dec 2026,
+    `SuspensionTuner.zip` and `SuspensionTuner_Setup.exe`, downloaded on 18 Dec 2026; its mxb-mods.com page offers the
+    same two files (GitHub's latest-release links).
+  Source commit: >-
+    [6c6fdea6c66f1c4c3d5c88381c93d8121d9401ec](https://github.com/Lilian1134/Suspension-Tuner/tree/6c6fdea6c66f1c4c3d5c88381c93d8121d9401ec)
+    ("Clarify proxy_udp.ini usage and telemetry setup", 13 Dec 2026), the commit tag `2.0.1` points to. At that commit
+    the repository holds only `README.md` and `LICENSE.txt`: the source isn't public.
+  Analysed on: 18 Dec 2026
+  Earlier reports: '[2.0.0](https://thomas4f.github.io/mxb-facts/suspension-tuner/2.0.0/) (13 Dec 2026), [1.4.1](https://thomas4f.github.io/mxb-facts/suspension-tuner/1.4.1/) (24 Nov 2026)'
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-5`, low effort, from the published prompt (prompts/analyse-tool.md),
+    in a Claude Code cloud session rather than the "Analyse a tool" workflow. Its freeware licence (`LICENSE.txt`) allows use and sharing and says nothing against analysis; closed source, so the release was examined. The
+    launcher (.NET) was decompiled with ILSpy (`ilspycmd` 9.1.0). The app is compiled with Nuitka, so its Python code is
+    machine code: it was read through the constants each of its own modules keeps (the names it calls, its texts, its
+    defaults), listed with `lab/evidence/nuitka.py`, and through its imports; its control flow wasn't traced instruction by
+    instruction. The installer's header was read with `lab/evidence/innosetup.py` (innoextract 1.9 can't read Inno Setup
+    6.7). Every command is in `lab/evidence/suspension-tuner-2.0.1/run.sh`. The release was not rebuilt (no public source).
+    Under Wine 11.23 (not Windows) in a bubblewrap sandbox with no network (`lab/sandbox.sh`), with a made-up MX Bikes
+    install (a stand-in `mxbikes.exe` and the game's stock `proxy_udp.ini`) and a saved setup, the installer was run
+    silently, the installed app was started twice and "Start listening" clicked (once with `proxy_udp.ini` pointing to
+    another program), and the uninstaller was run (`lab/results/suspension-tuner-2.0.1/app-wine11/run.sh`); the app from
+    the zip was run twice more to see what its backup keeps after a hand edit
+    (`lab/results/suspension-tuner-2.0.1/backup-wine11/run.sh`). No game data was sent to it. VirusTotal: hash lookups
+    on 18 Dec 2026 in the lookup workflow (P1), which uploaded the downloads it had no record of.
+files:
+  - name: SuspensionTuner.zip
+    sha256: cda8a2c6e476ac7861710de32001b932cb0eaf0cfc22649ae92a858c55519a0d
+    note: The zip download of the GitHub release (no installation).
+  - name: SuspensionTuner_Setup.exe
+    sha256: 6a85618ca0d5a652c1e56331cb804fa53c7f96c60540457d02f7f983968b4018
+    note: The installer download of the same release (Inno Setup 6.7); run under Wine, not unpacked.
+  - name: SuspensionTuner.exe
+    sha256: ad3e5ca1c2a8f5db3d3e58f59cc0925b27997f7913d8c837eedac6e1ef74dc22
+    inside: SuspensionTuner.zip
+    note: The launcher (`SuspensionTuner\SuspensionTuner.exe`, .NET), which starts the app below.
+  - name: app\SuspensionTuner.exe
+    sha256: ee47f3b45dc42d4944225f7420cdd5c76741f8b278235ca719abc702d7a1b19c
+    inside: SuspensionTuner.zip
+    note: >-
+      The app (Nuitka, Python 3.13.3), with the tool's own modules compiled in. Beside it in `app\` are Python's DLL and
+      modules, NumPy, Numba and llvmlite, Pillow, Tcl/Tk, OpenSSL, pywin32 and cffi (new in 2.0.1) and the C runtime; every program file of the zip, with
+      its SHA-256 and type, is in `lab/evidence/suspension-tuner-2.0.1/bundled.txt`.
+files_note: >-
+  None of the installer, the launcher or the app is code-signed (`lab/evidence/suspension-tuner-2.0.1/signature.txt`).
+key:
+  K1: 'No malware found. See P1 for VirusTotal.'
+  K2: 'No. It checks GitHub for a newer version and only tells you; it installs nothing.'
+  K3: >-
+    Partly. With its default settings, starting to listen rewrites the game's `proxy_udp.ini` to switch the plugin on,
+    after keeping the version it found as `proxy_udp.ini.bak`; it asks first when the file sends to another program.
+  K4: 'No. The only thing it sends off your PC is the update check to GitHub.'
+  K5: 'No. It changes nothing in the game''s code or memory; it reads the data the game''s own proxy_udp plugin sends.'
+  K6: 'No. It reads the bike''s data files in the game''s packages to model it, and decrypts nothing.'
+  K7: 'No. Only the compiled program is published, under a freeware licence.'
+  K8: 'Yes, as far as checked.'
+  K9: 'No. Not code-signed, and there is no public source to trace it to.'
+  K10: 'Yes. Each start it asks GitHub for the tool''s release list.'
+areas:
+  Your PC and files: >-
+    No updater; with default settings it switches on the game's proxy_udp plugin by rewriting `proxy_udp.ini` (keeping
+    your latest version beside it) and writes its setups into the game's setups folder; the installer's uninstaller puts
+    the file back; not code-signed.
+  Your data: >-
+    Asks GitHub for its release list at each start, with no switch; the game's data comes in over UDP on your own PC and
+    stays there.
+  Your game: >-
+    A separate program that reads the game's own proxy_udp output; it changes that plugin's settings file, and nothing
+    in the game's code or memory.
+  Creators' content: Reads the bike's data files inside its game package to model it; decrypts nothing; credits what it ships, except two libraries new in 2.0.1.
+  Transparency: Closed source under a freeware licence; the GitHub repository holds only a README, the licence and the release files.
+  Money: Free; a "Support on Gumroad" button links to an optional support page.
+sections:
+  - title: Your PC and files
+    blocks:
+      - text: >-
+          Also found: its settings (`settings.json`), a record of what it changed in `proxy_udp.ini`
+          (`plugin_changes.json`) and its session data are kept in `%APPDATA%\SuspensionTuner`; the run's uninstall removed
+          the files that were there (`lab/evidence/suspension-tuner-2.0.1/defaults.txt`,
+          `lab/evidence/suspension-tuner-2.0.1/file-writes.txt`, `lab/results/suspension-tuner-2.0.1/app-wine11/files.txt`).
+        mark: note
+  - title: Your data
+    blocks:
+      - table: [What, Where to, When, Switch]
+        rows:
+          - What: >-
+              A request for the tool's release list (`/repos/Lilian1134/Suspension-Tuner/releases?per_page=20`), with the
+              User-Agent `SuspensionTuner/2.0.1`
+            Where to: '`api.github.com` (GitHub), HTTPS'
+            When: >-
+              At each start ("Checked automatically at startup"), and on Check now in Settings; in the runs, with no
+              network, it tried to look the name up at each start
+            Switch: None
+          - What: Nothing sent; it listens for the game's proxy_udp data (speed, controls, suspension travel and more)
+            Where to: 'UDP port 30001 (the UDP port setting), on your own PC only (`127.0.0.1`)'
+            When: From Start listening until you finish or stop
+            Switch: Stop, or close it
+          - What: Your browser opens the Discord invite, the Gumroad page or the release page
+            Where to: '`discord.gg`, `gumroad.com`, `github.com`'
+            When: Only when you click Join the Discord, Support on Gumroad or the update notice's Download
+            Switch: Don't click them
+  - title: Your game
+    blocks: []
+  - title: Creators' content
+    blocks: []
+  - title: Transparency
+    blocks: []
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: >-
+              "The only internet connection it makes is a check of the GitHub release list for a newer version." (its
+              `LICENSE.txt`, point 4)
+            Verdict: Matches
+            Evidence: >-
+              Its only internet call reads `api.github.com`'s release list; the Discord, Gumroad and release links open
+              your browser (`lab/evidence/suspension-tuner-2.0.1/network.txt`, `lab/evidence/suspension-tuner-2.0.1/update.txt`,
+              `lab/results/suspension-tuner-2.0.1/app-wine11/network.txt`).
+          - Claim: >-
+              "The previous file is kept as proxy_udp.ini.bak." (its Settings, Configure MX Bikes automatically)
+            Verdict: Matches
+            Evidence: >-
+              The `.bak` held the stock file after the first Start listening, and the player's own edit after the second
+              (`lab/results/suspension-tuner-2.0.1/backup-wine11/log.txt`).
+          - Claim: >-
+              "Puts proxy_udp.ini back as it was before Suspension Tuner changed it. Also done by the uninstaller." (its
+              Settings, Restore game plugin settings)
+            Verdict: Matches
+            Evidence: >-
+              The uninstaller started the app with `--restore-plugin`; afterwards `proxy_udp.ini` was the stock file again
+              (same SHA-256) and the `.bak` was gone (`lab/results/suspension-tuner-2.0.1/app-wine11/log.txt`,
+              `lab/results/suspension-tuner-2.0.1/app-wine11/ini.txt`). The Settings button wasn't clicked.
+          - Claim: '"Encrypted packages, such as the MX OEM pack: they are never decrypted." (its README)'
+            Verdict: Matches
+            Evidence: >-
+              The bike reader opens the bike's package as a plain zip and, when that fails, uses a stock template instead:
+              ": package not readable (encrypted): stock 450XF used as template" (`lab/evidence/suspension-tuner-2.0.1/consts-twin.bike.txt`).
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              The runs were under Wine 11.23 (not Windows on a real GPU) with a made-up game folder at `C:\MX Bikes`, one of
+              the four fixed folders it looks in; finding the game through Steam wasn't run. No game data was sent to it,
+              so Finish & analyze, the simulation, the setups it writes and the bike packages it reads weren't seen; what
+              they do rests on the app's constants.
+            questions: [P4, P7, C5, D6]
+          - text: >-
+              The uninstaller was run right after two app runs, before any analysis, so whether it also removes session
+              history and archived sessions in `%APPDATA%\SuspensionTuner` wasn't seen. With the zip, there is no
+              uninstaller.
+            questions: [P8]
+          - text: >-
+              The app is compiled to machine code by Nuitka; the analysis read the names, texts and defaults each module
+              keeps, not the order its code runs them in. That the Download button opens the release page rather than
+              fetching a file rests on those constants: the update module's only internet call reads the release list,
+              and no module holds a download or write of a fetched file.
+            questions: [P2, C1]
+          - text: >-
+              The installer was run silently, for your own user (its default); the "Install for all users" choice and its
+              administrator prompt weren't run.
+            questions: [P10]
+answers:
+  P1:
+    verdict: 'No'
+    mark: note
+    text: >-
+      No engine flagged `SuspensionTuner.zip` (of 62) or `SuspensionTuner_Setup.exe` (of 59), uploaded and
+      scanned on 18 Dec 2026. The launcher `SuspensionTuner.exe` and the app `app\SuspensionTuner.exe` aren't on
+      VirusTotal (hash lookup on 18 Dec 2026).
+    evidence: >-
+      [SuspensionTuner.zip](https://www.virustotal.com/gui/file/cda8a2c6e476ac7861710de32001b932cb0eaf0cfc22649ae92a858c55519a0d),
+      [SuspensionTuner_Setup.exe](https://www.virustotal.com/gui/file/6a85618ca0d5a652c1e56331cb804fa53c7f96c60540457d02f7f983968b4018),
+      [SuspensionTuner.exe](https://www.virustotal.com/gui/file/ad3e5ca1c2a8f5db3d3e58f59cc0925b27997f7913d8c837eedac6e1ef74dc22),
+      [app\SuspensionTuner.exe](https://www.virustotal.com/gui/file/ee47f3b45dc42d4944225f7420cdd5c76741f8b278235ca719abc702d7a1b19c)
+  P2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It installs no updates. The update check reads GitHub's release list and keeps the newest version's number and page;
+      a newer version shows an "Update available" notice with a Download button. No module of the tool downloads or writes
+      a fetched file.
+    evidence: '`lab/evidence/suspension-tuner-2.0.1/update.txt`, `lab/evidence/suspension-tuner-2.0.1/update-ui.txt`, `lab/evidence/suspension-tuner-2.0.1/network.txt`, `lab/evidence/suspension-tuner-2.0.1/absent.txt`.'
+  P3:
+    verdict: Doesn't apply
+    text: There is no updater that installs anything; the update check only tells you about a newer version (P2).
+    evidence: '`lab/evidence/suspension-tuner-2.0.1/update.txt`, `lab/evidence/suspension-tuner-2.0.1/update-ui.txt`.'
+  P4:
+    verdict: Partly
+    mark: note
+    text: >-
+      With Configure MX Bikes automatically on, as it is by default, Start listening rewrites the game's `proxy_udp.ini`
+      (`enable = 1`, `ip = 127.0.0.1:<port>`, `info = 1`), after keeping the file it found as `proxy_udp.ini.bak`. When
+      you have changed the file since, the next rewrite keeps your version in the `.bak`. When the file already sends to
+      another address, as for another telemetry program, it asks first ("Send it to Suspension Tuner instead?") and leaves
+      it as it is until you say Yes. It writes `.stp` files of its own (P7) and never your own setups.
+    evidence: >-
+      `lab/results/suspension-tuner-2.0.1/backup-wine11/log.txt`, `lab/results/suspension-tuner-2.0.1/app-wine11/ini.txt`
+      (stages app1 and app2), `lab/results/suspension-tuner-2.0.1/app-wine11/shot-app1-b.png` (the question);
+      `lab/evidence/suspension-tuner-2.0.1/proxy-ini.txt`, `lab/evidence/suspension-tuner-2.0.1/auto-plugin.txt`.
+  P5:
+    verdict: 'No'
+    mark: concern
+    text: Neither the installer, the launcher nor the app is code-signed, and they can't be traced to public source.
+    evidence: 'Empty Security Directory (`lab/evidence/suspension-tuner-2.0.1/signature.txt`).'
+  P6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The installer writes only its own Installed apps entry, under `HKCU`, which the uninstaller removes. The app only
+      reads the registry (Steam's folder); its other Windows calls set its own window's DPI and taskbar name.
+    evidence: '`lab/results/suspension-tuner-2.0.1/app-wine11/registry.txt`, `lab/evidence/suspension-tuner-2.0.1/registry.txt`.'
+  P7:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It writes `proxy_udp.ini` and `proxy_udp.ini.bak` in the game folder (P4) when you start listening, and its setups
+      (`ST_<track>_<bike>.stp`, and once `ST_<track>_<bike>.origin`, a copy of the setup you started from) into the game's
+      setups folder in Documents after Finish & analyze.
+    evidence: >-
+      `lab/results/suspension-tuner-2.0.1/app-wine11/files.txt`, `lab/evidence/suspension-tuner-2.0.1/file-writes.txt`,
+      `lab/evidence/suspension-tuner-2.0.1/telemetry.txt`.
+  P8:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      The zip has no uninstaller: deleting its folder leaves the changed `proxy_udp.ini` (Settings > Restore puts it back
+      first), the `.stp` files it wrote and `%APPDATA%\SuspensionTuner`. The installer's uninstaller puts `proxy_udp.ini`
+      back and removes the `.bak`, its program folder, its shortcuts and its entry; in the run it left nothing behind.
+    evidence: >-
+      `lab/results/suspension-tuner-2.0.1/app-wine11/files.txt` (files left after the uninstall: none),
+      `lab/results/suspension-tuner-2.0.1/app-wine11/ini.txt`, `lab/evidence/suspension-tuner-2.0.1/auto-plugin.txt`.
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. The launcher is a .NET program that starts `app\SuspensionTuner.exe` with the same arguments and
+      exits. The app's own modules do what its window shows: listen for the game's data, analyse it, model the bike, write
+      setups, and check GitHub for a newer version; in the runs it did only that.
+    evidence: >-
+      `lab/evidence/suspension-tuner-2.0.1/launcher.txt`, `lab/evidence/suspension-tuner-2.0.1/absent.txt`,
+      `lab/evidence/suspension-tuner-2.0.1/network.txt`; `lab/results/suspension-tuner-2.0.1/app-wine11/log.txt`.
+  P10:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      Only if you pick "Install for all users" in the installer's first dialog; by default it installs for you alone
+      (`PrivilegesRequired: lowest`, into `%LOCALAPPDATA%\Programs` in the run) and asks for no rights. Both programs run
+      with your own rights (`asInvoker`); nothing installs a service or driver. The one new hit, `IsUserAnAdmin` in pywin32's
+      `win32com\shell\shell.pyd`, is a library function that none of the tool's own modules names.
+    evidence: '`lab/evidence/suspension-tuner-2.0.1/setup-rights.txt`, `lab/evidence/suspension-tuner-2.0.1/privileges.txt`, `lab/evidence/suspension-tuner-2.0.1/registry.txt`, `lab/evidence/suspension-tuner-2.0.1/absent.txt`, `lab/results/suspension-tuner-2.0.1/app-wine11/files.txt`.'
+  P11:
+    verdict: Doesn't apply
+    text: It downloads no mods or other files made by other people; its connections are listed under D1.
+    evidence: '`lab/evidence/suspension-tuner-2.0.1/network.txt`.'
+  D1:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      At each start it asks `api.github.com` for the tool's release list over HTTPS; in the runs, with no network, it tried
+      to look the name up after each start. The Discord, Gumroad and release-page buttons open your browser only when
+      clicked.
+    evidence: '`lab/evidence/suspension-tuner-2.0.1/update.txt`, `lab/evidence/suspension-tuner-2.0.1/update-ui.txt`, `lab/results/suspension-tuner-2.0.1/app-wine11/network.txt`.'
+  D2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Only the plain update check leaves your PC: a request for the release list, with the tool's version in its
+      User-Agent. The game's data stays on your PC.
+    evidence: '`lab/evidence/suspension-tuner-2.0.1/update.txt`.'
+  D3:
+    verdict: 'No'
+    mark: good
+    text: The update check carries no identifier; the tool makes none.
+    evidence: '`lab/evidence/suspension-tuner-2.0.1/update.txt`.'
+  D4:
+    verdict: 'No'
+    mark: good
+    text: It reads only your own bike's data from the game and sends nothing about other players.
+    evidence: '`lab/evidence/suspension-tuner-2.0.1/telemetry.txt`, `lab/evidence/suspension-tuner-2.0.1/network.txt`.'
+  D5:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Its UDP socket for the game's data (port 30001) is bound to `127.0.0.1`, your own PC only, so other devices can't
+      send it data. It accepts no other connections.
+    evidence: '`lab/results/suspension-tuner-2.0.1/app-wine11/network.txt` (`bind` to 127.0.0.1:30001), `lab/evidence/suspension-tuner-2.0.1/udp.txt`.'
+  D6:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      To find the game it reads Steam's folder from the registry and Steam's `libraryfolders.vdf`; it reads the game's
+      `proxy_udp.ini` and `profile.ini` (the bike and track you ride), your own `.stp` setups, and the bike's data files in
+      its game package (P4, C5). None of it is other people's data.
+    evidence: '`lab/evidence/suspension-tuner-2.0.1/proxy-ini.txt`, `lab/evidence/suspension-tuner-2.0.1/consts-suspension_tuner.txt`, `lab/evidence/suspension-tuner-2.0.1/consts-twin.bike.txt`.'
+  D7:
+    verdict: 'No'
+    mark: good
+    text: It publishes nothing; the update check only reads.
+    evidence: '`lab/evidence/suspension-tuner-2.0.1/network.txt`.'
+  D8:
+    verdict: 'No'
+    mark: note
+    text: >-
+      The update check at start has no switch (Settings shows "Checked automatically at startup" and Check now). It
+      carries nothing about you.
+    evidence: '`lab/evidence/suspension-tuner-2.0.1/update-ui.txt`.'
+  D9:
+    verdict: 'No'
+    mark: good
+    text: No account; the download and the app need none.
+    evidence: '`lab/evidence/suspension-tuner-2.0.1/strings-money.txt`.'
+  D10:
+    verdict: 'No'
+    mark: good
+    text: It sends the game's data to no other program; it only receives it. Its session files in `%APPDATA%\SuspensionTuner` are its own.
+    evidence: '`lab/evidence/suspension-tuner-2.0.1/network.txt`, `lab/evidence/suspension-tuner-2.0.1/file-writes.txt`.'
+  D11:
+    verdict: 'No'
+    mark: good
+    text: It shows no website inside its window; the Discord, Gumroad and release links open your own browser.
+    evidence: '`lab/evidence/suspension-tuner-2.0.1/network.txt` (`webbrowser`), `lab/evidence/suspension-tuner-2.0.1/strings-money.txt`.'
+  G1:
+    verdict: 'No'
+    mark: good
+    text: It doesn't open or write into the game's process; it only receives the data the game's own plugin sends.
+    evidence: '`lab/evidence/suspension-tuner-2.0.1/absent.txt`, `lab/evidence/suspension-tuner-2.0.1/udp.txt`.'
+  G2:
+    verdict: 'No'
+    mark: good
+    text: It doesn't touch the game's code or memory.
+    evidence: '`lab/evidence/suspension-tuner-2.0.1/absent.txt`.'
+  G3:
+    verdict: 'No'
+    mark: good
+    text: It changes nothing in the game (G2). The setups it writes are ordinary `.stp` files you load in the garage yourself.
+    evidence: '`lab/evidence/suspension-tuner-2.0.1/file-writes.txt`.'
+  G4:
+    verdict: 'No'
+    mark: good
+    text: It gets the game's data only from the game's own proxy_udp plugin, over UDP.
+    evidence: '`lab/evidence/suspension-tuner-2.0.1/udp.txt`, `lab/evidence/suspension-tuner-2.0.1/absent.txt`.'
+  G5:
+    verdict: 'No'
+    mark: good
+    text: It takes input only in its own window; it has no code to press keys or read them elsewhere.
+    evidence: '`lab/evidence/suspension-tuner-2.0.1/absent.txt`.'
+  G6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It changes no other plugin or tool. The proxy_udp plugin it switches on ships with the game, so rewriting its
+      `proxy_udp.ini` is a change to the game's own files, counted under P4; when that file sends to another program, it
+      asks before taking it over.
+    evidence: '`lab/results/suspension-tuner-2.0.1/app-wine11/ini.txt`, `lab/results/suspension-tuner-2.0.1/app-wine11/shot-app1-b.png`.'
+  G7:
+    verdict: 'No'
+    mark: good
+    text: It reads no keys through Windows; its own modules hold no keyboard functions.
+    evidence: '`lab/evidence/suspension-tuner-2.0.1/absent.txt`.'
+  G8:
+    verdict: 'No'
+    mark: good
+    text: It doesn't run in the game, so it sets no crash handler there.
+    evidence: '`lab/evidence/suspension-tuner-2.0.1/file.txt`.'
+  G9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Nothing is added to Windows start-up: its code writes no registry value, and the installer wrote only its entry and
+      shortcuts on the Desktop and in the Start Menu.
+    evidence: '`lab/results/suspension-tuner-2.0.1/app-wine11/registry.txt`, `lab/results/suspension-tuner-2.0.1/app-wine11/files.txt`.'
+  G10:
+    verdict: 'Yes'
+    mark: note
+    text: The tool is a separate program you start yourself and keep open while you ride.
+    evidence: '`lab/evidence/suspension-tuner-2.0.1/file.txt`.'
+  G11:
+    verdict: 'No'
+    mark: good
+    text: It ships no plugin and loads nothing into the game.
+    evidence: '`lab/evidence/suspension-tuner-2.0.1/bundled.txt`.'
+  G12:
+    verdict: 'No'
+    mark: good
+    text: No integrity, version, licence or anti-cheat check is got around; it uses the game's own proxy_udp output.
+    evidence: '`lab/evidence/suspension-tuner-2.0.1/absent.txt`.'
+  C1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It decrypts nothing. It opens a bike's package as a plain zip; an encrypted one can't be opened that way, and the
+      tool then uses a stock bike as its template instead.
+    evidence: '`lab/evidence/suspension-tuner-2.0.1/consts-twin.bike.txt`.'
+  C2:
+    verdict: 'No'
+    mark: good
+    text: It saves no models or textures; it reads the bike's data files in memory and writes setups, its settings and session files, and `proxy_udp.ini`.
+    evidence: '`lab/evidence/suspension-tuner-2.0.1/file-writes.txt`, `lab/evidence/suspension-tuner-2.0.1/consts-twin.bike.txt`.'
+  C3:
+    verdict: 'No'
+    mark: good
+    text: It shares nothing; the only thing it sends off your PC is the update check.
+    evidence: '`lab/evidence/suspension-tuner-2.0.1/network.txt`.'
+  C4:
+    verdict: Partly
+    mark: note
+    text: >-
+      `THIRD_PARTY_NOTICES.txt` in the zip names Python, NumPy, Numba, llvmlite, Pillow, CustomTkinter (with its Roboto font),
+      darkdetect, Tcl/Tk, OpenSSL, the C runtime and the Nuitka runtime, with their licence texts; Tk's own terms ship too,
+      and the window points to the file. Two libraries new in this release, pywin32 (`win32api.pyd`, `pythoncom313.dll`,
+      `pywintypes313.dll`, `win32com\shell`) and cffi (`_cffi_backend.pyd`), are packed in `app\` but not named there.
+    evidence: '`lab/evidence/suspension-tuner-2.0.1/thirdparty.txt`, `lab/evidence/suspension-tuner-2.0.1/thirdparty-new.txt`, `lab/evidence/suspension-tuner-2.0.1/assets.txt`, `lab/evidence/suspension-tuner-2.0.1/strings-money.txt`.'
+  C5:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      To model your bike it opens the bike's package (`.pkz`) in the game's mods, a mod bike's included, and reads its
+      `.cfg` and `.tyre` data files in memory, without extracting them; encrypted packages aren't opened (C1).
+    evidence: '`lab/evidence/suspension-tuner-2.0.1/consts-twin.bike.txt`.'
+  C6:
+    verdict: 'No'
+    mark: good
+    text: It uploads nothing; the only thing it sends off your PC is the update check.
+    evidence: '`lab/evidence/suspension-tuner-2.0.1/network.txt`.'
+  T1:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      The source of its own code isn't public. Prebuilt program files: `SuspensionTuner.exe` (PE32 .NET program, the
+      launcher, no public source); `app\SuspensionTuner.exe` (PE32+ GUI program, x86-64, Nuitka), holding the tool's own
+      compiled modules.
+    evidence: '`lab/evidence/suspension-tuner-2.0.1/file.txt`, `lab/evidence/suspension-tuner-2.0.1/blocks.txt`.'
+  T2:
+    verdict: 'No'
+    mark: good
+    text: Nothing its README, licence or window says on these questions differs from what its code does; the claims are in "What it says vs what it does".
+    evidence: '`lab/evidence/suspension-tuner-2.0.1/ui-claims.txt`, `lab/evidence/suspension-tuner-2.0.1/thirdparty.txt`.'
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: The release files are uploaded to a GitHub release; the repository has no source and no build.
+    evidence: '[The repository at the tag](https://github.com/Lilian1134/Suspension-Tuner/tree/6c6fdea6c66f1c4c3d5c88381c93d8121d9401ec).'
+  T4:
+    verdict: 'No'
+    mark: concern
+    text: There is no public source to rebuild from.
+    evidence: '[The repository at the tag](https://github.com/Lilian1134/Suspension-Tuner/tree/6c6fdea6c66f1c4c3d5c88381c93d8121d9401ec).'
+  T5:
+    verdict: 'No'
+    mark: note
+    text: >-
+      No code history is public: the repository's commits only add and edit the README and the licence, and once add and
+      delete a program file. The GitHub releases have short notes for each version.
+    evidence: '[The repository](https://github.com/Lilian1134/Suspension-Tuner/tree/6c6fdea6c66f1c4c3d5c88381c93d8121d9401ec).'
+  T6:
+    verdict: Not checked
+    text: >-
+      No source or build files are public, so how its dependencies are pinned can't be read; the packed files and
+      `THIRD_PARTY_NOTICES.txt` show the exact versions that were packed.
+    evidence: '`lab/evidence/suspension-tuner-2.0.1/versions.txt`, `lab/evidence/suspension-tuner-2.0.1/thirdparty.txt`.'
+  T7:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      Its licence, `LICENSE.txt` in the zip and the repository, is a freeware licence ("Its source code is not public"):
+      free use and sharing of the unmodified download, no modified copies; it isn't an open-source licence.
+    evidence: '`lab/evidence/suspension-tuner-2.0.1/thirdparty.txt`.'
+  M1:
+    verdict: 'No'
+    mark: good
+    text: Free to download and use; no payment or key is asked for.
+    evidence: '`lab/evidence/suspension-tuner-2.0.1/strings-money.txt`, `lab/evidence/suspension-tuner-2.0.1/thirdparty.txt`.'
+  M2:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sold or unlocked; its window says "No account, no license key, nothing to unlock."
+    evidence: '`lab/evidence/suspension-tuner-2.0.1/strings-money.txt`.'
+  M3:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      Its window has a "Support Suspension Tuner (optional)" panel with a "Support on Gumroad" button ("Entirely optional.
+      It changes nothing in the app.") that opens [its Gumroad page](https://lilian12.gumroad.com/l/SuspensionTuner).
+    evidence: '`lab/evidence/suspension-tuner-2.0.1/strings-money.txt`, `lab/evidence/suspension-tuner-2.0.1/ui-claims.txt`.'
+corrections: []
+history:
+  - date: 18 Dec 2026
+    change: First card, for 2.0.1.

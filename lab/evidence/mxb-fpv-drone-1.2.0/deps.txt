@@ -1,0 +1,48 @@
+$ cd "$SRC" && cat CMakeLists.txt; grep -nE 'runs-on|uses:|vswhere|cmake' .github/workflows/release.yml build.ps1 release.ps1; grep -rn '#include <' --include=*.h --include=*.cpp . | sed 's/.*#include //' | sort | uniq -c | sort -rn
+cmake_minimum_required(VERSION 3.21)
+project(MXBFpvDrone LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded)
+add_compile_definitions(NOMINMAX WIN32_LEAN_AND_MEAN _CRT_SECURE_NO_WARNINGS)
+add_compile_options(/utf-8)
+# Resident loader: plugin interface, hooks, race data, controller routing.
+add_library(mxb_fpvdrone SHARED loader.cpp pad_route.cpp)
+set_target_properties(mxb_fpvdrone PROPERTIES SUFFIX ".dlo")
+target_link_libraries(mxb_fpvdrone PRIVATE opengl32 gdi32 user32)
+# Hot-reloadable drone core.
+add_library(fpvdrone_core SHARED core.cpp)
+set_target_properties(fpvdrone_core PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/core")
+target_link_libraries(fpvdrone_core PRIVATE opengl32 gdi32 user32 psapi ole32 windowscodecs)
+add_executable(route_test pad_route.cpp)
+target_compile_definitions(route_test PRIVATE ROUTE_TEST)
+.github/workflows/release.yml:27:    runs-on: windows-2025   # Visual Studio 2022 with C++ tools and CMake are installed
+.github/workflows/release.yml:29:      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+build.ps1:6:$vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+build.ps1:7:$cmake = Join-Path $vs 'Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe'
+build.ps1:10: & $cmake -S . -B build -A x64
+build.ps1:12: & $cmake --build build --config Release
+      7 <windows.h>
+      7 <algorithm>
+      6 <vector>
+      6 <cstring>
+      6 <cmath>
+      5 <string>
+      5 <cstdio>
+      3 <unordered_map>
+      3 <atomic>
+      2 <gl/GL.h>
+      2 <filesystem>
+      2 <cstdlib>
+      2 <cstdarg>
+      2 <Xinput.h>
+      1 <xaudio2.h>
+      1 <wincodec.h>
+      1 <tlhelp32.h>
+      1 <string.h>
+      1 <psapi.h>
+      1 <mutex>
+      1 <map>
+      1 <cwchar>
+      1 <cctype>
+      1 <GL/gl.h>
+(exit 0)
