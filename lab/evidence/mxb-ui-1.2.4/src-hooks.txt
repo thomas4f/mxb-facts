@@ -1,0 +1,30 @@
+$ cd "$SRC" && grep -cE 'MH_CreateHook|PatchImport\(|VirtualProtect' src/*.cpp src/*.h src/modules/*.cpp src/modules/*.h | grep -v ':0'; grep -n 'exe+0x\|SetWindowLongPtr[AW](g_hwnd' src/htmlui.cpp src/modules/native_rig.cpp | head; sed -n '8,14p' src/htmlui.cpp; grep -n 'plugin stays passive' src/htmlui.cpp; sed -n '1,8p' src/inframe.cpp
+src/htmlui.cpp:17
+src/online.h:1
+src/serverlist.h:1
+src/modules/dimouse.cpp:4
+src/modules/glcap.cpp:2
+src/modules/native_rig.cpp:1
+src/htmlui.cpp:2018:    LONG_PTR old = g_procUnicode ? SetWindowLongPtrW(g_hwnd, GWLP_WNDPROC, (LONG_PTR)SubProc)
+src/htmlui.cpp:2019:                                 : SetWindowLongPtrA(g_hwnd, GWLP_WNDPROC, (LONG_PTR)SubProc);
+src/htmlui.cpp:2028:        if (g_procUnicode) SetWindowLongPtrW(g_hwnd, GWLP_WNDPROC, (LONG_PTR)g_origProc);
+src/htmlui.cpp:2029:        else SetWindowLongPtrA(g_hwnd, GWLP_WNDPROC, (LONG_PTR)g_origProc);
+src/modules/native_rig.cpp:274:    installed=ok;logf("native rig: pre-skinning hierarchy hook %s (exe+0x%llx)",ok?"ready":"failed",gamescan::rva(target));return ok;
+//    our functions. In classic mode we simply call the original.
+//    In HTML mode native UI input and native drawing are paused; the dialog logic
+//    (callbacks, msg 5 per frame) keeps running.
+//  * Rendering: WebView2 (Edge) in "visual hosting" mode, placed via DirectComposition as a
+//    transparent layer over the OpenGL image. Mouse input arrives via window subclassing.
+//  * Safety: patching only happens for an exactly matching EXE (fingerprint + original bytes),
+//    otherwise the plugin stays passive. On shutdown the original bytes are written back.
+14://    otherwise the plugin stays passive. On shutdown the original bytes are written back.
+grep: src/htmlui.cpp: binary file matches
+// The HTML layer drawn into the game's own frame (like the Steam overlay), see inframe.h.
+//
+// WebView2 (composition controller) renders into a Windows.UI.Composition visual that is not on any window. Windows Graphics
+// Capture takes that visual's picture (a D3D11 texture, only when it changed); in the game's SwapBuffers the newest picture
+// is put into a GL texture and drawn over the finished frame. The interface is part of the game's picture then: it shows in
+// every display mode (also where the driver puts a borderless full screen game directly on the monitor), in screenshots and
+// in game capture.
+// Into GL: on the graphics card (WGL_NV_DX_interop2: NVIDIA, AMD, Intel) or, where that is missing, through memory.
+(exit 0)

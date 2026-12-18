@@ -1,0 +1,23 @@
+$ cd "$SRC" && grep -nE 'WINLIBS_URL|WINLIBS_SHA256|node-version|python-version|uses:|nsis' .github/workflows/build.yml; grep -rn 'MinHook 1\|minhook' build.ps1 | head -2; grep -n 'LIBDEFLATE_VERSION_STRING' fixes/third_party/libdeflate/libdeflate.h; sed -n '/^## /p' THIRD-PARTY-NOTICES.md
+26:      WINLIBS_URL: https://github.com/brechtsanders/winlibs_mingw/releases/download/16.2.0posix-23.1.3-14.0.0-ucrt-r3/winlibs-x86_64-posix-seh-gcc-16.2.0-mingw-w64ucrt-14.0.0-r3.zip
+27:      WINLIBS_SHA256: 3c69305081e4a647144339a936244fcf7d3d9e558319e1ad7be2cd2886d4b6a1
+30:        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+35:        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce   # v7.2.0
+37:          node-version: 26.13.1
+40:        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0   # v7.1.0
+42:          python-version: 3.13.17
+48:          Invoke-WebRequest $env:WINLIBS_URL -OutFile $zip
+50:          if ($hash -ne $env:WINLIBS_SHA256) { throw "winlibs: checksum $hash does not match" }
+77:          choco install nsis --version 3.11 --no-progress -y | Out-Null
+78:          $mk = 'C:\Program Files (x86)\NSIS\makensis.exe'
+79:          if (-not (Test-Path $mk)) { throw 'makensis not found' }
+81:          .\package\Build-Installer.ps1 -Out (Join-Path $PWD 'dist\release') -Makensis $mk
+83:          .\package\Build-Installer.ps1 -Out (Join-Path $PWD 'dist\release') -Makensis $mk -Product tracktalk
+84:          .\package\Build-Installer.ps1 -Out (Join-Path $PWD 'dist\release') -Makensis $mk -Product fixes
+100:        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+111:        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8   # v4.2.2
+30:# optional modules from the old UI (src\modules: camera, sun, rider, graphics) + MinHook 1.3.3 (third_party\minhook, BSD)
+32:$mh = Join-Path $root 'third_party\minhook'
+17:#define LIBDEFLATE_VERSION_STRING	"1.26"
+## Third-party parts
+(exit 0)

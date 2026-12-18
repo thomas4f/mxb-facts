@@ -1,0 +1,19 @@
+$ cat fpvdrone-update.json; echo; python3 -I "/home/user/mxb-facts/lab/evidence/mxb-fpv-drone-1.2.0/verify_sig.py" "$SRC/version.h" fpvdrone-update.json fpvdrone-update.json.sig; echo '-- the 1.2.0 update zip is the release zip:'; sha256sum fpvdrone-update-1.2.0.zip mxb_fpvdrone-1.2.0.zip; cat "$SRC/version.h"; grep -rn 'WinHttp\|InternetOpen\|URLDownload\|socket(\|https://' "$SRC" --include=*.h --include=*.cpp | grep -v 'example.com' || echo 'no network call in the plugin source'
+{"version":"1.3.2","file":"fpvdrone-update-1.3.2.zip","sha256":"8f066fb2bef949c1f307c8d94b45d1bdaa3dd1e1646ae2961ba37f417e177940","size":365174,"notes":"Acro: the D-pad no longer starts Follow by accident\nCinema: no yaw jerk when R3 is released with the stick deflected\nControls note: 8 s, any button closes it, marked as seen only when shown","restart":false}
+key from /tmp/src/fpv/version.h 81b38b4aa9b05ab9...
+signature: valid for fpvdrone-update.json
+-- the 1.2.0 update zip is the release zip:
+eab7add2e09ab9faa5fd87272221ebbf9e3b6cafbca8468ac006098d78855cb8  fpvdrone-update-1.2.0.zip
+eab7add2e09ab9faa5fd87272221ebbf9e3b6cafbca8468ac006098d78855cb8  mxb_fpvdrone-1.2.0.zip
+#pragma once
+// Raise for every release (release.ps1 reads it).
+#define FPV_VERSION "1.2.0"
+// MXB-UI plugin updates (MXBUI_UPDATE_INFO, mxbui_plugin_api.h section "Updates through MXB-UI").
+// Exported by the loader and by the core: MXB-UI takes the highest version per id, so a
+// core-only update (hot-reloaded) reports its new version without a restart.
+#define FPV_UPDATE_INFO "{\"id\":\"fpvdrone\",\"name\":\"MXB FPV Drone\",\"version\":\"" FPV_VERSION "\"," \
+    "\"stable\":\"https://github.com/dmkrtz/mxb-fpvdrone/releases/download/updates/fpvdrone-update.json\"," \
+    "\"key\":\"81b38b4aa9b05ab9a51117d35035c60a54be9614e269d8e34606e03c9d7195c57fbd04947c1d6e3af77275d0c07751421eedc887e2c85fde3c45e3a4ec64a9e9\"," \
+    "\"files\":[\"mxb_fpvdrone.dlo\",\"mxb_fpvdrone\"]}"
+/tmp/src/fpv/version.h:8:    "\"stable\":\"https://github.com/dmkrtz/mxb-fpvdrone/releases/download/updates/fpvdrone-update.json\"," \
+(exit 0)

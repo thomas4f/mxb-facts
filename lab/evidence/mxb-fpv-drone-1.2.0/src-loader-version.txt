@@ -1,0 +1,19 @@
+$ cd "$SRC" && grep -n -A16 '^// MXB-UI reads this text' loader.cpp | cut -c1-200
+22:// MXB-UI reads this text (the plugin's version) from every loaded module - often BEFORE our core is loaded (the
+23-// core is only swapped in by the first frames, and core updates never replace this .dlo). So the version in it must
+24-// not be the loader's own but the one of the core file next to it, found at load time (static init, before anyone can
+25-// ask): the core exports the tag "FPVCORE-VERSION:x.y.z;" (core.cpp). Not found = the loader's own version.
+26-extern "C" __declspec(dllexport) char MXBUI_UpdateInfo[sizeof(FPV_UPDATE_INFO)+32]=FPV_UPDATE_INFO;
+27-static struct UpdateInfoPatch{UpdateInfoPatch(){
+28-    HMODULE self=nullptr;wchar_t p[MAX_PATH]{};
+29-    if(!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS|GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,(LPCWSTR)MXBUI_UpdateInfo,&self)||!GetModuleFileNameW(self,p,MAX_PATH))return;
+30-    wchar_t* slash=wcsrchr(p,L'\\');if(!slash||slash-p+34>MAX_PATH)return;
+31-    wcscpy_s(slash+1,p+MAX_PATH-slash-1,L"mxb_fpvdrone\\fpvdrone_core.dll");
+32-    HANDLE f=CreateFileW(p,GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE,nullptr,OPEN_EXISTING,0,nullptr);if(f==INVALID_HANDLE_VALUE)return;
+33-    DWORD size=GetFileSize(f,nullptr);std::string data;
+34-    if(size>0&&size<16u*1024*1024){data.resize(size);DWORD got=0;if(!ReadFile(f,&data[0],size,&got,nullptr)||got!=size)data.clear();}
+35-    CloseHandle(f);
+36-    static const char tag[]="FPVCORE-VERSION:";auto at=data.find(tag);if(at==std::string::npos)return;
+37-    at+=sizeof tag-1;std::string v;while(at<data.size()&&v.size()<16&&(isdigit((unsigned char)data[at])||data[at]=='.'))v+=data[at++];
+38-    if(v.empty()||at>=data.size()||data[at]!=';')return;
+(exit 0)

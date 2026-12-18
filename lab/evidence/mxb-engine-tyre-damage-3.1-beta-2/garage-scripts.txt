@@ -1,0 +1,85 @@
+$ grep -n -i 'garage' MXB_Engine_Tyre_Damage_3.1_beta_2/INSTALL.bat MXB_Engine_Tyre_Damage_3.1_beta_2/UNINSTALL.bat; grep -n -i -A8 'garage info' MXB_Engine_Tyre_Damage_3.1_beta_2/SECURITE_SECURITY.txt | head -60
+MXB_Engine_Tyre_Damage_3.1_beta_2/INSTALL.bat:54:rem ---- Optional: workshop in the game's Garage (3.0 RC7, experimental) ----
+MXB_Engine_Tyre_Damage_3.1_beta_2/INSTALL.bat:56:echo OPTIONAL (experimental): workshop in the game's Garage, "Others" tab
+MXB_Engine_Tyre_Damage_3.1_beta_2/INSTALL.bat:60:echo OPTION (experimental) : atelier dans le Garage du jeu, onglet "Autres"
+MXB_Engine_Tyre_Damage_3.1_beta_2/INSTALL.bat:65:set "AVEC_GARAGE="
+MXB_Engine_Tyre_Damage_3.1_beta_2/INSTALL.bat:67:if errorlevel 2 set "AVEC_GARAGE=1"
+MXB_Engine_Tyre_Damage_3.1_beta_2/INSTALL.bat:68:set "RETIRER_GARAGE="
+MXB_Engine_Tyre_Damage_3.1_beta_2/INSTALL.bat:69:if not defined AVEC_GARAGE if exist "%PL%\mxb_garage_info.dlo" set "RETIRER_GARAGE=1"
+MXB_Engine_Tyre_Damage_3.1_beta_2/INSTALL.bat:73:for %%F in (mxb_casse.dlo mxb_casse.dli mxb_casse_data suspension_lab.dlo suspension_lab_data mxb_garage.dlo mxb_garage_data mxb_rider_fatigue.dlo mxb_rider_fatigue_data) do if exist "%PL%\%%F" set "ANCIENS=1"
+MXB_Engine_Tyre_Damage_3.1_beta_2/INSTALL.bat:84:if defined AVEC_GARAGE echo     + mxb_garage_info.dlo (workshop in the Garage / atelier dans le Garage)
+MXB_Engine_Tyre_Damage_3.1_beta_2/INSTALL.bat:85:if defined RETIRER_GARAGE echo     - mxb_garage_info.dlo removed (not wanted) / retire (pas voulu)
+MXB_Engine_Tyre_Damage_3.1_beta_2/INSTALL.bat:100:for %%F in (mxb_casse.dlo mxb_casse.dli mxb_casse_data suspension_lab.dlo suspension_lab_data mxb_garage.dlo mxb_garage_data mxb_rider_fatigue.dlo mxb_rider_fatigue_data) do if exist "%PL%\%%F" echo        - %%F
+MXB_Engine_Tyre_Damage_3.1_beta_2/INSTALL.bat:114:for %%F in (mxb_casse.dlo mxb_casse.dli mxb_casse_data suspension_lab.dlo suspension_lab_data mxb_garage.dlo mxb_garage_data mxb_rider_fatigue.dlo mxb_rider_fatigue_data) do call :sauver "%%F" || goto erreur
+MXB_Engine_Tyre_Damage_3.1_beta_2/INSTALL.bat:119:if defined AVEC_GARAGE copy /Y "%ICI%plugins\mxb_garage_info.dlo" "%PL%\mxb_garage_info.dlo" >nul || goto erreur
+MXB_Engine_Tyre_Damage_3.1_beta_2/INSTALL.bat:120:if defined RETIRER_GARAGE del /F /Q "%PL%\mxb_garage_info.dlo" || goto erreur
+MXB_Engine_Tyre_Damage_3.1_beta_2/INSTALL.bat:148:rem ---- Data of an old MXB Garage (Documents): COPIED only if you say yes, the original stays ----
+MXB_Engine_Tyre_Damage_3.1_beta_2/INSTALL.bat:152:if not exist "%DOCS%\mxb_garage" goto fin
+MXB_Engine_Tyre_Damage_3.1_beta_2/INSTALL.bat:155:echo An old MXB Garage data folder was found: %DOCS%\mxb_garage
+MXB_Engine_Tyre_Damage_3.1_beta_2/INSTALL.bat:156:echo Un ancien dossier de donnees MXB Garage a ete trouve.
+MXB_Engine_Tyre_Damage_3.1_beta_2/INSTALL.bat:159:xcopy /E /I /Y /Q "%DOCS%\mxb_garage" "%DOCS%\suspension_lab" >nul && echo Copied / Copie.
+MXB_Engine_Tyre_Damage_3.1_beta_2/UNINSTALL.bat:17:echo   mxb_engine_damage.dlo, mxb_engine_damage.dli, mxb_engine_damage_data, mxb_garage_info.dlo
+MXB_Engine_Tyre_Damage_3.1_beta_2/UNINSTALL.bat:27:if exist "%PL%\mxb_garage_info.dlo" del /F /Q "%PL%\mxb_garage_info.dlo" || goto erreur
+MXB_Engine_Tyre_Damage_3.1_beta_2/UNINSTALL.bat:54:echo   mxb_engine_damage_garage.ini, copies de secours / backups (*.sauvegarde, *.sauvegarde2, *.corrompu)
+MXB_Engine_Tyre_Damage_3.1_beta_2/UNINSTALL.bat:58:for %%F in (mxb_engine_damage.ini mxb_engine_damage_motos.ini mxb_engine_damage.log mxb_engine_damage_manette.log mxb_engine_damage.log.old mxb_engine_damage_rapport.txt mxb_engine_damage_garage.ini mxb_garage_info.log) do if exist "%DOCS%\%%F" del /F /Q "%DOCS%\%%F" && echo Deleted / Supprime : %%F
+MXB_Engine_Tyre_Damage_3.1_beta_2/UNINSTALL.bat:60:if exist "%DOCS%\mxb_garage_info_menus" rmdir /S /Q "%DOCS%\mxb_garage_info_menus" && echo Deleted / Supprime : mxb_garage_info_menus
+53:- EXCEPTION : plugins\mxb_garage_info.dlo (MXB Garage Info, test) va
+54-  au-dela de l'interface officielle pour ajouter des lignes dans le Garage
+55-  du jeu. Il redirige l'ouverture des menus du Garage (garage.mnu, .str,
+56-  ui.pkz) vers des copies faites dans Documents\PiBoSo\MX Bikes\
+57-  mxb_garage_info_menus (le dossier du jeu n'est jamais modifie), puis
+58-  ecrit le texte de ses lignes dans la memoire du jeu (WriteProcessMemory,
+59-  hors piste seulement, seulement a la place de ses propres reperes).
+60-  Si tu n'en veux pas, supprime plugins\mxb_garage_info.dlo : le reste du
+61-  mod marche sans lui.
+--
+114:  MXB Garage Info). Sans ce mod, le fichier est ecrit mais rien ne le lit.
+115-- mxb_engine_damage.ini.sauvegarde / .sauvegarde2 et
+116-  mxb_engine_damage_motos.ini.sauvegarde / .sauvegarde2 (3.0 RC7) : copies
+117-  de secours faites au lancement du jeu. Si un de ces deux fichiers est
+118-  abime (vide, octets nuls, ligne coupee apres un plantage ou une coupure de
+119-  courant), il est garde sous .corrompu et remplace par la derniere copie
+120-  saine. Un fichier efface n'est jamais recree.
+121-- suspension_lab\ (SetupPilot MX : config.ini, reglages.ini, rapports,
+122-  telemetrie, historique.csv). Si un ancien dossier mxb_garage (MXB
+--
+170:MXB Garage Info : VirtualProtect et WriteProcessMemory sur son propre
+171-processus, pour la redirection des menus et le texte du Garage (voir LE JEU).
+172-
+173-SIGNATURE
+174-Version de test 3.1 beta 2 : compilee hors GitHub Actions, sans
+175-attestation ; verifie les empreintes de SHA256SUMS.txt. Les versions
+176-publiees (RC) sont compilees par GitHub Actions depuis le code public, avec
+177-une attestation de provenance GitHub (commande : gh attestation verify
+178-<fichier> --repo anthony-dupont02/mxb-engine-tyre-damage). La signature
+--
+216:- EXCEPTION: plugins\mxb_garage_info.dlo (MXB Garage Info, test) goes
+217-  beyond the official interface to add lines to the game Garage. It
+218-  redirects the opening of the Garage menus (garage.mnu, .str, ui.pkz) to
+219-  copies made in Documents\PiBoSo\MX Bikes\mxb_garage_info_menus (the
+220-  game folder is never changed), then writes the text of its lines into
+221-  the game's memory (WriteProcessMemory, off track only, only in place of
+222-  its own markers). If you do not want it, delete
+223-  plugins\mxb_garage_info.dlo: the rest of the mod works without it.
+224-- The controller plugin (optional, absent if you answered No) only changes
+--
+284:  for the game Garage, and parts ticked in the Garage (MXB Garage Info test
+285-  mod). Without that mod the file is written but nothing reads it.
+286-- mxb_engine_damage.ini.sauvegarde / .sauvegarde2 and
+287-  mxb_engine_damage_motos.ini.sauvegarde / .sauvegarde2 (3.0 RC7): backup
+288-  copies made when the game starts. If one of those two files is damaged
+289-  (empty, null bytes, line cut after a crash or power cut), it is kept as
+290-  .corrompu and replaced by the last good copy. A deleted file is never
+291-  recreated.
+292-- suspension_lab\ (SetupPilot MX: config.ini, reglages.ini, reports,
+--
+328:mod's code does not call them, except MXB Garage Info: VirtualProtect and
+329-WriteProcessMemory on its own process, for the menu redirection and the
+330-Garage text (see THE GAME).
+331-
+332-SIGNING
+333-Test build 3.1 beta 2: built outside GitHub Actions, no attestation;
+334-check the hashes in SHA256SUMS.txt. Published releases (RC) are built by
+335-GitHub Actions from the public code, with a
+336-GitHub build provenance attestation (command: gh attestation verify
+(exit 0)

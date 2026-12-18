@@ -1,0 +1,12 @@
+$ cd $SRC && grep -rnE 'ws2_32|wininet|winhttp|urlmon|socket\(|InternetOpen|WinHttp|URLDownload|CreateProcess|ShellExecute|WinExec|system\(|SendInput|keybd_event|SetWindowsHookEx|WriteProcessMemory|ReadProcessMemory|OpenProcess|VirtualProtect|Reg[A-Z][a-zA-Z]+\(|LoadLibrary|SetUnhandledExceptionFilter|AddVectored|SuspendThread|SetThreadContext' src pont_bridge mods/garage_info/src; echo '(end of list)'
+src/manette.cpp:135:			g_xinput = LoadLibraryA(nom);   // (RC4 : LoadLibraryExA System32 retiré, faux positif DeepInstinct sur VirusTotal)
+mods/garage_info/src/garage_info.cpp:15:// Toute lecture / écriture de la mémoire passe par Read/WriteProcessMemory : une zone libérée
+mods/garage_info/src/garage_info.cpp:229:		if (!c || !VirtualProtect(c, sizeof(void*), PAGE_READWRITE, &vieux)) return false;
+mods/garage_info/src/garage_info.cpp:232:		VirtualProtect(c, sizeof(void*), vieux, &vieux);
+mods/garage_info/src/garage_info.cpp:238:		if (!c || !ancien || *c != crochet || !VirtualProtect(c, sizeof(void*), PAGE_READWRITE, &vieux)) return;   // un autre l'a remplacé : on n'y touche pas
+mods/garage_info/src/garage_info.cpp:240:		VirtualProtect(c, sizeof(void*), vieux, &vieux);
+mods/garage_info/src/garage_info.cpp:370:		return ReadProcessMemory(GetCurrentProcess(), reinterpret_cast<void*>(src), dst, n, &lu) && lu == n;
+mods/garage_info/src/garage_info.cpp:375:		return WriteProcessMemory(GetCurrentProcess(), reinterpret_cast<void*>(dst), src, n, &ecrit) && ecrit == n;
+mods/garage_info/src/garage_info.cpp:405:			if (!ReadProcessMemory(GetCurrentProcess(), reinterpret_cast<void*>(base + off), g_tampon.data(), n, &lu)) { if (!lu) continue; }
+(end of list)
+(exit 0)

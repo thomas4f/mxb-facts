@@ -1,0 +1,30 @@
+$ cd "$SRC" && sed -n '1,12p' src/mxbmods.h; grep -n -B2 -A12 '^static bool Allowed' src/modsweb.h; grep -n 'AddScriptToExecuteOnDocumentCreated\|ExecuteScript\|CookieManager' src/modsweb.h || echo 'no script or cookie call in the mods browser'
+// Module "MXB-Mods" (no mod manager yet): the main menu
+// shows the community's mods from https://mxb-mods.com (Trending 7 days / Popular / Newest, 5 each) - web/mxbmods.js draws it in
+// the showcase themes (mxbui-original, mxbui-dark). A click opens the mod's page in the Steam overlay (stays in the game), without
+// Steam in the default browser.
+//   - The site's read-only developer API (GET https://mxb-mods.com/wp-json/dmkrtz-api/v1/...) with MXB-UI's own key: a
+//     public, read-only key for all players (not a secret - it only tells the site which app asks, like the User-Agent
+//     "MXB-UI/<version>"; the site counts requests per key and client).
+//   - Only these requests: the three feeds + /categories; cached 5 min per feed (stale answers are kept when the site does not
+//     answer), Retry-After on 429; one request at a time, in a worker thread; at most once a minute per feed from the page.
+//   - Page protocol: page -> "mxbmods\t<feed>" / "mxbmods\topen\t<url>"; plugin -> {"type":"mxbmods","on":bool,"key":bool} and
+//     {"type":"mxbmods","feed":"...","status":n,"data":<the site's JSON>}.
+// Included by htmlui.cpp after betterchat.h (uses PostJs, Log, U2W, betterchat::OpenWeb, modhost::modsOn).
+48-static bool EndsWith(const std::wstring& h, const wchar_t* d) { const size_t n = wcslen(d); return h.size() > n && h.compare(h.size() - n, n, d) == 0 && h[h.size() - n - 1] == L'.'; }
+49-static bool Mods(const std::wstring& u) { const std::wstring h = HostOf(u); return h == L"mxb-mods.com" || EndsWith(h, L"mxb-mods.com"); }
+50:static bool Allowed(const std::wstring& u) {
+51-    if (Mods(u) || u == L"about:blank") return true;
+52-    const std::wstring h = HostOf(u);
+53-    // (no other site's sign-in in this window: mxb-mods.com signs in with a code from the player's own browser - Discord, Google
+54-    // or Steam pages go to the default browser like every other outside link)
+55-    // the file hosts the mods' download buttons lead to (the files are not on mxb-mods.com - e.g. MediaFire)
+56-    static const wchar_t* kHosts[] = { L"mediafire.com", L"drive.google.com", L"drive.usercontent.google.com", L"docs.google.com", L"mega.nz",
+57-                                       L"dropbox.com", L"dropboxusercontent.com", L"onedrive.live.com", L"1drv.ms", L"github.com", L"githubusercontent.com" };
+58-    for (const wchar_t* d : kHosts) if (h == d || EndsWith(h, d)) return true;
+59-    return false;
+60-}
+61-static void External(const std::wstring& u) {
+62-    if (u.rfind(L"https://", 0) != 0 && u.rfind(L"http://", 0) != 0) return;
+no script or cookie call in the mods browser
+(exit 0)

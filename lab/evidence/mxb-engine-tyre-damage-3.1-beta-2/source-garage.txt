@@ -1,0 +1,92 @@
+$ cd $SRC/mods/garage_info/src && sed -n '1,16p' garage_info.cpp; grep -n -A6 'HANDLE WINAPI crochetCreateFileA\|FILE\* __cdecl crochetFopen' garage_info.cpp; grep -n -B2 -A21 'void\*\* caseImport(const' garage_info.cpp; grep -n -A12 'bool mettreAJour(Emplacement' garage_info.cpp; grep -n 'g_enPiste\|mxb_garage_info_menus\|ui.pkz\|garage.mnu' garage_info.cpp garage_menus.h | head -30
+// MXB Garage Info (TEST) - plugin MX Bikes séparé - cross6200 - GPL-3.0
+// Ajoute à l'onglet « Autres » du Garage du jeu : l'usure des pièces (MXB Engine & Tyre Damage),
+// le dernier conseil SetupPilot, la fatigue et les blessures (MXB Rider Fatigue) et une case
+// pour activer / couper la casse.
+//
+// Comment (hors de l'API PiBoSo, choix assumé du joueur) :
+//  1. Au lancement, copies des menus du jeu (garage.mnu, fichiers de langue .str, ui.pkz) avec
+//     nos lignes, dans Documents\PiBoSo\MX Bikes\mxb_garage_info_menus. Le dossier du jeu
+//     n'est jamais modifié.
+//  2. Quand le jeu ouvre ces fichiers (CreateFileA / fopen de mxbikes.exe), il reçoit nos copies.
+//  3. Les lignes contiennent un repère (~ETD07F~....). Un fil séparé le retrouve dans la mémoire
+//     du jeu (hors piste seulement) et écrit le vrai texte à sa place, sans dépasser la place.
+//  4. La case : quand sa valeur change sous la souris, on change [general] actif dans
+//     mxb_engine_damage.ini (lu par le mod au début de chaque sortie en piste).
+// Toute lecture / écriture de la mémoire passe par Read/WriteProcessMemory : une zone libérée
+// entre-temps fait échouer l'appel au lieu de planter le jeu.
+192:	HANDLE WINAPI crochetCreateFileA(LPCSTR p, DWORD acces, DWORD partage, LPSECURITY_ATTRIBUTES sa, DWORD creation, DWORD attributs, HANDLE modele)
+193-	{
+194-		const char* r = (!(acces & (GENERIC_WRITE | GENERIC_ALL)) && creation == OPEN_EXISTING) ? redirection(p) : nullptr;
+195-		return g_vraiCreateFileA(r ? r : p, acces, partage, sa, creation, attributs, modele);
+196-	}
+197:	FILE* __cdecl crochetFopen(const char* p, const char* mode)
+198-	{
+199-		const bool lecture = mode && mode[0] == 'r' && !strchr(mode, '+');
+200-		const char* r = lecture ? redirection(p) : nullptr;
+201-		return g_vraiFopen(r ? r : p, mode);
+202-	}
+203-
+204-	// Case de la table d'imports de mxbikes.exe pour dll!fonction (par le nom, pas l'adresse :
+205-	// si un autre plugin a déjà détourné la fonction, on passe par lui)
+206:	void** caseImport(const char* dll, const char* fonction)
+207-	{
+208-		auto* base = reinterpret_cast<unsigned char*>(GetModuleHandleA(nullptr));
+209-		if (!base) return nullptr;
+210-		auto* dos = reinterpret_cast<IMAGE_DOS_HEADER*>(base);
+211-		auto* nt = reinterpret_cast<IMAGE_NT_HEADERS*>(base + dos->e_lfanew);
+212-		const IMAGE_DATA_DIRECTORY& rep = nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT];
+213-		if (!rep.VirtualAddress) return nullptr;
+214-		for (auto* d = reinterpret_cast<IMAGE_IMPORT_DESCRIPTOR*>(base + rep.VirtualAddress); d->Name; ++d) {
+215-			if (_stricmp(reinterpret_cast<const char*>(base + d->Name), dll) != 0 || !d->OriginalFirstThunk) continue;
+216-			auto* noms = reinterpret_cast<IMAGE_THUNK_DATA*>(base + d->OriginalFirstThunk);
+217-			auto* cases = reinterpret_cast<IMAGE_THUNK_DATA*>(base + d->FirstThunk);
+218-			for (; noms->u1.AddressOfData; ++noms, ++cases) {
+219-				if (IMAGE_SNAP_BY_ORDINAL(noms->u1.Ordinal)) continue;
+220-				auto* nom = reinterpret_cast<IMAGE_IMPORT_BY_NAME*>(base + noms->u1.AddressOfData);
+221-				if (!strcmp(reinterpret_cast<const char*>(nom->Name), fonction)) return reinterpret_cast<void**>(&cases->u1.Function);
+222-			}
+223-		}
+224-		return nullptr;
+225-	}
+226-	bool poser(void** c, void* crochet, void** ancien)
+227-	{
+470:	bool mettreAJour(Emplacement& e, const std::string& texte)
+471-	{
+472-		std::string actuel(e.ecrit.size() + 1, '\0');
+473-		if (!copier(&actuel[0], e.adresse, actuel.size()) || actuel.compare(0, e.ecrit.size(), e.ecrit) != 0 || actuel.back() != '\0') return false;
+474-		if (texte == e.ecrit) return true;
+475-		std::string t = texte.substr(0, e.place - 1);
+476-		t.push_back('\0');
+477-		if (std::find(g_adressesNotees.begin(), g_adressesNotees.end(), e.adresse) == g_adressesNotees.end() && g_adressesNotees.size() < 400) {
+478-			g_adressesNotees.push_back(e.adresse);
+479-			MEMORY_BASIC_INFORMATION m = {};
+480-			VirtualQuery(reinterpret_cast<void*>(e.adresse), &m, sizeof(m));
+481-			journal("écriture n°%d : 0x%llx (zone 0x%llx +0x%llx, %zu octets, ligne %d%c)", static_cast<int>(g_adressesNotees.size()),
+482-			        static_cast<unsigned long long>(e.adresse), static_cast<unsigned long long>(reinterpret_cast<uintptr_t>(m.AllocationBase)),
+garage_info.cpp:7://  1. Au lancement, copies des menus du jeu (garage.mnu, fichiers de langue .str, ui.pkz) avec
+garage_info.cpp:8://     nos lignes, dans Documents\PiBoSo\MX Bikes\mxb_garage_info_menus. Le dossier du jeu
+garage_info.cpp:38:	char g_copies[MAX_PATH] = "";        // ...\mxb_garage_info_menus
+garage_info.cpp:83:	struct Redirection { std::string nom; std::string copie; };   // nom en minuscules (« garage.mnu »)
+garage_info.cpp:85:	std::string g_copiePkz;               // copie de ui.pkz (vide = pas de copie)
+garage_info.cpp:94:			const std::string g = lireFichier((dossierUi + "garage.mnu").c_str());
+garage_info.cpp:97:			if (!p.empty() && ecrireFichier(std::string(g_copies) + "\\garage.mnu", p)) {
+garage_info.cpp:98:				g_redirUi.push_back({"garage.mnu", std::string(g_copies) + "\\garage.mnu"});
+garage_info.cpp:99:				journal("ui\\garage.mnu : copie avec %d onglet(s) Autres complété(s)", boites);
+garage_info.cpp:100:			} else if (!g.empty()) journal("ui\\garage.mnu : onglets Autres introuvables ou déjà complétés, pas de copie");
+garage_info.cpp:116:		// Archive ui.pkz
+garage_info.cpp:117:		const std::string z = lireFichier((jeu + "\\ui.pkz").c_str());
+garage_info.cpp:124:				const bool garage = n == "ui/garage.mnu", str = n.size() > 4 && n.compare(n.size() - 4, 4, ".str") == 0;
+garage_info.cpp:127:				if (!gm::extraire(z, e, contenu)) { journal("ui.pkz : %s illisible", e.nom.c_str()); continue; }
+garage_info.cpp:133:				const std::string dest = std::string(g_copies) + "\\ui.pkz";
+garage_info.cpp:134:				if (!nz.empty() && ecrireFichier(dest, nz)) { g_copiePkz = dest; journal("ui.pkz : copie avec %d fichier(s) complété(s)", static_cast<int>(rempl.size())); }
+garage_info.cpp:138:		} else journal("ui.pkz introuvable ou illisible (%s)", (jeu + "\\ui.pkz").c_str());
+garage_info.cpp:167:		if (!strcmp(nomFichier, "ui.pkz")) r = g_copiePkz.empty() ? nullptr : g_copiePkz.c_str();
+garage_info.cpp:247:	std::atomic<bool> g_enPiste{false};
+garage_info.cpp:402:			if (g_fin || g_enPiste) return;   // en piste : on arrête (reprise plus tard)
+garage_info.cpp:558:			if (g_enPiste) continue;   // en piste : rien (pas de ralentissement)
+garage_info.cpp:686:void RunInit(void*, int) { g_enPiste = true; }
+garage_info.cpp:687:void RunDeinit() { g_enPiste = false; }
+garage_menus.h:3:// lecture / réécriture de l'archive ui.pkz, rapport SetupPilot, texte des lignes.
+garage_menus.h:46:	// garage.mnu : nos lignes dans les onglets « Autres » (idd_garage_others et _others2)
+(exit 0)

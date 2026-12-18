@@ -1,0 +1,28 @@
+$ objdump -p mxbui_core.dll | grep -E '^\s+\[ *[0-9]+\] '; cd "$SRC" && sed -n '1,12p' src/mxbui_plugin_api.h
+	[   0] +base[   1] 1f470 Export RVA
+	[   1] +base[   2] 5e750 Export RVA
+	[   2] +base[   3] 20870 Export RVA
+	[   3] +base[   4] 1f460 Export RVA
+	[   4] +base[   5] 20800 Export RVA
+	[   5] +base[   6] 20810 Export RVA
+	[   6] +base[   7] 546a0 Export RVA
+	[   0] MXBUICore_Game
+	[   1] MXBUICore_Start
+	[   2] MXBUICore_Stop
+	[   3] MXBUICore_Version
+	[   4] MXBUI_CoreActive
+	[   5] MXBUI_KeysBusy
+	[   6] MXBUI_PluginHud
+/*
+ * mxbui_plugin_api.h - settings interface of MXB-UI for other plugins
+ *
+ * Other MX Bikes plugins (.dlo) can put their settings into the game's Settings, page "Plugins" (a dropdown chooses
+ * the plugin, its pages are listed on the left, its settings on the right - drawn with the game's own controls in the
+ * active theme). The plugin stays the owner of its settings: it describes them (JSON), MXB-UI shows them and sends
+ * back what the player did; the plugin applies it, saves it where and how it wants, and describes the new state.
+ *
+ * Header only, plain C (C++ welcome). No link dependency: if MXB-UI is not installed, MXBUI_Load() returns NULL and
+ * your plugin simply keeps its own menu. Recommended: keep your own menu AND offer the settings here (players without
+ * MXB-UI notice nothing); you may also hide your menu when MXB-UI is there, or ship none and require MXB-UI. Full reference: MXBIKES-HTMLUI-DEVELOPER.md, "Settings of other plugins".
+ *
+(exit 0)

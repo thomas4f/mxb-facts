@@ -1,0 +1,19 @@
+$ cd $SRC/src && grep -n -A10 'void publier(float' casse.cpp; grep -n 'bool enLigne\|bool effetsActifs\|bool piloteActif\|effets_en_ligne\|gaz \*= ep.gazMax' casse.cpp
+589:	void publier(float facteur, float decalage, int valide, float frein = 1.0f, float vibG = 0.0f, float vibD = 0.0f)
+590-	{
+591-		AcquireSRWLockExclusive(&g_verrou);
+592-		const bool effets = effetsActifs();
+593-		g_etatPublie.base.facteurGaz = effets ? facteur : 1.0f;
+594-		g_etatPublie.base.decalageDirection = effets ? decalage : 0.0f;
+595-		g_etatPublie.base.axeGaz = g_cfg.axeGaz;
+596-		g_etatPublie.base.actif = valide;
+597-		g_etatPublie.facteurFrein = effets ? frein : 1.0f;
+598-		g_etatPublie.axeFrein = g_cfg.axeFrein;
+599-		g_etatPublie.vibrationGauche = vibG;
+584:	bool enLigne() { return g_surServeur.load() || g_nbAutresPilotes.load() > 0; }
+587:	bool effetsActifs() { return g_cfg.effetsCommandes && (g_cfg.effetsEnLigne || !enLigne()); }
+774:		g_cfg.effetsEnLigne    = GetPrivateProfileIntA("general", "effets_en_ligne", 0, chemin) != 0;
+1666:	bool piloteActif() { return g_niveauPilote > 0 && g_cfg.actif; }
+3261:			ecrireIniInt("general", "effets_en_ligne", g_cfg.effetsEnLigne);
+6601:			gaz *= ep.gazMax; frein *= ep.freinMax; decalagePilote = ep.direction;
+(exit 0)

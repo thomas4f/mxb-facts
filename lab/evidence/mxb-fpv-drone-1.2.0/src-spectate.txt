@@ -1,0 +1,35 @@
+$ cd "$SRC" && grep -n -B3 -A6 '^API int SpectateVehicles' race_host.h; sed -n '218,240p' chase.h | cut -c1-200
+39-// Official API: int SpectateVehicles(int n, SPluginsSpectateVehicle_t* v {int raceNum; char name[100]}, int current, int* select).
+40-// The game calls it with the current selection: a click in its standings (or MXB-MRP3 asking for a rider) shows up
+41-// as a new selection. We only read it (return 0 = no change requested).
+42:API int SpectateVehicles(int n,void* v,int cur,int*){
+43-    if(!v||n<=0||n>128||cur<0||cur>=n)return 0;
+44-    int num=*(int*)((char*)v+cur*104);
+45-    if(num!=race::spectate.num){race::spectate.num=num;InterlockedIncrement(&race::spectate.stamp);}
+46-    return 0;
+47-}
+48-// Official API: SPluginsRaceAddEntry_t {int m_iRaceNum; char m_szName[100]; ...}
+    {   // The game's spectate selection (click in its standings / MXB-MRP3) and the F6 start in follow.
+        const bool spec=H->abi>=6&&H->spectate;
+        long sp=spec?H->spectate->stamp:0;bool clicked=spec&&sp!=seenSpec;seenSpec=sp;
+        int want=-1;
+        if(clicked&&mode&&H->spectate->num>=0)want=H->spectate->num;
+        if(!mode&&autoStart){
+            autoWait+=dt;
+            if(autoWait>2.f)autoStart=false;   // nobody to follow: free flight as before
+            else if(frame.count>0){
+                autoStart=false;
+                if(spec&&H->spectate->num>=0)want=H->spectate->num;    // the one the game spectates
+                if(want<0||[&]{for(int i=0;i<frame.count;i++)if(frame.riders[i].id==want&&valid(frame.riders[i]))return false;return true;}()){
+                    float best=1e9f;want=-1;   // else the one nearest to the drone (= the player's own bike)
+                    for(int i=0;i<frame.count;i++){auto& r=frame.riders[i];if(!valid(r))continue;
+                        V d=point(r)-V{eye[0],eye[1],eye[2]};float l=d.len();if(l<best){best=l;want=r.id;}}}
+            }
+        }
+        if(want>=0)for(int i=0;i<frame.count;i++){auto& r=frame.riders[i];if(r.id!=want||!valid(r))continue;
+            bool starting=!mode;
+            id=r.id;prev=point(r);aim=prev;lookY=aim.y;speed={};accel=0;switchT=30.f;
+            if(starting){stamp=frame.stamp;bearing=heading;mode=2;baseY=aim.y;}
+            fx::note("chase %s id=%d\n",starting?"auto-follow":"selected in the game's list",id);break;}
+    }
+(exit 0)

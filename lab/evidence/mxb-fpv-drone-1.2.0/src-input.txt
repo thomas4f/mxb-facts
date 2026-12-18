@@ -1,0 +1,34 @@
+$ cd "$SRC" && sed -n '29,48p' drone.h; sed -n '110,116p' drone.h; grep -n 'GetAsyncKeyState\|GetForegroundWindow\|SendInput' *.h *.cpp | cut -c1-200
+static Read readPad;
+static int pad=-1;
+static bool down(int key){return (GetAsyncKeyState(key)&0x8000)!=0;}
+static float axis(SHORT value){
+    float x=value/32768.f;
+    float mag=std::max(0.f,(fabsf(x)-.17f)/.83f);
+    return copysignf(mag*(.35f+.65f*mag),x);
+}
+static float trigger(BYTE value){return std::max(0.f,(int(value)-12)/243.f);}
+// Replays / spectating: the game's replay overlay is hidden with Space; do that
+// for the player when the drone starts there, and bring it back on exit.
+static bool hidReplayUi;
+// The game polls the keyboard once per frame, so hold the key for ~100 ms.
+static ULONGLONG spaceUp;
+static void sendSpace(bool up){
+    INPUT i={};i.type=INPUT_KEYBOARD;i.ki.wScan=0x39;i.ki.dwFlags=KEYEVENTF_SCANCODE|(up?KEYEVENTF_KEYUP:0);
+    SendInput(1,&i,sizeof i);
+}
+static void tapSpace(){sendSpace(false);spaceUp=GetTickCount64()+100;}
+static void releaseSpace(){if(spaceUp&&GetTickCount64()>=spaceUp){sendSpace(true);spaceUp=0;}}
+    float dt=last>0?std::clamp(float(now-last),0.f,.05f):0.f;last=now;
+    bool focused=GetForegroundWindow()==WindowFromDC(dc);
+    bool pressed=focused&&down(VK_F6);
+    if(pressed&&!held&&track)toggle(!enabled);
+    held=pressed;
+    if(!enabled)return;
+    if(!track||(focused&&down(VK_ESCAPE))){toggle(false);return;}
+drone.h:31:static bool down(int key){return (GetAsyncKeyState(key)&0x8000)!=0;}
+drone.h:45:    SendInput(1,&i,sizeof i);
+drone.h:54:        if(on_&&(*H->stage==1||menuReplay())&&GetForegroundWindow()){tapSpace();hidReplayUi=true;fx::note("drone in replay/spectate: Space for the replay UI\n");}
+drone.h:111:    bool focused=GetForegroundWindow()==WindowFromDC(dc);
+drone.h:389:        {DWORD pid=0;GetWindowThreadProcessId(GetForegroundWindow(),&pid);
+(exit 0)

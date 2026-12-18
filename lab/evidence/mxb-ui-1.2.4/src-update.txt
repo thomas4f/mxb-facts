@@ -1,0 +1,23 @@
+$ cd "$SRC" && sed -n '1,9p' src/update.h; grep -n -A5 '^// The update may carry' src/update.h; grep -n 'kOwnPlugins\[\]\|GetModuleHandleW(k.dlo)\|Restart now\|powershell.exe\|SteamExe' src/update.h | cut -c1-220
+// Self-update of the core (included once by htmlui.cpp). Flow:
+//   check   update.json + update.json.sig from update_url (htmlui.ini; default: the GitHub release "updates" of dmkrtz/mxb-ui)
+//           -> signature (updsig.h, public key in the plugin) -> newer than this core? -> page shows the offer
+//   install ZIP (SHA-256 from the signed update.json) -> extracted with Windows' own tar.exe into
+//           %LOCALAPPDATA%\MXBikesHtmlUI\versions\<x.y.z>\ -> core file checked against the signed hash
+//           -> versions\active.txt -> the loader replaces the core at the start of the next frame (hot reload)
+// Network and disk work run on a background thread; the game thread only exchanges a small state.
+// Nothing is installed whose signature or hash does not match. An update that needs a newer loader
+// ("min_loader") is only pointed out (full installer), because the loader lies in Program Files.
+175:// The update may carry other plugins of the same author (MXB TrackTalk, MXB Runtime Fixes): <update>\plugins\ -> the game's plugins
+176-// folder; since 1.1.0 the package carries only mxb_htmlui.dlo (those two update from their own channels). Only these names, never through a reparse point.
+177-// A file the game has loaded (the .dlo, its WebView2Loader.dll) cannot be overwritten but renamed: it goes to <name>.old and is
+178-// deleted at the next update; the new one is used at the next game start. Installed once by an update - a player who deletes
+179-// TrackTalk / the runtime fixes later does not get them back (markers <data>\tracktalk.installed, <data>\fixes.installed).
+180-// (every plugin with its data folder named like it - mxb_htmlui.dlo + mxb_htmlui_data, mxb_tracktalk.dlo +
+182:static const wchar_t* kOwnPlugins[] = { L"mxb_htmlui.dlo", L"mxb_tracktalk.dlo", L"mxb_tracktalk_data", L"mxb_fixes.dlo" };
+446:        if (have || !GetModuleHandleW(k.dlo)) continue;
+817:// "Restart now" or "Later"
+829:// "Restart now" on the restart notice: the game closes the normal way (WM_CLOSE - it saves and ends like "Exit"), a small helper
+839:    if (steam) RegGetValueW(HKEY_CURRENT_USER, L"Software\\Valve\\Steam", L"SteamExe", RRF_RT_REG_SZ, nullptr, steamExe, &sz);
+847:    std::wstring ps = std::wstring(sys) + L"\\WindowsPowerShell\\v1.0\\powershell.exe";
+(exit 0)

@@ -1,0 +1,119 @@
+$ cd "$SRC" && grep -n 'static Import imports' -A8 loader.cpp; grep -n -A11 '^static bool replace' loader.cpp; grep -n -A14 '^API int Startup' loader.cpp; sed -n '1,13p;36,60p' camhook.h; sed -n '1,8p;34,60p' pad_route.cpp; grep -n 'static bool want\|want()' loader.cpp | cut -c1-160
+186:static Import imports[]={
+187-    {"gdi32.dll","SwapBuffers",(void*)onSwap,(void**)&present},
+188-    {"opengl32.dll","glLoadMatrixf",(void*)onLoadMatrix,(void**)&loadMatrix},
+189-    {"opengl32.dll","glMatrixMode",(void*)onMatrixMode,(void**)&matrixMode},
+190-    {"opengl32.dll","glOrtho",(void*)onOrtho,(void**)&ortho},
+191-    {"opengl32.dll","glFrustum",(void*)onFrustum,(void**)&frustum},
+192-    {"opengl32.dll","glLightfv",(void*)onLightfv,(void**)&lightfv},
+193-};
+194-static bool replace(void** slot,void* expected,void* value){
+194:static bool replace(void** slot,void* expected,void* value){
+195-    DWORD old,tmp;
+196-    if(!VirtualProtect(slot,sizeof(void*),PAGE_READWRITE,&old))return false;
+197-    bool ok=InterlockedCompareExchangePointer(slot,value,expected)==expected;
+198-    VirtualProtect(slot,sizeof(void*),old,&tmp);
+199-    return ok;
+200-}
+201-// Only exchange the game's own import slots (chains with other plugins doing the same).
+202-static bool attach(){
+203-    auto base=(BYTE*)GetModuleHandleW(nullptr);
+204-    auto nt=(IMAGE_NT_HEADERS*)(base+((IMAGE_DOS_HEADER*)base)->e_lfanew);
+205-    auto dir=nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT];
+232:API int Startup(char*){
+233-    static bool attempted;if(attempted)return -1;attempted=true;
+234-    HMODULE self;wchar_t path[MAX_PATH]{};
+235-    if(!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS|GET_MODULE_HANDLE_EX_FLAG_PIN,(LPCWSTR)&Startup,&self))return -1;
+236-    try{
+237-        if(!GetModuleFileNameW(self,path,MAX_PATH))return -1;
+238-        root=fs::path(path).parent_path()/L"mxb_fpvdrone";
+239-        std::error_code ec;fs::create_directories(root,ec);
+240-        if(auto f=_wfopen((root/L"fpvdrone.log").c_str(),L"w"))fclose(f);
+241-        static std::wstring rootText=root.wstring();
+242-        hostCopy=host;hostCopy.root=rootText.c_str();
+243-        persist.savedMode=-1;
+244-        bool ok=attach();
+245-        fx::note("MXB FPV Drone loader %s hooks=%d\n",VERSION,int(ok));
+246-        live=ok;
+#pragma once
+// Code hook on the game's per-pass view setup (exe+0x249790, "setupView(ctx)").
+// ctx+0x30 -> camera; camera+0x60 = camera world matrix (row-major 4x4: rotation
+// rows = GL view columns, column 3 = eye). The function derives view, projection
+// and the culling frustum from it, so replacing the world matrix here makes the
+// game itself render, cull and LOD from the drone. Lives in the resident loader.
+namespace camhook {
+static constexpr uintptr_t RVA=0x249790;
+static const BYTE prologue[16]={0x48,0x8b,0xc4,0x41,0x55,0x48,0x81,0xec,0xa0,0x00,0x00,0x00,0x83,0x79,0x10,0x00};
+static constexpr uintptr_t mainGap=0xE8;   // ctx - camera of the main pass (rider/shadow passes: 0xF0)
+using Fn=uintptr_t(*)(uintptr_t,uintptr_t,uintptr_t,uintptr_t);
+static Fn tramp;
+static BYTE* site;
+static bool install(){
+    if(cam.installed)return true;
+    site=(BYTE*)GetModuleHandleW(nullptr)+RVA;
+    if(memcmp(site,prologue,16)){fx::note("camhook: prologue mismatch, not installed\n");return false;}
+    if(!tramp){
+        auto t=(BYTE*)VirtualAlloc(nullptr,64,MEM_COMMIT|MEM_RESERVE,PAGE_EXECUTE_READWRITE);
+        if(!t)return false;
+        memcpy(t,prologue,16);writeJump(t+16,site+16);
+        tramp=(Fn)t;
+    }
+    cam.override_=false;cam.gameValid=false;
+    DWORD old;VirtualProtect(site,16,PAGE_EXECUTE_READWRITE,&old);
+    BYTE patch[16];writeJump(patch,(void*)hookFn);patch[14]=patch[15]=0x90;
+    memcpy(site,patch,16);
+    VirtualProtect(site,16,old,&old);FlushInstructionCache(GetCurrentProcess(),site,16);
+    cam.installed=true;fx::note("camhook installed\n");return true;
+}
+static void remove(){
+    if(!cam.installed)return;
+    DWORD old;VirtualProtect(site,16,PAGE_EXECUTE_READWRITE,&old);
+    memcpy(site,prologue,16);
+    VirtualProtect(site,16,old,&old);FlushInstructionCache(GetCurrentProcess(),site,16);
+    // Trampoline stays allocated: a pass may still be returning through it.
+    cam.installed=false;cam.override_=false;fx::note("camhook removed\n");
+}
+#include <windows.h>
+#include <Xinput.h>
+#include <atomic>
+#include <cstring>
+#include <cstdlib>
+// Keep this module resident: the input thread may be polling during GL reload.
+// Only the MX Bikes XInput adapter gets neutral controls, never the system or UI.
+namespace {
+    if(!base||!lib)return false;
+    auto nt=(IMAGE_NT_HEADERS*)(base+((IMAGE_DOS_HEADER*)base)->e_lfanew);
+    auto dir=nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT];
+    if(!dir.VirtualAddress)return false;
+    for(auto d=(IMAGE_IMPORT_DESCRIPTOR*)(base+dir.VirtualAddress);d->Name;++d){
+        if(!d->OriginalFirstThunk||_stricmp((char*)base+d->Name,"xinput9_1_0.dll"))continue;
+        auto t=(IMAGE_THUNK_DATA*)(base+d->OriginalFirstThunk);
+        auto slot=(void**)(base+d->FirstThunk);
+        for(;t->u1.AddressOfData;++t,++slot){
+            if(IMAGE_SNAP_BY_ORDINAL(t->u1.Ordinal))continue;
+            auto n=(IMAGE_IMPORT_BY_NAME*)(base+t->u1.AddressOfData);
+            if(strcmp((char*)n->Name,"XInputGetState"))continue;
+            // Preserve the adapter's existing input chain, including Steam Input.
+            auto expected=(Read)*slot;
+            if(!expected||expected==bikeRead)return false;
+            HMODULE keep;
+            if(!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS|GET_MODULE_HANDLE_EX_FLAG_PIN,(LPCWSTR)&bikeRead,&keep))return false;
+            DWORD before,tmp;
+            if(!VirtualProtect(slot,sizeof(void*),PAGE_READWRITE,&before))return false;
+            original=expected;
+            bool ok=InterlockedCompareExchangePointer(slot,(void*)bikeRead,(void*)expected)==(void*)expected;
+            VirtualProtect(slot,sizeof(void*),before,&tmp);
+            return ok;
+        }
+    }
+    return false;
+}
+78:static bool want(){return live&&core&&core->enabled();}
+83:        if(m[11]==0&&m[15]==1){mark('o');if(frame3d.hideUi&&sawFrustum&&!uiMasked&&want()){glColorMask(0,0,0,0);uiMasked=true;mark('m');}}
+87:    if(!frameProj&&mode==GL_PROJECTION&&m&&m[11]==-1&&m[15]==0&&m[0]!=0&&fabsf(m[5]/m[0]-aspect)<.05f&&want()){
+99:    if(frame3d.hideUi&&sawFrustum&&!uiMasked&&want()){glColorMask(0,0,0,0);uiMasked=true;mark('m');}
+104:    {float k=frame3d.fovScale;if(k>.2f&&k<4.f&&k!=1.f&&want()&&t!=b&&fabs((r-l)/(t-b)-aspect)<.05){l*=k;r*=k;b*=k;t*=k;}}
+106:    if(frameProj||!want()||t==b||r==l||f<=n||fabs((r-l)/(t-b)-aspect)>.05)return;
+114:    if(!frameSun&&light==GL_LIGHT0&&name==GL_POSITION&&p&&p[3]==0&&want()){
+174:            if(frame3d.hideUi&&want()&&!uiMasked){glColorMask(0,0,0,0);uiMasked=true;}
+(exit 0)
