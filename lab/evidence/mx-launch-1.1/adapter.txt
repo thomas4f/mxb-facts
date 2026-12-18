@@ -1,0 +1,97 @@
+$ sed -n '1,47p;99,146p' $W/dec/GateDropHUD_dll/Stock.cs
+using System;
+using System.Runtime.InteropServices;
+
+public static class Stock
+{
+	private const string lib = "MXLaunchStock.dll";
+
+	private static volatile int last;
+
+	private static volatile int cap = 255;
+
+	private static volatile int time;
+
+	private static volatile bool seen;
+
+	public static volatile int raw;
+
+	public static volatile int pad;
+
+	public static volatile int delivered;
+
+	public static volatile bool lb;
+
+	[DllImport("MXLaunchStock.dll", EntryPoint = "Version")]
+	private static extern int V();
+
+	[DllImport("MXLaunchStock.dll", EntryPoint = "Startup")]
+	private static extern int Start();
+
+	[DllImport("MXLaunchStock.dll", EntryPoint = "Shutdown")]
+	private static extern void End();
+
+	[DllImport("MXLaunchStock.dll", EntryPoint = "Update")]
+	private static extern void Poll();
+
+	[DllImport("MXLaunchStock.dll", EntryPoint = "GetNumControllers")]
+	private static extern int Count();
+
+	[DllImport("MXLaunchStock.dll", EntryPoint = "GetControllerInfo")]
+	private static extern int Info(int n, IntPtr ptr);
+
+	[DllImport("MXLaunchStock.dll", EntryPoint = "GetControllerData")]
+	private static extern int Data(int n, IntPtr ptr);
+
+	[DllImport("MXLaunchStock.dll", EntryPoint = "SetControllerRumble")]
+	private static extern int Rumble(int n, float a, float b);
+
+	public static int GetControllerInfo(int n, IntPtr p)
+	{
+		return Info(n, p);
+	}
+
+	public static int SetControllerRumble(int n, float a, float b)
+	{
+		return Rumble(n, a, b);
+	}
+
+	public static int GetControllerData(int n, IntPtr p)
+	{
+		int num = Data(n, p);
+		if (num == 0 && n == 1 && p != IntPtr.Zero)
+		{
+			Filter(p);
+		}
+		return num;
+	}
+
+	public static void Filter(IntPtr p)
+	{
+		int num = Marshal.ReadInt16(p, 14);
+		if (num >= 0 && num <= 255)
+		{
+			raw = num;
+			lb = Marshal.ReadByte(p, 28) != 0;
+			int num2 = (ushort)Marshal.ReadInt16(p, 56);
+			pad = ((Marshal.ReadByte(p, 33) != 0) ? (num2 switch
+			{
+				27001 => 4, 
+				18001 => 2, 
+				9001 => 8, 
+				1 => 1, 
+				_ => 0, 
+			}) : 0);
+			last = Environment.TickCount;
+			seen = true;
+			int val = cap;
+			int num3 = last - time;
+			delivered = ((num3 >= -32 && num3 < 130) ? Math.Min(num, val) : num);
+			if (delivered != num)
+			{
+				Marshal.WriteInt16(p, 14, (short)delivered);
+			}
+		}
+	}
+}
+(exit 0)

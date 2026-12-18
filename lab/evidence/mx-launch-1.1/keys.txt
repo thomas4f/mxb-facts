@@ -1,0 +1,91 @@
+$ grep -n 'GetAsyncKeyState\|GetForegroundWindow' $W/dec/GateDropHUD_dll/Hud.cs $W/dec/GateDrop_dli/GateDrop.cs; sed -n '/private static readonly int\[\] keys/,/};/p;/private static void Keys(bool focus)/,/^\t}/p' $W/dec/GateDropHUD_dll/Hud.cs; sed -n '/public static void Draw(int state/,/Limit(dt);/p' $W/dec/GateDropHUD_dll/Hud.cs; sed -n '/private static void ProcessKeys()/,/num2 = last;/p' $W/dec/GateDropHUD_dll/Hud.cs
+/tmp/tmp.If3cC80BRw/dec/GateDropHUD_dll/Hud.cs:183:	private static extern IntPtr GetForegroundWindow();
+/tmp/tmp.If3cC80BRw/dec/GateDropHUD_dll/Hud.cs:198:	private static extern short GetAsyncKeyState(int v);
+/tmp/tmp.If3cC80BRw/dec/GateDropHUD_dll/Hud.cs:571:			bool flag = GetAsyncKeyState(num) < 0;
+/tmp/tmp.If3cC80BRw/dec/GateDropHUD_dll/Hud.cs:895:			IntPtr foregroundWindow = GetForegroundWindow();
+/tmp/tmp.If3cC80BRw/dec/GateDrop_dli/GateDrop.cs:29:	private static extern IntPtr GetForegroundWindow();
+/tmp/tmp.If3cC80BRw/dec/GateDrop_dli/GateDrop.cs:38:	private static extern short GetAsyncKeyState(int A_0);
+/tmp/tmp.If3cC80BRw/dec/GateDrop_dli/GateDrop.cs:135:		if (GetAsyncKeyState(87) < 0)
+/tmp/tmp.If3cC80BRw/dec/GateDrop_dli/GateDrop.cs:152:		GetWindowThreadProcessId(GetForegroundWindow(), ref A_);
+	private static readonly int[] keys = new int[35]
+	{
+		1, 13, 8, 18, 37, 38, 39, 40, 72, 76,
+		115, 187, 189, 107, 109, 48, 49, 50, 51, 52,
+		53, 54, 55, 56, 57, 96, 97, 98, 99, 100,
+		101, 102, 103, 104, 105
+	};
+	private static void Keys(bool focus)
+	{
+		int[] array = keys;
+		foreach (int num in array)
+		{
+			bool flag = GetAsyncKeyState(num) < 0;
+			press[num] = focus && flag && !down[num];
+			down[num] = flag;
+		}
+	}
+	public static void Draw(int state, IntPtr n, IntPtr data, IntPtr ns, IntPtr strings)
+	{
+		Result(n, data, ns, strings, 0, IntPtr.Zero);
+		if (quads == IntPtr.Zero || failed)
+		{
+			return;
+		}
+		try
+		{
+			count = 0;
+			now = clock.Elapsed.TotalSeconds;
+			double dt = now - previous;
+			previous = now;
+			IntPtr foregroundWindow = GetForegroundWindow();
+			uint pid;
+			bool flag = state == 0 && foregroundWindow != IntPtr.Zero && GetWindowThreadProcessId(foregroundWindow, out pid) != 0 && pid == self;
+			Keys(flag);
+			ReadInput();
+			Telemetry();
+			AutoHide();
+			if (!flag)
+			{
+				if (mode != 0)
+				{
+					Log("released: lost focus / draw state " + state);
+				}
+				Off();
+				prevButtons = buttons;
+				return;
+			}
+			Layout(foregroundWindow);
+			ProcessKeys();
+			Limit(dt);
+	private static void ProcessKeys()
+	{
+		int num = ((!keyboardOnly) ? (buttons & ~prevButtons) : 0);
+		prevButtons = buttons;
+		if (!speedHidden && press[115] && !down[18])
+		{
+			if (!opened || Finish())
+			{
+				opened = !opened;
+			}
+			if (opened)
+			{
+				notice = 0;
+				if (edit.Length == 0)
+				{
+					selected = last;
+				}
+			}
+		}
+		int num2 = -1;
+		if (press[76] || (num & 4) != 0)
+		{
+			num2 = 0;
+		}
+		if (press[72] || (num & 8) != 0)
+		{
+			num2 = 1;
+		}
+		if (press[187] || press[107] || (num & 1) != 0)
+		{
+			num2 = last;
+(exit 0)

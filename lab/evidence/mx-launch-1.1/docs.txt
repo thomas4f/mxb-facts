@@ -1,0 +1,276 @@
+$ for f in README.txt Manual/INSTALL.txt Support/Troubleshooting.txt Support/Restore.txt; do echo "==== $f"; tr -d '\r' < "$f"; done
+==== README.txt
+MX LAUNCH    /    1.1                                    MX BIKES  |  WINDOWS x64
+Launch control for XInput controller 1
+
+START HERE
+
+  1   Extract the entire ZIP. Close MX Bikes and any old GateDrop launcher.
+  2   Run Install.cmd or MX_Launch_1.1_Setup.exe once. They open the same
+      installer. For a file-by-file install, use Manual\INSTALL.txt instead.
+  3   Select the folder containing mxbikes.exe and the rider you actually use.
+      Use Browse if needed. In Steam, open MX Bikes > Manage > Browse local
+      files to find the game. Rider controls.txt is usually under Documents
+      or OneDrive\Documents in PiBoSo\MX Bikes\profiles\<rider>.
+  4   Click Install MX Launch. Keep the dated backup folder shown at the end.
+      Restart the game, select that rider and open Testing. Try Low first.
+
+If 1.1 is already working, keep the existing installation and its first backup.
+You can use Quick Start.html as an offline, printable controls card.
+
+BEFORE INSTALLING
+
+  Use 64-bit Windows, MX Bikes and an XInput controller in slot 1. Setup
+  uses Windows .NET Framework 4.x (4.8 recommended). No Python, virtual
+  controller driver, extra launcher, UDP port or network download is needed.
+
+  XInput 1 RT   /   Standard setup
+  Use RT for throttle and LB for clutch. The installer checks your throttle
+  assignment. Confirm the clutch yourself. Approving the prompt replaces
+  plugins\xinput64.dli with the MX Launch adapter and saves your original
+  as MXLaunchStock.dll in the game folder and inside the first backup.
+  The adapter calls the original plugin and limits RT during launch. It
+  leaves clutch control with you. The change applies across game profiles.
+  Declining the prompt cancels installation. Avoid this option if another
+  mod replaces xinput64.dli or you use RT for another action.
+
+  MX Launch throttle   /   Existing riders only
+  Use this only if your active rider already uses the MX Launch throttle
+  axis. Setup keeps the separate controller plugin. Clutch assist requires
+  the MX Launch clutch axis. See Manual\INSTALL.txt for identification.
+
+  Setup leaves controls.txt and proxy_udp.ini unchanged. It does not undo
+  bindings changed by earlier releases. Selecting a rider is a read-only
+  check. If the throttle is unsupported, stop. Choosing the other input
+  variant cannot make an unrelated throttle assignment work.
+
+FIRST LAUNCH
+
+  1   Go on track in Testing. Confirm RT and LB work normally while off.
+  2   Stop with the engine running. Hold LB and select first or second gear.
+  3   Press F4 to check live RPM. Press L. Confirm LOW / ARMED.
+  4   Keep holding LB and squeeze RT. Wait for the revs to settle.
+  5   Release LB while holding RT to launch. Control returns automatically.
+      To abort, release RT first, then press minus. Re-arm for each start.
+
+  Action                         Keyboard          Xbox-style controller
+  Open or close menu             F4                Keyboard only
+  Arm Low                        L                 Y + D-pad Left
+  Arm High                       H                 Y + D-pad Right
+  Arm last selection             +                 Y + D-pad Up
+  Switch off                     -                 Y + D-pad Down
+
+  Hold Y first, then tap the direction. Normal game actions bound to those
+  buttons can still fire. For keyboard shortcuts only, create an empty
+  keyboard-only.txt in %LOCALAPPDATA%\MX Launch and restart MX Bikes.
+  Remove the file and restart to restore combinations. RT and LB still work.
+
+TUNING
+
+  In F4 select a row with Up or Down. Use Left or Right for 100 RPM steps
+  or type a number and press Enter. Close with F4 and re-arm after editing.
+
+  Low         8,500 RPM     High        12,000 RPM     Drop      1,000 RPM
+  Saved presets take priority. Low must be below High, within 2,000-16,000.
+  The effective High target is capped at 92% of the reported limiter,
+  rounded down to 100 RPM. Low can also be reduced. Missing limiter data
+  falls back to shift RPM, gauge maximum, then manual targets. Reduce the
+  target if your bike reports an inaccurate value.
+
+  Drop accepts 0-1,000 RPM. It sets how far RPM may fall before the mod
+  returns full throttle authority to you after clutch release. Zero means
+  immediate handover. The first of the threshold, 100 ms or 5 km/h ends
+  the initial hold. Actual engine sag can exceed the selected drop.
+  The panel closes at 20 km/h. Slow to 15 km/h or below to reopen it.
+
+HELP AND REMOVAL
+
+  Support\Check files.cmd       Check input plugin and installed files
+  Support\Open logs.cmd         Open the local diagnostic folder
+  Support\Troubleshooting.txt   Fix common problems and report a bug
+  Support\Restore.txt           Uninstall or roll back an update
+  Support\SHA256SUMS.txt        Checksums of the other release files
+
+  This release contains launch control only. It makes no suspension changes.
+  Test offline and check event rules before using driver aids in a race.
+==== Manual/INSTALL.txt
+MX LAUNCH 1.1   /   MANUAL INSTALLATION
+
+Close MX Bikes before copying files. The game folder is the one containing
+mxbikes.exe. Never copy the entire Manual folder into the game.
+
+For a first installation, follow the steps below. For an update, a partial
+install, or any unknown file conflict, use the supplied Setup EXE. It checks
+previous versions and backs up changed files. Never mix the two input folders.
+
+1   IDENTIFY YOUR INPUT
+
+    Open your rider's controls.txt for reference. Leave it unchanged.
+    Find CTRL_THROTTLE. The first four fields determine which folder to use.
+
+    A   XInput   (standard XInput 1 RT and LB)
+    CTRL_THROTTLE C_SLIDER 47f219dc-2cb8-4afc-b670-56c637f64a5a 1
+    CTRL_CLUTCH C_BUTTON 47f219dc-2cb8-4afc-b670-56c637f64a5a 4
+
+    B   Legacy   (existing MX Launch device)
+    CTRL_THROTTLE C_SLIDER 3f150c8e-f2b6-4b64-9e48-d5c7a4f2a512 0
+    CTRL_CLUTCH C_SLIDER 3f150c8e-f2b6-4b64-9e48-d5c7a4f2a512 1
+
+    If neither matches, stop. These are identifiers, not lines to paste.
+    Keep camera, starter and all other settings as they are.
+
+2   CHECK AND BACK UP
+
+    Run Support\Check files.cmd. Select the game's mxbikes.exe. For option A
+    the original plugin must be recognised as stock. Missing MX Launch files
+    are normal before installation. If MXLaunchStock.dll already exists or
+    the plugin is unknown, stop and see Support\Troubleshooting.txt.
+
+    Make a backup folder outside the game. Copy plugins\xinput64.dli there.
+    If any destination below already contains mod files, use Setup for the
+    upgrade. Do not overwrite another mod. Keep the backup for removal.
+
+3   COPY SHARED FILES
+
+    Copy the CONTENTS of Manual\Common into the game folder. Merge the
+    plugins directory. Leave all unrelated files in place. You should have
+
+    GateDropHUD.dll                     beside mxbikes.exe
+    GateDropPad.dll                     beside mxbikes.exe
+    MX Launch Guide.txt                 beside mxbikes.exe
+    plugins\GateDrop.dlo
+    plugins\GateDrop_data\1.tga through 23.tga
+
+    GateDrop is the internal filename. Do not rename these files.
+
+4   INSTALL ONE INPUT
+
+    A   XInput
+    First copy the game's ORIGINAL plugins\xinput64.dli into the game
+    root beside mxbikes.exe. Rename that copy MXLaunchStock.dll.
+    Enable file name extensions in Explorer so it does not end in .dli.
+    It must be a copy of the original game plugin, never the adapter.
+
+    Check files again. Confirm the original copy is recognised. Only then
+    copy Manual\XInput\plugins\xinput64.dli to the game's plugins folder
+    and replace the original there. The adapter needs MXLaunchStock.dll.
+    Do not copy the Legacy folder.
+
+    B   Legacy
+    Copy Manual\Legacy\plugins\GateDrop.dli into the game's plugins folder.
+    Keep the game's xinput64.dli exactly where it is. Do not create
+    MXLaunchStock.dll and do not copy the XInput folder.
+
+5   VERIFY
+
+    Run Support\Check files.cmd once more. Confirm the expected input route
+    and the shared files pass. Follow FIRST LAUNCH in README.txt. Keep this
+    package and the original backup. See Support\Restore.txt to undo.
+==== Support/Troubleshooting.txt
+MX LAUNCH 1.1   /   TROUBLESHOOTING
+
+Start with Check files.cmd. Select mxbikes.exe or drag it onto the command
+file. This read-only check uses Windows PowerShell. It checks file contents,
+not gameplay or rider assignments. If scripts are blocked, use the Setup
+EXE directly. Do not disable security protections.
+
+SETUP WILL NOT OPEN
+Extract the full ZIP first. Use the EXE directly on 64-bit Windows with
+.NET Framework 4.8. Check that you have permission to write to the game
+folder and that MX Bikes is closed. The installer is unsigned.
+
+UNKNOWN PLUGIN OR FILE
+Stop. A game update, another mod or a modified file may be present. Keep
+the original and check which version is installed. Do not force a manual
+overwrite. Only the following stock xinput64.dli build is recognised
+44CB6387404685E98F91C7615E37813E603452BE5F0609C92D379992EB53A38B
+
+NO MENU OR NO LIVE DATA
+Use Testing, go on track with the game focused and stop. Press F4 (Fn+F4
+on some keyboards). Check the installation path, both root DLLs, GateDrop.dlo
+and all 23 textures. The panel hides at 20 km/h. It can reopen at 15 km/h
+or below. MX Launch 1.1 uses direct telemetry. Leave UDP settings alone.
+
+NO INPUT PLUGIN OR NO THROTTLE LIMIT
+Check controller 1, RT and LB. Confirm you chose the active rider. Check
+the throttle identity in Manual\INSTALL.txt. If normal RT is assigned but
+only GateDrop.dli was installed, that device cannot limit the normal RT.
+For XInput, both the adapter and the original MXLaunchStock.dll are required.
+A game update may replace the adapter. Run the checker before reinstalling.
+If controller input fails, close the game and follow Restore.txt.
+
+REVS HIT THE LIMITER
+Release RT before cancelling with minus. Stop in first or second gear,
+hold LB, arm Low before adding throttle and try a lower target. Confirm
+the live RPM value changes. If this repeats, save the log. THROTTLE MISMATCH
+means the game still reported high throttle during a low throttle command.
+
+SHORTCUTS ALSO TRIGGER GAME ACTIONS
+Use the keyboard shortcuts. To disable MX Launch controller combinations
+create an empty keyboard-only.txt in the logs folder and restart the game.
+This does not disable ordinary game inputs. Earlier releases may have
+changed camera or starter assignments. Version 1.1 does not restore them.
+
+REPORTING A BUG
+Open logs.cmd opens %LOCALAPPDATA%\MX Launch after the first game start.
+Include MXLaunch.log and, if needed, MXLaunch.log.previous. Record these
+details so the latest attempt can be found. Review files before sharing.
+
+  Time of failure and time zone
+  MX Bikes version, bike and bike pack version
+  Controller, XInput or Legacy, other plugins
+  Low or High, displayed target and RPM drop
+  Steps, what you expected and what happened
+
+Logs stay local. Do not send your whole profile, game files or license data.
+==== Support/Restore.txt
+MX LAUNCH 1.1   /   RESTORE OR REMOVE
+
+Close MX Bikes. Keep a copy of your current game files until you have
+verified the restored setup. Leave rider profiles and proxy_udp.ini alone.
+
+AUTOMATIC INSTALLATION
+
+1. Find the MXLaunch-backup-... folder inside the game directory for the
+   installation you want to undo. Reinstalling creates additional backups.
+   The newest backup may already contain MX Launch. Use the first backup
+   from a clean install to remove it, or undo updates newest first.
+2. For XInput, restore the original plugins\xinput64.dli first. Use the
+   original game plugin from that first backup or the verified original
+   MXLaunchStock.dll. To use the latter, COPY it into plugins, rename the
+   copy xinput64.dli and replace the MX Launch adapter. Keep the original
+   copy until you confirm the stock plugin is back. If the game updated,
+   keep newer official files and use Steam verification if needed.
+3. Copy the backed-up mod files to their original relative locations.
+   Merge directories. Do not copy the backup folder itself or new-files.txt
+   into the game root. When rolling back to an earlier mod version, restore
+   that version's matching files together.
+4. If new-files.txt is present, read the paths. Remove only files added by
+   that installation that are still MX Launch files. If you are keeping
+   an adapter, keep its original MXLaunchStock.dll as well.
+5. Verify throttle, clutch and camera in the game before riding.
+
+MANUAL INSTALLATION
+
+For XInput, restore the original plugins\xinput64.dli from your external
+backup FIRST. Check files.cmd can confirm the stock plugin is back.
+Never remove MXLaunchStock.dll while the adapter is still installed.
+For Legacy, leave the original XInput plugin alone.
+
+Remove only files added during manual installation. Restore previous copies
+if applicable. The shared file list is in Manual\INSTALL.txt. The only extra
+files are MXLaunchStock.dll for XInput or plugins\GateDrop.dli for Legacy.
+Never delete the entire plugins directory. If an older rider still uses the
+MX Launch device, removing GateDrop.dli removes that device. Restore your
+own pre-mod bindings or select your usual controller in game first.
+
+RECOVERY
+
+If the original XInput plugin is missing, back up other game modifications
+before using Steam's Verify integrity of game files. Verification may restore
+modified game files. It does not necessarily remove add-on files.
+
+Optional personal data can stay. Presets are in %LOCALAPPDATA%\GateDrop
+and logs are in %LOCALAPPDATA%\MX Launch. No profile changes are required
+to uninstall a standard v1.1 XInput installation.
+(exit 0)

@@ -1,0 +1,483 @@
+tool: MX Launch
+version: '1.1'
+asked: v10
+summary: >-
+  A closed-source MX Bikes plugin that adds launch control: armed at a standstill with L, H or +, it lowers the throttle the
+  game gets from your controller's right trigger while you hold the revs and let the clutch out, then hands it back. Its
+  Setup, after asking, puts its adapter in place of the game's own XInput plugin, keeping the original; it makes no internet
+  connection.
+header:
+  What it is: >-
+    A plugin for MX Bikes, `plugins\GateDrop.dlo` with its panel's pictures, and an adapter, `plugins\xinput64.dli`, that takes
+    the place of the game's own XInput controller plugin, calls the original (kept as `MXLaunchStock.dll` in the game folder)
+    and caps the right trigger while a launch is armed; both are .NET Framework 4 assemblies, with two more beside
+    `mxbikes.exe`. F4 opens its panel of launch revs (Low, High, RPM drop). Setup copies the files into the game folder; a
+    "Legacy" route for riders already bound to its own controller from earlier releases installs that controller instead.
+  In one line: Plugin that adds launch control by capping your throttle trigger at the start
+  Category: Gameplay and visuals
+  Author: jcm.jay14 (the name on its mxb-mods.com page)
+  Game: MX Bikes
+  mxb-mods.com: '[MX Launch](https://mxb-mods.com/mx-launch/), published 18 Dec 2026'
+  Homepage: None found
+  GitHub: None found
+  Version analysed: >-
+    1.1: `1797570775-mx-launch-1.1.zip`, the file its mxb-mods.com page offers, downloaded on 18 Dec 2026; its README, Setup
+    window and log all name 1.1.
+  Source commit: None. No source is public.
+  Analysed on: 18 Dec 2026
+  Tested in: 'MX Bikes beta21g (demo), installer SHA-256 `757d0c5ebfcbfe0d1a82784df93d93760d86a7f5ab6181662e698a81b20c4972`'
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-5`, medium effort, from the published prompt (prompts/analyse-tool.md), in a
+    Claude Code cloud session rather than the "Analyse a tool" workflow. No licence for the tool was found (none in the zip,
+    its files or its page), so nothing forbids the analysis; closed source, so the release files were examined. All six
+    program files are .NET Framework 4 assemblies, not obfuscated: each was decompiled with ILSpy's command line and read
+    in full (2,315 lines), with their headers, exports and text listed (`objdump -p`, `strings`). Every command is in
+    `lab/evidence/mx-launch-1.1/run.sh`. Under Wine 11.23 with Wine Mono 11.3 in a bubblewrap sandbox with no network
+    (`lab/sandbox.sh`), with Mesa's software OpenGL, not Windows on a real GPU: the bare MX Bikes demo (beta21g) as
+    baseline, then a 40 s ride with its files placed by hand as `Manual\INSTALL.txt` says for the XInput route, pressing F4,
+    L, H, minus and F4 (`lab/real-game/`, which gained `--mono`, `--copy` and `--root` for it), without a controller; and its
+    Setup started once with nothing clicked (`lab/results/mx-launch-1.1/setup-start-wine/`). VirusTotal: hash lookups by
+    the "VirusTotal lookup" workflow on 18 Dec 2026, which uploaded the zip (P1).
+files:
+  - name: 1797570775-mx-launch-1.1.zip
+    sha256: 158c808250231d27b77b27783288f1fa63f316c136d66746f0102f34f232f063
+    note: The release download, the file its mxb-mods.com page offers, holding the folder `MX Launch 1.1`.
+  - name: MX Launch 1.1/MX_Launch_1.1_Setup.exe
+    inside: 1797570775-mx-launch-1.1.zip
+    sha256: f6874ddd495eed9ff54a5cb56358c9c4c416d88a99e556f7343e09544317177d
+    note: >-
+      Setup (64-bit .NET Framework 4 program, not code-signed). It holds the same files as the `Manual` folder
+      (`lab/evidence/mx-launch-1.1/embedded.txt`). `Install.cmd` only starts it.
+  - name: MX Launch 1.1/Manual/Common/plugins/GateDrop.dlo
+    inside: 1797570775-mx-launch-1.1.zip
+    sha256: dd73cf6320eff90e344dbb1dc0dc01692683cf1a372fdf3c32f5cfa3cf40a204
+    note: The plugin the game loads (64-bit .NET assembly with exports, not code-signed); its code is in `GateDropHUD.dll`.
+  - name: MX Launch 1.1/Manual/Common/GateDropHUD.dll
+    inside: 1797570775-mx-launch-1.1.zip
+    sha256: 105f0f4f0040c25db54923cd3cd989ae7bc338d98285e6dfe4ddfd16b88bd176
+    note: The plugin's code, its panel and the adapter's throttle cap; installed beside `mxbikes.exe` (not code-signed).
+  - name: MX Launch 1.1/Manual/Common/GateDropPad.dll
+    inside: 1797570775-mx-launch-1.1.zip
+    sha256: d9f7800f4dce1fce23b69a148a2f3eb8b85a7e19e21da27708905b34061da98f
+    note: Controller buttons and clutch help, used by the Legacy controller; installed beside `mxbikes.exe` (not code-signed).
+  - name: MX Launch 1.1/Manual/XInput/plugins/xinput64.dli
+    inside: 1797570775-mx-launch-1.1.zip
+    sha256: 814c860e21a51166031ae013b6d8d63a69e9e8c75c769ef1508c2703d3a0db32
+    note: The adapter that takes the place of the game's own XInput plugin on the XInput route (not code-signed).
+  - name: MX Launch 1.1/Manual/Legacy/plugins/GateDrop.dli
+    inside: 1797570775-mx-launch-1.1.zip
+    sha256: 10cff5f8a03accdae2a651558152d6d3ddfdbde95dd852582f2b8c1934dcf3e2
+    note: Its own controller, "MX Launch", installed only on the Legacy route (not code-signed).
+  - name: MX Launch 1.1/Support/Check files.cmd
+    inside: 1797570775-mx-launch-1.1.zip
+    sha256: c4dcd1195fdaa816403cd8fb1d492e61c2c82e4a7122fadf4586e2cfc48b16ec
+    note: A PowerShell check that hashes the installed files and changes nothing (`lab/evidence/mx-launch-1.1/scripts.txt`).
+files_note: >-
+  The zip also holds 23 `.tga` pictures for the panel, its guides (`README.txt`, `Quick Start.html`, `Manual\INSTALL.txt`,
+  `Support\*.txt`), `Install.cmd`, `Open logs.cmd` and `SHA256SUMS.txt`, whose hashes match every other file
+  (`lab/evidence/mx-launch-1.1/sha256sums.txt`). Every file and its SHA-256 is in `lab/evidence/mx-launch-1.1/files.txt`.
+key:
+  K1: 'No malware found; its code was read in full. 4 of 64 engines flag the download (P1).'
+  K2: 'No. It has no updater and makes no internet connection.'
+  K3: >-
+    Partly. Setup, after asking, replaces the game's own XInput plugin, only when it is the stock file, and keeps a copy of
+    it first.
+  K4: 'No. It sends nothing.'
+  K5: >-
+    Yes, on request. Armed for a start, it lowers the throttle the game gets from your trigger until the launch is done, also
+    on a server; it works through the game's plugin interfaces only.
+  K6: 'No. It opens no one else''s content.'
+  K7: 'No. Only the compiled files are published, with no licence.'
+  K8: 'Yes, as far as checked.'
+  K9: 'No. Not code-signed, and there is no public source to trace it to.'
+  K10: 'No. It makes no internet connection.'
+areas:
+  Your PC and files: >-
+    Setup copies its files into the game folder and, after asking, puts its adapter in place of the game's XInput plugin,
+    keeping the original and a dated backup; no uninstaller; not code-signed.
+  Your data: Makes no connection; Setup reads Steam's library list and your riders' controls files to find the game and your throttle.
+  Your game: >-
+    A plugin and an input plugin, through the game's interfaces only; armed for a start, it lowers your throttle until the
+    launch is done, also on a server.
+  Creators' content: Opens no one else's content.
+  Transparency: Closed source with no licence and no public history.
+  Money: Free; no shop or donation link.
+sections:
+  - title: Your PC and files
+    blocks: []
+  - title: Your data
+    blocks: []
+  - title: Your game
+    blocks: []
+  - title: Creators' content
+    blocks: []
+  - title: Transparency
+    blocks: []
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: >-
+              "Approving the prompt replaces plugins\xinput64.dli with the MX Launch adapter and saves your original as
+              MXLaunchStock.dll in the game folder and inside the first backup. The adapter calls the original plugin and
+              limits RT during launch. It leaves clutch control with you." (README)
+            Verdict: Matches
+            answers: [G3, G5]
+            Evidence: >-
+              Setup asks, copies the stock file to `MXLaunchStock.dll` and a dated backup, then writes the adapter
+              (`lab/evidence/mx-launch-1.1/install.txt`, `lab/evidence/mx-launch-1.1/prompt.txt`); the adapter passes every
+              call to `MXLaunchStock.dll` and lowers only the trigger value (`lab/evidence/mx-launch-1.1/adapter.txt`).
+          - Claim: '"No Python, virtual controller driver, extra launcher, UDP port or network download is needed." (README)'
+            Verdict: Matches
+            Evidence: >-
+              No network code in any of its files (`lab/evidence/mx-launch-1.1/absent.txt`), and no connection of its own
+              in the ride (`lab/results/mx-launch-1.1/xinput-route/network.txt`).
+          - Claim: '"Setup leaves controls.txt and proxy_udp.ini unchanged. [...] Selecting a rider is a read-only check." (README)'
+            Verdict: Matches
+            Evidence: >-
+              Setup only reads the `CTRL_THROTTLE` line of a rider's `controls.txt`, and writes none of them
+              (`lab/evidence/mx-launch-1.1/detect.txt`, `lab/evidence/mx-launch-1.1/install.txt`).
+          - Claim: '"No upload is automatic." / "Logs stay local." (Troubleshooting.txt)'
+            Verdict: Matches
+            Evidence: >-
+              Its log is `%LOCALAPPDATA%\MX Launch\MXLaunch.log`, and it has no network code
+              (`lab/evidence/mx-launch-1.1/plugin-files.txt`, `lab/evidence/mx-launch-1.1/absent.txt`).
+          - Claim: '"The installer is unsigned." (Troubleshooting.txt)'
+            Verdict: Matches
+            answers: [P5]
+            Evidence: '`lab/evidence/mx-launch-1.1/signature.txt`: no file in the release is code-signed.'
+          - Claim: '"the default settings are 8k low and 12k high" (its mxb-mods.com page)'
+            Verdict: Partly
+            Evidence: >-
+              The defaults are 8,500 and 12,000 RPM, and the targets it uses are capped at 92% of the bike's limiter
+              (`lab/evidence/mx-launch-1.1/plugin-files.txt`, `lab/evidence/mx-launch-1.1/launch.txt`,
+              `lab/results/mx-launch-1.1/xinput-route/MXLaunch.log`).
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              The ride had no controller, so the plugin refused every arm ("arm denied: input unavailable" in its log) and the
+              throttle cap was never seen working; what it does while armed comes from its decompiled code, read in full.
+              The demo has no online play either, so what it does on a server also comes from the code.
+            questions: [G3, G5]
+          - text: >-
+              Setup's install step wasn't run: it needs a game folder and a rider profile, and its window was only started
+              with nothing clicked. What it writes, the backup it keeps and the question it asks come from its code, read
+              step by step.
+            questions: [P4, P7, P8]
+          - text: >-
+              The Legacy route (its own "MX Launch" controller, with clutch help and the shared memory between its parts) wasn't
+              run; it is installed only for a rider whose throttle is already bound to that controller, and comes from the code.
+            questions: [D10, G5]
+          - text: >-
+              It ran under Wine 11.23 with Wine Mono and software OpenGL (Mesa llvmpipe), offline, not Windows with Microsoft's
+              .NET Framework on a real GPU.
+            questions: []
+answers:
+  P1:
+    verdict: Partly
+    mark: note
+    text: >-
+      4 of 64 engines flagged `1797570775-mx-launch-1.1.zip` (last scanned 18 Dec 2026: DeepInstinct, Google, SentinelOne,
+      Varist). Not on VirusTotal: `MX_Launch_1.1_Setup.exe` and the five program files inside the zip. Hash lookups on 18 Dec
+      2026; the "VirusTotal lookup" workflow uploaded
+      the zip on 18 Dec 2026, as VirusTotal had no record of it.
+    evidence: >-
+      [1797570775-mx-launch-1.1.zip](https://www.virustotal.com/gui/file/158c808250231d27b77b27783288f1fa63f316c136d66746f0102f34f232f063),
+      [MX_Launch_1.1_Setup.exe](https://www.virustotal.com/gui/file/f6874ddd495eed9ff54a5cb56358c9c4c416d88a99e556f7343e09544317177d),
+      [GateDrop.dlo](https://www.virustotal.com/gui/file/dd73cf6320eff90e344dbb1dc0dc01692683cf1a372fdf3c32f5cfa3cf40a204),
+      [GateDropHUD.dll](https://www.virustotal.com/gui/file/105f0f4f0040c25db54923cd3cd989ae7bc338d98285e6dfe4ddfd16b88bd176),
+      [GateDropPad.dll](https://www.virustotal.com/gui/file/d9f7800f4dce1fce23b69a148a2f3eb8b85a7e19e21da27708905b34061da98f),
+      [xinput64.dli](https://www.virustotal.com/gui/file/814c860e21a51166031ae013b6d8d63a69e9e8c75c769ef1508c2703d3a0db32),
+      [GateDrop.dli](https://www.virustotal.com/gui/file/10cff5f8a03accdae2a651558152d6d3ddfdbde95dd852582f2b8c1934dcf3e2)
+  P2:
+    verdict: 'No'
+    mark: good
+    text: It has no updater and makes no internet connection.
+    evidence: '`lab/evidence/mx-launch-1.1/absent.txt`.'
+  P3:
+    verdict: Doesn't apply
+    text: There is no updater (P2).
+    evidence: '`lab/evidence/mx-launch-1.1/absent.txt`.'
+  P4:
+    verdict: Partly
+    mark: note
+    text: >-
+      Setup (Install MX Launch) replaces the game's own `plugins\xinput64.dli` with its adapter only after asking "Replace
+      plugins\xinput64.dli with the MX Launch adapter?" (No preselected), and only when the file there is the game's stock one
+      (by SHA-256) or its own adapter. Before writing anything it copies each file it will replace into a new folder,
+      `MXLaunch-backup-<date and time>` in the game folder, which its last window names, and keeps the stock plugin as
+      `MXLaunchStock.dll`; a file it doesn't recognise (another mod's, or an unknown version) stops it with "Nothing changed".
+      If a write fails, it puts the copies back. The plugin itself writes only its own log and presets.
+    evidence: '`lab/evidence/mx-launch-1.1/install.txt`, `lab/evidence/mx-launch-1.1/prompt.txt`, `lab/evidence/mx-launch-1.1/plugin-files.txt`.'
+  P5:
+    verdict: 'No'
+    mark: concern
+    text: None of its six program files is code-signed, and there is no public source to trace them to.
+    evidence: 'Empty Security Directory on each (`lab/evidence/mx-launch-1.1/signature.txt`).'
+  P6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Nothing in it writes the registry or Windows settings; Setup only reads Steam's `SteamPath` value to find the game. Its
+      start under Wine added no registry value of its own.
+    evidence: '`lab/evidence/mx-launch-1.1/absent.txt`, `lab/evidence/mx-launch-1.1/detect.txt`; `lab/results/mx-launch-1.1/setup-start-wine/registry.txt`.'
+  P7:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      Setup puts `GateDropHUD.dll`, `GateDropPad.dll`, `MX Launch Guide.txt`, `MXLaunchStock.dll` (the copy of the game's
+      XInput plugin) and its `MXLaunch-backup-<date>` folder beside `mxbikes.exe`, and replaces `plugins\xinput64.dli` (P4);
+      the plugin and its pictures go in `plugins`. Nothing else is added.
+    evidence: '`lab/evidence/mx-launch-1.1/install.txt`, `lab/evidence/mx-launch-1.1/embedded.txt`.'
+  P8:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      There is no uninstaller: `Support\Restore.txt` says to copy the original `xinput64.dli` back from the backup and delete
+      the files `new-files.txt` lists, which puts the game's files back as they were. Its log folder (`%LOCALAPPDATA%\MX
+      Launch`), its presets folder (`%LOCALAPPDATA%\GateDrop`) and the backup folders stay unless you delete them.
+    evidence: '`lab/evidence/mx-launch-1.1/docs.txt`, `lab/evidence/mx-launch-1.1/install.txt`, `lab/evidence/mx-launch-1.1/plugin-files.txt`.'
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. Its code, decompiled and read in full, does what its guides describe: install the files, cap the
+      trigger while a launch is armed, draw its panel and write its log. It has no network code and doesn't start programs,
+      open other processes or hook anything.
+    evidence: '`lab/evidence/mx-launch-1.1/decompile.txt`, `lab/evidence/mx-launch-1.1/absent.txt`, `lab/evidence/mx-launch-1.1/launch.txt`, `lab/evidence/mx-launch-1.1/install.txt`.'
+  P10:
+    verdict: 'No'
+    mark: good
+    text: Setup requests `asInvoker` (your own rights); nothing installs a service or driver.
+    evidence: '`lab/evidence/mx-launch-1.1/privileges.txt`.'
+  P11:
+    verdict: Doesn't apply
+    text: It downloads nothing.
+    evidence: '`lab/evidence/mx-launch-1.1/absent.txt`.'
+  D1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It makes no internet connection: none of its files has network code. In the ride, the only connection attempts were
+      the demo's own DNS lookups, the same as in the bare demo.
+    evidence: '`lab/evidence/mx-launch-1.1/absent.txt`; `lab/results/mx-launch-1.1/xinput-route/network.txt`, `lab/results/mx-launch-1.1/baseline/network.txt`.'
+  D2:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sent.
+    evidence: '`lab/evidence/mx-launch-1.1/absent.txt`.'
+  D3:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sent.
+    evidence: '`lab/evidence/mx-launch-1.1/absent.txt`.'
+  D4:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sent; it reads only your own bike's data.
+    evidence: '`lab/evidence/mx-launch-1.1/absent.txt`, `lab/evidence/mx-launch-1.1/telemetry.txt`.'
+  D5:
+    verdict: 'No'
+    mark: good
+    text: It opens no port.
+    evidence: '`lab/evidence/mx-launch-1.1/absent.txt`.'
+  D6:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      To find the game, Setup reads Steam's `SteamPath` registry value and its `libraryfolders.vdf`; it reads the
+      `CTRL_THROTTLE` line of each rider's `controls.txt` in your MX Bikes profiles. None of it is other people's data.
+    evidence: '`lab/evidence/mx-launch-1.1/detect.txt`.'
+  D7:
+    verdict: 'No'
+    mark: good
+    text: It publishes nothing.
+    evidence: '`lab/evidence/mx-launch-1.1/absent.txt`.'
+  D8:
+    verdict: 'Yes'
+    mark: good
+    text: It makes no connection, so there is nothing to switch off.
+    evidence: '`lab/evidence/mx-launch-1.1/absent.txt`.'
+  D9:
+    verdict: 'No'
+    mark: good
+    text: No account.
+    evidence: '`lab/evidence/mx-launch-1.1/absent.txt`.'
+  D10:
+    verdict: Yes, not by default
+    mark: note
+    text: >-
+      Only on the Legacy route: its plugin and its own controller pass the throttle, its cap and the controller buttons through
+      a named shared memory block (`Local\GateDropMX02`), which other programs in your Windows session can open. It holds no
+      identifier and no other rider's data. On the XInput route, which Setup picks for a stock XInput throttle, no such block
+      is made.
+    evidence: '`lab/evidence/mx-launch-1.1/legacy.txt`, `lab/results/mx-launch-1.1/xinput-route/MXLaunch.log`.'
+  D11:
+    verdict: 'No'
+    mark: good
+    text: It shows no web page at all.
+    evidence: '`lab/evidence/mx-launch-1.1/absent.txt`.'
+  G1:
+    verdict: 'No'
+    mark: good
+    text: It doesn't open or write into the game's process from outside; the game loads it.
+    evidence: '`lab/evidence/mx-launch-1.1/absent.txt`.'
+  G2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It doesn't touch the game's code or memory: the plugin uses the game's plugin interface, and the adapter is a
+      controller plugin of the game's own kind that passes every call to the original.
+    evidence: '`lab/evidence/mx-launch-1.1/entry.txt`, `lab/evidence/mx-launch-1.1/exports.txt`, `lab/evidence/mx-launch-1.1/adapter.txt`, `lab/evidence/mx-launch-1.1/absent.txt`.'
+  G3:
+    verdict: Yes, on request
+    mark: concern
+    text: >-
+      Nothing in it tells offline from online. Armed for a start (L, H or +, or Y with the D-pad), at a standstill in first or
+      second gear, it lowers the throttle the game gets from your right trigger to hold the revs at its target, then hands it
+      back after you release the clutch (at most 0.48 s), and lets go on any gear change, pulled clutch, released trigger or
+      26 km/h; on the Legacy route it also eases the clutch out. It must be armed again for each start.
+    evidence: '`lab/evidence/mx-launch-1.1/launch.txt`, `lab/evidence/mx-launch-1.1/adapter.txt`, `lab/evidence/mx-launch-1.1/keys.txt`.'
+  G4:
+    verdict: 'No'
+    mark: good
+    text: It reads the game only through the plugin interface (your bike's data and telemetry) and the controller plugin's calls.
+    evidence: '`lab/evidence/mx-launch-1.1/telemetry.txt`, `lab/evidence/mx-launch-1.1/absent.txt`.'
+  G5:
+    verdict: Yes, on request
+    mark: concern
+    text: >-
+      While a launch is armed, the adapter lowers the right-trigger value the game's own XInput plugin reports, to the cap the
+      plugin sets (G3); unarmed it passes it on unchanged. On the Legacy route its own controller also gives the clutch a
+      push of its own while armed, full throttle while W is held, and the starter when Y is held or tapped alone. It sends no
+      keys to Windows.
+    evidence: '`lab/evidence/mx-launch-1.1/adapter.txt`, `lab/evidence/mx-launch-1.1/launch.txt`, `lab/evidence/mx-launch-1.1/legacy.txt`, `lab/evidence/mx-launch-1.1/absent.txt`.'
+  G6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It changes no other plugin or tool; the XInput plugin it replaces ships with the game, so that is counted under P4 and
+      P7. Setup stops at any file it doesn't recognise rather than overwrite another mod.
+    evidence: '`lab/evidence/mx-launch-1.1/install.txt`.'
+  G7:
+    verdict: 'No'
+    mark: good
+    text: It reads its keys with GetAsyncKeyState, but acts on them only while the game's window is in front.
+    evidence: '`lab/evidence/mx-launch-1.1/keys.txt`.'
+  G8:
+    verdict: 'No'
+    mark: good
+    text: It sets no crash handler.
+    evidence: '`lab/evidence/mx-launch-1.1/absent.txt`.'
+  G9:
+    verdict: 'No'
+    mark: good
+    text: Nothing is added to Windows start-up; nothing in it writes the registry.
+    evidence: '`lab/evidence/mx-launch-1.1/absent.txt`.'
+  G10:
+    verdict: 'No'
+    mark: good
+    text: Nothing runs beside the game; Setup is used once to install it.
+    evidence: '`lab/evidence/mx-launch-1.1/decompile.txt`, `lab/evidence/mx-launch-1.1/absent.txt`.'
+  G11:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It runs inside the game as a plugin (`GateDrop.dlo`) and as its XInput controller plugin; in the ride, the game loaded
+      both, with `GateDropHUD.dll`, `GateDropPad.dll` and `MXLaunchStock.dll`, drew its panel and wrote its log.
+    evidence: '`lab/results/mx-launch-1.1/xinput-route/loaded.txt`, `lab/results/mx-launch-1.1/xinput-route/shot_key-l.png`, `lab/results/mx-launch-1.1/xinput-route/MXLaunch.log`.'
+  G12:
+    verdict: 'No'
+    mark: good
+    text: No integrity, version, licence or anti-cheat check of the game is got around.
+    evidence: '`lab/evidence/mx-launch-1.1/absent.txt`, `lab/evidence/mx-launch-1.1/install.txt`.'
+  C1:
+    verdict: 'No'
+    mark: good
+    text: It decrypts nothing; it never opens mod files.
+    evidence: '`lab/evidence/mx-launch-1.1/plugin-files.txt`, `lab/evidence/mx-launch-1.1/install.txt`.'
+  C2:
+    verdict: 'No'
+    mark: good
+    text: It saves no model or texture.
+    evidence: '`lab/evidence/mx-launch-1.1/plugin-files.txt`.'
+  C3:
+    verdict: 'No'
+    mark: good
+    text: It shares nothing.
+    evidence: '`lab/evidence/mx-launch-1.1/absent.txt`.'
+  C4:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      It ships no third-party code: only .NET Framework parts that come with Windows. Its 23 panel pictures name no maker, and
+      nothing in the zip credits anyone else.
+    evidence: '`lab/evidence/mx-launch-1.1/thirdparty.txt`, `lab/evidence/mx-launch-1.1/assets.txt`.'
+  C5:
+    verdict: 'No'
+    mark: good
+    text: It never opens mods, paints, tracks or models.
+    evidence: '`lab/evidence/mx-launch-1.1/plugin-files.txt`, `lab/evidence/mx-launch-1.1/telemetry.txt`.'
+  C6:
+    verdict: 'No'
+    mark: good
+    text: It uploads nothing.
+    evidence: '`lab/evidence/mx-launch-1.1/absent.txt`.'
+  T1:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      The source isn't public. Prebuilt program files: `MX_Launch_1.1_Setup.exe`, `GateDrop.dlo`, `GateDropHUD.dll`,
+      `GateDropPad.dll`, `xinput64.dli` and `GateDrop.dli`, all its own .NET assemblies with no public source.
+    evidence: '`lab/evidence/mx-launch-1.1/file.txt`, `lab/evidence/mx-launch-1.1/decompile.txt`.'
+  T2:
+    verdict: 'No'
+    mark: good
+    text: No claim on a point these questions ask about reads "Doesn't match" ("What it says vs what it does").
+    evidence: '`lab/evidence/mx-launch-1.1/docs.txt`, `lab/evidence/mx-launch-1.1/mxb-mods.txt`.'
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: The release is a zip on its mxb-mods.com page; there is no public source or build.
+    evidence: '`lab/evidence/mx-launch-1.1/mxb-mods.txt`.'
+  T4:
+    verdict: 'No'
+    mark: concern
+    text: There is no public source to rebuild from.
+    evidence: '`lab/evidence/mx-launch-1.1/decompile.txt`.'
+  T5:
+    verdict: 'No'
+    mark: note
+    text: No development history is public; its page offers only this zip.
+    evidence: '`lab/evidence/mx-launch-1.1/mxb-mods.txt`.'
+  T6:
+    verdict: Not checked
+    text: No source or build files are public, so how its dependencies are pinned can't be read; it uses only .NET Framework.
+    evidence: '`lab/evidence/mx-launch-1.1/thirdparty.txt`.'
+  T7:
+    verdict: 'No'
+    mark: concern
+    text: No licence for the tool was found in the zip, its files or its page.
+    evidence: '`lab/evidence/mx-launch-1.1/files.txt`, `lab/evidence/mx-launch-1.1/thirdparty.txt`, `lab/evidence/mx-launch-1.1/mxb-mods.txt`.'
+  M1:
+    verdict: 'No'
+    mark: good
+    text: Free to download and use; no payment or key is asked for.
+    evidence: '`lab/evidence/mx-launch-1.1/money.txt`, `lab/evidence/mx-launch-1.1/mxb-mods.txt`.'
+  M2:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sold or unlocked.
+    evidence: '`lab/evidence/mx-launch-1.1/money.txt`.'
+  M3:
+    verdict: 'No'
+    mark: good
+    text: It asks for no donations; its page has no donation link either.
+    evidence: '`lab/evidence/mx-launch-1.1/money.txt`, `lab/evidence/mx-launch-1.1/mxb-mods.txt`.'
+corrections: []
+history:
+  - date: 18 Dec 2026
+    change: First card, for 1.1.

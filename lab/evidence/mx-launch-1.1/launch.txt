@@ -1,0 +1,178 @@
+$ sed -n '/private static void Send(int value)/,/^\t}/p;/private static void Off()/,/^\t}/p;/private static void Arm(int which)/,/^\t}/p;/private static void Limit(double dt)/,/^\t}/p' $W/dec/GateDropHUD_dll/Hud.cs
+	private static void Send(int value)
+	{
+		output = value;
+		if (native)
+		{
+			Stock.Set(value);
+		}
+		else if (io != null)
+		{
+			io.Write(4L, value);
+			io.Write(0L, Environment.TickCount);
+		}
+	}
+	private static void Off()
+	{
+		launchAt = -1.0;
+		primed = false;
+		driveAt = -1.0;
+		GatePad.Slip(0.0);
+		mode = 0;
+		bias = (cap = 0.0);
+		Send(255);
+	}
+	private static void Arm(int which)
+	{
+		Off();
+		if (!ready)
+		{
+			Log("arm denied: input unavailable");
+			Flash(17);
+			return;
+		}
+		if (!live)
+		{
+			Log("arm denied: no live telemetry");
+			Flash(18);
+			return;
+		}
+		if (speed > 1.0 || rpm < 500 || gear < 1 || gear > 2)
+		{
+			Log("arm denied: stop in gear 1 or 2 " + Status());
+			Flash(16);
+			return;
+		}
+		warned = false;
+		mismatchAt = -1.0;
+		peak = rpm;
+		launchTarget = Effective(which);
+		Log("arm " + ((which == 0) ? "LOW" : "HIGH") + " requested=" + rpmSet[which] + " target=" + launchTarget + " " + Status());
+		selected = (last = which);
+		mode = which + 1;
+		started = now;
+		cap = Math.Min(0.15, (double)raw / 255.0);
+		notice = 0;
+	}
+	private static void Limit(double dt)
+	{
+		if (mode == 0)
+		{
+			Send(255);
+			return;
+		}
+		if (!live || !ready || gear < 1 || gear > 2 || rpm < 500 || now - started >= 30.0 || dt > 0.15)
+		{
+			Log("released: " + Reason(dt) + " " + Status());
+			Off();
+			Flash(13);
+			return;
+		}
+		if (launchAt < 0.0 && raw > 190 && output < 80 && (double)throttle > 0.8)
+		{
+			if (mismatchAt < 0.0)
+			{
+				mismatchAt = now;
+			}
+			if (!warned && now - mismatchAt >= 0.16)
+			{
+				warned = true;
+				Log("THROTTLE MISMATCH: game still at high throttle. Check rider profile, adapter and input filters. " + Status());
+				Flash(17);
+			}
+		}
+		else
+		{
+			mismatchAt = -1.0;
+		}
+		if (launchAt < 0.0 && rpm > peak)
+		{
+			if (limit > 0 && peak < limit - 150 && rpm >= limit - 150)
+			{
+				Log("near limiter target=" + launchTarget + " " + Status());
+			}
+			peak = rpm;
+		}
+		double num = (double)raw / 255.0;
+		double num2 = launchTarget - rpm;
+		dt = Math.Max(0.001, Math.Min(dt, 0.04));
+		if (launchAt < 0.0)
+		{
+			if (GatePad.LB)
+			{
+				primed = num >= 0.28 && speed < 1.5 && (double)rpm >= (double)launchTarget * 0.78;
+				GatePad.Slip(primed ? 0.42 : 0.0);
+			}
+			else if (primed && num >= 0.28)
+			{
+				Log("clutch release " + Status());
+				MaxDrop = rpmSet[2];
+				launchAt = now;
+				launchGear = gear;
+				driveAt = -1.0;
+			}
+			else
+			{
+				primed = false;
+				GatePad.Slip(0.0);
+			}
+			if (launchAt < 0.0 && speed >= 5.0)
+			{
+				Log("released: " + Reason(dt) + " " + Status());
+				Off();
+				Flash(13);
+				return;
+			}
+		}
+		if (launchAt >= 0.0)
+		{
+			double num3 = now - launchAt;
+			if (GatePad.LB || num < 0.08 || gear != launchGear || num3 >= 0.48 || speed >= 26.0)
+			{
+				Log("released: " + Reason(dt) + " " + Status());
+				Off();
+				Flash(13);
+				return;
+			}
+			if (driveAt < 0.0 && (MaxDrop == 0 || num2 >= (double)MaxDrop || num3 >= 0.1 || speed >= 5.0))
+			{
+				driveAt = now;
+				Log("drive-out drop=" + MaxDrop + " error=" + num2 + " " + Status());
+			}
+			double val = Math.Max(0.0, 0.42 * (1.0 - num3 / 0.24));
+			if (driveAt < 0.0)
+			{
+				GatePad.Slip(Math.Max(val, 0.38 * Math.Min(1.0, Math.Max(0.0, (num2 - 0.5 * (double)MaxDrop) / Math.Max(1.0, 0.4 * (double)MaxDrop)))));
+				double num4 = Math.Max(0.0, num2 / (double)Math.Max(1, MaxDrop));
+				Send((int)(255.0 * Math.Min(num, cap + Math.Max(0.0, num - cap) * 0.65 * num4)));
+			}
+			else
+			{
+				double num5 = Math.Min(1.0, Math.Max(0.0, (num2 - (double)MaxDrop + 150.0) / 850.0));
+				double num6 = Math.Min(1.0, (0.48 - num3) / 0.24);
+				GatePad.Slip(Math.Max(val, 0.45 * num5 * num6));
+				Send(255);
+			}
+		}
+		else
+		{
+			double num7 = Math.Min(1400.0, slope * 0.022);
+			double num8 = num2 - num7;
+			if (num8 < 0.0 || bias + 0.0002 * num8 < Math.Min(num, cap + 0.04))
+			{
+				bias = Math.Max(0.0, Math.Min(num, bias + dt * num8 * 0.00065));
+			}
+			bias = Math.Min(num, bias);
+			cap = Math.Max(0.0, Math.Min(Math.Min(num, cap + ((now - stamp > 0.035) ? 0.0 : (dt * 2.6))), bias + 0.0002 * num8));
+			if (num2 < -350.0 || (limit > 0 && (double)rpm + slope * 0.035 >= (double)(limit - 200)) || (limit > 0 && rpm >= limit - 150))
+			{
+				cap = 0.0;
+			}
+			else if (num2 < 0.0)
+			{
+				cap = Math.Min(cap, Math.Max(0.0, bias + num2 * 0.00065));
+			}
+			Send((int)(255.0 * cap));
+		}
+	}
+(exit 0)

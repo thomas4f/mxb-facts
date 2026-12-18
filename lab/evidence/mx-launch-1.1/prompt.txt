@@ -1,0 +1,38 @@
+$ sed -n '567,606p' $W/dec/MX_Launch_1_1_Setup_exe/Setup.cs | grep -v '//IL_'
+		Btn("Install MX Launch", 366, 408, 196, main: true, delegate
+		{
+			try
+			{
+				if (Process.GetProcessesByName("mxbikes").Length != 0)
+				{
+					throw new IOException("Close MX Bikes and retry.");
+				}
+				if (string.IsNullOrWhiteSpace(((Control)game).Text))
+				{
+					throw new IOException("Select mxbikes.exe with Browse.");
+				}
+				string text = ((Control)game).Text.Trim().Trim(new char[1] { '"' });
+				if (!(profile.SelectedItem is Option option))
+				{
+					throw new IOException("Select your active rider first.");
+				}
+				int num = ((option.path == null) ? option.route : Route(option.path));
+				if (num < 0 || num != option.route)
+				{
+					throw new IOException("Unsupported or changed throttle assignment. Nothing installed.");
+				}
+				bool flag = num == 1;
+				if (!flag || (int)MessageBox.Show("Replace plugins\\xinput64.dli with the MX Launch adapter? The original stays in MXLaunchStock.dll and a dated backup. Only use this with stock controller 1, RT throttle and LB clutch. Other actions bound to Y or the D-pad will still fire.", "MX Launch 1.1", (MessageBoxButtons)4, (MessageBoxIcon)32, (MessageBoxDefaultButton)256) == 6)
+				{
+					string text2 = Install(text, flag);
+					MessageBox.Show("Installed. Go on track in Testing and press F4.\n\nGuide: " + Path.Combine(text, "MX Launch Guide.txt") + "\n\nBackup: " + text2 + "\n\nLog: %LOCALAPPDATA%\\MX Launch\\MXLaunch.log", "MX Launch 1.1");
+					((Form)this).Close();
+				}
+			}
+			catch (Exception ex)
+			{
+				MessageBox.Show(ex.Message, "MX Launch 1.1", (MessageBoxButtons)0, (MessageBoxIcon)48);
+			}
+		});
+	}
+(exit 0)
