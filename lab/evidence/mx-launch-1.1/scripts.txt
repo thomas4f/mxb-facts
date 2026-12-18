@@ -1,0 +1,37 @@
+$ for f in Install.cmd 'Support/Open logs.cmd' 'Support/Check files.cmd'; do echo "==== $f"; tr -d '\r' < "$f" | cut -c1-400; done
+==== Install.cmd
+@echo off
+setlocal DisableDelayedExpansion
+title MX Launch 1.1 Setup
+if not exist "%~dp0MX_Launch_1.1_Setup.exe" (
+  echo Extract the full ZIP and keep this file beside MX_Launch_1.1_Setup.exe.
+  pause
+  exit /b 1
+)
+start "" /wait "%~dp0MX_Launch_1.1_Setup.exe"
+if errorlevel 1 (
+  echo Setup could not finish. See Support\Troubleshooting.txt.
+  pause
+  exit /b 1
+)
+exit /b 0
+==== Support/Open logs.cmd
+@echo off
+setlocal DisableDelayedExpansion
+if exist "%LOCALAPPDATA%\MX Launch\" (
+  start "" "%SystemRoot%\explorer.exe" "%LOCALAPPDATA%\MX Launch"
+) else (
+  echo No MX Launch log folder found. Start MX Bikes once after installation.
+  echo If it is still missing, see Troubleshooting.txt.
+  pause
+)
+==== Support/Check files.cmd
+@echo off
+setlocal DisableDelayedExpansion
+title MX Launch 1.1 - Read-only file check
+set "MX_GAME_EXE=%~f1"
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoLogo -NoProfile -STA -Command " $ErrorActionPreference='Stop';try{ $exe=$env:MX_GAME_EXE; if(!$exe){Add-Type -AssemblyName System.Windows.Forms; $dlg=New-Object System.Windows.Forms.OpenFileDialog; $dlg.Title='MX Launch 1.1 - Select the installed mxbikes.exe'; $dlg.Filter='MX Bikes|mxbikes.exe'; if($dlg.ShowDialog() -ne 'OK'){exit 2}
+set "MX_RESULT=%errorlevel%"
+if "%~1"=="" pause
+exit /b %MX_RESULT%
+(exit 0)

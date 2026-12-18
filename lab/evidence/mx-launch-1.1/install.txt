@@ -1,0 +1,186 @@
+$ sed -n '63,246p' $W/dec/MX_Launch_1_1_Setup_exe/Setup.cs
+	public static string Install(string folder, bool stock)
+	{
+		string fullPath = Path.GetFullPath(folder);
+		if (!File.Exists(Path.Combine(fullPath, "mxbikes.exe")))
+		{
+			throw new IOException("Choose the game folder containing mxbikes.exe.");
+		}
+		Dictionary<string, byte[]> dictionary = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
+		using (Stream stream = typeof(Setup).Assembly.GetManifestResourceStream("files.zip"))
+		{
+			using ZipArchive zipArchive = new ZipArchive(stream, ZipArchiveMode.Read);
+			foreach (ZipArchiveEntry entry in zipArchive.Entries)
+			{
+				string fullPath2 = Path.GetFullPath(Path.Combine(fullPath, entry.FullName));
+				if (!fullPath2.StartsWith(fullPath.TrimEnd(new char[1] { '\\' }) + "\\", StringComparison.OrdinalIgnoreCase))
+				{
+					throw new InvalidDataException();
+				}
+				using Stream stream2 = entry.Open();
+				using MemoryStream memoryStream = new MemoryStream();
+				stream2.CopyTo(memoryStream);
+				dictionary.Add(fullPath2, memoryStream.ToArray());
+			}
+		}
+		if (dictionary.Count != 27)
+		{
+			throw new InvalidDataException();
+		}
+		string text = Path.Combine(fullPath, "plugins\\GateDrop.dli");
+		string text2 = Path.Combine(fullPath, "plugins\\xinput64.dli");
+		string text3 = Path.Combine(fullPath, "MXLaunchStock.dll");
+		Dictionary<string, string> dictionary2 = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+		dictionary2.Add("GateDropHUD.dll", "4B34DE94C88FDF9F39FA9ABA999907455215A36D8F2C0514C54BAF57E982BC6A");
+		dictionary2.Add("GateDropPad.dll", "D9F7800F4DCE1FCE23B69A148A2F3EB8B85A7E19E21DA27708905B34061DA98F");
+		dictionary2.Add("plugins/GateDrop.dli", "10CFF5F8A03ACCDAE2A651558152D6D3DDFDBDE95DD852582F2B8C1934DCF3E2");
+		dictionary2.Add("plugins/GateDrop.dlo", "F326D799951A0E75B9886DB5FA9BD478B5A5029B95A4AFA1F103820F1D2D89DF");
+		dictionary2.Add("plugins/GateDrop_data/1.tga", "87244CC593EB6666C5DE6EE40835B89D62A33F6D6999CD8DBD2E06D210F0E22C");
+		dictionary2.Add("plugins/GateDrop_data/10.tga", "6CE51A402B2B5BB99F37D377296DB9DA8C96BBDFE29EDEE80D1477BABBA32B11");
+		dictionary2.Add("plugins/GateDrop_data/11.tga", "C0816BD6B9B2B3D4C8D384FFE860569FEAF59BF47723027C75FB8E8E0E0B83BE");
+		dictionary2.Add("plugins/GateDrop_data/12.tga", "17A6C14568C289C0FFA4D0F209775F0FC78E28D8AA8D8EF5626AED9D8267B2A3");
+		dictionary2.Add("plugins/GateDrop_data/13.tga", "0AE29CC64A82AD76245C4B439E4511C270368AADEC34C0DCF31A8CD43587B008");
+		dictionary2.Add("plugins/GateDrop_data/14.tga", "E198043276955C97255CB0201BAF426419FB4EE92AC63ABA156D468D08B76D6D");
+		dictionary2.Add("plugins/GateDrop_data/15.tga", "9E1C522883D2C7567D4D6DFC2520DAEA0931BE43E09CF259478005AFF5B86182");
+		dictionary2.Add("plugins/GateDrop_data/16.tga", "2B071AFD3A8FAE7D4D5E66F1AA62B0F5B459B81B3878A3DCEE72D64280A9874B");
+		dictionary2.Add("plugins/GateDrop_data/17.tga", "264E409B5812A4131A0633A50FBED00BD71DB88F155F6966AB46687530BC9270");
+		dictionary2.Add("plugins/GateDrop_data/18.tga", "4FCC63F3B5EBEC173F2179072C93802D152DD031930915FDD44963AE1646DCDF");
+		dictionary2.Add("plugins/GateDrop_data/19.tga", "8801CD597F12BCE769AD01D40DD7B90FA570960A0992C17CAF045C7B81E1DF04");
+		dictionary2.Add("plugins/GateDrop_data/2.tga", "806991BF50DE979129B36BE07B5719715CCF648A79479AE7FB2D267C9776002A");
+		dictionary2.Add("plugins/GateDrop_data/20.tga", "376DCB2EFA4EEAEF868A5114F09F64943EC0192141B43354048EC432B53BE778");
+		dictionary2.Add("plugins/GateDrop_data/21.tga", "2B97C6E5F01D827A9E61E86875DA027CAC4724C0A9436AE9CC72647ECC62C250");
+		dictionary2.Add("plugins/GateDrop_data/22.tga", "A1EB8552FC7665096FC31F06B00BBE62A9463DBC5118536EA422A17DA3A602BF");
+		dictionary2.Add("plugins/GateDrop_data/23.tga", "3F9DA3E3E82C6C3DD3A66A4A21EFFD05CF6363A7DF28041AEE4851F01F3B5D00");
+		dictionary2.Add("plugins/GateDrop_data/3.tga", "8D5190601155B1CAA427F2E04E4E6B7854F143CFC460E063580A1C8E147F94C6");
+		dictionary2.Add("plugins/GateDrop_data/4.tga", "8465537EC2F2E9B4AAA49319F8DBD4BA0586A04E752800F73D1CAA5657F3737B");
+		dictionary2.Add("plugins/GateDrop_data/5.tga", "CB018119B9FDA766DEF04A3CA78CA401B9160BC4AAA4F39FFBEFE4C8EC26FF50");
+		dictionary2.Add("plugins/GateDrop_data/6.tga", "69F659564483AA6D52F571F7011CFB6A556E4443EAF9E06D533B9E98F9A67037");
+		dictionary2.Add("plugins/GateDrop_data/7.tga", "36371B0144982ACCA3B90323DF93F79CEF7D142A155A70224BC5A7B227248D78");
+		dictionary2.Add("plugins/GateDrop_data/8.tga", "58E0976E2DC45BC8975CE3D7642A439859A10F37B7CE6FAEA88AC264DE60FF8F");
+		dictionary2.Add("plugins/GateDrop_data/9.tga", "807AAA7E8B69955A4B38208DA8CDF748A24989FDC112ABA0B77281E9F37FCBF3");
+		dictionary2.Add("MX Launch Guide.txt", "D6E87651EAF7795A5EB1B8A6103F2FBDDAEDC30AF187BD11D34A563FFB10B905");
+		Dictionary<string, string> dictionary3 = dictionary2;
+		if (stock)
+		{
+			if (File.Exists(text) && !File.ReadAllBytes(text).SequenceEqual(Resource("existing")))
+			{
+				throw new IOException("Unrecognised GateDrop.dli. Nothing changed.");
+			}
+			byte[] array = Resource("stock");
+			byte[] array2 = File.ReadAllBytes(text2);
+			if (File.Exists(text3) && Hash(File.ReadAllBytes(text3)) != "44CB6387404685E98F91C7615E37813E603452BE5F0609C92D379992EB53A38B")
+			{
+				throw new IOException("Unknown MXLaunchStock.dll. Nothing changed.");
+			}
+			if (Hash(array2) == "44CB6387404685E98F91C7615E37813E603452BE5F0609C92D379992EB53A38B")
+			{
+				dictionary.Add(text3, array2);
+			}
+			else if (!array2.SequenceEqual(array) || !File.Exists(text3))
+			{
+				throw new IOException("Unrecognised XInput plugin or missing original. Nothing changed.");
+			}
+			dictionary.Add(text2, array);
+			dictionary3.Add("plugins/xinput64.dli", "44CB6387404685E98F91C7615E37813E603452BE5F0609C92D379992EB53A38B");
+		}
+		else
+		{
+			if (File.Exists(text3))
+			{
+				throw new IOException("Stock adapter detected. Choose the XInput option.");
+			}
+			dictionary.Add(text, Resource("existing"));
+		}
+		foreach (KeyValuePair<string, byte[]> item in dictionary)
+		{
+			DirectoryInfo directoryInfo = new DirectoryInfo(Path.GetDirectoryName(item.Key));
+			while (directoryInfo != null && directoryInfo.FullName.Length > fullPath.TrimEnd(new char[1] { '\\' }).Length)
+			{
+				if (directoryInfo.Exists && (directoryInfo.Attributes & FileAttributes.ReparsePoint) != FileAttributes.None)
+				{
+					throw new IOException("Linked folder skipped for safety: " + directoryInfo.FullName);
+				}
+				directoryInfo = directoryInfo.Parent;
+			}
+			if (File.Exists(item.Key))
+			{
+				if ((File.GetAttributes(item.Key) & FileAttributes.ReparsePoint) != FileAttributes.None)
+				{
+					throw new IOException("Linked file: " + item.Key);
+				}
+				byte[] array3 = File.ReadAllBytes(item.Key);
+				string text4 = item.Key.Substring(fullPath.TrimEnd(new char[1] { '\\' }).Length + 1).Replace('\\', '/');
+				if ((!text4.Equals("GateDropHUD.dll", StringComparison.OrdinalIgnoreCase) || !(Hash(array3) == "2052EAFBB85BEEE2ADBBC30BD5F6BBE488E0D73583CEC92573C4F65483A41BF5")) && (!text4.Equals("plugins/GateDrop.dlo", StringComparison.OrdinalIgnoreCase) || !(Hash(array3) == "4537014A4CA4140D803CC683B82BA68643843850684032C173945C65CCB5DACD")) && (!text4.Equals("MX Launch Guide.txt", StringComparison.OrdinalIgnoreCase) || !(Hash(array3) == "65EDFD570C69E66D521EA26694B59E2D1004791957C46E472F5E7AF026012671")) && !array3.SequenceEqual(item.Value) && (!dictionary3.TryGetValue(text4, out var value) || Hash(array3) != value))
+				{
+					throw new IOException("Unrecognised file. Nothing changed. " + item.Key);
+				}
+			}
+		}
+		string text5 = Path.Combine(fullPath, "MXLaunch-backup-" + DateTime.Now.ToString("yyyyMMdd-HHmmss-fff"));
+		Directory.CreateDirectory(text5);
+		Dictionary<string, string> dictionary4 = new Dictionary<string, string>();
+		foreach (string key2 in dictionary.Keys)
+		{
+			if (Directory.Exists(key2))
+			{
+				throw new IOException("Expected a file at " + key2);
+			}
+			if (File.Exists(key2))
+			{
+				string text6 = Path.Combine(text5, key2.Substring(fullPath.TrimEnd(new char[1] { '\\' }).Length + 1));
+				Directory.CreateDirectory(Path.GetDirectoryName(text6));
+				File.Copy(key2, text6);
+				dictionary4.Add(key2, text6);
+			}
+			else
+			{
+				File.AppendAllText(Path.Combine(text5, "new-files.txt"), key2 + Environment.NewLine);
+			}
+		}
+		List<string> list = new List<string>();
+		try
+		{
+			foreach (KeyValuePair<string, byte[]> item2 in dictionary)
+			{
+				string key = item2.Key;
+				Directory.CreateDirectory(Path.GetDirectoryName(key));
+				if (!dictionary4.ContainsKey(key) || !File.ReadAllBytes(key).SequenceEqual(item2.Value))
+				{
+					using (FileStream fileStream = new FileStream(key, (!dictionary4.ContainsKey(key)) ? FileMode.CreateNew : FileMode.Create, FileAccess.Write))
+					{
+						list.Add(key);
+						fileStream.Write(item2.Value, 0, item2.Value.Length);
+					}
+					if (!File.ReadAllBytes(key).SequenceEqual(item2.Value))
+					{
+						throw new IOException("Verification failed for " + key);
+					}
+				}
+			}
+			return text5;
+		}
+		catch (Exception ex)
+		{
+			bool flag = true;
+			foreach (string item3 in list)
+			{
+				try
+				{
+					if (dictionary4.ContainsKey(item3))
+					{
+						File.Copy(dictionary4[item3], item3, overwrite: true);
+					}
+					else
+					{
+						File.Delete(item3);
+					}
+				}
+				catch
+				{
+					flag = false;
+				}
+			}
+			throw new IOException(ex.Message + "\n" + (flag ? "Changes rolled back." : "Restore the backup manually.") + "\n" + text5);
+		}
+	}
+(exit 0)

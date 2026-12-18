@@ -1,5 +1,5 @@
 #!/bin/bash
-# usage: run.sh <game> <case> <card-slug> [--game-version <version>] [--ride <seconds>] [--key <second> <key>]... [--off <file>]... <plugin file or folder>...
+# usage: run.sh <game> <case> <card-slug> [--game-version <version>] [--ride <seconds>] [--key <second> <key>]... [--off <file>]... [--copy <file> <new file>]... [--root <file>]... [--mono] <plugin file or folder>...
 # Runs the real game (the public demo of mxbikes or gpbikes, games.json: the --game-version named, else the newest) with the plugins under test in its plugins folder:
 # offline, in the sandbox (../sandbox.sh), on a virtual screen (Xvfb), traced by strace and WINEDEBUG=+loaddll. It starts the game in its
 # testing mode (-testing, with the testing.ini games.json gives, which opens on the Testing pit screen with that bike and track) and clicks
@@ -8,17 +8,24 @@
 # xdotool key name, such as F8 or ctrl+r) that many seconds after reaching the track, and quits. The evidence goes to
 # lab/results/<card-slug>/<case>/, in the layout of the test host's collect.sh. Each --off names a file of the game's own (a path in
 # its folder, such as plugins/xinput64.dli) to rename to <file>.off before the run, as a tool's README asks for a by-hand install.
+# Each --copy copies a file of the game's own to a new path in its folder (a backup a README asks you to make by hand), before the
+# plugins are added; each --root puts a file in the game's own folder, beside its exe, instead of in plugins. --mono installs the
+# Wine Mono the test host's setup pinned (build/wine) into the run's prefix and lets Wine load it, for a plugin written for .NET
+# Framework; without it, .NET stays off, as on every other run.
 # The demo is downloaded once into cache/ and checked against its SHA-256; nothing of the game goes into the repository.
 set -euo pipefail
 H="$(cd "$(dirname "$0")" && pwd)"; ROOT="$(cd "$H/../.." && pwd)"; PT="$ROOT/lab/plugin-test-host"
 game=$1 case=$2 slug=$3; shift 3
-ride=30; keys=(); plugins=(); gver=; off=()
+ride=30; keys=(); plugins=(); gver=; off=(); copies=(); roots=(); mono=
 while [ $# -gt 0 ]; do
   case $1 in
     --game-version) gver=$2; shift 2;;
     --ride) ride=$2; shift 2;;
     --key) keys+=("$2 $3"); shift 3;;
     --off) off+=("$2"); shift 2;;
+    --copy) copies+=("$2:$3"); shift 3;;
+    --root) roots+=("$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"); shift 2;;
+    --mono) mono=1; shift;;
     *) plugins+=("$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"); shift;;
   esac
 done
@@ -47,13 +54,22 @@ fi
 R="$H/build/$case"; rm -rf "$R"; mkdir -p "$R"
 G="$R/game"; mkdir -p "$G"
 (cd "$C/game" && find . -type d -exec mkdir -p "$G/{}" \; && find . -type f ! -name '*.pkz' ! -name .ok -exec cp {} "$G/{}" \; && find . -type f -name '*.pkz' -exec ln -s "$C/game/{}" "$G/{}" \;)
+for c in "${copies[@]}"; do cp "$G/${c%%:*}" "$G/${c#*:}"; done
 for p in "${plugins[@]}"; do cp -r "$p" "$G/plugins/"; done
+for p in "${roots[@]}"; do cp "$p" "$G/"; done
 for f in "${off[@]}"; do mv "$G/$f" "$G/$f.off"; done
 # The game's testing mode: its testing.ini goes into the game folder before the file list is taken, the same for the baseline and
 # every plugin run, so it is never read as a file the plugin wrote.
 args=; ini=$(python3 -I "$H/games.py" ini "$game" $gver)
 [ -n "$ini" ] && { printf '%s\n' "$ini" > "$G/testing.ini"; args=-testing; }
 cp -a "$PT/build/wpfx" "$R/wpfx"
+# .NET Framework plugins: the pinned Wine Mono, installed into this run's prefix before the file list is taken.
+dlls="mscoree,mshtml="
+if [ -n "$mono" ]; then
+  msi=$(ls "$PT/build/wine"/wine-mono-*.msi); cp "$msi" "$R/wine-mono.msi"
+  "$ROOT/lab/sandbox.sh" --rw "$R" -- bash -c 'export WINEPREFIX="$0/wpfx" WINEDEBUG=-all WINEDLLOVERRIDES=mshtml=; wine msiexec /i "$0/wine-mono.msi" /qn; wineserver -w' "$R"
+  rm -f "$R/wine-mono.msi"; dlls="mshtml="
+fi
 lists() { (cd "$G" && find . -type f | sort; cd "$R/wpfx/drive_c/users" && find . -type f | sed 's|^\.|users|' | sort); }
 lists > "$R/before.lst"
 
@@ -62,7 +78,7 @@ cat > "$R/drive.sh" <<EOF
 #!/bin/bash
 export DISPLAY=:77
 Xvfb :77 -screen 0 1280x720x24 -nolisten tcp >/dev/null 2>&1 & sleep 2
-export WINEPREFIX="$R/wpfx" WINEDEBUG=+loaddll,err+all WINEDLLOVERRIDES="mscoree,mshtml="
+export WINEPREFIX="$R/wpfx" WINEDEBUG=+loaddll,err+all WINEDLLOVERRIDES="$dlls"
 unset ANTHROPIC_API_KEY GH_TOKEN GITHUB_TOKEN VT_API_KEY
 cd "$G"
 strace -f -qq -o "$R/strace.log" -e trace=socket,connect,sendto,bind,openat,unlinkat,renameat,renameat2,mkdirat,execve wine "$exe" $args > "$R/game.log" 2> "$R/wine.log" &
@@ -117,6 +133,7 @@ lists > "$R/after.lst"
 "$ROOT/lab/copy-out-check.sh" "$R" strace.log wine.log game.log steps.log before.lst after.lst "shot_*.png"
 O="$ROOT/lab/results/$slug/$case"; rm -rf "$O"; mkdir -p "$O"
 { echo "game: $(cfg "['name']"), $exe, installer SHA-256 $sha"
+  [ -n "$mono" ] && echo "Wine Mono: $(basename "$msi") installed in the run's prefix (--mono)"
   if [ -n "$args" ]; then echo "started: $exe -testing, with testing.ini:"; tr -d '\r' < "$G/testing.ini" | sed 's/^/  /'; else echo "started: $exe, clicked through its menus"; fi
   echo "steps (unix time, step):"; cat "$R/steps.log"; } > "$O/host.log"
 mkdir -p "$O/raw"; for f in strace.log wine.log game.log; do gzip -9 -n -c "$R/$f" > "$O/raw/$f.gz"; done

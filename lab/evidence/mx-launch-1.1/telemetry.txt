@@ -1,0 +1,71 @@
+$ sed -n '/public static void Bike(IntPtr info)/,/^\t}/p;/public unsafe static void Sample(IntPtr data)/,/^\t}/p' $W/dec/GateDropHUD_dll/Hud.cs
+	public static void Bike(IntPtr info)
+	{
+		try
+		{
+			ResetRun();
+			limit = 0;
+			if (info == IntPtr.Zero)
+			{
+				return;
+			}
+			string text = Marshal.PtrToStringAnsi(IntPtr.Add(info, 100), 100);
+			char[] separator = new char[1];
+			string text2 = text.Split(separator)[0].Replace("\n", " ").Replace("\r", " ");
+			int num = Marshal.ReadInt32(info, 300);
+			int num2 = Marshal.ReadInt32(info, 304);
+			int num3 = Marshal.ReadInt32(info, 308);
+			int num4 = Marshal.ReadInt32(info, 312);
+			if (num >= 1 && num <= 10)
+			{
+				if (num3 >= 3500 && num3 <= 30000)
+				{
+					limit = num3;
+				}
+				else if (num4 >= 3500 && num4 <= 24000)
+				{
+					limit = num4;
+				}
+				else if (num2 >= 3500 && num2 <= 30000)
+				{
+					limit = num2;
+				}
+			}
+			Log("bike=" + text2 + " gears=" + num + " gauge=" + num2 + " limiter=" + num3 + " shift=" + num4 + " targets=" + Effective(0) + "/" + Effective(1) + ((limit == 0) ? " unknown limiter: manual targets" : ""));
+		}
+		catch (Exception ex)
+		{
+			Log("bike: " + ex.Message);
+		}
+	}
+	public unsafe static void Sample(IntPtr data)
+	{
+		if (data == IntPtr.Zero)
+		{
+			return;
+		}
+		int num = Marshal.ReadInt32(data);
+		int num2 = Marshal.ReadInt32(data, 12);
+		float* ptr = (float*)(void*)data;
+		double num3 = ptr[9];
+		double num4 = ptr[10];
+		double num5 = ptr[11];
+		double num6 = 3.6 * Math.Sqrt(num3 * num3 + num4 * num4 + num5 * num5);
+		if (num < 0 || num > 30000 || num2 < -1 || num2 > 10 || !(num6 < 500.0))
+		{
+			return;
+		}
+		lock (sync)
+		{
+			double num7 = clock.Elapsed.TotalSeconds - sampleAt;
+			period = ((sampleAt >= 0.0) ? num7 : 0.0);
+			slope = ((sampleAt >= 0.0 && num7 > 0.003 && num7 < 0.12) ? Math.Max(0.0, Math.Min(50000.0, (double)(num - sampleRPM) / num7)) : 0.0);
+			throttle = ptr[36];
+			clutch = ptr[39];
+			sampleRPM = num;
+			sampleGear = num2;
+			sampleSpeed = num6;
+			sampleAt = clock.Elapsed.TotalSeconds;
+		}
+	}
+(exit 0)

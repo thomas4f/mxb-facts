@@ -1,0 +1,81 @@
+$ grep -nE 'root = |cfg = |directory = |keyboard-only|MXLaunchStock|File\.|Directory\.' $W/dec/GateDropHUD_dll/Hud.cs | cut -c1-200; sed -n '/private static void Load()/,/^\t}/p;/private static void Save()/,/^\t}/p;/private static void Log(string msg)/,/^\t}/p' $W/dec/GateDropHUD_dll/Hud.cs
+32:	private static readonly string root = Path.Combine(Environment.GetEnvironmentVariable("LOCALAPPDATA"), "GateDrop");
+34:	private static readonly string cfg = Path.Combine(root, "presets.txt");
+164:	private static readonly string directory = Path.Combine(Environment.GetEnvironmentVariable("LOCALAPPDATA"), "MX Launch");
+209:			Directory.CreateDirectory(root);
+211:			string[] array = (File.Exists(cfg) ? File.ReadAllLines(cfg) : File.ReadAllText(path).Trim().Trim('[', ']')
+238:			File.WriteAllLines(cfg, new string[3]
+261:			keyboardOnly = File.Exists(Path.Combine(directory, "keyboard-only.txt"));
+274:			native = File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "MXLaunchStock.dll"));
+277:				map = MemoryMappedFile.CreateOrOpen("Local\\GateDropMX02", 16L);
+942:				Directory.CreateDirectory(directory);
+944:				if (File.Exists(text) && new FileInfo(text).Length > 2097152)
+946:					File.Copy(text, text + ".previous", overwrite: true);
+947:					File.WriteAllText(text, "");
+949:				File.AppendAllText(text, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff") + " " + msg + Environment.NewLine);
+	private static void Load()
+	{
+		try
+		{
+			Directory.CreateDirectory(root);
+			string path = Path.Combine(root, "0.2.1", "targets.json");
+			string[] array = (File.Exists(cfg) ? File.ReadAllLines(cfg) : File.ReadAllText(path).Trim().Trim('[', ']')
+				.Split(new char[1] { ',' }));
+			int num = int.Parse(array[0]);
+			int num2 = int.Parse(array[1]);
+			if (num >= 2000 && num < num2 && num2 <= 16000)
+			{
+				rpmSet[0] = num;
+				rpmSet[1] = num2;
+			}
+			if (array.Length > 2 && int.TryParse(array[2], out var result) && result >= 0 && result <= 1000)
+			{
+				rpmSet[2] = result;
+			}
+		}
+		catch
+		{
+		}
+	}
+	private static void Save()
+	{
+		if (!dirty)
+		{
+			return;
+		}
+		try
+		{
+			File.WriteAllLines(cfg, new string[3]
+			{
+				rpmSet[0].ToString(),
+				rpmSet[1].ToString(),
+				rpmSet[2].ToString()
+			});
+			dirty = false;
+		}
+		catch (Exception ex)
+		{
+			Log(ex.Message);
+		}
+	}
+	private static void Log(string msg)
+	{
+		try
+		{
+			lock (logLock)
+			{
+				Directory.CreateDirectory(directory);
+				string text = Path.Combine(directory, "MXLaunch.log");
+				if (File.Exists(text) && new FileInfo(text).Length > 2097152)
+				{
+					File.Copy(text, text + ".previous", overwrite: true);
+					File.WriteAllText(text, "");
+				}
+				File.AppendAllText(text, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff") + " " + msg + Environment.NewLine);
+			}
+		}
+		catch
+		{
+		}
+	}
+(exit 0)
