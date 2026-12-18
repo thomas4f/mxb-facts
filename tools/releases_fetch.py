@@ -507,7 +507,7 @@ def main():
                 listings[key] = mods_changes.listing(key, reg)
             except Exception as x:  # every page of the site then fails, keeping its last entry (blocking_failures)
                 listings[key] = x
-    tools, report, failed, newer, complete, read_any = {}, [], [], [], [], set()
+    tools, report, failed, newer, complete, read_any, unread = {}, [], [], [], [], set(), set()
     for slug, e in sorted(reg.items()):
         # The mods-site page comes first: it is where players download a tool, so its file is the one a re-check
         # issue names, and a failure to read it fails the run (blocking_failures).
@@ -527,7 +527,12 @@ def main():
             try:
                 rel = read()
             except Exception as x:  # one place failing doesn't stop the others; the old entry is kept (blocking_failures says when the run fails)
-                failed.append((slug, place, '%s (%s): %s' % (slug, place, x)))
+                if place in SITES and not isinstance(listings[place], Exception) and mods_changes.post_gone(x, listings[place], e[place]['post']):
+                    # The site took the page down: reported, not a failure, and the tool's re-check issues stay as they are.
+                    report.append('%s: its %s page is no longer public (%s); check it and update registry/tools.json' % (slug, place, x))
+                    unread.add(slug)
+                else:
+                    failed.append((slug, place, '%s (%s): %s' % (slug, place, x)))
                 if prev:
                     seen[place] = prev
                 continue
@@ -581,7 +586,7 @@ def main():
             newer += found
             # Every place was read: a re-check issue of this tool whose release isn't in found is out of date (a card
             # covers it now, or no place offers it any more).
-            if not any(s == slug for s, _, _ in failed):
+            if not any(s == slug for s, _, _ in failed) and slug not in unread:
                 complete.append(slug)
     try:
         new_posts = untracked(reg, listings)

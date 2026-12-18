@@ -17,13 +17,14 @@ dates and categories the listing gives. Each entry keeps the listing's stamp of 
 The "Update inventory" workflow runs it every day and commits any change to main.
 By hand:  python3 -I tools/mxbmods_fetch.py
 A file is only rewritten when a page changed, so its "fetched" date is when the text was
-last seen to change. Exits 1 when a page no longer holds its tie, so the workflow fails.
+last seen to change. Exits 1 when a page no longer holds its tie, so the workflow fails. A post the site took down
+(mods_changes.post_gone) keeps its last entry, marked "gone" with the day it was first found so, and only warns.
 
 Rules it keeps: robots.txt is checked first; one request at a time, a second apart;
 a generic User-Agent; no user or author lookups (the site forbids them, and the
 registry holds each author's published name already); nothing sent but GET requests.
 """
-import datetime, html, json, os, re, sys, time, urllib.parse, urllib.request
+import datetime, html, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # mods_changes.py sits beside this file
 import mods_changes  # noqa: E402
@@ -31,6 +32,7 @@ import mods_changes  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 REG = ROOT + 'registry/tools.json'
 SITES = mods_changes.SITES  # registry key: site; snapshot registry/<key>.json
+TODAY = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d')
 UA = mods_changes.UA
 WORDS = 60
 
@@ -72,7 +74,7 @@ def snapshot(key, site, reg):
     if tied_here and not mods_changes.robots_allow(site):
         sys.exit('robots.txt of ' + site + ' does not allow ' + UA + ' to read /wp-json/; nothing fetched')
     lst = mods_changes.listing(key, reg) if tied_here else None
-    posts, cats, bad = {}, set(), []
+    posts, cats, bad, gone = {}, set(), [], []
     for slug, m in tied_here.items():
         pid = m['post']
         st = mods_changes.stamp(key, reg, lst, pid)
@@ -85,7 +87,16 @@ def snapshot(key, site, reg):
             posts[slug] = dict(prev, link=lp['link'], title=html.unescape(lp['title']['rendered']), published=lp['date_gmt'][:10],
                                updated=lp['modified_gmt'][:10], categories=lp['categories'])
             continue
-        p = get(site, '/wp-json/wp/v2/posts/%d' % pid, {'_fields': 'id,status,link,title,excerpt,content,date_gmt,modified_gmt,categories'})
+        try:
+            p = get(site, '/wp-json/wp/v2/posts/%d' % pid, {'_fields': 'id,status,link,title,excerpt,content,date_gmt,modified_gmt,categories'})
+        except urllib.error.HTTPError as x:
+            if not mods_changes.post_gone(x, lst, pid):
+                raise
+            # The site took the post down (made private, a draft, or deleted): its last entry is kept, marked with the
+            # day it was first found gone, and the other pages are still read. A post that comes back loses the mark.
+            posts[slug] = dict(prev or {'post': pid}, gone=(prev or {}).get('gone') or TODAY)
+            gone.append('%s (post %d, HTTP %d)' % (slug, pid, x.code))
+            continue
         media = get(site, '/wp-json/wp/v2/media', {'parent': pid, 'per_page': 100, '_fields': 'source_url'})
         tie = m.get('tied_by')
         if tie:
@@ -108,6 +119,8 @@ def snapshot(key, site, reg):
             'still_tied': tied,
             'stamp': st,
         }
+    if gone:
+        print('::warning::No longer public on %s (check it and update registry/tools.json): %s' % (site, ', '.join(gone)))
     names = {}
     if cats:
         for c in get(site, '/wp-json/wp/v2/categories', {'include': ','.join(map(str, sorted(cats))), 'per_page': 100, '_fields': 'id,name'}):
