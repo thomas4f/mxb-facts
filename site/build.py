@@ -114,6 +114,7 @@ CARDS=[  # (card file, tool in registry/tools.json), alphabetical
     ('studio-bw-skin-packer-1.0.yaml', 'studio-bw-skin-packer'),
     ('suspension-tuner-1.4.1.yaml', 'suspension-tuner'),
     ('suspension-tuner-2.0.0.yaml', 'suspension-tuner'),
+    ('suspension-tuner-2.0.1.yaml', 'suspension-tuner'),
     ('trackrelief-1.2.2.yaml', 'trackrelief'),
 ]
 # The dropdowns of the hand-started workflows (GitHub can only offer a fixed list), written like the rules tables. Both offer
