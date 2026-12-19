@@ -1,0 +1,455 @@
+$ for f in EventInit RunInit RunDeinit EventDeinit RunTelemetry Draw DrawInit; do awk -v n="$f" '/^\/\/ ==== /{p=($3==n)} p' $W/dec.c; done
+// ==== EventInit @ 180017450
+
+void EventInit(longlong param_1,int param_2)
+
+{
+  byte bVar1;
+  int iVar2;
+  uint uVar3;
+  byte *pbVar4;
+  longlong lVar5;
+  char *pcVar6;
+  int iVar7;
+  
+                    /* 0x17450  4  EventInit */
+  iVar7 = pinBase;
+  saved = 0;
+  if (pinBase != 0) {
+    uVar3 = 0x811c9dc5;
+    if (((199 < param_2) && (param_1 != 0)) && (*(char *)(param_1 + 100) != '\0')) {
+      pbVar4 = (byte *)(param_1 + 100);
+      uVar3 = 0x811c9dc5;
+      do {
+        bVar1 = *pbVar4;
+        if (bVar1 == 0) break;
+        pbVar4 = pbVar4 + 1;
+        uVar3 = (uVar3 ^ bVar1) * 0x1000193;
+      } while (pbVar4 != (byte *)(param_1 + 200));
+      lVar5 = (longlong)pinBase;
+      iVar2 = 0x1c;
+      (&profilePath)[lVar5] = 0x5f;
+      pcVar6 = &profilePath + lVar5;
+      do {
+        pcVar6 = pcVar6 + 1;
+        bVar1 = (byte)iVar2;
+        iVar2 = iVar2 + -4;
+        *pcVar6 = "0123456789abcdef"[uVar3 >> (bVar1 & 0x1f) & 0xf];
+      } while (iVar2 != -4);
+      iVar7 = iVar7 + 9;
+    }
+    *(undefined4 *)(&profilePath + iVar7) = 0x6e69702e;
+    (&profilePath)[iVar7 + 4] = 0;
+    logNum("Bike profile key=",uVar3);
+    loadPin();
+  }
+  resetPending = 1;
+  inRun = 0;
+  logLine("EventInit");
+  return;
+}
+
+
+// ==== RunInit @ 1800175f0
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+void RunInit(void)
+
+{
+                    /* 0x175f0  9  RunInit */
+  liftPair = 0;
+  historyCount = 0;
+  steeringPair = 0;
+  barReady = 0;
+  steerMilli = 0;
+  previousDrive = 0;
+  packetBytes = 0;
+  barRate = 0;
+  steerRejects = 0;
+  _lift = 0;
+  steerSamples = 0;
+  _lateral = 0;
+  _liveSpeed = 0;
+  resetPending = 1;
+  liveFork = 0;
+  inRun = 1;
+  liveRPM = 0;
+  badSamples = 0;
+  liveSamples = 0;
+  liveStamp = 0;
+  logLine("RunInit");
+  return;
+}
+
+
+// ==== RunDeinit @ 1800176d0
+
+void RunDeinit(void)
+
+{
+  longlong lVar1;
+  longlong lVar2;
+  DWORD local_c;
+  
+                    /* 0x176d0  8  RunDeinit */
+  resetPending = 1;
+  inRun = 0;
+  if ((longlong)logFile - 1U < 0xfffffffffffffffe) {
+    lVar1 = 1;
+    do {
+      lVar2 = lVar1;
+      lVar1 = lVar2 + 1;
+    } while ("RunDeinit"[lVar2] != '\0');
+    WriteFile(logFile,"RunDeinit",(DWORD)lVar2,&local_c,(LPOVERLAPPED)0x0);
+    WriteFile(logFile,&DAT_18001d000,2,&local_c,(LPOVERLAPPED)0x0);
+    return;
+  }
+  return;
+}
+
+
+// ==== EventDeinit @ 180017550
+
+void EventDeinit(void)
+
+{
+  longlong lVar1;
+  longlong lVar2;
+  DWORD local_c;
+  
+                    /* 0x17550  3  EventDeinit */
+  resetPending = 1;
+  inRun = 0;
+  if ((longlong)logFile - 1U < 0xfffffffffffffffe) {
+    lVar1 = 1;
+    do {
+      lVar2 = lVar1;
+      lVar1 = lVar2 + 1;
+    } while ("EventDeinit"[lVar2] != '\0');
+    WriteFile(logFile,"EventDeinit",(DWORD)lVar2,&local_c,(LPOVERLAPPED)0x0);
+    WriteFile(logFile,&DAT_18001d000,2,&local_c,(LPOVERLAPPED)0x0);
+    return;
+  }
+  return;
+}
+
+
+// ==== RunTelemetry @ 180017770
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+void RunTelemetry(uint *param_1,int param_2,float param_3)
+
+{
+  bool bVar1;
+  uint uVar2;
+  ULONGLONG UVar3;
+  longlong lVar4;
+  int iVar5;
+  float fVar6;
+  undefined1 auVar7 [16];
+  float fVar8;
+  float fVar9;
+  float fVar10;
+  float fVar11;
+  float fVar12;
+  
+                    /* 0x17770  10  RunTelemetry */
+  if (inRun == 0) {
+    return;
+  }
+  packetBytes = param_2;
+  if (((((param_1 == (uint *)0x0) || (param_2 < 0x88)) || (30000 < *param_1)) ||
+      ((fVar8 = (float)param_1[0x20], fVar8 < _DAT_180022240 || (DAT_180022244 < fVar8)))) ||
+     ((fVar11 = (float)param_1[5], fVar11 < _DAT_180022248 || (DAT_18002224c < fVar11)))) {
+    liftPair = 0;
+    steeringPair = 0;
+    steerMilli = 0;
+    historyCount = 0;
+    barReady = 0;
+    previousDrive = 0.0;
+    barRate = 0.0;
+    _lift = 0;
+    _lateral = 0;
+    badSamples = badSamples + 1;
+    return;
+  }
+  liveFork = (int)(fVar8 * DAT_1800221f4);
+  _liveSpeed = (int)(fVar11 * DAT_180023030);
+  liveRPM = *param_1;
+  UVar3 = GetTickCount64();
+  uVar2 = DAT_180023000;
+  if ((param_2 < 0x90) || (param_1[0x22] != 0)) {
+    liftPair = 0;
+    historyCount = 0;
+    steeringPair = 0;
+    barReady = 0;
+    previousDrive = 0.0;
+    barRate = 0.0;
+    _lift = 0;
+    _lateral = 0;
+    steerMilli = 0;
+    goto LAB_180017945;
+  }
+  fVar8 = (float)param_1[0x23];
+  if ((fVar8 < _DAT_180022250) ||
+     (((DAT_180022254 < fVar8 || (param_3 < DAT_180024048)) || (DAT_180023010 < param_3)))) {
+    liftPair = 0;
+    steeringPair = 0;
+    steerMilli = 0;
+    historyCount = 0;
+    barReady = 0;
+    steerRejects = steerRejects + 1;
+    previousDrive = 0.0;
+    barRate = 0.0;
+    _lift = 0;
+    _lateral = 0;
+    goto LAB_180017945;
+  }
+  fVar11 = param_3 - _barTime;
+  fVar12 = fVar8 - _barAngle;
+  _barTime = param_3;
+  _barAngle = fVar8;
+  if ((((barReady == 0) || (fVar11 < 0.0)) ||
+      ((DAT_180022134 < fVar11 || ((0x78 < UVar3 - _barStamp || (_DAT_180022258 < fVar12)))))) ||
+     (fVar12 < DAT_18002225c)) {
+    liftPair = 0;
+    steeringPair = 0;
+    previousDrive = 0.0;
+    barRate = 0.0;
+    _lift = 0;
+    steerMilli = (int)(DAT_1800221f4 * fVar8);
+    _lateral = 0;
+    barReady = 1;
+    steerSamples = steerSamples + 1;
+    if (fVar11 < DAT_180022210) {
+      historyAge = 0;
+      historyCount = 1;
+      _barStamp = UVar3;
+      historyAngle = fVar8;
+      goto LAB_180017945;
+    }
+    iVar5 = 0;
+    bVar1 = true;
+    fVar6 = 0.0;
+    _barStamp = UVar3;
+LAB_180017b41:
+    historyCount = iVar5 + 1;
+    (&historyAge)[iVar5] = 0;
+    (&historyAngle)[iVar5] = fVar8;
+    if (bVar1) goto LAB_180017945;
+  }
+  else {
+    barReady = 1;
+    steerMilli = (int)(DAT_1800221f4 * fVar8);
+    steerSamples = steerSamples + 1;
+    if (DAT_180022210 <= fVar11) {
+      if (0 < historyCount) goto LAB_180017aa9;
+      historyAge = 0;
+      fVar6 = 0.0;
+      historyCount = 1;
+      _barStamp = UVar3;
+      historyAngle = fVar8;
+    }
+    else {
+      fVar11 = DAT_1800221e0;
+      if (0 < historyCount) {
+LAB_180017aa9:
+        iVar5 = 0;
+        lVar4 = 0;
+        _barStamp = UVar3;
+        fVar10 = 0.0;
+        do {
+          fVar9 = *(float *)((longlong)&historyAge + lVar4) + fVar11;
+          fVar6 = fVar10;
+          if (fVar9 <= _DAT_180022260) {
+            fVar6 = fVar8 - *(float *)((longlong)&historyAngle + lVar4);
+            fVar6 = (float)(~-(uint)(fVar6 < 0.0) & (uint)fVar6 |
+                           ((uint)fVar6 ^ uVar2) & -(uint)(fVar6 < 0.0));
+            if (fVar6 <= fVar10) {
+              fVar6 = fVar10;
+            }
+            if (iVar5 < 0x1f) {
+              (&historyAngle)[iVar5] = *(float *)((longlong)&historyAngle + lVar4);
+              (&historyAge)[iVar5] = fVar9;
+              iVar5 = iVar5 + 1;
+            }
+          }
+          lVar4 = lVar4 + 4;
+          bVar1 = false;
+          fVar10 = fVar6;
+        } while ((longlong)historyCount * 4 - lVar4 != 0);
+        goto LAB_180017b41;
+      }
+      fVar6 = 0.0;
+      historyAge = 0;
+      historyCount = 1;
+      _barStamp = UVar3;
+      historyAngle = fVar8;
+    }
+  }
+  fVar12 = (DAT_180022264 * fVar12) / fVar11;
+  fVar8 = DAT_18002223c;
+  if (DAT_18002223c <= fVar12) {
+    fVar8 = (float)(~-(uint)(DAT_180022268 < fVar12) & (uint)fVar12 |
+                   (uint)DAT_180022268 & -(uint)(DAT_180022268 < fVar12));
+  }
+  barRate = ((fVar8 - barRate) * fVar11) / (DAT_180022204 + fVar11) + barRate;
+  fVar8 = (float)((uint)barRate ^ DAT_180023000);
+  if (0.0 <= barRate) {
+    fVar8 = barRate;
+  }
+  fVar12 = 0.0;
+  fVar6 = (fVar6 - (float)steerDead) / _DAT_18002226c;
+  if (0.0 <= fVar6) {
+    fVar12 = (float)(~-(uint)(DAT_180022024 < fVar6) & (uint)fVar6 |
+                    (uint)DAT_180022024 & -(uint)(DAT_180022024 < fVar6));
+  }
+  fVar6 = (fVar8 - DAT_1800220e4) / _DAT_180022270;
+  fVar8 = (DAT_18002218c - (fVar12 + fVar12)) * fVar12 * fVar12;
+  if (fVar6 < 0.0) {
+    fVar12 = barRate * fVar8 * 0.0 * (float)steerPercent * DAT_1800221e0;
+    fVar8 = fVar12;
+  }
+  else {
+    fVar12 = (float)(~-(uint)(DAT_180022024 < fVar6) & (uint)fVar6 |
+                    (uint)DAT_180022024 & -(uint)(DAT_180022024 < fVar6));
+    fVar12 = barRate * (DAT_18002218c - (fVar12 + fVar12)) * fVar12 * fVar12 * fVar8 *
+             (float)steerPercent * DAT_1800221e0;
+    fVar8 = (float)((uint)fVar12 ^ DAT_180023000);
+    if (0.0 <= fVar12) {
+      fVar8 = fVar12;
+    }
+  }
+  if (previousDrive < 0.0) {
+    previousDrive = (float)((uint)previousDrive ^ DAT_180023000);
+  }
+  auVar7._4_12_ = SUB1612((undefined1  [16])0x0,4);
+  auVar7._0_4_ = (float)liftPercent * (fVar8 - previousDrive) * _DAT_180022278 * DAT_1800221e0;
+  previousDrive = fVar12;
+  liftPair = FUN_180001000(&lift,auVar7._0_8_,fVar11,UVar3,0x41a0cccd,0x3c656042,UVar3);
+  steeringPair = FUN_180001000(&lateral);
+LAB_180017945:
+  liveStamp = UVar3;
+  liveSamples = liveSamples + 1;
+  return;
+}
+
+
+// ==== Draw @ 1800180e0
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+void Draw(undefined8 param_1,undefined4 *param_2,undefined8 *param_3,undefined4 *param_4,
+         undefined8 *param_5)
+
+{
+  longlong lVar1;
+  DWORD DVar2;
+  HGLRC pHVar3;
+  ULONGLONG UVar4;
+  
+                    /* 0x180e0  1  Draw */
+  frameTotal = frameTotal + 1;
+  if (param_2 != (undefined4 *)0x0) {
+    *param_2 = 0;
+  }
+  if (param_3 != (undefined8 *)0x0) {
+    *param_3 = 0;
+  }
+  if (param_4 != (undefined4 *)0x0) {
+    *param_4 = 0;
+  }
+  if (param_5 != (undefined8 *)0x0) {
+    *param_5 = 0;
+  }
+  pHVar3 = wglGetCurrentContext();
+  if (pHVar3 != (HGLRC)0x0) {
+    if (realRenderSeen != 0) {
+      pHVar3 = wglGetCurrentContext();
+      if ((liveContext != pHVar3) || (DVar2 = GetCurrentThreadId(), DVar2 != liveThread))
+      goto LAB_18001817a;
+      if (realRenderSeen != 0) goto LAB_180018146;
+    }
+    if ((presentSeen == 0) ||
+       ((pHVar3 = wglGetCurrentContext(), presentContext == pHVar3 &&
+        (DVar2 = GetCurrentThreadId(), DVar2 == presentThread)))) {
+LAB_180018146:
+      if (running == 0) {
+        return;
+      }
+      if (shutdownFlag != 0) {
+        return;
+      }
+      renderTick_part_0();
+      return;
+    }
+  }
+LAB_18001817a:
+  if (DAT_180026000 == 0) {
+    DAT_180026000 = 1;
+    logLine("Draw callback lacks the live render context/thread; waiting for hooked draw");
+    UVar4 = GetTickCount64();
+    lVar1 = _lastInputPoll;
+  }
+  else {
+    UVar4 = GetTickCount64();
+    lVar1 = _lastInputPoll;
+  }
+  _lastInputPoll = UVar4;
+  if ((enableKeys != 0) && (0x1d < _lastInputPoll - lVar1)) {
+    handleKeys();
+    return;
+  }
+  _lastInputPoll = lVar1;
+  return;
+}
+
+
+// ==== DrawInit @ 180017f90
+
+undefined8 DrawInit(undefined4 *param_1,undefined8 *param_2,undefined4 *param_3,undefined8 *param_4)
+
+{
+  HGLRC pHVar1;
+  undefined8 *puVar2;
+  undefined8 uVar3;
+  
+                    /* 0x17f90  2  DrawInit */
+  if (param_1 == (undefined4 *)0x0) {
+    return 0xffffffff;
+  }
+  if (((param_2 == (undefined8 *)0x0) || (param_3 == (undefined4 *)0x0)) ||
+     (param_4 == (undefined8 *)0x0)) {
+    uVar3 = 0xffffffff;
+  }
+  else {
+    if (((running != 0) && (shutdownFlag == 0)) &&
+       ((renderContext == 0 && (pHVar1 = wglGetCurrentContext(), pHVar1 != (HGLRC)0x0)))) {
+      if (0 < hookCount) {
+        puVar2 = &hooks;
+        do {
+          if ((undefined1 *)puVar2[2] == &hookedRangeEXT) goto LAB_180017fde;
+          puVar2 = puVar2 + 3;
+        } while (puVar2 != &hooks + (longlong)hookCount * 3);
+      }
+      pHVar1 = wglGetCurrentContext();
+      if ((pHVar1 != (HGLRC)0x0) && (renderContext == 0)) {
+        logLine("Current GL context available before first frame.");
+        refreshRenderFunctions();
+      }
+      install(1);
+    }
+LAB_180017fde:
+    *param_1 = 0;
+    uVar3 = 0;
+    *param_2 = 0;
+    *param_3 = 0;
+    *param_4 = 0;
+  }
+  return uVar3;
+}
+
+
+(exit 0)

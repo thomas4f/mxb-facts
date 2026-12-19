@@ -1,0 +1,396 @@
+$ for f in Startup openLog; do awk -v n="$f" '/^\/\/ ==== /{p=($3==n)} p' $W/dec.c; done
+// ==== Startup @ 1800173c0
+
+undefined8 Startup(void)
+
+{
+  HMODULE pHVar1;
+  HGLRC pHVar2;
+  
+                    /* 0x173c0  12  Startup */
+  openLog();
+  pHVar1 = GetModuleHandleA("overhaul64.dlo");
+  logNum("Graphics Overhaul (overhaul64.dlo) loaded=",pHVar1 != (HMODULE)0x0);
+  shutdownFlag = 0;
+  running = 1;
+  pHVar2 = wglGetCurrentContext();
+  if ((pHVar2 != (HGLRC)0x0) && (renderContext == 0)) {
+    logLine("Current GL context available before first frame.");
+    refreshRenderFunctions();
+  }
+  install(1);
+  logLine("Requested telemetry 100 Hz");
+  return 0;
+}
+
+
+// ==== openLog @ 180008170
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+void openLog(void)
+
+{
+  int *piVar1;
+  CHAR CVar2;
+  int iVar3;
+  bool bVar4;
+  UINT *pUVar5;
+  uint uVar6;
+  UINT UVar7;
+  int iVar8;
+  ulonglong uVar9;
+  ulonglong uVar10;
+  UINT *pUVar11;
+  longlong lVar12;
+  longlong lVar13;
+  char *pcVar14;
+  char cVar15;
+  bool bVar16;
+  UINT *pUVar17;
+  longlong lVar18;
+  float fVar19;
+  float fVar20;
+  float fVar21;
+  float fVar22;
+  undefined4 local_68c;
+  undefined4 local_688;
+  int local_684;
+  undefined8 local_680;
+  char local_678 [512];
+  CHAR local_478 [1080];
+  
+  uVar6 = GetModuleFileNameA(self,&path,0x400);
+  uVar9 = (ulonglong)(uVar6 - 1);
+  pcVar14 = &path + uVar9;
+  if (uVar6 - 1 < 0x3eb) {
+    while( true ) {
+      uVar10 = (ulonglong)uVar6;
+      uVar6 = (uint)uVar9;
+      if ((*pcVar14 == '\\') || (*pcVar14 == '/')) goto LAB_1800081f1;
+      pcVar14 = pcVar14 + -1;
+      if (uVar6 == 0) break;
+      uVar9 = (ulonglong)(uVar6 - 1);
+    }
+    uVar10 = 0;
+LAB_1800081f1:
+    pcVar14 = "MXFlex_B17.log";
+    cVar15 = 'M';
+    do {
+      pcVar14 = pcVar14 + 1;
+      uVar6 = (int)uVar10 + 1;
+      (&path)[uVar10] = cVar15;
+      cVar15 = *pcVar14;
+      uVar10 = (ulonglong)uVar6;
+    } while (cVar15 != '\0');
+    (&path)[uVar6] = 0;
+    logFile = CreateFileA(&path,0x40000000,3,(LPSECURITY_ATTRIBUTES)0x0,2,0x80,(HANDLE)0x0);
+    logLine("MX FLEX B17 | steering and engine flex | 2026-12-19");
+    if (uVar6 != 0) {
+      uVar9 = 0;
+      do {
+        local_478[uVar9] = (&path)[uVar9];
+        uVar9 = uVar9 + 1;
+      } while (uVar6 != uVar9);
+      uVar9 = (ulonglong)uVar6;
+      if (uVar6 != 0) {
+LAB_180008cde:
+        uVar6 = (int)uVar9 - 1;
+        if ((local_478[uVar6] != '\\') && (local_478[uVar6] != '/')) goto code_r0x000180008cd4;
+        pinBase = (int)uVar9 + 10;
+        uVar10 = 0;
+        do {
+          (&commandPath)[uVar10] = local_478[uVar10];
+          uVar10 = uVar10 + 1;
+        } while (uVar9 != uVar10);
+        goto LAB_1800082a8;
+      }
+    }
+LAB_18000829a:
+    uVar9 = 0;
+    pinBase = 10;
+LAB_1800082a8:
+    pcVar14 = "MXFlex.command";
+    iVar8 = (int)uVar9;
+    cVar15 = 'M';
+    do {
+      iVar3 = (int)pcVar14;
+      pcVar14 = pcVar14 + 1;
+      (&commandPath)[(uint)(iVar8 + 0x7ffe2b39 + iVar3)] = cVar15;
+      cVar15 = *pcVar14;
+    } while (cVar15 != '\0');
+    lVar18 = 1;
+    do {
+      lVar12 = lVar18;
+      lVar18 = lVar12 + 1;
+    } while ("MXFlex.command"[lVar12] != '\0');
+    (&commandPath)[(uint)(iVar8 + (int)lVar12)] = 0;
+    uVar10 = 0;
+    if (iVar8 != 0) {
+      do {
+        CVar2 = local_478[uVar10];
+        (&sheetPath)[uVar10] = CVar2;
+        (&profilePath)[uVar10] = CVar2;
+        uVar10 = uVar10 + 1;
+      } while (uVar9 != uVar10);
+    }
+    pcVar14 = "MXFlex_B17.bmp";
+    cVar15 = 'M';
+    do {
+      iVar3 = (int)pcVar14;
+      pcVar14 = pcVar14 + 1;
+      (&sheetPath)[(uint)(iVar8 + 0x7ffe2b2a + iVar3)] = cVar15;
+      cVar15 = *pcVar14;
+    } while (cVar15 != '\0');
+    lVar18 = 1;
+    do {
+      lVar12 = lVar18;
+      lVar18 = lVar12 + 1;
+    } while ((&DAT_18001d4d6)[lVar12] != '\0');
+    cVar15 = 'M';
+    (&sheetPath)[(uint)(iVar8 + (int)lVar12)] = 0;
+    pcVar14 = "MXFlex_B17.pin";
+    do {
+      iVar3 = (int)pcVar14;
+      pcVar14 = pcVar14 + 1;
+      (&profilePath)[(uint)(iVar8 + 0x7ffe2b1b + iVar3)] = cVar15;
+      cVar15 = *pcVar14;
+    } while (cVar15 != '\0');
+    lVar18 = 1;
+    do {
+      lVar12 = lVar18;
+      lVar18 = lVar12 + 1;
+    } while ("MXFlex_B17.pin"[lVar12] != '\0');
+    cVar15 = 'M';
+    pcVar14 = "MXFlex.ini";
+    (&profilePath)[(uint)(iVar8 + (int)lVar12)] = 0;
+    do {
+      pcVar14 = pcVar14 + 1;
+      uVar10 = (ulonglong)((int)uVar9 + 1);
+      local_478[uVar9] = cVar15;
+      cVar15 = *pcVar14;
+      uVar9 = uVar10;
+    } while (cVar15 != '\0');
+    local_478[uVar10] = '\0';
+    UVar7 = GetPrivateProfileIntA("Controls","Modifier1",0x11,local_478);
+    _modifiers = CONCAT44(DAT_18001904c,UVar7);
+    UVar7 = GetPrivateProfileIntA("Controls","Modifier2",0,local_478);
+    uVar9 = _modifiers;
+    _modifiers = CONCAT44(UVar7,modifiers);
+    if (((((uVar9 & 0xffffffef) == 0) || (modifiers - 0x11 < 2)) ||
+        (bVar16 = false, modifiers - 0xa0 < 6)) &&
+       (((UVar7 - 0x10 < 3 || (UVar7 == 0)) || (bVar16 = false, UVar7 - 0xa0 < 6)))) {
+      bVar16 = UVar7 != modifiers || modifiers == 0;
+    }
+    lVar18 = 0;
+    pUVar17 = &hotkeys;
+    do {
+      while( true ) {
+        UVar7 = GetPrivateProfileIntA
+                          ("Controls",(&PTR_s_Filter_18001b000)[lVar18],(&defaultHotkeys)[lVar18],
+                           local_478);
+        *pUVar17 = UVar7;
+        if (UVar7 < 0x3a) {
+          bVar4 = (bool)((0x3ff601e00000000U >> ((ulonglong)UVar7 & 0x3f) & 1) != 0 & bVar16);
+          bVar16 = false;
+          if (0x20 < UVar7) {
+            bVar16 = bVar4;
+          }
+        }
+        else if (UVar7 < 0x5b) {
+          bVar16 = (bool)(bVar16 & 0x40 < UVar7);
+        }
+        else {
+          bVar16 = (bool)(bVar16 & UVar7 - 0x60 < 0x1c);
+        }
+        pUVar5 = &hotkeys;
+        if (lVar18 != 0) break;
+        pUVar17 = pUVar17 + 1;
+        lVar18 = 1;
+      }
+      do {
+        pUVar11 = pUVar5;
+        bVar16 = (bool)(bVar16 & *pUVar11 != UVar7);
+        pUVar5 = pUVar11 + 1;
+      } while (pUVar11 + 1 != pUVar17);
+      lVar18 = lVar18 + 1;
+      pUVar17 = pUVar11 + 2;
+    } while (lVar18 != 8);
+    if (!bVar16) {
+      _modifiers = 0x11;
+      _hotkeys = _DAT_180023040;
+      uRam0000000180019068 = _UNK_180023048;
+      _DAT_180019070 = _DAT_180023050;
+      uRam0000000180019078 = _UNK_180023058;
+      logLine("Invalid or duplicate key codes in MXFlex.ini; using default Ctrl+number-row 1-8.");
+    }
+    UVar7 = GetPrivateProfileIntA("Controls","AutoSweep",0,local_478);
+    autoSweepSetting = (uint)(UVar7 == 1);
+    logNum("Auto sweep enabled on capture: ",UVar7 == 1);
+    UVar7 = GetPrivateProfileIntA("Controls","EnableHotkeys",0,local_478);
+    enableKeys = (uint)(UVar7 == 1);
+    UVar7 = GetPrivateProfileIntA("Controls","ShapeFallback",0,local_478);
+    shapeFallback = (uint)(UVar7 == 1);
+    logNum("Keyboard controls enabled=",(longlong)(int)enableKeys);
+    UVar7 = GetPrivateProfileIntA("Controls","Include32Bit",0,local_478);
+    include32 = (uint)(UVar7 == 1);
+    UVar7 = GetPrivateProfileIntA("Controls","AutoOutline",1,local_478);
+    outlineEnabled = (uint)(UVar7 == 1);
+    UVar7 = GetPrivateProfileIntA("Controls","AutoGeometry",1,local_478);
+    autoGeometry = (uint)(UVar7 == 1);
+    UVar7 = GetPrivateProfileIntA("Controls","StartupCheck",1,local_478);
+    autoTest = (uint)(UVar7 == 1);
+    UVar7 = GetPrivateProfileIntA("Controls","WriteGallery",1,local_478);
+    writeGallery = (uint)(UVar7 == 1);
+    UVar7 = GetPrivateProfileIntA("Controls","TestMM",0x37,local_478);
+    fVar22 = DAT_18002202c;
+    fVar19 = (float)UVar7;
+    if (fVar19 < DAT_180022188) {
+      _demoMM = 5;
+    }
+    else {
+      _demoMM = (int)(float)(~-(uint)(DAT_18002202c < fVar19) & (uint)fVar19 |
+                            (uint)DAT_18002202c & -(uint)(DAT_18002202c < fVar19));
+    }
+    UVar7 = GetPrivateProfileIntA("Controls","HumPercent",100,local_478);
+    fVar19 = DAT_1800221e4;
+    uVar6 = -(uint)(DAT_1800221e4 < (float)UVar7);
+    engineGain = (int)(float)(~uVar6 & (uint)(float)UVar7 | (uint)DAT_1800221e4 & uVar6);
+    UVar7 = GetPrivateProfileIntA("Controls","BumpPercent",0x82,local_478);
+    uVar6 = -(uint)(fVar19 < (float)UVar7);
+    _impactGain = (int)(float)(~uVar6 & (uint)(float)UVar7 | (uint)fVar19 & uVar6);
+    UVar7 = GetPrivateProfileIntA("Controls","LimitMM",0x23,local_478);
+    fVar20 = (float)UVar7;
+    _limitMM = 2;
+    if (DAT_180022038 <= fVar20) {
+      _limitMM = (int)(float)(~-(uint)(DAT_1800221e8 < fVar20) & (uint)fVar20 |
+                             (uint)DAT_1800221e8 & -(uint)(DAT_1800221e8 < fVar20));
+    }
+    UVar7 = GetPrivateProfileIntA("Controls","SteerPercent",100,local_478);
+    uVar6 = -(uint)(fVar19 < (float)UVar7);
+    steerPercent = (int)(float)(~uVar6 & (uint)(float)UVar7 | (uint)fVar19 & uVar6);
+    UVar7 = GetPrivateProfileIntA("Controls","SideLimitMM",0x18,local_478);
+    fVar20 = DAT_1800221ec;
+    fVar21 = (float)UVar7;
+    if (fVar21 < DAT_180022024) {
+      sideLimitMM = 1;
+    }
+    else {
+      sideLimitMM = (int)(float)(~-(uint)(DAT_1800221ec < fVar21) & (uint)fVar21 |
+                                (uint)DAT_1800221ec & -(uint)(DAT_1800221ec < fVar21));
+    }
+    UVar7 = GetPrivateProfileIntA("Controls","ReverseSteer",0,local_478);
+    steerReverse = (uint)(UVar7 == 1);
+    UVar7 = GetPrivateProfileIntA("Controls","IdleTenthsMM",0x1c,local_478);
+    uVar6 = -(uint)(fVar22 < (float)UVar7);
+    idleTenths = (int)(float)(~uVar6 & (uint)(float)UVar7 | (uint)fVar22 & uVar6);
+    fVar22 = (float)((idleTenths + 9) / 10);
+    UVar7 = GetPrivateProfileIntA("Controls","MaxHumMM",0xc,local_478);
+    fVar21 = (float)UVar7;
+    if (fVar22 <= fVar21) {
+      fVar22 = (float)(~-(uint)(DAT_1800221f0 < fVar21) & (uint)fVar21 |
+                      (uint)DAT_1800221f0 & -(uint)(DAT_1800221f0 < fVar21));
+    }
+    maxHumMM = (int)fVar22;
+    UVar7 = GetPrivateProfileIntA("Controls","SteerDeadDeg",8,local_478);
+    uVar6 = -(uint)(fVar20 < (float)UVar7);
+    steerDead = (int)(float)(~uVar6 & (uint)(float)UVar7 | (uint)fVar20 & uVar6);
+    UVar7 = GetPrivateProfileIntA("Controls","WhipVerticalPercent",100,local_478);
+    uVar6 = -(uint)(fVar19 < (float)UVar7);
+    liftPercent = (int)(float)(~uVar6 & (uint)(float)UVar7 | (uint)fVar19 & uVar6);
+    logNum("IdleTenthsMM=",(longlong)idleTenths);
+    logNum("MaxHumMM=",(longlong)maxHumMM);
+    logNum("SteerDeadDeg=",(longlong)steerDead);
+    logNum("WhipVerticalPercent=",(longlong)liftPercent);
+    logNum("SteerPercent=",(longlong)steerPercent);
+    logNum("SideLimitMM=",(longlong)sideLimitMM);
+    logNum("ReverseSteer=",(longlong)(int)steerReverse);
+    logNum("HumPercent=",(longlong)engineGain);
+    UVar7 = GetPrivateProfileIntA("Controls","Build",0,local_478);
+    pcVar14 = "Settings: B17 INI loaded.";
+    if ((UVar7 != 0x11) && (pcVar14 = "Settings: defaults for missing keys.", UVar7 - 0xf < 2)) {
+      pcVar14 = "Settings: compatible earlier INI loaded.";
+    }
+    logLine(pcVar14);
+    logNum("StartupCheck=",(longlong)(int)autoTest);
+    loadPin();
+    local_680 = 0;
+    local_68c = 0;
+    local_688 = 0;
+    iVar8 = readCommand_constprop_0(&local_680,&local_68c,&local_688);
+    if (iVar8 != 0) {
+      lastCommand = local_680;
+    }
+    lVar18 = 0;
+    logLine("Control panel mailbox ready; existing commands ignored at startup.");
+    logNum("Control modifier 1 VK=",(longlong)(int)modifiers);
+    logNum("Control modifier 2 VK=",(longlong)DAT_18001904c);
+    do {
+      pcVar14 = (&PTR_s_Filter_18001b000)[lVar18];
+      local_678[0] = '\0';
+      bVar16 = false;
+      local_684 = 0;
+      cVar15 = *pcVar14;
+      lVar12 = 1;
+      if (cVar15 == '\0') {
+LAB_180008da0:
+        lVar12 = 0;
+        pcVar14 = local_678;
+      }
+      else {
+        do {
+          lVar13 = lVar12;
+          if (lVar13 == 0x1eb) {
+            if (!bVar16) goto LAB_180008da0;
+            local_684 = 0x1ea;
+            pcVar14 = local_678 + 0x1ea;
+            lVar12 = 0x1ea;
+            goto LAB_180008c06;
+          }
+          local_678[lVar13 + -1] = cVar15;
+          bVar16 = true;
+          cVar15 = pcVar14[lVar13];
+          lVar12 = lVar13 + 1;
+        } while (cVar15 != '\0');
+        local_684 = (int)lVar13;
+        lVar12 = (longlong)local_684;
+        pcVar14 = local_678 + local_684;
+      }
+LAB_180008c06:
+      *pcVar14 = '\0';
+      bVar16 = false;
+      cVar15 = ' ';
+      lVar13 = lVar12;
+      do {
+        iVar8 = (int)lVar13;
+        if (0x1e9 < iVar8) {
+          if (bVar16) {
+            pcVar14 = local_678 + iVar8;
+            local_684 = iVar8;
+          }
+          goto LAB_180008c75;
+        }
+        local_678[lVar13] = cVar15;
+        cVar15 = (&DAT_18001d6d3)[lVar13 - lVar12];
+        lVar13 = lVar13 + 1;
+        bVar16 = true;
+      } while (cVar15 != '\0');
+      local_684 = iVar8 + 1;
+      pcVar14 = local_678 + local_684;
+LAB_180008c75:
+      *pcVar14 = '\0';
+      piVar1 = &hotkeys + lVar18;
+      lVar18 = lVar18 + 1;
+      numAppend(local_678,&local_684,(longlong)*piVar1);
+      logLine(local_678);
+    } while (lVar18 != 8);
+  }
+  return;
+code_r0x000180008cd4:
+  uVar9 = (ulonglong)uVar6;
+  if (uVar6 == 0) goto LAB_18000829a;
+  goto LAB_180008cde;
+}
+
+
+(exit 0)

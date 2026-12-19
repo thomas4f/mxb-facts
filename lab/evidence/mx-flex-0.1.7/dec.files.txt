@@ -1,0 +1,468 @@
+$ for f in readCommand.constprop.0 writeLocal loadPin applyAction; do awk -v n="$f" '/^\/\/ ==== /{p=($3==n)} p' $W/dec.c; done
+// ==== readCommand.constprop.0 @ 180005de0
+
+undefined8 readCommand_constprop_0(longlong *param_1,int *param_2,undefined4 *param_3)
+
+{
+  byte *pbVar1;
+  BOOL BVar2;
+  int iVar3;
+  HANDLE hFile;
+  ulonglong uVar4;
+  undefined8 uVar5;
+  DWORD local_d4;
+  byte *local_d0;
+  longlong local_c8;
+  undefined8 local_c0;
+  byte local_b8 [5];
+  byte abStack_b3 [123];
+  
+  if (commandPath == '\0') {
+    return 0;
+  }
+  hFile = CreateFileA(&commandPath,0x80000000,7,(LPSECURITY_ATTRIBUTES)0x0,3,0x80,(HANDLE)0x0);
+  if ((longlong)hFile - 1U < 0xfffffffffffffffe) {
+    local_d4 = 0;
+    BVar2 = ReadFile(hFile,local_b8,0x80,&local_d4,(LPOVERLAPPED)0x0);
+    CloseHandle(hFile);
+    if (((BVar2 != 0) && (uVar4 = (ulonglong)local_d4, local_d4 - 6 < 0x7a)) &&
+       (local_b8[local_d4 - 1] == 10)) {
+      pbVar1 = local_b8 + uVar4;
+      local_c8 = 0;
+      local_c0 = 0;
+      local_d0 = local_b8;
+      iVar3 = parseNumber(&local_d0,pbVar1,param_1);
+      if (((((iVar3 != 0) && (pbVar1 != local_d0)) && ((*local_d0 == 0x20 || (*local_d0 == 9)))) &&
+          ((iVar3 = parseNumber(&local_d0,pbVar1,&local_c8), iVar3 != 0 && (pbVar1 != local_d0))))
+         && ((*local_d0 == 0x20 || *local_d0 == 9 &&
+             (uVar5 = parseNumber(&local_d0,pbVar1,&local_c0), (int)uVar5 != 0)))) {
+        if (local_d0 < pbVar1) {
+          do {
+            if ((0x20 < *local_d0) || ((0x100002200U >> ((ulonglong)*local_d0 & 0x3f) & 1) == 0))
+            break;
+            local_d0 = local_d0 + 1;
+          } while (pbVar1 != local_d0);
+        }
+        if ((((local_d0 == local_b8 + (uVar4 - 1)) && (*local_d0 == 10)) && (*param_1 != 0)) &&
+           ((local_c8 - 1U < 0x13 && (local_c0 < 0x301)))) {
+          *param_2 = (int)local_c8 + -1;
+          *param_3 = (int)local_c0;
+          return uVar5;
+        }
+      }
+    }
+  }
+  return 0;
+}
+
+
+// ==== writeLocal @ 1800052e0
+
+bool writeLocal(LPCSTR param_1,LPCVOID param_2,DWORD param_3)
+
+{
+  BOOL BVar1;
+  HANDLE hFile;
+  DWORD local_1c;
+  
+  if (*param_1 == '\0') {
+    return false;
+  }
+  hFile = CreateFileA(param_1,0x40000000,3,(LPSECURITY_ATTRIBUTES)0x0,2,0x80,(HANDLE)0x0);
+  if ((longlong)hFile - 1U < 0xfffffffffffffffe) {
+    local_1c = 0;
+    BVar1 = WriteFile(hFile,param_2,param_3,&local_1c,(LPOVERLAPPED)0x0);
+    CloseHandle(hFile);
+    if (BVar1 != 0) {
+      return local_1c == param_3;
+    }
+  }
+  return false;
+}
+
+
+// ==== loadPin @ 180005420
+
+void loadPin(void)
+
+{
+  BOOL BVar1;
+  HANDLE hFile;
+  longlong lVar2;
+  int *piVar3;
+  int *piVar4;
+  DWORD local_4c;
+  int local_48 [5];
+  uint local_34;
+  uint local_30;
+  
+  saved = 0;
+  if (profilePath == '\0') {
+    return;
+  }
+  hFile = CreateFileA(&profilePath,0x80000000,7,(LPSECURITY_ATTRIBUTES)0x0,3,0x80,(HANDLE)0x0);
+  if ((longlong)hFile - 1U < 0xfffffffffffffffe) {
+    local_4c = 0;
+    BVar1 = ReadFile(hFile,local_48,0x24,&local_4c,(LPOVERLAPPED)0x0);
+    CloseHandle(hFile);
+    if ((((BVar1 != 0) && (local_4c == 0x24)) && (local_48[0] == 0x3846584d)) &&
+       (((local_34 < 6 && (local_30 < 2)) && ((uint)local_48[3] < 0x10001)))) {
+      piVar3 = local_48;
+      piVar4 = &saved;
+      for (lVar2 = 9; lVar2 != 0; lVar2 = lVar2 + -1) {
+        *piVar4 = *piVar3;
+        piVar3 = piVar3 + 1;
+        piVar4 = piVar4 + 1;
+      }
+      logLine("Saved part signature loaded.");
+    }
+  }
+  return;
+}
+
+
+// ==== applyAction @ 18000c350
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+void applyAction(uint param_1,int param_2)
+
+{
+  undefined1 auVar1 [16];
+  int iVar2;
+  undefined1 *puVar3;
+  longlong lVar4;
+  longlong lVar5;
+  char *pcVar6;
+  longlong lVar7;
+  char cVar8;
+  longlong lVar9;
+  ulonglong uVar10;
+  bool bVar11;
+  undefined4 local_21c;
+  undefined1 local_218 [4];
+  undefined4 uStack_214;
+  undefined8 uStack_210;
+  undefined1 local_208 [16];
+  undefined4 local_1f8;
+  undefined1 local_2e [30];
+  
+  rescanBudget = 0;
+  if (frozen == 0) {
+    if (param_1 == 9) {
+LAB_18000c5b2:
+      autoDone = 1;
+      if (sweepActive != 0) {
+        sweepPhase = 0;
+        sweepActive = 0;
+        sweepDue = 0;
+        preview = 0;
+        clearSelection();
+        logLine("Sweep stopped; normal drawing restored.");
+      }
+      preview = 0;
+      clearSelection();
+      logLine("Normal drawing restored.");
+      return;
+    }
+    if (param_1 == 0x12) goto LAB_18000c5e8;
+    if (param_1 == 8) goto LAB_18000c770;
+    if (param_1 == 10) {
+LAB_18000c638:
+      if (sweepActive != 0) {
+        sweepPhase = 0;
+        sweepActive = 0;
+        sweepDue = 0;
+        preview = 0;
+        local_21c = param_2;
+        clearSelection();
+        logLine("Sweep stopped; normal drawing restored.");
+        param_2 = local_21c;
+      }
+      if (param_2 < 1) {
+        return;
+      }
+      if (frozen == 0) {
+        return;
+      }
+      if (candidateCount < param_2) {
+        return;
+      }
+      activePart = -1;
+      selected = param_2 + -1;
+      motionMode = 0;
+      preview = 0;
+LAB_18000c689:
+      clearSelection();
+      candidateLog("Selected ",selected);
+      return;
+    }
+    if (param_1 == 0xb) {
+      rescanBudget = 0;
+      return;
+    }
+  }
+  else {
+    autoDone = 1;
+    if (param_1 == 0x12) {
+LAB_18000c5e8:
+      if (sweepActive != 0) {
+        sweepPhase = 0;
+        sweepActive = 0;
+        sweepDue = 0;
+        preview = 0;
+        clearSelection();
+        logLine("Sweep stopped; normal drawing restored.");
+      }
+      if (profileID < 0) {
+        if (((inRun == 0) || (frozen == 0)) || (iVar2 = DAT_18001900c, DAT_18001900c < 0))
+        goto LAB_18000c61c;
+      }
+      else if ((inRun == 0) || (iVar2 = profileID, frozen == 0)) {
+LAB_18000c61c:
+        logLine("No fender match. Scan again on the same bike.");
+        return;
+      }
+      pickPart(iVar2,0);
+      timedProof = 0;
+      return;
+    }
+    if (param_1 == 8) {
+LAB_18000c770:
+      startSweep();
+      return;
+    }
+    if (param_1 == 9) goto LAB_18000c5b2;
+    if (param_1 == 10) goto LAB_18000c638;
+    if (param_1 == 0xb) {
+      if (sweepActive != 0) {
+        sweepPhase = 0;
+        sweepActive = 0;
+        sweepDue = 0;
+        preview = 0;
+        clearSelection();
+        logLine("Sweep stopped; normal drawing restored.");
+      }
+      preview = 2;
+      goto LAB_18000c689;
+    }
+  }
+  if (5 < param_1 - 0xc) {
+    if (7 < param_1) {
+      rescanBudget = 0;
+      return;
+    }
+    if (sweepActive != 0) {
+      sweepPhase = 0;
+      sweepActive = 0;
+      sweepDue = 0;
+      preview = 0;
+      clearSelection();
+      logLine("Sweep stopped; normal drawing restored.");
+    }
+    auVar1[0xf] = 0;
+    auVar1._0_15_ = stack0xfffffffffffffde9;
+    _local_218 = auVar1 << 8;
+    lVar7 = 1;
+    cVar8 = 'C';
+    do {
+      local_218[lVar7 + -1] = cVar8;
+      cVar8 = "Control: "[lVar7];
+      if (cVar8 == '\0') {
+        iVar2 = (int)lVar7;
+        lVar9 = (longlong)iVar2;
+        lVar7 = (longlong)iVar2;
+        goto LAB_18000c4ab;
+      }
+      lVar7 = lVar7 + 1;
+    } while (lVar7 != 0x1eb);
+    iVar2 = 0x1ea;
+    lVar9 = 0x1ea;
+    lVar7 = 0x1ea;
+LAB_18000c4ab:
+    pcVar6 = (&PTR_s_Filter_18001b000)[(int)param_1];
+    puVar3 = local_218 + lVar7;
+    *puVar3 = 0;
+    cVar8 = *pcVar6;
+    if (cVar8 != '\0') {
+      lVar4 = (longlong)((int)lVar9 + 1);
+      lVar7 = lVar4;
+      do {
+        lVar5 = lVar7;
+        if ((ulonglong)(0x1ea - iVar2) + lVar4 == lVar5) {
+          puVar3 = local_2e;
+          goto LAB_18000c526;
+        }
+        local_218[lVar5 + -1] = cVar8;
+        cVar8 = pcVar6[lVar5 + 1 + (-1 - lVar9)];
+        lVar7 = lVar5 + 1;
+      } while (cVar8 != '\0');
+      puVar3 = local_218 + (int)lVar5;
+    }
+LAB_18000c526:
+    *puVar3 = 0;
+    logLine(local_218);
+    if (param_1 == 0) {
+      keyCaptureRequest = 1;
+      bVar11 = bikeFilter == 0;
+      bikeFilter = (uint)bVar11;
+      logNum("Bike-focused filter: ",bVar11);
+      return;
+    }
+    if (param_1 == 1) {
+      keyCaptureRequest = 1;
+      return;
+    }
+    if (frozen == 0) {
+      return;
+    }
+    if (((inRun == 0) || (-1 < activePart)) ||
+       ((sweepActive != 0 || shapeFallback != 0 || (1 < param_1 - 4)))) {
+      if (param_1 == 2) {
+        selectDelta(1);
+        return;
+      }
+      if (param_1 == 3) {
+        selectDelta(0xffffffff);
+        return;
+      }
+      if (param_1 == 4) {
+        clearSelection();
+        bVar11 = preview != 1;
+        hiddenHits = 0;
+        preview = (uint)bVar11;
+        logNum("Hide preview: ",bVar11);
+        candidateLog("Selected ",selected);
+        return;
+      }
+      if (param_1 != 5) {
+        if (param_1 == 6) {
+          readbackDone = 0;
+          uVar10 = (ulonglong)(flip == 0);
+          flip = (uint)(flip == 0);
+          if (profileOn != 0) {
+            clearSelection();
+            uVar10 = (ulonglong)(int)flip;
+          }
+          logNum("Anchor flipped: ",uVar10);
+          return;
+        }
+        if (profileOn == 0) {
+          axis = (axis + 1) % 3;
+          if (axis == 0) {
+            swapFlex = (uint)(swapFlex == 0);
+          }
+          _waveStart = GetTickCount64();
+          readbackDone = 0;
+          logNum("Swap bend axes=",(longlong)(int)swapFlex);
+          logNum("Longitudinal axis (0=X,1=Y,2=Z): ",(longlong)axis);
+          return;
+        }
+        logLine("Fender axis locked to local profile. Use Flip end to reverse.");
+        return;
+      }
+      motionMode = 0;
+      preview = (uint)(preview != 2) * 2;
+      clearSelection();
+      logNum("Flex preview: ",preview == 2);
+      candidateLog("Selected ",selected);
+      return;
+    }
+LAB_18000c590:
+    logLine("Pick a part before starting motion.");
+    return;
+  }
+  if (sweepActive != 0) {
+    sweepPhase = 0;
+    sweepActive = 0;
+    sweepDue = 0;
+    preview = 0;
+    local_21c = param_2;
+    clearSelection();
+    logLine("Sweep stopped; normal drawing restored.");
+    param_2 = local_21c;
+  }
+  uVar10 = (ulonglong)(param_2 - 1);
+  if (param_1 != 0xc) {
+    if (param_1 - 0xd < 2) {
+      if ((frozen != 0) && (-1 < activePart)) {
+        preview = 2;
+        enginePhase = 0;
+        motionMode = (uint)(param_1 == 0xd);
+        smoothedRPM = 0;
+        _previousFork = 0;
+        tipVel = 0;
+        tipPos = 0;
+        motionTick = 0;
+        clearSelection(uVar10);
+        pcVar6 = "Mode: Tip test";
+        if (motionMode != 0) {
+          pcVar6 = "Mode: Ride";
+        }
+        logLine(pcVar6);
+        return;
+      }
+      goto LAB_18000c590;
+    }
+    if (param_1 == 0xf) {
+      if (((-1 < activePart) && (activePart < partCount)) && (frozen != 0)) {
+        lVar7 = (longlong)selected;
+        lVar9 = (longlong)(int)(&partOrder)[activePart];
+        uStack_214 = (&DAT_1826d93b8)[lVar9 * 0x1d];
+        local_218 = (undefined1  [4])0x3846584d;
+        local_208._4_4_ = swapFlex * 3 + axis;
+        local_208._0_4_ = (&DAT_1826d9368)[lVar9 * 0x1d];
+        local_208._8_4_ = flip;
+        uStack_210._0_4_ = (&DAT_18363448c)[lVar7 * 0x1e];
+        local_208._12_4_ = (int)(&DAT_1836344f0)[lVar7 * 0xf];
+        local_1f8 = (&DAT_183634488)[lVar7 * 0x1e];
+        uStack_210._4_4_ = (&DAT_1826d9364)[lVar9 * 0x1d] + 1;
+        iVar2 = writeLocal(&profilePath,local_218,0x24);
+        if (iVar2 == 0) {
+          logLine("Could not save part signature.");
+          return;
+        }
+        _saved = _local_218;
+        _DAT_1801f7a28 = uStack_210;
+        DAT_1801f7a40 = local_1f8;
+        _DAT_1801f7a30 = local_208._0_8_;
+        _DAT_1801f7a38 = local_208._8_8_;
+        logLine("Saved part for automatic ride mode.");
+        motionMode = 1;
+        preview = 2;
+        clearSelection();
+        enginePhase = 0;
+        smoothedRPM = 0;
+        _previousFork = 0;
+        tipVel = 0;
+        tipPos = 0;
+        motionTick = 0;
+        logLine("Mode: Ride");
+        return;
+      }
+      logLine("Pick a part from the gallery before saving.");
+      return;
+    }
+    if (param_1 == 0x10) {
+      local_1f8 = 0;
+      _local_218 = (undefined1  [16])0x0;
+      local_208 = (undefined1  [16])0x0;
+      iVar2 = writeLocal(&profilePath,local_218,0x24);
+      if (iVar2 == 0) {
+        return;
+      }
+      _saved = _saved & 0xffffffff00000000;
+      logLine("Saved part cleared.");
+      return;
+    }
+    if (partCount == 0) {
+      return;
+    }
+    uVar10 = (longlong)(activePart + 1) % (longlong)partCount & 0xffffffff;
+  }
+  pickPart(uVar10,0);
+  return;
+}
+
+
+(exit 0)

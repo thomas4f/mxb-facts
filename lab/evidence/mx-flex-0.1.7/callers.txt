@@ -1,0 +1,51 @@
+$ for i in VirtualProtect VirtualQuery CreateFileA WriteFile ReadFile GetAsyncKeyState GetForegroundWindow GetModuleHandleA GetModuleHandleExA GetModuleFileNameA GetProcAddress wglGetProcAddress glVertexPointer glGetPointerv; do echo "== $i"; objdump -d MXFlex64.dlo | awk -v i="<$i>" '/^[0-9a-f]+ <.*>:$/{fn=$2} index($0, "call") && index($0, i){print fn}' | sort | uniq -c; done
+== VirtualProtect
+      2 <swapSlot>:
+== VirtualQuery
+      2 <driverAddress>:
+      1 <executableAddress>:
+      1 <pointerLog>:
+      1 <rangeReadable>:
+      2 <scanGame>:
+      1 <swapSlot>:
+== CreateFileA
+      1 <loadPin>:
+      1 <openLog>:
+      1 <readCommand.constprop.0>:
+      1 <writeLocal>:
+== WriteFile
+      2 <EventDeinit>:
+      2 <RunDeinit>:
+      2 <logLine>:
+      1 <writeLocal>:
+== ReadFile
+      1 <loadPin>:
+      1 <readCommand.constprop.0>:
+== GetAsyncKeyState
+      3 <handleKeys>:
+== GetForegroundWindow
+      1 <handleKeys>:
+== GetModuleHandleA
+      1 <Startup>:
+      1 <captureStart>:
+      1 <glProc>:
+      2 <install>:
+      1 <scanGame>:
+== GetModuleHandleExA
+      1 <driverAddress>:
+      1 <pointerLog>:
+== GetModuleFileNameA
+      1 <driverAddress>:
+      1 <openLog>:
+      1 <pointerLog>:
+== GetProcAddress
+      1 <glProc>:
+      4 <install>:
+== wglGetProcAddress
+      2 <glProc>:
+== glVertexPointer
+      1 <afterDraw>:
+      3 <beforeDraw.constprop.0>:
+== glGetPointerv
+      2 <beforeDraw.constprop.0>:
+(exit 0)

@@ -1,0 +1,125 @@
+$ for f in README.txt plugins/MXFlex.ini; do echo "==== $f"; tr -d '\r' < "$f"; done
+==== README.txt
+MX FLEX 0.1.7
+Front fender vibration for MX Bikes | Windows x64 | Offline Testing
+
+MX Flex adds a gentle hum at idle that grows with engine RPM. Bumps
+move the tip vertically. Fast, wide handlebar movements add a sideways
+shake and a short vertical kick. Small corrections add no steering flex.
+The effect is visual and leaves bike physics and model files unchanged.
+
+AUTOMATIC INSTALL
+
+1. Close MX Bikes. Extract the whole ZIP outside the game folder.
+2. Open MX Flex 0.1.7 and double-click Install MX Flex.cmd.
+3. Check the game folder shown and press Y to install. Press N to choose
+   another folder, or C to cancel. If Steam detection misses your game,
+   right-click MX Bikes in Steam, choose Manage > Browse local files
+   and paste the folder path into the installer.
+4. Wait for "MX Flex 0.1.7 installed and verified."
+
+The installer checks the copied files, preserves an existing MXFlex.ini
+and backs up previous MX Flex files in the game folder. You can also
+drag mxbikes.exe onto the installer. Graphics Overhaul can stay installed.
+
+MANUAL INSTALL
+
+With the game closed, open the folder containing mxbikes.exe. Back up
+any old MX Flex files outside plugins. Copy MXFlex64.dlo and MXFlex.ini
+from the supplied plugins folder directly into the game's plugins folder.
+Keep your existing INI if you want to retain your settings. Use one copy
+of MXFlex64.dlo. Avoid creating a second plugins folder inside the first.
+
+FIRST RIDE
+
+Enter offline Testing with the front fender visible. Allow up to 15 seconds
+for detection. Ride starts automatically. No hotkeys or panel are required.
+The plugin cannot detect online play. Use it only in offline Testing.
+
+Version 0.1.7 uses build B17. A freshly updated plugins\MXFlex_B17.log
+confirms it loaded. Detection depends on the bike's mesh and camera view.
+Some custom models may be skipped or identified incorrectly.
+
+ADJUSTMENTS
+
+Close MX Bikes before editing the installed plugins\MXFlex.ini. Restart
+the game to apply changes. Keep Build=17 in the supplied file.
+
+  IdleTenthsMM=28          2.8 mm of peak movement at idle
+  MaxHumMM=12              Peak engine movement at high RPM in mm
+  HumPercent=100           Overall engine vibration strength
+  BumpPercent=130          Response to suspension movement
+  SteerDeadDeg=8           Ignore steering changes up to 8 degrees
+  SteerPercent=100         Overall steering response
+  WhipVerticalPercent=100  Vertical kick during large bar movements
+  ReverseSteer=0           Change to 1 to reverse sideways motion
+
+IF THE FENDER STAYS STILL
+
+Check the log date and make sure there is only one MX Flex DLO. Re-enter
+Testing with the fender in view. To see an exaggerated motion check, set
+StartupCheck=1 and restart. Set it back to 0 for normal automatic Ride.
+A successful scan on one bike does not guarantee support for every model.
+
+REMOVE OR RESTORE
+
+Close the game. Move MXFlex64.dlo and MXFlex.ini out of plugins.
+To roll back, restore the earlier files from the MXFlex-backup folder
+printed by the installer. MXFlex_B17.log and MXFlex_B17.bmp are optional
+diagnostic files and can be removed while the game is closed.
+==== plugins/MXFlex.ini
+; MX Flex B17 | Offline Testing
+; Automatic fender profile and panel controls require no hotkeys.
+; Close MX Bikes before editing.
+[Controls]
+Build=17
+; Estimate new bike layouts when no original signature matches.
+AutoGeometry=1
+; Check standalone fenders when the clamps are drawn separately.
+AutoOutline=1
+; Optional broader scan if the fender is missing from the gallery.
+Include32Bit=0
+; 1 = automatic 8 second demo followed by Ride. 0 = start in Ride.
+StartupCheck=0
+; Deliberately visible demo. Millimetres of peak deflection, 5 to 80.
+TestMM=55
+; Ride gains in percent, 0 to 300. Ride limit is 2 to 60 mm.
+; Engine peak travel. 28 tenths = 2.8 mm at idle. Full travel at 14000 RPM.
+IdleTenthsMM=28
+MaxHumMM=12
+; HumPercent scales the entire engine curve.
+HumPercent=100
+BumpPercent=130
+LimitMM=35
+
+; Ignore changes up to this many degrees over 160 ms (0 to 30).
+SteerDeadDeg=8
+; SteerPercent controls both steering axes. WhipVerticalPercent fine-tunes
+; just the vertical kick. 0 disables that input and 300 is the maximum.
+WhipVerticalPercent=100
+; 100 = medium, 140 = stronger, 0 = off. Side limit accepts 1 to 30 mm.
+SteerPercent=100
+SideLimitMM=24
+; Set to 1 if the tip leads instead of lagging during a turn.
+ReverseSteer=0
+
+; Keep the old shape guess and whole-draw sequence off.
+ShapeFallback=0
+AutoSweep=0
+WriteGallery=1
+
+; No keys are monitored unless you set EnableHotkeys=1.
+; Windows virtual key codes in decimal. 17 = Ctrl, 16 = Shift, 18 = Alt.
+; 49 to 56 are the top row numbers 1 to 8.
+EnableHotkeys=0
+Modifier1=17
+Modifier2=0
+Filter=49
+Capture=50
+Next=51
+Previous=52
+Hide=53
+Flex=54
+Flip=55
+Axis=56
+(exit 0)

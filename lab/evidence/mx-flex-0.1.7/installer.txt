@@ -1,0 +1,113 @@
+$ tr -d '\r' < 'Install MX Flex.cmd'
+@echo off
+setlocal EnableExtensions DisableDelayedExpansion
+title MX Flex 0.1.7 - Installer
+echo.
+echo   MX Flex 0.1.7    /    MX Bikes for Windows x64
+echo.
+set "src=%~dp0plugins"
+if not exist "%src%\MXFlex64.dlo" goto incomplete
+if not exist "%src%\MXFlex.ini" goto incomplete
+tasklist.exe /FI "IMAGENAME eq mxbikes.exe" /NH 2>nul | findstr.exe /I /B /C:"mxbikes.exe" >nul
+if not errorlevel 1 goto busy
+set "root=%~1"
+if /I "%~nx1"=="mxbikes.exe" set "root=%~dp1"
+if defined root goto check
+set "steam="
+for /f "tokens=2,*" %%A in ('reg.exe query "HKCU\Software\Valve\Steam" /v SteamPath 2^>nul') do if /I "%%A"=="REG_SZ" set "steam=%%B"
+if not defined steam set "steam=%ProgramFiles(x86)%\Steam"
+set "steam=%steam:/=\%"
+set "lib=%steam%"
+call :library
+if not defined root if exist "%steam%\steamapps\libraryfolders.vdf" (
+ for /f "usebackq tokens=1,*" %%A in ("%steam%\steamapps\libraryfolders.vdf") do if /I "%%~A"=="path" (
+  set "lib=%%~B"
+  call :library
+ )
+)
+if defined root goto check
+echo Steam did not locate MX Bikes automatically.
+:manual
+echo In Steam, right-click MX Bikes and choose Manage, then Browse local files.
+set "root="
+set /p "root=Paste that folder here, or press Enter to cancel: "
+if not defined root exit /b 0
+set "root=%root:"=%"
+:check
+if not exist "%root%\mxbikes.exe" if exist "%root%\..\mxbikes.exe" set "root=%root%\.."
+if not exist "%root%\mxbikes.exe" (
+ echo No mxbikes.exe in that folder.
+ goto manual
+)
+for %%G in ("%root%") do set "root=%%~fG"
+set "dst=%root%\plugins"
+if /I "%src%"=="%dst%" goto same
+echo Game folder   "%root%"
+echo The installer keeps your settings and backs up existing MX Flex files.
+echo It leaves other plugins alone.
+choice.exe /C YNC /M "Install here? Y = install, N = choose folder, C = cancel"
+if errorlevel 3 exit /b 0
+if errorlevel 2 goto manual
+if not errorlevel 1 exit /b 1
+if not exist "%dst%\" mkdir "%dst%"
+if not exist "%dst%\" goto fail
+set "backup="
+if exist "%dst%\MXFlex64.dlo" goto backup
+if exist "%dst%\MXFlex.ini" goto backup
+goto install
+:backup
+set "backup=%root%\MXFlex-backup-%RANDOM%-%RANDOM%"
+if exist "%backup%\" goto fail
+mkdir "%backup%" || goto fail
+echo Backup        "%backup%"
+for %%F in (MXFlex64.dlo MXFlex.ini) do if exist "%dst%\%%F" (
+ copy /Y /B "%dst%\%%F" "%backup%\%%F" >nul || goto fail
+ fc.exe /B "%dst%\%%F" "%backup%\%%F" >nul || goto fail
+)
+:install
+set "addedIni="
+if not exist "%dst%\MXFlex.ini" (
+ set "addedIni=1"
+ copy /Y /B "%src%\MXFlex.ini" "%dst%\MXFlex.ini" >nul || goto undoIni
+ fc.exe /B "%src%\MXFlex.ini" "%dst%\MXFlex.ini" >nul || goto undoIni
+)
+copy /Y /B "%src%\MXFlex64.dlo" "%dst%\MXFlex64.dlo" >nul || goto restore
+fc.exe /B "%src%\MXFlex64.dlo" "%dst%\MXFlex64.dlo" >nul || goto restore
+echo.
+echo MX Flex 0.1.7 installed and verified.
+if not defined addedIni echo Existing MXFlex.ini preserved.
+for %%F in ("%dst%\*MXFlex*.dlo") do if /I not "%%~nxF"=="MXFlex64.dlo" echo WARNING - Move the extra copy "%%~fF" outside plugins before starting the game.
+echo Start offline Testing and keep the front fender visible for 15 seconds.
+echo The game writes MXFlex_B17.log when it loads this version.
+pause
+exit /b 0
+:library
+if defined root exit /b 0
+set "lib=%lib:\\=\%"
+if exist "%lib%\steamapps\common\MX Bikes\mxbikes.exe" set "root=%lib%\steamapps\common\MX Bikes"
+exit /b 0
+:restore
+if defined backup if exist "%backup%\MXFlex64.dlo" (
+ copy /Y /B "%backup%\MXFlex64.dlo" "%dst%\MXFlex64.dlo" >nul
+ fc.exe /B "%backup%\MXFlex64.dlo" "%dst%\MXFlex64.dlo" >nul || echo Restore the original DLO from the backup before starting the game.
+ goto undoIni
+)
+if exist "%dst%\MXFlex64.dlo" del /Q "%dst%\MXFlex64.dlo"
+:undoIni
+if defined addedIni if exist "%dst%\MXFlex.ini" del /Q "%dst%\MXFlex.ini"
+:fail
+echo Installation could not be verified. Check folder permissions and README.txt.
+if defined backup echo Your backup folder is "%backup%"
+goto stop
+:busy
+echo Close MX Bikes before installing, then run this installer again.
+goto stop
+:same
+echo The package is already inside the game folder. Extract it elsewhere before installing.
+goto stop
+:incomplete
+echo Extract the whole ZIP and keep the installer next to the plugins folder.
+:stop
+pause
+exit /b 1
+(exit 0)
