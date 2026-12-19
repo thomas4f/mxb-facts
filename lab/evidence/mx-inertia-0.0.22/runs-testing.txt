@@ -1,0 +1,66 @@
+$ cd "$RES" && for r in baseline-testing ride-testing ride-keys; do echo "== $r: steps"; grep -E 'relay:|to-track|key-|ride' "$r/host.log"; done; for r in ride-testing ride-keys; do echo "== files $r added, against the baseline"; diff <(sed -E 's/textures\/[0-9a-z]{8}$/textures\/<id>/' baseline-testing/files.diff | sort -u) <(sed -E 's/textures\/[0-9a-z]{8}$/textures\/<id>/' $r/files.diff | sort -u) | grep '^[<>]'; done; echo '== internet sockets, with the thread numbers left out: the same in all three'; for r in baseline-testing ride-testing ride-keys; do echo "-- $r"; sed -E 's/^[0-9]+ +//' $r/network.txt | sort | uniq -c; done; echo '== OpenGL calls by the module they return to'; for r in baseline-testing ride-testing; do echo "-- $r"; cat $r/relay.txt; done; echo '== the plugin loaded'; grep -i inertia ride-testing/loaded.txt ride-keys/loaded.txt
+== baseline-testing: steps
+relay: opengl32.glMatrixMode;opengl32.glLoadMatrixf;opengl32.glMultMatrixf;opengl32.glLoadIdentity;opengl32.glFrustum;opengl32.glOrtho;opengl32.wglGetProcAddress;opengl32.wglGetCurrentContext
+1797669240 to-track
+1797669273 key-F10
+1797669290 key-F10
+1797669333 ride
+== ride-testing: steps
+relay: opengl32.glMatrixMode;opengl32.glLoadMatrixf;opengl32.glMultMatrixf;opengl32.glLoadIdentity;opengl32.glFrustum;opengl32.glOrtho;opengl32.wglGetProcAddress;opengl32.wglGetCurrentContext
+1797669563 to-track
+1797669596 key-F10
+1797669613 key-F10
+1797669656 ride
+== ride-keys: steps
+1797669912 to-track
+1797669945 key-F10
+1797669962 key-F10
+1797670004 ride
+== files ride-testing added, against the baseline
+> > users/root/Documents/PiBoSo/MX Bikes/MXInertia.ini
+< > users/root/Documents/PiBoSo/MX Bikes/hrsshots/screen000.tga
+< > users/root/Documents/PiBoSo/MX Bikes/hrsshots/screen001.tga
+== files ride-keys added, against the baseline
+> > users/root/Documents/PiBoSo/MX Bikes/MXInertia.ini
+== internet sockets, with the thread numbers left out: the same in all three
+-- baseline-testing
+      3 connect(30, {sa_family=AF_INET, sin_port=htons(53), sin_addr=inet_addr("10.255.255.53")}, 16) = -1 ENETUNREACH (Network is unreachable)
+      3 connect(30, {sa_family=AF_INET, sin_port=htons(53), sin_addr=inet_addr("203.0.113.53")}, 16) = -1 ENETUNREACH (Network is unreachable)
+      2 socket(AF_INET, SOCK_DGRAM, IPPROTO_IP) = 32
+      6 socket(AF_INET, SOCK_DGRAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 30
+      1 socket(AF_INET6, SOCK_DGRAM, IPPROTO_UDP) = -1 EAFNOSUPPORT (Address family not supported by protocol)
+-- ride-testing
+      3 connect(30, {sa_family=AF_INET, sin_port=htons(53), sin_addr=inet_addr("10.255.255.53")}, 16) = -1 ENETUNREACH (Network is unreachable)
+      3 connect(30, {sa_family=AF_INET, sin_port=htons(53), sin_addr=inet_addr("203.0.113.53")}, 16) = -1 ENETUNREACH (Network is unreachable)
+      2 socket(AF_INET, SOCK_DGRAM, IPPROTO_IP) = 32
+      6 socket(AF_INET, SOCK_DGRAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 30
+      1 socket(AF_INET6, SOCK_DGRAM, IPPROTO_UDP) = -1 EAFNOSUPPORT (Address family not supported by protocol)
+-- ride-keys
+      3 connect(30, {sa_family=AF_INET, sin_port=htons(53), sin_addr=inet_addr("10.255.255.53")}, 16) = -1 ENETUNREACH (Network is unreachable)
+      3 connect(30, {sa_family=AF_INET, sin_port=htons(53), sin_addr=inet_addr("203.0.113.53")}, 16) = -1 ENETUNREACH (Network is unreachable)
+      2 socket(AF_INET, SOCK_DGRAM, IPPROTO_IP) = 32
+      6 socket(AF_INET, SOCK_DGRAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 30
+      1 socket(AF_INET6, SOCK_DGRAM, IPPROTO_UDP) = -1 EAFNOSUPPORT (Address family not supported by protocol)
+== OpenGL calls by the module they return to
+-- baseline-testing
+calls (function, the module its call returns to: count), from raw/wine.log.gz
+opengl32.glFrustum  mxbikes.exe: 1266
+opengl32.glLoadIdentity  mxbikes.exe: 53405
+opengl32.glLoadMatrixf  mxbikes.exe: 69619
+opengl32.glMatrixMode  mxbikes.exe: 122647
+opengl32.glMultMatrixf  mxbikes.exe: 2486
+opengl32.glOrtho  mxbikes.exe: 1220
+opengl32.wglGetProcAddress  mxbikes.exe: 62
+-- ride-testing
+calls (function, the module its call returns to: count), from raw/wine.log.gz
+opengl32.glFrustum  MXInertia.dlo: 492
+opengl32.glLoadIdentity  mxbikes.exe: 381782
+opengl32.glLoadMatrixf  mxbikes.exe: 26721
+opengl32.glMatrixMode  mxbikes.exe: 408358
+opengl32.glMultMatrixf  mxbikes.exe: 931
+opengl32.glOrtho  mxbikes.exe: 439
+opengl32.wglGetProcAddress  mxbikes.exe: 62
+== the plugin loaded
+ride-testing/loaded.txt:Loaded L"Z:\home\user\mxb-facts\lab\real-game\build\ride-testing\game\plugins\MXInertia.dlo"
+ride-keys/loaded.txt:Loaded L"Z:\home\user\mxb-facts\lab\real-game\build\ride-keys\game\plugins\MXInertia.dlo"
+(exit 0)
