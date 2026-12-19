@@ -1,6 +1,6 @@
 tool: MX Inertia
 version: 0.0.22
-asked: v9
+asked: v10
 summary: >-
   A closed-source MX Bikes plugin that adds breathing, effort and heartbeat sounds, a simulated heart rate and G-force display,
   and camera effects: a field of view that widens on big jumps, head inertia and optional motion blur. For the camera it swaps
@@ -35,7 +35,10 @@ header:
     Wine 11.23 in a bubblewrap sandbox with no network (`lab/sandbox.sh`), with Mesa's software OpenGL, not Windows on a real
     GPU: the bare MX Bikes demo (beta21g) as baseline, then a 90 s ride with the plugin copied into `plugins` by hand, as its
     README's manual install says, pressing F10 twice (`lab/real-game/`); then the plugin test host with the bystander
-    plugin, for 400 frames. The installer wasn't run. VirusTotal: hash lookups only, run by the VirusTotal lookup workflow on 9 Dec 2026 (P1); nothing uploaded.
+    plugin, for 400 frames. The installer wasn't run. Re-checked on 19 Dec 2026 in the game's testing mode, which the runs
+    use since 12 Dec: the bare demo and a 90 s ride with the plugin, both pressing F10 twice and with Wine's relay log of the
+    OpenGL functions the plugin swaps (which module each call returns to), and the ride again without that log
+    (`lab/evidence/mx-inertia-0.0.22/runs-testing.txt`). VirusTotal: hash lookups only, run by the VirusTotal lookup workflow on 9 Dec 2026 (P1); nothing uploaded.
 files:
   - name: 1796768479-mx-inertia.zip
     sha256: f0b37095eaf8bed9a0940b989931043518416bbbbdab421f3a9415f26b48e9a5
@@ -124,8 +127,9 @@ sections:
             Verdict: Matches
             Evidence: >-
               The plugin imports no file function beyond reading and writing its settings file
-              (`GetPrivateProfileIntA`, `WritePrivateProfileStringA`), and the ride added only `MXInertia.ini`
-              (`lab/evidence/mx-inertia-0.0.22/MXInertia.dlo.iat.txt`, `lab/evidence/mx-inertia-0.0.22/runs.txt`).
+              (`GetPrivateProfileIntA`, `WritePrivateProfileStringA`), and each ride added only `MXInertia.ini`
+              (`lab/evidence/mx-inertia-0.0.22/MXInertia.dlo.iat.txt`, `lab/evidence/mx-inertia-0.0.22/runs.txt`,
+              `lab/evidence/mx-inertia-0.0.22/runs-testing.txt`).
   - title: Limits of this analysis
     blocks:
       - limits:
@@ -141,12 +145,15 @@ sections:
               The installer wasn't run (it needs PowerShell and a Steam install); it was read line by line.
             questions: [P4, P7, P10]
           - text: >-
-              The ride was under Wine with software OpenGL (Mesa llvmpipe), offline, not Windows on a real GPU; whether its camera
-              effects showed wasn't judged from the screenshots; its heart rate and G-force displays drew on the track.
+              The rides were under Wine with software OpenGL (Mesa llvmpipe), offline, not Windows on a real GPU. In the
+              testing-mode rides the bike fell over in the pits and made no jump, so its jump field of view and head inertia
+              weren't seen; its heart rate and G-force displays drew on the track
+              (`lab/results/mx-inertia-0.0.22/ride-testing/shot_ride.png`).
             questions: [G2]
           - text: >-
               In the test host its pointer swap didn't happen (the host's import table stayed untouched after start-up and 400
-              frames), so the swap and its undo at shutdown were read from the code, not seen running.
+              frames). In the real game the relay log shows the swap for `glFrustum` only; the swap of the other functions and
+              the undo at shutdown were read from the code, not seen running.
             questions: [G2, G6]
 answers:
   P1:
@@ -176,7 +183,7 @@ answers:
     text: >-
       After you confirm, the installer replaces only `plugins\MXInertia.dlo`, moving an earlier copy to `MXInertia-backups`
       (`[IO.File]::Replace`), and deletes only its own temporary copy. The plugin writes only its own `MXInertia.ini`.
-    evidence: '`lab/evidence/mx-inertia-0.0.22/installer.txt`, `lab/evidence/mx-inertia-0.0.22/MXInertia.dlo.iat.txt`, `lab/evidence/mx-inertia-0.0.22/runs.txt`.'
+    evidence: '`lab/evidence/mx-inertia-0.0.22/installer.txt`, `lab/evidence/mx-inertia-0.0.22/MXInertia.dlo.iat.txt`, `lab/evidence/mx-inertia-0.0.22/runs.txt`, `lab/evidence/mx-inertia-0.0.22/runs-testing.txt`.'
   P5:
     verdict: 'No'
     mark: concern
@@ -202,7 +209,7 @@ answers:
     text: >-
       There is no uninstaller; the README says to delete `MXInertia.dlo`. Its `MXInertia.ini` and any `MXInertia-backups` folder
       stay. They are its own files; nothing in Windows is changed.
-    evidence: '`lab/evidence/mx-inertia-0.0.22/installer.txt`, `lab/evidence/mx-inertia-0.0.22/runs.txt`.'
+    evidence: '`lab/evidence/mx-inertia-0.0.22/installer.txt`, `lab/evidence/mx-inertia-0.0.22/runs.txt`, `lab/evidence/mx-inertia-0.0.22/runs-testing.txt`.'
   P9:
     verdict: 'No'
     mark: good
@@ -226,11 +233,12 @@ answers:
     verdict: 'No'
     mark: good
     text: >-
-      The plugin imports no network function and holds no web address; in the ride the only connections tried were the bare
+      The plugin imports no network function and holds no web address; in every ride the only connections tried were the bare
       demo's own DNS lookups.
     evidence: >-
       `lab/evidence/mx-inertia-0.0.22/imports-absent.txt`, `lab/evidence/mx-inertia-0.0.22/strings-urls.txt`;
-      `lab/results/mx-inertia-0.0.22/ride/network.txt` against `lab/results/mx-inertia-0.0.22/baseline/network.txt`.
+      `lab/results/mx-inertia-0.0.22/ride/network.txt` against `lab/results/mx-inertia-0.0.22/baseline/network.txt`,
+      `lab/evidence/mx-inertia-0.0.22/runs-testing.txt`.
   D2:
     verdict: 'No'
     mark: good
@@ -288,7 +296,7 @@ answers:
     verdict: 'No'
     mark: good
     text: The game loads it as a plugin from `plugins`; nothing injects code from another program.
-    evidence: '`lab/results/mx-inertia-0.0.22/ride/loaded.txt`, `lab/evidence/mx-inertia-0.0.22/imports-absent.txt`.'
+    evidence: '`lab/results/mx-inertia-0.0.22/ride/loaded.txt`, `lab/results/mx-inertia-0.0.22/ride-keys/loaded.txt`, `lab/evidence/mx-inertia-0.0.22/imports-absent.txt`.'
   G2:
     verdict: Partly
     mark: concern
@@ -297,12 +305,17 @@ answers:
       game's imports of `glMatrixMode`, `glLoadMatrixf`, `glMultMatrixf`, `glLoadIdentity`, `glFrustum`, `glOrtho`,
       `glGetIntegerv`, `glGetString`, `wglGetCurrentContext`, `wglGetProcAddress` and `GetProcAddress`, swaps the pointer for its
       own function, only when the slot still holds the real function's address; it leaves a slot that differs alone. On
-      shutdown it puts each pointer back, only where the slot still holds its own. It does so whatever its settings say.
+      shutdown it puts each pointer back, only where the slot still holds its own. It does so whatever its settings say. In
+      the real game, every `glFrustum` call the game made reached OpenGL from the plugin's code (492 calls), where in the bare
+      demo all 1266 came from the game itself; calls to the other functions still returned to the game, as they would through
+      a swapped pointer whose function jumps straight on to OpenGL, so for those the swap rests on the code.
     evidence: >-
       `lab/evidence/mx-inertia-0.0.22/MXInertia.dlo.180001bb0-180001bd0.txt`, `lab/evidence/mx-inertia-0.0.22/MXInertia.dlo.180008467-180008490.txt`,
       `lab/evidence/mx-inertia-0.0.22/MXInertia.dlo.180001c00-180001e5d.txt`, `lab/evidence/mx-inertia-0.0.22/hook-names.txt`,
       `lab/evidence/mx-inertia-0.0.22/MXInertia.dlo.18000eb77-18000ec40.txt` (the comparison at 0x18000ec03),
-      `lab/evidence/mx-inertia-0.0.22/MXInertia.dlo.180005cff-180005dad.txt`, `lab/evidence/mx-inertia-0.0.22/ini-defaults.txt`.
+      `lab/evidence/mx-inertia-0.0.22/MXInertia.dlo.180005cff-180005dad.txt`, `lab/evidence/mx-inertia-0.0.22/ini-defaults.txt`,
+      `lab/evidence/mx-inertia-0.0.22/runs-testing.txt` (from `lab/results/mx-inertia-0.0.22/ride-testing/relay.txt` and
+      `lab/results/mx-inertia-0.0.22/baseline-testing/relay.txt`).
   G3:
     verdict: Partly
     mark: concern
@@ -336,9 +349,10 @@ answers:
     mark: good
     text: >-
       It reads F10 and the mouse buttons with GetAsyncKeyState each frame, but acts on them only when the window in front
-      belongs to the game's process. It doesn't keep the game from seeing F10 either: in the ride each F10 press also made the
-      game save a screenshot (`hrsshots`); the ride added nothing else but `MXInertia.ini`.
-    evidence: '`lab/evidence/mx-inertia-0.0.22/MXInertia.dlo.180008790-180008850.txt`, `lab/evidence/mx-inertia-0.0.22/keys-callsites.txt`, `lab/evidence/mx-inertia-0.0.22/runs.txt`.'
+      belongs to the game's process. It doesn't keep the game from seeing F10 either: in both rides without the relay log each F10
+      press also made the game save a screenshot (`hrsshots`), as in the bare demo; the rides added nothing else but
+      `MXInertia.ini`.
+    evidence: '`lab/evidence/mx-inertia-0.0.22/MXInertia.dlo.180008790-180008850.txt`, `lab/evidence/mx-inertia-0.0.22/keys-callsites.txt`, `lab/evidence/mx-inertia-0.0.22/runs.txt`, `lab/evidence/mx-inertia-0.0.22/runs-testing.txt`.'
   G8:
     verdict: 'No'
     mark: good
@@ -373,7 +387,7 @@ answers:
     verdict: 'No'
     mark: good
     text: It saves no models or textures.
-    evidence: '`lab/evidence/mx-inertia-0.0.22/MXInertia.dlo.iat.txt`, `lab/evidence/mx-inertia-0.0.22/runs.txt`.'
+    evidence: '`lab/evidence/mx-inertia-0.0.22/MXInertia.dlo.iat.txt`, `lab/evidence/mx-inertia-0.0.22/runs.txt`, `lab/evidence/mx-inertia-0.0.22/runs-testing.txt`.'
   C3:
     verdict: 'No'
     mark: good
@@ -450,3 +464,11 @@ answers:
 history:
   - date: 9 Dec 2026
     change: First card, for 0.0.22.
+  - date: 19 Dec 2026
+    change: >-
+      C1 answered for rubric v10, which added Partly for protected content opened only in memory, from this card's
+      evidence: still No, Good. No score change.
+  - date: 19 Dec 2026
+    change: >-
+      Re-checked in the game's testing mode: G2 now also cites a run in which every glFrustum call the game made went through
+      the plugin; D1, G1 and G7 cite the new rides as well, with the same findings. No score change.

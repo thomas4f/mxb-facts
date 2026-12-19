@@ -1,0 +1,17 @@
+$ cd $SRC/probe/src && grep -nE '_wfopen|CreateDirectoryW|FindDir|MXGore_frame|MXGore_probe.log|MXGore.ini|SoundDir\(\) \{|DeleteFile|MoveFile|CopyFile' *.cpp *.inc | cut -c1-220
+probe.cpp:6:// Logs go to Documents\PiBoSo\MX Bikes\MXGore_probe.log and MXGore_frame_<n>.txt.
+probe.cpp:66:static std::wstring FindDir() {
+probe.cpp:69:    d += L"\\PiBoSo\\MX Bikes"; CreateDirectoryW(d.c_str(), nullptr);
+probe.cpp:75:    wchar_t p[MAX_PATH]; swprintf(p, MAX_PATH, L"%s\\MXGore_frame_%d.txt", g_dir.c_str(), idx);
+probe.cpp:78:    g_frameFile = _wfopen(p, L"w");
+probe.cpp:580:        g_t0 = Now(); g_dir = FindDir();
+probe.cpp:581:        std::wstring p = g_dir + L"\\MXGore_probe.log"; g_log = _wfopen(p.c_str(), L"w");
+probe.cpp:582:        g_iniPath = g_dir + L"\\MXGore.ini";
+gore_audio.inc:29:    FILE* f = _wfopen(path.c_str(), L"rb"); if (!f) return false;
+gore_audio.inc:89:static std::wstring SoundDir() { wchar_t p[MAX_PATH]; GetModuleFileNameW(g_module, p, MAX_PATH); std::wstring d = p; d = d.substr(0, d.find_last_of(L"\\/")); return d + L"\\mxgore_data\\sounds\\"; }
+gore_audio.inc:93:    std::wstring d = SoundDir(); CreateDirectoryW((d.substr(0, d.size() - 7)).c_str(), nullptr); CreateDirectoryW(d.c_str(), nullptr); CreateDirectoryW((d + L"fun").c_str(), nullptr);
+gore_audio.inc:94:    for (int k = 0; k < SND_COUNT; k++) { wchar_t n[32]; swprintf(n, 32, L"%S", kSndNames[k]); CreateDirectoryW((d + n).c_str(), nullptr); CreateDirectoryW((d + L"fun\\" + n).c_str(), nullptr); }
+gore_audio.inc:97:        FILE* f = _wfopen(rd.c_str(), L"wb");
+gore_engine.inc:9:// ---------------------------------------------------------------- settings (persisted in MXGore.ini)
+gore_engine.inc:32:    FILE* f = _wfopen(g_iniPath.c_str(), L"w"); if (!f) return;
+(exit 0)

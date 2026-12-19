@@ -1,5 +1,5 @@
 #!/bin/bash
-# usage: run.sh <game> <case> <card-slug> [--game-version <version>] [--ride <seconds>] [--key <second> <key>]... [--off <file>]... [--copy <file> <new file>]... [--root <file>]... [--mono] <plugin file or folder>...
+# usage: run.sh <game> <case> <card-slug> [--game-version <version>] [--ride <seconds>] [--key <second> <key>]... [--off <file>]... [--copy <file> <new file>]... [--root <file>]... [--mono] [--relay <dll.function;...>] <plugin file or folder>...
 # Runs the real game (the public demo of mxbikes or gpbikes, games.json: the --game-version named, else the newest) with the plugins under test in its plugins folder:
 # offline, in the sandbox (../sandbox.sh), on a virtual screen (Xvfb), traced by strace and WINEDEBUG=+loaddll. It starts the game in its
 # testing mode (-testing, with the testing.ini games.json gives, which opens on the Testing pit screen with that bike and track) and clicks
@@ -11,12 +11,15 @@
 # Each --copy copies a file of the game's own to a new path in its folder (a backup a README asks you to make by hand), before the
 # plugins are added; each --root puts a file in the game's own folder, beside its exe, instead of in plugins. --mono installs the
 # Wine Mono the test host's setup pinned (build/wine) into the run's prefix and lets Wine load it, for a plugin written for .NET
-# Framework; without it, .NET stays off, as on every other run.
+# Framework; without it, .NET stays off, as on every other run. --relay logs each call to the functions it names (Wine's
+# RelayInclude list, such as "opengl32.glFrustum;opengl32.glOrtho") with the address it returns to, into raw/wine.log.gz and
+# relay.txt (calls counted by function and by the module they return to): it shows from outside whether the game still calls a
+# function itself, or a plugin that took over the game's pointer to it calls it instead. Use it on the baseline too.
 # The demo is downloaded once into cache/ and checked against its SHA-256; nothing of the game goes into the repository.
 set -euo pipefail
 H="$(cd "$(dirname "$0")" && pwd)"; ROOT="$(cd "$H/../.." && pwd)"; PT="$ROOT/lab/plugin-test-host"
 game=$1 case=$2 slug=$3; shift 3
-ride=30; keys=(); plugins=(); gver=; off=(); copies=(); roots=(); mono=
+ride=30; keys=(); plugins=(); gver=; off=(); copies=(); roots=(); mono=; relay=
 while [ $# -gt 0 ]; do
   case $1 in
     --game-version) gver=$2; shift 2;;
@@ -26,6 +29,7 @@ while [ $# -gt 0 ]; do
     --copy) copies+=("$2:$3"); shift 3;;
     --root) roots+=("$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"); shift 2;;
     --mono) mono=1; shift;;
+    --relay) relay=$2; shift 2;;
     *) plugins+=("$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"); shift;;
   esac
 done
@@ -70,6 +74,12 @@ if [ -n "$mono" ]; then
   "$ROOT/lab/sandbox.sh" --rw "$R" -- bash -c 'export WINEPREFIX="$0/wpfx" WINEDEBUG=-all WINEDLLOVERRIDES=mshtml=; wine msiexec /i "$0/wine-mono.msi" /qn; wineserver -w' "$R"
   rm -f "$R/wine-mono.msi"; dlls="mshtml="
 fi
+# Relay logging: the functions to log go into the run's prefix before the file list is taken.
+wdbg=+loaddll,err+all
+if [ -n "$relay" ]; then
+  "$ROOT/lab/sandbox.sh" --rw "$R" -- bash -c 'export WINEPREFIX="$0/wpfx" WINEDEBUG=-all; wine reg add "HKCU\\Software\\Wine\\Debug" /v RelayInclude /t REG_SZ /d "$1" /f >/dev/null; wineserver -w' "$R" "$relay"
+  wdbg=+loaddll,+relay,err+all
+fi
 lists() { (cd "$G" && find . -type f | sort; cd "$R/wpfx/drive_c/users" && find . -type f | sed 's|^\.|users|' | sort); }
 lists > "$R/before.lst"
 
@@ -78,7 +88,7 @@ cat > "$R/drive.sh" <<EOF
 #!/bin/bash
 export DISPLAY=:77
 Xvfb :77 -screen 0 1280x720x24 -nolisten tcp >/dev/null 2>&1 & sleep 2
-export WINEPREFIX="$R/wpfx" WINEDEBUG=+loaddll,err+all WINEDLLOVERRIDES="$dlls"
+export WINEPREFIX="$R/wpfx" WINEDEBUG=$wdbg WINEDLLOVERRIDES="$dlls"
 unset ANTHROPIC_API_KEY GH_TOKEN GITHUB_TOKEN VT_API_KEY
 cd "$G"
 strace -f -qq -o "$R/strace.log" -e trace=socket,connect,sendto,bind,openat,unlinkat,renameat,renameat2,mkdirat,execve wine "$exe" $args > "$R/game.log" 2> "$R/wine.log" &
@@ -135,6 +145,7 @@ O="$ROOT/lab/results/$slug/$case"; rm -rf "$O"; mkdir -p "$O"
 { echo "game: $(cfg "['name']"), $exe, installer SHA-256 $sha"
   [ -n "$mono" ] && echo "Wine Mono: $(basename "$msi") installed in the run's prefix (--mono)"
   if [ -n "$args" ]; then echo "started: $exe -testing, with testing.ini:"; tr -d '\r' < "$G/testing.ini" | sed 's/^/  /'; else echo "started: $exe, clicked through its menus"; fi
+  [ -n "$relay" ] && echo "relay: $relay"
   echo "steps (unix time, step):"; cat "$R/steps.log"; } > "$O/host.log"
 mkdir -p "$O/raw"; for f in strace.log wine.log game.log; do gzip -9 -n -c "$R/$f" > "$O/raw/$f.gz"; done
 diff "$R/before.lst" "$R/after.lst" | grep '^[<>]' > "$O/files.diff" || true
@@ -142,6 +153,23 @@ grep -E 'AF_INET6?' "$R/strace.log" > "$O/network.txt" || echo "No internet sock
 grep -o 'Loaded L"[^"]*"' "$R/wine.log" | sed 's/\\\\/\\/g' | sort -u > "$O/loaded.txt" || true
 (cd "$G" && sha256sum plugins/* 2>/dev/null | grep -v ': Is a directory') > "$O/plugins.sha256" || true
 cp "$R"/shot_*.png "$O/" 2>/dev/null || true
+# Relayed calls, counted by function and by the module whose code they return to (the loaded module with the highest base at
+# or below the return address, from Wine's loaddll lines).
+[ -n "$relay" ] && python3 -I - "$R/wine.log" > "$O/relay.txt" <<'PY'
+import collections, re, sys
+mods, calls = [], collections.Counter()
+for line in open(sys.argv[1], errors='replace'):
+    m = re.search(r'Loaded L"([^"]*)" at ([0-9A-Fa-f]+)', line)
+    if m: mods.append((int(m.group(2), 16), m.group(1).replace('\\\\', '\\').split('\\')[-1])); continue
+    m = re.search(r':Call ([\w.]+)\(.*\) ret=([0-9a-f]+)', line)
+    if m:
+        ret = int(m.group(2), 16)
+        owner = max((b for b in mods if b[0] <= ret), default=(0, '?'))[1]
+        calls[(m.group(1), owner)] += 1
+print('calls (function, the module its call returns to: count), from raw/wine.log.gz')
+for (f, o), n in sorted(calls.items()): print(f'{f}  {o}: {n}')
+if not calls: print('none logged')
+PY
 # The game's data must be untouched: a run that wrote into a linked .pkz spoils the cache, so it is unpacked again next time.
 (cd "$C/game" && sha256sum -c --status "$C/pkz.sha256") || { rm -f "$C/game/.ok"; echo "a .pkz changed during the run: see files.diff" >> "$O/host.log"; }
 echo "evidence in $O"

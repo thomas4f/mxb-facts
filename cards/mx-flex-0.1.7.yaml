@@ -1,0 +1,470 @@
+tool: MX Flex
+version: 0.1.7
+asked: v10
+summary: >-
+  A closed-source MX Bikes plugin that makes the front fender of your bike shake as it is drawn: a hum that grows with the
+  engine's revs, a lift over bumps and a sideways swing when you turn the bars quickly. It routes the game's OpenGL draw and
+  frame calls through itself, by swapping pointers in the game only where they hold the address it expects, and draws the
+  fender from a moved copy of its own; it makes no internet connection.
+header:
+  What it is: >-
+    A plugin for MX Bikes, `plugins\MXFlex64.dlo`, with its settings file `MXFlex.ini`, and an installer script, `Install MX
+    Flex.cmd`, that finds the game through Steam, asks, and copies both into the game's `plugins` folder. In the game it
+    looks through what the game draws for the front fender (by the shape of its mesh), then each frame draws it from a moved
+    copy, driven by the revs, the suspension and the steering the plugin interface reports. It has no panel; keys are off
+    unless turned on in its settings.
+  In one line: Plugin that makes your bike's front fender shake with the engine, bumps and steering
+  Category: Gameplay and visuals
+  Author: jcm.jay14 (the name on its mxb-mods.com page)
+  Game: MX Bikes
+  mxb-mods.com: '[MX Flex](https://mxb-mods.com/mx-flex/), published 19 Dec 2026'
+  Homepage: None found
+  GitHub: None found
+  Version analysed: >-
+    0.1.7: `1797651329-mx-flex-0.1.7.zip`, the file its mxb-mods.com page offers, downloaded on 19 Dec 2026; its README,
+    installer and log all name 0.1.7 (build B17).
+  Source commit: None. No source is public.
+  Analysed on: 19 Dec 2026
+  Tested in: 'MX Bikes beta21g (demo), installer SHA-256 `757d0c5ebfcbfe0d1a82784df93d93760d86a7f5ab6181662e698a81b20c4972`'
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-5`, medium effort, from the published prompt (prompts/analyse-tool.md), in a
+    Claude Code cloud session rather than the "Analyse a tool" workflow. No licence for the tool was found (none in the zip,
+    its files or its page), so nothing forbids the analysis; closed source, so the release files were examined. The plugin
+    is native 64-bit code that keeps its function names: its headers, imports and text were listed (`objdump -p`,
+    `strings`), and it was decompiled with Ghidra 11.4.2 (`lab/evidence/DecompileAll.java`); the functions behind its hooks,
+    files, keys and plugin calls were read step by step. The installer is a plain-text script, read in full. Every command
+    is in `lab/evidence/mx-flex-0.1.7/run.sh`. Under Wine 11.23 in a bubblewrap sandbox with no network (`lab/sandbox.sh`),
+    with Mesa's software OpenGL, not Windows on a real GPU: the bare MX Bikes demo (beta21g) as baseline, then a 60 s ride
+    with `MXFlex64.dlo` and `MXFlex.ini` in `plugins`, as its README's manual install says (`lab/real-game/`). VirusTotal:
+    hash lookups by the "VirusTotal lookup" workflow on 19 Dec 2026, which uploaded the zip (P1).
+files:
+  - name: 1797651329-mx-flex-0.1.7.zip
+    sha256: 49c52e3151eba62a5477579c4acafa9f60a3cc19fb6884769596d54142ba5b8b
+    note: The release download, the file its mxb-mods.com page offers, holding the folder `MX Flex 0.1.7`.
+  - name: MX Flex 0.1.7/plugins/MXFlex64.dlo
+    inside: 1797651329-mx-flex-0.1.7.zip
+    sha256: fff1b2f6fc56e1bbeaf2625662e0efe215bc98b0e8220f046690e6e72a15b658
+    note: The plugin the game loads (64-bit native DLL, not code-signed).
+  - name: MX Flex 0.1.7/plugins/MXFlex.ini
+    inside: 1797651329-mx-flex-0.1.7.zip
+    sha256: af8b2c8f06c55b07371d3ddee8242b7aa7a62bc51e2deceabc8c4d1cee469e76
+    note: Its settings, as installed (`StartupCheck=0`, `WriteGallery=1`, `EnableHotkeys=0`).
+  - name: MX Flex 0.1.7/Install MX Flex.cmd
+    inside: 1797651329-mx-flex-0.1.7.zip
+    sha256: 35219859896bca735939a517928e174b0c46569b8f7ae9a4d30ac4e35250e447
+    note: The installer, a Windows batch script (`lab/evidence/mx-flex-0.1.7/installer.txt`).
+files_note: >-
+  The zip also holds `README.txt`. Every file and its SHA-256 is in `lab/evidence/mx-flex-0.1.7/files.txt`.
+key:
+  K1: 'No malware found; its decompiled code was read where it hooks, writes and reads keys. No engine flags the download (P1).'
+  K2: 'No. It has no updater and makes no internet connection.'
+  K3: 'No. It writes only its own files; its installer backs up an earlier MX Flex before replacing it.'
+  K4: 'No. It sends nothing.'
+  K5: >-
+    Yes. It points the game's OpenGL draw and frame calls at its own functions, only where a pointer holds the address it
+    expects, and moves the fender as drawn, also on a server; nothing it changes reaches physics or what the game sends.
+  K6: 'No. It reads the shape of what the game draws to find the fender, and copies, saves or shares none of it.'
+  K7: 'No. Only the compiled plugin is published, with no licence.'
+  K8: 'Yes, as far as checked.'
+  K9: 'No. Not code-signed, and there is no public source to trace it to.'
+  K10: 'No. It makes no internet connection.'
+areas:
+  Your PC and files: >-
+    Its installer copies the plugin and its settings into the game's `plugins` folder, backing up an earlier MX Flex; no
+    uninstaller; not code-signed.
+  Your data: Makes no connection; the installer reads Steam's install path and library list to find the game.
+  Your game: >-
+    A plugin that swaps OpenGL pointers in the game, each checked first, to draw the front fender moving; it does so offline
+    and on servers alike, on your screen only.
+  Creators' content: Reads the shape of the bike as the game draws it, to find the fender; saves or shares none of it.
+  Transparency: Closed source with no licence and no public history.
+  Money: Free; no shop or donation link.
+sections:
+  - title: Your PC and files
+    blocks: []
+  - title: Your data
+    blocks: []
+  - title: Your game
+    blocks: []
+  - title: Creators' content
+    blocks: []
+  - title: Transparency
+    blocks: []
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: '"The effect is visual and leaves bike physics and model files unchanged." (README)'
+            Verdict: Matches
+            answers: [G2, G3]
+            Evidence: >-
+              It reads the bike's revs, suspension and steering from the plugin interface only, and moves the fender in a copy
+              in a buffer of its own that one draw reads (`lab/evidence/mx-flex-0.1.7/dec.plugin-api.txt`,
+              `lab/evidence/mx-flex-0.1.7/dec.flex.txt`, `lab/evidence/mx-flex-0.1.7/flex-buffers.txt`); it opens no game
+              file (`lab/evidence/mx-flex-0.1.7/callers.txt`).
+          - Claim: '"The plugin cannot detect online play. Use it only in offline Testing." (README)'
+            Verdict: Matches
+            answers: [G3]
+            Evidence: >-
+              Nothing in its plugin calls reads the session type, and it hooks the game at start-up
+              (`lab/evidence/mx-flex-0.1.7/dec.plugin-api.txt`, `lab/evidence/mx-flex-0.1.7/dec.startup.txt`).
+          - Claim: '"No keys are monitored unless you set EnableHotkeys=1." (MXFlex.ini)'
+            Verdict: Matches
+            Evidence: >-
+              Keys are read only when `EnableHotkeys` is 1, and then only while the game's window is in front
+              (`lab/evidence/mx-flex-0.1.7/dec.keys.txt`, `lab/evidence/mx-flex-0.1.7/dec.startup.txt`).
+          - Claim: >-
+              "The installer checks the copied files, preserves an existing MXFlex.ini and backs up previous MX Flex files in
+              the game folder." (README)
+            Verdict: Matches
+            Evidence: '`lab/evidence/mx-flex-0.1.7/installer.txt`.'
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              In the ride the bike stood mostly at idle after a fall, so its log shows the idle hum on the fender (2.8 mm)
+              but not the lift over bumps or the steering swing, which come from its code. The demo's bike and track are
+              PiBoSo's own; a mod bike wasn't tried. Under Wine it swapped four pointers in the import table; the two fixed
+              slots are only tried on another game build (its time stamp differs from the demo's) and its search by name
+              validated none.
+            questions: [G2, G11, C5]
+          - text: >-
+              The demo has no online play, so what it does on a server comes from its code: it doesn't read the session
+              type, and its hooks are made at start-up.
+            questions: [G3]
+          - text: >-
+              Its keys (off as installed) and the commands it reads from `MXFlex.command` weren't used in the run; what they
+              do comes from the code.
+            questions: [G5, G7, P7]
+          - text: >-
+              The installer script wasn't run: it needs Windows' `cmd`, `choice`, `tasklist` and `reg` and a Steam install.
+              What it copies, backs up and asks comes from the script, read in full.
+            questions: [P4, P6, P7, P8]
+          - text: >-
+              It ran under Wine 11.23 with software OpenGL (Mesa llvmpipe), offline, not Windows on a real GPU: there the
+              game's OpenGL calls go to Wine's `opengl32.dll`, and on Windows to the graphics driver's, which can change
+              which pointers it finds and swaps.
+            questions: [G2]
+answers:
+  P1:
+    verdict: 'No'
+    mark: note
+    text: >-
+      0 of 66 engines flagged `1797651329-mx-flex-0.1.7.zip`, last scanned 19 Dec 2026. Not on VirusTotal: `MXFlex64.dlo`,
+      `MXFlex.ini` and `Install MX Flex.cmd` inside the zip. Hash lookups on 19 Dec 2026; the "VirusTotal lookup" workflow
+      uploaded the zip that day, as VirusTotal had no record of it.
+    evidence: >-
+      [1797651329-mx-flex-0.1.7.zip](https://www.virustotal.com/gui/file/49c52e3151eba62a5477579c4acafa9f60a3cc19fb6884769596d54142ba5b8b),
+      [MXFlex64.dlo](https://www.virustotal.com/gui/file/fff1b2f6fc56e1bbeaf2625662e0efe215bc98b0e8220f046690e6e72a15b658),
+      [MXFlex.ini](https://www.virustotal.com/gui/file/af8b2c8f06c55b07371d3ddee8242b7aa7a62bc51e2deceabc8c4d1cee469e76),
+      [Install MX Flex.cmd](https://www.virustotal.com/gui/file/35219859896bca735939a517928e174b0c46569b8f7ae9a4d30ac4e35250e447)
+  P2:
+    verdict: 'No'
+    mark: good
+    text: It has no updater and no network code.
+    evidence: '`lab/evidence/mx-flex-0.1.7/MXFlex64.dlo.iat.txt`, `lab/evidence/mx-flex-0.1.7/imports-absent.txt`.'
+  P3:
+    verdict: Doesn't apply
+    text: There is no updater (P2).
+    evidence: '`lab/evidence/mx-flex-0.1.7/imports-absent.txt`.'
+  P4:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The installer writes only `MXFlex64.dlo` and, when none is there yet, `MXFlex.ini` in `plugins`; before it replaces an
+      earlier `MXFlex64.dlo` or `MXFlex.ini` it copies both into a new folder, `MXFlex-backup-<random number>`, which it
+      names, and it keeps an existing `MXFlex.ini`. The plugin writes only its own files beside itself: its log, its gallery
+      picture and the part you save (P7).
+    evidence: '`lab/evidence/mx-flex-0.1.7/installer.txt`, `lab/evidence/mx-flex-0.1.7/dec.files.txt`, `lab/evidence/mx-flex-0.1.7/callers.txt`.'
+  P5:
+    verdict: 'No'
+    mark: concern
+    text: The plugin isn't code-signed, and there is no public source to trace it to.
+    evidence: 'Empty Security Directory (`lab/evidence/mx-flex-0.1.7/signature.txt`).'
+  P6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The plugin imports no registry or Windows-settings function; the installer only reads Steam's `SteamPath` value with
+      `reg query`.
+    evidence: '`lab/evidence/mx-flex-0.1.7/imports-absent.txt`, `lab/evidence/mx-flex-0.1.7/installer.txt`.'
+  P7:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      When an earlier MX Flex is in `plugins`, the installer makes `MXFlex-backup-<random number>` beside `mxbikes.exe` and
+      keeps it there. In `plugins` the plugin writes `MXFlex_B17.log` and, as installed (`WriteGallery=1`), the picture
+      `MXFlex_B17.bmp`; a part you save (with its keys or a command) goes in `MXFlex_B17_<bike>.pin`. Nothing else is
+      added.
+    evidence: '`lab/evidence/mx-flex-0.1.7/installer.txt`, `lab/evidence/mx-flex-0.1.7/dec.startup.txt`, `lab/evidence/mx-flex-0.1.7/dec.files.txt`, `lab/evidence/mx-flex-0.1.7/dec.plugin-api.txt`; in the ride it added only `MXFlex_B17.log` and `MXFlex_B17.bmp` (`lab/results/mx-flex-0.1.7/ride/files.diff` against `lab/results/mx-flex-0.1.7/baseline/files.diff`).'
+  P8:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      There is no uninstaller: the README says to move `MXFlex64.dlo` and `MXFlex.ini` out of `plugins`. Its log, gallery
+      picture, saved parts and any backup folder stay unless you delete them; they are its own files, and nothing in Windows
+      is changed.
+    evidence: '`lab/evidence/mx-flex-0.1.7/docs.txt`, `lab/evidence/mx-flex-0.1.7/installer.txt`.'
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. The plugin keeps its function names, and its decompiled code does what its README and log describe:
+      find the fender, hook the game's draw calls to move it, write its log and gallery. It has no network code, starts no
+      program and opens no other process; its only memory writes outside itself are the pointer swaps (G2), which Shutdown
+      puts back.
+    evidence: '`lab/evidence/mx-flex-0.1.7/symbols.txt`, `lab/evidence/mx-flex-0.1.7/MXFlex64.dlo.iat.txt`, `lab/evidence/mx-flex-0.1.7/callers.txt`, `lab/evidence/mx-flex-0.1.7/imports-absent.txt`, `lab/evidence/mx-flex-0.1.7/dec.swap.txt`.'
+  P10:
+    verdict: 'No'
+    mark: good
+    text: Nothing asks for administrator rights; the installer is a script that runs with your own, and nothing installs a service or driver.
+    evidence: '`lab/evidence/mx-flex-0.1.7/privileges.txt`, `lab/evidence/mx-flex-0.1.7/installer.txt`.'
+  P11:
+    verdict: Doesn't apply
+    text: It downloads nothing.
+    evidence: '`lab/evidence/mx-flex-0.1.7/imports-absent.txt`.'
+  D1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It makes no internet connection: the plugin imports no network function and can load no other library. In the ride,
+      the only connection attempts were the demo's own DNS lookups, the same as in the bare demo.
+    evidence: '`lab/evidence/mx-flex-0.1.7/imports-absent.txt`, `lab/evidence/mx-flex-0.1.7/MXFlex64.dlo.iat.txt`; `lab/results/mx-flex-0.1.7/ride/network.txt`, `lab/results/mx-flex-0.1.7/baseline/network.txt`.'
+  D2:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sent.
+    evidence: '`lab/evidence/mx-flex-0.1.7/imports-absent.txt`.'
+  D3:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sent.
+    evidence: '`lab/evidence/mx-flex-0.1.7/imports-absent.txt`.'
+  D4:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sent; it reads only your own bike's telemetry.
+    evidence: '`lab/evidence/mx-flex-0.1.7/imports-absent.txt`, `lab/evidence/mx-flex-0.1.7/dec.plugin-api.txt`.'
+  D5:
+    verdict: 'No'
+    mark: good
+    text: It opens no port.
+    evidence: '`lab/evidence/mx-flex-0.1.7/imports-absent.txt`.'
+  D6:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      To find the game, the installer reads Steam's `SteamPath` registry value and its `libraryfolders.vdf`. None of it is
+      other people's data; the plugin reads only the game.
+    evidence: '`lab/evidence/mx-flex-0.1.7/installer.txt`.'
+  D7:
+    verdict: 'No'
+    mark: good
+    text: It publishes nothing.
+    evidence: '`lab/evidence/mx-flex-0.1.7/imports-absent.txt`.'
+  D8:
+    verdict: 'Yes'
+    mark: good
+    text: It makes no connection, so there is nothing to switch off.
+    evidence: '`lab/evidence/mx-flex-0.1.7/imports-absent.txt`.'
+  D9:
+    verdict: 'No'
+    mark: good
+    text: No account.
+    evidence: '`lab/evidence/mx-flex-0.1.7/imports-absent.txt`.'
+  D10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It shares nothing with other programs: no shared memory and no port. It only reads commands from a file of its own,
+      `plugins\MXFlex.command`, if one is there; nothing in the release writes it.
+    evidence: '`lab/evidence/mx-flex-0.1.7/imports-absent.txt`, `lab/evidence/mx-flex-0.1.7/dec.files.txt`.'
+  D11:
+    verdict: 'No'
+    mark: good
+    text: It shows no web page at all.
+    evidence: '`lab/evidence/mx-flex-0.1.7/imports-absent.txt`.'
+  G1:
+    verdict: 'No'
+    mark: good
+    text: It doesn't open or write into the game's process from outside; the game loads it.
+    evidence: '`lab/evidence/mx-flex-0.1.7/imports-absent.txt`.'
+  G2:
+    verdict: Partly
+    mark: concern
+    text: >-
+      At start-up, when the game's OpenGL context appears or changes, and after each change of event or run, it looks in
+      `mxbikes.exe` only: its import table
+      for `opengl32.dll`, `gdi32.dll` and `gdi32full.dll`, and its writable sections, for pointers to `glDrawElements`, the
+      three `glDrawRangeElements` calls, `SwapBuffers`, `wglSwapBuffers` and `wglSwapLayerBuffers`, and points them at its own
+      functions, which pass every call on. It swaps a slot only when it holds exactly the address the system's OpenGL gives
+      for that function (`probeSlot`); on the one game build it knows (by the time stamp and size of `mxbikes.exe`) it also
+      tries two fixed slots, and it can take one more slot found next to code that names a draw function, but those only
+      when they hold an address inside the system's OpenGL or a known graphics driver (`hookNamed`, `driverAddress`). Each
+      write is a compare-and-swap that changes the slot only if it still holds that value (`swapSlot`), and Shutdown puts
+      back every slot it still owns. It writes nothing else in the game: the moved fender is drawn from a buffer of its own
+      (`prepareCopy`).
+    evidence: >-
+      `lab/evidence/mx-flex-0.1.7/dec.hooks.txt` (install, scanGame, probeSlot, hookNamed, driverAddress),
+      `lab/evidence/mx-flex-0.1.7/dec.swap.txt` (addHook, swapSlot, Shutdown), `lab/evidence/mx-flex-0.1.7/MXFlex64.dlo.1800056d0-1800057a1.txt`
+      (`lock cmpxchg`), `lab/evidence/mx-flex-0.1.7/callers.txt` (VirtualProtect only in swapSlot),
+      `lab/evidence/mx-flex-0.1.7/flex-buffers.txt`, `lab/evidence/mx-flex-0.1.7/flex-binds.txt`; in the ride its log lists the four slots it swapped (`hook: SwapBuffers`,
+      `glDrawElements`, `glDrawRangeElementsEXT`, `glDrawRangeElementsBaseVertex`) and none found by name
+      (`lab/results/mx-flex-0.1.7/ride/MXFlex_B17.log`).
+  G3:
+    verdict: Partly
+    mark: concern
+    text: >-
+      Nothing in it tells offline from online, and its hooks are made at start-up, so on a server it moves your fender as it
+      does offline. It changes only what your screen shows: it reads the bike's revs, suspension and steering, and no write
+      into physics, timing or what the game sends was found. Not seen online (see Limits).
+    evidence: '`lab/evidence/mx-flex-0.1.7/dec.plugin-api.txt`, `lab/evidence/mx-flex-0.1.7/dec.startup.txt`, `lab/evidence/mx-flex-0.1.7/strings-online.txt`.'
+  G4:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      To find the pointers it swaps, it reads `mxbikes.exe`'s headers, import table and sections, and the names and code
+      that load them (G2). To find the fender, it reads back the vertices and indices of what the game draws from the
+      game's OpenGL buffers. The bike's motion comes from the plugin interface's telemetry.
+    evidence: '`lab/evidence/mx-flex-0.1.7/dec.hooks.txt`, `lab/evidence/mx-flex-0.1.7/dec.flex.txt`, `lab/evidence/mx-flex-0.1.7/dec.plugin-api.txt`.'
+  G5:
+    verdict: 'No'
+    mark: good
+    text: It doesn't touch the game's input and sends no keys; its own keys (off as installed) only drive its scan and preview.
+    evidence: '`lab/evidence/mx-flex-0.1.7/imports-absent.txt`, `lab/evidence/mx-flex-0.1.7/dec.keys.txt`.'
+  G6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It changes no other plugin's files or memory: it looks only in `mxbikes.exe`, and a slot another plugin has already
+      pointed elsewhere doesn't hold the address it checks for, so it leaves it. It only logs whether Graphics Overhaul
+      (`overhaul64.dlo`) is loaded.
+    evidence: '`lab/evidence/mx-flex-0.1.7/dec.hooks.txt`, `lab/evidence/mx-flex-0.1.7/dec.startup.txt`.'
+  G7:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It reads keys with GetAsyncKeyState only when `EnableHotkeys=1` (0 as installed), and then acts on them only while the
+      window in front belongs to the game.
+    evidence: '`lab/evidence/mx-flex-0.1.7/dec.keys.txt`, `lab/evidence/mx-flex-0.1.7/callers.txt`.'
+  G8:
+    verdict: 'No'
+    mark: good
+    text: It sets no crash handler.
+    evidence: '`lab/evidence/mx-flex-0.1.7/imports-absent.txt`.'
+  G9:
+    verdict: 'No'
+    mark: good
+    text: Nothing is added to Windows start-up.
+    evidence: '`lab/evidence/mx-flex-0.1.7/imports-absent.txt`, `lab/evidence/mx-flex-0.1.7/installer.txt`.'
+  G10:
+    verdict: 'No'
+    mark: good
+    text: Nothing runs beside the game; the installer script is used once to copy it.
+    evidence: '`lab/evidence/mx-flex-0.1.7/imports-absent.txt`, `lab/evidence/mx-flex-0.1.7/installer.txt`.'
+  G11:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      `MXFlex64.dlo` is a game plugin, loaded by the game from `plugins`. In the ride the game loaded it; it found the
+      fender in two of the game's draws and moved it with the engine's idle hum, and wrote its log and gallery picture.
+    evidence: '`lab/evidence/mx-flex-0.1.7/MXFlex64.dlo.objdump-p.txt`; `lab/results/mx-flex-0.1.7/ride/loaded.txt`, `lab/results/mx-flex-0.1.7/ride/MXFlex_B17.log`, `lab/results/mx-flex-0.1.7/ride/files.diff`.'
+  G12:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No integrity, version, licence or anti-cheat check of the game is got around; it reads the game's build stamp only to
+      decide whether to try its two fixed slots.
+    evidence: '`lab/evidence/mx-flex-0.1.7/dec.hooks.txt`, `lab/evidence/mx-flex-0.1.7/imports-absent.txt`.'
+  C1:
+    verdict: 'No'
+    mark: good
+    text: It decrypts nothing; it never opens mod files.
+    evidence: '`lab/evidence/mx-flex-0.1.7/callers.txt`, `lab/evidence/mx-flex-0.1.7/strings-files.txt`.'
+  C2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It saves no model or texture. Its gallery picture, `MXFlex_B17.bmp`, shows each part it found as two flat silhouettes,
+      seen from two sides, with a number, so you can pick the fender (490 parts in the ride); a part you save is a 36-byte record that identifies it (its counts and
+      size) and its axis.
+    evidence: '`lab/evidence/mx-flex-0.1.7/dec.files.txt`, `lab/evidence/mx-flex-0.1.7/strings-files.txt`; the top of the ride''s gallery (`lab/results/mx-flex-0.1.7/ride/gallery-top.png`), `lab/results/mx-flex-0.1.7/ride/MXFlex_B17.log` ("Gallery ready, parts=490").'
+  C3:
+    verdict: 'No'
+    mark: good
+    text: It shares nothing.
+    evidence: '`lab/evidence/mx-flex-0.1.7/imports-absent.txt`.'
+  C4:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      It ships no third-party code: the plugin imports no C runtime, and no library's name was found in it. The release
+      ships no font, image, sound or model, and nothing in it credits anyone else.
+    evidence: '`lab/evidence/mx-flex-0.1.7/strings-thirdparty.txt`, `lab/evidence/mx-flex-0.1.7/MXFlex64.dlo.iat.txt`, `lab/evidence/mx-flex-0.1.7/assets.txt`.'
+  C5:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      To find the fender, it reads back the vertices and indices of the meshes the game draws, the bike's included, from the
+      game's OpenGL buffers, and compares their shapes. Bikes can be other creators' mods. It opens no mod file.
+    evidence: '`lab/evidence/mx-flex-0.1.7/dec.flex.txt`, `lab/evidence/mx-flex-0.1.7/flex-buffers.txt`, `lab/evidence/mx-flex-0.1.7/callers.txt`.'
+  C6:
+    verdict: 'No'
+    mark: good
+    text: It uploads nothing.
+    evidence: '`lab/evidence/mx-flex-0.1.7/imports-absent.txt`.'
+  T1:
+    verdict: 'No'
+    mark: concern
+    text: "The source isn't public. Prebuilt program files: `MXFlex64.dlo`, its own, with no public source."
+    evidence: '`lab/evidence/mx-flex-0.1.7/file.txt`.'
+  T2:
+    verdict: 'No'
+    mark: good
+    text: No claim on a point these questions ask about reads "Doesn't match" ("What it says vs what it does").
+    evidence: '`lab/evidence/mx-flex-0.1.7/docs.txt`, `lab/evidence/mx-flex-0.1.7/mxb-mods.txt`.'
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: The release is a zip on its mxb-mods.com page; there is no public source or build.
+    evidence: '`lab/evidence/mx-flex-0.1.7/mxb-mods.txt`.'
+  T4:
+    verdict: 'No'
+    mark: concern
+    text: There is no public source to rebuild from.
+    evidence: '`lab/evidence/mx-flex-0.1.7/file.txt`.'
+  T5:
+    verdict: 'No'
+    mark: note
+    text: No development history is public; its page offers only this zip.
+    evidence: '`lab/evidence/mx-flex-0.1.7/mxb-mods.txt`.'
+  T6:
+    verdict: Not checked
+    text: No source or build files are public, so how its dependencies are pinned can't be read; it links no library.
+    evidence: '`lab/evidence/mx-flex-0.1.7/MXFlex64.dlo.iat.txt`.'
+  T7:
+    verdict: 'No'
+    mark: concern
+    text: No licence for the tool was found in the zip, its files or its page.
+    evidence: '`lab/evidence/mx-flex-0.1.7/files.txt`, `lab/evidence/mx-flex-0.1.7/strings-thirdparty.txt`, `lab/evidence/mx-flex-0.1.7/mxb-mods.txt`.'
+  M1:
+    verdict: 'No'
+    mark: good
+    text: Free to download and use; no payment or key is asked for.
+    evidence: '`lab/evidence/mx-flex-0.1.7/strings-money.txt`, `lab/evidence/mx-flex-0.1.7/mxb-mods.txt`.'
+  M2:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sold or unlocked.
+    evidence: '`lab/evidence/mx-flex-0.1.7/strings-money.txt`.'
+  M3:
+    verdict: 'No'
+    mark: good
+    text: It asks for no donations; its page has no donation link either.
+    evidence: '`lab/evidence/mx-flex-0.1.7/strings-money.txt`, `lab/evidence/mx-flex-0.1.7/mxb-mods.txt`.'
+corrections: []
+history:
+  - date: 19 Dec 2026
+    change: First card, for 0.1.7.

@@ -1,0 +1,464 @@
+$ for f in prepareCopy discardScratch; do awk -v n="$f" '/^\/\/ ==== /{p=($3==n)} p' $W/dec.c; done
+// ==== prepareCopy @ 180012d20
+
+/* WARNING: Type propagation algorithm not settling */
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+int prepareCopy(undefined4 *param_1,longlong param_2,int param_3)
+
+{
+  undefined4 uVar1;
+  undefined8 uVar2;
+  int iVar3;
+  float fVar4;
+  int iVar5;
+  uint uVar6;
+  uint uVar7;
+  int iVar8;
+  longlong lVar9;
+  int *piVar10;
+  undefined8 *puVar11;
+  ulonglong uVar12;
+  char cVar13;
+  int iVar14;
+  uint uVar15;
+  uint *puVar16;
+  longlong lVar17;
+  undefined4 *puVar18;
+  undefined8 *puVar19;
+  int iVar20;
+  longlong lVar21;
+  float *pfVar22;
+  bool bVar23;
+  int iVar24;
+  ulonglong uVar25;
+  bool bVar26;
+  float fVar27;
+  float fVar28;
+  float fVar29;
+  int local_274;
+  undefined4 local_24c;
+  char local_248 [520];
+  
+  iVar8 = (&partOrder)[(&profileID)[param_3]];
+  iVar5 = readMesh(param_2,0);
+  if (iVar5 == 0) {
+LAB_180012db1:
+    *param_1 = 0xffffffff;
+    logLine("Flex skipped: fender index data changed. Scan again.");
+    return 0;
+  }
+  if (*(uint *)(param_2 + 0xc) == 0) {
+    uVar6 = 0x811c9dc5;
+  }
+  else {
+    puVar16 = &indices;
+    uVar6 = 0x811c9dc5;
+    do {
+      uVar15 = *puVar16;
+      puVar16 = puVar16 + 1;
+      uVar6 = (uVar6 ^ uVar15) * 0x1000193;
+    } while (puVar16 != &indices + *(uint *)(param_2 + 0xc));
+    if (uVar6 == 0) {
+      uVar6 = 1;
+    }
+  }
+  lVar17 = (longlong)iVar8;
+  if ((&DAT_1826d93b8)[lVar17 * 0x1d] != uVar6) goto LAB_180012db1;
+  labelParts(param_2);
+  iVar14 = maxIdx;
+  iVar8 = (&DAT_1826d9364)[lVar17 * 0x1d];
+  if (((iVar8 < 0) || (maxIdx < iVar8)) || (lVar9 = (longlong)iVar8, (&used)[lVar9] == '\0')) {
+LAB_180012e70:
+    *param_1 = 0xffffffff;
+    logLine("Flex skipped: fender component changed. Scan again.");
+    return 0;
+  }
+  iVar20 = (&parent)[lVar9];
+  iVar24 = iVar8;
+  if (iVar8 != iVar20) {
+    do {
+      iVar3 = (&parent)[iVar20];
+      (&parent)[iVar24] = iVar3;
+      iVar20 = (&parent)[iVar3];
+      iVar24 = iVar3;
+    } while (iVar20 != iVar3);
+    if (iVar8 != iVar20) goto LAB_180012e70;
+  }
+  lVar21 = lVar17 * 0x74;
+  piVar10 = &boxes + lVar9 * 7;
+  puVar18 = &parts + lVar17 * 0x1d;
+  iVar20 = (&DAT_1826d9368)[lVar17 * 0x1d];
+  bVar23 = *piVar10 != iVar20 || 0x2000 < iVar20;
+  if (*piVar10 != iVar20 || 0x2000 < iVar20) goto LAB_180012e70;
+  iVar20 = 0;
+  do {
+    fVar27 = (float)piVar10[1] - (float)puVar18[0x17];
+    if ((DAT_1800221a8 <
+         (float)(~-(uint)(fVar27 < 0.0) & (uint)fVar27 |
+                ((uint)fVar27 ^ DAT_180023000) & -(uint)(fVar27 < 0.0))) ||
+       (fVar27 = (float)piVar10[4] - (float)puVar18[0x1a],
+       DAT_1800221a8 <
+       (float)(~-(uint)(fVar27 < 0.0) & (uint)fVar27 |
+              ((uint)fVar27 ^ DAT_180023000) & -(uint)(fVar27 < 0.0)))) {
+      *param_1 = 0xffffffff;
+      logLine("Flex skipped: fender positions changed. Scan again.");
+      return 0;
+    }
+    iVar20 = iVar20 + 1;
+    piVar10 = piVar10 + 1;
+    puVar18 = puVar18 + 1;
+  } while (iVar20 != 3);
+  if ((&DAT_1826d937c)[lVar17 * 0x1d] == 7) {
+    pfVar22 = (float *)&basePositions;
+    uVar25 = 0;
+    fVar27 = DAT_180024048;
+    fVar28 = DAT_180023010;
+    do {
+      fVar29 = fVar28;
+      if ((&used)[uVar25] != '\0') {
+        iVar24 = (&parent)[uVar25];
+        iVar20 = (int)uVar25;
+        uVar12 = uVar25 & 0xffffffff;
+        if (iVar24 != iVar20) {
+          do {
+            iVar20 = (&parent)[iVar24];
+            (&parent)[(int)uVar12] = iVar20;
+            iVar24 = (&parent)[iVar20];
+            uVar12 = (longlong)iVar20;
+          } while (iVar24 != iVar20);
+        }
+        if (iVar8 == iVar20) {
+          fVar29 = *pfVar22 * *(float *)(&DAT_1826d9388 + lVar21) +
+                   pfVar22[1] * *(float *)(&DAT_1826d938c + lVar21) +
+                   pfVar22[2] * *(float *)(&DAT_1826d9390 + lVar21);
+          fVar4 = fVar29;
+          if (fVar29 <= fVar27) {
+            fVar4 = fVar27;
+          }
+          fVar27 = fVar4;
+          if (fVar28 <= fVar29) {
+            fVar29 = fVar28;
+          }
+        }
+      }
+      fVar28 = fVar29;
+      uVar25 = uVar25 + 1;
+      pfVar22 = pfVar22 + 3;
+    } while ((int)uVar25 <= iVar14);
+    if ((fVar27 - fVar28 < DAT_1800220a0) ||
+       (fVar29 = (fVar27 - fVar28) -
+                 (*(float *)(&DAT_1826d93a8 + (longlong)(int)(&partOrder)[profileID] * 0x74) -
+                 *(float *)(&DAT_1826d93a4 + (longlong)(int)(&partOrder)[profileID] * 0x74)),
+       DAT_18002210c <
+       (float)(~-(uint)(fVar29 < 0.0) & (uint)fVar29 |
+              ((uint)fVar29 ^ DAT_180023000) & -(uint)(fVar29 < 0.0)))) {
+      *param_1 = 0xffffffff;
+      logLine("Flex skipped: companion length mismatch.");
+      return 0;
+    }
+    *(float *)(&DAT_1826d93a4 + lVar17 * 0x74) = fVar28;
+    *(float *)(&DAT_1826d93a8 + lVar17 * 0x74) = fVar27;
+  }
+  if (scratch == 0) {
+    (*genBuffers)(1,&scratch);
+    iVar14 = maxIdx;
+    if (scratch == 0) {
+      *param_1 = 0xffffffff;
+      logLine("Flex skipped: scratch buffer unavailable.");
+      return 0;
+    }
+    scratchContext = renderContext;
+    local_274 = flip;
+    fVar27 = DAT_180024008;
+    if ((&DAT_1826d9370)[(longlong)(int)(&partOrder)[activePart] * 0x1d] == flip) {
+      fVar27 = *(float *)(&DAT_1826d93b4 + (longlong)(int)(&partOrder)[activePart] * 0x74);
+    }
+    iVar8 = maxIdx * 3;
+    *(undefined8 *)(param_1 + 1) = 0;
+    param_1[9] = (iVar8 + 3) * 4;
+    if (iVar14 < 0) goto LAB_180013573;
+  }
+  else {
+    local_274 = flip;
+    if (flip == (&DAT_1826d9370)[(longlong)(int)(&partOrder)[activePart] * 0x1d]) {
+      fVar27 = *(float *)(&DAT_1826d93b4 + (longlong)(int)(&partOrder)[activePart] * 0x74);
+      *(undefined8 *)(param_1 + 1) = 0;
+      param_1[9] = (iVar14 * 3 + 3) * 4;
+    }
+    else {
+      *(undefined8 *)(param_1 + 1) = 0;
+      fVar27 = DAT_180024008;
+      param_1[9] = (iVar14 * 3 + 3) * 4;
+    }
+  }
+  puVar11 = (undefined8 *)(param_1 + 10);
+  puVar19 = (undefined8 *)&basePositions;
+  iVar8 = 0;
+  uVar25 = 0;
+  do {
+    uVar2 = *puVar19;
+    cVar13 = (&used)[uVar25];
+    *puVar11 = uVar2;
+    uVar1 = *(undefined4 *)(puVar19 + 1);
+    *(undefined4 *)(puVar11 + 1) = uVar1;
+    if (cVar13 != '\0') {
+      uVar6 = (&parent)[uVar25];
+      uVar7 = (uint)uVar25;
+      uVar12 = uVar25 & 0xffffffff;
+      uVar15 = uVar7;
+      if (uVar6 != uVar7) {
+        do {
+          uVar15 = (&parent)[(int)uVar6];
+          (&parent)[(int)uVar12] = uVar15;
+          uVar6 = (&parent)[(int)uVar15];
+          uVar12 = (ulonglong)uVar15;
+        } while (uVar6 != uVar15);
+      }
+      if ((&DAT_1826d9364)[lVar17 * 0x1d] == uVar15) {
+        iVar20 = param_1[1];
+        param_1[1] = iVar20 + 1;
+        lVar9 = (longlong)iVar20;
+        param_1[lVar9 * 5 + 0x3000a] = uVar7;
+        *(undefined8 *)(param_1 + lVar9 * 5 + 0x3000b) = uVar2;
+        fVar28 = *(float *)(&DAT_1826d93a4 + lVar17 * 0x74);
+        pfVar22 = (float *)(param_1 + lVar9 * 5 + 0x3000b);
+        param_1[lVar9 * 5 + 0x3000d] = uVar1;
+        fVar28 = ((*pfVar22 * *(float *)(&DAT_1826d9388 + lVar21) +
+                   pfVar22[1] * *(float *)(&DAT_1826d938c + lVar21) +
+                  pfVar22[2] * *(float *)(&DAT_1826d9390 + lVar21)) - fVar28) /
+                 (*(float *)(&DAT_1826d93a8 + lVar17 * 0x74) - fVar28);
+        if (local_274 != 0) {
+          fVar28 = DAT_180022024 - fVar28;
+        }
+        iVar24 = param_1[2];
+        fVar28 = (fVar28 - fVar27) / (DAT_180022024 - fVar27);
+        if (fVar28 < 0.0) {
+          param_1[lVar9 * 5 + 0x3000e] = 0;
+          if ((float)param_1[(longlong)iVar24 * 5 + 0x3000e] <= 0.0 &&
+              (float)param_1[(longlong)iVar24 * 5 + 0x3000e] != 0.0) {
+            param_1[2] = iVar20;
+          }
+        }
+        else {
+          fVar28 = (float)(~-(uint)(DAT_180022024 < fVar28) & (uint)fVar28 |
+                          (uint)DAT_180022024 & -(uint)(DAT_180022024 < fVar28));
+          fVar28 = fVar28 * fVar28 * (DAT_18002201c - DAT_180022030 * fVar28);
+          param_1[lVar9 * 5 + 0x3000e] = fVar28;
+          if ((float)param_1[(longlong)iVar24 * 5 + 0x3000e] <= fVar28 &&
+              fVar28 != (float)param_1[(longlong)iVar24 * 5 + 0x3000e]) {
+            param_1[2] = iVar20;
+          }
+          if (_DAT_1800221dc < fVar28) {
+            iVar8 = iVar8 + 1;
+          }
+        }
+      }
+    }
+    puVar19 = (undefined8 *)((longlong)puVar19 + 0xc);
+    puVar11 = (undefined8 *)((longlong)puVar11 + 0xc);
+    bVar26 = uVar25 != (longlong)iVar14;
+    uVar25 = uVar25 + 1;
+  } while (bVar26);
+  if (((iVar8 != 0) && (iVar14 = param_1[1], iVar14 != iVar8)) &&
+     (DAT_180022208 < (float)param_1[(longlong)(int)param_1[2] * 5 + 0x3000e] ||
+      DAT_180022208 == (float)param_1[(longlong)(int)param_1[2] * 5 + 0x3000e])) {
+    local_24c = 0;
+    bVar26 = false;
+    cVar13 = 'F';
+    local_248[0] = '\0';
+    lVar9 = 1;
+    do {
+      lVar21 = lVar9;
+      if (lVar21 == 0x1eb) {
+        lVar9 = 0;
+        if (bVar26) {
+          local_24c = 0x1ea;
+          lVar9 = 0x1ea;
+        }
+        goto LAB_1800132a6;
+      }
+      local_248[lVar21 + -1] = cVar13;
+      cVar13 = "Fender ready part="[lVar21];
+      bVar26 = true;
+      lVar9 = lVar21 + 1;
+    } while (cVar13 != '\0');
+    local_24c = (int)lVar21;
+    lVar9 = (longlong)local_24c;
+LAB_1800132a6:
+    iVar20 = (&profileID)[param_3];
+    local_248[lVar9] = '\0';
+    numAppend(local_248,&local_24c,(longlong)(iVar20 + 1));
+    lVar21 = (longlong)local_24c;
+    bVar26 = false;
+    cVar13 = ' ';
+    lVar9 = lVar21;
+    do {
+      iVar20 = (int)lVar9;
+      if (0x1e9 < iVar20) {
+        if (bVar26) {
+          lVar21 = (longlong)iVar20;
+          local_24c = iVar20;
+        }
+        goto LAB_18001331a;
+      }
+      local_248[lVar9] = cVar13;
+      cVar13 = "span_mm="[lVar9 - lVar21];
+      lVar9 = lVar9 + 1;
+      bVar26 = true;
+    } while (cVar13 != '\0');
+    local_24c = iVar20 + 1;
+    lVar21 = (longlong)local_24c;
+LAB_18001331a:
+    local_248[lVar21] = '\0';
+    fVar28 = DAT_180022030;
+    numAppend(local_248,&local_24c,
+              (longlong)
+              ((*(float *)(&DAT_1826d93a8 + lVar17 * 0x74) -
+               *(float *)(&DAT_1826d93a4 + lVar17 * 0x74)) * DAT_1800221f4 + DAT_180022030) &
+              0xffffffff);
+    lVar21 = (longlong)local_24c;
+    bVar26 = false;
+    cVar13 = ' ';
+    lVar9 = lVar21;
+    do {
+      iVar20 = (int)lVar9;
+      if (0x1e9 < iVar20) {
+        if (bVar26) {
+          lVar21 = (longlong)iVar20;
+          local_24c = iVar20;
+        }
+        goto LAB_1800133a7;
+      }
+      local_248[lVar9] = cVar13;
+      cVar13 = "clamps="[lVar9 - lVar21];
+      lVar9 = lVar9 + 1;
+      bVar26 = true;
+    } while (cVar13 != '\0');
+    local_24c = iVar20 + 1;
+    lVar21 = (longlong)local_24c;
+LAB_1800133a7:
+    local_248[lVar21] = '\0';
+    numAppend(local_248,&local_24c,(longlong)*(int *)(&DAT_1826d9380 + lVar17 * 0x74));
+    lVar9 = (longlong)local_24c;
+    bVar26 = false;
+    cVar13 = ' ';
+    lVar17 = lVar9;
+    do {
+      iVar20 = (int)lVar17;
+      if (0x1e9 < iVar20) {
+        if (bVar26) {
+          lVar9 = (longlong)iVar20;
+          local_24c = iVar20;
+        }
+        goto LAB_18001340f;
+      }
+      local_248[lVar17] = cVar13;
+      cVar13 = " lock_pct="[lVar17 + (1 - lVar9)];
+      lVar17 = lVar17 + 1;
+      bVar26 = true;
+    } while (cVar13 != '\0');
+    local_24c = iVar20 + 1;
+    lVar9 = (longlong)local_24c;
+LAB_18001340f:
+    local_248[lVar9] = '\0';
+    numAppend(local_248,&local_24c,(longlong)(fVar27 * DAT_180023030 + fVar28) & 0xffffffff);
+    lVar9 = (longlong)local_24c;
+    bVar26 = false;
+    cVar13 = ' ';
+    lVar17 = lVar9;
+    do {
+      iVar20 = (int)lVar17;
+      if (0x1e9 < iVar20) {
+        if (bVar26) {
+          lVar9 = (longlong)iVar20;
+          local_24c = iVar20;
+        }
+        goto LAB_180013482;
+      }
+      local_248[lVar17] = cVar13;
+      cVar13 = " reverse="[lVar17 + (1 - lVar9)];
+      lVar17 = lVar17 + 1;
+      bVar26 = true;
+    } while (cVar13 != '\0');
+    local_24c = iVar20 + 1;
+    lVar9 = (longlong)local_24c;
+LAB_180013482:
+    local_248[lVar9] = '\0';
+    numAppend(local_248,&local_24c,(longlong)local_274);
+    lVar9 = (longlong)local_24c;
+    bVar26 = false;
+    cVar13 = ' ';
+    lVar17 = lVar9;
+    do {
+      iVar20 = (int)lVar17;
+      if (0x1e9 < iVar20) {
+        if (bVar26) {
+          lVar9 = (longlong)iVar20;
+          local_24c = iVar20;
+        }
+        goto LAB_1800134e6;
+      }
+      local_248[lVar17] = cVar13;
+      cVar13 = " moving="[lVar17 + (1 - lVar9)];
+      lVar17 = lVar17 + 1;
+      bVar26 = true;
+    } while (cVar13 != '\0');
+    local_24c = iVar20 + 1;
+    lVar9 = (longlong)local_24c;
+LAB_1800134e6:
+    local_248[lVar9] = '\0';
+    numAppend(local_248,&local_24c,(longlong)iVar8);
+    lVar9 = (longlong)local_24c;
+    cVar13 = ' ';
+    lVar17 = lVar9;
+    do {
+      iVar8 = (int)lVar17;
+      if (0x1e9 < iVar8) {
+        if (bVar23) {
+          lVar9 = (longlong)iVar8;
+          local_24c = iVar8;
+        }
+        goto LAB_18001354d;
+      }
+      local_248[lVar17] = cVar13;
+      cVar13 = (&DAT_18001de3f)[lVar17 - lVar9];
+      lVar17 = lVar17 + 1;
+      bVar23 = true;
+    } while (cVar13 != '\0');
+    local_24c = iVar8 + 1;
+    lVar9 = (longlong)local_24c;
+LAB_18001354d:
+    local_248[lVar9] = '\0';
+    numAppend(local_248,&local_24c,(longlong)iVar14);
+    logLine(local_248);
+    *param_1 = 1;
+    return iVar5;
+  }
+LAB_180013573:
+  *param_1 = 0xffffffff;
+  logLine("Flex skipped: no stable fender root and tip.");
+  return 0;
+}
+
+
+// ==== discardScratch @ 180004f70
+
+void discardScratch(void)
+
+{
+  HGLRC pHVar1;
+  
+  if (scratch != 0) {
+    pHVar1 = wglGetCurrentContext();
+    if ((scratchContext == pHVar1) && (deleteBuffers != (code *)0x0)) {
+      (*deleteBuffers)(1,&scratch);
+    }
+  }
+  scratch = 0;
+  scratchContext = (HGLRC)0x0;
+  return;
+}
+
+
+(exit 0)

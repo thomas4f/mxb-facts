@@ -1,0 +1,65 @@
+$ objdump -d 'MXFlex64.dlo' | awk -v a=1800056d0 -v b=1800057a1 '$1 ~ /^[0-9a-f]+:$/ { x = substr($1, 1, length($1) - 1); p = length(x) == length(a) && x >= a && x <= b } p'
+   1800056d0:	55                   	push   %rbp
+   1800056d1:	4c 89 c5             	mov    %r8,%rbp
+   1800056d4:	41 b8 30 00 00 00    	mov    $0x30,%r8d
+   1800056da:	57                   	push   %rdi
+   1800056db:	48 89 d7             	mov    %rdx,%rdi
+   1800056de:	56                   	push   %rsi
+   1800056df:	53                   	push   %rbx
+   1800056e0:	48 89 cb             	mov    %rcx,%rbx
+   1800056e3:	48 83 ec 68          	sub    $0x68,%rsp
+   1800056e7:	48 8d 54 24 30       	lea    0x30(%rsp),%rdx
+   1800056ec:	c7 44 24 28 00 00 00 	movl   $0x0,0x28(%rsp)
+   1800056f3:	00 
+   1800056f4:	c7 44 24 2c 00 00 00 	movl   $0x0,0x2c(%rsp)
+   1800056fb:	00 
+   1800056fc:	e8 97 2c 01 00       	call   180018398 <VirtualQuery>
+   180005701:	41 b8 04 00 00 00    	mov    $0x4,%r8d
+   180005707:	48 85 c0             	test   %rax,%rax
+   18000570a:	74 30                	je     18000573c <swapSlot+0x6c>
+   18000570c:	8b 44 24 54          	mov    0x54(%rsp),%eax
+   180005710:	0f b6 d0             	movzbl %al,%edx
+   180005713:	3c 40                	cmp    $0x40,%al
+   180005715:	77 79                	ja     180005790 <swapSlot+0xc0>
+   180005717:	a8 f0                	test   $0xf0,%al
+   180005719:	74 21                	je     18000573c <swapSlot+0x6c>
+   18000571b:	48 b8 01 00 01 00 00 	movabs $0x1000000010001,%rax
+   180005722:	00 01 00 
+   180005725:	83 ea 10             	sub    $0x10,%edx
+   180005728:	48 0f a3 d0          	bt     %rdx,%rax
+   18000572c:	0f 92 c0             	setb   %al
+   18000572f:	3c 01                	cmp    $0x1,%al
+   180005731:	45 19 c0             	sbb    %r8d,%r8d
+   180005734:	41 83 e0 c4          	and    $0xffffffc4,%r8d
+   180005738:	41 83 c0 40          	add    $0x40,%r8d
+   18000573c:	4c 8d 4c 24 28       	lea    0x28(%rsp),%r9
+   180005741:	ba 08 00 00 00       	mov    $0x8,%edx
+   180005746:	48 89 d9             	mov    %rbx,%rcx
+   180005749:	e8 52 2c 01 00       	call   1800183a0 <VirtualProtect>
+   18000574e:	89 c6                	mov    %eax,%esi
+   180005750:	85 c0                	test   %eax,%eax
+   180005752:	74 27                	je     18000577b <swapSlot+0xab>
+   180005754:	48 89 f8             	mov    %rdi,%rax
+   180005757:	f0 48 0f b1 2b       	lock cmpxchg %rbp,(%rbx)
+   18000575c:	ba 08 00 00 00       	mov    $0x8,%edx
+   180005761:	44 8b 44 24 28       	mov    0x28(%rsp),%r8d
+   180005766:	40 0f 94 c6          	sete   %sil
+   18000576a:	4c 8d 4c 24 2c       	lea    0x2c(%rsp),%r9
+   18000576f:	48 89 d9             	mov    %rbx,%rcx
+   180005772:	40 0f b6 f6          	movzbl %sil,%esi
+   180005776:	e8 25 2c 01 00       	call   1800183a0 <VirtualProtect>
+   18000577b:	48 83 c4 68          	add    $0x68,%rsp
+   18000577f:	89 f0                	mov    %esi,%eax
+   180005781:	5b                   	pop    %rbx
+   180005782:	5e                   	pop    %rsi
+   180005783:	5f                   	pop    %rdi
+   180005784:	5d                   	pop    %rbp
+   180005785:	c3                   	ret
+   180005786:	66 2e 0f 1f 84 00 00 	cs nopw 0x0(%rax,%rax,1)
+   18000578d:	00 00 00 
+   180005790:	81 fa 80 00 00 00    	cmp    $0x80,%edx
+   180005796:	b8 40 00 00 00       	mov    $0x40,%eax
+   18000579b:	44 0f 44 c0          	cmove  %eax,%r8d
+   18000579f:	eb 9b                	jmp    18000573c <swapSlot+0x6c>
+   1800057a1:	66 66 2e 0f 1f 84 00 	data16 cs nopw 0x0(%rax,%rax,1)
+(exit 0)

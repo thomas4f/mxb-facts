@@ -1,0 +1,513 @@
+tool: MXGore
+version: 1.0.0
+asked: v10
+summary: >-
+  An open-source (MIT) MX Bikes plugin that draws your rider with blood, broken bones and limbs that come off in a crash, with
+  an F6 menu and its own sounds. To do it, it swaps entries in the game's import table and in its table of OpenGL functions for
+  its own, and edits the rider's vertex data on its way to the graphics card; one pair of those entries it swaps without first
+  checking what they hold. It builds in a copy of the game's own rider mesh. It makes no connection; its Setup copies the plugin
+  into the game's plugins folder and, only if you tick a box, downloads and starts the author's MXB Server Manager setup.
+header:
+  What it is: >-
+    A plugin for MX Bikes, `plugins\MXGore_probe.dlo`, with a `plugins\mxgore_data` folder of fonts and sounds, and
+    `MXGore-Setup.exe`, a three-page .NET Framework wizard that finds the game through Steam and copies the plugin in; the box
+    "Also install the MXB Server Manager" (not ticked) adds a download of the author's server tool. In the game the plugin cuts,
+    breaks and bleeds your rider's model after a crash (by its speed), or on F10 while you are stopped, plays its sounds, and
+    shows its menu on F6. Settings, a log and frame captures go to `Documents\PiBoSo\MX Bikes`.
+  In one line: Plugin that draws blood, broken bones and lost limbs on your rider after a crash
+  Category: Gameplay and visuals
+  Author: Aidyn (portylol on GitHub; the name on its licence, Setup and mxb-mods.com page)
+  Game: MX Bikes
+  mxb-mods.com: '[MXGore](https://mxb-mods.com/mxgore/), published 19 Dec 2026; its download button links the GitHub releases'
+  Homepage: None found
+  GitHub: '[portylol/mxgore](https://github.com/portylol/mxgore)'
+  Version analysed: >-
+    1.0.0: `MXGore_1.0.0_release.zip` from the GitHub release `v1.0.0`, which the mxb-mods.com page links, downloaded on 19 Dec
+    2026; it matches the `SHA256SUMS.txt` published beside it (`lab/evidence/mxgore-1.0.0/sha256sums.txt`), and its README,
+    Setup and plugin log all name 1.0.0.
+  Source commit: '`eea014a8bdfcb55feca4680f2daccb1ca73780de` (tag `v1.0.0`)'
+  Analysed on: 19 Dec 2026
+  Tested in: 'MX Bikes beta21g (demo), installer SHA-256 `757d0c5ebfcbfe0d1a82784df93d93760d86a7f5ab6181662e698a81b20c4972`'
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-5`, medium effort, from the published prompt (prompts/analyse-tool.md), in a
+    Claude Code cloud session rather than the "Analyse a tool" workflow. Its licence is MIT. The source was read at the tag's
+    commit, the plugin's 3,289 lines of its own and Setup's in full, and the release's source zip matches it file for file
+    (`lab/evidence/mxgore-1.0.0/source-zip.txt`); the release files were listed and searched (`objdump -p`, `objdump -d`,
+    `strings`), and the rider mesh built into the plugin was compared with the demo's own `rider.edf`. Every command is in
+    `lab/evidence/mxgore-1.0.0/run.sh`. Under Wine 11.23 in a bubblewrap sandbox with no network (`lab/sandbox.sh`), with Mesa's
+    software OpenGL, not Windows on a real GPU: the bare MX Bikes demo (beta21g) as baseline, then two rides with the plugin
+    (60 s pressing F6, F6, F7, F10 and F7; 40 s pressing F6 and F10), each with a fall at the start
+    (`lab/real-game/`); and Setup, with Wine Mono, run through to the end in a prefix with a made-up Steam install, once as it
+    comes and once with the Server Manager box ticked (`lab/results/mxgore-1.0.0/setup-wine/`). Not rebuilt (T4). VirusTotal:
+    hash lookups by the "VirusTotal lookup" workflow on 19 Dec 2026, which uploaded the source zip (P1).
+files:
+  - name: MXGore_1.0.0_release.zip
+    sha256: 08951d2f281257a18771165b8d0d1ec8aefcd644719e1a46a5029a752b024ed6
+    note: The release download, from the GitHub release `v1.0.0`, holding the folder `MXGore`.
+  - name: MXGore/plugins/MXGore_probe.dlo
+    inside: MXGore_1.0.0_release.zip
+    sha256: a96932248a21518cb62c01e6f2a00c5defe354c9892fc94e74c688f03fdc36e2
+    note: The plugin the game loads (64-bit DLL, built with Visual Studio; not code-signed).
+  - name: MXGore/MXGore-Setup.exe
+    inside: MXGore_1.0.0_release.zip
+    sha256: 076a35e8966606c8991455afe950b5399f0090f5b2fdd995351e6f0efafb82ad
+    note: The setup wizard (.NET Framework 4 program; not code-signed).
+  - name: MXGore_1.0.0_source.zip
+    sha256: ed722e17de89f9a2e7898e6f0ef2348930766ca0ea4f2ab7eb4e80d73336daa6
+    note: The source, as a second file of the same release; the same as the tag's files, with Windows line endings.
+files_note: >-
+  The release zip also holds `README.txt`, `CREDITS.txt`, `LICENSE-DearImGui.txt` and, under `plugins\mxgore_data`, two Inter
+  fonts converted for the game with their licence (`OFL.txt`) and 82 `.wav` sounds in 24 folders with two `CREDITS.txt`. Every
+  file and its SHA-256 is in `lab/evidence/mxgore-1.0.0/files.txt`.
+key:
+  K1: 'No malware found; its source was read. Up to 4 of 69 engines flag a release file (P1).'
+  K2: 'No. It has no updater.'
+  K3: 'No. Setup copies only its own files into the game''s plugins folder.'
+  K4: 'No. It sends nothing.'
+  K5: >-
+    Yes. It swaps entries in the game's import table and OpenGL function table for its own, two of them without checking what
+    they hold, and edits what the game draws of your rider, also on a server.
+  K6: 'Yes. The plugin has a copy of the game''s own default rider mesh built in.'
+  K7: 'Yes. The full source is public under the MIT licence.'
+  K8: 'Yes, as far as checked.'
+  K9: 'No. Not code-signed, not built in public, and not rebuilt here.'
+  K10: 'No. The plugin makes no connection; Setup goes online only if you tick its Server Manager box.'
+areas:
+  Your PC and files: >-
+    Setup copies the plugin into the game's plugins folder with your own rights; its optional Server Manager download is checked
+    only against a hash from the same release; no uninstaller; not code-signed.
+  Your data: Makes no connection unless you tick Setup's Server Manager box; Setup reads Steam's library list to find the game.
+  Your game: >-
+    Runs as a plugin and swaps game pointers to OpenGL for its own, to change only how your rider is drawn, also on a server; its
+    menu reads keys and the mouse.
+  Creators' content: >-
+    Builds in the game's own default rider mesh, reads the vertex data the game uploads for every model to find it, and credits
+    the code, fonts and sounds it ships.
+  Transparency: Open source under MIT with a matching source zip, but one public commit, no public build and not rebuilt here.
+  Money: Free; no shop or donation link.
+sections:
+  - title: Your PC and files
+    blocks: []
+  - title: Your data
+    blocks: []
+  - title: Your game
+    blocks:
+      - text: >-
+          Also found: by default it writes frame captures, `MXGore_frame_<n>.txt` (every draw call, matrix and buffer upload of three
+          frames, about 1 to 2 MB each), into `Documents\PiBoSo\MX Bikes` 20 s after each event starts and 0.3 s and 1.5 s after
+          each crash, beside its log; the count starts again at 1 each time the game starts, overwriting the last session's
+          ([probe.cpp lines 72-81](https://github.com/portylol/mxgore/blob/eea014a8bdfcb55feca4680f2daccb1ca73780de/probe/src/probe.cpp#L72-L81),
+          `lab/evidence/mxgore-1.0.0/captures.txt`; two were written in the 60 s ride, `lab/results/mxgore-1.0.0/ride/files.diff`).
+        mark: note
+  - title: Creators' content
+    blocks: []
+  - title: Transparency
+    blocks: []
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: >-
+              "It only changes how YOUR rider is drawn. No physics, grip or lap time changes, other riders are not affected, and
+              nobody else sees your gore." (its mxb-mods.com page)
+            Verdict: Partly
+            Evidence: >-
+              It writes nothing to the game's physics or timing and sends nothing (`lab/evidence/mxgore-1.0.0/source-calls.txt`,
+              `lab/evidence/mxgore-1.0.0/online-words.txt`), so other players see nothing of it. But it changes how the rider is
+              drawn by rewriting the vertex data of every buffer it recognised as the default rider: it picks yours (the one nearest
+              your bike) for blood and loose limbs, but cuts limbs from every such buffer, not only yours
+              ([gore_engine.inc lines 387-412](https://github.com/portylol/mxgore/blob/eea014a8bdfcb55feca4680f2daccb1ca73780de/probe/src/gore_engine.inc#L387-L412));
+              whether other riders on your screen show your cuts wasn't seen (one rider in the demo).
+          - Claim: >-
+              "Manual cuts (menu, F10, debug buttons) only work while the bike is nearly stopped or crashed [...] FAIR PLAY (on by
+              default)" (README.txt)
+            Verdict: Matches
+            Evidence: >-
+              `FairOk` allows a cut other than a crash's only below 3 m/s or while crashed, unless fair play is turned off in the
+              menu (`lab/evidence/mxgore-1.0.0/fair-play.txt`, `lab/evidence/mxgore-1.0.0/defaults.txt`); F10 cut a finger after
+              the fall in both rides (`lab/results/mxgore-1.0.0/ride/MXGore_probe.log`, "removed L_Middle (test)").
+          - Claim: '"UNINSTALL: delete plugins\MXGore_probe.dlo and plugins\mxgore_data." (README.txt)'
+            Verdict: Partly
+            Evidence: >-
+              That removes the plugin; its settings, log and frame captures in `Documents\PiBoSo\MX Bikes` stay
+              (`lab/evidence/mxgore-1.0.0/plugin-files.txt`).
+          - Claim: >-
+              "Downloads the latest release from GitHub (checked with its checksum) and opens its own setup wizard after this one."
+              (Setup, beside the Server Manager box)
+            Verdict: Matches
+            answers: [P11]
+            Evidence: >-
+              The checksum is the `SHA256SUMS.txt` of the same GitHub release (`lab/evidence/mxgore-1.0.0/setup-install.txt`).
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              The demo has one rider and no online play, so the run never showed what it draws of other riders, or what it does on
+              a server; both come from the source. Both rides fell at a walking pace (about 2.5 m/s), too slow for a crash cut, so
+              the cuts seen were the F10 test cuts.
+            questions: [G3]
+          - text: >-
+              Not rebuilt: the plugin is built with Visual Studio's C++ compiler (`probe\build.bat`), which this setup doesn't have,
+              so the release's plugin is tied to the source only by its texts and the rider tables found in it
+              (`lab/evidence/mxgore-1.0.0/dlo-strings.txt`, `lab/evidence/mxgore-1.0.0/mesh-vs-game.txt`).
+            questions: [T4, P5]
+          - text: >-
+              Setup's download of the MXB Server Manager could only fail here (no network): what it fetches, the check it makes and
+              the setup it starts come from its source.
+            questions: [P11, D1]
+          - text: >-
+              It ran under Wine 11.23 with software OpenGL (Mesa llvmpipe), offline, not Windows on a real GPU, and without a sound
+              device ("audio: no wave device"), so its sounds weren't played.
+            questions: []
+answers:
+  P1:
+    verdict: Partly
+    mark: note
+    text: >-
+      4 of 69 engines flagged `MXGore/MXGore-Setup.exe` (APEX, SentinelOne, Tamiza, Trapmine), 3 of 66
+      `MXGore_1.0.0_release.zip` (ESET-NOD32, SentinelOne, Tamiza) and 1 of 69 `MXGore/plugins/MXGore_probe.dlo`
+      (ESET-NOD32); 0 of 63 flagged `MXGore_1.0.0_source.zip`. Hash lookups on 19 Dec 2026; the "VirusTotal lookup"
+      workflow uploaded the source zip that day, as VirusTotal had no record of it.
+    evidence: >-
+      [MXGore_1.0.0_release.zip](https://www.virustotal.com/gui/file/08951d2f281257a18771165b8d0d1ec8aefcd644719e1a46a5029a752b024ed6),
+      [MXGore_probe.dlo](https://www.virustotal.com/gui/file/a96932248a21518cb62c01e6f2a00c5defe354c9892fc94e74c688f03fdc36e2),
+      [MXGore-Setup.exe](https://www.virustotal.com/gui/file/076a35e8966606c8991455afe950b5399f0090f5b2fdd995351e6f0efafb82ad),
+      [MXGore_1.0.0_source.zip](https://www.virustotal.com/gui/file/ed722e17de89f9a2e7898e6f0ef2348930766ca0ea4f2ab7eb4e80d73336daa6)
+  P2:
+    verdict: 'No'
+    mark: good
+    text: It has no updater; the plugin has no network code at all.
+    evidence: '`lab/evidence/mxgore-1.0.0/imports-absent.txt`, `lab/evidence/mxgore-1.0.0/source-calls.txt`.'
+  P3:
+    verdict: Doesn't apply
+    text: There is no updater (P2).
+    evidence: '`lab/evidence/mxgore-1.0.0/source-calls.txt`.'
+  P4:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Setup copies only the files of the release's `plugins` folder into the game's `plugins` folder, overwriting only files of
+      the same names (an earlier MXGore); with the Server Manager box ticked it also empties and reuses its own temporary folder
+      `%TEMP%\MXB-Server-Manager-Setup`. The plugin writes only its own files.
+    evidence: >-
+      `lab/evidence/mxgore-1.0.0/setup-install.txt`, `lab/evidence/mxgore-1.0.0/plugin-files.txt`;
+      `lab/results/mxgore-1.0.0/setup-wine/default/files.txt`.
+  P5:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      Neither `MXGore_probe.dlo` nor `MXGore-Setup.exe` is code-signed, and they aren't traced to the public source: no CI build
+      (T3) and no rebuild here (T4).
+    evidence: '`lab/evidence/mxgore-1.0.0/signature.txt`.'
+  P6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Nothing writes the registry or Windows settings; Setup only reads Steam's `SteamPath` (and `InstallPath`) values. Its two runs
+      added no registry value of its own.
+    evidence: >-
+      `lab/evidence/mxgore-1.0.0/setup-detect.txt`, `lab/evidence/mxgore-1.0.0/source-calls.txt`;
+      `lab/results/mxgore-1.0.0/setup-wine/default/registry.txt`.
+  P7:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Into the game folder go only `plugins\MXGore_probe.dlo` and its `plugins\mxgore_data` folder (fonts, sounds, and a "HOW TO ADD
+      YOUR OWN SOUNDS.txt" the plugin writes there if it is missing); its settings, log and frame captures go to
+      `Documents\PiBoSo\MX Bikes` (frame captures: "Also found" under Your game).
+    evidence: >-
+      `lab/results/mxgore-1.0.0/setup-wine/default/files.txt`, `lab/results/mxgore-1.0.0/ride/files.diff`,
+      `lab/evidence/mxgore-1.0.0/plugin-files.txt`.
+  P8:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      There is no uninstaller: its README and Setup say to delete `MXGore_probe.dlo` and `mxgore_data`. Its `MXGore.ini`,
+      `MXGore_probe.log` and `MXGore_frame_<n>.txt` files in `Documents\PiBoSo\MX Bikes` stay unless you delete them. It changes
+      nothing else.
+    evidence: '`lab/evidence/mxgore-1.0.0/readme.txt` (line 18), `lab/evidence/mxgore-1.0.0/plugin-files.txt`.'
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. Its source does what its README and menu describe: hook the game's OpenGL calls to edit and add to how your
+      rider is drawn, play its sounds, show its menu and write its settings and logs. Setup copies the plugin and, only when asked,
+      downloads the Server Manager. Unused leftovers of its earlier test builds stay in the source (a breakpoint tracer, `BpArm`,
+      that nothing calls).
+    evidence: '`lab/evidence/mxgore-1.0.0/source-calls.txt`, `lab/evidence/mxgore-1.0.0/hook-calls.txt`, `lab/evidence/mxgore-1.0.0/setup-install.txt`.'
+  P10:
+    verdict: 'No'
+    mark: good
+    text: Setup requests `asInvoker` (your own rights); nothing installs a service or driver.
+    evidence: '`lab/evidence/mxgore-1.0.0/privileges.txt`.'
+  P11:
+    verdict: Partly
+    mark: concern
+    text: >-
+      Only when you tick "Also install the MXB Server Manager" (not ticked): Setup asks GitHub's API for the newest release of
+      `portylol/mxbikes-server-no-portforward`, downloads its zip over HTTPS and checks its SHA-256 against the `SHA256SUMS.txt` of
+      that same release, the only check, from the same place as the file. It unpacks the zip into `%TEMP%` and starts the
+      manager's `Setup.exe` when you click Finish; the box's text says it will.
+    evidence: >-
+      `lab/evidence/mxgore-1.0.0/setup-install.txt`; [GoreSetup.cs lines 198-231](https://github.com/portylol/mxgore/blob/eea014a8bdfcb55feca4680f2daccb1ca73780de/setup/GoreSetup.cs#L198-L231);
+      `lab/results/mxgore-1.0.0/setup-wine/manager/shot_3-box-ticked.png`.
+  D1:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      Only Setup, and only with the Server Manager box ticked: it connects to `api.github.com` and GitHub's release downloads. The
+      plugin has no network code; in the rides the only connection attempts were the demo's own DNS lookups, as in the bare demo.
+      Setup's Discord and GitHub buttons open your browser.
+    evidence: >-
+      `lab/evidence/mxgore-1.0.0/source-calls.txt`, `lab/evidence/mxgore-1.0.0/imports-absent.txt`;
+      `lab/results/mxgore-1.0.0/setup-wine/default/network.txt`, `lab/results/mxgore-1.0.0/setup-wine/manager/network.txt` (DNS
+      lookups only with the box ticked); `lab/results/mxgore-1.0.0/ride/network.txt`, `lab/results/mxgore-1.0.0/baseline/network.txt`.
+  D2:
+    verdict: 'No'
+    mark: good
+    text: Nothing about you is sent; Setup's requests to GitHub carry only its name, `MXGore-Setup`, as User-Agent.
+    evidence: '`lab/evidence/mxgore-1.0.0/source-calls.txt`, `lab/evidence/mxgore-1.0.0/setup-install.txt`.'
+  D3:
+    verdict: 'No'
+    mark: good
+    text: No identifier is sent.
+    evidence: '`lab/evidence/mxgore-1.0.0/source-calls.txt`.'
+  D4:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sent; it reads only your own bike's telemetry.
+    evidence: '[probe.cpp lines 600-619](https://github.com/portylol/mxgore/blob/eea014a8bdfcb55feca4680f2daccb1ca73780de/probe/src/probe.cpp#L600-L619).'
+  D5:
+    verdict: 'No'
+    mark: good
+    text: It opens no port.
+    evidence: '`lab/evidence/mxgore-1.0.0/source-calls.txt`, `lab/evidence/mxgore-1.0.0/imports-absent.txt`.'
+  D6:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      To find the game, Setup reads Steam's registry value, its `libraryfolders.vdf` and the game's `appmanifest_655500.acf`, and
+      looks for the Server Manager's plugin and Start menu folder. None of it is other people's data.
+    evidence: '`lab/evidence/mxgore-1.0.0/setup-detect.txt`.'
+  D7:
+    verdict: 'No'
+    mark: good
+    text: It publishes nothing.
+    evidence: '`lab/evidence/mxgore-1.0.0/source-calls.txt`.'
+  D8:
+    verdict: 'Yes'
+    mark: good
+    text: Its only connections, Setup's download of the Server Manager, happen only if you tick that box.
+    evidence: '`lab/evidence/mxgore-1.0.0/setup-install.txt`.'
+  D9:
+    verdict: 'No'
+    mark: good
+    text: No account.
+    evidence: '`lab/evidence/mxgore-1.0.0/source-calls.txt`.'
+  D10:
+    verdict: 'No'
+    mark: good
+    text: It shares nothing with other programs; no shared memory or local port.
+    evidence: '`lab/evidence/mxgore-1.0.0/source-calls.txt`.'
+  D11:
+    verdict: 'No'
+    mark: good
+    text: It shows no web page; Setup's links open your browser.
+    evidence: '`lab/evidence/mxgore-1.0.0/setup-links.txt`.'
+  G1:
+    verdict: 'No'
+    mark: good
+    text: Nothing writes into the game from another program; the game loads the plugin.
+    evidence: '`lab/evidence/mxgore-1.0.0/source-calls.txt`.'
+  G2:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      At start-up it swaps seven entries of the game's import table (OpenGL drawing and matrix calls, `wglGetProcAddress`,
+      `SwapBuffers`), found by import name, for its own functions; then, a few frames in, every slot in the game's writable memory
+      that holds the driver's address of one of nine OpenGL buffer, shader and draw functions. Then it takes the two slots that
+      follow `glUnlockArraysEXT`'s in the game's table, which its source expects to be two draw functions, and swaps both for
+      generic forwarders, checking only that they aren't empty, not what they hold. In the demo they already held two of its own
+      hooks. Through these hooks it rewrites the rider's vertex data on its way to the driver and skips the draws of a lost head's
+      helmet. It also hooks the game window's message handler, to count mouse-wheel turns for its menu.
+    evidence: >-
+      `lab/evidence/mxgore-1.0.0/hooks.txt` (PatchIAT, ScanSwap, HookDrawSlots), `lab/evidence/mxgore-1.0.0/hook-calls.txt`,
+      `lab/evidence/mxgore-1.0.0/rider-edit.txt`; its log in the ride: "hook OPENGL32.dll!glDrawElements: ok", "swapped
+      glBufferSubDataARB slot rva=0x398cd0", "draw slots: after glUnlockArraysEXT (rva 0x398c98): +8 -> MXGore_probe.dlo+0x1a50, +16
+      -> MXGore_probe.dlo+0x1b50" (`lab/results/mxgore-1.0.0/ride/MXGore_probe.log`).
+  G3:
+    verdict: Partly
+    mark: concern
+    text: >-
+      Its hooks are made at start-up and it reads no online state, so on a server it does what it does offline: it changes how your
+      rider (and other riders drawn with the default model, see "What it says vs what it does") look on your own screen. It writes
+      nothing to physics or timing and sends nothing. Not seen online (see Limits).
+    evidence: >-
+      `lab/evidence/mxgore-1.0.0/online-words.txt`, `lab/evidence/mxgore-1.0.0/hook-calls.txt`, `lab/evidence/mxgore-1.0.0/rider-edit.txt`,
+      `lab/evidence/mxgore-1.0.0/source-calls.txt`.
+  G4:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It reads the game's import table and writable memory to find the pointers it swaps, and a few hundred frames in it logs the
+      game's table of OpenGL pointers.
+    evidence: '`lab/evidence/mxgore-1.0.0/hooks.txt`, `lab/evidence/mxgore-1.0.0/hook-calls.txt` (DumpNames, DumpTable at frame 150).'
+  G5:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      Only for its own menu: it reads its keys (F6, F7, F10, Shift+F10 by default) and, with the menu open, the mouse and Esc, all
+      with GetAsyncKeyState while the game is in front, and counts mouse-wheel turns through a handler it puts on the game window,
+      which hands every message on. It blocks no input and presses no key.
+    evidence: '`lab/evidence/mxgore-1.0.0/keys.txt`; `lab/results/mxgore-1.0.0/menu/shot_key-F6.png` (the menu).'
+  G6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It writes no other plugin's files or memory. Where another plugin has already wrapped one of the game's pointers, it wraps
+      that pointer in the game's table and calls on through it.
+    evidence: '`lab/evidence/mxgore-1.0.0/hooks.txt`, `lab/evidence/mxgore-1.0.0/plugin-files.txt`.'
+  G7:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It checks F9 every frame with GetAsyncKeyState while any window is in front, not only the game's, and starts a frame capture
+      (a file in `Documents\PiBoSo\MX Bikes`) when it is pressed. Its other keys act only while the game is in front.
+    evidence: '`lab/evidence/mxgore-1.0.0/keys.txt` (probe.cpp line 513, gore_ui.inc line 16).'
+  G8:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It sets no crash handler: its three calls to SetUnhandledExceptionFilter pass none, right before UnhandledExceptionFilter, the
+      fail-fast path of the Visual C++ runtime linked in; the source's own vectored handler is in the tracer nothing calls, and isn't
+      even imported.
+    evidence: '`lab/evidence/mxgore-1.0.0/crt-filter.txt`, `lab/evidence/mxgore-1.0.0/hook-calls.txt`.'
+  G9:
+    verdict: 'No'
+    mark: good
+    text: Nothing is added to Windows start-up.
+    evidence: '`lab/evidence/mxgore-1.0.0/source-calls.txt`, `lab/results/mxgore-1.0.0/setup-wine/default/registry.txt`.'
+  G10:
+    verdict: 'No'
+    mark: good
+    text: Nothing runs beside the game; Setup is used once to install it.
+    evidence: '`lab/evidence/mxgore-1.0.0/source-calls.txt`.'
+  G11:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It runs inside the game as a plugin; in the rides the game loaded it, it hooked the game's OpenGL calls, drew its menu on F6
+      and cut a finger from the rider on F10.
+    evidence: >-
+      `lab/results/mxgore-1.0.0/ride/loaded.txt`, `lab/results/mxgore-1.0.0/ride/MXGore_probe.log`,
+      `lab/results/mxgore-1.0.0/menu/shot_key-F6.png`.
+  G12:
+    verdict: 'No'
+    mark: good
+    text: No integrity, version, licence or anti-cheat check of the game is got around.
+    evidence: '`lab/evidence/mxgore-1.0.0/source-calls.txt`, `lab/evidence/mxgore-1.0.0/hooks.txt`.'
+  C1:
+    verdict: 'No'
+    mark: good
+    text: It decrypts nothing and opens no game or mod file.
+    evidence: '`lab/evidence/mxgore-1.0.0/plugin-files.txt`, `lab/evidence/mxgore-1.0.0/mesh-vs-game.txt` (no encrypted entry in `rider.pkz`).'
+  C2:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      It saves no model or texture as it runs, but the plugin has one built in: the game's own default MX rider's most detailed
+      mesh, all 4,379 vertex positions and UVs and its 18,984 indices, "generated from rider.edf" (`probe/src/gore_tables.inc`).
+      They equal the demo's `rider/riders/default_mx/rider.edf` (positions to 4 decimals, UVs to 5, the indices exactly), and the
+      released plugin holds the same tables.
+    evidence: '`lab/evidence/mxgore-1.0.0/mesh-vs-game.txt`, `lab/evidence/mxgore-1.0.0/mesh-data.txt`.'
+  C3:
+    verdict: 'No'
+    mark: good
+    text: It shares nothing.
+    evidence: '`lab/evidence/mxgore-1.0.0/source-calls.txt`.'
+  C4:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      `CREDITS.txt` lists the freesound.org sounds (CC0) by id, `LICENSE-DearImGui.txt` holds Dear ImGui's MIT licence, and
+      `fonts\OFL.txt` names Inter (OFL) and the font conversions from MXBMRP3 (MIT); the README credits the same. The game's rider
+      mesh it builds in is C2's.
+    evidence: '`lab/evidence/mxgore-1.0.0/credits.txt`, `lab/evidence/mxgore-1.0.0/assets.txt`, `lab/evidence/mxgore-1.0.0/strings-money.txt` (README lines).'
+  C5:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      Through its OpenGL hooks it reads the vertex and index data the game uploads for every model, third-party ones included, to
+      find the default rider's mesh, helmet and boots by their first bytes; outside the plugin interface. It opens no mod file.
+    evidence: '[probe.cpp lines 114-143](https://github.com/portylol/mxgore/blob/eea014a8bdfcb55feca4680f2daccb1ca73780de/probe/src/probe.cpp#L114-L143), `lab/results/mxgore-1.0.0/ride/MXGore_probe.log` ("VBO MATCH").'
+  C6:
+    verdict: 'No'
+    mark: good
+    text: It uploads nothing.
+    evidence: '`lab/evidence/mxgore-1.0.0/source-calls.txt`.'
+  T1:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      The full source is public at the tag's commit. The release's program files, `MXGore_probe.dlo` (with Dear ImGui 1.91.9b,
+      whose source is in the repository) and `MXGore-Setup.exe` (.NET Framework, part of Windows), are built from it; the
+      repository holds no prebuilt program file, only Python scripts.
+    evidence: '`lab/evidence/mxgore-1.0.0/file.txt`, `lab/evidence/mxgore-1.0.0/source-programs.txt`, `lab/evidence/mxgore-1.0.0/deps.txt`.'
+  T2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No claim on a point these questions ask about reads "Doesn't match" ("What it says vs what it does"); the "Partly" rows are
+      about which riders it draws and what an uninstall by hand leaves.
+    evidence: '`lab/evidence/mxgore-1.0.0/readme.txt`, `lab/evidence/mxgore-1.0.0/mxb-mods.txt`.'
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      The repository has no CI workflow: its README and `tools/package_release.py` build and pack the release by hand on the
+      author's PC.
+    evidence: '`lab/evidence/mxgore-1.0.0/build-scripts.txt`.'
+  T4:
+    verdict: Not checked
+    text: >-
+      Not rebuilt: the plugin is built with Visual Studio's C++ compiler (`probe\build.bat`), which this setup doesn't have. Its
+      texts and rider tables are found in the released plugin.
+    evidence: '`lab/evidence/mxgore-1.0.0/build-scripts.txt`, `lab/evidence/mxgore-1.0.0/dlo-strings.txt`, `lab/evidence/mxgore-1.0.0/mesh-vs-game.txt`.'
+  T5:
+    verdict: 'No'
+    mark: note
+    text: >-
+      The public history is one commit, "MXGore 1.0.0: rider gore for MX Bikes"; the development before it is described in
+      `NOTES.md` but isn't public.
+    evidence: '`lab/evidence/mxgore-1.0.0/source-commit.txt`.'
+  T6:
+    verdict: 'Yes'
+    mark: good
+    text: Its one library, Dear ImGui 1.91.9b, is copied into the repository; the build uses only Windows' own compilers and libraries.
+    evidence: '`lab/evidence/mxgore-1.0.0/deps.txt`, `lab/evidence/mxgore-1.0.0/build-scripts.txt`.'
+  T7:
+    verdict: 'Yes'
+    mark: good
+    text: MIT licence.
+    evidence: '`lab/evidence/mxgore-1.0.0/licence.txt`.'
+  M1:
+    verdict: 'No'
+    mark: good
+    text: Free to download and use; no payment or key is asked for.
+    evidence: '`lab/evidence/mxgore-1.0.0/strings-money.txt`, `lab/evidence/mxgore-1.0.0/mxb-mods.txt`.'
+  M2:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sold or unlocked.
+    evidence: '`lab/evidence/mxgore-1.0.0/strings-money.txt`.'
+  M3:
+    verdict: 'No'
+    mark: good
+    text: It asks for no donations; its page has no donation link either.
+    evidence: '`lab/evidence/mxgore-1.0.0/strings-money.txt`, `lab/evidence/mxgore-1.0.0/mxb-mods.txt`.'
+corrections: []
+history:
+  - date: 19 Dec 2026
+    change: First card, for 1.0.0.

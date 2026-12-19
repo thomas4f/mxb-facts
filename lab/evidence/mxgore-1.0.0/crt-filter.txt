@@ -1,0 +1,25 @@
+$ objdump -d --no-show-raw-insn dlo | grep -B3 -A2 '# 0x1800b1360'; iat.py dlo | grep -E '1800b1350|1800b1358|1800b1360|AddVectored'
+   180085e52:	mov    %rax,0x40(%rsp)
+   180085e57:	lea    -0x10(%rbp),%rax
+   180085e5b:	mov    %rax,0x48(%rsp)
+   180085e60:	call   *0x2b4fa(%rip)        # 0x1800b1360
+   180085e66:	lea    0x40(%rsp),%rcx
+   180085e6b:	call   *0x2b4e7(%rip)        # 0x1800b1358
+--
+   180085e96:	sub    $0x20,%rsp
+   180085e9a:	mov    %rcx,%rbx
+   180085e9d:	xor    %ecx,%ecx
+   180085e9f:	call   *0x2b4bb(%rip)        # 0x1800b1360
+   180085ea5:	mov    %rbx,%rcx
+   180085ea8:	call   *0x2b4aa(%rip)        # 0x1800b1358
+--
+   18008b1df:	call   *0x2616b(%rip)        # 0x1800b1350
+   18008b1e5:	xor    %ecx,%ecx
+   18008b1e7:	mov    %eax,%edi
+   18008b1e9:	call   *0x26171(%rip)        # 0x1800b1360
+   18008b1ef:	lea    0x58(%rsp),%rcx
+   18008b1f4:	call   *0x2615e(%rip)        # 0x1800b1358
+0x1800b1350  KERNEL32.dll!IsDebuggerPresent
+0x1800b1358  KERNEL32.dll!UnhandledExceptionFilter
+0x1800b1360  KERNEL32.dll!SetUnhandledExceptionFilter
+(exit 0)

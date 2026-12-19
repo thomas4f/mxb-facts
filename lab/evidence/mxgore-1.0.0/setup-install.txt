@@ -1,0 +1,21 @@
+$ cd $SRC/setup && grep -nE 'ManagerRepo =|cMgr.Checked = false|bool mgr =|Copy\(payload|File.Copy|api.github.com|HttpFile\(|SHA256SUMS|want != got|Setup.exe|startManager = |Process.Start|requestedExecutionLevel' GoreSetup.cs GoreSetup.manifest | sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]+/<address>/g' | cut -c1-260
+GoreSetup.cs:37:        const string ManagerRepo = "portylol/mxbikes-server-no-portforward";
+GoreSetup.cs:46:        string startManager;        // path of the manager's Setup.exe to start when this wizard closes
+GoreSetup.cs:76:            FormClosed += delegate { if (startManager != null) { try { Process.Start(new ProcessStartInfo(startManager) { WorkingDirectory = Path.GetDirectoryName(startManager), UseShellExecute = true }); } catch { } } };
+GoreSetup.cs:89:        static void Open(string url) { try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); } catch { } }
+GoreSetup.cs:138:            else { cMgr.Checked = false; cMgr.Enabled = true; cMgr.Text = "Also install the MXB Server Manager (host your own server)"; lMgr.Text = "Downloads the latest release from GitHub (checked with its checksum) and opens its own setup w
+GoreSetup.cs:149:            if (!Directory.Exists(payload) || !File.Exists(Path.Combine(payload, GoreFile))) { MessageBox.Show(this, "The plugin files are missing. Extract the WHOLE zip first, then run Setup.exe from the extracted folder.", "Setup", MessageBo
+GoreSetup.cs:150:            bool mgr = cMgr.Checked && cMgr.Enabled;
+GoreSetup.cs:158:                    int n = Copy(payload, Path.Combine(g, "plugins")); Log("  " + n + " files copied.");
+GoreSetup.cs:164:                    try { startManager = DownloadManager(); res += "\nThe MXB Server Manager was downloaded and its setup opens next."; }
+GoreSetup.cs:179:                for (int i = 0; ; i++) { try { File.Copy(f, dest, true); break; } catch (IOException) { if (i >= 10) throw; Thread.Sleep(500); } }
+GoreSetup.cs:191:        static void HttpFile(string url, string dest)
+GoreSetup.cs:197:        /// <summary>Downloads the manager's latest release, checks the SHA256 from the release's SHA256SUMS.txt, extracts it and returns the path of its Setup.exe.</summary>
+GoreSetup.cs:201:            var rel = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(HttpText("https://api.github.com/repos/" + ManagerRepo + "/releases/latest"));
+GoreSetup.cs:207:                else if (n.Equals("SHA256SUMS.txt", StringComparison.OrdinalIgnoreCase)) sumsUrl = u;
+GoreSetup.cs:214:            Log("Downloading " + zipName + " …"); HttpFile(zipUrl, zip);
+GoreSetup.cs:218:            if (want == null || want != got) throw new Exception("the download did not match its checksum");
+GoreSetup.cs:228:            string setup = Directory.GetFiles(outDir, "Setup.exe", SearchOption.AllDirectories).OrderBy(p => p.Length).FirstOrDefault();
+GoreSetup.cs:229:            if (setup == null) throw new Exception("the release has no Setup.exe");
+GoreSetup.manifest:7:        <requestedExecutionLevel level="asInvoker" uiAccess="false"/>
+(exit 0)

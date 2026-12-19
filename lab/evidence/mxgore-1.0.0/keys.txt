@@ -1,0 +1,15 @@
+$ cd $SRC/probe/src && grep -nE 'GetAsyncKeyState|GameInFront\(\) \{|static void HotkeyPoll|WheelProc|GetCursorPos' *.cpp *.inc | cut -c1-240
+gore_imglue.cpp:80:static LRESULT CALLBACK WheelProc(HWND h, UINT m, WPARAM w, LPARAM l) {
+gore_imglue.cpp:125:    if (w != s_wnd) { if (s_wnd && s_old && (WNDPROC)GetWindowLongPtrW(s_wnd, GWLP_WNDPROC) == &WheelProc) SetWindowLongPtrW(s_wnd, GWLP_WNDPROC, (LONG_PTR)s_old); s_wnd = w; s_old = (WNDPROC)SetWindowLongPtrW(w, GWLP_WN
+gore_imglue.cpp:132:    else if (wantMouse) { POINT p; if (GetCursorPos(&p) && ScreenToClient(w, &p)) mp = ImVec2((float)p.x, (float)p.y); down = (GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0; }
+probe.cpp:513:        bool k = GetForegroundWindow() && (GetAsyncKeyState(VK_F9) & 0x8000);
+gore_imgui.inc:95:static int BindMods() { return ((GetAsyncKeyState(VK_SHIFT) & 0x8000) ? 0x100 : 0) | ((GetAsyncKeyState(VK_CONTROL) & 0x8000) ? 0x200 : 0) | ((GetAsyncKeyState(VK_MENU) & 0x8000) ? 0x400 : 0); }
+gore_imgui.inc:96:static bool BindDown(int code) { if (!code || !(GetAsyncKeyState(code & 0xFF) & 0x8000)) return false; return (code & 0x700) == BindMods(); }
+gore_imgui.inc:103:static void HotkeyPoll() {
+gore_imgui.inc:107:    bool e = front && g_menuOpen && (GetAsyncKeyState(VK_ESCAPE) & 0x8000); if (e && !esc) g_menuOpen = false; esc = e;
+gore_imgui.inc:113:        if (!(GetAsyncKeyState(vk) & 0x8000)) continue;
+gore_ui.inc:16:static bool GameInFront() { HWND fg = GetForegroundWindow(); if (!fg) return false; DWORD pid = 0; GetWindowThreadProcessId(fg, &pid); return pid == GetCurrentProcessId(); }
+gore_ui.inc:27:    if (!w) return false; POINT p; if (!GetCursorPos(&p) || !ScreenToClient(w, &p)) return false;
+gore_ui.inc:113:    bool down = g_mHave && (GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0; g_mClick = down && !g_mouseWasDown; g_mouseWasDown = down;
+gore_ui.inc:114:    if (front && g_menuOpen && (GetAsyncKeyState(VK_ESCAPE) & 0x8000)) g_menuOpen = false;
+(exit 0)

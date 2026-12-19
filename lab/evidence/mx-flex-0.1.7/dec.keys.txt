@@ -1,0 +1,125 @@
+$ for f in handleKeys; do awk -v n="$f" '/^\/\/ ==== /{p=($3==n)} p' $W/dec.c; done
+// ==== handleKeys @ 18000cdc0
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+void handleKeys(void)
+
+{
+  char *pcVar1;
+  DWORD DVar2;
+  SHORT SVar3;
+  DWORD DVar4;
+  int iVar5;
+  HWND hWnd;
+  longlong lVar6;
+  char *pcVar7;
+  longlong lVar8;
+  longlong lVar9;
+  longlong lVar10;
+  char cVar11;
+  uint uVar12;
+  ulonglong uVar13;
+  uint *puVar14;
+  undefined4 local_23c;
+  char local_238 [512];
+  
+  local_23c = 0;
+  hWnd = GetForegroundWindow();
+  if (hWnd != (HWND)0x0) {
+    GetWindowThreadProcessId(hWnd,&local_23c);
+  }
+  DVar4 = GetCurrentProcessId();
+  DVar2 = local_23c;
+  uVar12 = (uint)(DVar4 == local_23c);
+  if (focusLast != uVar12) {
+    focusLast = uVar12;
+    logNum("Game keyboard focus: ",DVar4 == local_23c);
+  }
+  if (DVar4 != DVar2) {
+    keys = 1;
+    uRam0000000183644304 = 1;
+    uRam0000000183644308 = 1;
+    uRam000000018364430c = 1;
+    _DAT_183644310 = 1;
+    uRam0000000183644314 = 1;
+    uRam0000000183644318 = 1;
+    uRam000000018364431c = 1;
+    return;
+  }
+  if (modifiers != 0) {
+    SVar3 = GetAsyncKeyState(modifiers);
+    uVar12 = 0;
+    if (-1 < SVar3) goto LAB_18000ce79;
+  }
+  uVar12 = 1;
+  if (DAT_18001904c != 0) {
+    SVar3 = GetAsyncKeyState(DAT_18001904c);
+    uVar12 = (uint)(int)SVar3 >> 0x1f;
+  }
+LAB_18000ce79:
+  puVar14 = &keys;
+  uVar13 = 0;
+  do {
+    SVar3 = GetAsyncKeyState((&hotkeys)[uVar13]);
+    if ((SVar3 < 0) && (*puVar14 == 0)) {
+      *puVar14 = 1;
+      if (uVar12 == 0) {
+        local_238[0] = '\0';
+        lVar6 = 1;
+        cVar11 = 'C';
+        do {
+          local_238[lVar6 + -1] = cVar11;
+          cVar11 = "Configured key seen without required modifier: "[lVar6];
+          if (cVar11 == '\0') {
+            iVar5 = (int)lVar6;
+            lVar10 = (longlong)iVar5;
+            lVar6 = (longlong)iVar5;
+            goto LAB_18000cf4c;
+          }
+          lVar6 = lVar6 + 1;
+        } while (lVar6 != 0x1eb);
+        iVar5 = 0x1ea;
+        lVar10 = 0x1ea;
+        lVar6 = 0x1ea;
+LAB_18000cf4c:
+        pcVar1 = (&PTR_s_Filter_18001b000)[uVar13];
+        pcVar7 = local_238 + lVar6;
+        *pcVar7 = '\0';
+        cVar11 = *pcVar1;
+        if (cVar11 != '\0') {
+          lVar8 = (longlong)((int)lVar10 + 1);
+          lVar6 = lVar8;
+          do {
+            lVar9 = lVar6;
+            if ((ulonglong)(0x1ea - iVar5) + lVar8 == lVar9) {
+              pcVar7 = local_238 + 0x1ea;
+              goto LAB_18000cfa2;
+            }
+            local_238[lVar9 + -1] = cVar11;
+            cVar11 = pcVar1[lVar9 + 1 + (-1 - lVar10)];
+            lVar6 = lVar9 + 1;
+          } while (cVar11 != '\0');
+          pcVar7 = local_238 + (int)lVar9;
+        }
+LAB_18000cfa2:
+        *pcVar7 = '\0';
+        logLine(local_238);
+      }
+      else {
+        applyAction(uVar13 & 0xffffffff,0);
+      }
+    }
+    else {
+      *puVar14 = (uint)(int)SVar3 >> 0x1f;
+    }
+    uVar13 = uVar13 + 1;
+    puVar14 = puVar14 + 1;
+    if (uVar13 == 8) {
+      return;
+    }
+  } while( true );
+}
+
+
+(exit 0)

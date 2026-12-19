@@ -1,0 +1,7 @@
+$ cd $SRC/probe/src && grep -nE 'static const void\* GoreFilter|player.s rider is the lod0|GoreHideVbo\(vbo\)|hk_BufferSub0|n_BufferSubData\[0\]\(t, o, s, dd\)' probe.cpp gore_engine.inc | cut -c1-240
+probe.cpp:215:static void WINAPI hk_BufferSub0(GLenum t, GLintptr o, GLsizeiptr s, const void* d) { const void* dd = d; try { dd = GoreFilter(t, o, s, d); } catch (...) { dd = d; } n_BufferSubData[0](t, o, s, dd); BufferSubCommon(t, o, s, d
+probe.cpp:252:    { "glBufferSubDataARB", (void*)hk_BufferSub0, (void**)&n_BufferSubData[0] }, { "glBufferSubData", (void*)hk_BufferSub1, (void**)&n_BufferSubData[1] },
+probe.cpp:417:    if (GoreHideVbo(vbo)) { c_hiddenDraws++; return true; }
+gore_engine.inc:387:static const void* GoreFilter(GLenum t, GLintptr off, GLsizeiptr size, const void* d) {
+gore_engine.inc:391:    if (it_isRider(in) && (g_telPos[0] != 0.f || g_telPos[2] != 0.f)) {         // the player's rider is the lod0 buffer whose position matches the bike telemetry (other riders / menu previews also register buffers)
+(exit 0)
