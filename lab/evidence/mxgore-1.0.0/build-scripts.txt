@@ -1,0 +1,26 @@
+$ cd $SRC && cat -n probe/build.bat setup/build-setup.bat; ls -a .github 2>&1
+     1	@echo off
+     2	rem Builds MXGore probe: build\MXGore_probe.dlo (x64, static runtime)
+     3	setlocal
+     4	cd /d "%~dp0"
+     5	set VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe
+     6	for /f "usebackq delims=" %%i in (`call "%VSWHERE%" -latest -prerelease -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set VSDIR=%%i
+     7	if not defined VSDIR (echo Visual Studio with C++ tools not found & exit /b 1)
+     8	call "%VSDIR%\VC\Auxiliary\Build\vcvars64.bat" >nul || exit /b 1
+     9	if exist build rmdir /s /q build
+    10	mkdir build\obj
+    11	set IMGUI=third_party\imgui
+    12	cl /nologo /std:c++17 /O2 /MT /EHsc /W3 /c /I%IMGUI% /Fobuild\obj\ %IMGUI%\imgui.cpp %IMGUI%\imgui_draw.cpp %IMGUI%\imgui_tables.cpp %IMGUI%\imgui_widgets.cpp %IMGUI%\backends\imgui_impl_opengl2.cpp || (echo BUILD FAILED: Dear ImGui & exit /b 1)
+    13	cl /nologo /std:c++17 /O2 /MT /EHsc /W3 /c /I%IMGUI% /Isrc /Fobuild\obj\ src\gore_imglue.cpp || (echo BUILD FAILED: ImGui glue & exit /b 1)
+    14	cl /nologo /std:c++17 /O2 /MT /EHsc /W3 /LD /I%IMGUI% /Isrc /Fobuild\obj\ src\probe.cpp build\obj\imgui.obj build\obj\imgui_draw.obj build\obj\imgui_tables.obj build\obj\imgui_widgets.obj build\obj\imgui_impl_opengl2.obj build\obj\gore_imglue.obj /link /OUT:build\MXGore_probe.dlo /IMPLIB:build\obj\probe.lib user32.lib shell32.lib ole32.lib winmm.lib gdi32.lib opengl32.lib || (echo BUILD FAILED & exit /b 1)
+    15	del /q build\MXGore_probe.exp 2>nul
+    16	echo Built build\MXGore_probe.dlo
+    17	@echo off
+    18	rem Builds setup\MXGore-Setup.exe with the C# compiler that ships with Windows (.NET Framework 4.8).
+    19	cd /d "%~dp0"
+    20	set CSC=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe
+    21	"%CSC%" /nologo /optimize+ /platform:anycpu /target:winexe /out:MXGore-Setup.exe /win32manifest:GoreSetup.manifest /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll GoreSetup.cs
+    22	if errorlevel 1 (echo BUILD FAILED & exit /b 1)
+    23	echo Built MXGore-Setup.exe
+ls: cannot access '.github': No such file or directory
+(exit 2)

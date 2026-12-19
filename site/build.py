@@ -103,6 +103,7 @@ CARDS=[  # (card file, tool in registry/tools.json), alphabetical
     ('mxbmrp3-1.36.0.yaml', 'mxbmrp3'),
     ('mxbmrp3-1.36.1.yaml', 'mxbmrp3'),
     ('mxbmrp3-1.37.0.yaml', 'mxbmrp3'),
+    ('mxgore-1.0.0.yaml', 'mxgore'),
     ('mxpulse-0.37.3-alpha.yaml', 'mxpulse'),
     ('mxrp-ragdoll-3.2.yaml', 'mxrp-ragdoll'),
     ('mxrp-ragdoll-3.3.yaml', 'mxrp-ragdoll'),

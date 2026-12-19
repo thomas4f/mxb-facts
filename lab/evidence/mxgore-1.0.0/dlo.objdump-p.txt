@@ -1,0 +1,381 @@
+$ objdump -p 'dlo' | awk '/^The Function Table|^PE File Base Relocations/{exit} 1'
+
+dlo:     file format pei-x86-64
+
+Characteristics 0x2022
+	executable
+	large address aware
+	DLL
+
+Time/Date		Sat Dec 19 03:33:50 2026
+Magic			020b	(PE32+)
+MajorLinkerVersion	14
+MinorLinkerVersion	44
+SizeOfCode		00000000000afc00
+SizeOfInitializedData	000000000007ca00
+SizeOfUninitializedData	0000000000000000
+AddressOfEntryPoint	0000000000085cc8
+BaseOfCode		0000000000001000
+ImageBase		0000000180000000
+SectionAlignment	00001000
+FileAlignment		00000200
+MajorOSystemVersion	6
+MinorOSystemVersion	0
+MajorImageVersion	0
+MinorImageVersion	0
+MajorSubsystemVersion	6
+MinorSubsystemVersion	0
+Win32Version		00000000
+SizeOfImage		00130000
+SizeOfHeaders		00000400
+CheckSum		00000000
+Subsystem		00000002	(Windows GUI)
+DllCharacteristics	00000160
+					HIGH_ENTROPY_VA
+					DYNAMIC_BASE
+					NX_COMPAT
+SizeOfStackReserve	0000000000100000
+SizeOfStackCommit	0000000000001000
+SizeOfHeapReserve	0000000000100000
+SizeOfHeapCommit	0000000000001000
+LoaderFlags		00000000
+NumberOfRvaAndSizes	00000010
+
+The Data Directory
+Entry 0 0000000000114dc0 00000304 Export Directory [.edata (or where ever we found it)]
+Entry 1 00000000001150c4 000000c8 Import Directory [parts of .idata]
+Entry 2 0000000000000000 00000000 Resource Directory [.rsrc]
+Entry 3 0000000000126000 00007a10 Exception Directory [.pdata]
+Entry 4 0000000000000000 00000000 Security Directory
+Entry 5 000000000012f000 00000ba0 Base Relocation Directory [.reloc]
+Entry 6 00000000001078f0 0000001c Debug Directory
+Entry 7 0000000000000000 00000000 Description Directory
+Entry 8 0000000000000000 00000000 Special Directory
+Entry 9 0000000000107a80 00000028 Thread Storage Directory [.tls]
+Entry a 00000000001077b0 00000140 Load Configuration Directory
+Entry b 0000000000000000 00000000 Bound Import Directory
+Entry c 00000000000b1000 000005f8 Import Address Table Directory
+Entry d 0000000000000000 00000000 Delay Import Directory
+Entry e 0000000000000000 00000000 CLR Runtime Header
+Entry f 0000000000000000 00000000 Reserved
+
+There is an import table in .rdata at 0x1801150c4
+
+The Import Tables (interpreted .rdata section contents)
+ vma:            Hint    Time      Forward  DLL       First
+                 Table   Stamp     Chain    Name      Thunk
+ 001150c4	00115688 00000000 00000000 001158f6 000b14f8
+
+	DLL Name: USER32.dll
+	vma:  Hint/Ord Member-Name Bound-To
+	1157cc	  650  MapVirtualKeyW
+	1157de	  353  GetForegroundWindow
+	1157f4	  313  GetClientRect
+	1157a6	  295  GetAsyncKeyState
+	115814	  797  ScreenToClient
+	115826	  272  EnumWindows
+	115834	  517  GetWindowThreadProcessId
+	115850	  681  OpenClipboard
+	1157ba	  367  GetKeyNameTextA
+	115794	  603  IsWindowVisible
+	115804	  329  GetCursorPos
+	115860	   80  CloseClipboard
+	1158e2	  914  SetWindowLongPtrW
+	1158ce	  501  GetWindowLongPtrW
+	1158be	 1028  WindowFromDC
+	1158ac	   34  CallWindowProcW
+	11589a	  236  EmptyClipboard
+	115886	  316  GetClipboardData
+	115872	  825  SetClipboardData
+	115788	  596  IsWindow
+
+ 001150d8	00115670 00000000 00000000 0011592a 000b14e0
+
+	DLL Name: SHELL32.dll
+	vma:  Hint/Ord Member-Name Bound-To
+	11591a	  432  ShellExecuteW
+	115902	  346  SHGetKnownFolderPath
+
+ 001150ec	00115768 00000000 00000000 0011596a 000b15d8
+
+	DLL Name: ole32.dll
+	vma:  Hint/Ord Member-Name Bound-To
+	11595a	  140  CoTaskMemFree
+	115948	   97  CoInitializeEx
+	115936	  145  CoUninitialize
+
+ 00115100	00115730 00000000 00000000 001159e4 000b15a0
+
+	DLL Name: WINMM.dll
+	vma:  Hint/Ord Member-Name Bound-To
+	115992	  172  waveOutPrepareHeader
+	1159d4	  173  waveOutReset
+	1159c4	  179  waveOutWrite
+	115974	  170  waveOutOpen
+	1159aa	  178  waveOutUnprepareHeader
+	115982	  158  waveOutClose
+
+ 00115114	00115548 00000000 00000000 00115c42 000b13b8
+
+	DLL Name: OPENGL32.dll
+	vma:  Hint/Ord Member-Name Bound-To
+	1159ee	   11  glBindTexture
+	115c2c	  216  glPushClientAttrib
+	115c18	  211  glPopClientAttrib
+	115c0a	  150  glIsEnabled
+	115bfa	   73  glDrawBuffer
+	115bec	   55  glColorMask
+	115bd8	  355  wglGetProcAddress
+	115bc0	  350  wglGetCurrentContext
+	115bb2	  342  glViewport
+	115ba0	  341  glVertexPointer
+	115b8e	  311  glTexParameteri
+	115b7e	  308  glTexImage2D
+	115b72	  299  glTexEnvi
+	115b5e	  296  glTexCoordPointer
+	115b4e	  260  glShadeModel
+	115b42	  258  glScissor
+	115b32	  217  glPushMatrix
+	115b22	  215  glPushAttrib
+	115b14	  212  glPopMatrix
+	115b06	  210  glPopAttrib
+	115af6	  207  glPolygonMode
+	115ae6	  202  glPixelStorei
+	115adc	  196  glOrtho
+	115acc	  181  glMatrixMode
+	115aba	  164  glLoadIdentity
+	115aaa	  126  glGetTexEnviv
+	115a9a	  111  glGetIntegerv
+	115a8a	  105  glGenTextures
+	115a74	   80  glEnableClientState
+	115a68	   79  glEnable
+	115a56	   74  glDrawElements
+	115a3e	   71  glDisableClientState
+	115a32	   70  glDisable
+	115a1e	   66  glDeleteTextures
+	115a0c	   57  glColorPointer
+	1159fe	   13  glBlendFunc
+
+ 00115128	00115518 00000000 00000000 00115c7e 000b1388
+
+	DLL Name: MFPlat.DLL
+	vma:  Hint/Ord Member-Name Bound-To
+	115c5c	  205  MFShutdown
+	115c6a	   73  MFCreateMediaType
+	115c50	  207  MFStartup
+
+ 0011513c	00115538 00000000 00000000 00115ca8 000b13a8
+
+	DLL Name: MFReadWrite.dll
+	vma:  Hint/Ord Member-Name Bound-To
+	115c8a	    6  MFCreateSourceReaderFromURL
+
+ 00115150	001151b8 00000000 00000000 001160d8 000b1028
+
+	DLL Name: KERNEL32.dll
+	vma:  Hint/Ord Member-Name Bound-To
+	1164cc	  229  CreateFileW
+	1164ba	  775  GetStringTypeW
+	1164a8	  739  GetProcessHeap
+	11648e	  466  FreeEnvironmentStringsW
+	116474	  609  GetEnvironmentStringsW
+	116462	  511  GetCommandLineW
+	116450	  510  GetCommandLineA
+	116444	  489  GetCPInfo
+	116438	  709  GetOEMCP
+	11642e	  474  GetACP
+	11641c	  957  IsValidCodePage
+	116408	  418  FindFirstFileExW
+	1163f2	 1098  OutputDebugStringW
+	1163e2	  995  LCMapStringW
+	1163d8	  450  FlsFree
+	1163ca	  453  FlsSetValue
+	1163bc	  451  FlsGetValue
+	1163b0	  449  FlsAlloc
+	1163a0	 1189  ReadConsoleW
+	11638c	 1384  SetFilePointerEx
+	11637c	  631  GetFileSizeEx
+	11636a	  548  GetConsoleMode
+	1164ea	  900  HeapSize
+	116348	 1631  WriteFile
+	116334	  455  FlushFileBuffers
+	116328	  891  HeapAlloc
+	11631c	  895  HeapFree
+	11630e	  389  ExitProcess
+	1162fe	 1630  WriteConsoleW
+	1162f0	  633  GetFileType
+	1162e0	  770  GetStdHandle
+	1162ca	  675  GetModuleHandleExW
+	1162ae	  468  FreeLibraryAndExitThread
+	1162a0	  390  ExitThread
+	116290	  270  CreateThread
+	116284	 1192  ReadFile
+	116272	 1013  LoadLibraryExW
+	116264	  467  FreeLibrary
+	11625a	 1514  TlsFree
+	11624c	 1517  TlsSetValue
+	11623e	 1515  TlsGetValue
+	116232	 1513  TlsAlloc
+	11620a	  917  InitializeCriticalSectionAndSpinCount
+	1161f2	  302  DeleteCriticalSection
+	1161da	 1007  LeaveCriticalSection
+	1161c2	  342  EnterCriticalSection
+	1161b2	  338  EncodePointer
+	1161a2	 1399  SetLastError
+	116192	  652  GetLastError
+	11617a	  925  InterlockedFlushSList
+	11616c	 1302  RtlUnwindEx
+	11615a	 1175  RaiseException
+	116146	 1298  RtlPcToFileHeader
+	1164da	 1426  SetStdHandle
+	1164f6	  898  HeapReAlloc
+	116504	 1365  SetEndOfFile
+	116354	  552  GetConsoleOutputCP
+	1160c2	  921  InitializeSListHead
+	1160ae	 1495  TerminateProcess
+	115cb8	  211  CreateDirectoryW
+	115ccc	  412  FindClose
+	115cd8	  423  FindFirstFileW
+	115cea	  435  FindNextFileW
+	115cfa	  623  GetFileAttributesW
+	115d10	 1152  QueryPerformanceCounter
+	115d2a	 1153  QueryPerformanceFrequency
+	115d46	 1479  Sleep
+	115d4e	  577  GetCurrentProcessId
+	115d64	  827  GetTickCount
+	115d74	 1561  VirtualProtect
+	115d86	  321  DisableThreadLibraryCalls
+	115da2	  671  GetModuleFileNameA
+	115db8	  672  GetModuleFileNameW
+	115dce	  673  GetModuleHandleA
+	115de2	  676  GetModuleHandleW
+	115df6	  674  GetModuleHandleExA
+	115e0c	  732  GetProcAddress
+	115e1e	  723  GetPrivateProfileIntW
+	115e36	  867  GlobalAlloc
+	115e44	  885  GlobalUnlock
+	115e54	  878  GlobalLock
+	115e62	  874  GlobalFree
+	115e70	 1058  MultiByteToWideChar
+	115e86	 1611  WideCharToMultiByte
+	115e9c	  618  GetFileAttributesA
+	115eb2	  859  GetWindowsDirectoryA
+	115eca	  156  CloseHandle
+	115ed8	 1573  WaitForSingleObjectEx
+	115ef0	  581  GetCurrentThreadId
+	115f06	  615  GetExitCodeThread
+	115f1a	 1257  ReleaseSRWLockExclusive
+	115f34	    0  AcquireSRWLockExclusive
+	115f4e	 1521  TryAcquireSRWLockExclusive
+	116514	 1301  RtlUnwind
+	115f6c	 1580  WakeAllConditionVariable
+	115f88	 1481  SleepConditionVariableSRW
+	115fa4	  918  InitializeCriticalSectionEx
+	115fc2	  793  GetSystemTimeAsFileTime
+	115fdc	 1288  RtlCaptureContext
+	115ff0	 1296  RtlLookupFunctionEntry
+	11600a	 1303  RtlVirtualUnwind
+	11601e	  943  IsDebuggerPresent
+	116032	 1530  UnhandledExceptionFilter
+	11604e	 1463  SetUnhandledExceptionFilter
+	11606c	  768  GetStartupInfoW
+	11607e	  951  IsProcessorFeaturePresent
+	11609a	  576  GetCurrentProcess
+
+ 00115164	00115190 00000000 00000000 0011613c 000b1000
+
+	DLL Name: IMM32.dll
+	vma:  Hint/Ord Member-Name Bound-To
+	1160e6	   59  ImmGetContext
+	11610a	  119  ImmSetCompositionWindow
+	116124	  114  ImmSetCandidateWindow
+	1160f6	  107  ImmReleaseContext
+
+ 00115178	00000000 00000000 00000000 00000000 00000000
+
+There is an export table in .rdata at 0x180114dc0
+
+The Export Tables (interpreted .rdata section contents)
+
+Export Flags 			0
+Time/Date stamp 		ffffffff
+Major/Minor 			0/0
+Name 				0000000000114f28 MXGore_probe.dlo
+Ordinal Base 			1
+Number in:
+	Export Address Table 		00000020
+	[Name Pointer/Ordinal] Table	00000020
+Table Addresses
+	Export Address Table 		0000000000114de8
+	Name Pointer Table 		0000000000114e68
+	Ordinal Table 			0000000000114ee8
+
+Export Address Table -- Ordinal Base 1
+	[   0] +base[   1] 3da10 Export RVA
+	[   1] +base[   2] 3db40 Export RVA
+	[   2] +base[   3] 3db70 Export RVA
+	[   3] +base[   4] 3db90 Export RVA
+	[   4] +base[   5] 3dbe0 Export RVA
+	[   5] +base[   6] 3dbf0 Export RVA
+	[   6] +base[   7] 3dc00 Export RVA
+	[   7] +base[   8] 3dc10 Export RVA
+	[   8] +base[   9] 3dc10 Export RVA
+	[   9] +base[  10] 3dc10 Export RVA
+	[  10] +base[  11] 3dc10 Export RVA
+	[  11] +base[  12] 3dc10 Export RVA
+	[  12] +base[  13] 3dc10 Export RVA
+	[  13] +base[  14] 3dc10 Export RVA
+	[  14] +base[  15] 3dc10 Export RVA
+	[  15] +base[  16] 3dc10 Export RVA
+	[  16] +base[  17] 3dc10 Export RVA
+	[  17] +base[  18] 3dc10 Export RVA
+	[  18] +base[  19] 3dc10 Export RVA
+	[  19] +base[  20] 3dc10 Export RVA
+	[  20] +base[  21] 3dc10 Export RVA
+	[  21] +base[  22] 3dc10 Export RVA
+	[  22] +base[  23] 3dc10 Export RVA
+	[  23] +base[  24] 3dc10 Export RVA
+	[  24] +base[  25] 3dc10 Export RVA
+	[  25] +base[  26] 3dc10 Export RVA
+	[  26] +base[  27] 3dc20 Export RVA
+	[  27] +base[  28] 3df90 Export RVA
+	[  28] +base[  29] 3bf90 Export RVA
+	[  29] +base[  30] 3bf90 Export RVA
+	[  30] +base[  31] 3e150 Export RVA
+	[  31] +base[  32] 3dc10 Export RVA
+
+[Ordinal/Name Pointer] Table
+	[   0] Draw
+	[   1] DrawInit
+	[   2] EventDeinit
+	[   3] EventInit
+	[   4] GetInterfaceVersion
+	[   5] GetModDataVersion
+	[   6] GetModID
+	[   7] RaceAddEntry
+	[   8] RaceClassification
+	[   9] RaceCommunication
+	[  10] RaceDeinit
+	[  11] RaceEvent
+	[  12] RaceHoleshot
+	[  13] RaceLap
+	[  14] RaceRemoveEntry
+	[  15] RaceSession
+	[  16] RaceSessionState
+	[  17] RaceSplit
+	[  18] RaceTrackPosition
+	[  19] RaceVehicleData
+	[  20] RunDeinit
+	[  21] RunInit
+	[  22] RunLap
+	[  23] RunSplit
+	[  24] RunStart
+	[  25] RunStop
+	[  26] RunTelemetry
+	[  27] Shutdown
+	[  28] SpectateCameras
+	[  29] SpectateVehicles
+	[  30] Startup
+	[  31] TrackCenterline
+
+(exit 0)

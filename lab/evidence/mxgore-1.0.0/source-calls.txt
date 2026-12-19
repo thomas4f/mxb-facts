@@ -1,0 +1,15 @@
+$ cd $SRC && grep -rnE 'socket\(|InternetOpen|WinHttp|URLDownload|HttpWebRequest|WebRequest|CreateProcess|ShellExecute|Process\.Start|WinExec|SendInput|keybd_event|SetWindowsHookEx|WriteProcessMemory|ReadProcessMemory|OpenProcess|VirtualProtect|SetWindowLongPtr|Registry\.|Reg[A-Z][a-zA-Z]+\(|LoadLibrary|SetUnhandledExceptionFilter|AddVectored|CreateFileMapping' probe/src setup | sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]+/<address>/g' | cut -c1-260; echo '(end of list)'
+probe/src/gore_imglue.cpp:125:    if (w != s_wnd) { if (s_wnd && s_old && (WNDPROC)GetWindowLongPtrW(s_wnd, GWLP_WNDPROC) == &WheelProc) SetWindowLongPtrW(s_wnd, GWLP_WNDPROC, (LONG_PTR)s_old); s_wnd = w; s_old = (WNDPROC)SetWindowLongPtrW(w, GWLP_WNDPROC, (LO
+probe/src/probe.cpp:365:    g_veh = AddVectoredExceptionHandler(1, Veh);
+probe/src/probe.cpp:371:        if (!VirtualProtect(b.addr, 16, PAGE_EXECUTE_READWRITE, &old)) continue;
+probe/src/probe.cpp:374:        VirtualProtect(b.addr, 16, old, &old); FlushInstructionCache(GetCurrentProcess(), b.addr, 16);
+probe/src/probe.cpp:540:            DWORD old; VirtualProtect(&ft->u1.Function, sizeof(void*), PAGE_READWRITE, &old);
+probe/src/probe.cpp:542:            VirtualProtect(&ft->u1.Function, sizeof(void*), old, &old);
+probe/src/gore_imgui.inc:177:static void OpenSoundFolder() { std::wstring d = SoundDir(); ShellExecuteW(nullptr, L"open", d.c_str(), nullptr, nullptr, SW_SHOWNORMAL); }
+setup/GoreSetup.cs:76:            FormClosed += delegate { if (startManager != null) { try { Process.Start(new ProcessStartInfo(startManager) { WorkingDirectory = Path.GetDirectoryName(startManager), UseShellExecute = true }); } catch { } } };
+setup/GoreSetup.cs:89:        static void Open(string url) { try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); } catch { } }
+setup/GoreSetup.cs:188:            var req = (HttpWebRequest)WebRequest.Create(url); req.UserAgent = "MXGore-Setup"; req.Timeout = 20000; req.AllowAutoRedirect = true;
+setup/GoreSetup.cs:193:            var req = (HttpWebRequest)WebRequest.Create(url); req.UserAgent = "MXGore-Setup"; req.Timeout = 30000; req.ReadWriteTimeout = 60000; req.AllowAutoRedirect = true;
+setup/GoreSetup.cs:249:                string steam = Registry.GetValue(@"HKEY_CURRENT_USER\Software\Valve\Steam", "SteamPath", null) as string ?? Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Valve\Steam", "InstallPath", null) as string;
+(end of list)
+(exit 0)

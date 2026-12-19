@@ -1,0 +1,86 @@
+$ cd $SRC/probe/src && sed -n '527,559p;276,307p;480,498p' probe.cpp
+static int ScanSwap(size_t idx) {
+    ExtHook& e = g_ext[idx];
+    static PFN_wglGetProcAddress realWgl = (PFN_wglGetProcAddress)GetProcAddress(GetModuleHandleA("opengl32.dll"), "wglGetProcAddress");
+    PROC p = realWgl ? realWgl(e.name) : nullptr;
+    PROC pc = n_wglGetProcAddress ? n_wglGetProcAddress(e.name) : nullptr;
+    if (!p && pc) p = pc;
+    if (!p || (void*)p == e.thunk) return 0;
+    HMODULE m = GetModuleHandleW(nullptr);
+    auto* dos = (IMAGE_DOS_HEADER*)m; auto* nt = (IMAGE_NT_HEADERS*)((BYTE*)m + dos->e_lfanew);
+    auto* sec = IMAGE_FIRST_SECTION(nt); int swapped = 0;
+    for (int i = 0; i < nt->FileHeader.NumberOfSections; i++) {
+        if (!(sec[i].Characteristics & IMAGE_SCN_MEM_WRITE)) continue;
+        BYTE* b = (BYTE*)m + sec[i].VirtualAddress; size_t n = sec[i].Misc.VirtualSize & ~(size_t)7;
+        for (size_t o = 0; o + 8 <= n; o += 8) {
+            void** slot = (void**)(b + o);
+            if (*slot == (void*)p || (pc && *slot == (void*)pc && (void*)pc != e.thunk)) {
+                if (!*e.next) *e.next = *slot;
+                *slot = e.thunk; swapped++;
+                Log("swapped %s slot rva=0x%llx (section %.8s) orig=%p", e.name, (unsigned long long)((BYTE*)slot - (BYTE*)m), (const char*)sec[i].Name, (void*)p);
+            }
+        }
+    }
+    if (!swapped) Log("no data slot holds %s (%p) yet", e.name, (void*)p);
+    return swapped;
+}
+static void ScanAll(int frame) {
+    for (size_t i = 0; i < sizeof(g_ext) / sizeof(g_ext[0]); i++) {
+        if (g_extDone[i]) continue;
+        __try { if (ScanSwap(i) > 0) g_extDone[i] = true; } __except (EXCEPTION_EXECUTE_HANDLER) { Log("scan exception for %s", g_ext[i].name); g_extDone[i] = true; }
+    }
+    (void)frame;
+}
+// the game's table keeps glDrawRangeElementsEXT and the next function right after glUnlockArraysEXT; the entries sit behind camera64/overhaul wrappers
+static void HookDrawSlots() {
+    static bool done = false; if (done) return;
+    static PFN_wglGetProcAddress realWgl = (PFN_wglGetProcAddress)GetProcAddress(GetModuleHandleA("opengl32.dll"), "wglGetProcAddress");
+    void* unlock = realWgl ? (void*)realWgl("glUnlockArraysEXT") : nullptr; if (!unlock) return;
+    HMODULE m = GetModuleHandleW(nullptr); auto* dos = (IMAGE_DOS_HEADER*)m; auto* nt = (IMAGE_NT_HEADERS*)((BYTE*)m + dos->e_lfanew); auto* sec = IMAGE_FIRST_SECTION(nt);
+    for (int i = 0; i < nt->FileHeader.NumberOfSections && !done; i++) {
+        if (!(sec[i].Characteristics & IMAGE_SCN_MEM_WRITE)) continue;
+        BYTE* b = (BYTE*)m + sec[i].VirtualAddress; size_t n = sec[i].Misc.VirtualSize & ~(size_t)7;
+        for (size_t o = 0; o + 24 <= n; o += 8) if (*(void**)(b + o) == unlock) {
+            void** s1 = (void**)(b + o + 8); void** s2 = (void**)(b + o + 16);
+            std::string m1 = ModOf(*s1), m2 = ModOf(*s2);
+            Log("draw slots: after glUnlockArraysEXT (rva 0x%llx): +8 -> %s, +16 -> %s", (unsigned long long)(sec[i].VirtualAddress + o), m1.c_str(), m2.c_str());
+            if (!*s1 || !*s2) { done = true; break; }
+            n_draw1 = (GEN8)*s1; n_draw2 = (GEN8)*s2; *s1 = (void*)hk_gen1; *s2 = (void*)hk_gen2; g_drawSlot1 = s1; g_drawSlot2 = s2;
+            done = true; Log("draw slots hooked (generic forwarders, chain intact)"); break;
+        }
+    }
+}
+static bool PatchIAT(const char* dll, const char* fn, void* wrapper, void** nextOut) {
+    HMODULE m = GetModuleHandleW(nullptr);
+    auto* dos = (IMAGE_DOS_HEADER*)m; auto* nt = (IMAGE_NT_HEADERS*)((BYTE*)m + dos->e_lfanew);
+    auto& dir = nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT];
+    if (!dir.VirtualAddress) return false;
+    for (auto* d = (IMAGE_IMPORT_DESCRIPTOR*)((BYTE*)m + dir.VirtualAddress); d->Name; ++d) {
+        if (_stricmp((const char*)((BYTE*)m + d->Name), dll) != 0) continue;
+        auto* ot = (IMAGE_THUNK_DATA*)((BYTE*)m + (d->OriginalFirstThunk ? d->OriginalFirstThunk : d->FirstThunk));
+        auto* ft = (IMAGE_THUNK_DATA*)((BYTE*)m + d->FirstThunk);
+        for (; ot->u1.AddressOfData; ++ot, ++ft) {
+            if (IMAGE_SNAP_BY_ORDINAL(ot->u1.Ordinal)) continue;
+            auto* ibn = (IMAGE_IMPORT_BY_NAME*)((BYTE*)m + ot->u1.AddressOfData);
+            if (strcmp((const char*)ibn->Name, fn) != 0) continue;
+            DWORD old; VirtualProtect(&ft->u1.Function, sizeof(void*), PAGE_READWRITE, &old);
+            *nextOut = (void*)ft->u1.Function; ft->u1.Function = (ULONG_PTR)wrapper;
+            VirtualProtect(&ft->u1.Function, sizeof(void*), old, &old);
+            return true;
+        }
+    }
+    return false;
+}
+static void InstallHooks() {
+    struct H { const char* dll; const char* fn; void* w; void** n; } hs[] = {
+        { "OPENGL32.dll", "glDrawElements", (void*)hk_DrawElements, (void**)&n_DrawElements },
+        { "OPENGL32.dll", "glBindTexture", (void*)hk_BindTexture, (void**)&n_BindTexture },
+        { "OPENGL32.dll", "glMatrixMode", (void*)hk_MatrixMode, (void**)&n_MatrixMode },
+        { "OPENGL32.dll", "glLoadMatrixf", (void*)hk_LoadMatrixf, (void**)&n_LoadMatrixf },
+        { "OPENGL32.dll", "glMultMatrixf", (void*)hk_MultMatrixf, (void**)&n_MultMatrixf },
+        { "OPENGL32.dll", "wglGetProcAddress", (void*)hk_wglGetProcAddress, (void**)&n_wglGetProcAddress },
+        { "GDI32.dll", "SwapBuffers", (void*)hk_SwapBuffers, (void**)&n_SwapBuffers },
+    };
+    for (auto& h : hs) { bool ok = false; try { ok = PatchIAT(h.dll, h.fn, h.w, h.n); } catch (...) {} Log("hook %s!%s: %s", h.dll, h.fn, ok ? "ok" : "NOT FOUND in the game's imports"); }
+}
+(exit 0)
