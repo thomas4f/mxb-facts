@@ -60,9 +60,11 @@
   <div class="tags">
     {% if newer_of(t.id) %}{{ newer_chip(newer_of(t.id)) }}{% endif %}
     {% if t.latest.counts.under_review %}<a class="tag rv" href="{{ root }}{{ t.id }}/#corrections">{{ t.latest.counts.under_review }} under review</a>{% endif %}
-    {% if r.held_back['items'] %}{{ mark('held', r.held_back['items'] ~ ' held back') }}{% endif %}
-    {% if t.latest.counts.nc %}{{ mark('nc', t.latest.counts.nc ~ ' not checked') }}{% endif %}
-    {% if t.latest.counts.na %}{{ mark('na', 'Licence forbids analysis') }}{% endif %}
+    {# The counts link to the answers they count, as the tags below do: the first one, and the hover names up to five. #}
+    {% for k, words in [('held', r.held_back['items'] ~ ' held back'), ('nc', t.latest.counts.nc ~ ' not checked'), ('na', 'Licence forbids analysis')] %}
+    {% set qs = open_answers(t.latest.card, k) %}
+    {% if (r.held_back['items'] if k == 'held' else t.latest.counts[k]) %}{{ mark(k, words, tip=STATES[k].label ~ ': ' ~ qs | join(', ') if 0 < qs | length <= 5 else none, href=root ~ t.id ~ '/#q-' ~ qs[0] if qs else none) }}{% endif %}
+    {% endfor %}
     {% if not (tg | selectattr('kind', 'equalto', 'concern') | list) and not r.held_back['items'] and not t.latest.counts.nc and not t.latest.counts.na %}{{ mark('good', 'No critical findings') }}{% endif %}
     {% set ordered = (tg | selectattr('kind', 'equalto', 'concern') | list) + (tg | selectattr('kind', 'equalto', 'positive') | list) + (tg | selectattr('kind', 'equalto', 'off_by_default') | list) %}
     {% for x in ordered %}{{ tag(x, loop.index > shown, root ~ t.id ~ '/') }}{% endfor %}

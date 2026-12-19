@@ -199,6 +199,17 @@ test('a link to an answer opens the fold it sits in', async ({ page }) => {
   await expect(page.locator('#q-D3')).toBeInViewport();
 });
 
+test('a card\'s "N not checked" on the tools list opens the answer it counts, as its tags do', async ({ page }) => {
+  await page.goto('');
+  await page.locator('#all').click();
+  const nc = page.locator('#tools-grid .card .tags a.st.nc:visible').first();
+  const href = await nc.getAttribute('href');
+  expect(href).toMatch(/\/#q-[A-Z]+\d+$/);
+  await nc.click();
+  const id = href.split('#')[1];
+  await expect(page.locator('#' + id)).toBeInViewport();
+});
+
 test('an address from the old one-page site goes to its page now', async ({ page }) => {
   await page.goto('#holeshot-0.24.0');
   await expect(page).toHaveURL(/\/holeshot\/0\.24\.0\/$/);

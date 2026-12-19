@@ -157,8 +157,9 @@ def write_pages(SITE):
                       trim_blocks=True, lstrip_blocks=True)
     env.filters.update(md=md, mdi=mdi, costs_to_authors=costs_to_authors)
 
-    def mark(state, words=None, cost=None, tip=None, said=False, icon_only=False):
+    def mark(state, words=None, cost=None, tip=None, said=False, icon_only=False, href=None):
         # One mark: the state's colour and icon, and its words. The state always comes from the feed; nothing is mapped here.
+        # href: the mark links where it counts something (the tools list's "1 not checked" goes to that answer, as a tag does).
         # said: the words are an answer's verdict, so the mark's own word ("Concern") goes to screen readers and the hover only.
         s = STATES[state]
         # A number ("−25", "±0") in figures; "in T1" in the mark's own words, since it names a question, which links to its row.
@@ -168,7 +169,8 @@ def write_pages(SITE):
         if icon_only:
             return Markup(f'<span class="st {state} io" title="{escape(tip or s["label"] + ": " + s["meaning"])}"><span class="vh">{escape(s["label"])}</span></span>')
         lab = Markup(f'<span class="vh">{escape(s["label"])}: </span>') if said else ''
-        return Markup(f'<span class="st {state}" title="{escape(tip or s["label"] + ": " + s["meaning"])}">{lab}{escape(words or s["label"])}{c}</span>')
+        el, at = ('a', f' href="{escape(href)}"') if href else ('span', '')
+        return Markup(f'<{el} class="st {state}"{at} title="{escape(tip or s["label"] + ": " + s["meaning"])}">{lab}{escape(words or s["label"])}{c}</{el}>')
 
     def mark_cost(x, scored):
         # What a mark shows of its cost, where the tool has a score: "−25", "in T1", "±0", or nothing.
@@ -306,6 +308,12 @@ def write_pages(SITE):
     def card_path(c):
         return f'{c["tool"]}/' if c['latest'] else f'{c["tool"]}/{c["version"]}/'
     env.globals['card_path'] = card_path
+
+    def open_answers(card, state):
+        # The answers of one state on a card ("nc", "na", "held"), in the card's order: the tools list's count of them links to
+        # the first, and its hover names them all.
+        return [x['id'] for x in CARDS[card]['answers'] if x['state'] == state]
+    env.globals['open_answers'] = open_answers
     # The newer release a tool's pages name (the feed's "newer", newest first): one that names its version before a mods-site
     # download that names none, since both usually are the same release. None when its newest card covers the newest release.
     NEWER = {t['id']: next((n for n in t['newer'] if n['version']), t['newer'][0] if t['newer'] else None) for t in IX['tools']}
