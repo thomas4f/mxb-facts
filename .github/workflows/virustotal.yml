@@ -2,12 +2,19 @@ name: VirusTotal lookup
 # Looks up the SHA-256 hashes of the cards' files (tools/vt_lookup.py) and, with "upload" on (the default), uploads each
 # file players download that VirusTotal has no record of, unless the card has a "Licence clause" row (rule 6), from a
 # public place the tool publishes it, then waits up to 15 minutes for the scans (tools/vt_release.py, the same code
-# "Analyse a tool" uploads with; CLAUDE.md, "VirusTotal"). Needs the repository secret VT_API_KEY. By hand only:
-# - with "pr": looks up the cards that pull request adds or changes, writes the results to vt/results.json on its branch,
-#   starts "Check cards" there and posts the results as one comment on it (updated on each run); pull requests from forks
-#   are skipped;
-# - otherwise, with "tool": looks up that tool's cards (or all), writes the results to vt/results.json and commits it to main.
+# "Analyse a tool" uploads with; CLAUDE.md, "VirusTotal"). Needs the repository secret VT_API_KEY.
+# - On its own on every pull request from this repository that adds or changes a card, or by hand with "pr": looks up
+#   the cards that pull request adds or changes, writes the results to vt/results.json on its branch, starts "Check cards"
+#   there and posts the results as one comment on it (updated on each run); pull requests from forks are skipped. Its own
+#   commit is pushed with the workflow's token, which starts no workflow, so it never starts this one again.
+# - By hand, with "tool" instead: looks up that tool's cards (or all), writes the results to vt/results.json and commits
+#   it to main.
 on:
+  # Only pushes that touch a card; a push that changes no card's files finds nothing to look up (see "Find the cards").
+  # "Analyse a tool" pushes with the workflow's token, so its pull requests don't start this: that run makes its own lookups.
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths: ["cards/*.yaml"]
   workflow_dispatch:
     inputs:
       tool:
@@ -106,18 +113,23 @@ permissions:
 
 jobs:
   pull-request:
-    if: inputs.pr != ''
+    # A pull request from a fork gets no secrets, so it doesn't start (and the first step skips it when dispatched by hand).
+    if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || inputs.pr != ''
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:
       contents: write
       pull-requests: write
       actions: write
-    concurrency: vt-lookup-pr-${{ inputs.pr }}
+    # One run per pull request at a time. A newer push waits for the running lookup to commit its results instead of
+    # cancelling it, and then looks up only what those results don't cover yet (only the newest waiting run is kept).
+    concurrency: vt-lookup-pr-${{ github.event.pull_request.number || inputs.pr }}
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      PR: ${{ inputs.pr }}
+      PR: ${{ github.event.pull_request.number || inputs.pr }}
+      # On a pull request there are no inputs, so uploads are on, the same as the input's default.
+      UPLOAD: ${{ github.event_name == 'pull_request' || inputs.upload }}
     steps:
       - name: Read the pull request
         id: pr
@@ -125,20 +137,24 @@ jobs:
           read -r base head cross < <(gh pr view "$PR" --json baseRefName,headRefName,isCrossRepository -q '"\(.baseRefName) \(.headRefName) \(.isCrossRepository)"')
           if [ "$cross" = "true" ]; then echo "Pull request from a fork: skipped."; exit 0; fi
           { echo "base=$base"; echo "head=$head"; } >> "$GITHUB_OUTPUT"
-      # The lookup script comes from the branch the run starts on (never the pull request's code, since it runs with the key);
-      # the cards from the pull request's branch, which gets the results. Nothing from the pull request is run.
+      # The lookup script comes from the branch the run starts on, or on its own from the pull request's base branch (never
+      # the pull request's code, since it runs with the key); the cards from the pull request's branch, which gets the
+      # results. Nothing from the pull request is run.
       - if: steps.pr.outputs.head != ''
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with: { persist-credentials: false }
+        with:
+          ref: ${{ github.event.pull_request.base.ref }}
+          persist-credentials: false
       - if: steps.pr.outputs.head != ''
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ steps.pr.outputs.head }}
           path: pr
           fetch-depth: 0
-      # Only cards whose files are new or changed, whose P1 is still Not checked, or with a download an earlier run could not
-      # upload yet: any other card edited only in its text (a history row, an answer) has hashes that were already looked up,
-      # and each lookup waits 15 s for VirusTotal's rate limit.
+      # Only cards whose files are new or changed, or whose P1 is still Not checked, and that the branch's vt/results.json
+      # doesn't cover yet (a file of the card it has no entry for), and cards with a download an earlier run could not upload
+      # yet: any other card has hashes that were already looked up, by an earlier run on this pull request or before it, and
+      # each lookup waits 15 s for VirusTotal's rate limit and counts against its daily quota.
       - name: Find the cards the pull request adds, changes the files of, leaves with P1 Not checked, or has an upload waiting for
         if: steps.pr.outputs.head != ''
         id: cards
@@ -150,17 +166,19 @@ jobs:
           mb=$(git merge-base FETCH_HEAD HEAD)
           cards=$(git diff --name-only --diff-filter=AM "$mb" HEAD -- 'cards/*.yaml' | python3 -I -c '
           import json, os, re, subprocess, sys
-          def hashes(text): return set(re.findall(r"sha256: *[\x27\x22]?([0-9a-fA-F]{64})", text))
+          def hashes(text): return {h.lower() for h in re.findall(r"sha256: *[\x27\x22]?([0-9a-fA-F]{64})", text)}
           def open_p1(text): return re.search(r"\n  P1:\n    verdict: *[\x27\x22]?Not checked", text) is not None
           try: vt = json.load(open("vt/results.json"))["cards"]
           except (OSError, ValueError, KeyError): vt = {}
           # A download an earlier run could not upload yet (no public copy found then, over the run\x27s uploads, scan pending).
           def waiting(f): return any(r.get("found") is False and (r.get("pending") or re.search("no public download|not uploaded yet", r.get("upload_error", "")))
                                      for r in vt.get(os.path.basename(f), {}).values())
+          def covered(f, text): return hashes(text) <= {h.lower() for h in vt.get(os.path.basename(f), {})}
           for f in sys.stdin.read().split():
               new = open(f).read()
               old = subprocess.run(["git", "show", sys.argv[1] + ":" + f], capture_output=True, text=True)
-              if old.returncode or hashes(old.stdout) != hashes(new) or open_p1(new) or waiting(f): print("pr/" + f)
+              if waiting(f) or ((old.returncode or hashes(old.stdout) != hashes(new) or open_p1(new)) and not covered(f, new)):
+                  print("pr/" + f)
           ' "$mb" | tr '\n' ' ')
           echo "Cards: ${cards:-none}"
           echo "list=$cards" >> "$GITHUB_OUTPUT"
@@ -171,7 +189,6 @@ jobs:
         env:
           VT_API_KEY: ${{ secrets.VT_API_KEY }}
           CARDS: ${{ steps.cards.outputs.list }}
-          UPLOAD: ${{ inputs.upload }}
         run: |
           read -r -a cards <<< "$CARDS"
           if [ "$UPLOAD" = true ]; then up=(--upload "$RUNNER_TEMP/vt-files"); else up=(); fi
@@ -205,7 +222,7 @@ jobs:
           fi
 
   main:
-    if: inputs.pr == ''
+    if: github.event_name == 'workflow_dispatch' && inputs.pr == ''
     runs-on: ubuntu-latest
     timeout-minutes: 120
     permissions:
