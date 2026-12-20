@@ -1,0 +1,496 @@
+tool: MXB Track Finisher
+version: 0.1.0
+asked: v10
+summary: >-
+  A Windows app for track builders: it opens an MXB Studio project and a track's .pkz, shows the terrain in 3D, checks the
+  race data, makes reset lines and packs the track. Its own code makes no connection unless you type a GitHub repository
+  for update checks, and it replaces a file only after a dated copy. No source or licence is public, and it isn't
+  code-signed.
+header:
+  What it is: >-
+    A portable Windows desktop app built with Electron (a web page in its own window): one `.exe` that unpacks itself into
+    a temporary folder and starts, with nothing to install. You open an MXB Studio project (`.mxb`) and the track's
+    compiled `.pkz`; it shows the terrain in 3D, checks the race data and files, makes reset lines, previews the start
+    gate, can write changes back into the `.mxb`, and packs the compiled track into client and server `.pkz` files,
+    optionally into the game's `mods\tracks` folder. It can start PiBoSo's own track tools when you point it at them.
+    MX Bikes is its default profile; profiles for GP Bikes, Kart Racing Pro and World Racing Series change where it
+    installs a track and its grid settings. It is not a game plugin.
+  In one line: Track finishing app for MX Bikes track builders, with a 3D terrain view and packaging
+  Category: Content creation
+  Author: zanderhalpin-lang (GitHub)
+  Game: MX Bikes; GP Bikes
+  mxb-mods.com: >-
+    [all in one track building finisher](https://mxb-mods.com/all-in-one-track-building-tool/), published 19 Dec 2026;
+    its download button leads to the GitHub release "mxbikes"
+  gpb-mods.com: None found (a search of gpb-mods.com for "track finisher" found no post, 20 Dec 2026)
+  Homepage: None found
+  GitHub: >-
+    [zanderhalpin-lang/mx-bikes-track-finishing-tool](https://github.com/zanderhalpin-lang/mx-bikes-track-finishing-tool)
+    (a README and one release)
+  Version analysed: >-
+    0.1.0: `MXB.Track.Finisher.0.1.0.exe` with `README.md` and `RELEASE-NOTES.md` from its GitHub release
+    [mxbikes](https://github.com/zanderhalpin-lang/mx-bikes-track-finishing-tool/releases/tag/mxbikes), downloaded on 20
+    Dec 2026 (`lab/evidence/mxb-track-finisher-0.1.0/files.txt`). The app's `package.json` and its release notes say
+    0.1.0.
+  Source commit: >-
+    None. The repository holds one commit,
+    [61111789](https://github.com/zanderhalpin-lang/mx-bikes-track-finishing-tool/tree/61111789e709315d4fa2c38a2449b859782a76f3)
+    ("Initial commit", a README), which the release tag "mxbikes" points to (T1).
+  Analysed on: 20 Dec 2026
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-5`, medium effort, from the published prompt
+    (prompts/analyse-tool.md), in a Claude Code cloud session rather than the "Analyse a tool" workflow. No licence was
+    found (none in the repository, the release or the app's `package.json`), so nothing forbids the analysis; no source is
+    public, so the release files were examined. The `.exe` (electron-builder's portable stub, NSIS 3.04) was unpacked with
+    7-Zip and the app's own code (`app.asar`) with `lab/evidence/asar.py`: plain JavaScript, not minified (`main.js`, 319
+    lines; `preload.js`; `renderer/index.html`, 719 lines; `renderer/src/viewport.js` and its bundle with three.js), read in
+    full where the questions ask. Every program file was listed with its type, hash and code-signing entry. Every command
+    is in `lab/evidence/mxb-track-finisher-0.1.0/run.sh`; the project-sync code was also run on a test project there
+    (`rawsync.js`). The release's file list came from its download links, as GitHub's API can't be reached from here.
+    Under Wine 11.23 (not Windows on a real GPU) in a bubblewrap sandbox with no network (`lab/sandbox.sh`), with no game,
+    no Steam and no PiBoSo tools, the `.exe` was started twice for 150 s under strace, with nothing clicked, every host name
+    it looked up logged and refused, and its window closed at the end of the second start
+    (`lab/results/mxb-track-finisher-0.1.0/start-wine11/run.sh`). It wasn't run beside the game, and none of its buttons
+    were clicked (Limits). VirusTotal: hash lookups from this session failed (P1).
+files:
+  - name: MXB.Track.Finisher.0.1.0.exe
+    sha256: f3ffeccc881b89489765b6d65aace4179c101bb5086be64ffcf331451241f7b6
+    note: The release's download, electron-builder's portable stub (NSIS 3.04, PE32), with the app packed inside as `app-64.7z`.
+  - name: README.md
+    sha256: e50fb54270a0288a3683e91a238c66f2bc4e467f0e3133543365152aa78eee82
+    note: The release's readme.
+  - name: RELEASE-NOTES.md
+    sha256: b23ff950ea6b1ff39c69af98f61349c314074a42714e396343739423490f67a5
+    note: The release's notes.
+  - name: $PLUGINSDIR\app-64.7z
+    sha256: 0b1c8f33cb9c254e15069a60fa2082086e918bf8deff5570ad93483630cc0882
+    inside: MXB.Track.Finisher.0.1.0.exe
+    note: The app, as the stub unpacks it.
+  - name: MXB Track Finisher.exe
+    sha256: 4c7cf843dacf12f5451130a76d150d51b76f4b43666399673c8579955498db80
+    inside: MXB.Track.Finisher.0.1.0.exe
+    note: Electron 45.7.0's program, renamed; it runs the app's code in `resources\app.asar`.
+  - name: resources\app.asar
+    sha256: 4a851cbe089d59734dd9a903c59cfdd4f968dff44dfdc410e67334eb317096b5
+    inside: MXB.Track.Finisher.0.1.0.exe
+    note: The app's own code and three.js 0.187.0.
+  - name: resources\elevate.exe
+    sha256: 9b1fbf0c11c520ae714af8aa9af12cfd48503eedecd7398d8992ee94d1b4dc37
+    inside: MXB.Track.Finisher.0.1.0.exe
+    note: electron-builder's helper for asking for administrator rights; the app's code never starts it (P10).
+files_note: >-
+  None of the stub, `MXB Track Finisher.exe` or `elevate.exe` is code-signed
+  (`lab/evidence/mxb-track-finisher-0.1.0/signature.txt`). Every program file in the release, with its SHA-256, is in
+  `lab/evidence/mxb-track-finisher-0.1.0/bundled.txt`.
+key:
+  K1: 'No malware found. The antivirus lookups couldn''t be made from here yet.'
+  K2: 'No. It installs nothing; its update check, off until you type a repository, only opens a release page.'
+  K3: >-
+    Yes, on request. Its save, sync and install buttons write the files you pick, each replaced file copied first to a
+    dated `.bak`.
+  K4: 'No. Nothing about you is sent.'
+  K5: 'No. A separate program that doesn''t touch the game.'
+  K6: 'No. It decrypts, copies and uploads no one''s content; it opens the track files you choose.'
+  K7: 'No. Its code ships readable, but no source is public.'
+  K8: 'Yes, as far as checked. One feature falls short: saving terrain edits into the project fails.'
+  K9: 'No. Not code-signed, and no public build to trace it to.'
+  K10: >-
+    Yes. Its own code connects only for an update check you set up; the Chromium it is built on looked up a Google host at
+    each start under Wine.
+areas:
+  Your PC and files: >-
+    Portable, with nothing installed; writes only files you pick, after a dated copy of any it replaces; not code-signed.
+  Your data: >-
+    Sends nothing about you; its own code connects only to GitHub, and only once you type a repository for update checks.
+  Your game: >-
+    A separate program; it can install a track you packed into the game's `mods\tracks` folder and start PiBoSo's track
+    tools, and doesn't touch the game.
+  Creators' content: Opens the track files you choose, decrypting nothing; credits Electron, Chromium and three.js.
+  Transparency: >-
+    Its code ships readable, with no licence; the repository holds only a README, so there is no source, history or public
+    build.
+  Money: Free; no shop or donation link.
+sections:
+  - title: Your PC and files
+    blocks:
+      - mark: note
+        text: >-
+          Also found: syncing terrain edits into the project fails. When the heightmap was edited, project sync stops with
+          the error "parsed is not defined" before anything is written: the code that checks the heightmap's size reads a
+          name defined only in the calling function. Run on a test project, the same code rewrites `project.json` without
+          an edited heightmap and throws with one. Other changes to the project still sync.
+          `lab/evidence/mxb-track-finisher-0.1.0/raw-sync-bug.txt`,
+          `lab/evidence/mxb-track-finisher-0.1.0/raw-sync-test.txt`, `lab/evidence/mxb-track-finisher-0.1.0/project-sync.txt`
+  - title: Your data
+    blocks: []
+  - title: Your game
+    blocks: []
+  - title: Creators' content
+    blocks: []
+  - title: Transparency
+    blocks: []
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: '"Project edits create backups." (its README)'
+            Verdict: Matches
+            Evidence: >-
+              Project sync copies the `.mxb` to `<name>.<time>.bak` before it replaces it
+              (`lab/evidence/mxb-track-finisher-0.1.0/project-sync.txt`).
+          - Claim: '"Existing outputs are backed up." (the README in its app)'
+            Verdict: Matches
+            Evidence: >-
+              Every save, package and install copies a file it replaces to `<name>.<time>.bak` first
+              (`lab/evidence/mxb-track-finisher-0.1.0/writes.txt`, `lab/evidence/mxb-track-finisher-0.1.0/packaging.txt`).
+          - Claim: '"PiBoSo tools are optional external applications and are not included." (its README)'
+            Verdict: Matches
+            Evidence: >-
+              It ships none of them; its tools panel only looks for and starts `tracked.exe`, `terrained.exe`,
+              `mapview.exe` and `fbx2edf.exe` where you point it (`lab/evidence/mxb-track-finisher-0.1.0/tools.txt`,
+              `lab/evidence/mxb-track-finisher-0.1.0/bundled.txt`).
+          - Claim: '"Runs locally; nothing is uploaded." (the description in its `index.html`)'
+            Verdict: Matches
+            Evidence: >-
+              It uploads nothing; its page may make no web request (`connect-src 'none'`), and its only connection is the
+              update check you set up (`lab/evidence/mxb-track-finisher-0.1.0/window.txt`,
+              `lab/evidence/mxb-track-finisher-0.1.0/network.txt`).
+          - Claim: '"Terrain edits affect base.raw." (its README)'
+            Verdict: Doesn't match
+            Evidence: >-
+              Project sync with an edited heightmap stops with an error before writing ("Your PC and files"); this is not a
+              point these questions ask about, so T2 stays No (`lab/evidence/mxb-track-finisher-0.1.0/raw-sync-test.txt`).
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              It ran under Wine 11.23 in a sandbox with no network, not on Windows on a real GPU, and nothing in its window
+              was clicked; what its save, sync, package, install and launch buttons write and start comes from its code,
+              which is short and unminified, not from a run. Its window showed its first screen.
+            questions: [P4, P7, G10]
+          - text: >-
+              Under Wine, the Chromium it is built on looked up `redirector.gvt1.com` (Google's host for Chromium's
+              components) at each start. Whether it does so on Windows wasn't seen.
+            questions: [D1, D8]
+          - text: >-
+              Under Wine its temporary folder stayed after its window was closed; whether electron-builder's portable stub
+              removes it on Windows wasn't seen.
+            questions: [P8]
+          - text: >-
+              It wasn't run beside MX Bikes or GP Bikes, as it is a separate app that doesn't load into the game; its GP Bikes
+              profile was not tried.
+            questions: [G1, G2, G3]
+          - text: >-
+              Its build files (the full `package.json` and any lockfile) aren't public, and the `package.json` it ships
+              leaves out its build tools, so how Electron and the rest of the build were pinned can't be seen.
+            questions: [T6]
+answers:
+  P1:
+    verdict: Not checked
+    text: >-
+      VirusTotal's API couldn't be reached from the session that made this card (it answered 502), so the files weren't
+      looked up yet.
+    evidence: '`lab/evidence/mxb-track-finisher-0.1.0/files.txt` (the hashes to look up).'
+  P2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It installs nothing. Its update check (off until you type a GitHub repository in "Update settings") only shows a
+      banner, and its button opens that release's page in your browser.
+    evidence: '`lab/evidence/mxb-track-finisher-0.1.0/update.txt`.'
+  P3:
+    verdict: Doesn't apply
+    text: There is no updater; it downloads no update (P2).
+    evidence: '`lab/evidence/mxb-track-finisher-0.1.0/update.txt`.'
+  P4:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      Only through its buttons, each after a dialog where you pick the folder or file: reset lines, generated race files, a
+      heightmap `.raw`, a PNG, client and server `.pkz` packages, and project sync, which rewrites `project.json` inside
+      the `.mxb` you pick (it refuses one whose TrackId doesn't match). Before it replaces a file it copies it to
+      `<name>.<time>.bak` beside it. It deletes nothing else.
+    evidence: '`lab/evidence/mxb-track-finisher-0.1.0/writes.txt`, `lab/evidence/mxb-track-finisher-0.1.0/project-sync.txt`, `lab/evidence/mxb-track-finisher-0.1.0/packaging.txt`.'
+  P5:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      Neither the stub, `MXB Track Finisher.exe` nor `elevate.exe` is code-signed, and they can't be traced to public
+      source.
+    evidence: Empty Security Directory for each (`lab/evidence/mxb-track-finisher-0.1.0/signature.txt`).
+  P6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Its code has no registry or Windows-setting call. In the run, the only registry keys added were Wine's own
+      certificate and font entries.
+    evidence: '`lab/evidence/mxb-track-finisher-0.1.0/absent.txt`; `lab/results/mxb-track-finisher-0.1.0/start-wine11/registry.txt`.'
+  P7:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      Only from "Build & Install to Active Sim": it packs the compiled track folder you pick and writes `<id>.pkz` into
+      `Documents\PiBoSo\<game>\mods\tracks` for the profile chosen (MX Bikes by default), after a `.bak` copy of one already
+      there. It adds nothing by default.
+    evidence: '`lab/evidence/mxb-track-finisher-0.1.0/packaging.txt`.'
+  P8:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It installs nothing, so removing it means deleting the `.exe`. Its data folder `%APPDATA%\mxb-track-finisher`
+      (`settings.json` and Chromium's storage and caches) stays, and under Wine so did its unpacked copy in `%TEMP%`. The
+      `.bak` copies and the files you saved stay where you put them.
+    evidence: '`lab/results/mxb-track-finisher-0.1.0/start-wine11/files.txt`, `lab/results/mxb-track-finisher-0.1.0/start-wine11/settings.txt`, `lab/evidence/mxb-track-finisher-0.1.0/writes.txt`.'
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. Its code is readable and short, and does what its window describes; the only programs it starts are
+      PiBoSo's track tools, from their Launch buttons, and the only page it opens is a GitHub release page.
+    evidence: '`lab/evidence/mxb-track-finisher-0.1.0/absent.txt`, `lab/evidence/mxb-track-finisher-0.1.0/network.txt`, `lab/evidence/mxb-track-finisher-0.1.0/tools.txt`.'
+  P10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The stub and the app request `asInvoker`, and nothing installs a service or driver. `elevate.exe`, electron-builder's
+      helper for administrator rights, ships, but the app's code never starts it.
+    evidence: '`lab/evidence/mxb-track-finisher-0.1.0/privileges.txt`, `lab/evidence/mxb-track-finisher-0.1.0/absent.txt`.'
+  P11:
+    verdict: Doesn't apply
+    text: It downloads no mods, programs or models.
+    evidence: '`lab/evidence/mxb-track-finisher-0.1.0/network.txt`.'
+  D1:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      Its own code connects only to GitHub's API, for the latest release of a repository you type in "Update settings"
+      (none by default), at each start once set. Its window may make no web request (`connect-src 'none'`). In the run, the
+      Chromium it is built on looked up `redirector.gvt1.com` (Google's host for Chromium's components) and `wpad` (the
+      network's proxy setup) at each start; none resolved.
+    evidence: '`lab/evidence/mxb-track-finisher-0.1.0/update.txt`, `lab/evidence/mxb-track-finisher-0.1.0/network.txt`, `lab/evidence/mxb-track-finisher-0.1.0/window.txt`; `lab/results/mxb-track-finisher-0.1.0/start-wine11/dns.txt`, `lab/results/mxb-track-finisher-0.1.0/start-wine11/network.txt`.'
+  D2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Nothing about you is sent: the update check is a plain request for the repository you typed, with the User-Agent
+      `MXB-Track-Finisher`.
+    evidence: '`lab/evidence/mxb-track-finisher-0.1.0/update.txt`.'
+  D3:
+    verdict: 'No'
+    mark: good
+    text: No identifier is sent.
+    evidence: '`lab/evidence/mxb-track-finisher-0.1.0/update.txt`, `lab/evidence/mxb-track-finisher-0.1.0/network.txt`.'
+  D4:
+    verdict: 'No'
+    mark: good
+    text: It handles no other players' data.
+    evidence: '`lab/evidence/mxb-track-finisher-0.1.0/network.txt`.'
+  D5:
+    verdict: 'No'
+    mark: good
+    text: It opens no port; its code has no server, and in the run it listened on none.
+    evidence: '`lab/evidence/mxb-track-finisher-0.1.0/network.txt`; `lab/results/mxb-track-finisher-0.1.0/start-wine11/network.txt`.'
+  D6:
+    verdict: Partly
+    mark: note
+    text: >-
+      By default it lists the names of the files in `C:\mxb\track tools` (or a folder you choose, four levels deep) to
+      find PiBoSo's track tools. It reads MXB Studio projects and the game's track files only when you open them.
+    evidence: '`lab/evidence/mxb-track-finisher-0.1.0/tools.txt`, `lab/evidence/mxb-track-finisher-0.1.0/reading.txt`.'
+  D7:
+    verdict: 'No'
+    mark: good
+    text: It publishes nothing.
+    evidence: '`lab/evidence/mxb-track-finisher-0.1.0/network.txt`.'
+  D8:
+    verdict: 'No'
+    mark: note
+    text: >-
+      The update check is off until you type a repository and stops when you clear it; the Chromium lookup seen under Wine
+      has no switch. Neither carries anything about you.
+    evidence: '`lab/evidence/mxb-track-finisher-0.1.0/update.txt`; `lab/results/mxb-track-finisher-0.1.0/start-wine11/dns.txt`.'
+  D9:
+    verdict: 'No'
+    mark: good
+    text: No account.
+    evidence: '`lab/evidence/mxb-track-finisher-0.1.0/network.txt`.'
+  D10:
+    verdict: 'No'
+    mark: good
+    text: It shares no game data with other programs.
+    evidence: '`lab/evidence/mxb-track-finisher-0.1.0/network.txt`, `lab/evidence/mxb-track-finisher-0.1.0/absent.txt`.'
+  D11:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It has no sign-in or payment. Its window loads only its own `index.html`; the only page it opens is a GitHub release
+      page, in your browser (`shell.openExternal`).
+    evidence: '`lab/evidence/mxb-track-finisher-0.1.0/window.txt`, `lab/evidence/mxb-track-finisher-0.1.0/absent.txt`.'
+  G1:
+    verdict: 'No'
+    mark: good
+    text: It doesn't open or write into the game's process.
+    evidence: '`lab/evidence/mxb-track-finisher-0.1.0/absent.txt`.'
+  G2:
+    verdict: 'No'
+    mark: good
+    text: It doesn't touch the game's code or memory.
+    evidence: '`lab/evidence/mxb-track-finisher-0.1.0/absent.txt`.'
+  G3:
+    verdict: 'No'
+    mark: good
+    text: It changes nothing in the game while you ride; it only makes track files.
+    evidence: '`lab/evidence/mxb-track-finisher-0.1.0/absent.txt`, `lab/evidence/mxb-track-finisher-0.1.0/packaging.txt`.'
+  G4:
+    verdict: 'No'
+    mark: good
+    text: It reads no game memory.
+    evidence: '`lab/evidence/mxb-track-finisher-0.1.0/absent.txt`.'
+  G5:
+    verdict: 'No'
+    mark: good
+    text: Its keys (R, J, G, W, H, Ctrl+Z) work only in its own window, and it presses nothing.
+    evidence: '`lab/evidence/mxb-track-finisher-0.1.0/keys.txt`, `lab/evidence/mxb-track-finisher-0.1.0/absent.txt`.'
+  G6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It changes no plugin or tool. It starts PiBoSo's track tools without arguments, and the `.mxb` it can rewrite is your
+      project file (P4).
+    evidence: '`lab/evidence/mxb-track-finisher-0.1.0/tools.txt`, `lab/evidence/mxb-track-finisher-0.1.0/project-sync.txt`.'
+  G7:
+    verdict: 'No'
+    mark: good
+    text: It sets no global shortcut and reads no keyboard through Windows.
+    evidence: '`lab/evidence/mxb-track-finisher-0.1.0/absent.txt`, `lab/evidence/mxb-track-finisher-0.1.0/keys.txt`.'
+  G8:
+    verdict: 'No'
+    mark: good
+    text: It doesn't run in the game, so it sets no crash handler there.
+    evidence: '`lab/evidence/mxb-track-finisher-0.1.0/file.txt`.'
+  G9:
+    verdict: 'No'
+    mark: good
+    text: Nothing is added to Windows start-up.
+    evidence: '`lab/evidence/mxb-track-finisher-0.1.0/absent.txt`; `lab/results/mxb-track-finisher-0.1.0/start-wine11/registry.txt`.'
+  G10:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      The tool is a separate program you open yourself. From its Launch buttons it also starts PiBoSo's Tracked, TerrainEd,
+      MapView or FBX2EDF.
+    evidence: '`lab/evidence/mxb-track-finisher-0.1.0/file.txt`, `lab/evidence/mxb-track-finisher-0.1.0/tools.txt`; `lab/results/mxb-track-finisher-0.1.0/start-wine11/log.txt`.'
+  G11:
+    verdict: 'No'
+    mark: good
+    text: It ships no plugin and loads nothing into the game.
+    evidence: '`lab/evidence/mxb-track-finisher-0.1.0/bundled.txt`.'
+  G12:
+    verdict: 'No'
+    mark: good
+    text: No check or protection of the game is got around.
+    evidence: '`lab/evidence/mxb-track-finisher-0.1.0/absent.txt`.'
+  C1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It decrypts nothing: it reads `.pkz` and `.mxb` files as plain ZIP archives (stored or deflated entries) and refuses
+      to rewrite an encrypted entry.
+    evidence: '`lab/evidence/mxb-track-finisher-0.1.0/reading.txt`, `lab/evidence/mxb-track-finisher-0.1.0/project-sync.txt`, `lab/evidence/mxb-track-finisher-0.1.0/absent.txt`.'
+  C2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It saves no one's models or textures out of the files it opens: a track's terrain texture is only shown. Its packages
+      hold the files of the compiled track folder you pick.
+    evidence: '`lab/evidence/mxb-track-finisher-0.1.0/reading.txt`, `lab/evidence/mxb-track-finisher-0.1.0/packaging.txt`.'
+  C3:
+    verdict: 'No'
+    mark: good
+    text: It shares nothing.
+    evidence: '`lab/evidence/mxb-track-finisher-0.1.0/network.txt`.'
+  C4:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      Electron's and Chromium's licences ship beside the program, and three.js keeps its MIT licence in `app.asar` and its
+      licence comment in the bundle. It ships no fonts; its one picture is its own icon.
+    evidence: '`lab/evidence/mxb-track-finisher-0.1.0/thirdparty.txt`, `lab/evidence/mxb-track-finisher-0.1.0/assets.txt`.'
+  C5:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      It opens the `.pkz`, `.zip`, `.mxb`, `.trh`, `.rdf` and `.tl` files you choose, and reads their race data, terrain
+      and texture. It is made for your own track, but nothing checks whose track a file is.
+    evidence: '`lab/evidence/mxb-track-finisher-0.1.0/reading.txt`.'
+  C6:
+    verdict: 'No'
+    mark: good
+    text: It uploads nothing.
+    evidence: '`lab/evidence/mxb-track-finisher-0.1.0/network.txt`.'
+  T1:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      The source isn't public: the repository holds only a README. The app's code ships readable in `app.asar`, but its
+      build files aren't published. Prebuilt program files: `MXB Track Finisher.exe` (Electron 45.7.0's program, renamed)
+      with `d3dcompiler_47.dll`, `dxcompiler.dll`, `electron_wer.dll`, `ffmpeg.dll`, `vk_swiftshader.dll` and
+      `vulkan-1.dll` (Electron 45.7.0's libraries); `resources\elevate.exe` (electron-builder's helper); the stub
+      `MXB.Track.Finisher.0.1.0.exe` (NSIS 3.04) with the NSIS plugins `StdUtils.dll`, `System.dll` and `nsis7z.dll`. No
+      native modules (`.node`) are in `app.asar`.
+    evidence: '`file` on each (`lab/evidence/mxb-track-finisher-0.1.0/file.txt`, `lab/evidence/mxb-track-finisher-0.1.0/bundled.txt`), `lab/evidence/mxb-track-finisher-0.1.0/versions.txt`; [the repository at the tag](https://github.com/zanderhalpin-lang/mx-bikes-track-finishing-tool/tree/61111789e709315d4fa2c38a2449b859782a76f3) (only README.md).'
+  T2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Nothing its docs say on these questions differs from its code; one claim about saving terrain edits doesn't match,
+      on another point ("What it says vs what it does").
+    evidence: '`lab/evidence/mxb-track-finisher-0.1.0/docs.txt`, `lab/evidence/mxb-track-finisher-0.1.0/mxb-mods.txt`.'
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: The release file was uploaded to a GitHub release; the repository has no source and no build.
+    evidence: '[The repository at the tag](https://github.com/zanderhalpin-lang/mx-bikes-track-finishing-tool/tree/61111789e709315d4fa2c38a2449b859782a76f3).'
+  T4:
+    verdict: 'No'
+    mark: concern
+    text: There is no public source to rebuild from.
+    evidence: '[The repository at the tag](https://github.com/zanderhalpin-lang/mx-bikes-track-finishing-tool/tree/61111789e709315d4fa2c38a2449b859782a76f3).'
+  T5:
+    verdict: 'No'
+    mark: note
+    text: No development history is public; the repository has one commit, a README.
+    evidence: '[The repository at the tag](https://github.com/zanderhalpin-lang/mx-bikes-track-finishing-tool/tree/61111789e709315d4fa2c38a2449b859782a76f3).'
+  T6:
+    verdict: Not checked
+    text: >-
+      The `package.json` it ships names its one dependency at an exact version (three 0.187.0), and no lockfile ships. Its
+      build tools (Electron, electron-builder, the bundler) are left out of the shipped `package.json`, so how they are
+      pinned can't be seen (Limits).
+    evidence: '`lab/evidence/mxb-track-finisher-0.1.0/versions.txt`.'
+  T7:
+    verdict: 'No'
+    mark: concern
+    text: Neither the release, the repository nor the app's `package.json` has a licence.
+    evidence: '`lab/evidence/mxb-track-finisher-0.1.0/versions.txt`, `lab/evidence/mxb-track-finisher-0.1.0/thirdparty.txt`.'
+  M1:
+    verdict: 'No'
+    mark: good
+    text: Free to download and use.
+    evidence: '`lab/evidence/mxb-track-finisher-0.1.0/money.txt`, `lab/evidence/mxb-track-finisher-0.1.0/mxb-mods.txt`.'
+  M2:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sold.
+    evidence: '`lab/evidence/mxb-track-finisher-0.1.0/money.txt`.'
+  M3:
+    verdict: 'No'
+    mark: good
+    text: It asks for no donations; its page has no donation link either.
+    evidence: '`lab/evidence/mxb-track-finisher-0.1.0/money.txt`, `lab/evidence/mxb-track-finisher-0.1.0/mxb-mods.txt`.'
+corrections: []
+history:
+  - date: 20 Dec 2026
+    change: First card, for 0.1.0.

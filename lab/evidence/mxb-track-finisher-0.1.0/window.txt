@@ -1,0 +1,35 @@
+$ sed -n '313,319p' asar/main.js; sed -n '5p' asar/renderer/index.html; echo '== preload.js (everything the page can ask of the app)'; cat -n asar/preload.js
+ipcMain.handle('hub:open-update',async()=>{if(latestUpdate)await shell.openExternal(latestUpdate.url);});
+function createWindow() {
+  win = new BrowserWindow({ width: 1120, height: 850, minWidth: 760, minHeight: 620, backgroundColor: '#0d0f12', icon: path.join(__dirname, 'assets', 'mxb-track-finisher.ico'), webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true } });
+  win.removeMenu(); win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
+}
+app.whenReady().then(() => { createWindow(); app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); }); });
+app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none';">
+== preload.js (everything the page can ask of the app)
+     1	const { contextBridge, ipcRenderer, webUtils } = require('electron');
+     2	contextBridge.exposeInMainWorld('mxbTools', Object.freeze({
+     3	  getFilePath: file => { try { return webUtils.getPathForFile(file); } catch { return ''; } },
+     4	  getHubConfig: () => ipcRenderer.invoke('hub:config'),
+     5	  updateHubSettings: changes => ipcRenderer.invoke('hub:settings', changes),
+     6	  buildTrack: request => ipcRenderer.invoke('track:build-install', request),
+     7	  checkUpdate: () => ipcRenderer.invoke('hub:update-check'),
+     8	  openUpdate: () => ipcRenderer.invoke('hub:open-update'),
+     9	  get: () => ipcRenderer.invoke('tools:get'),
+    10	  chooseRoot: () => ipcRenderer.invoke('tools:choose-root'),
+    11	  launch: id => ipcRenderer.invoke('tools:launch', id),
+    12	  saveResetLines: files => ipcRenderer.invoke('track:save-reset-lines', files),
+    13	  saveGeneratedFiles: files => ipcRenderer.invoke('track:save-generated-files', files),
+    14	  saveRaw: request => ipcRenderer.invoke('track:save-raw', request),
+    15	  saveImage: request => ipcRenderer.invoke('track:save-image', request),
+    16	  packageRelease: files => ipcRenderer.invoke('track:package-release', files),
+    17	  saveProjectSync: request => {
+    18	    if (!request || typeof request.json !== 'string') throw new TypeError('A project JSON payload is required.');
+    19	    const payload = { ...request };
+    20	    if (payload.rawBytes instanceof ArrayBuffer) payload.rawBytes = new Uint8Array(payload.rawBytes);
+    21	    if (payload.rawBytes != null && !(payload.rawBytes instanceof Uint8Array)) throw new TypeError('Edited heightmap data must be a Uint8Array.');
+    22	    return ipcRenderer.invoke('track:save-project-sync', payload);
+    23	  }
+    24	}));
+(exit 0)

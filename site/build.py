@@ -94,6 +94,7 @@ CARDS=[  # (card file, tool in registry/tools.json), alphabetical
     ('mxb-studio-1.0.1.yaml', 'mxb-studio'),
     ('mxb-studio-1.1.0.yaml', 'mxb-studio'),
     ('mxb-studio-1.1.1.yaml', 'mxb-studio'),
+    ('mxb-track-finisher-0.1.0.yaml', 'mxb-track-finisher'),
     ('mxb-tracktalk-1.0.29.yaml', 'mxb-tracktalk'),
     ('mxb-ui-1.2.0.yaml', 'mxb-ui'),
     ('mxb-ui-1.2.4.yaml', 'mxb-ui'),
