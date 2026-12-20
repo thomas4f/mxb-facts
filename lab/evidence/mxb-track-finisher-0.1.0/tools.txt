@@ -1,0 +1,64 @@
+$ sed -n '1,60p' asar/main.js; echo '== the window'; sed -n '633p' asar/renderer/index.html | cut -c1-1400
+const { app, BrowserWindow, dialog, ipcMain, shell } = require('electron');
+const fs = require('node:fs');
+const path = require('node:path');
+const { spawn } = require('node:child_process');
+const zlib = require('node:zlib');
+
+const DEFAULT_ROOT = 'C:\\mxb\\track tools';
+const SIMS = {
+  mx: { name:'MX Bikes', pace:['250F','450F'], speeds:[18.5,19.8], penalty:0.25, grid:'gate', row:0, lateral:0, gate:true },
+  gp: { name:'GP Bikes', pace:['Moto3','Superbike'], speeds:[36,43], penalty:0.45, grid:'stagger', row:8, lateral:2.5, gate:false },
+  krp: { name:'Kart Racing Pro', pace:['125cc Shifter','Junior'], speeds:[24,20], penalty:0.32, grid:'stagger', row:4.5, lateral:1.8, gate:false },
+  wrs: { name:'World Racing Series', pace:['Touring','GT'], speeds:[34,40], penalty:0.42, grid:'stagger', row:8, lateral:2.5, gate:false }
+};
+const SPECS = {
+  tracked: { label: 'Tracked', names: ['tracked.exe'] },
+  terrained: { label: 'TerrainEd', names: ['terrained.exe'] },
+  mapview: { label: 'MapView', names: ['mapview.exe'] },
+  fbx2edf: { label: 'FBX2EDF', names: ['fbx2edf_x64.exe', 'fbx2edf.exe'] }
+};
+let win;
+const settingsPath = () => path.join(app.getPath('userData'), 'settings.json');
+function readRoot() {
+  try { const s = JSON.parse(fs.readFileSync(settingsPath(), 'utf8')); if (typeof s.toolsRoot === 'string') return s.toolsRoot; } catch {}
+  return DEFAULT_ROOT;
+}
+function readSettings() { try { return JSON.parse(fs.readFileSync(settingsPath(), 'utf8')); } catch { return {}; } }
+function saveSettings(changes) { const next={...readSettings(),...changes};fs.mkdirSync(path.dirname(settingsPath()),{recursive:true});fs.writeFileSync(settingsPath(),JSON.stringify(next,null,2));return next; }
+function saveRoot(root) { saveSettings({toolsRoot:root}); }
+function scan(root) {
+  const found = Object.fromEntries(Object.keys(SPECS).map(k => [k, null]));
+  if (!root || !fs.existsSync(root)) return found;
+  const queue = [{ dir: root, depth: 0 }]; let visited = 0;
+  while (queue.length && visited < 2500) {
+    const item = queue.shift(); let entries;
+    try { entries = fs.readdirSync(item.dir, { withFileTypes: true }); } catch { continue; }
+    for (const ent of entries) {
+      if (++visited > 2500) break;
+      const full = path.join(item.dir, ent.name);
+      if (ent.isFile()) {
+        const name = ent.name.toLowerCase();
+        for (const [id, spec] of Object.entries(SPECS)) if (!found[id] && spec.names.includes(name)) found[id] = full;
+      } else if (ent.isDirectory() && item.depth < 4 && !ent.name.startsWith('.')) queue.push({ dir: full, depth: item.depth + 1 });
+    }
+    if (Object.values(found).every(Boolean)) break;
+  }
+  return found;
+}
+ipcMain.handle('tools:get', () => ({ root: readRoot(), tools: scan(readRoot()) }));
+ipcMain.handle('tools:choose-root', async () => {
+  const result = await dialog.showOpenDialog(win, { title: 'Choose PiBoSo Track Tools folder', properties: ['openDirectory'], defaultPath: readRoot() });
+  if (result.canceled || !result.filePaths[0]) return { root: readRoot(), tools: scan(readRoot()), canceled: true };
+  saveRoot(result.filePaths[0]); const root = readRoot(); return { root, tools: scan(root), canceled: false };
+});
+ipcMain.handle('tools:launch', (_event, id) => {
+  if (!Object.hasOwn(SPECS, id)) return { ok: false, message: 'Unknown tool.' };
+  const exe = scan(readRoot())[id];
+  if (!exe) return { ok: false, message: `${SPECS[id].label} was not found. Choose the folder containing the PiBoSo tools.` };
+  try { const child = spawn(exe, [], { cwd: path.dirname(exe), detached: true, stdio: 'ignore', windowsHide: false }); child.unref(); return { ok: true, message: `${SPECS[id].label} launched. Open your project from inside the tool.` }; }
+  catch (e) { return { ok: false, message: `Could not launch ${SPECS[id].label}: ${e.message}` }; }
+});
+== the window
+<script>(async()=>{if(!window.mxbTools)return;const specs=[['tracked','Tracked'],['terrained','TerrainEd'],['mapview','MapView'],['fbx2edf','FBX2EDF']];const grid=document.getElementById('tool-grid'),rootLabel=document.getElementById('tools-root'),status=document.getElementById('tool-status');function render(data){rootLabel.textContent='Folder: '+data.root;grid.replaceChildren();for(const [id,label] of specs){const exe=data.tools[id],card=document.createElement('div');card.className='tool-card';const title=document.createElement('b');title.textContent=label;const pathText=document.createElement('small');pathText.className=exe?'found':'missing';pathText.textContent=exe||'Executable not found';const button=document.createElement('button');button.type='button';button.textContent=exe?'Launch':'Unavailable';button.disabled=!exe;button.addEventListener('click',async()=>{const result=await window.mxbTools.launch(id);status.textContent=result.message});card.append(title,pathText,button);grid.append(card)}}render(await window.mxbTools.get());document.getElementById('choose-tools').addEventListener('click',async()=>{const d=await window.mxbTools.chooseRoot();render(d);status.textContent=d.canceled?'Folder selection canceled.':'Scanned selected folder.'})})();</script>
+(exit 0)

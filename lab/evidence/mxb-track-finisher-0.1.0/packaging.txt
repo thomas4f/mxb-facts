@@ -1,0 +1,64 @@
+$ sed -n '233,263p;279,300p' asar/main.js; echo '== the window'; sed -n '94p;697,703p' asar/renderer/index.html | cut -c1-700
+function zipArchive(entries, stored = false) {
+  const locals=[], centrals=[];let offset=0;
+  for(const entry of entries){
+    const name=Buffer.from(entry.name.replace(/\\/g,'/'),'utf8'), raw=entry.bytes, compressed=stored?raw:zlib.deflateRawSync(raw,{level:6}), crc=crc32(raw), method=stored?0:8;
+    if(raw.length>0xffffffff||compressed.length>0xffffffff||offset>0xffffffff)throw new Error('Package exceeds supported ZIP size.');
+    const local=Buffer.alloc(30+name.length);local.writeUInt32LE(0x04034b50,0);local.writeUInt16LE(20,4);local.writeUInt16LE(0x800,6);local.writeUInt16LE(method,8);local.writeUInt32LE(crc,14);local.writeUInt32LE(compressed.length,18);local.writeUInt32LE(raw.length,22);local.writeUInt16LE(name.length,26);name.copy(local,30);locals.push(local,compressed);
+    const central=Buffer.alloc(46+name.length);central.writeUInt32LE(0x02014b50,0);central.writeUInt16LE(20,4);central.writeUInt16LE(20,6);central.writeUInt16LE(0x800,8);central.writeUInt16LE(method,10);central.writeUInt32LE(crc,16);central.writeUInt32LE(compressed.length,20);central.writeUInt32LE(raw.length,24);central.writeUInt16LE(name.length,28);central.writeUInt32LE(offset,42);name.copy(central,46);centrals.push(central);offset+=local.length+compressed.length;
+  }
+  const centralBytes=Buffer.concat(centrals),end=Buffer.alloc(22);end.writeUInt32LE(0x06054b50,0);end.writeUInt16LE(entries.length,8);end.writeUInt16LE(entries.length,10);end.writeUInt32LE(centralBytes.length,12);end.writeUInt32LE(offset,16);return Buffer.concat([...locals,centralBytes,end]);
+}
+ipcMain.handle('track:package-release', async (_event, overrides) => {
+  try {
+    const generated=safeGeneratedFiles(overrides||[]);
+    const sourcePick=await dialog.showOpenDialog(win,{title:'Select compiled track folder (contains .trh/.rdf/.ini)',properties:['openDirectory']});
+    if(sourcePick.canceled||!sourcePick.filePaths[0])return{ok:false,canceled:true};
+    const source=path.resolve(sourcePick.filePaths[0]),files=[];
+    const walk=(dir,rel='')=>{for(const ent of fs.readdirSync(dir,{withFileTypes:true})){const full=path.join(dir,ent.name),sub=path.join(rel,ent.name);if(ent.isDirectory())walk(full,sub);else if(ent.isFile())files.push({name:sub.replace(/\\/g,'/'),bytes:fs.readFileSync(full)});}};
+    walk(source);
+    const trhName=files.find(f=>/\.trh$/i.test(f.name))?.name;
+    const id=trhName?path.basename(trhName).replace(/\.trh$/i,''):path.basename(source);
+    if(!files.some(f=>new RegExp(`(^|/)${id}\\.trh$`,'i').test(f.name))||!files.some(f=>new RegExp(`(^|/)${id}\\.rdf$`,'i').test(f.name))||!files.some(f=>new RegExp(`(^|/)${id}\\.ini$`,'i').test(f.name)))throw new Error('Selected folder must contain the track .trh, .rdf, and .ini files.');
+    const byName=new Map(files.map(f=>[path.basename(f.name).toLowerCase(),f]));for(const f of generated)byName.set(f.name.toLowerCase(),f);
+    const client=[...byName.values()].map(f=>({name:`${id}/${path.basename(f.name)}`,bytes:f.bytes}));
+    const serverExt=/\.(trh|rdf|ini|edf|tl|cfg)$/i,server=client.filter(f=>serverExt.test(f.name));
+    const outputPick=await dialog.showOpenDialog(win,{title:'Choose release output folder',properties:['openDirectory']});if(outputPick.canceled||!outputPick.filePaths[0])return{ok:false,canceled:true};
+    const folder=path.resolve(outputPick.filePaths[0]),stamp=timestamp(),readme=Buffer.from(`${id} MX Bikes release\nBuilt: ${new Date().toISOString()}\n\nClient: ${id}.pkz\nDedicated server: ${id}_server.pkz\n\nThe server archive retains TRH/RDF/INI, EDF, TL, and CFG files. Please verify the track in MX Bikes before release.\n`,'utf8');
+    const outputs=[{name:`${id}.pkz`,bytes:zipArchive(client)},{name:`${id}_server.pkz`,bytes:zipArchive(server)},{name:'README.txt',bytes:readme}],saved=[],backups=[];
+    for(const f of outputs){const target=path.join(folder,f.name);if(fs.existsSync(target)){const backup=`${target}.${stamp}.bak`;fs.copyFileSync(target,backup);backups.push(path.basename(backup));}const temp=`${target}.${process.pid}.tmp`;fs.writeFileSync(temp,f.bytes);fs.renameSync(temp,target);saved.push(f.name);}
+    return{ok:true,folder,id,saved,backups,clientFiles:client.length,serverFiles:server.length};
+  }catch(e){return{ok:false,message:e.message};}
+});
+ipcMain.handle('track:build-install',async(_event,request={})=>{
+  try{
+    const sim=SIMS[activeProfile()];
+    const p=await dialog.showOpenDialog(win,{title:'Select compiled track folder',properties:['openDirectory']});if(p.canceled||!p.filePaths[0])return {canceled:true};const source=p.filePaths[0];
+    const files=[];
+    async function walk(dir,rel=''){for(const ent of await fs.promises.readdir(dir,{withFileTypes:true})){const full=path.join(dir,ent.name),sub=rel?rel+'/'+ent.name:ent.name;if(ent.isDirectory())await walk(full,sub);else if(ent.isFile())files.push({name:sub,bytes:await fs.promises.readFile(full)});}}
+    await walk(source);
+    const trh=files.find(f=>/\.trh$/i.test(f.name)),id=trh?path.parse(trh.name).name:null;
+    if(!safeId(id)||!['.rdf','.ini'].every(ext=>files.some(f=>f.name.toLowerCase()===(id+ext).toLowerCase())))throw new Error('Select the compiled track folder containing matching .trh, .rdf and .ini files at its root.');
+    const overrides=request.overrides?.length?safeGeneratedFiles(request.overrides):[],map=new Map(files.map(f=>[f.name.toLowerCase(),f]));
+    for(const f of overrides)map.set(f.name.toLowerCase(),f);
+    const client=[...map.values()].map(f=>({name:id+'/'+f.name,bytes:f.bytes}));
+    const server=client.filter(f=>/\.(trh|rdf|ini|edf|tl|cfg)$/i.test(f.name));
+    let folder;
+    if(request.install){folder=path.join(app.getPath('documents'),'PiBoSo',sim.name,'mods','tracks');await fs.promises.mkdir(folder,{recursive:true});}
+    else{const p=await dialog.showOpenDialog(win,{title:'Choose release output folder',properties:['openDirectory']});if(p.canceled||!p.filePaths[0])return {canceled:true};folder=p.filePaths[0];}
+    const stored=request.mode==='fast',outputs=[{name:id+'.pkz',bytes:zipArchive(client,stored)}];
+    if(!stored||!request.install){outputs.push({name:id+'_server.pkz',bytes:zipArchive(server,stored)},{name:'README.txt',bytes:Buffer.from(id+' — '+sim.name+' release\nBuilt '+new Date().toISOString()+'\n\nClient: '+id+'.pkz\nServer: '+id+'_server.pkz\nVerify race behavior in the simulator before publishing.\n')});}
+    const saved=[],backups=[];for(const out of outputs){const result=writeWithBackup(folder,out);saved.push(result.name);backups.push(...result.backups);}
+    return {ok:true,folder,saved,backups};
+  }catch(e){return {ok:false,message:e.message};}
+});
+== the window
+<section class="workflow"><h2>Dual release packager</h2><p>Select the source track folder containing compiled files. The app writes client and server PKZ files plus a README, preserving timestamped backups.</p><div class="phase2-controls"><label>Package mode <select id="package-mode" title="Fast Test stores files without compression. Release compresses client and server archives."><option value="fast">Fast Test (uncompressed)</option><option value="release">Release (compressed)</option></select></label><button id="install-track" title="Choose a compiled track folder and install it into the active simulator.">Build &amp; Install to Active Sim</button></div><div id="install-status" role="statu
+ try{const r=await window.mxbTools.buildTrack({mode:$('#package-mode').value,install:true,overrides});
+ if(r.ok){status.dataset.installed='true';status.textContent='Installed '+r.saved.join(', ')+' to '+r.folder+'. Backups: '+(r.backups.join(', ')||'none')+'.';updateFinishProgress();}
+ else status.textContent=r.canceled?'Build canceled.':r.message||'Build failed.';
+ }catch(e){status.textContent='Build failed: '+e.message;}
+};
+document.addEventListener('keydown',e=>{
+ if(e.target.closest?.('input,select,textarea,[contenteditable=true]'))return;
+(exit 0)

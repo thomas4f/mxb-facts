@@ -1,0 +1,42 @@
+$ sed -n '264,278p;301,312p' asar/main.js; echo '== the window'; sed -n '75p;681,683p;691,693p;711,715p' asar/renderer/index.html | cut -c1-600
+const activeProfile = () => SIMS[readSettings().sim] ? readSettings().sim : 'mx';
+const safeId = value => typeof value === 'string' && /^[a-zA-Z0-9_-]{1,100}$/.test(value);
+function hubConfig() {
+  const settings=readSettings();
+  return {sim:activeProfile(),profiles:SIMS,repository:settings.repository||'',mode:settings.mode==='pro'?'pro':'beginner',dismissed:settings.dismissed||'',version:app.getVersion()};
+}
+ipcMain.handle('hub:config',hubConfig);
+ipcMain.handle('hub:settings',(_event,changes={})=>{
+  const allowed={};
+  if (SIMS[changes.sim]) allowed.sim=changes.sim;
+  if (['beginner','pro'].includes(changes.mode)) allowed.mode=changes.mode;
+  if (typeof changes.repository==='string' && (!changes.repository || /^[\w.-]+\/[\w.-]+$/.test(changes.repository))) allowed.repository=changes.repository;
+  if (typeof changes.dismissed==='string' && changes.dismissed.length<100) allowed.dismissed=changes.dismissed;
+  saveSettings(allowed);return hubConfig();
+});
+let latestUpdate=null;
+ipcMain.handle('hub:update-check',async()=>{
+  const repo=readSettings().repository;if(!repo||! /^[\w.-]+\/[\w.-]+$/.test(repo))return null;
+  try{
+    const response=await fetch('https://api.github.com/repos/'+repo+'/releases/latest',{headers:{Accept:'application/vnd.github+json','User-Agent':'MXB-Track-Finisher'},signal:AbortSignal.timeout(6000)});
+    if(!response.ok)return null;const release=await response.json(),tag=String(release.tag_name||''),parse=v=>/^v?(\d+)\.(\d+)\.(\d+)$/.exec(v);
+    const a=parse(tag),b=parse(app.getVersion());if(!a||!b)return null;
+    const newer=[1,2,3].map(i=>Number(a[i])-Number(b[i])).find(n=>n!==0)>0;
+    if(!newer)return null;
+    latestUpdate={tag,url:'https://github.com/'+repo+'/releases/tag/'+encodeURIComponent(tag)};return {tag};
+  }catch{return null;}
+});
+== the window
+<details><summary>Update settings</summary><label>GitHub repository (owner/name) <input id="update-repo" placeholder="owner/repository" title="Set the public GitHub repository used to check for releases."></label> <button id="save-repo" title="Save the release repository and check for updates.">Save repository</button><div id="settings-status" role="status"></div></details>
+async function checkReleaseUpdate(){
+ try{const config=await window.mxbTools.getHubConfig(),update=await window.mxbTools.checkUpdate();if(update&&update.tag!==config.dismissed){$('#update-banner').hidden=false;$('#update-banner').dataset.tag=update.tag;}}catch{}
+}
+$('#save-repo').onclick=async()=>{try{const value=$('#update-repo').value.trim();if(value&&!/^[\w.-]+\/[\w.-]+$/.test(value))throw new Error('Enter owner/repository.');await window.mxbTools.updateHubSettings({repository:value});$('#update-banner').hidden=true;await checkReleaseUpdate();$('#settings-status').textContent='Update settings saved.';}catch(e){$('#settings-status').textContent=e.message;}};
+$('#open-update').onclick=()=>window.mxbTools.openUpdate();
+$('#dismiss-update').onclick=async()=>{await window.mxbTools.updateHubSettings({dismissed:$('#update-banner').dataset.tag});$('#update-banner').hidden=true;};
+(async()=>{try{
+ const config=await window.mxbTools.getHubConfig(),mode=readPreference('workspaceMode'),sim=readPreference('simProfile');
+ const prefs={mode:['beginner','pro'].includes(mode)?mode:'beginner',sim:sim&&config.profiles[sim]?sim:config.sim};
+ applyStudioConfig(await window.mxbTools.updateHubSettings(prefs));showGuideStep(0);checkReleaseUpdate();
+ }catch(e){$('#settings-status').textContent='Studio settings unavailable: '+e.message;showGuideStep(0);}})();
+(exit 0)

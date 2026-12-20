@@ -1,0 +1,103 @@
+$ grep -nE 'writeFile(Sync)?\(|copyFile(Sync)?\(|rename(Sync)?\(|unlink(Sync)?\(|rmSync|\.rm\(|mkdir(Sync)?\(' asar/main.js | cut -c1-220; echo '== saving'; sed -n '21,28p;61,143p' asar/main.js
+27:function saveSettings(changes) { const next={...readSettings(),...changes};fs.mkdirSync(path.dirname(settingsPath()),{recursive:true});fs.writeFileSync(settingsPath(),JSON.stringify(next,null,2));return next; }
+82:      if (fs.existsSync(target)) { const backup = `${target}.${stamp}.bak`; fs.copyFileSync(target, backup); backups.push(path.basename(backup)); fs.unlinkSync(target); }
+84:      fs.writeFileSync(temp, file.bytes, { flag: 'wx' });
+85:      fs.renameSync(temp, target);
+107:  if (fs.existsSync(target)) { const backup = `${target}.${timestamp()}.bak`; fs.copyFileSync(target, backup); backups.push(path.basename(backup)); }
+109:  fs.writeFileSync(temp, file.bytes, { flag: 'w' }); fs.renameSync(temp, target);
+229:    fs.copyFileSync(target, backup); const temp = `${target}.${process.pid}.tmp`; fs.writeFileSync(temp, updated); fs.renameSync(temp, target);
+260:    for(const f of outputs){const target=path.join(folder,f.name);if(fs.existsSync(target)){const backup=`${target}.${stamp}.bak`;fs.copyFileSync(target,backup);backups.push(path.basename(backup));}const temp=`${targ
+293:    if(request.install){folder=path.join(app.getPath('documents'),'PiBoSo',sim.name,'mods','tracks');await fs.promises.mkdir(folder,{recursive:true});}
+== saving
+const settingsPath = () => path.join(app.getPath('userData'), 'settings.json');
+function readRoot() {
+  try { const s = JSON.parse(fs.readFileSync(settingsPath(), 'utf8')); if (typeof s.toolsRoot === 'string') return s.toolsRoot; } catch {}
+  return DEFAULT_ROOT;
+}
+function readSettings() { try { return JSON.parse(fs.readFileSync(settingsPath(), 'utf8')); } catch { return {}; } }
+function saveSettings(changes) { const next={...readSettings(),...changes};fs.mkdirSync(path.dirname(settingsPath()),{recursive:true});fs.writeFileSync(settingsPath(),JSON.stringify(next,null,2));return next; }
+function saveRoot(root) { saveSettings({toolsRoot:root}); }
+const RESET_LINE_NAMES = new Set(['minrace.tl', 'maxrace.tl', 'checkleft.tl', 'checkright.tl']);
+ipcMain.handle('track:save-reset-lines', async (_event, files) => {
+  if (!Array.isArray(files) || !files.length || files.length > 4) return { ok: false, message: 'No generated reset lines were provided.' };
+  const checked = [];
+  for (const file of files) {
+    if (!file || !RESET_LINE_NAMES.has(file.name) || !(file.bytes instanceof Uint8Array)) return { ok: false, message: 'The reset-line save request contains an invalid file.' };
+    const b = Buffer.from(file.bytes);
+    if (b.length < 24 || b.length > 5_000_000 || b.toString('ascii', 0, 4) !== 'TL \0') return { ok: false, message: `${file.name} has an invalid TL header or size.` };
+    const count = b.readUInt32LE(4);
+    if (count < 2 || count > 100_000 || b.length !== 8 + count * 8) return { ok: false, message: `${file.name} has an invalid point count or byte length.` };
+    for (let i = 0; i < count; i++) if (!Number.isFinite(b.readFloatLE(8 + i * 8)) || !Number.isFinite(b.readFloatLE(12 + i * 8))) return { ok: false, message: `${file.name} contains a non-finite point.` };
+    checked.push({ name: file.name, bytes: b });
+  }
+  const pick = await dialog.showOpenDialog(win, { title: 'Choose the track output folder for reset lines', properties: ['openDirectory'] });
+  if (pick.canceled || !pick.filePaths[0]) return { ok: false, canceled: true };
+  const folder = path.resolve(pick.filePaths[0]), stamp = new Date().toISOString().replace(/[:.]/g, '-');
+  const saved = [], backups = [];
+  try {
+    for (const file of checked) {
+      const target = path.join(folder, file.name);
+      if (path.dirname(target) !== folder) throw new Error('Unsafe output path.');
+      if (fs.existsSync(target)) { const backup = `${target}.${stamp}.bak`; fs.copyFileSync(target, backup); backups.push(path.basename(backup)); fs.unlinkSync(target); }
+      const temp = `${target}.${process.pid}.tmp`;
+      fs.writeFileSync(temp, file.bytes, { flag: 'wx' });
+      fs.renameSync(temp, target);
+      saved.push(file.name);
+    }
+    return { ok: true, folder, saved, backups };
+  } catch (e) {
+    return { ok: false, message: `Could not save reset lines: ${e.message}`, saved, backups };
+  }
+});
+function safeGeneratedFiles(files) {
+  if (!Array.isArray(files) || !files.length || files.length > 12) throw new Error('No generated files were provided.');
+  return files.map(file => {
+    if (!file || typeof file.name !== 'string' || !/^[\w.-]+$/.test(file.name) || !ArrayBuffer.isView(file.bytes)) throw new Error('Invalid generated file.');
+    const bytes = Buffer.from(file.bytes.buffer, file.bytes.byteOffset, file.bytes.byteLength);
+    if (!bytes.length || bytes.length > 300_000_000) throw new Error(`${file.name} is empty or too large.`);
+    return { name: file.name, bytes: Buffer.from(bytes) };
+  });
+}
+function timestamp() { return new Date().toISOString().replace(/[:.]/g, '-'); }
+function writeWithBackup(folder, file) {
+  const target = path.join(folder, file.name);
+  if (path.dirname(target) !== path.resolve(folder)) throw new Error('Unsafe output path.');
+  const backups = [];
+  if (fs.existsSync(target)) { const backup = `${target}.${timestamp()}.bak`; fs.copyFileSync(target, backup); backups.push(path.basename(backup)); }
+  const temp = `${target}.${process.pid}.tmp`;
+  fs.writeFileSync(temp, file.bytes, { flag: 'w' }); fs.renameSync(temp, target);
+  return { name: file.name, backups };
+}
+ipcMain.handle('track:save-generated-files', async (_event, files) => {
+  try {
+    const checked = safeGeneratedFiles(files);
+    const pick = await dialog.showOpenDialog(win, { title: 'Choose output folder', properties: ['openDirectory'] });
+    if (pick.canceled || !pick.filePaths[0]) return { ok: false, canceled: true };
+    const folder = path.resolve(pick.filePaths[0]), saved = [], backups = [];
+    for (const file of checked) { const result = writeWithBackup(folder, file); saved.push(result.name); backups.push(...result.backups); }
+    return { ok: true, folder, saved, backups };
+  } catch (e) { return { ok: false, message: e.message }; }
+});
+ipcMain.handle('track:save-raw', async (_event, request) => {
+  try {
+    const [file] = safeGeneratedFiles([{ name: request?.name || 'edited.raw', bytes: request?.bytes }]);
+    if (!file.name.toLowerCase().endsWith('.raw')) throw new Error('Heightmap export must use a .raw extension.');
+    const pick = await dialog.showSaveDialog(win, { title: 'Export edited heightmap', defaultPath: file.name, filters: [{ name: '16-bit RAW heightmap', extensions: ['raw'] }] });
+    if (pick.canceled || !pick.filePath) return { ok: false, canceled: true };
+    const folder = path.dirname(path.resolve(pick.filePath)), out = { name: path.basename(pick.filePath), bytes: file.bytes };
+    const result = writeWithBackup(folder, out); return { ok: true, path: path.join(folder, out.name), backups: result.backups };
+  } catch (e) { return { ok: false, message: e.message }; }
+});
+ipcMain.handle('track:save-image', async (_event, request) => {
+  try {
+    const name = /^[\w.-]+\.png$/i.test(request?.name) ? request.name : 'preview.png';
+    const match = /^data:image\/png;base64,([A-Za-z0-9+/=]+)$/.exec(request?.dataUrl || '');
+    if (!match) throw new Error('Only PNG image data can be saved.');
+    const file = { name, bytes: Buffer.from(match[1], 'base64') };
+    const pick = await dialog.showSaveDialog(win, { title: `Save ${name}`, defaultPath: name, filters: [{ name: 'PNG image', extensions: ['png'] }] });
+    if (pick.canceled || !pick.filePath) return { ok: false, canceled: true };
+    const folder = path.dirname(path.resolve(pick.filePath)); file.name = path.basename(pick.filePath);
+    const result = writeWithBackup(folder, file); return { ok: true, path: path.join(folder, file.name), backups: result.backups };
+  } catch (e) { return { ok: false, message: e.message }; }
+});
+(exit 0)

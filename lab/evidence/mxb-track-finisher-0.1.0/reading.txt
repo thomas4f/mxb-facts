@@ -1,0 +1,53 @@
+$ sed -n '236,241p;311,314p;420,447p;590,600p' asar/renderer/index.html | cut -c1-500; echo '== what the open dialog offers'; sed -n '97p' asar/renderer/index.html
+async function readEntryBytes(f,e,max=80e6){
+ if(e.us>max)throw new Error('too large');
+ const h=new DataView(await f.slice(e.off,e.off+30).arrayBuffer()),s=e.off+30+h.getUint16(26,true)+h.getUint16(28,true);
+ const b=f.slice(s,s+e.cs);
+ if(e.m===0)return new Uint8Array(await b.arrayBuffer());
+ return new Uint8Array(await new Response(b.stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}
+ return{R,id,name,len,dims:R.dims}}
+async function readHead(f,e){const h=new DataView(await f.slice(e.off,e.off+30).arrayBuffer()),s=e.off+30+h.getUint16(26,true)+h.getUint16(28,true);
+ if(e.m===0)return f.slice(s,s+16).arrayBuffer();
+ const r=new Response(f.slice(s,s+e.cs).stream().pipeThrough(new DecompressionStream('deflate-raw'))).body.getReader(),{value}=await r.read();r.cancel();return value.slice(0,16).buffer}
+    supported.sort((a,b)=>{
+     const rank=e=>{const n=e.name.toLowerCase();let r=/(^|\/)base\.raw$/.test(n)?200:0;r+=hints.some(x=>n.endsWith(x)||x.endsWith(n))?100:0;if(/height|terrain|elevation|\.r16$|\.raw$/.test(n))r+=10;if(/\.raw$|\.r16$/.test(n))r+=4;return r};
+     return rank(b)-rank(a);
+    });
+    for(const e of supported){
+     try{
+      const bytes=await readEnt(f,e,200e6);
+      const decoded=await decodeHeightmapAsset(e.name,bytes,t.project);
+      if(decoded){t.heightmap=decoded;t.messages.push(`Heightmap loaded from ${e.name} (${decoded.encoding}).`);break}
+     }catch(err){t.messages.push(`${e.name}: ${err.message}`)}
+    }
+    if(!t.heightmap){
+     const embedded=t.project.HeightData||t.project.HeightmapData||t.project.HeightMapData;
+     if(Array.isArray(embedded)&&embedded.length>=Number(t.project.Width)*Number(t.project.Depth))
+      t.heightmap={width:Number(t.project.Width),depth:Number(t.project.Depth),data:Uint16Array.from(embedded),encoding:'embedded project height data',verticalScale:Number(t.project.Scale)||90};
+     else t.messages.push('No matching RAW/R16/PNG/TGA or embedded height array found in the MXB archive.');
+    }
+   }else t.messages.push('No project.json in '+f.name);
+   const trh=es.find(x=>/\.trh$/i.test(x.name));if(trh)await acceptTrh(trh.name,async()=>(await readEnt(f,trh,200e6)).buffer);
+  }catch(e){t.messages.push(f.name+': '+e.message)}
+  else if(ext==='pkz'||ext==='zip')try{
+   const es=await readDir(f),find=re=>es.find(x=>re.test(x.name)),rdf=find(/\.rdf$/i),trh=find(/\.trh$/i),tsc=find(/\.tsc$/i);
+   const texture=await readTerrainTexture(f,es);if(texture&&(!t.terrainTexture||texture.rank>(t.terrainTextureRank||0))){if(t.terrainTexture?.close)t.terrainTexture.close();t.terrainTexture=texture.image;t.terrainTextureName=texture.name;t.terrainTextureRank=texture.rank;t.messages.push(`Terrain texture loaded from ${texture.name}.`);}
+   if(rdf)t.rdf=await txt(f,rdf);
+   if(tsc)t.tsc=await txt(f,tsc);
+   if(trh)await acceptTrh(trh.name,async()=>(await readEnt(f,trh,200e6)).buffer);
+   for(const x of es.filter(x=>/\.(minrace|maxrace|checkleft|checkright)\.tl$/i.test(x.name)))t.tls[x.name.split('/').pop().toLowerCase()]=(await readEnt(f,x)).buffer;
+  }catch(e){t.messages.push(f.name+': '+e.message)}
+async function load(files){
+ const newProject=files.some(f=>/.mxb$/i.test(f.name)),newPackage=files.some(f=>/.(pkz|zip)$/i.test(f.name));
+ if(newProject)store.length=0;else if(newPackage){for(let i=store.length-1;i>=0;i--)if(store[i].kind==='Exported track')store.splice(i,1);}
+ setLoadStage('Preparing terrain and race overlays…');await paintBeforeWork();
+ await loadViewport(files);
+ setLoadStage('Checking project and package details…');await paintBeforeWork();
+ for(const f of files.filter(x=>/\.(pkz|zip|mxb)$/i.test(x.name))){
+  const rec={f,R:[],kind:'',meta:null};
+  try{const ents=await readDir(f);
+   if(ents.some(e=>e.name==='project.json')){rec.kind='Resolute project';rec.meta=await checkProject(f,ents)}
+   else if(ents.some(e=>/\.rdf$/i.test(e.name))){rec.kind='Exported track';rec.meta=await checkExport(f,ents)}
+== what the open dialog offers
+<input id="pick" type="file" multiple accept=".pkz,.zip,.mxb,.trh,.rdf,.tl,.map,.fbx" hidden>
+(exit 0)

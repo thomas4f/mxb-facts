@@ -1,0 +1,89 @@
+$ sed -n '146,232p' asar/main.js
+function replaceZipEntries(archive, jsonText, expectedTrackId, rawBytes = null) {
+  let eocd = -1; const min = Math.max(0, archive.length - 65557);
+  for (let i = archive.length - 22; i >= min; i--) if (archive.readUInt32LE(i) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error('The selected .mxb is not a supported ZIP archive.');
+  const disk = archive.readUInt16LE(eocd + 4), cdDisk = archive.readUInt16LE(eocd + 6), count = archive.readUInt16LE(eocd + 10), cdSize = archive.readUInt32LE(eocd + 12), cdOffset = archive.readUInt32LE(eocd + 16), commentLen = archive.readUInt16LE(eocd + 20);
+  if (disk || cdDisk || count === 0xffff || cdSize === 0xffffffff || cdOffset === 0xffffffff || eocd + 22 + commentLen !== archive.length) throw new Error('Multi-disk and Zip64 MXB archives are not supported by project sync.');
+  const entries = []; let p = cdOffset, target = -1;
+  for (let n = 0; n < count; n++) {
+    if (archive.readUInt32LE(p) !== 0x02014b50) throw new Error('The MXB central directory is malformed.');
+    const nl = archive.readUInt16LE(p + 28), el = archive.readUInt16LE(p + 30), cl = archive.readUInt16LE(p + 32), size = 46 + nl + el + cl, record = Buffer.from(archive.subarray(p, p + size));
+    const name = archive.toString('utf8', p + 46, p + 46 + nl), localOffset = archive.readUInt32LE(p + 42);
+    if (archive.readUInt32LE(p + 20) === 0xffffffff || archive.readUInt32LE(p + 24) === 0xffffffff || localOffset === 0xffffffff) throw new Error('Zip64 MXB entries are not supported.');
+    if (name.split('/').at(-1).toLowerCase() === 'project.json') { if (target >= 0) throw new Error('The MXB has multiple project.json entries.'); target = entries.length; }
+    entries.push({ record, name, localOffset, compressedSize: archive.readUInt32LE(p + 20), uncompressedSize: archive.readUInt32LE(p + 24), flags: archive.readUInt16LE(p + 8), method: archive.readUInt16LE(p + 10), size }); p += size;
+  }
+  if (target < 0) throw new Error('No project.json was found inside the selected .mxb.');
+  const update = Buffer.from(jsonText, 'utf8'); if (update.length > 20_000_000) throw new Error('The updated project JSON is unexpectedly large.');
+  const old = entries[target]; if (old.flags & 1) throw new Error('The project JSON entry is encrypted and cannot be updated.');
+  const lh = old.localOffset; if (archive.readUInt32LE(lh) !== 0x04034b50) throw new Error('The project JSON local ZIP header is malformed.');
+  const localNameLen = archive.readUInt16LE(lh + 26), localExtraLen = archive.readUInt16LE(lh + 28), start = lh + 30 + localNameLen + localExtraLen, dataEnd = start + old.compressedSize;
+  const method = old.method, packedJson = archive.subarray(start, dataEnd), originalJson = method === 0 ? packedJson : method === 8 ? zlib.inflateRawSync(packedJson) : null;
+  if (!originalJson) throw new Error('The project.json entry uses an unsupported ZIP compression method.');
+  const originalProject = JSON.parse(originalJson.toString('utf8'));
+  if (expectedTrackId && originalProject.Info?.TrackId !== expectedTrackId) throw new Error('The selected MXB does not match the loaded project TrackId. No changes were written.');
+  const replacementBytes = new Map([[target, update]]); let rawEntryName = null;
+  if (rawBytes !== null) {
+    const raw = Buffer.from(rawBytes.buffer || rawBytes, rawBytes.byteOffset || 0, rawBytes.byteLength || rawBytes.length);
+    if (!Number.isSafeInteger(parsed.Width) || !Number.isSafeInteger(parsed.Depth) || parsed.Width < 2 || parsed.Depth < 2 || raw.length !== parsed.Width * parsed.Depth * 2) throw new Error('Edited RAW length does not match project Width × Depth × 2 bytes.');
+    const hints = [parsed.Heightmap, parsed.HeightMap, parsed.HeightmapFile, parsed.HeightMapFile, parsed.Data].filter(v => typeof v === 'string').map(v => v.toLowerCase().replace(/\\/g, '/'));
+    const normalizedName = name => name.replace(/\\/g, '/').toLowerCase();
+    const raws = entries.map((entry, index) => ({ entry, index })).filter(x => /\.raw$/i.test(x.entry.name));
+    const exact = raws.filter(x => normalizedName(x.entry.name).split('/').at(-1) === 'base.raw');
+    let chosen = exact.length === 1 ? exact[0] : null;
+    if (!chosen && hints.length) { const hinted = raws.filter(x => hints.some(h => normalizedName(x.entry.name).endsWith(h) || h.endsWith(normalizedName(x.entry.name)))); if (hinted.length === 1) chosen = hinted[0]; }
+    if (!chosen && raws.length === 1) chosen = raws[0];
+    if (!chosen) throw new Error('Could not unambiguously identify base.raw (or the primary RAW heightmap) inside this MXB.');
+    const ent = chosen.entry;
+    rawEntryName = ent.name;
+    if (ent.flags & 1) throw new Error('The base.raw entry is encrypted and cannot be updated.');
+    if (ent.uncompressedSize !== raw.length) throw new Error(`The MXB RAW entry size (${ent.uncompressedSize}) does not match Width × Depth × 2 (${raw.length}).`);
+    const rawLocal = ent.localOffset;
+    if (archive.readUInt32LE(rawLocal) !== 0x04034b50) throw new Error('The base.raw local ZIP header is malformed.');
+    const rawStart = rawLocal + 30 + archive.readUInt16LE(rawLocal + 26) + archive.readUInt16LE(rawLocal + 28);
+    const packed = archive.subarray(rawStart, rawStart + ent.compressedSize);
+    const decoded = ent.method === 0 ? packed : ent.method === 8 ? zlib.inflateRawSync(packed) : null;
+    if (!decoded || decoded.length !== raw.length) throw new Error('The primary RAW heightmap uses unsupported compression or has an invalid uncompressed byte length.');
+    replacementBytes.set(chosen.index, raw);
+  }
+  const makeReplacement = (ent, bytes) => {
+    if (ent.flags & 1) throw new Error(`ZIP entry ${ent.name} is encrypted and cannot be updated.`);
+    const at = ent.localOffset;
+    if (archive.readUInt32LE(at) !== 0x04034b50) throw new Error(`Malformed local ZIP header for ${ent.name}.`);
+    const nl = archive.readUInt16LE(at + 26), el = archive.readUInt16LE(at + 28), dataAt = at + 30 + nl + el;
+    let end = dataAt + ent.compressedSize;
+    if (ent.flags & 8) end += archive.readUInt32LE(end) === 0x08074b50 ? 16 : 12;
+    const prefix = Buffer.from(archive.subarray(at, dataAt)), name = Buffer.from(archive.subarray(at + 30, at + 30 + nl));
+    const compressed = zlib.deflateRawSync(bytes, { level: 6 }), crc = crc32(bytes);
+    prefix.writeUInt16LE(20, 4); prefix.writeUInt16LE(ent.flags & ~8, 6); prefix.writeUInt16LE(8, 8); prefix.writeUInt32LE(crc, 14); prefix.writeUInt32LE(compressed.length, 18); prefix.writeUInt32LE(bytes.length, 22);
+    const local = Buffer.concat([prefix, name, compressed]);
+    const central = Buffer.from(ent.record); central.writeUInt16LE(ent.flags & ~8, 8); central.writeUInt16LE(8, 10); central.writeUInt32LE(crc, 16); central.writeUInt32LE(compressed.length, 20); central.writeUInt32LE(bytes.length, 24);
+    return { local, central, end };
+  };
+  const locals = [], centrals = []; let offset = 0;
+  for (let i = 0; i < entries.length; i++) {
+    const ent = entries[i], replacement = replacementBytes.has(i) ? makeReplacement(ent, replacementBytes.get(i)) : null, central = replacement ? replacement.central : Buffer.from(ent.record); centrals.push(central);
+    if (replacement) { central.writeUInt32LE(offset, 42); locals.push(replacement.local); offset += replacement.local.length; continue; }
+    const at = ent.localOffset; if (archive.readUInt32LE(at) !== 0x04034b50) throw new Error(`Malformed local ZIP header for ${ent.name}.`);
+    const nl = archive.readUInt16LE(at + 26), el = archive.readUInt16LE(at + 28), endData = at + 30 + nl + el + ent.compressedSize;
+    let end = endData; if (ent.flags & 8) end += archive.readUInt32LE(end) === 0x08074b50 ? 16 : 12;
+    central.writeUInt32LE(offset, 42); const chunk = archive.subarray(at, end); locals.push(chunk); offset += chunk.length;
+  }
+  if (offset > 0xffffffff) throw new Error('Updated archive exceeds the supported ZIP size.');
+  const centralBytes = Buffer.concat(centrals), endRecord = Buffer.from(archive.subarray(eocd)); endRecord.writeUInt32LE(centralBytes.length, 12); endRecord.writeUInt32LE(offset, 16);
+  return { archive: Buffer.concat([...locals, centralBytes, endRecord]), rawEntryName };
+}
+ipcMain.handle('track:save-project-sync', async (_event, request) => {
+  try {
+    if (!request || typeof request.json !== 'string' || request.json.length > 20_000_000) throw new Error('No valid updated project JSON was provided.');
+    if (request.rawBytes != null && !ArrayBuffer.isView(request.rawBytes) && !(request.rawBytes instanceof ArrayBuffer)) throw new Error('Edited heightmap data must be a byte array.');
+    const parsed = JSON.parse(request.json); if (!Array.isArray(parsed.Layouts) || !Array.isArray(parsed.Paths)) throw new Error('Updated project JSON is missing native MXB layout/path data.');
+    let selected = typeof request.path === 'string' && request.path.toLowerCase().endsWith('.mxb') && fs.existsSync(request.path) ? request.path : null;
+    if (!selected) { const pick = await dialog.showOpenDialog(win, { title: 'Select the source MXB project to update', properties: ['openFile'], filters: [{ name: 'MXB Studio project', extensions: ['mxb'] }] }); if (pick.canceled || !pick.filePaths[0]) return { ok: false, canceled: true }; selected = pick.filePaths[0]; }
+    const target = path.resolve(selected), original = fs.readFileSync(target), replacement = replaceZipEntries(original, request.json, request.expectedTrackId, request.rawBytes ?? null), updated = replacement.archive, backup = `${target}.${timestamp()}.bak`;
+    fs.copyFileSync(target, backup); const temp = `${target}.${process.pid}.tmp`; fs.writeFileSync(temp, updated); fs.renameSync(temp, target);
+    return { ok: true, path: target, backup, rawUpdated: request.rawBytes != null, rawEntryName: replacement.rawEntryName, markers: request.markers || 0, stalls: request.stalls || 0 };
+  } catch (e) { return { ok: false, message: `Could not update MXB project: ${e.message}` }; }
+});
+(exit 0)
