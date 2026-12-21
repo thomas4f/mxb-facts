@@ -1,0 +1,45 @@
+$ for f in Shutdown; do awk -v n="$f" '/^\/\/ ==== /{p=($3==n)} p' $W/dec.c; done
+// ==== Shutdown @ 35e7bab90
+
+void Shutdown(undefined8 param_1,undefined8 param_2,undefined8 param_3,undefined8 param_4)
+
+{
+  int iVar1;
+  int iVar2;
+  
+                    /* 0xab90  28  Shutdown */
+  iVar1 = pthread_mutex_lock(&(anonymous_namespace)::g_state);
+  if (iVar1 != 0) {
+LAB_35e7bac4e:
+                    /* WARNING: Subroutine does not return */
+    std::__throw_system_error(iVar1);
+  }
+  (anonymous_namespace)::FlushLaps();
+  iVar2 = 0x1e;
+  pthread_mutex_unlock(&(anonymous_namespace)::g_state);
+  while( true ) {
+    iVar1 = pthread_mutex_lock(&(anonymous_namespace)::g_jobMutex);
+    if (iVar1 != 0) goto LAB_35e7bac4e;
+    if (DAT_35e800350 == DAT_35e800330) break;
+    pthread_mutex_unlock(&(anonymous_namespace)::g_jobMutex);
+    Sleep(100);
+    iVar2 = iVar2 + -1;
+    if (iVar2 == 0) {
+LAB_35e7bac05:
+      LOCK();
+      (anonymous_namespace)::g_running = 0;
+      UNLOCK();
+      std::condition_variable::notify_all((condition_variable *)&(anonymous_namespace)::g_jobCv);
+      if ((anonymous_namespace)::g_worker != 0) {
+        std::thread::join((thread *)&(anonymous_namespace)::g_worker);
+      }
+      (anonymous_namespace)::Log("Shutdown",param_2,param_3,param_4);
+      return;
+    }
+  }
+  pthread_mutex_unlock(&(anonymous_namespace)::g_jobMutex);
+  goto LAB_35e7bac05;
+}
+
+
+(exit 0)

@@ -1,0 +1,354 @@
+$ for f in Draw OpenLeaderboard; do awk -v n="$f" '/^\/\/ ==== /{p=($3==n)} p' $W/dec.c; done
+// ==== Draw @ 35e7bdd00
+
+void Draw(undefined8 param_1,int *param_2,longlong *param_3,int *param_4,longlong *param_5)
+
+{
+  SHORT SVar1;
+  DWORD DVar2;
+  int iVar3;
+  HWND hWnd;
+  longlong lVar4;
+  byte bVar5;
+  uint uVar6;
+  byte bVar7;
+  byte bVar8;
+  DWORD local_4c [3];
+  
+                    /* 0xdd00  1  Draw */
+  if ((anonymous_namespace)::g_quads != DAT_35e800148) {
+    DAT_35e800148 = (anonymous_namespace)::g_quads;
+  }
+  if ((anonymous_namespace)::g_strings != DAT_35e800128) {
+    DAT_35e800128 = (anonymous_namespace)::g_strings;
+  }
+  hWnd = GetForegroundWindow();
+  local_4c[0] = 0;
+  GetWindowThreadProcessId(hWnd,local_4c);
+  DVar2 = GetCurrentProcessId();
+  if (DVar2 == local_4c[0]) {
+    if ((anonymous_namespace)::g_needCtrl == '\0') {
+      bVar7 = 1;
+    }
+    else {
+      SVar1 = GetAsyncKeyState(0x11);
+      bVar7 = (byte)((ushort)SVar1 >> 0xf);
+    }
+    bVar8 = 0;
+    uVar6 = (anonymous_namespace)::g_keyBoard & 0xff;
+    SVar1 = GetAsyncKeyState((anonymous_namespace)::g_keyBoard);
+    if (SVar1 < 0) {
+      bVar8 = ((&(anonymous_namespace)::KeyPressed(int)::down)[uVar6] ^ 1) & bVar7;
+    }
+    (&(anonymous_namespace)::KeyPressed(int)::down)[uVar6] = (byte)((ushort)SVar1 >> 0xf);
+    uVar6 = (anonymous_namespace)::g_keyPanel & 0xff;
+    SVar1 = GetAsyncKeyState((anonymous_namespace)::g_keyPanel);
+    bVar5 = 0;
+    if (SVar1 < 0) {
+      bVar5 = (&(anonymous_namespace)::KeyPressed(int)::down)[uVar6] ^ 1;
+    }
+    (&(anonymous_namespace)::KeyPressed(int)::down)[uVar6] = (byte)((ushort)SVar1 >> 0xf);
+    if ((anonymous_namespace)::g_keyMine == 0) {
+LAB_35e7bddfe:
+      if (bVar8 != 0) goto LAB_35e7bdf5a;
+    }
+    else {
+      uVar6 = (anonymous_namespace)::g_keyMine & 0xff;
+      SVar1 = GetAsyncKeyState((anonymous_namespace)::g_keyMine);
+      if ((-1 < SVar1) || ((&(anonymous_namespace)::KeyPressed(int)::down)[uVar6] != '\0')) {
+        (&(anonymous_namespace)::KeyPressed(int)::down)[uVar6] = (byte)((ushort)SVar1 >> 0xf);
+        goto LAB_35e7bddfe;
+      }
+      (&(anonymous_namespace)::KeyPressed(int)::down)[uVar6] = 1;
+      if (bVar8 == 0) {
+        if (bVar7 == 0) goto LAB_35e7bde17;
+      }
+      else {
+        (anonymous_namespace)::OpenLeaderboard();
+      }
+LAB_35e7bdf5a:
+      (anonymous_namespace)::OpenLeaderboard();
+    }
+    if ((bVar7 != 0) && (bVar5 != 0)) {
+      (anonymous_namespace)::g_panelVisible = (anonymous_namespace)::g_panelVisible ^ 1;
+    }
+  }
+LAB_35e7bde17:
+  iVar3 = pthread_mutex_lock(&(anonymous_namespace)::g_state);
+  if (iVar3 != 0) {
+                    /* WARNING: Subroutine does not return */
+    std::__throw_system_error(iVar3);
+  }
+  DVar2 = GetTickCount();
+  if ((char)(anonymous_namespace)::g_inEvent != '\0') {
+    if ((anonymous_namespace)::g_statsDirty == '\0') {
+      if (DVar2 - (anonymous_namespace)::g_lastStatsFetch < 0xea61) goto LAB_35e7bde43;
+    }
+    else if (DVar2 - (anonymous_namespace)::g_lastStatsFetch < 0xbb9) goto LAB_35e7bde43;
+    (anonymous_namespace)::QueueStatsFetch();
+  }
+LAB_35e7bde43:
+  if (((anonymous_namespace)::g_pendingLaps != DAT_35e800168) &&
+     (30000 < DVar2 - (anonymous_namespace)::g_lastLapFlush)) {
+    (anonymous_namespace)::FlushLaps();
+  }
+  pthread_mutex_unlock(&(anonymous_namespace)::g_state);
+  if ((anonymous_namespace)::g_panelVisible != 0) {
+    (anonymous_namespace)::BuildPanel();
+  }
+  lVar4 = (anonymous_namespace)::g_quads;
+  if (DAT_35e800148 == (anonymous_namespace)::g_quads) {
+    lVar4 = 0;
+  }
+  *param_2 = (int)(DAT_35e800148 - (anonymous_namespace)::g_quads >> 3) * -0x33333333;
+  *param_3 = lVar4;
+  lVar4 = (anonymous_namespace)::g_strings;
+  if (DAT_35e800128 == (anonymous_namespace)::g_strings) {
+    lVar4 = 0;
+  }
+  *param_4 = (int)(DAT_35e800128 - (anonymous_namespace)::g_strings >> 2) * -0x42108421;
+  *param_5 = lVar4;
+  return;
+}
+
+
+// ==== OpenLeaderboard @ 35e7b5070
+
+/* (anonymous namespace)::OpenLeaderboard(bool) [clone .constprop.0] */
+
+void (anonymous_namespace)::OpenLeaderboard(void)
+
+{
+  bool bVar1;
+  int iVar2;
+  string *psVar3;
+  uint uVar4;
+  string *psVar6;
+  ulonglong uVar7;
+  wchar_t *pwVar8;
+  ulonglong uVar9;
+  string *psVar10;
+  undefined8 uVar11;
+  longlong lVar12;
+  string *psVar13;
+  undefined1 *local_e8;
+  longlong local_e0;
+  undefined1 local_d8 [16];
+  string *local_c8;
+  longlong local_c0;
+  undefined8 local_b8 [2];
+  string *local_a8;
+  ulonglong local_a0;
+  string local_98;
+  undefined7 uStack_97;
+  undefined1 *local_88 [2];
+  undefined1 local_78 [16];
+  string *local_68;
+  ulonglong local_60;
+  ulonglong local_58 [3];
+  ulonglong uVar5;
+  
+  local_d8[0] = 0;
+  local_e0 = 0;
+  local_e8 = local_d8;
+  iVar2 = pthread_mutex_lock(&g_state);
+  if (iVar2 != 0) {
+                    /* WARNING: Subroutine does not return */
+    std::__throw_system_error(iVar2);
+  }
+  std::__cxx11::string::_M_assign((string *)&local_e8,(string *)&g_localName);
+  pthread_mutex_unlock(&g_state);
+  if (local_e0 == 0) {
+    local_68 = (string *)local_58;
+    local_58[0] = local_58[0] & 0xffffffffffffff00;
+    bVar1 = false;
+    local_60 = 0;
+  }
+  else {
+    UrlEncode((_anonymous_namespace_ *)local_88,(undefined8 *)&local_e8);
+    psVar3 = std::__cxx11::string::_M_replace((string *)local_88,0,0,(string *)"?player=",8);
+    local_68 = (string *)local_58;
+    psVar10 = psVar3 + 0x10;
+    if (*(string **)psVar3 == psVar10) {
+      uVar9 = *(longlong *)(psVar3 + 8) + 1;
+      psVar6 = psVar10;
+      psVar13 = local_68;
+      if (7 < (uint)uVar9) {
+        uVar7 = 0;
+        do {
+          uVar4 = (int)uVar7 + 8;
+          uVar5 = (ulonglong)uVar4;
+          *(undefined8 *)(local_68 + uVar7) = *(undefined8 *)(psVar10 + uVar7);
+          uVar7 = uVar5;
+        } while (uVar4 < ((uint)uVar9 & 0xfffffff8));
+        psVar13 = local_68 + uVar5;
+        psVar6 = psVar10 + uVar5;
+      }
+      lVar12 = 0;
+      if ((uVar9 & 4) != 0) {
+        *(undefined4 *)psVar13 = *(undefined4 *)psVar6;
+        lVar12 = 4;
+      }
+      if ((uVar9 & 2) != 0) {
+        *(undefined2 *)(psVar13 + lVar12) = *(undefined2 *)(psVar6 + lVar12);
+        lVar12 = lVar12 + 2;
+      }
+      if ((uVar9 & 1) != 0) {
+        psVar13[lVar12] = psVar6[lVar12];
+      }
+    }
+    else {
+      local_58[0] = *(ulonglong *)(psVar3 + 0x10);
+      local_68 = *(string **)psVar3;
+    }
+    local_60 = *(ulonglong *)(psVar3 + 8);
+    bVar1 = true;
+    *(string **)psVar3 = psVar10;
+    *(undefined8 *)(psVar3 + 8) = 0;
+    psVar3[0x10] = (string)0x0;
+  }
+  uVar9 = DAT_35e800448;
+  psVar10 = g_server;
+  local_a0 = 0;
+  local_98 = (string)0x0;
+  local_a8 = &local_98;
+  std::__cxx11::string::reserve((string *)&local_a8,DAT_35e800448 + 1);
+  if (0x3fffffffffffffff - local_a0 < uVar9) {
+                    /* WARNING: Subroutine does not return */
+    std::__throw_length_error("basic_string::append");
+  }
+  std::__cxx11::string::_M_append((string *)&local_a8,psVar10,uVar9);
+  if (local_a0 == 0x3fffffffffffffff) {
+                    /* WARNING: Subroutine does not return */
+    std::__throw_length_error("basic_string::append");
+  }
+  std::__cxx11::string::_M_append((string *)&local_a8,(string *)&DAT_35e7f11a9,1);
+  uVar9 = local_a0 + local_60;
+  uVar7 = local_58[0];
+  if (local_a8 == &local_98) {
+    if ((0xf < uVar9) && (local_68 != (string *)local_58)) goto LAB_35e7b51d0;
+  }
+  else if (CONCAT71(uStack_97,local_98) < uVar9) {
+    if (local_68 == (string *)local_58) {
+      uVar7 = 0xf;
+    }
+LAB_35e7b51d0:
+    if (uVar9 <= uVar7) {
+      psVar3 = std::__cxx11::string::_M_replace((string *)&local_68,0,0,local_a8,local_a0);
+      local_c8 = (string *)local_b8;
+      psVar10 = psVar3 + 0x10;
+      local_c0 = *(longlong *)(psVar3 + 8);
+      if (*(string **)psVar3 == psVar10) {
+        uVar9 = local_c0 + 1;
+        psVar6 = psVar10;
+        psVar13 = local_c8;
+        if (7 < (uint)uVar9) {
+          uVar7 = 0;
+          do {
+            uVar4 = (int)uVar7 + 8;
+            uVar5 = (ulonglong)uVar4;
+            *(undefined8 *)(local_c8 + uVar7) = *(undefined8 *)(psVar10 + uVar7);
+            uVar7 = uVar5;
+          } while (uVar4 < ((uint)uVar9 & 0xfffffff8));
+          psVar13 = local_c8 + uVar5;
+          psVar6 = psVar10 + uVar5;
+        }
+        lVar12 = 0;
+        if ((uVar9 & 4) != 0) {
+          *(undefined4 *)psVar13 = *(undefined4 *)psVar6;
+          lVar12 = 4;
+        }
+        if ((uVar9 & 2) != 0) {
+          *(undefined2 *)(psVar13 + lVar12) = *(undefined2 *)(psVar6 + lVar12);
+          lVar12 = lVar12 + 2;
+        }
+        if ((uVar9 & 1) != 0) {
+          psVar13[lVar12] = psVar6[lVar12];
+        }
+        local_c0 = *(longlong *)(psVar3 + 8);
+      }
+      else {
+        local_b8[0] = *(undefined8 *)(psVar3 + 0x10);
+        local_c8 = *(string **)psVar3;
+      }
+      *(string **)psVar3 = psVar10;
+      *(undefined8 *)(psVar3 + 8) = 0;
+      psVar3[0x10] = (string)0x0;
+      goto LAB_35e7b524a;
+    }
+  }
+  if (0x3fffffffffffffff - local_a0 < local_60) {
+                    /* WARNING: Subroutine does not return */
+    std::__throw_length_error("basic_string::append");
+  }
+  psVar3 = std::__cxx11::string::_M_append((string *)&local_a8,local_68,local_60);
+  local_c8 = (string *)local_b8;
+  psVar10 = psVar3 + 0x10;
+  local_c0 = *(longlong *)(psVar3 + 8);
+  if (*(string **)psVar3 == psVar10) {
+    uVar9 = local_c0 + 1;
+    psVar6 = psVar10;
+    psVar13 = local_c8;
+    if (7 < (uint)uVar9) {
+      uVar7 = 0;
+      do {
+        uVar4 = (int)uVar7 + 8;
+        uVar5 = (ulonglong)uVar4;
+        *(undefined8 *)(local_c8 + uVar7) = *(undefined8 *)(psVar10 + uVar7);
+        uVar7 = uVar5;
+      } while (uVar4 < ((uint)uVar9 & 0xfffffff8));
+      psVar13 = local_c8 + uVar5;
+      psVar6 = psVar10 + uVar5;
+    }
+    lVar12 = 0;
+    if ((uVar9 & 4) != 0) {
+      *(undefined4 *)psVar13 = *(undefined4 *)psVar6;
+      lVar12 = 4;
+    }
+    if ((uVar9 & 2) != 0) {
+      *(undefined2 *)(psVar13 + lVar12) = *(undefined2 *)(psVar6 + lVar12);
+      lVar12 = lVar12 + 2;
+    }
+    if ((uVar9 & 1) != 0) {
+      psVar13[lVar12] = psVar6[lVar12];
+    }
+    local_c0 = *(longlong *)(psVar3 + 8);
+  }
+  else {
+    local_b8[0] = *(undefined8 *)(psVar3 + 0x10);
+    local_c8 = *(string **)psVar3;
+  }
+  *(string **)psVar3 = psVar10;
+  *(undefined8 *)(psVar3 + 8) = 0;
+  psVar3[0x10] = (string)0x0;
+LAB_35e7b524a:
+  if (local_a8 != &local_98) {
+    operator_delete(local_a8);
+  }
+  if (local_68 != (string *)local_58) {
+    operator_delete(local_68);
+  }
+  if ((bVar1) && (local_88[0] != local_78)) {
+    operator_delete(local_88[0]);
+  }
+  Widen((_anonymous_namespace_ *)&local_68,&local_c8);
+  uVar11 = 0;
+  pwVar8 = L"open";
+  psVar10 = local_68;
+  ShellExecuteW((HWND)0x0,L"open",(LPCWSTR)local_68,(LPCWSTR)0x0,(LPCWSTR)0x0,1);
+  if (local_68 != (string *)local_58) {
+    pwVar8 = (wchar_t *)(local_58[0] * 2 + 2);
+    operator_delete(local_68);
+  }
+  Log("Opened leaderboard",pwVar8,psVar10,uVar11);
+  if (local_c8 != (string *)local_b8) {
+    operator_delete(local_c8);
+  }
+  if (local_e8 != local_d8) {
+    operator_delete(local_e8);
+  }
+  return;
+}
+
+
+(exit 0)

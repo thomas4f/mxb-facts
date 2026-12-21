@@ -1,0 +1,629 @@
+$ for f in EventInit RaceEvent RaceAddEntry RaceSession RaceSessionState OnSessionState; do awk -v n="$f" '/^\/\/ ==== /{p=($3==n)} p' $W/dec.c; done
+// ==== EventInit @ 35e7bac70
+
+void EventInit(undefined8 *param_1,uint param_2)
+
+{
+  undefined8 *puVar1;
+  undefined8 uVar2;
+  int iVar3;
+  size_t sVar4;
+  longlong lVar5;
+  ulonglong uVar6;
+  _anonymous_namespace_ *p_Var7;
+  undefined1 *local_3a8 [2];
+  undefined1 local_398 [16];
+  undefined8 *local_388;
+  size_t local_380;
+  undefined8 local_378 [2];
+  _anonymous_namespace_ local_368 [99];
+  undefined1 local_305;
+  _anonymous_namespace_ local_148 [99];
+  undefined1 local_e5;
+  _anonymous_namespace_ local_dc [63];
+  undefined1 local_9d;
+  
+                    /* 0xac70  4  EventInit */
+  p_Var7 = local_368;
+  for (lVar5 = 0x66; lVar5 != 0; lVar5 = lVar5 + -1) {
+    *(undefined8 *)p_Var7 = 0;
+    p_Var7 = p_Var7 + 8;
+  }
+  *(undefined4 *)p_Var7 = 0;
+  if ((param_1 != (undefined8 *)0x0) && (0 < (int)param_2)) {
+    if (0x334 < param_2) {
+      param_2 = 0x334;
+    }
+    p_Var7 = local_368;
+    if (param_2 < 8) {
+      if ((param_2 & 4) == 0) goto LAB_35e7baccb;
+LAB_35e7baf80:
+      *(undefined4 *)p_Var7 = *(undefined4 *)param_1;
+      lVar5 = 4;
+    }
+    else {
+      for (uVar6 = (ulonglong)(param_2 >> 3); uVar6 != 0; uVar6 = uVar6 - 1) {
+        *(undefined8 *)p_Var7 = *param_1;
+        param_1 = param_1 + 1;
+        p_Var7 = p_Var7 + 8;
+      }
+      if ((param_2 & 4) != 0) goto LAB_35e7baf80;
+LAB_35e7baccb:
+      lVar5 = 0;
+    }
+    if ((param_2 & 2) != 0) {
+      *(undefined2 *)(p_Var7 + lVar5) = *(undefined2 *)((longlong)param_1 + lVar5);
+      lVar5 = lVar5 + 2;
+    }
+    if ((param_2 & 1) != 0) {
+      p_Var7[lVar5] = *(_anonymous_namespace_ *)((longlong)param_1 + lVar5);
+    }
+  }
+  local_9d = 0;
+  local_e5 = 0;
+  local_305 = 0;
+  iVar3 = pthread_mutex_lock(&(anonymous_namespace)::g_state);
+  if (iVar3 != 0) {
+                    /* WARNING: Subroutine does not return */
+    std::__throw_system_error(iVar3);
+  }
+  sVar4 = strlen((char *)local_368);
+  std::__cxx11::string::_M_replace
+            ((string *)&(anonymous_namespace)::g_localNameRaw,0,DAT_35e8002c8,(string *)local_368,
+             sVar4);
+  (anonymous_namespace)::ToUtf8((_anonymous_namespace_ *)local_3a8,local_368);
+  (anonymous_namespace)::CleanName((_anonymous_namespace_ *)&local_388,(longlong *)local_3a8);
+  uVar2 = DAT_35e8002f0;
+  puVar1 = (anonymous_namespace)::g_localName;
+  if (local_388 == local_378) {
+    if (local_380 != 0) {
+      if (local_380 == 1) {
+        *(undefined1 *)(anonymous_namespace)::g_localName = (undefined1)local_378[0];
+      }
+      else {
+        memcpy((anonymous_namespace)::g_localName,local_378,local_380);
+      }
+    }
+    DAT_35e8002e8 = local_380;
+    *(undefined1 *)((longlong)(anonymous_namespace)::g_localName + local_380) = 0;
+  }
+  else {
+    if ((anonymous_namespace)::g_localName != &DAT_35e8002f0) {
+      (anonymous_namespace)::g_localName = local_388;
+      DAT_35e8002e8 = local_380;
+      DAT_35e8002f0 = local_378[0];
+      if (puVar1 != (undefined8 *)0x0) {
+        local_388 = puVar1;
+        local_378[0] = uVar2;
+        goto LAB_35e7badb5;
+      }
+    }
+    DAT_35e8002f0 = local_378[0];
+    DAT_35e8002e8 = local_380;
+    (anonymous_namespace)::g_localName = local_388;
+    local_388 = local_378;
+  }
+LAB_35e7badb5:
+  local_380 = 0;
+  *(undefined1 *)local_388 = 0;
+  if (local_388 != local_378) {
+    operator_delete(local_388);
+  }
+  if (local_3a8[0] != local_398) {
+    operator_delete(local_3a8[0]);
+  }
+  (anonymous_namespace)::ToUtf8((_anonymous_namespace_ *)&local_388,local_dc);
+  uVar2 = DAT_35e8002b0;
+  puVar1 = (anonymous_namespace)::g_serverName;
+  if (local_388 == local_378) {
+    if (local_380 != 0) {
+      if (local_380 == 1) {
+        *(undefined1 *)(anonymous_namespace)::g_serverName = (undefined1)local_378[0];
+      }
+      else {
+        memcpy((anonymous_namespace)::g_serverName,local_378,local_380);
+      }
+    }
+    DAT_35e8002a8 = local_380;
+    *(undefined1 *)((longlong)(anonymous_namespace)::g_serverName + local_380) = 0;
+  }
+  else {
+    if ((anonymous_namespace)::g_serverName != &DAT_35e8002b0) {
+      (anonymous_namespace)::g_serverName = local_388;
+      DAT_35e8002a8 = local_380;
+      DAT_35e8002b0 = local_378[0];
+      if (puVar1 != (undefined8 *)0x0) {
+        local_388 = puVar1;
+        local_378[0] = uVar2;
+        goto LAB_35e7bae62;
+      }
+    }
+    DAT_35e8002b0 = local_378[0];
+    DAT_35e8002a8 = local_380;
+    (anonymous_namespace)::g_serverName = local_388;
+    local_388 = local_378;
+  }
+LAB_35e7bae62:
+  local_380 = 0;
+  *(undefined1 *)local_388 = 0;
+  if (local_388 != local_378) {
+    operator_delete(local_388);
+  }
+  if (local_148[0] == (_anonymous_namespace_)0x0) goto LAB_35e7baf47;
+  (anonymous_namespace)::ToUtf8((_anonymous_namespace_ *)local_3a8,local_148);
+  (anonymous_namespace)::CleanName((_anonymous_namespace_ *)&local_388,(longlong *)local_3a8);
+  uVar2 = DAT_35e800290;
+  puVar1 = (anonymous_namespace)::g_track;
+  if (local_388 == local_378) {
+    if (local_380 != 0) {
+      if (local_380 == 1) {
+        *(undefined1 *)(anonymous_namespace)::g_track = (undefined1)local_378[0];
+      }
+      else {
+        memcpy((anonymous_namespace)::g_track,local_378,local_380);
+      }
+    }
+    DAT_35e800288 = local_380;
+    *(undefined1 *)((longlong)(anonymous_namespace)::g_track + local_380) = 0;
+  }
+  else {
+    if ((anonymous_namespace)::g_track != &DAT_35e800290) {
+      (anonymous_namespace)::g_track = local_388;
+      DAT_35e800288 = local_380;
+      DAT_35e800290 = local_378[0];
+      if (puVar1 != (undefined8 *)0x0) {
+        local_388 = puVar1;
+        local_378[0] = uVar2;
+        goto LAB_35e7baf0b;
+      }
+    }
+    DAT_35e800290 = local_378[0];
+    DAT_35e800288 = local_380;
+    (anonymous_namespace)::g_track = local_388;
+    local_388 = local_378;
+  }
+LAB_35e7baf0b:
+  local_380 = 0;
+  *(undefined1 *)local_388 = 0;
+  if (local_388 != local_378) {
+    operator_delete(local_388);
+  }
+  if (local_3a8[0] != local_398) {
+    operator_delete(local_3a8[0]);
+  }
+LAB_35e7baf47:
+  (anonymous_namespace)::Log
+            ("Event: rider \'%s\' track \'%s\' server \'%s\'",(anonymous_namespace)::g_localName,
+             (anonymous_namespace)::g_track,(anonymous_namespace)::g_serverName);
+  pthread_mutex_unlock(&(anonymous_namespace)::g_state);
+  return;
+}
+
+
+// ==== RaceEvent @ 35e7bb280
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+void RaceEvent(int *param_1,uint param_2)
+
+{
+  void *pvVar1;
+  void *pvVar2;
+  undefined8 *puVar3;
+  undefined8 uVar4;
+  int iVar5;
+  longlong lVar6;
+  ulonglong uVar7;
+  int *piVar8;
+  int *piVar9;
+  undefined1 *local_128 [2];
+  undefined1 local_118 [16];
+  undefined8 *local_108;
+  size_t local_100;
+  undefined8 local_f8 [2];
+  int local_e8 [26];
+  _anonymous_namespace_ local_80 [99];
+  undefined1 local_1d;
+  
+                    /* 0xb280  12  RaceEvent */
+  piVar9 = local_e8;
+  piVar8 = piVar9;
+  for (lVar6 = 0x1a; lVar6 != 0; lVar6 = lVar6 + -1) {
+    piVar8[0] = 0;
+    piVar8[1] = 0;
+    piVar8 = piVar8 + 2;
+  }
+  if ((param_1 != (int *)0x0) && (0 < (int)param_2)) {
+    if (0xd0 < param_2) {
+      param_2 = 0xd0;
+    }
+    if (param_2 < 8) {
+      if ((param_2 & 4) != 0) goto LAB_35e7bb4f0;
+LAB_35e7bb2cf:
+      lVar6 = 0;
+    }
+    else {
+      for (uVar7 = (ulonglong)(param_2 >> 3); uVar7 != 0; uVar7 = uVar7 - 1) {
+        *(undefined8 *)piVar9 = *(undefined8 *)param_1;
+        param_1 = param_1 + 2;
+        piVar9 = piVar9 + 2;
+      }
+      if ((param_2 & 4) == 0) goto LAB_35e7bb2cf;
+LAB_35e7bb4f0:
+      *piVar9 = *param_1;
+      lVar6 = 4;
+    }
+    if ((param_2 & 2) != 0) {
+      *(undefined2 *)((longlong)piVar9 + lVar6) = *(undefined2 *)((longlong)param_1 + lVar6);
+      lVar6 = lVar6 + 2;
+    }
+    if ((param_2 & 1) != 0) {
+      *(undefined1 *)((longlong)piVar9 + lVar6) = *(undefined1 *)((longlong)param_1 + lVar6);
+    }
+  }
+  local_1d = 0;
+  iVar5 = pthread_mutex_lock(&(anonymous_namespace)::g_state);
+  if (iVar5 != 0) {
+                    /* WARNING: Subroutine does not return */
+    std::__throw_system_error(iVar5);
+  }
+  if (local_e8[0] == -1) {
+    (anonymous_namespace)::g_inEvent._0_1_ = 0;
+    pthread_mutex_unlock(&(anonymous_namespace)::g_state);
+    return;
+  }
+  (anonymous_namespace)::g_inEvent._0_1_ = 1;
+  pvVar2 = DAT_35e800250;
+  if (local_80[0] == (_anonymous_namespace_)0x0) goto joined_r0x00035e7bb3f5;
+  (anonymous_namespace)::ToUtf8((_anonymous_namespace_ *)local_128,local_80);
+  (anonymous_namespace)::CleanName((_anonymous_namespace_ *)&local_108,(longlong *)local_128);
+  uVar4 = DAT_35e800290;
+  puVar3 = (anonymous_namespace)::g_track;
+  if (local_108 == local_f8) {
+    if (local_100 != 0) {
+      if (local_100 == 1) {
+        *(undefined1 *)(anonymous_namespace)::g_track = (undefined1)local_f8[0];
+      }
+      else {
+        memcpy((anonymous_namespace)::g_track,local_f8,local_100);
+      }
+    }
+    DAT_35e800288 = local_100;
+    *(undefined1 *)((longlong)(anonymous_namespace)::g_track + local_100) = 0;
+  }
+  else {
+    if ((anonymous_namespace)::g_track != &DAT_35e800290) {
+      (anonymous_namespace)::g_track = local_108;
+      DAT_35e800288 = local_100;
+      DAT_35e800290 = local_f8[0];
+      if (puVar3 != (undefined8 *)0x0) {
+        local_108 = puVar3;
+        local_f8[0] = uVar4;
+        goto LAB_35e7bb3aa;
+      }
+    }
+    DAT_35e800290 = local_f8[0];
+    DAT_35e800288 = local_100;
+    (anonymous_namespace)::g_track = local_108;
+    local_108 = local_f8;
+  }
+LAB_35e7bb3aa:
+  local_100 = 0;
+  *(undefined1 *)local_108 = 0;
+  if (local_108 != local_f8) {
+    operator_delete(local_108);
+  }
+  pvVar2 = DAT_35e800250;
+  if (local_128[0] != local_118) {
+    operator_delete(local_128[0]);
+    pvVar2 = DAT_35e800250;
+  }
+joined_r0x00035e7bb3f5:
+  while (pvVar2 != (void *)0x0) {
+    std::
+    _Rb_tree<int,std::pair<int_const,std::__cxx11::string>,std::_Select1st<std::pair<int_const,std::__cxx11::string>>,std::less<int>,std::allocator<std::pair<int_const,std::__cxx11::string>>>
+    ::_M_erase(*(void **)((longlong)pvVar2 + 0x18));
+    pvVar1 = *(void **)((longlong)pvVar2 + 0x10);
+    if (*(void **)((longlong)pvVar2 + 0x28) != (void *)((longlong)pvVar2 + 0x38)) {
+      operator_delete(*(void **)((longlong)pvVar2 + 0x28));
+    }
+    operator_delete(pvVar2);
+    pvVar2 = pvVar1;
+  }
+  DAT_35e800250 = (void *)0x0;
+  DAT_35e800258 = &DAT_35e800248;
+  _DAT_35e800260 = &DAT_35e800248;
+  _DAT_35e800268 = 0;
+  pvVar2 = DAT_35e8001f0;
+  if ((anonymous_namespace)::g_order != DAT_35e800218) {
+    DAT_35e800218 = (anonymous_namespace)::g_order;
+  }
+  while (pvVar2 != (void *)0x0) {
+    std::
+    _Rb_tree<int,std::pair<int_const,int>,std::_Select1st<std::pair<int_const,int>>,std::less<int>,std::allocator<std::pair<int_const,int>>>
+    ::_M_erase(*(void **)((longlong)pvVar2 + 0x18));
+    pvVar1 = *(void **)((longlong)pvVar2 + 0x10);
+    operator_delete(pvVar2);
+    pvVar2 = pvVar1;
+  }
+  DAT_35e8001f0 = (void *)0x0;
+  DAT_35e8001f8 = &DAT_35e8001e8;
+  DAT_35e800200 = &DAT_35e8001e8;
+  _DAT_35e800208 = 0;
+  (anonymous_namespace)::g_statsDirty = 1;
+  pthread_mutex_unlock(&(anonymous_namespace)::g_state);
+  return;
+}
+
+
+// ==== RaceAddEntry @ 35e7bb760
+
+void RaceAddEntry(int *param_1,uint param_2)
+
+{
+  int *piVar1;
+  int iVar2;
+  int *piVar3;
+  int *piVar4;
+  size_t sVar5;
+  longlong lVar6;
+  ulonglong uVar7;
+  int *local_1d0;
+  int local_1c8;
+  string local_1c4 [99];
+  undefined1 local_161;
+  int local_34;
+  
+                    /* 0xb760  8  RaceAddEntry */
+  piVar4 = &local_1c8;
+  for (lVar6 = 0x34; lVar6 != 0; lVar6 = lVar6 + -1) {
+    piVar4[0] = 0;
+    piVar4[1] = 0;
+    piVar4 = piVar4 + 2;
+  }
+  if ((param_1 != (int *)0x0) && (0 < (int)param_2)) {
+    if (0x1a0 < param_2) {
+      param_2 = 0x1a0;
+    }
+    piVar4 = &local_1c8;
+    if (param_2 < 8) {
+      if ((param_2 & 4) == 0) goto LAB_35e7bb7b3;
+LAB_35e7bb8c0:
+      *piVar4 = *param_1;
+      lVar6 = 4;
+    }
+    else {
+      for (uVar7 = (ulonglong)(param_2 >> 3); uVar7 != 0; uVar7 = uVar7 - 1) {
+        *(undefined8 *)piVar4 = *(undefined8 *)param_1;
+        param_1 = param_1 + 2;
+        piVar4 = piVar4 + 2;
+      }
+      if ((param_2 & 4) != 0) goto LAB_35e7bb8c0;
+LAB_35e7bb7b3:
+      lVar6 = 0;
+    }
+    if ((param_2 & 2) != 0) {
+      *(undefined2 *)((longlong)piVar4 + lVar6) = *(undefined2 *)((longlong)param_1 + lVar6);
+      lVar6 = lVar6 + 2;
+    }
+    if ((param_2 & 1) != 0) {
+      *(undefined1 *)((longlong)piVar4 + lVar6) = *(undefined1 *)((longlong)param_1 + lVar6);
+    }
+  }
+  local_161 = 0;
+  iVar2 = pthread_mutex_lock(&(anonymous_namespace)::g_state);
+  if (iVar2 != 0) {
+                    /* WARNING: Subroutine does not return */
+    std::__throw_system_error(iVar2);
+  }
+  if (local_34 != 0) {
+    std::
+    _Rb_tree<int,std::pair<int_const,std::__cxx11::string>,std::_Select1st<std::pair<int_const,std::__cxx11::string>>,std::less<int>,std::allocator<std::pair<int_const,std::__cxx11::string>>>
+    ::erase((_Rb_tree<int,std::pair<int_const,std::__cxx11::string>,std::_Select1st<std::pair<int_const,std::__cxx11::string>>,std::less<int>,std::allocator<std::pair<int_const,std::__cxx11::string>>>
+             *)&(anonymous_namespace)::g_entries,local_1c8);
+    goto LAB_35e7bb8a0;
+  }
+  if (DAT_35e800250 == (int *)0x0) {
+    piVar4 = (int *)&DAT_35e800248;
+LAB_35e7bb84c:
+    local_1d0 = &local_1c8;
+    piVar4 = std::
+             _Rb_tree<int,std::pair<int_const,std::__cxx11::string>,std::_Select1st<std::pair<int_const,std::__cxx11::string>>,std::less<int>,std::allocator<std::pair<int_const,std::__cxx11::string>>>
+             ::
+             _M_emplace_hint_unique<std::piecewise_construct_t_const&,std::tuple<int_const&>,std::tuple<>>
+                       (0x35e800240,piVar4,&local_1d0);
+  }
+  else {
+    piVar1 = DAT_35e800250;
+    piVar4 = (int *)&DAT_35e800248;
+    do {
+      while( true ) {
+        piVar3 = piVar1;
+        if (piVar3[8] < local_1c8) break;
+        piVar1 = *(int **)(piVar3 + 4);
+        piVar4 = piVar3;
+        if (*(int **)(piVar3 + 4) == (int *)0x0) goto LAB_35e7bb841;
+      }
+      piVar1 = *(int **)(piVar3 + 6);
+    } while (*(int **)(piVar3 + 6) != (int *)0x0);
+LAB_35e7bb841:
+    if ((piVar4 == (int *)&DAT_35e800248) || (local_1c8 < piVar4[8])) goto LAB_35e7bb84c;
+  }
+  sVar5 = strlen((char *)local_1c4);
+  std::__cxx11::string::_M_replace
+            ((string *)(piVar4 + 10),0,*(ulonglong *)(piVar4 + 0xc),local_1c4,sVar5);
+LAB_35e7bb8a0:
+  (anonymous_namespace)::g_statsDirty = 1;
+  pthread_mutex_unlock(&(anonymous_namespace)::g_state);
+  return;
+}
+
+
+// ==== RaceSession @ 35e7bb9e0
+
+void RaceSession(undefined4 *param_1,uint param_2,undefined4 *param_3,ulonglong param_4)
+
+{
+  int iVar1;
+  uint uVar2;
+  ulonglong uVar3;
+  longlong lVar5;
+  undefined1 local_38 [16];
+  undefined8 local_28;
+  ulonglong uVar4;
+  
+                    /* 0xb9e0  16  RaceSession */
+  local_28 = 0;
+  local_38 = (undefined1  [16])0x0;
+  if ((param_1 != (undefined4 *)0x0) && (0 < (int)param_2)) {
+    param_3 = (undefined4 *)local_38;
+    if (0x18 < param_2) {
+      param_2 = 0x18;
+    }
+    if (7 < param_2) {
+      uVar3 = 0;
+      do {
+        uVar2 = (int)uVar3 + 8;
+        uVar4 = (ulonglong)uVar2;
+        *(undefined8 *)((longlong)param_3 + uVar3) = *(undefined8 *)((longlong)param_1 + uVar3);
+        uVar3 = uVar4;
+      } while (uVar2 < (param_2 & 0xfffffff8));
+      param_3 = (undefined4 *)((longlong)param_3 + uVar4);
+      param_1 = (undefined4 *)(uVar4 + (longlong)param_1);
+    }
+    lVar5 = 0;
+    if ((param_2 & 4) != 0) {
+      *param_3 = *param_1;
+      lVar5 = 4;
+    }
+    if ((param_2 & 2) != 0) {
+      *(undefined2 *)((longlong)param_3 + lVar5) = *(undefined2 *)((longlong)param_1 + lVar5);
+      lVar5 = lVar5 + 2;
+    }
+    param_4 = (ulonglong)(param_2 & 1);
+    if ((param_2 & 1) != 0) {
+      *(undefined1 *)((longlong)param_3 + lVar5) = *(undefined1 *)((longlong)param_1 + lVar5);
+    }
+  }
+  iVar1 = pthread_mutex_lock(&(anonymous_namespace)::g_state);
+  if (iVar1 == 0) {
+    OnSessionState(local_38._0_4_,local_38._4_4_,param_3,param_4);
+    pthread_mutex_unlock(&(anonymous_namespace)::g_state);
+    return;
+  }
+                    /* WARNING: Subroutine does not return */
+  std::__throw_system_error(iVar1);
+}
+
+
+// ==== RaceSessionState @ 35e7bbad0
+
+void RaceSessionState(ulonglong *param_1,int param_2,undefined1 *param_3,undefined8 param_4)
+
+{
+  int iVar1;
+  longlong lVar2;
+  uint uVar3;
+  ulonglong uVar4;
+  uint uVar5;
+  ulonglong uVar6;
+  undefined8 uStack_2c;
+  undefined1 local_24 [8];
+  undefined4 local_1c;
+  
+                    /* 0xbad0  17  RaceSessionState */
+  local_24 = (undefined1  [8])0x0;
+  local_1c = 0;
+  if ((param_1 != (ulonglong *)0x0) && (0 < param_2)) {
+    uVar6 = (ulonglong)param_2;
+    param_3 = local_24;
+    if (0xc < uVar6) {
+      uVar6 = 0xc;
+    }
+    uVar3 = (uint)uVar6;
+    uVar4 = uVar6 & 0xffffffff;
+    if (uVar3 < 8) {
+      if ((uVar6 & 4) == 0) {
+        if ((uVar3 != 0) && (local_24._1_7_ = 0, local_24[0] = (byte)*param_1, (uVar6 & 2) != 0)) {
+          *(undefined2 *)(local_24 + (uVar4 - 2)) = *(undefined2 *)((longlong)param_1 + (uVar4 - 2))
+          ;
+        }
+      }
+      else {
+        local_24._4_4_ = 0;
+        local_24._0_4_ = (uint)*param_1;
+        *(undefined4 *)(local_24 + (uVar4 - 4)) = *(undefined4 *)((longlong)param_1 + (uVar4 - 4));
+      }
+    }
+    else {
+      local_24 = (undefined1  [8])*param_1;
+      param_4 = *(undefined8 *)((longlong)param_1 + ((uVar6 & 0xffffffff) - 8));
+      *(undefined8 *)((longlong)&uStack_2c + (uVar6 & 0xffffffff)) = param_4;
+      param_3 = param_3 + -(longlong)(local_24 + 4);
+      lVar2 = (longlong)param_1 - (longlong)param_3;
+      uVar3 = uVar3 + (int)param_3 & 0xfffffff8;
+      if (7 < uVar3) {
+        uVar5 = 0;
+        do {
+          param_3 = (undefined1 *)(ulonglong)uVar5;
+          uVar5 = uVar5 + 8;
+          param_4 = *(undefined8 *)(param_3 + lVar2);
+          *(undefined8 *)(local_24 + 4 + (longlong)param_3) = param_4;
+        } while (uVar5 < uVar3);
+      }
+    }
+  }
+  iVar1 = pthread_mutex_lock(&(anonymous_namespace)::g_state);
+  if (iVar1 == 0) {
+    OnSessionState(local_24._0_4_,local_24._4_4_,param_3,param_4);
+    pthread_mutex_unlock(&(anonymous_namespace)::g_state);
+    return;
+  }
+                    /* WARNING: Subroutine does not return */
+  std::__throw_system_error(iVar1);
+}
+
+
+// ==== OnSessionState @ 35e7b2b40
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+void OnSessionState(int param_1,uint param_2,undefined8 param_3,undefined8 param_4)
+
+{
+  void *pvVar1;
+  longlong lVar2;
+  void *pvVar3;
+  bool bVar4;
+  
+  bVar4 = (anonymous_namespace)::g_session != param_1;
+  (anonymous_namespace)::g_session = param_1;
+  if (bVar4) {
+    pvVar3 = DAT_35e8001f0;
+    if (DAT_35e8001f0 != (void *)0x0) {
+      do {
+        std::
+        _Rb_tree<int,std::pair<int_const,int>,std::_Select1st<std::pair<int_const,int>>,std::less<int>,std::allocator<std::pair<int_const,int>>>
+        ::_M_erase(*(void **)((longlong)pvVar3 + 0x18));
+        pvVar1 = *(void **)((longlong)pvVar3 + 0x10);
+        operator_delete(pvVar3);
+        pvVar3 = pvVar1;
+      } while (pvVar1 != (void *)0x0);
+    }
+    DAT_35e8001f0 = (void *)0x0;
+    DAT_35e8001f8 = &DAT_35e8001e8;
+    DAT_35e800200 = &DAT_35e8001e8;
+    _DAT_35e800208 = 0;
+  }
+  if (((param_1 - 6U < 2) && ((param_2 & 0x10) != 0)) &&
+     (((anonymous_namespace)::g_sessionState & 0x10) == 0)) {
+    lVar2 = std::chrono::_V2::system_clock::now();
+    (anonymous_namespace)::g_sessionStartedAt = lVar2 / 1000000;
+    (anonymous_namespace)::Log("Race %d started",(ulonglong)((param_1 != 6) + 1),param_3,param_4);
+  }
+  (anonymous_namespace)::g_sessionState = param_2;
+  return;
+}
+
+
+(exit 0)
