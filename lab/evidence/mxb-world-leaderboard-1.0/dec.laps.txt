@@ -1,0 +1,976 @@
+$ for f in RaceLap FlushLaps; do awk -v n="$f" '/^\/\/ ==== /{p=($3==n)} p' $W/dec.c; done
+// ==== RaceLap @ 35e7be010
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+void RaceLap(undefined4 *param_1,uint param_2)
+
+{
+  longlong *plVar1;
+  undefined4 uVar2;
+  undefined4 uVar3;
+  int iVar4;
+  uint uVar5;
+  int *piVar6;
+  int *piVar7;
+  ulonglong uVar8;
+  int *piVar10;
+  longlong lVar11;
+  undefined4 *puVar12;
+  bool bVar13;
+  int *local_c8;
+  int *local_c0;
+  undefined1 local_b8 [16];
+  undefined1 local_a8 [16];
+  undefined1 *local_98;
+  longlong local_90;
+  undefined1 local_88 [16];
+  _anonymous_namespace_ *local_78 [2];
+  _anonymous_namespace_ local_68 [16];
+  undefined1 *local_58 [2];
+  undefined1 local_48 [24];
+  ulonglong uVar9;
+  
+                    /* 0xe010  14  RaceLap */
+  local_b8 = (undefined1  [16])0x0;
+  local_a8 = (undefined1  [16])0x0;
+  if ((param_1 != (undefined4 *)0x0) && (0 < (int)param_2)) {
+    puVar12 = (undefined4 *)local_b8;
+    if (0x20 < param_2) {
+      param_2 = 0x20;
+    }
+    if (7 < param_2) {
+      uVar8 = 0;
+      do {
+        uVar5 = (int)uVar8 + 8;
+        uVar9 = (ulonglong)uVar5;
+        *(undefined8 *)((longlong)puVar12 + uVar8) = *(undefined8 *)((longlong)param_1 + uVar8);
+        uVar8 = uVar9;
+      } while (uVar5 < (param_2 & 0xfffffff8));
+      puVar12 = (undefined4 *)((longlong)puVar12 + uVar9);
+      param_1 = (undefined4 *)(uVar9 + (longlong)param_1);
+    }
+    lVar11 = 0;
+    if ((param_2 & 4) != 0) {
+      *puVar12 = *param_1;
+      lVar11 = 4;
+    }
+    if ((param_2 & 2) != 0) {
+      *(undefined2 *)((longlong)puVar12 + lVar11) = *(undefined2 *)((longlong)param_1 + lVar11);
+      lVar11 = lVar11 + 2;
+    }
+    if ((param_2 & 1) != 0) {
+      *(undefined1 *)((longlong)puVar12 + lVar11) = *(undefined1 *)((longlong)param_1 + lVar11);
+    }
+    if (local_b8._12_4_ != 0) {
+      return;
+    }
+  }
+  uVar3 = local_a8._0_4_;
+  if ((int)local_a8._0_4_ < 1) {
+    return;
+  }
+  iVar4 = pthread_mutex_lock(&(anonymous_namespace)::g_state);
+  if (iVar4 != 0) {
+                    /* WARNING: Subroutine does not return */
+    std::__throw_system_error(iVar4);
+  }
+  if (DAT_35e8001f0 == (int *)0x0) {
+    piVar7 = (int *)&DAT_35e8001e8;
+  }
+  else {
+    piVar6 = DAT_35e8001f0;
+    piVar7 = (int *)&DAT_35e8001e8;
+    do {
+      while( true ) {
+        piVar10 = piVar6;
+        if (piVar10[8] < (int)local_b8._4_4_) break;
+        piVar6 = *(int **)(piVar10 + 4);
+        piVar7 = piVar10;
+        if (*(int **)(piVar10 + 4) == (int *)0x0) goto LAB_35e7be111;
+      }
+      piVar6 = *(int **)(piVar10 + 6);
+    } while (*(int **)(piVar10 + 6) != (int *)0x0);
+LAB_35e7be111:
+    if ((piVar7 != (int *)&DAT_35e8001e8) && (piVar7[8] <= (int)local_b8._4_4_)) goto LAB_35e7be1ed;
+  }
+  piVar6 = (int *)operator_new(0x28);
+  uVar2 = local_b8._4_4_;
+  piVar6[9] = 0;
+  piVar6[8] = local_b8._4_4_;
+  if (piVar7 == (int *)&DAT_35e8001e8) {
+    if ((_DAT_35e800208 == 0) || ((int)local_b8._4_4_ <= DAT_35e800200[8])) {
+LAB_35e7be1b6:
+      std::
+      _Rb_tree<int,std::pair<int_const,int>,std::_Select1st<std::pair<int_const,int>>,std::less<int>,std::allocator<std::pair<int_const,int>>>
+      ::_M_get_insert_unique_pos((longlong *)&local_c8,0x35e8001e0,uVar2);
+      piVar7 = local_c8;
+      if (local_c0 == (int *)0x0) {
+LAB_35e7be1e0:
+        operator_delete(piVar6);
+        goto LAB_35e7be1ed;
+      }
+      bVar13 = local_c8 != (int *)0x0;
+      piVar10 = local_c0;
+    }
+    else {
+      bVar13 = false;
+      piVar10 = DAT_35e800200;
+    }
+LAB_35e7be3b0:
+    if ((piVar10 != (int *)&DAT_35e8001e8) && (piVar7 = piVar10, !bVar13)) goto LAB_35e7be3c1;
+LAB_35e7be330:
+    bVar13 = true;
+  }
+  else {
+    if ((int)local_b8._4_4_ < piVar7[8]) {
+      piVar10 = piVar7;
+      if (DAT_35e8001f8 != piVar7) {
+        piVar7 = (int *)std::_Rb_tree_decrement(piVar7);
+        if ((int)uVar2 <= piVar7[8]) goto LAB_35e7be1b6;
+        if (*(longlong *)(piVar7 + 6) == 0) {
+          bVar13 = false;
+          piVar10 = piVar7;
+          goto LAB_35e7be3b0;
+        }
+      }
+      goto LAB_35e7be330;
+    }
+    if ((int)local_b8._4_4_ <= piVar7[8]) goto LAB_35e7be1e0;
+    if (DAT_35e800200 != piVar7) {
+      piVar10 = (int *)std::_Rb_tree_increment((longlong)piVar7);
+      if (piVar10[8] <= (int)uVar2) goto LAB_35e7be1b6;
+      if (*(longlong *)(piVar7 + 6) != 0) {
+        bVar13 = true;
+        goto LAB_35e7be3b0;
+      }
+    }
+LAB_35e7be3c1:
+    bVar13 = (int)uVar2 < piVar7[8];
+    piVar10 = piVar7;
+  }
+  std::_Rb_tree_insert_and_rebalance(bVar13,piVar6,(longlong)piVar10,0x35e8001e8);
+  _DAT_35e800208 = _DAT_35e800208 + 1;
+  piVar7 = piVar6;
+LAB_35e7be1ed:
+  if ((piVar7[9] == 0) || ((int)uVar3 < piVar7[9])) {
+    piVar7[9] = uVar3;
+  }
+  if (DAT_35e8002a8 == 0) {
+    pthread_mutex_unlock(&(anonymous_namespace)::g_state);
+    return;
+  }
+  (anonymous_namespace)::NameFor((_anonymous_namespace_ *)local_78,local_b8._4_4_);
+  (anonymous_namespace)::ToUtf8((_anonymous_namespace_ *)local_58,local_78[0]);
+  (anonymous_namespace)::CleanName((_anonymous_namespace_ *)&local_98,(longlong *)local_58);
+  if (local_58[0] != local_48) {
+    operator_delete(local_58[0]);
+  }
+  if (local_78[0] != local_68) {
+    operator_delete(local_78[0]);
+  }
+  plVar1 = DAT_35e800168;
+  if (local_90 != 0) {
+    if (DAT_35e800168 == DAT_35e800170) {
+      std::
+      vector<std::pair<std::__cxx11::string,int>,std::allocator<std::pair<std::__cxx11::string,int>>>
+      ::_M_realloc_insert<std::__cxx11::string&,int&>
+                ((vector<std::pair<std::__cxx11::string,int>,std::allocator<std::pair<std::__cxx11::string,int>>>
+                  *)&(anonymous_namespace)::g_pendingLaps,DAT_35e800168,(undefined8 *)&local_98,
+                 (undefined4 *)local_a8);
+    }
+    else {
+      *DAT_35e800168 = (longlong)(DAT_35e800168 + 2);
+      std::__cxx11::string::_M_construct<char*>(plVar1,local_98,(longlong)(local_98 + local_90));
+      *(undefined4 *)(plVar1 + 4) = uVar3;
+      DAT_35e800168 = DAT_35e800168 + 5;
+    }
+  }
+  if (0xf78 < (ulonglong)((longlong)DAT_35e800168 - (anonymous_namespace)::g_pendingLaps)) {
+    (anonymous_namespace)::FlushLaps();
+  }
+  if (local_98 != local_88) {
+    operator_delete(local_98);
+  }
+  pthread_mutex_unlock(&(anonymous_namespace)::g_state);
+  return;
+}
+
+
+// ==== FlushLaps @ 35e7b5710
+
+/* (anonymous namespace)::FlushLaps() */
+
+void (anonymous_namespace)::FlushLaps(void)
+
+{
+  undefined8 *puVar1;
+  undefined8 *puVar2;
+  string sVar3;
+  uint uVar4;
+  string *psVar5;
+  string *psVar6;
+  ulonglong uVar7;
+  uint uVar8;
+  int iVar9;
+  ulonglong uVar10;
+  string *psVar11;
+  uint uVar12;
+  uint uVar13;
+  string *psVar14;
+  undefined8 *puVar15;
+  longlong lVar16;
+  ulonglong uVar17;
+  ulonglong uVar18;
+  uint uVar19;
+  longlong lVar20;
+  string *local_220;
+  string *local_1d8;
+  longlong local_1d0;
+  undefined8 local_1c8 [2];
+  undefined1 *local_1b8 [2];
+  undefined1 local_1a8 [16];
+  string *local_198;
+  longlong local_190;
+  undefined8 local_188 [2];
+  string *local_178;
+  ulonglong local_170;
+  ulonglong local_168 [2];
+  string *local_158;
+  ulonglong local_150;
+  ulonglong local_148 [2];
+  string *local_138;
+  ulonglong local_130;
+  ulonglong local_128 [2];
+  string *local_118;
+  ulonglong local_110;
+  void *local_108 [2];
+  void **local_f8;
+  undefined8 local_f0;
+  void *local_e8;
+  undefined8 local_e0;
+  void **local_d8;
+  undefined8 local_d0;
+  void *local_c8;
+  undefined8 local_c0;
+  undefined8 local_b8;
+  undefined8 local_b0;
+  undefined8 local_a8;
+  undefined8 local_a0;
+  undefined8 local_98;
+  undefined8 local_90;
+  undefined8 local_88;
+  undefined8 local_80;
+  undefined8 local_78;
+  undefined8 local_70;
+  undefined8 local_68;
+  undefined1 local_60;
+  undefined7 uStack_5f;
+  undefined1 uStack_58;
+  undefined8 local_57;
+  
+  puVar2 = DAT_35e800168;
+  puVar1 = g_pendingLaps;
+  if (g_pendingLaps == DAT_35e800168) {
+    return;
+  }
+  puVar15 = g_pendingLaps;
+  if ((DAT_35e8002e8 == 0) || (DAT_35e800288 == 0)) {
+    do {
+      if ((undefined8 *)*puVar15 != puVar15 + 2) {
+        operator_delete((undefined8 *)*puVar15);
+      }
+      puVar15 = puVar15 + 5;
+    } while (puVar2 != puVar15);
+    DAT_35e800168 = puVar1;
+    return;
+  }
+  JsonStr((_anonymous_namespace_ *)&local_138,&g_track);
+  JsonStr((_anonymous_namespace_ *)&local_198,&g_localName);
+  psVar5 = std::__cxx11::string::_M_replace((string *)&local_198,0,0,(string *)"{\"reporter\":",0xc)
+  ;
+  psVar14 = psVar5 + 0x10;
+  local_178 = (string *)local_168;
+  if (*(string **)psVar5 == psVar14) {
+    uVar17 = *(longlong *)(psVar5 + 8) + 1;
+    psVar11 = psVar14;
+    psVar6 = (string *)local_168;
+    if (7 < (uint)uVar17) {
+      uVar18 = 0;
+      do {
+        uVar13 = (int)uVar18 + 8;
+        uVar7 = (ulonglong)uVar13;
+        *(undefined8 *)((string *)local_168 + uVar18) = *(undefined8 *)(psVar14 + uVar18);
+        uVar18 = uVar7;
+      } while (uVar13 < ((uint)uVar17 & 0xfffffff8));
+      psVar6 = (string *)local_168 + uVar7;
+      psVar11 = psVar14 + uVar7;
+    }
+    lVar16 = 0;
+    if ((uVar17 & 4) != 0) {
+      *(undefined4 *)psVar6 = *(undefined4 *)psVar11;
+      lVar16 = 4;
+    }
+    if ((uVar17 & 2) != 0) {
+      *(undefined2 *)(psVar6 + lVar16) = *(undefined2 *)(psVar11 + lVar16);
+      lVar16 = lVar16 + 2;
+    }
+    if ((uVar17 & 1) != 0) {
+      psVar6[lVar16] = psVar11[lVar16];
+    }
+  }
+  else {
+    local_168[0] = *(ulonglong *)(psVar5 + 0x10);
+    local_178 = *(string **)psVar5;
+  }
+  local_170 = *(ulonglong *)(psVar5 + 8);
+  *(undefined8 *)(psVar5 + 8) = 0;
+  psVar5[0x10] = (string)0x0;
+  *(string **)psVar5 = psVar14;
+  if (0x3fffffffffffffff - local_170 < 9) {
+                    /* WARNING: Subroutine does not return */
+    std::__throw_length_error("basic_string::append");
+  }
+  psVar5 = std::__cxx11::string::_M_append((string *)&local_178,(string *)",\"track\":",9);
+  psVar14 = psVar5 + 0x10;
+  local_158 = (string *)local_148;
+  if (*(string **)psVar5 == psVar14) {
+    uVar17 = *(longlong *)(psVar5 + 8) + 1;
+    psVar11 = psVar14;
+    psVar6 = (string *)local_148;
+    if (7 < (uint)uVar17) {
+      uVar18 = 0;
+      do {
+        uVar13 = (int)uVar18 + 8;
+        uVar7 = (ulonglong)uVar13;
+        *(undefined8 *)((string *)local_148 + uVar18) = *(undefined8 *)(psVar14 + uVar18);
+        uVar18 = uVar7;
+      } while (uVar13 < ((uint)uVar17 & 0xfffffff8));
+      psVar6 = (string *)local_148 + uVar7;
+      psVar11 = psVar14 + uVar7;
+    }
+    lVar16 = 0;
+    if ((uVar17 & 4) != 0) {
+      *(undefined4 *)psVar6 = *(undefined4 *)psVar11;
+      lVar16 = 4;
+    }
+    if ((uVar17 & 2) != 0) {
+      *(undefined2 *)(psVar6 + lVar16) = *(undefined2 *)(psVar11 + lVar16);
+      lVar16 = lVar16 + 2;
+    }
+    if ((uVar17 & 1) != 0) {
+      psVar6[lVar16] = psVar11[lVar16];
+    }
+  }
+  else {
+    local_148[0] = *(ulonglong *)(psVar5 + 0x10);
+    local_158 = *(string **)psVar5;
+  }
+  local_150 = *(ulonglong *)(psVar5 + 8);
+  psVar5[0x10] = (string)0x0;
+  *(undefined8 *)(psVar5 + 8) = 0;
+  *(string **)psVar5 = psVar14;
+  uVar17 = local_150 + local_130;
+  uVar18 = local_128[0];
+  if (local_158 == (string *)local_148) {
+    if ((0xf < uVar17) && (local_138 != (string *)local_128)) goto LAB_35e7b591c;
+  }
+  else if (local_148[0] < uVar17) {
+    if (local_138 == (string *)local_128) {
+      uVar18 = 0xf;
+    }
+LAB_35e7b591c:
+    if (uVar17 <= uVar18) {
+      psVar5 = std::__cxx11::string::_M_replace((string *)&local_138,0,0,local_158,local_150);
+      local_118 = (string *)local_108;
+      psVar14 = psVar5 + 0x10;
+      if (*(string **)psVar5 == psVar14) {
+        uVar17 = *(longlong *)(psVar5 + 8) + 1;
+        psVar11 = psVar14;
+        psVar6 = local_118;
+        if (7 < (uint)uVar17) {
+          uVar18 = 0;
+          do {
+            uVar13 = (int)uVar18 + 8;
+            uVar7 = (ulonglong)uVar13;
+            *(undefined8 *)(local_118 + uVar18) = *(undefined8 *)(psVar14 + uVar18);
+            uVar18 = uVar7;
+          } while (uVar13 < ((uint)uVar17 & 0xfffffff8));
+          psVar6 = local_118 + uVar7;
+          psVar11 = psVar14 + uVar7;
+        }
+        lVar16 = 0;
+        if ((uVar17 & 4) != 0) {
+          *(undefined4 *)psVar6 = *(undefined4 *)psVar11;
+          lVar16 = 4;
+        }
+        if ((uVar17 & 2) != 0) {
+          *(undefined2 *)(psVar6 + lVar16) = *(undefined2 *)(psVar11 + lVar16);
+          lVar16 = lVar16 + 2;
+        }
+        if ((uVar17 & 1) != 0) {
+          psVar6[lVar16] = psVar11[lVar16];
+        }
+      }
+      else {
+        local_108[0] = *(void **)(psVar5 + 0x10);
+        local_118 = *(string **)psVar5;
+      }
+      local_110 = *(ulonglong *)(psVar5 + 8);
+      *(string **)psVar5 = psVar14;
+      *(undefined8 *)(psVar5 + 8) = 0;
+      psVar5[0x10] = (string)0x0;
+      goto LAB_35e7b59ac;
+    }
+  }
+  if (0x3fffffffffffffff - local_150 < local_130) {
+                    /* WARNING: Subroutine does not return */
+    std::__throw_length_error("basic_string::append");
+  }
+  psVar5 = std::__cxx11::string::_M_append((string *)&local_158,local_138,local_130);
+  local_118 = (string *)local_108;
+  psVar14 = psVar5 + 0x10;
+  if (*(string **)psVar5 == psVar14) {
+    uVar17 = *(longlong *)(psVar5 + 8) + 1;
+    psVar11 = psVar14;
+    psVar6 = local_118;
+    if (7 < (uint)uVar17) {
+      uVar18 = 0;
+      do {
+        uVar13 = (int)uVar18 + 8;
+        uVar7 = (ulonglong)uVar13;
+        *(undefined8 *)(local_118 + uVar18) = *(undefined8 *)(psVar14 + uVar18);
+        uVar18 = uVar7;
+      } while (uVar13 < ((uint)uVar17 & 0xfffffff8));
+      psVar6 = local_118 + uVar7;
+      psVar11 = psVar14 + uVar7;
+    }
+    lVar16 = 0;
+    if ((uVar17 & 4) != 0) {
+      *(undefined4 *)psVar6 = *(undefined4 *)psVar11;
+      lVar16 = 4;
+    }
+    if ((uVar17 & 2) != 0) {
+      *(undefined2 *)(psVar6 + lVar16) = *(undefined2 *)(psVar11 + lVar16);
+      lVar16 = lVar16 + 2;
+    }
+    if ((uVar17 & 1) != 0) {
+      psVar6[lVar16] = psVar11[lVar16];
+    }
+  }
+  else {
+    local_108[0] = *(void **)(psVar5 + 0x10);
+    local_118 = *(string **)psVar5;
+  }
+  local_110 = *(ulonglong *)(psVar5 + 8);
+  *(string **)psVar5 = psVar14;
+  *(undefined8 *)(psVar5 + 8) = 0;
+  psVar5[0x10] = (string)0x0;
+LAB_35e7b59ac:
+  if (0x3fffffffffffffff - local_110 < 9) {
+                    /* WARNING: Subroutine does not return */
+    std::__throw_length_error("basic_string::append");
+  }
+  psVar5 = std::__cxx11::string::_M_append((string *)&local_118,(string *)",\"laps\":[",9);
+  psVar14 = psVar5 + 0x10;
+  local_1d0 = *(longlong *)(psVar5 + 8);
+  if (*(string **)psVar5 == psVar14) {
+    uVar17 = local_1d0 + 1;
+    psVar11 = psVar14;
+    psVar6 = (string *)local_1c8;
+    if (7 < (uint)uVar17) {
+      uVar18 = 0;
+      do {
+        uVar13 = (int)uVar18 + 8;
+        uVar7 = (ulonglong)uVar13;
+        *(undefined8 *)((string *)local_1c8 + uVar18) = *(undefined8 *)(psVar14 + uVar18);
+        uVar18 = uVar7;
+      } while (uVar13 < ((uint)uVar17 & 0xfffffff8));
+      psVar6 = (string *)local_1c8 + uVar7;
+      psVar11 = psVar14 + uVar7;
+    }
+    lVar16 = 0;
+    if ((uVar17 & 4) != 0) {
+      *(undefined4 *)psVar6 = *(undefined4 *)psVar11;
+      lVar16 = 4;
+    }
+    if ((uVar17 & 2) != 0) {
+      *(undefined2 *)(psVar6 + lVar16) = *(undefined2 *)(psVar11 + lVar16);
+      lVar16 = lVar16 + 2;
+    }
+    if ((uVar17 & 1) != 0) {
+      psVar6[lVar16] = psVar11[lVar16];
+    }
+    local_1d0 = *(longlong *)(psVar5 + 8);
+    local_1d8 = (string *)local_1c8;
+  }
+  else {
+    local_1c8[0] = *(undefined8 *)(psVar5 + 0x10);
+    local_1d8 = *(string **)psVar5;
+  }
+  *(string **)psVar5 = psVar14;
+  *(undefined8 *)(psVar5 + 8) = 0;
+  psVar5[0x10] = (string)0x0;
+  if (local_118 != (string *)local_108) {
+    operator_delete(local_118);
+  }
+  if (local_158 != (string *)local_148) {
+    operator_delete(local_158);
+  }
+  if (local_178 != (string *)local_168) {
+    operator_delete(local_178);
+  }
+  if (local_198 != (string *)local_188) {
+    operator_delete(local_198);
+  }
+  if (local_138 != (string *)local_128) {
+    operator_delete(local_138);
+  }
+  if (DAT_35e800168 == g_pendingLaps) {
+LAB_35e7b66f6:
+    local_220 = (string *)&local_1d8;
+    if (1 < 0x3fffffffffffffffU - local_1d0) {
+      std::__cxx11::string::_M_append(local_220,(string *)&DAT_35e7f11fe,2);
+      puVar2 = DAT_35e800168;
+      puVar1 = g_pendingLaps;
+      puVar15 = g_pendingLaps;
+      if (g_pendingLaps != DAT_35e800168) {
+        do {
+          if ((undefined8 *)*puVar15 != puVar15 + 2) {
+            operator_delete((undefined8 *)*puVar15);
+          }
+          puVar15 = puVar15 + 5;
+        } while (puVar2 != puVar15);
+        DAT_35e800168 = puVar1;
+      }
+      g_lastLapFlush = GetTickCount();
+      local_b8 = 0;
+      local_110 = 4;
+      local_108[0] = (void *)CONCAT35(local_108[0]._5_3_,0x54534f50);
+      local_e8 = (void *)0x2f74726f7065722f;
+      local_f0 = 0xc;
+      local_e0 = CONCAT35(local_e0._5_3_,0x7370616c);
+      local_118 = (string *)local_108;
+      local_f8 = local_108 + 4;
+      local_d8 = &local_c8;
+      std::__cxx11::string::_M_construct<char*>
+                ((longlong *)&local_d8,local_1d8,(longlong)(local_1d8 + local_1d0));
+      Enqueue((longlong *)&local_118);
+      if (local_d8 != &local_c8) {
+        operator_delete(local_d8);
+      }
+      if (local_f8 != local_108 + 4) {
+        operator_delete(local_f8);
+      }
+      if (local_118 != (string *)local_108) {
+        operator_delete(local_118);
+      }
+      if (local_1d8 != (string *)local_1c8) {
+        operator_delete(local_1d8);
+      }
+      return;
+    }
+                    /* WARNING: Subroutine does not return */
+    std::__throw_length_error("basic_string::append");
+  }
+  lVar16 = 0;
+  uVar17 = 0;
+  do {
+    uVar13 = *(uint *)((longlong)g_pendingLaps + lVar16 + 0x20);
+    uVar12 = -((int)uVar13 >> 0x1f);
+    uVar8 = -uVar13;
+    if (0 < (int)uVar13) {
+      uVar8 = uVar13;
+    }
+    uVar13 = uVar12 & 0xff;
+    if (uVar8 < 10) {
+      local_158 = (string *)local_148;
+      std::__cxx11::string::_M_construct((string *)&local_158,(ulonglong)(uVar12 + 1),'-');
+      psVar14 = local_158 + uVar13;
+LAB_35e7b5e32:
+      sVar3 = (string)((char)uVar8 + '0');
+    }
+    else {
+      if (uVar8 < 100) {
+        local_158 = (string *)local_148;
+        std::__cxx11::string::_M_construct((string *)&local_158,(ulonglong)(uVar12 + 2),'-');
+        psVar14 = local_158 + uVar13;
+        local_110 = 0x3730363035303430;
+        local_118 = (string *)0x3330323031303030;
+        local_108[1] = (void *)0x3531343133313231;
+        local_108[0] = (void *)0x3131303139303830;
+        local_f0 = 0x3332323231323032;
+        local_f8 = (void **)0x3931383137313631;
+        local_e0 = 0x3133303339323832;
+        local_e8 = (void *)0x3732363235323432;
+        local_d0 = 0x3933383337333633;
+        local_d8 = (void **)0x3533343333333233;
+        local_c0 = 0x3734363435343434;
+        local_c8 = (void *)0x3334323431343034;
+        local_b0 = 0x3535343533353235;
+        local_b8 = 0x3135303539343834;
+        local_a0 = 0x3336323631363036;
+        local_a8 = 0x3935383537353635;
+        local_90 = 0x3137303739363836;
+        local_98 = 0x3736363635363436;
+        local_80 = 0x3937383737373637;
+        local_88 = 0x3537343733373237;
+        local_70 = 0x3738363835383438;
+        local_60 = 0x39;
+        local_78 = 0x3338323831383038;
+        local_68 = 0x3139303939383838;
+        local_57 = 0x39393839373936;
+        uStack_5f = 0x35393439333932;
+        uStack_58 = 0x39;
+      }
+      else {
+        if (uVar8 < 1000) {
+          uVar19 = 2;
+          iVar9 = 3;
+LAB_35e7b61e9:
+          local_158 = (string *)local_148;
+          std::__cxx11::string::_M_construct((string *)&local_158,(ulonglong)(uVar12 + iVar9),'-');
+        }
+        else {
+          if (uVar8 < 10000) {
+            uVar19 = 3;
+            iVar9 = 4;
+            goto LAB_35e7b61e9;
+          }
+          iVar9 = 5;
+          if (uVar8 < 100000) {
+LAB_35e7b61e5:
+            uVar19 = iVar9 - 1;
+            goto LAB_35e7b61e9;
+          }
+          if (999999 < uVar8) {
+            uVar19 = 6;
+            iVar9 = 7;
+            if (9999999 < uVar8) {
+              if (99999999 < uVar8) {
+                if (uVar8 < 1000000000) {
+                  iVar9 = 9;
+                  goto LAB_35e7b61e5;
+                }
+                uVar19 = 9;
+                goto LAB_35e7b5bc6;
+              }
+              uVar19 = 7;
+              iVar9 = 8;
+            }
+            goto LAB_35e7b61e9;
+          }
+          uVar19 = 5;
+LAB_35e7b5bc6:
+          local_158 = (string *)local_148;
+          std::__cxx11::string::_M_construct
+                    ((string *)&local_158,(ulonglong)(uVar12 + 1 + uVar19),'-');
+        }
+        psVar14 = local_158 + uVar13;
+        local_118 = (string *)0x3330323031303030;
+        local_110 = 0x3730363035303430;
+        local_108[0] = (void *)0x3131303139303830;
+        local_108[1] = (void *)0x3531343133313231;
+        local_f8 = (void **)0x3931383137313631;
+        local_f0 = 0x3332323231323032;
+        local_e8 = (void *)0x3732363235323432;
+        local_e0 = 0x3133303339323832;
+        local_d8 = (void **)0x3533343333333233;
+        local_d0 = 0x3933383337333633;
+        local_c8 = (void *)0x3334323431343034;
+        local_c0 = 0x3734363435343434;
+        local_b8 = 0x3135303539343834;
+        local_b0 = 0x3535343533353235;
+        local_a8 = 0x3935383537353635;
+        local_a0 = 0x3336323631363036;
+        local_98 = 0x3736363635363436;
+        local_90 = 0x3137303739363836;
+        local_88 = 0x3537343733373237;
+        local_80 = 0x3937383737373637;
+        local_78 = 0x3338323831383038;
+        local_70 = 0x3738363835383438;
+        local_60 = 0x39;
+        local_68 = 0x3139303939383838;
+        uStack_5f = 0x35393439333932;
+        uStack_58 = 0x39;
+        local_57 = 0x39393839373936;
+        do {
+          uVar4 = uVar8;
+          uVar8 = uVar4 / 100;
+          uVar12 = (uVar4 % 100) * 2;
+          psVar14[uVar19] = *(string *)((longlong)&local_118 + (ulonglong)(uVar12 + 1));
+          uVar13 = uVar19 - 1;
+          uVar19 = uVar19 - 2;
+          psVar14[uVar13] = *(string *)((longlong)&local_118 + (ulonglong)uVar12);
+        } while (9999 < uVar4);
+        if (uVar4 < 1000) goto LAB_35e7b5e32;
+      }
+      local_57 = 0x39393839373936;
+      uStack_58 = 0x39;
+      uStack_5f = 0x35393439333932;
+      local_60 = 0x39;
+      local_68 = 0x3139303939383838;
+      local_70 = 0x3738363835383438;
+      local_78 = 0x3338323831383038;
+      local_80 = 0x3937383737373637;
+      local_88 = 0x3537343733373237;
+      local_90 = 0x3137303739363836;
+      local_98 = 0x3736363635363436;
+      local_a0 = 0x3336323631363036;
+      local_a8 = 0x3935383537353635;
+      local_b0 = 0x3535343533353235;
+      local_b8 = 0x3135303539343834;
+      local_c0 = 0x3734363435343434;
+      local_c8 = (void *)0x3334323431343034;
+      local_d0 = 0x3933383337333633;
+      local_d8 = (void **)0x3533343333333233;
+      local_e0 = 0x3133303339323832;
+      local_e8 = (void *)0x3732363235323432;
+      local_f0 = 0x3332323231323032;
+      local_f8 = (void **)0x3931383137313631;
+      local_108[1] = (void *)0x3531343133313231;
+      local_108[0] = (void *)0x3131303139303830;
+      local_110 = 0x3730363035303430;
+      local_118 = (string *)0x3330323031303030;
+      psVar14[1] = *(string *)((longlong)&local_118 + (ulonglong)(uVar8 * 2 + 1));
+      sVar3 = *(string *)((longlong)&local_118 + (ulonglong)(uVar8 * 2));
+    }
+    *psVar14 = sVar3;
+    JsonStr((_anonymous_namespace_ *)local_1b8,(undefined8 *)((longlong)g_pendingLaps + lVar16));
+    psVar5 = std::__cxx11::string::_M_replace((string *)local_1b8,0,0,(string *)"{\"name\":",8);
+    psVar14 = psVar5 + 0x10;
+    if (*(string **)psVar5 == psVar14) {
+      uVar18 = *(longlong *)(psVar5 + 8) + 1;
+      psVar11 = psVar14;
+      psVar6 = (string *)local_188;
+      if (7 < (uint)uVar18) {
+        uVar7 = 0;
+        do {
+          uVar13 = (int)uVar7 + 8;
+          uVar10 = (ulonglong)uVar13;
+          *(undefined8 *)((string *)local_188 + uVar7) = *(undefined8 *)(psVar14 + uVar7);
+          uVar7 = uVar10;
+        } while (uVar13 < ((uint)uVar18 & 0xfffffff8));
+        psVar6 = (string *)local_188 + uVar10;
+        psVar11 = psVar14 + uVar10;
+      }
+      lVar20 = 0;
+      if ((uVar18 & 4) != 0) {
+        *(undefined4 *)psVar6 = *(undefined4 *)psVar11;
+        lVar20 = 4;
+      }
+      if ((uVar18 & 2) != 0) {
+        *(undefined2 *)(psVar6 + lVar20) = *(undefined2 *)(psVar11 + lVar20);
+        lVar20 = lVar20 + 2;
+      }
+      local_198 = (string *)local_188;
+      if ((uVar18 & 1) != 0) {
+        psVar6[lVar20] = psVar11[lVar20];
+      }
+    }
+    else {
+      local_188[0] = *(undefined8 *)(psVar5 + 0x10);
+      local_198 = *(string **)psVar5;
+    }
+    local_190 = *(longlong *)(psVar5 + 8);
+    *(undefined8 *)(psVar5 + 8) = 0;
+    psVar5[0x10] = (string)0x0;
+    *(string **)psVar5 = psVar14;
+    if (0x3fffffffffffffffU - local_190 < 6) {
+                    /* WARNING: Subroutine does not return */
+      std::__throw_length_error("basic_string::append");
+    }
+    psVar5 = std::__cxx11::string::_M_append((string *)&local_198,(string *)",\"ms\":",6);
+    psVar14 = psVar5 + 0x10;
+    if (*(string **)psVar5 == psVar14) {
+      uVar18 = *(longlong *)(psVar5 + 8) + 1;
+      psVar11 = psVar14;
+      psVar6 = (string *)local_168;
+      if (7 < (uint)uVar18) {
+        uVar7 = 0;
+        do {
+          uVar13 = (int)uVar7 + 8;
+          uVar10 = (ulonglong)uVar13;
+          *(undefined8 *)((string *)local_168 + uVar7) = *(undefined8 *)(psVar14 + uVar7);
+          uVar7 = uVar10;
+        } while (uVar13 < ((uint)uVar18 & 0xfffffff8));
+        psVar6 = (string *)local_168 + uVar10;
+        psVar11 = psVar14 + uVar10;
+      }
+      lVar20 = 0;
+      if ((uVar18 & 4) != 0) {
+        *(undefined4 *)psVar6 = *(undefined4 *)psVar11;
+        lVar20 = 4;
+      }
+      if ((uVar18 & 2) != 0) {
+        *(undefined2 *)(psVar6 + lVar20) = *(undefined2 *)(psVar11 + lVar20);
+        lVar20 = lVar20 + 2;
+      }
+      local_178 = (string *)local_168;
+      if ((uVar18 & 1) != 0) {
+        psVar6[lVar20] = psVar11[lVar20];
+      }
+    }
+    else {
+      local_168[0] = *(ulonglong *)(psVar5 + 0x10);
+      local_178 = *(string **)psVar5;
+    }
+    local_170 = *(ulonglong *)(psVar5 + 8);
+    psVar5[0x10] = (string)0x0;
+    *(undefined8 *)(psVar5 + 8) = 0;
+    *(string **)psVar5 = psVar14;
+    uVar18 = local_170 + local_150;
+    uVar7 = local_148[0];
+    psVar14 = (string *)local_128;
+    if (local_178 == (string *)local_168) {
+      if ((0xf < uVar18) && (local_158 != (string *)local_148)) goto LAB_35e7b5f81;
+LAB_35e7b5f8d:
+      if (0x3fffffffffffffff - local_170 < local_150) {
+                    /* WARNING: Subroutine does not return */
+        std::__throw_length_error("basic_string::append");
+      }
+      psVar6 = std::__cxx11::string::_M_append((string *)&local_178,local_158,local_150);
+      local_138 = *(string **)psVar6;
+      psVar5 = psVar6 + 0x10;
+      if (local_138 != psVar5) goto LAB_35e7b5fcc;
+      uVar18 = *(longlong *)(psVar6 + 8) + 1;
+      psVar11 = psVar5;
+      if (7 < (uint)uVar18) {
+        uVar7 = 0;
+        do {
+          uVar13 = (int)uVar7 + 8;
+          uVar10 = (ulonglong)uVar13;
+          *(undefined8 *)((string *)local_128 + uVar7) = *(undefined8 *)(psVar5 + uVar7);
+          uVar7 = uVar10;
+        } while (uVar13 < ((uint)uVar18 & 0xfffffff8));
+LAB_35e7b6650:
+        psVar11 = psVar5 + uVar10;
+        psVar14 = (string *)local_128 + uVar10;
+      }
+LAB_35e7b6490:
+      lVar20 = 0;
+      if ((uVar18 & 4) != 0) {
+        *(undefined4 *)psVar14 = *(undefined4 *)psVar11;
+        lVar20 = 4;
+      }
+      if ((uVar18 & 2) != 0) {
+        *(undefined2 *)(psVar14 + lVar20) = *(undefined2 *)(psVar11 + lVar20);
+        lVar20 = lVar20 + 2;
+      }
+      local_138 = (string *)local_128;
+      if ((uVar18 & 1) != 0) {
+        psVar14[lVar20] = psVar11[lVar20];
+      }
+    }
+    else {
+      if (uVar18 <= local_168[0]) goto LAB_35e7b5f8d;
+      if (local_158 == (string *)local_148) {
+        uVar7 = 0xf;
+      }
+LAB_35e7b5f81:
+      if (uVar7 < uVar18) goto LAB_35e7b5f8d;
+      psVar6 = std::__cxx11::string::_M_replace((string *)&local_158,0,0,local_178,local_170);
+      local_138 = *(string **)psVar6;
+      psVar5 = psVar6 + 0x10;
+      if (local_138 == psVar5) {
+        uVar18 = *(longlong *)(psVar6 + 8) + 1;
+        psVar11 = psVar5;
+        if (7 < (uint)uVar18) {
+          uVar7 = 0;
+          do {
+            uVar13 = (int)uVar7 + 8;
+            uVar10 = (ulonglong)uVar13;
+            *(undefined8 *)((string *)local_128 + uVar7) = *(undefined8 *)(psVar5 + uVar7);
+            uVar7 = uVar10;
+          } while (uVar13 < ((uint)uVar18 & 0xfffffff8));
+          goto LAB_35e7b6650;
+        }
+        goto LAB_35e7b6490;
+      }
+LAB_35e7b5fcc:
+      local_128[0] = *(ulonglong *)(psVar6 + 0x10);
+    }
+    local_130 = *(ulonglong *)(psVar6 + 8);
+    *(string **)psVar6 = psVar5;
+    *(longlong *)(psVar6 + 8) = 0;
+    psVar6[0x10] = (string)0x0;
+    if (local_130 == 0x3fffffffffffffff) {
+                    /* WARNING: Subroutine does not return */
+      std::__throw_length_error("basic_string::append");
+    }
+    psVar5 = std::__cxx11::string::_M_append((string *)&local_138,(string *)&DAT_35e7f11fc,1);
+    psVar14 = psVar5 + 0x10;
+    if (*(string **)psVar5 == psVar14) {
+      uVar18 = *(longlong *)(psVar5 + 8) + 1;
+      psVar11 = psVar14;
+      psVar6 = (string *)local_108;
+      if (7 < (uint)uVar18) {
+        uVar7 = 0;
+        do {
+          uVar13 = (int)uVar7 + 8;
+          uVar10 = (ulonglong)uVar13;
+          *(undefined8 *)((string *)local_108 + uVar7) = *(undefined8 *)(psVar14 + uVar7);
+          uVar7 = uVar10;
+        } while (uVar13 < ((uint)uVar18 & 0xfffffff8));
+        psVar6 = (string *)local_108 + uVar10;
+        psVar11 = psVar14 + uVar10;
+      }
+      lVar20 = 0;
+      if ((uVar18 & 4) != 0) {
+        *(undefined4 *)psVar6 = *(undefined4 *)psVar11;
+        lVar20 = 4;
+      }
+      if ((uVar18 & 2) != 0) {
+        *(undefined2 *)(psVar6 + lVar20) = *(undefined2 *)(psVar11 + lVar20);
+        lVar20 = lVar20 + 2;
+      }
+      local_118 = (string *)local_108;
+      if ((uVar18 & 1) != 0) {
+        psVar6[lVar20] = psVar11[lVar20];
+      }
+    }
+    else {
+      local_108[0] = *(void **)(psVar5 + 0x10);
+      local_118 = *(string **)psVar5;
+    }
+    local_110 = *(ulonglong *)(psVar5 + 8);
+    *(undefined8 *)(psVar5 + 8) = 0;
+    psVar5[0x10] = (string)0x0;
+    *(string **)psVar5 = psVar14;
+    if (0x3fffffffffffffffU - local_1d0 < local_110) {
+                    /* WARNING: Subroutine does not return */
+      std::__throw_length_error("basic_string::append");
+    }
+    std::__cxx11::string::_M_append((string *)&local_1d8,local_118,local_110);
+    if (local_118 != (string *)local_108) {
+      operator_delete(local_118);
+    }
+    if (local_138 != (string *)local_128) {
+      operator_delete(local_138);
+    }
+    if (local_178 != (string *)local_168) {
+      operator_delete(local_178);
+    }
+    if (local_198 != (string *)local_188) {
+      operator_delete(local_198);
+    }
+    if (local_1b8[0] != local_1a8) {
+      operator_delete(local_1b8[0]);
+    }
+    if (local_158 != (string *)local_148) {
+      operator_delete(local_158);
+    }
+    uVar17 = uVar17 + 1;
+    lVar16 = lVar16 + 0x28;
+    if (((ulonglong)(((longlong)DAT_35e800168 - (longlong)g_pendingLaps >> 3) * -0x3333333333333333)
+         <= uVar17) || (uVar17 == 200)) goto LAB_35e7b66f6;
+    if (local_1d0 == 0x3fffffffffffffff) {
+                    /* WARNING: Subroutine does not return */
+      std::__throw_length_error("basic_string::append");
+    }
+    std::__cxx11::string::_M_append((string *)&local_1d8,(string *)&DAT_35e7f11ea,1);
+  } while( true );
+}
+
+
+(exit 0)

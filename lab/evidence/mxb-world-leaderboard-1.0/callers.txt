@@ -1,0 +1,28 @@
+$ for i in OpenProcess LoadLibraryW GetProcAddress VirtualProtect AddVectoredExceptionHandler GetAsyncKeyState GetForegroundWindow ShellExecuteW WinHttpSendRequest WinHttpOpen CreateDirectoryA GetPrivateProfileStringA fopen; do echo "== $i"; objdump -d mxb_leaderboard.dlo | awk -v i="<$i>" '/^[0-9a-f]+ <.*>:$/{fn=$2} index($0, "call") && (index($0, i) || index($0, "<__imp_" substr(i, 2))){print fn}' | sort | uniq -c; done
+== OpenProcess
+      1 <sched_getscheduler>:
+      1 <sched_setscheduler>:
+== LoadLibraryW
+      1 <init_rand_s>:
+== GetProcAddress
+      1 <clock_getres>:
+      1 <clock_gettime>:
+== VirtualProtect
+      1 <mark_section_writable>:
+== AddVectoredExceptionHandler
+== GetAsyncKeyState
+== GetForegroundWindow
+      1 <Draw>:
+== ShellExecuteW
+      1 <_ZN12_GLOBAL__N_115OpenLeaderboardEb.constprop.0>:
+== WinHttpSendRequest
+      1 <_ZN12_GLOBAL__N_111HttpRequestERKNS_7HttpJobERiRNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE.constprop.0>:
+== WinHttpOpen
+== CreateDirectoryA
+      1 <Startup>:
+== GetPrivateProfileStringA
+      1 <Startup>:
+      1 <_ZZN12_GLOBAL__N_110LoadConfigEvENKUlPKcRiRNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEE_clES1_S2_S9_.isra.0>:
+== fopen
+      1 <_ZN12_GLOBAL__N_13LogEPKcz>:
+(exit 0)

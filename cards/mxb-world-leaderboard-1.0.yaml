@@ -1,0 +1,477 @@
+tool: MXB World Leaderboard
+version: '1.0'
+asked: v10
+summary: >-
+  A closed-source MX Bikes plugin that sends the results and lap times of every online race you ride, with every rider's
+  name, to its author's leaderboard server, and shows a panel of the riders' wins and best laps from it. As installed it
+  also asks that server about your own name and track every minute you are on track, offline too; nothing in its
+  settings turns its connections off.
+header:
+  What it is: >-
+    A plugin for MX Bikes, `mxb_leaderboard.dlo`, with a folder `mxb_leaderboard` (settings, two fonts, a log) that you put
+    in the game's `plugins` folder by hand. On track it shows a panel listing the riders in your session with their wins
+    and best lap on that track, fetched from the author's server; after online races it reports the results and every
+    rider's lap times there. A key opens the author's leaderboard website in your browser.
+  In one line: Plugin that reports online race results to a world wins leaderboard and shows it in game
+  Category: Social
+  Author: Shane (the name on its mxb-mods.com page)
+  Game: MX Bikes
+  mxb-mods.com: '[World LeaderBoard](https://mxb-mods.com/world-leaderboard/), published 21 Dec 2026'
+  Homepage: '[mxb-leaderboard.shane-mxb.workers.dev](https://mxb-leaderboard.shane-mxb.workers.dev/), the leaderboard site its settings name'
+  GitHub: None found
+  Version analysed: >-
+    v1.0: `mxb_leaderboard.zip`, the MediaFire file its mxb-mods.com page links as "Download v1.0", downloaded on 21 Dec
+    2026; the plugin itself logs its version as 0.1.0.
+  Source commit: None. No source is public.
+  Analysed on: 21 Dec 2026
+  Tested in: 'MX Bikes beta21g (demo), installer SHA-256 `757d0c5ebfcbfe0d1a82784df93d93760d86a7f5ab6181662e698a81b20c4972`'
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-5`, medium effort, from the published prompt (prompts/analyse-tool.md), in a
+    Claude Code cloud session rather than the "Analyse a tool" workflow. No licence for the tool was found (none in the zip,
+    its files or its page), so nothing forbids the analysis; closed source, so the release files were examined. The plugin
+    is native 64-bit code (MinGW-w64) that keeps its function names: its headers, imports and text were listed (`objdump -p`,
+    `strings`), and it was decompiled with Ghidra 11.4.2 (`lab/evidence/DecompileAll.java`); the functions behind its
+    requests, keys, files and plugin calls were read. Every command is in `lab/evidence/mxb-world-leaderboard-1.0/run.sh`.
+    Under Wine 11.23 in a bubblewrap sandbox with no network (`lab/sandbox.sh`), with Mesa's software OpenGL, not Windows on
+    a real GPU: the bare MX Bikes demo (beta21g) as baseline, then a 60 s ride with `mxb_leaderboard.dlo` and its folder in
+    `plugins`, pressing its keys 9 and 0 (`lab/real-game/`). The demo has no online play, so its race and lap reports were
+    read from the code, not seen. Its leaderboard site's front page and top list were read once. VirusTotal: hash lookups by the "VirusTotal lookup" workflow on 21 Dec 2026
+    (P1).
+files:
+  - name: mxb_leaderboard.zip
+    sha256: 47e71d78edf4b7988937ca48978b943104dfe512e9442642c3b64ef1976707db
+    note: The release download, the MediaFire file its mxb-mods.com page links.
+  - name: mxb_leaderboard.dlo
+    inside: mxb_leaderboard.zip
+    sha256: 1ddd963ac7fcb481a39c6dab1240a44f0819efc7d2d4a8ed3936d68145f5dc4b
+    note: The plugin the game loads (64-bit native DLL, not code-signed).
+  - name: mxb_leaderboard/config.ini
+    inside: mxb_leaderboard.zip
+    sha256: 65eb8144b030dc778768f219dd332ca93d73b23b5769cd154a1e1ec15e77158c
+    note: Its settings, as installed (the server address, `show_panel=1`, keys 9 and 0, `hold_ctrl=0`).
+  - name: mxb_leaderboard/log.txt
+    inside: mxb_leaderboard.zip
+    sha256: 7bdb4cf32b826126327eec09f2be52a0bf69c57ed2b5759b3ec248bdfe617fb4
+    note: A log of earlier play sessions, shipped in the zip ("Also found" under Your data).
+files_note: >-
+  The zip also holds the fonts `ChakraPetch-BoldItalic.fnt` and `OpenSans-SemiBold.fnt` and `FONTS-OFL.txt`. Every file and
+  its SHA-256 is in `lab/evidence/mxb-world-leaderboard-1.0/files.txt`.
+key:
+  K1: 'No malware found; its decompiled code was read where it connects, reads keys and writes. No engine flags its files (P1).'
+  K2: 'No. It has no updater.'
+  K3: 'No. It writes only its own log, in its own folder.'
+  K4: >-
+    Yes. After each online race it sends the results and every rider's lap times, with your name, to the author's server;
+    while you are on track it sends your name and the track every minute, offline too.
+  K5: 'No. It works through the plugin interface only and changes nothing in the game.'
+  K6: 'No. It opens no mod and copies or shares nothing of anyone''s.'
+  K7: 'No. Only the compiled plugin is published, with no licence.'
+  K8: 'Yes, as far as checked.'
+  K9: 'No. Not code-signed, and there is no public source to trace it to.'
+  K10: 'Yes. To the author''s leaderboard server, as installed and with no switch to turn it off.'
+areas:
+  Your PC and files: Copied into `plugins` by hand; writes only its own log; no updater; not code-signed.
+  Your data: >-
+    Sends your name and track every minute on track, and after online races the results and lap times of every rider, to
+    the author's server, which publishes riders' wins; no off switch.
+  Your game: A plugin that reads the plugin interface only and draws its panel; its keys are read only while the game is in front.
+  Creators' content: Opens no one's mods; the two fonts it ships are credited, the compiler's runtime isn't.
+  Transparency: Closed source with no licence and no public history.
+  Money: Free; no shop or donation link.
+sections:
+  - title: Your PC and files
+    blocks: []
+  - title: Your data
+    blocks:
+      - table: [What, Where to, When, Switch]
+        rows:
+          - What: >-
+              GET `/players?names=<riders>&track=<track>`: the names of up to 50 riders in your session (offline, just you)
+              and the track, for the panel
+            Where to: '`mxb-leaderboard.shane-mxb.workers.dev` (the `server` in `config.ini`), over HTTPS'
+            When: While you are in an event, every 60 s, and 3 s after a rider joins or the track changes; offline too
+            Switch: None (`show_panel=0` only hides the panel)
+          - What: >-
+              POST `/report/race`: your name, the track, the server's name, the session, its start time, the plugin's version,
+              and the names of the classified riders in finishing order
+            Where to: The same server
+            When: When an online race is classified
+            Switch: None
+          - What: 'POST `/report/laps`: your name, the track, and each valid lap of every rider, by name, with its time'
+            Where to: The same server
+            When: In online sessions, every 30 s while laps are waiting, and when the game closes
+            Switch: None
+          - What: Your name, in the address of the leaderboard page
+            Where to: The same site, in your default browser
+            When: When you press 9
+            Switch: Only when you press it
+      - text: >-
+          Also found: the zip ships `mxb_leaderboard\log.txt`, a 328-line log of someone's earlier play sessions in which the
+          plugin logged rider names, winners, tracks, server names and the server's answers (`lab/evidence/mxb-world-leaderboard-1.0/log-shipped.txt`,
+          which quotes only its lines without names). Players who install it get that log, and the plugin goes on writing to
+          it, including your name, the riders it reports and the server's answers (`lab/results/mxb-world-leaderboard-1.0/plugin/leaderboard-log.txt`).
+        mark: note
+  - title: Your game
+    blocks: []
+  - title: Creators' content
+    blocks: []
+  - title: Transparency
+    blocks: []
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: '"Results upload automatically after every online race" (mxb-mods.com page)'
+            Verdict: Matches
+            answers: [D2, D4, D8]
+            Evidence: >-
+              When an online race is classified it posts the results; lap times go every 30 s; nothing in `config.ini` turns
+              either off (`lab/evidence/mxb-world-leaderboard-1.0/dec.report.txt`, `lab/evidence/mxb-world-leaderboard-1.0/dec.laps.txt`,
+              `lab/evidence/mxb-world-leaderboard-1.0/dec.startup.txt`).
+          - Claim: '"In-game side panel with every rider''s online wins and best lap on the current track" (mxb-mods.com page)'
+            Verdict: Matches
+            answers: [D4]
+            Evidence: >-
+              It asks the server for the riders' names on the current track and draws them in its panel
+              (`lab/evidence/mxb-world-leaderboard-1.0/dec.stats.txt`; the panel in the ride,
+              `lab/results/mxb-world-leaderboard-1.0/plugin/shot_ride.png`).
+          - Claim: '"Live World Leaderboard with the top 1,000 riders by online race wins" (mxb-mods.com page)'
+            Verdict: Matches
+            answers: [D7]
+            Evidence: >-
+              Its site's page loads `/top?limit=1000` and shows riders with their wins; the list held no riders on 21 Dec 2026
+              (`lab/evidence/mxb-world-leaderboard-1.0/site.txt`).
+          - Claim: '"Only online races count toward wins. Solo sessions don''t." (mxb-mods.com page)'
+            Verdict: Matches
+            Evidence: >-
+              Race results and lap times are queued only when the game reports a server name
+              (`lab/evidence/mxb-world-leaderboard-1.0/dec.report.txt`, `lab/evidence/mxb-world-leaderboard-1.0/dec.laps.txt`).
+              Offline it still asks the server about your name and track (Your data).
+          - Claim: >-
+              "Wins are checked: a win only counts when two different riders in that race report the same winner"
+              (mxb-mods.com page)
+            Verdict: Not checked
+            Evidence: >-
+              That happens on the server, which can't be seen; the plugin sends who reported (your name) with each race, and the
+              shipped log shows the server answering "waiting for more riders to confirm"
+              (`lab/evidence/mxb-world-leaderboard-1.0/dec.report.txt`, `lab/evidence/mxb-world-leaderboard-1.0/log-shipped.txt`).
+          - Claim: '"9: open the World Leaderboard in your browser" and "0: hide or show the in-game panel" (mxb-mods.com page)'
+            Verdict: Matches
+            Evidence: >-
+              `lab/evidence/mxb-world-leaderboard-1.0/dec.keys.txt`; in the ride, 9 logged "Opened leaderboard" and Wine was
+              asked to open the site's address with your name in it (`lab/results/mxb-world-leaderboard-1.0/plugin/leaderboard-log.txt`;
+              `winebrowser` in `lab/results/mxb-world-leaderboard-1.0/plugin/raw/wine.log.gz`). The 0 key wasn't checked on
+              screen: the run keeps one screenshot per key name.
+          - Claim: '"Typing 9 or 0 in game chat will also trigger the keys." (mxb-mods.com page)'
+            Verdict: Matches
+            Evidence: >-
+              With `hold_ctrl=0`, as installed, it reads the keys alone whenever the game's window is in front
+              (`lab/evidence/mxb-world-leaderboard-1.0/dec.keys.txt`, `lab/evidence/mxb-world-leaderboard-1.0/docs.txt`).
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              The demo has no online play, so the race and lap reports were read from its decompiled code, not seen sent; the
+              ride showed only the request for your name and track, which failed with no network.
+            questions: [D2, D4, D8]
+          - text: >-
+              What the author's server keeps, for how long, and who can read it can't be seen from here; the site's page and
+              its top list were read, and the list held no riders on 21 Dec 2026.
+            questions: [D7]
+          - text: >-
+              It ran under Wine 11.23 with software OpenGL (Mesa llvmpipe), offline, not Windows on a real GPU; under Wine its
+              key 9 reached Wine's browser launcher, which found no browser.
+            questions: []
+answers:
+  P1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      0 of 67 engines flagged `mxb_leaderboard.zip`, 0 of 69 `mxb_leaderboard.dlo`, and 0 of 60 each `config.ini` and
+      `log.txt`, last scanned 21 Dec 2026. Hash lookups on 21 Dec 2026; VirusTotal already had every file, so none was
+      uploaded.
+    evidence: >-
+      [mxb_leaderboard.zip](https://www.virustotal.com/gui/file/47e71d78edf4b7988937ca48978b943104dfe512e9442642c3b64ef1976707db),
+      [mxb_leaderboard.dlo](https://www.virustotal.com/gui/file/1ddd963ac7fcb481a39c6dab1240a44f0819efc7d2d4a8ed3936d68145f5dc4b),
+      [config.ini](https://www.virustotal.com/gui/file/65eb8144b030dc778768f219dd332ca93d73b23b5769cd154a1e1ec15e77158c),
+      [log.txt](https://www.virustotal.com/gui/file/7bdb4cf32b826126327eec09f2be52a0bf69c57ed2b5759b3ec248bdfe617fb4)
+  P2:
+    verdict: 'No'
+    mark: good
+    text: It has no updater; its only requests are the leaderboard's (Your data).
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/dec.http.txt`, `lab/evidence/mxb-world-leaderboard-1.0/strings-online.txt`.'
+  P3:
+    verdict: Doesn't apply
+    text: There is no updater (P2).
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/strings-online.txt`.'
+  P4:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It writes only `log.txt` in its own folder, `plugins\mxb_leaderboard` (made if missing), and reads `config.ini` there;
+      it changes no other file.
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/dec.startup.txt`, `lab/evidence/mxb-world-leaderboard-1.0/callers.txt`; the ride added no file outside the game''s own (`lab/results/mxb-world-leaderboard-1.0/plugin/files.diff` against `lab/results/mxb-world-leaderboard-1.0/baseline/files.diff`).'
+  P5:
+    verdict: 'No'
+    mark: concern
+    text: The plugin isn't code-signed, and there is no public source to trace it to.
+    evidence: 'Empty Security Directory (`lab/evidence/mxb-world-leaderboard-1.0/signature.txt`).'
+  P6:
+    verdict: 'No'
+    mark: good
+    text: It imports no registry or Windows-settings function.
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/imports-absent.txt`.'
+  P7:
+    verdict: 'No'
+    mark: good
+    text: In the game folder it has only its plugin and its own folder, where it appends to its log.
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/dec.startup.txt`, `lab/results/mxb-world-leaderboard-1.0/plugin/files.diff`.'
+  P8:
+    verdict: 'No'
+    mark: good
+    text: >-
+      There is no uninstaller; deleting `mxb_leaderboard.dlo` and its folder removes everything it wrote on your PC. What it
+      sent stays on the author's server (Your data).
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/dec.startup.txt`, `lab/evidence/mxb-world-leaderboard-1.0/imports-absent.txt`.'
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. The plugin keeps its function names, and its decompiled code does what its page describes: read the
+      race through the plugin interface, report it, draw its panel, open the site. It starts no program but your browser
+      (key 9), opens no other process and writes no memory outside itself; `OpenProcess`, `LoadLibraryW` and
+      `VirtualProtect` are called only by the MinGW-w64 runtime built into it.
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/decompile.txt`, `lab/evidence/mxb-world-leaderboard-1.0/callers.txt`, `lab/evidence/mxb-world-leaderboard-1.0/imports-network.txt`, `lab/evidence/mxb-world-leaderboard-1.0/imports-absent.txt`.'
+  P10:
+    verdict: 'No'
+    mark: good
+    text: Nothing asks for administrator rights, and nothing installs a service or driver.
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/privileges.txt`, `lab/evidence/mxb-world-leaderboard-1.0/imports-absent.txt`.'
+  P11:
+    verdict: Doesn't apply
+    text: It downloads no mod, program or model, only the leaderboard's answers.
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/dec.http.txt`.'
+  D1:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It connects over HTTPS, through WinHTTP with the user agent `MXB-Leaderboard/0.1`, to the server in `config.ini`,
+      `https://mxb-leaderboard.shane-mxb.workers.dev` as installed. In the offline ride it tried twice, 60 s apart: the
+      plugin's log shows both requests failing, and the game made DNS lookups the bare demo didn't.
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/dec.http.txt`, `lab/evidence/mxb-world-leaderboard-1.0/strings-online.txt`, `lab/evidence/mxb-world-leaderboard-1.0/docs.txt`; `lab/results/mxb-world-leaderboard-1.0/plugin/leaderboard-log.txt`, `lab/results/mxb-world-leaderboard-1.0/plugin/network.txt` against `lab/results/mxb-world-leaderboard-1.0/baseline/network.txt`.'
+  D2:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      Your rider name and the track go to the author's server every minute you are in an event, offline too (seen in the
+      ride). After each online race it sends your name with the server's name, the session, its start time and the results;
+      in online sessions, your lap times with everyone else's (table above).
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/dec.stats.txt`, `lab/evidence/mxb-world-leaderboard-1.0/dec.report.txt`, `lab/evidence/mxb-world-leaderboard-1.0/dec.laps.txt`, `lab/evidence/mxb-world-leaderboard-1.0/dec.keys.txt` (when Draw asks for each), `lab/evidence/mxb-world-leaderboard-1.0/strings-online.txt`; `lab/results/mxb-world-leaderboard-1.0/plugin/leaderboard-log.txt`.'
+  D3:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No install ID, machine ID, Steam ID or GUID is sent; riders are named by the name they ride under (D2, D4).
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/strings-online.txt`, `lab/evidence/mxb-world-leaderboard-1.0/dec.report.txt`, `lab/evidence/mxb-world-leaderboard-1.0/dec.laps.txt`, `lab/evidence/mxb-world-leaderboard-1.0/dec.plugin-api.txt`.'
+  D4:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      Yes, as installed: the names of the other riders in your session (up to 50) every minute, and in online sessions their
+      finishing order and each valid lap they ride, with its time, whether or not they use the plugin.
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/dec.stats.txt`, `lab/evidence/mxb-world-leaderboard-1.0/dec.report.txt`, `lab/evidence/mxb-world-leaderboard-1.0/dec.laps.txt`.'
+  D5:
+    verdict: 'No'
+    mark: good
+    text: It opens no port; WinHTTP is used only to make requests.
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/imports-absent.txt`, `lab/evidence/mxb-world-leaderboard-1.0/imports-network.txt`.'
+  D6:
+    verdict: 'No'
+    mark: good
+    text: It reads only its own `config.ini` and what the game passes to plugins.
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/callers.txt`, `lab/evidence/mxb-world-leaderboard-1.0/dec.startup.txt`.'
+  D7:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      Its site publishes a leaderboard of the top 1,000 riders by name, with their wins, and a page per rider, built from what
+      the plugins report, riders who don't use it included. The list held no riders on 21 Dec 2026.
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/site.txt`, `lab/evidence/mxb-world-leaderboard-1.0/mxb-mods.txt`.'
+  D8:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      No setting turns any of its requests off: `config.ini` has only the server address, the panel and the keys, and hiding
+      the panel (`show_panel=0`, or key 0) doesn't stop them.
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/docs.txt`, `lab/evidence/mxb-world-leaderboard-1.0/dec.startup.txt`, `lab/evidence/mxb-world-leaderboard-1.0/dec.keys.txt`.'
+  D9:
+    verdict: 'No'
+    mark: good
+    text: No account; it names you by your rider name.
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/strings-online.txt`.'
+  D10:
+    verdict: 'No'
+    mark: good
+    text: It shares nothing with other programs on your PC (no shared memory, no port).
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/imports-absent.txt`.'
+  D11:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It shows no sign-in or payment page. Key 9 opens its leaderboard page in your default browser (`ShellExecuteW`).
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/dec.keys.txt`, `lab/evidence/mxb-world-leaderboard-1.0/callers.txt`.'
+  G1:
+    verdict: 'No'
+    mark: good
+    text: It doesn't open or write into the game's process from outside; the game loads it.
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/imports-absent.txt`.'
+  G2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It changes no game code or memory; `VirtualProtect` is called only by the runtime's start-up code on the plugin's own
+      image (`mark_section_writable`).
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/callers.txt`, `lab/evidence/mxb-world-leaderboard-1.0/imports-absent.txt`.'
+  G3:
+    verdict: 'No'
+    mark: good
+    text: Online it only reads the race through the plugin interface and draws its panel; it changes nothing in the game.
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/dec.plugin-api.txt`, `lab/evidence/mxb-world-leaderboard-1.0/callers.txt`.'
+  G4:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Its decompiled code reads only what the plugin calls hand it (your name, the server's name, the track, riders, laps,
+      results); no read of the game's memory was found.
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/dec.plugin-api.txt`, `lab/evidence/mxb-world-leaderboard-1.0/decompile.txt`.'
+  G5:
+    verdict: 'No'
+    mark: good
+    text: It doesn't touch the game's input and sends no keys; it only reads its own two keys (G7).
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/dec.keys.txt`, `lab/evidence/mxb-world-leaderboard-1.0/imports-absent.txt`.'
+  G6:
+    verdict: 'No'
+    mark: good
+    text: It touches no other plugin.
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/callers.txt`.'
+  G7:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It reads its keys (9 and 0 as installed) with GetAsyncKeyState in each frame it draws, only while the window in front
+      belongs to the game.
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/dec.keys.txt`.'
+  G8:
+    verdict: 'No'
+    mark: good
+    text: It sets no crash handler; no code of its own calls `AddVectoredExceptionHandler`, which the runtime imports.
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/callers.txt`.'
+  G9:
+    verdict: 'No'
+    mark: good
+    text: Nothing is added to Windows start-up.
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/imports-absent.txt`.'
+  G10:
+    verdict: 'No'
+    mark: good
+    text: Nothing runs beside the game; key 9 only opens your browser.
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/imports-absent.txt`, `lab/evidence/mxb-world-leaderboard-1.0/dec.keys.txt`.'
+  G11:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      `mxb_leaderboard.dlo` is a game plugin, loaded by the game from `plugins`. In the ride the game loaded it and it drew its
+      "World Leaderboard" panel with the rider on track.
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/mxb_leaderboard.dlo.objdump-p.txt`; `lab/results/mxb-world-leaderboard-1.0/plugin/loaded.txt`, `lab/results/mxb-world-leaderboard-1.0/plugin/shot_ride.png`.'
+  G12:
+    verdict: 'No'
+    mark: good
+    text: No integrity, version, licence or anti-cheat check of the game is got around.
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/decompile.txt`, `lab/evidence/mxb-world-leaderboard-1.0/imports-absent.txt`.'
+  C1:
+    verdict: 'No'
+    mark: good
+    text: It decrypts nothing; it never opens mod files.
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/callers.txt`, `lab/evidence/mxb-world-leaderboard-1.0/strings-files.txt`.'
+  C2:
+    verdict: 'No'
+    mark: good
+    text: It saves no model or texture.
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/callers.txt`.'
+  C3:
+    verdict: 'No'
+    mark: good
+    text: It shares no one's content.
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/strings-online.txt`.'
+  C4:
+    verdict: Partly
+    mark: note
+    text: >-
+      The two fonts it ships are credited, with the SIL Open Font License, in `FONTS-OFL.txt`. The MinGW-w64 runtime built
+      into the plugin (its C runtime, libstdc++ and winpthreads) isn't named.
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/assets.txt`, `lab/evidence/mxb-world-leaderboard-1.0/docs.txt`, `lab/evidence/mxb-world-leaderboard-1.0/strings-thirdparty.txt`.'
+  C5:
+    verdict: 'No'
+    mark: good
+    text: It opens no mod, paint, track or model; it uses only the track's name the game passes it.
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/callers.txt`, `lab/evidence/mxb-world-leaderboard-1.0/strings-files.txt`.'
+  C6:
+    verdict: 'No'
+    mark: good
+    text: It uploads no file.
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/dec.http.txt`.'
+  T1:
+    verdict: 'No'
+    mark: concern
+    text: "The source isn't public. Prebuilt program files: `mxb_leaderboard.dlo`, its own, with no public source."
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/file.txt`.'
+  T2:
+    verdict: 'No'
+    mark: good
+    text: No claim on a point these questions ask about reads "Doesn't match" ("What it says vs what it does").
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/mxb-mods.txt`, `lab/evidence/mxb-world-leaderboard-1.0/docs.txt`.'
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: The release is a MediaFire zip linked from its mxb-mods.com page; there is no public source or build.
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/mxb-mods.txt`.'
+  T4:
+    verdict: 'No'
+    mark: concern
+    text: There is no public source to rebuild from.
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/file.txt`.'
+  T5:
+    verdict: 'No'
+    mark: note
+    text: No development history is public; its page offers only this zip.
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/mxb-mods.txt`.'
+  T6:
+    verdict: Not checked
+    text: No source or build files are public, so how its dependencies are pinned can't be read.
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/strings-thirdparty.txt`.'
+  T7:
+    verdict: 'No'
+    mark: concern
+    text: No licence for the tool was found in the zip, its files or its page; `FONTS-OFL.txt` covers only the fonts.
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/files.txt`, `lab/evidence/mxb-world-leaderboard-1.0/docs.txt`, `lab/evidence/mxb-world-leaderboard-1.0/mxb-mods.txt`.'
+  M1:
+    verdict: 'No'
+    mark: good
+    text: Free to download and use; no payment or key is asked for.
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/strings-money.txt`, `lab/evidence/mxb-world-leaderboard-1.0/mxb-mods.txt`.'
+  M2:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sold or unlocked.
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/strings-money.txt`.'
+  M3:
+    verdict: 'No'
+    mark: good
+    text: It asks for no donations; its page has no donation link either.
+    evidence: '`lab/evidence/mxb-world-leaderboard-1.0/strings-money.txt`, `lab/evidence/mxb-world-leaderboard-1.0/mxb-mods.txt`.'
+corrections: []
+history:
+  - date: 21 Dec 2026
+    change: First card, for v1.0.
