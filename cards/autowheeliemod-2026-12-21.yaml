@@ -42,7 +42,7 @@ header:
     (`lab/sandbox.sh`), with Mesa's software OpenGL, not Windows on a real GPU: the setup's own install and uninstall commands
     on a copy of the MX Bikes demo's plugins folder (`lab/evidence/autowheeliemod-2026-12-21/setup-wine.sh`), the bare demo
     (beta21g) as baseline, and a ride with the files the setup had installed, pressing F7 and F8 (`lab/real-game/`). No
-    controller was connected. VirusTotal: not looked up yet (P1).
+    controller was connected. VirusTotal: hash lookups by the "VirusTotal lookup" workflow on 22 Dec 2026 (P1).
 files:
   - name: WheelieSetup.exe
     sha256: 4afb1eedea3f5677d0cf9ae4212fbb11dee8c35046644e6e2143827f8e4101bd
@@ -67,7 +67,9 @@ files_note: >-
   The setup also holds 311 small pictures for the menu's letters and bars and a list of them; what it installs is in
   `lab/results/autowheeliemod-2026-12-21/setup-wine/steps.txt` and `lab/evidence/autowheeliemod-2026-12-21/embedded.txt`.
 key:
-  K1: 'Not checked.'
+  K1: >-
+    No malware found; its decompiled code was read whole. 9 of 69 antivirus engines flag the setup, and 2 of 70 the library in
+    it (P1).
   K2: 'No. It has no updater and makes no connection.'
   K3: 'Partly. It replaces the game''s controller plugin, but keeps the original and puts it back when you uninstall.'
   K4: 'No. It makes no connection.'
@@ -166,11 +168,18 @@ sections:
             questions: [P4, P7, P8]
 answers:
   P1:
-    verdict: Not checked
+    verdict: 'Yes'
+    mark: concern
     text: >-
-      Not looked up on VirusTotal yet; the lookup runs with the card's pull request.
+      9 of 69 engines flagged `WheelieSetup.exe` (APEX, Bkav, CrowdStrike, Cylance, Elastic, Kaspersky, McAfeeD, SentinelOne,
+      Trapmine; last scanned 21 Dec 2026); 2 of 70 engines flagged `WheelieCore.dll` (Bkav, Cynet; last scanned 21 Dec 2026).
+      No engine flagged `wheelie.dlo` (0 of 70, last scanned 21 Dec 2026) or `xinput64.dli` (0 of 70, last scanned 21 Dec
+      2026). Hash lookups on 22 Dec 2026; nothing uploaded.
     evidence: >-
-      The files' SHA-256 are listed above and in `lab/evidence/autowheeliemod-2026-12-21/files.txt`.
+      [WheelieSetup.exe](https://www.virustotal.com/gui/file/4afb1eedea3f5677d0cf9ae4212fbb11dee8c35046644e6e2143827f8e4101bd),
+      [wheelie.dlo](https://www.virustotal.com/gui/file/fc43e34f72dbdba3dff8f7952e33d87285393011b7b1665d10524881f32e0490),
+      [xinput64.dli](https://www.virustotal.com/gui/file/c125bb32b1f4c339a6c7b7415de37b6ad1ef14d4e907fbda1560077ce97c270f),
+      [WheelieCore.dll](https://www.virustotal.com/gui/file/557b26de39d6535977615cd29c2dbd682653d2c12c54f9be8a3cb49581a9c1a2).
   P2:
     verdict: 'No'
     mark: good
