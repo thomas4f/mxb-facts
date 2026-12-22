@@ -1,0 +1,26 @@
+$ dpkg -l | grep -E 'mingw-w64' | awk '{print $2, $3}'; cp -a $SRC $W/src && cd $W/src && unshare -rn env -i PATH=/usr/bin:/bin HOME=$W SOURCE_DATE_EPOCH=$(git log -1 --format=%ct d30bb42) bash scripts/compiler.sh '3.1 beta 2' 2>&1 | tail -4; sha256sum dist/MXB_Race_Team_3.1_beta_2.zip; cd $OLDPWD && sha256sum 1797933709-mxb-race-team-3.1-beta-2.zip; for f in mxb_engine_damage.dlo mxb_engine_damage.dli; do cmp MXB_Race_Team_3.1_beta_2/plugins/$f $W/src/build-win/$f && echo "$f: identical"; done; mkdir $W/rb && cd $W/rb && unzip -q $W/src/dist/MXB_Race_Team_3.1_beta_2.zip && cd $OLDPWD && diff -r MXB_Race_Team_3.1_beta_2 $W/rb/MXB_Race_Team_3.1_beta_2 && echo 'every file in the zip: identical'; diff <(unzip -v 1797933709-mxb-race-team-3.1-beta-2.zip | awk '{print $1, $5, $6, $7, $8, $9}') <(unzip -v $W/src/dist/MXB_Race_Team_3.1_beta_2.zip | awk '{print $1, $5, $6, $7, $8, $9}') && echo 'zip entries: same names, sizes, dates and CRC-32'; cmp 1797933709-mxb-race-team-3.1-beta-2.zip $W/src/dist/MXB_Race_Team_3.1_beta_2.zip || echo 'zip bytes differ: only the compressed data (sizes after compression differ)'
+binutils-mingw-w64-x86-64 2.41.90.20240122-1ubuntu1+11.4
+g++-mingw-w64-x86-64 13.2.0-6ubuntu1+26.1
+g++-mingw-w64-x86-64-posix 13.2.0-6ubuntu1+26.1
+g++-mingw-w64-x86-64-win32 13.2.0-6ubuntu1+26.1
+gcc-mingw-w64-base:amd64 13.2.0-6ubuntu1+26.1
+gcc-mingw-w64-x86-64-posix 13.2.0-6ubuntu1+26.1
+gcc-mingw-w64-x86-64-posix-runtime 13.2.0-6ubuntu1+26.1
+gcc-mingw-w64-x86-64-win32 13.2.0-6ubuntu1+26.1
+gcc-mingw-w64-x86-64-win32-runtime 13.2.0-6ubuntu1+26.1
+libz-mingw-w64 1.3.1+dfsg-1
+mingw-w64-common 11.0.1-3build1
+mingw-w64-x86-64-dev 11.0.1-3build1
+dist/MXB_Visual_Damage_0.7_test.zip
+44f4ed4c260b63d9a7aad6ffcd89f76d98a222d1a5c4ad4bd1448b09bf4a6432
+91fbc639aa41efda0f7d80bb55824b9ba14103b82cc8ec73d86ac384146e5f89  mxb_engine_damage.dlo
+95ca7dd772eb7d5eb44d66065978deb8574392ee3988b7c1b9982ffd90bafbf4  mxb_engine_damage.dli
+a0c533b821755c6b349a0cd230e60498397f9fc3275e53c286caf75f20ce4d32  dist/MXB_Race_Team_3.1_beta_2.zip
+0d1da47bbc3e880bd218a291de9036b23c4d7176a7fa87155e823c5821fd2f74  1797933709-mxb-race-team-3.1-beta-2.zip
+mxb_engine_damage.dlo: identical
+mxb_engine_damage.dli: identical
+every file in the zip: identical
+zip entries: same names, sizes, dates and CRC-32
+1797933709-mxb-race-team-3.1-beta-2.zip /tmp/tmp.xxCchP5bbg/src/dist/MXB_Race_Team_3.1_beta_2.zip differ: char 19, line 1
+zip bytes differ: only the compressed data (sizes after compression differ)
+(exit 0)

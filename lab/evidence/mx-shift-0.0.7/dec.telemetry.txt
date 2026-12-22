@@ -1,0 +1,571 @@
+$ for f in RunTelemetry; do awk -v n="$f" '/^\/\/ ==== /{p=($3==n && $5>="2bbfd9990")} p' $W/dec.c; done
+// ==== RunTelemetry @ 2bbfe0140
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+void RunTelemetry(int *param_1,int param_2)
+
+{
+  float fVar1;
+  int iVar2;
+  int iVar3;
+  bool bVar4;
+  bool bVar5;
+  ULONGLONG UVar6;
+  bool bVar7;
+  SHORT SVar8;
+  SHORT SVar9;
+  DWORD DVar10;
+  int iVar11;
+  undefined4 uVar12;
+  int iVar13;
+  int iVar14;
+  int iVar15;
+  uint uVar16;
+  int iVar17;
+  ULONGLONG UVar18;
+  HWND hWnd;
+  ulonglong uVar19;
+  char *pcVar20;
+  uint uVar21;
+  uint local_64;
+  DWORD local_4c [3];
+  
+                    /* 0x80140  12  RunTelemetry */
+  if (started == 0) {
+    return;
+  }
+  if (active == 0) {
+    return;
+  }
+  if (run == 0) {
+    return;
+  }
+  if (paused != 0) {
+    return;
+  }
+  if ((param_1 == (int *)0x0) || (param_2 < 0xa0)) {
+    hDisarm();
+    if (badTelemetry != 0) {
+      return;
+    }
+    stamp("TELEMETRY rejected: missing or short data");
+    number("Bytes",param_2);
+    badTelemetry = 1;
+    goto LAB_2bbfe052f;
+  }
+  UVar18 = GetTickCount64();
+  iVar2 = *param_1;
+  uiGear = param_1[3];
+  uiRpm = iVar2;
+  uiBog = hBogThreshold();
+  iVar11 = menuRenderStatus;
+  if (menuRenderLogged != menuRenderStatus) {
+    menuRenderLogged = menuRenderStatus;
+    stamp("F3 MENU RENDER STATUS");
+    number("Status (1 GL3, 2 GL2, -1 no context, -2 initialization, -3 context changed)",iVar11);
+    output();
+  }
+  local_4c[0] = 0;
+  hWnd = GetForegroundWindow();
+  if ((((hWnd == (HWND)0x0) || (DVar10 = GetWindowThreadProcessId(hWnd,local_4c), DVar10 == 0)) ||
+      (local_4c[0] != hProcess)) || (menuOpen != 0)) {
+    hDrain();
+    hManualAllowed = 0;
+    hAutoAllowed = 0;
+    hLastMask = 0x1ff;
+    hHeartbeat = UVar18;
+    goto LAB_2bbfe0255;
+  }
+  if (param_1[3] == 0) {
+    local_64 = 0;
+    if (((param_1[0x22] == 0) && (_DAT_2bc0e0e28 <= (float)param_1[5])) &&
+       (((float)param_1[5] <= DAT_2bc0e0e2c && (0.0 <= (float)param_1[0x24])))) {
+      if (DAT_2bc0e0e30 < (float)param_1[0x24]) goto LAB_2bbfe0d60;
+      local_64 = (uint)(399 < *param_1);
+    }
+  }
+  else {
+LAB_2bbfe0d60:
+    local_64 = 0;
+  }
+  bVar5 = false;
+  uVar21 = DAT_2bc0d4210;
+  if (DAT_2bc0d4210 != 0) {
+    uVar21 = 0;
+    if ((0 < param_1[3]) && (param_1[3] <= currentGears)) {
+      if (param_1[0x22] == 0) {
+        bVar5 = false;
+        if ((float)param_1[5] < _DAT_2bc0e0e34) {
+          uVar21 = 0;
+        }
+        else {
+          uVar21 = 0;
+          if ((*param_1 - 400U < 0x73a1) && (0.0 <= (float)param_1[0x24])) {
+            bVar5 = (float)param_1[0x24] <= DAT_2bc0e0e38;
+            uVar21 = (uint)bVar5;
+          }
+        }
+      }
+      else {
+        bVar5 = false;
+        uVar21 = 0;
+      }
+    }
+  }
+  hDrain();
+  hHeartbeat = UVar18;
+  hAutoAllowed = uVar21;
+  hManualAllowed = local_64;
+  SVar8 = GetAsyncKeyState(0x11);
+  if ((-1 < SVar8) || (SVar8 = GetAsyncKeyState(0x10), -1 < SVar8)) {
+    hLastMask = 0;
+    goto switchD_2bbfe124c_caseD_0;
+  }
+  SVar8 = GetAsyncKeyState(0x31);
+  SVar9 = GetAsyncKeyState(0x32);
+  uVar21 = (uint)(int)SVar8 >> 0x1f;
+  if (SVar9 < 0) {
+    uVar21 = (uint)(int)SVar8 >> 0x1f | 2;
+  }
+  SVar8 = GetAsyncKeyState(0x33);
+  if (SVar8 < 0) {
+    uVar21 = uVar21 | 4;
+  }
+  SVar8 = GetAsyncKeyState(0x34);
+  if (SVar8 < 0) {
+    uVar21 = uVar21 | 8;
+  }
+  SVar8 = GetAsyncKeyState(0x35);
+  if (SVar8 < 0) {
+    uVar21 = uVar21 | 0x10;
+  }
+  SVar8 = GetAsyncKeyState(0x36);
+  if (SVar8 < 0) {
+    uVar21 = uVar21 | 0x20;
+  }
+  SVar8 = GetAsyncKeyState(0x37);
+  if (SVar8 < 0) {
+    uVar21 = uVar21 | 0x40;
+  }
+  SVar8 = GetAsyncKeyState(0x30);
+  if (SVar8 < 0) {
+    uVar21 = uVar21 | 0x80;
+  }
+  SVar8 = GetAsyncKeyState(0x39);
+  if (SVar8 < 0) {
+    uVar21 = uVar21 | 0x100;
+  }
+  uVar16 = ~hLastMask & uVar21;
+  hLastMask = uVar21;
+  if ((uVar16 & 0x80) == 0) {
+    if ((uVar16 & 0x100) == 0) {
+      if (uVar16 != 0) {
+        if (uVar21 < 0x21) {
+          switch(uVar21) {
+          default:
+            goto switchD_2bbfe124c_caseD_0;
+          case 1:
+          case 2:
+            break;
+          case 4:
+            uVar21 = 3;
+            break;
+          case 8:
+            uVar21 = 4;
+            break;
+          case 0x10:
+            uVar21 = 5;
+            break;
+          case 0x20:
+            uVar21 = 6;
+          }
+switchD_2bbfe124c_caseD_1:
+          if (local_64 == 0) {
+            stamp();
+          }
+          else if (hThread - 1U < 0xfffffffffffffffe) {
+            if (hStatus == 0) {
+              iVar11 = hQueue(uVar21,0);
+              if (iVar11 == 0) {
+                stamp();
+              }
+            }
+            else {
+              stamp();
+            }
+          }
+          else {
+            stamp();
+          }
+          output();
+        }
+        else if (uVar21 == 0x40) {
+          uVar21 = 7;
+          goto switchD_2bbfe124c_caseD_1;
+        }
+      }
+switchD_2bbfe124c_caseD_0:
+      iVar13 = hShiftThreshold();
+      iVar11 = 0;
+      if (limiter - 4000U < 0x6591) {
+        iVar11 = limiter + -200;
+      }
+      if (bVar5) {
+        iVar14 = hBogThreshold();
+        iVar17 = *param_1;
+        iVar3 = param_1[3];
+        if (((float)param_1[0x27] < 0.0) || (DAT_2bc0e0e3c < (float)param_1[0x27])) {
+          if (DAT_2bc0d4210 == 0) goto LAB_2bbfe0255;
+          bVar5 = false;
+        }
+        else if (DAT_2bc0d4210 == 0) goto LAB_2bbfe0255;
+        if (iVar3 == hLastGear) {
+          if (iVar13 != 0) {
+            if (iVar17 < iVar13 + -0x1c1) goto LAB_2bbfe07e3;
+            if (hShiftArmed != 0) goto LAB_2bbfe07ed;
+          }
+LAB_2bbfe0800:
+          bVar4 = false;
+        }
+        else {
+          hLastGear = iVar3;
+          if ((iVar13 == 0) || (iVar13 + -0x1c1 <= iVar17)) {
+            hShiftArmed = 0;
+            hBogActive = 0;
+            hBogSince = 0;
+            hRedActive = 0;
+            hPendingShiftUntil = 0;
+            goto LAB_2bbfe0800;
+          }
+          hBogActive = 0;
+          hBogSince = 0;
+          hRedActive = 0;
+          hPendingShiftUntil = 0;
+          hPrevRPM = iVar17;
+LAB_2bbfe07e3:
+          hShiftArmed = 1;
+LAB_2bbfe07ed:
+          if ((iVar17 < iVar13) || (iVar13 <= hPrevRPM)) goto LAB_2bbfe0800;
+          hShiftArmed = 0;
+          if (!bVar5) {
+            hRedActive = 0;
+            hBogActive = 0;
+            hBogSince = 0;
+            hPrevRPM = iVar17;
+            goto LAB_2bbfe02bb;
+          }
+          if ((DAT_2bc0d4204 < 1) || ((float)param_1[0x24] < DAT_2bc0e0e40)) goto LAB_2bbfe0800;
+          iVar15 = 0;
+          if (-1 < iVar3) {
+            iVar15 = iVar3;
+          }
+          if (currentGears <= iVar15) goto LAB_2bbfe0800;
+          bVar4 = bVar5;
+          if (hLastShift != 0) {
+            bVar4 = 499 < UVar18 - hLastShift;
+          }
+        }
+        bVar7 = (bool)(bVar5 ^ 1);
+        if (iVar11 == 0 || bVar7) {
+LAB_2bbfe0820:
+          hRedActive = 0;
+        }
+        else {
+          if ((DAT_2bc0d4208 == 0) || ((float)param_1[0x24] < _DAT_2bc0e0e44)) {
+            bVar7 = false;
+            goto LAB_2bbfe0820;
+          }
+          if (hRedActive == 0) {
+            if (iVar17 < iVar11) goto LAB_2bbfe0e02;
+            hRedActive = 1;
+            bVar7 = false;
+          }
+          else {
+            if (iVar17 < iVar11 + -0x15e) {
+              hRedActive = 0;
+            }
+LAB_2bbfe0e02:
+            bVar7 = false;
+          }
+        }
+        iVar15 = _hBogStartRPM;
+        if ((((iVar14 == 0) || (bVar7)) || (iVar3 < 2)) ||
+           (((DAT_2bc0d420c == 0 || ((float)param_1[0x24] < _DAT_2bc0e0e48)) ||
+            (iVar14 + 0x1c2 < iVar17)))) {
+          hBogActive = 0;
+          hBogSince = 0;
+          UVar6 = hBogSince;
+LAB_2bbfe0875:
+          _hBogStartRPM = iVar15;
+          hBogSince = UVar6;
+          if (hRedActive == 0) {
+            hAutoWanted = 0;
+            if (bVar4) {
+              hPendingShiftUntil = UVar18 + 0xfa;
+              hPendingShiftGear = iVar3;
+            }
+            else {
+              hPrevRPM = iVar17;
+              if (iVar3 != hPendingShiftGear) goto LAB_2bbfe02bb;
+            }
+            hPrevRPM = iVar17;
+            if (((bVar5) && (UVar18 <= hPendingShiftUntil)) &&
+               ((DAT_2bc0e0e40 < (float)param_1[0x24] || DAT_2bc0e0e40 == (float)param_1[0x24] &&
+                (iVar13 + -0x96 <= iVar17)))) {
+              if ((hPendingShiftUntil != 0) && (iVar11 = hQueue(1,1,UVar18), iVar11 != 0)) {
+                hPendingShiftUntil = 0;
+                hLastShift = UVar18;
+                number("Trigger RPM",iVar17);
+                number(&DAT_2bc0e0b4a,iVar3);
+                number("Threshold RPM",iVar13);
+                output();
+              }
+              goto LAB_2bbfe02c6;
+            }
+            goto LAB_2bbfe02bb;
+          }
+LAB_2bbfe087d:
+          hAutoWanted = 2;
+          if (bVar4) {
+            hPendingShiftGear = iVar3;
+          }
+          iVar13 = 2;
+        }
+        else {
+          if (hBogActive == 0) {
+            if (((float)param_1[0x24] < _DAT_2bc0e0e4c) || (iVar14 < iVar17)) {
+              hBogSince = 0;
+              UVar6 = hBogSince;
+            }
+            else {
+              UVar6 = UVar18;
+              iVar15 = iVar17;
+              if (((hBogSince != 0) &&
+                  (UVar6 = hBogSince, iVar15 = _hBogStartRPM, 0x15d < UVar18 - hBogSince)) &&
+                 (UVar6 = UVar18, iVar15 = iVar17, iVar17 - _hBogStartRPM < 0x259)) {
+                hBogActive = 1;
+                goto LAB_2bbfe107d;
+              }
+            }
+            goto LAB_2bbfe0875;
+          }
+LAB_2bbfe107d:
+          if (hRedActive != 0) goto LAB_2bbfe087d;
+          hAutoWanted = 3;
+          if (bVar4) {
+            hPendingShiftGear = iVar3;
+          }
+          iVar13 = 3;
+        }
+        hPendingShiftUntil = 0;
+        hPrevRPM = iVar17;
+        if ((hStatus == 0) && (iVar15 = hQueue(iVar13,1,UVar18), iVar15 != 0)) {
+          number("Trigger RPM",iVar17);
+          number(&DAT_2bc0e0b4a,iVar3);
+          if (iVar13 != 2) {
+            iVar11 = iVar14;
+          }
+          number("Threshold RPM",iVar11);
+          output();
+        }
+      }
+      else {
+LAB_2bbfe0255:
+        hLastGear = 0;
+        hPrevRPM = 0;
+        hShiftArmed = 0;
+        hBogActive = 0;
+        hRedActive = 0;
+        hBogSince = 0;
+        _hBogStartRPM = 0;
+        hLastShift = 0;
+        hPendingShiftGear = 0;
+LAB_2bbfe02bb:
+        hAutoWanted = 0;
+        hPendingShiftUntil = 0;
+      }
+    }
+    else {
+      pcVar20 = "AUTOMATIC CUES DISABLED";
+      DAT_2bc0d4210 = (uint)(DAT_2bc0d4210 == 0);
+      hAutoAllowed = 0;
+      hCancel = 1;
+      hAutoWanted = 0;
+      hLastGear = 0;
+      hPrevRPM = 0;
+      hShiftArmed = 0;
+      hBogActive = 0;
+      hRedActive = 0;
+      hBogSince = 0;
+      _hBogStartRPM = 0;
+      hLastShift = 0;
+      hPendingShiftGear = 0;
+      hPendingShiftUntil = 0;
+      if (DAT_2bc0d4210 != 0) {
+        pcVar20 = "AUTOMATIC CUES ENABLED";
+      }
+      stamp(pcVar20);
+      output();
+    }
+  }
+  else {
+    DAT_2bc0d4210 = 0;
+    hAutoAllowed = 0;
+    hCancel = 1;
+    hAutoWanted = 0;
+    hLastGear = 0;
+    hPrevRPM = 0;
+    hShiftArmed = 0;
+    hBogActive = 0;
+    hRedActive = 0;
+    hBogSince = 0;
+    _hBogStartRPM = 0;
+    hLastShift = 0;
+    hPendingShiftGear = 0;
+    hPendingShiftUntil = 0;
+    stamp("HAPTIC CANCEL HOTKEY: automatic cues disabled");
+    output();
+  }
+LAB_2bbfe02c6:
+  if (telemetrySeen == 0) {
+    telemetrySeen = 1;
+    stamp("FIRST LIVE TELEMETRY");
+    number("Telemetry struct bytes",param_2);
+    number("First RPM",iVar2);
+    output();
+  }
+  if ((iVar2 - 400U < 0x73a1) && (peak < iVar2)) {
+    peak = iVar2;
+  }
+  if (4999 < UVar18 - _lastPoll) {
+    scanControllers(0);
+  }
+  if (4999 < UVar18 - _lastSummary) {
+    stamp("LIVE RPM SAMPLE");
+    number("Current RPM",iVar2);
+    number(&DAT_2bc0e0b4a,param_1[3]);
+    number("Observed peak RPM",peak);
+    number("Idle estimate available",idleMeasured);
+    fVar1 = (float)param_1[0x24];
+    if ((fVar1 < 0.0) || (DAT_2bc0e0e38 < fVar1)) {
+      iVar11 = -1;
+    }
+    else {
+      iVar11 = (int)(fVar1 * _DAT_2bc0e0e50 + _DAT_2bc0e0e54);
+    }
+    number("Throttle percent (invalid=-1)",iVar11);
+    fVar1 = (float)param_1[0x27];
+    if ((fVar1 < 0.0) || (DAT_2bc0e0e38 < fVar1)) {
+      iVar11 = -1;
+    }
+    else {
+      iVar11 = (int)(fVar1 * _DAT_2bc0e0e50 + _DAT_2bc0e0e54);
+    }
+    number("Clutch percent (invalid=-1)",iVar11);
+    fVar1 = (float)param_1[5];
+    if ((fVar1 < _DAT_2bc0e0e58) || (DAT_2bc0e0e5c < fVar1)) {
+      iVar11 = -9999;
+    }
+    else {
+      iVar11 = (int)(fVar1 * _DAT_2bc0e0e60);
+    }
+    number("Speed m/s x10",iVar11);
+    number("Automatic enabled",DAT_2bc0d4210);
+    number("Continuous cue wanted (0 none, 2 redline, 3 bog)",hAutoWanted);
+    uVar12 = hShiftThreshold();
+    number("Shift threshold RPM",uVar12);
+    iVar11 = 0;
+    if (limiter - 4000U < 0x6591) {
+      iVar11 = limiter + -200;
+    }
+    number("Redline threshold RPM",iVar11);
+    uVar12 = hBogThreshold();
+    number("Bog threshold RPM",uVar12);
+    output();
+    _lastSummary = UVar18;
+  }
+  if (idleMeasured != 0) {
+    return;
+  }
+  iVar11 = limiter >> 1;
+  if ((0x73a0 < limiter - 400U) && (iVar11 = currentMax >> 1, 0x73a0 < currentMax - 400U)) {
+    iVar11 = 0x1964;
+  }
+  if (((((param_1[3] != 0) || (param_1[0x22] != 0)) || ((float)param_1[0x24] < 0.0)) ||
+      ((DAT_2bc0e0e30 < (float)param_1[0x24] || ((float)param_1[5] < _DAT_2bc0e0e28)))) ||
+     ((DAT_2bc0e0e2c < (float)param_1[5] || ((iVar2 < 400 || (iVar11 < iVar2)))))) {
+    _idleLast = 0;
+    _idleStart = 0;
+    idleSum = 0;
+    idleCount = 0;
+    idleMax = 0;
+    idleMin = 0;
+    return;
+  }
+  UVar6 = UVar18;
+  iVar11 = iVar2;
+  iVar13 = iVar2;
+  if (idleCount != 0) {
+    if (UVar18 - _idleLast < 0x12d) {
+      UVar6 = _idleStart;
+      if (iVar2 < idleMin) {
+        idleMin = iVar2;
+        if (idleMax < iVar2) goto LAB_2bbfe042f;
+      }
+      else if (idleMax < iVar2) {
+        idleMax = iVar2;
+      }
+      iVar17 = 0x96;
+      if (0x5db < idleMin) {
+        iVar17 = idleMin / 10;
+      }
+      iVar11 = idleMax;
+      iVar13 = idleMin;
+      if (iVar17 < idleMax - idleMin) {
+        _idleLast = UVar18;
+        _idleStart = UVar18;
+        idleSum = (longlong)iVar2;
+        idleCount = 1;
+        idleMax = iVar2;
+        idleMin = iVar2;
+        return;
+      }
+    }
+    else {
+      idleCount = 0;
+      idleSum = 0;
+    }
+  }
+LAB_2bbfe042f:
+  idleMin = iVar13;
+  idleMax = iVar11;
+  _idleStart = UVar6;
+  idleSum = (longlong)iVar2 + idleSum;
+  idleCount = idleCount + 1;
+  if ((idleCount < 100) || (UVar18 - _idleStart < 0x76c)) {
+    _idleLast = UVar18;
+    return;
+  }
+  idleMeasured = 1;
+  uVar19 = (ulonglong)idleCount;
+  uiIdle = (undefined4)(idleSum / uVar19);
+  _idleLast = UVar18;
+  uiBog = hBogThreshold(uVar19,idleSum % uVar19);
+  stamp("IDLE RPM MEASURED (telemetry estimate)");
+  number("Stable idle min RPM",idleMin);
+  number("Stable idle mean RPM",
+         ((longlong)((int)(((uint)((ulonglong)(longlong)idleCount >> 0x1f) & 1) + idleCount) >> 1) +
+         idleSum) / (ulonglong)(longlong)idleCount & 0xffffffff);
+  number("Stable idle max RPM",idleMax);
+  uVar12 = hBogThreshold();
+  number("Automatic bog threshold RPM (0 = disabled)",uVar12);
+  number("Consecutive samples (50 Hz requested)",idleCount);
+  number("Observed duration ms",(int)UVar18 - _idleStart);
+LAB_2bbfe052f:
+  output();
+  return;
+}
+
+
+(exit 0)

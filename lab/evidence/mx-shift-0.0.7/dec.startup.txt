@@ -1,0 +1,449 @@
+$ for f in Startup EventInit Shutdown; do awk -v n="$f" '/^\/\/ ==== /{p=($3==n && $5>="2bbfd9990")} p' $W/dec.c; done
+// ==== Startup @ 2bbfdeee0
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+undefined8 Startup(void)
+
+{
+  undefined8 uVar1;
+  char cVar2;
+  DWORD DVar3;
+  uint uVar4;
+  UINT UVar5;
+  UINT UVar6;
+  ulonglong uVar7;
+  char *pcVar8;
+  undefined1 *puVar9;
+  char cVar10;
+  uint uVar11;
+  uint uVar12;
+  ulonglong uVar13;
+  char *pcVar14;
+  undefined8 *puVar15;
+  undefined8 local_68;
+  undefined8 uStack_60;
+  char *local_58;
+  undefined8 local_50 [2];
+  
+                    /* 0x7eee0  14  Startup */
+  if (started != 0) {
+    return 1;
+  }
+  started = 1;
+  _epoch = GetTickCount64();
+  DVar3 = GetTempPathA(0x400,&mainpath);
+  if (DVar3 - 1 < 0x3bf) {
+    addFile_constprop_0(&mainpath,"MXShiftPlus_0.0.7.log");
+    primary = CreateFileA(&mainpath,0x40000000,7,(LPSECURITY_ATTRIBUTES)0x0,2,0x80,(HANDLE)0x0);
+  }
+  else {
+    mainpath = '\0';
+  }
+  uVar4 = GetModuleFileNameA(self,&mirrorpath,0x400);
+  uVar11 = uVar4 - 1;
+  if (uVar11 < 0x3ff) {
+    pcVar8 = &mirrorpath + uVar11;
+    while( true ) {
+      uVar12 = uVar11;
+      if ((*pcVar8 == '\\') || (*pcVar8 == '/')) break;
+      pcVar8 = pcVar8 + -1;
+      if (uVar12 == 0) goto LAB_2bbfdefb8;
+      uVar11 = uVar12 - 1;
+      uVar4 = uVar12;
+    }
+    (&mirrorpath)[uVar4] = 0;
+    if (0x3be < uVar12) goto LAB_2bbfdefb8;
+    cat_constprop_0(&mirrorpath,"MXShiftPlus_0.0.7.log");
+    puVar9 = &mainpath;
+    pcVar8 = &mirrorpath;
+    cVar2 = mirrorpath;
+    cVar10 = mainpath;
+    if (mainpath != '\0') {
+      do {
+        pcVar14 = pcVar8;
+        if (*pcVar14 != cVar10) goto LAB_2bbfdf75b;
+        cVar10 = puVar9[1];
+        puVar9 = puVar9 + 1;
+        pcVar8 = pcVar14 + 1;
+      } while (cVar10 != '\0');
+      cVar2 = pcVar14[1];
+    }
+    if (cVar2 != '\0') {
+LAB_2bbfdf75b:
+      mirror = CreateFileA(&mirrorpath,0x40000000,7,(LPSECURITY_ATTRIBUTES)0x0,2,0x80,(HANDLE)0x0);
+    }
+  }
+  else {
+LAB_2bbfdefb8:
+    mirrorpath = '\0';
+  }
+  stamp("MX Shift+ 0.0.7 BENCHMARK");
+  field(&DAT_2bc0e02b6,"READ-ONLY TELEMETRY / MANUAL + LIVE AUTOMATIC HAPTICS");
+  field("TEMP log",&mainpath);
+  field("Plugin log mirror",&mirrorpath);
+  number("TEMP log opened",(longlong)primary - 1U < 0xfffffffffffffffe);
+  number("Plugin log opened",(longlong)mirror - 1U < 0xfffffffffffffffe);
+  field(&DAT_2bc0e0329,"MX Bikes data v8 / interface v9, 50 Hz requested");
+  output();
+  stamp("STARTUP callback reached");
+  DVar3 = GetModuleFileNameA(self,&settingsPath,0x400);
+  uVar4 = DVar3 - 1;
+  pcVar8 = &settingsPath + uVar4;
+  uVar7 = (ulonglong)DVar3;
+  uVar13 = (ulonglong)uVar4;
+  if (uVar4 < 0x3df) {
+    while( true ) {
+      if ((*pcVar8 == '\\') || (*pcVar8 == '/')) break;
+      pcVar8 = pcVar8 + -1;
+      if ((int)uVar13 == 0) goto LAB_2bbfdf0b8;
+      uVar7 = uVar13;
+      uVar13 = (ulonglong)((int)uVar13 - 1);
+    }
+    pcVar8 = "MXShiftPlus.ini";
+    cVar10 = 'M';
+    (&settingsPath)[uVar7] = 0;
+    do {
+      pcVar8 = pcVar8 + 1;
+      uVar13 = (ulonglong)((int)uVar7 + 1);
+      (&settingsPath)[uVar7] = cVar10;
+      cVar10 = *pcVar8;
+      uVar7 = uVar13;
+    } while (cVar10 != '\0');
+    (&settingsPath)[uVar13] = 0;
+    UVar5 = GetPrivateProfileIntA("MXShiftPlus","ShiftOffsetRPM",0x4b0,&settingsPath);
+    local_68 = (undefined *)CONCAT44(local_68._4_4_,UVar5);
+    UVar5 = GetPrivateProfileIntA("MXShiftPlus","ShiftIntensity",100,&settingsPath);
+    local_68 = (undefined *)CONCAT44(UVar5,(undefined4)local_68);
+    UVar5 = GetPrivateProfileIntA("MXShiftPlus","RedlineIntensity",0x37,&settingsPath);
+    uStack_60 = (char *)CONCAT44(uStack_60._4_4_,UVar5);
+    UVar5 = GetPrivateProfileIntA("MXShiftPlus","BogIntensity",0x23,&settingsPath);
+    uStack_60 = (char *)CONCAT44(UVar5,(undefined4)uStack_60);
+    UVar5 = GetPrivateProfileIntA("MXShiftPlus","AutomaticEnabled",1,&settingsPath);
+    local_58 = (char *)CONCAT44(local_58._4_4_,UVar5);
+    MXMenuApply_part_0(&local_68);
+  }
+  else {
+LAB_2bbfdf0b8:
+    settingsPath = '\0';
+  }
+  puVar15 = &local_68;
+  field("Settings path",&settingsPath);
+  number("Shift RPM offset",settings);
+  number("Shift intensity percent",DAT_2bc0d4204);
+  number("Redline intensity percent",DAT_2bc0d4208);
+  number("Bog intensity percent",DAT_2bc0d420c);
+  output();
+  local_58 = "xinput1_3.dll";
+  local_68 = PTR_s_xinput1_4_dll_2bc0e0e20;
+  uStack_60 = "xinput9_1_0.dll";
+  UVar5 = GetSystemDirectoryA(&systempath,0x400);
+  if (UVar5 - 1 < 0x3bf) {
+    do {
+      uVar1 = *puVar15;
+      (&systempath)[UVar5] = 0;
+      addFile_constprop_0(&systempath,uVar1);
+      xlib = LoadLibraryA(&systempath);
+      if (xlib != (HMODULE)0x0) {
+        xstate = GetProcAddress(xlib,"XInputGetState");
+        xcaps = GetProcAddress(xlib,"XInputGetCapabilities");
+        if (xstate != (FARPROC)0x0) {
+          xset = GetProcAddress(xlib,"XInputSetState");
+          field("XInput backend",uVar1);
+          goto LAB_2bbfdf21b;
+        }
+        FreeLibrary(xlib);
+        xlib = (HMODULE)0x0;
+        xcaps = (FARPROC)0x0;
+      }
+      puVar15 = puVar15 + 1;
+    } while (local_50 != puVar15);
+    stamp("XINPUT backend unavailable");
+  }
+  else {
+    stamp("XINPUT system directory unavailable");
+  }
+LAB_2bbfdf21b:
+  UVar5 = GetSystemDirectoryA(&systempath,0x400);
+  dsSelected = 0xffffffff;
+  dsReported = 0xfffffffe;
+  dsPath = 0;
+  dsSeq = 0;
+  uVar4 = 0;
+  if (settingsPath != '\0') {
+    UVar6 = GetPrivateProfileIntA("MXShiftPlus","DualSenseBluetooth",0,&settingsPath);
+    uVar4 = (uint)(UVar6 == 1);
+  }
+  dsBluetooth = uVar4;
+  if (0x3be < UVar5 - 1) goto LAB_2bbfdf37f;
+  addFile_constprop_0(&systempath,"hid.dll");
+  dsLib = LoadLibraryA(&systempath);
+  if (dsLib == (HMODULE)0x0) {
+LAB_2bbfdf341:
+    pcVar8 = "UNAVAILABLE";
+  }
+  else {
+    dsAttributes = GetProcAddress(dsLib,"HidD_GetAttributes");
+    dsPreparsed = GetProcAddress(dsLib,"HidD_GetPreparsedData");
+    dsFreePreparsed = GetProcAddress(dsLib,"HidD_FreePreparsedData");
+    dsCaps = GetProcAddress(dsLib,"HidP_GetCaps");
+    if ((((dsAttributes == (FARPROC)0x0) || (dsPreparsed == (FARPROC)0x0)) ||
+        (dsFreePreparsed == (FARPROC)0x0)) || (dsCaps == (FARPROC)0x0)) {
+      FreeLibrary(dsLib);
+      dsLib = (HMODULE)0x0;
+      goto LAB_2bbfdf341;
+    }
+    if (dsLib == (HMODULE)0x0) goto LAB_2bbfdf341;
+    pcVar8 = "AVAILABLE";
+  }
+  field("DualSense HID backend",pcVar8);
+  pcVar8 = "OPT-IN DISABLED (USB and XInput remain available)";
+  if (dsBluetooth != 0) {
+    pcVar8 = "ENABLED (may alter DirectInput reports)";
+  }
+  field("Native Bluetooth",pcVar8);
+  output();
+LAB_2bbfdf37f:
+  scanControllers(1);
+  hThread = (HANDLE)0x0;
+  hStatus = 0;
+  hQuit = 0;
+  hManualAllowed = 0;
+  hAutoAllowed = 0;
+  hCancel = 1;
+  hHeartbeat = 0;
+  hErrorUntil = 0;
+  hAutoWanted = 0;
+  hLastGear = 0;
+  hPrevRPM = 0;
+  hShiftArmed = 0;
+  hBogActive = 0;
+  hRedActive = 0;
+  hBogSince = 0;
+  _hBogStartRPM = 0;
+  hLastShift = 0;
+  hPendingShiftGear = 0;
+  hPendingShiftUntil = 0;
+  hLastMask = 0x1ff;
+  hProcess = GetCurrentProcessId();
+  if (((xstate == (FARPROC)0x0) || (xset == (FARPROC)0x0)) && (dsLib == (HMODULE)0x0)) {
+    stamp("HAPTIC OUTPUT UNAVAILABLE: no XInput or native HID backend");
+    output();
+  }
+  else {
+    hThread = CreateThread((LPSECURITY_ATTRIBUTES)0x0,0,hWorker,(LPVOID)0x0,0,(LPDWORD)0x0);
+    if ((longlong)hThread - 1U < 0xfffffffffffffffe) {
+      stamp("HAPTIC WORKER READY");
+      pcVar8 = "DISABLED";
+      if (DAT_2bc0d4210 != 0) {
+        pcVar8 = "ENABLED";
+      }
+      field("Automatic cues",pcVar8);
+      field("Test keys",
+            "CTRL+SHIFT+1 shift, +2 redline, +3 bog, +4 both max, +5 left max, +6 right max, +7 both single-write, +9 auto toggle, +0 cancel and disable auto"
+           );
+      field("Manual conditions",
+            "Game focused, on track, neutral, stationary, throttle closed, engine running");
+      output();
+    }
+    else {
+      hThread = (HANDLE)0x0;
+      stamp("HAPTIC OUTPUT UNAVAILABLE: thread creation failed");
+      output();
+    }
+  }
+  _lastSummary = GetTickCount64();
+  return 1;
+}
+
+
+// ==== EventInit @ 2bbfdf810
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+void EventInit(longlong param_1,int param_2)
+
+{
+  byte bVar1;
+  undefined4 uVar2;
+  undefined1 *puVar3;
+  int iVar5;
+  longlong lVar6;
+  undefined1 *puVar7;
+  undefined1 *puVar4;
+  
+                    /* 0x7f810  4  EventInit */
+  if (started == 0) {
+    return;
+  }
+  hDisarm();
+  if (active != 0) {
+    report_part_0("Previous bike event replaced");
+  }
+  idleMeasured = 0;
+  badTelemetry = 0;
+  peak = 0;
+  telemetrySeen = 0;
+  paused = 0;
+  run = 0;
+  active = 0;
+  uiActive = 0;
+  idleMin = 0;
+  idleMax = 0;
+  idleCount = 0;
+  idleSum = 0;
+  _idleStart = 0;
+  _idleLast = 0;
+  shiftPoint = 0;
+  limiter = 0;
+  currentGears = 0;
+  currentMax = 0;
+  if ((param_1 == 0) || (param_2 < 0x13c)) {
+    stamp("EVENT INIT rejected: missing or short data");
+    number("Bytes",param_2);
+    output();
+    return;
+  }
+  lVar6 = 0;
+  active = 1;
+  uiActive = 1;
+  eventNo = eventNo + 1;
+  do {
+    bVar1 = *(byte *)(param_1 + 100 + lVar6);
+    if (bVar1 == 0) break;
+    if (bVar1 < 0x20) {
+      bVar1 = 0x3f;
+    }
+    (&bikeID)[lVar6] = bVar1;
+    lVar6 = lVar6 + 1;
+  } while (lVar6 != 100);
+  (&bikeID)[lVar6] = 0;
+  lVar6 = 0;
+  do {
+    bVar1 = *(byte *)(param_1 + 200 + lVar6);
+    if (bVar1 == 0) break;
+    if (bVar1 < 0x20) {
+      bVar1 = 0x3f;
+    }
+    (&bikeName)[lVar6] = bVar1;
+    lVar6 = lVar6 + 1;
+  } while (lVar6 != 100);
+  (&bikeName)[lVar6] = 0;
+  currentMax = *(int *)(param_1 + 0x130);
+  currentGears = *(undefined4 *)(param_1 + 300);
+  limiter = *(int *)(param_1 + 0x134);
+  shiftPoint = *(uint *)(param_1 + 0x138);
+  puVar4 = &bikeName;
+  puVar7 = &uiBike;
+  do {
+    puVar3 = puVar4 + 1;
+    *puVar7 = *puVar4;
+    puVar4 = puVar3;
+    puVar7 = puVar7 + 1;
+  } while (puVar3 != &DAT_2bc0f9285);
+  uiGears = currentGears;
+  uiLimiter = limiter;
+  if (shiftPoint - 3000 < 0x6979) {
+    uiBaseShift = shiftPoint;
+    if ((26000 < limiter - 4000U) || ((int)shiftPoint < limiter + -100)) goto LAB_2bbfdfa80;
+  }
+  else {
+    uiBaseShift = 0;
+    if (26000 < limiter - 4000U) goto LAB_2bbfdfa80;
+  }
+  uiBaseShift = (uint)(limiter * 0x58) / 100;
+LAB_2bbfdfa80:
+  uiIdle = 0;
+  uiBog = 0;
+  uiRpm = 0;
+  uiGear = 0;
+  stamp("BIKE DETECTED");
+  number("Event",eventNo);
+  field("Bike name",&bikeName);
+  field("Bike ID",&bikeID);
+  number("Event struct bytes",param_2);
+  number("Number of gears",*(undefined4 *)(param_1 + 300));
+  number("SDK max RPM",currentMax);
+  number("SDK limiter RPM (raw)",limiter);
+  number("SDK recommended shift RPM (raw)",shiftPoint);
+  if (limiter - 400U < 0x73a1) {
+    number("Redline candidate (SDK limiter)");
+  }
+  else if (currentMax - 400U < 0x73a1) {
+    field("Redline",
+          "UNKNOWN - limiter not supplied; maximum RPM metadata is not a confirmed limiter");
+    number("Unconfirmed max RPM reference",currentMax);
+  }
+  else {
+    field("Redline","UNKNOWN - no valid SDK RPM");
+  }
+  field("Idle RPM","PENDING - stop in neutral and leave throttle closed for 3-5 seconds");
+  uVar2 = hShiftThreshold();
+  number("Automatic shift threshold RPM",uVar2);
+  iVar5 = 0;
+  if (limiter - 4000U < 0x6591) {
+    iVar5 = limiter + -200;
+  }
+  number("Automatic redline threshold RPM (0 = disabled)",iVar5);
+  scanControllers(1);
+  _lastSummary = GetTickCount64();
+  output();
+  return;
+}
+
+
+// ==== Shutdown @ 2bbfdff90
+
+void Shutdown(void)
+
+{
+                    /* 0x7ff90  13  Shutdown */
+  if (started == 0) {
+    return;
+  }
+  hDisarm();
+  hQuit = 1;
+  if ((longlong)hThread - 1U < 0xfffffffffffffffe) {
+    WaitForSingleObject(hThread,0xffffffff);
+    CloseHandle(hThread);
+    hThread = (HANDLE)0x0;
+  }
+  hDrain();
+  MXMenuShutdown();
+  if (active != 0) {
+    report_part_0("SHUTDOWN bike summary");
+  }
+  stamp("SHUTDOWN");
+  output();
+  if ((longlong)primary - 1U < 0xfffffffffffffffe) {
+    CloseHandle(primary);
+  }
+  if ((longlong)mirror - 1U < 0xfffffffffffffffe) {
+    CloseHandle(mirror);
+  }
+  mirror = (HANDLE)0xffffffffffffffff;
+  primary = (HANDLE)0xffffffffffffffff;
+  if (dsLib != (HMODULE)0x0) {
+    FreeLibrary(dsLib);
+  }
+  dsLib = (HMODULE)0x0;
+  dsAttributes = 0;
+  dsPreparsed = 0;
+  dsFreePreparsed = 0;
+  dsCaps = 0;
+  dsSelected = 0xffffffff;
+  dsReported = 0xfffffffe;
+  dsPath = 0;
+  if (xlib != (HMODULE)0x0) {
+    FreeLibrary(xlib);
+  }
+  xlib = (HMODULE)0x0;
+  xstate = 0;
+  xcaps = 0;
+  xset = 0;
+  started = 0;
+  return;
+}
+
+
+(exit 0)

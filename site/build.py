@@ -14,8 +14,10 @@ from cards import GAMESPY, RULESCOMMIT
 from badges import BADGES, NEWEST, PENDING, badge_json, btitle, ntitle, ptitle
 from feed import SITEURL
 CARDS=[  # (card file, tool in registry/tools.json), alphabetical
+    ('ak-bikes-wheel-fix-1.0.yaml', 'ak-bikes-wheel-fix'),
     ('akit-studio-1.7.0.yaml', 'akit-studio'),
     ('akit-studio-pro-1.1.6.yaml', 'akit-studio-pro'),
+    ('autowheeliemod-2026-12-21.yaml', 'autowheeliemod'),
     ('axtron-0.3.0.yaml', 'axtron'),
     ('axtron-0.3.1.yaml', 'axtron'),
     ('coremx-1.0.65.yaml', 'coremx'),
@@ -53,6 +55,7 @@ CARDS=[  # (card file, tool in registry/tools.json), alphabetical
     ('maxhud-2.2.7.yaml', 'maxhud'),
     ('maxtm-2.7.yaml', 'maxtm'),
     ('mods-cleaner-1.0.0.0.yaml', 'mods-cleaner'),
+    ('motodash-0.15-beta.yaml', 'motodash'),
     ('mx-bike-mod-manager-1.0.0.yaml', 'mx-bike-mod-manager'),
     ('mx-ctrl-2026-06-04.yaml', 'mx-ctrl'),
     ('mx-dirt-mod-1.7.1.yaml', 'mx-dirt-mod'),
@@ -65,6 +68,7 @@ CARDS=[  # (card file, tool in registry/tools.json), alphabetical
     ('mx-setup-lab-7.2.yaml', 'mx-setup-lab'),
     ('mx-setup-lab-8.3.yaml', 'mx-setup-lab'),
     ('mx-setup-lab-8.4.yaml', 'mx-setup-lab'),
+    ('mx-shift-0.0.7.yaml', 'mx-shift'),
     ('mxb-app-0.20.18.yaml', 'mxb-app'),
     ('mxb-app-0.20.35.yaml', 'mxb-app'),
     ('mxb-coach-0.1.27.yaml', 'mxb-coach'),
@@ -80,6 +84,7 @@ CARDS=[  # (card file, tool in registry/tools.json), alphabetical
     ('mxb-engine-tyre-damage-3.0-rc4.yaml', 'mxb-engine-tyre-damage'),
     ('mxb-engine-tyre-damage-3.0-rc5.yaml', 'mxb-engine-tyre-damage'),
     ('mxb-engine-tyre-damage-3.1-beta-2.yaml', 'mxb-engine-tyre-damage'),
+    ('mxb-engine-tyre-damage-3.1-beta-2-2026-12-22.yaml', 'mxb-engine-tyre-damage'),
     ('mxb-exhaust-tuner-1.5.yaml', 'mxb-exhaust-tuner'),
     ('mxb-exhaust-tuner-1.6.yaml', 'mxb-exhaust-tuner'),
     ('mxb-fps-booster-v1.yaml', 'mxb-fps-booster'),
@@ -119,6 +124,8 @@ CARDS=[  # (card file, tool in registry/tools.json), alphabetical
     ('projectgpb2-v2.yaml', 'projectgpb2'),
     ('rider-pov-plus-2.4.0.yaml', 'rider-pov-plus'),
     ('rider-pov-plus-2.5.0.yaml', 'rider-pov-plus'),
+    ('rotating-loading-screens-2026-06-09.yaml', 'rotating-loading-screens'),
+    ('rutlight-1.yaml', 'rutlight'),
     ('setup-duper-0.1.8674.29660.yaml', 'setup-duper'),
     ('studio-bw-skin-packer-1.0.yaml', 'studio-bw-skin-packer'),
     ('suspension-tuner-1.4.1.yaml', 'suspension-tuner'),

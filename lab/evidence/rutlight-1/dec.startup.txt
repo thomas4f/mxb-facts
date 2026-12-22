@@ -1,0 +1,134 @@
+$ for f in Startup FUN_180008590 Shutdown FUN_180007dd0; do awk -v n="$f" '/^\/\/ ==== /{p=($3==n)} p' $W/dec.c; done
+// ==== Startup @ 1800010a0
+
+undefined8 Startup(void)
+
+{
+  bool bVar1;
+  char *pcVar2;
+  undefined8 *puVar3;
+  HMODULE *phModule;
+  undefined8 in_R9;
+  HMODULE local_res10 [3];
+  
+                    /* 0x10a0  7  Startup */
+  local_res10[0] = (HMODULE)0x0;
+  phModule = local_res10;
+  puVar3 = &DAT_18004f168;
+  GetModuleHandleExW(5,(LPCWSTR)&DAT_18004f168,phModule);
+  FUN_1800108e0(DAT_18004f168);
+  pcVar2 = "my_graphics_mod starting";
+  FUN_180010e80(0x1800384f0,puVar3,phModule,in_R9);
+  bVar1 = FUN_180008590(pcVar2,puVar3,phModule,in_R9);
+  if (!bVar1) {
+    FUN_180010e80(0x180038510,puVar3,phModule,in_R9);
+  }
+  return 3;
+}
+
+
+// ==== FUN_180008590 @ 180008590
+
+bool FUN_180008590(undefined8 param_1,undefined8 param_2,undefined8 *param_3,undefined8 param_4)
+
+{
+  longlong lVar1;
+  int iVar2;
+  HMODULE hModule;
+  FARPROC pFVar3;
+  FARPROC pFVar4;
+  undefined8 uVar5;
+  INT_PTR IVar6;
+  char *pcVar7;
+  undefined *puVar8;
+  
+  if (DAT_18004f188 != '\0') {
+    iVar2 = FUN_18001a2a0(0);
+    return iVar2 == 0;
+  }
+  hModule = LoadLibraryW(L"opengl32.dll");
+  if (hModule == (HMODULE)0x0) {
+    FUN_180010e80(0x180038ec8,param_2,param_3,param_4);
+    return false;
+  }
+  DAT_18004f380 = hModule;
+  DAT_18004f350 = GetProcAddress(hModule,"wglGetProcAddress");
+  DAT_18004f358 = GetProcAddress(hModule,"wglGetCurrentContext");
+  DAT_18004f360 = GetProcAddress(hModule,"glGetIntegerv");
+  DAT_18004f368 = GetProcAddress(hModule,"glGetString");
+  DAT_18004f370 = GetProcAddress(hModule,"glGetError");
+  pFVar3 = GetProcAddress(hModule,"wglMakeCurrent");
+  pcVar7 = "wglSwapBuffers";
+  pFVar4 = GetProcAddress(hModule,"wglSwapBuffers");
+  if ((((DAT_18004f350 != (FARPROC)0x0) && (DAT_18004f358 != (FARPROC)0x0)) &&
+      (DAT_18004f360 != (FARPROC)0x0)) &&
+     (((DAT_18004f368 != (FARPROC)0x0 && (DAT_18004f370 != (FARPROC)0x0)) &&
+      ((pFVar3 != (FARPROC)0x0 && (pFVar4 != (FARPROC)0x0)))))) {
+    uVar5 = FUN_18001a2b0();
+    iVar2 = (int)uVar5;
+    if (iVar2 == 0) {
+      param_3 = &DAT_18004f340;
+      iVar2 = FUN_18001a040((undefined8 *)pFVar3,FUN_180008200,&DAT_18004f340);
+      if (iVar2 == 0) {
+        param_3 = &DAT_18004f348;
+        iVar2 = FUN_18001a040((undefined8 *)pFVar4,FUN_1800082d0,&DAT_18004f348);
+        if (iVar2 == 0) {
+          iVar2 = FUN_18001a2a0(0);
+          if (iVar2 == 0) {
+            DAT_18004f188 = '\x01';
+            IVar6 = (*DAT_18004f358)();
+            puVar8 = &DAT_180038f90;
+            if (IVar6 != 0) {
+              puVar8 = &DAT_180038f8c;
+            }
+            FUN_180010e80(0x180038f98,puVar8,param_3,param_4);
+            if (IVar6 != 0) {
+              lVar1 = *(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8)
+              ;
+              *(undefined1 *)(lVar1 + 4) = 1;
+              AcquireSRWLockExclusive((PSRWLOCK)&DAT_18004f180);
+              FUN_18000e160("Startup");
+              ReleaseSRWLockExclusive((PSRWLOCK)&DAT_18004f180);
+              *(undefined1 *)(lVar1 + 4) = 0;
+            }
+            return true;
+          }
+        }
+      }
+    }
+    pcVar7 = FUN_18001a4f0(iVar2);
+    FUN_180010e80(0x180038f80,pcVar7,param_3,param_4);
+    FUN_18001a5d0();
+    return false;
+  }
+  FUN_180010e80(0x180038f50,pcVar7,param_3,param_4);
+  return false;
+}
+
+
+// ==== Shutdown @ 180001070
+
+void Shutdown(undefined8 param_1,undefined8 param_2,undefined8 param_3,undefined8 param_4)
+
+{
+                    /* 0x1070  4  Shutdown */
+  FUN_180007dd0();
+  FUN_180010e80(0x180038540,param_2,param_3,param_4);
+  return;
+}
+
+
+// ==== FUN_180007dd0 @ 180007dd0
+
+void FUN_180007dd0(void)
+
+{
+  if (DAT_18004f188 != '\0') {
+    FUN_18001a290(0);
+    return;
+  }
+  return;
+}
+
+
+(exit 0)

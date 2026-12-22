@@ -1,0 +1,202 @@
+$ for f in EventInit RaceAddEntry RaceEvent RaceRemoveEntry RunInit; do awk -v n="$f" '/^\/\/ ==== /{p=($3==n)} p' $W/dec.c; done
+// ==== EventInit @ 18000bb50
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+void EventInit(char *param_1)
+
+{
+                    /* 0xbb50  4  EventInit */
+  if (param_1 != (char *)0x0) {
+    if (0 < *(int *)(param_1 + 0x130)) {
+      DAT_180046000 = *(int *)(param_1 + 0x130);
+    }
+    DAT_180047114 = *(undefined4 *)(param_1 + 0x148);
+    DAT_1800b2760 = *(undefined4 *)(param_1 + 0x14c);
+    DAT_1800b2764 = *(undefined4 *)(param_1 + 0x150);
+    DAT_1800b07f4 = 0;
+    DAT_1800b2748 = 0;
+    strncpy(&DAT_180047120,param_1,99);
+    DAT_18004718c = 0;
+    _DAT_1800471f8 = 0;
+    _DAT_180047210 = 0;
+    _DAT_1800471e8 = 0;
+    _DAT_1800471f0 = 0;
+    _DAT_180047228 = 0;
+    _DAT_180047200 = 0;
+    _DAT_180047208 = 0;
+    DAT_180047190 = 0;
+    _DAT_180047218 = 0;
+    _DAT_180047220 = 0;
+    DAT_180047194 = 0;
+  }
+  return;
+}
+
+
+// ==== RaceAddEntry @ 180010840
+
+void RaceAddEntry(int *param_1)
+
+{
+  int *piVar1;
+  int iVar2;
+  bool bVar3;
+  
+                    /* 0x10840  8  RaceAddEntry */
+  if (param_1 == (int *)0x0) {
+    return;
+  }
+  if (0 < DAT_180048da0) {
+    piVar1 = (int *)0x0;
+    iVar2 = 0;
+    if (0 < DAT_180048da0) {
+      do {
+        if ((&DAT_1800472a0)[(longlong)iVar2 * 0x1b] == *param_1) {
+          piVar1 = &DAT_1800472a0 + (longlong)iVar2 * 0x1b;
+        }
+        iVar2 = iVar2 + 1;
+      } while (iVar2 < DAT_180048da0);
+      if (piVar1 != (int *)0x0) goto LAB_1800108b2;
+    }
+  }
+  if (0x3f < DAT_180048da0) {
+    return;
+  }
+  piVar1 = &DAT_1800472a0 + (longlong)DAT_180048da0 * 0x1b;
+  DAT_180048da0 = DAT_180048da0 + 1;
+LAB_1800108b2:
+  *piVar1 = *param_1;
+  strncpy((char *)(piVar1 + 1),(char *)(param_1 + 1),99);
+  *(undefined1 *)((longlong)piVar1 + 0x67) = 0;
+  bVar3 = DAT_180047120 != '\0';
+  piVar1[0x1a] = (uint)(param_1[0x65] == 0);
+  if ((bVar3) && (iVar2 = strcmp((char *)(param_1 + 1),&DAT_180047120), iVar2 == 0)) {
+    DAT_18004601c = *param_1;
+  }
+  return;
+}
+
+
+// ==== RaceEvent @ 180010aa0
+
+void RaceEvent(undefined4 *param_1)
+
+{
+                    /* 0x10aa0  11  RaceEvent */
+  DAT_180048da0 = 0;
+  DAT_180048da4 = 0;
+  DAT_18004601c = 0xffffffff;
+  DAT_18004e250 = 0;
+  if (param_1 != (undefined4 *)0x0) {
+    DAT_1800496c8 = *param_1;
+  }
+  return;
+}
+
+
+// ==== RaceRemoveEntry @ 180010ae0
+
+void RaceRemoveEntry(int *param_1)
+
+{
+  undefined8 uVar1;
+  int iVar2;
+  longlong lVar3;
+  longlong lVar4;
+  
+                    /* 0x10ae0  12  RaceRemoveEntry */
+  if (param_1 != (int *)0x0) {
+    iVar2 = 0;
+    if (0 < DAT_180048da0) {
+      while( true ) {
+        lVar4 = (longlong)iVar2 * 0x6c;
+        if ((&DAT_1800472a0)[(longlong)iVar2 * 0x1b] == *param_1) break;
+        iVar2 = iVar2 + 1;
+        if (DAT_180048da0 <= iVar2) {
+          return;
+        }
+      }
+      DAT_180048da0 = DAT_180048da0 + -1;
+      lVar3 = (longlong)DAT_180048da0 * 0x6c;
+      uVar1 = *(undefined8 *)(lVar3 + 0x1800472a8);
+      *(undefined8 *)(&DAT_1800472a0 + (longlong)iVar2 * 0x1b) =
+           *(undefined8 *)(&DAT_1800472a0 + (longlong)DAT_180048da0 * 0x1b);
+      *(undefined8 *)(lVar4 + 0x1800472a8) = uVar1;
+      uVar1 = *(undefined8 *)(lVar3 + 0x1800472b8);
+      *(undefined8 *)(&DAT_1800472b0 + lVar4) = *(undefined8 *)(&DAT_1800472b0 + lVar3);
+      *(undefined8 *)(lVar4 + 0x1800472b8) = uVar1;
+      uVar1 = *(undefined8 *)(lVar3 + 0x1800472c8);
+      *(undefined8 *)(&DAT_1800472c0 + lVar4) = *(undefined8 *)(&DAT_1800472c0 + lVar3);
+      *(undefined8 *)(lVar4 + 0x1800472c8) = uVar1;
+      uVar1 = *(undefined8 *)(lVar3 + 0x1800472d8);
+      *(undefined8 *)(&DAT_1800472d0 + lVar4) = *(undefined8 *)(&DAT_1800472d0 + lVar3);
+      *(undefined8 *)(lVar4 + 0x1800472d8) = uVar1;
+      uVar1 = *(undefined8 *)(lVar3 + 0x1800472e8);
+      *(undefined8 *)(&DAT_1800472e0 + lVar4) = *(undefined8 *)(&DAT_1800472e0 + lVar3);
+      *(undefined8 *)(lVar4 + 0x1800472e8) = uVar1;
+      uVar1 = *(undefined8 *)(lVar3 + 0x1800472f8);
+      *(undefined8 *)(&DAT_1800472f0 + lVar4) = *(undefined8 *)(&DAT_1800472f0 + lVar3);
+      *(undefined8 *)(lVar4 + 0x1800472f8) = uVar1;
+      uVar1 = *(undefined8 *)(lVar3 + 0x180047304);
+      *(undefined8 *)(&DAT_1800472fc + lVar4) = *(undefined8 *)(&DAT_1800472fc + lVar3);
+      *(undefined8 *)(lVar4 + 0x180047304) = uVar1;
+    }
+  }
+  return;
+}
+
+
+// ==== RunInit @ 180010de0
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+void RunInit(void)
+
+{
+  undefined8 *puVar1;
+  undefined8 *puVar2;
+  longlong lVar3;
+  
+                    /* 0x10de0  17  RunInit */
+  DAT_180046534 = DAT_180046534 + 1;
+  DAT_1800470f0 = 1;
+  FUN_18000e9f0();
+  DAT_180046008 = 0xbf800000;
+  DAT_180046004 = 0xbf800000;
+  lVar3 = 0x3e;
+  DAT_1800b2748 = 0;
+  _DAT_1800b2758 = 0;
+  puVar1 = &DAT_1800b17a0;
+  do {
+    puVar2 = puVar1;
+    *puVar2 = 0xbf800000bf800000;
+    puVar2[1] = 0xbf800000bf800000;
+    puVar2[2] = 0xbf800000bf800000;
+    puVar2[3] = 0xbf800000bf800000;
+    puVar2[4] = 0xbf800000bf800000;
+    puVar2[5] = 0xbf800000bf800000;
+    puVar2[6] = 0xbf800000bf800000;
+    puVar2[7] = 0xbf800000bf800000;
+    lVar3 = lVar3 + -1;
+    puVar1 = puVar2 + 8;
+  } while (lVar3 != 0);
+  puVar2[8] = 0xbf800000bf800000;
+  puVar2[9] = 0xbf800000bf800000;
+  puVar2[10] = 0xbf800000bf800000;
+  puVar2[0xb] = 0xbf800000bf800000;
+  _DAT_1800471b0 = 0;
+  _DAT_1800471c8 = 0;
+  _DAT_1800471e0 = 0;
+  _DAT_18004600c = 0xc2c80000;
+  _DAT_1800471a0 = 0;
+  _DAT_1800471a8 = 0;
+  _DAT_1800471b8 = 0;
+  _DAT_1800471c0 = 0;
+  _DAT_1800471d0 = 0;
+  _DAT_1800471d8 = 0;
+  return;
+}
+
+
+(exit 0)

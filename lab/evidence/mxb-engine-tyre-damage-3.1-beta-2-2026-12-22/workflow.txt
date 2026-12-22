@@ -1,0 +1,147 @@
+$ cat -n $SRC/.github/workflows/release.yml
+     1	name: build
+     2	
+     3	on:
+     4	  push:
+     5	    branches: [main]
+     6	    tags: ['v*']
+     7	  release:
+     8	    types: [published]
+     9	  pull_request:
+    10	
+    11	permissions:
+    12	  contents: read
+    13	
+    14	jobs:
+    15	  build:
+    16	    runs-on: ubuntu-24.04
+    17	    outputs:
+    18	      version: ${{ steps.v.outputs.version }}
+    19	    steps:
+    20	      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+    21	
+    22	      - name: Install the compilers
+    23	        run: |
+    24	          sudo apt-get update
+    25	          # Exact compiler versions: the same versions give byte-identical plugins.
+    26	          sudo apt-get install -y --no-install-recommends cmake g++ python3 \
+    27	            g++-mingw-w64-x86-64-posix=13.2.0-6ubuntu1+26.1 \
+    28	            gcc-mingw-w64-x86-64-posix=13.2.0-6ubuntu1+26.1 \
+    29	            gcc-mingw-w64-x86-64-posix-runtime=13.2.0-6ubuntu1+26.1 \
+    30	            gcc-mingw-w64-base=13.2.0-6ubuntu1+26.1 \
+    31	            binutils-mingw-w64-x86-64=2.41.90.20240122-1ubuntu1+11.4 \
+    32	            mingw-w64-x86-64-dev=11.0.1-3build1 mingw-w64-common=11.0.1-3build1
+    33	          x86_64-w64-mingw32-g++-posix --version | head -1
+    34	          dpkg -l | grep mingw-w64 | awk '{print $2, $3}'
+    35	
+    36	      - name: Version
+    37	        id: v
+    38	        run: |
+    39	          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+    40	            V="${GITHUB_REF_NAME#v}"; V="${V//-rc/ RC}"; V="${V//-/ }"
+    41	          else
+    42	            V="dev"
+    43	          fi
+    44	          echo "version=$V" >> "$GITHUB_OUTPUT"
+    45	
+    46	      - name: Translations, tests, plugins, zip
+    47	        run: scripts/compiler.sh "${{ steps.v.outputs.version }}"
+    48	
+    49	      - name: Hashes
+    50	        run: |
+    51	          cd build-win && sha256sum mxb_engine_damage.dlo mxb_engine_damage.dli | tee ../dist/plugins.sha256
+    52	          cd ../dist && sha256sum *.zip | tee -a plugins.sha256
+    53	
+    54	      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+    55	        with:
+    56	          name: mxb-engine-tyre-damage
+    57	          path: |
+    58	            dist/*.zip
+    59	            dist/plugins.sha256
+    60	            build-win/mxb_engine_damage.dlo
+    61	            build-win/mxb_engine_damage.dli
+    62	
+    63	  # Runs the real INSTALL.bat / UNINSTALL.bat on Windows against a fake MX Bikes folder.
+    64	  installer:
+    65	    needs: build
+    66	    runs-on: windows-2025
+    67	    permissions:
+    68	      contents: read
+    69	      actions: read
+    70	    steps:
+    71	      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+    72	      - name: Get the package built above
+    73	        env:
+    74	          GH_TOKEN: ${{ github.token }}
+    75	        shell: pwsh
+    76	        run: |
+    77	          gh run download ${{ github.run_id }} -n mxb-engine-tyre-damage -D artefact
+    78	          $zip = Get-ChildItem artefact -Recurse -Filter 'MXB_Race_Team_*.zip' | Select-Object -First 1
+    79	          Expand-Archive $zip.FullName -DestinationPath paquet_test
+    80	          $rider = Get-ChildItem artefact -Recurse -Filter 'MXB_Rider_Fatigue_*.zip' | Select-Object -First 1
+    81	          Expand-Archive $rider.FullName -DestinationPath rider_test
+    82	          $garage = Get-ChildItem artefact -Recurse -Filter 'MXB_Garage_Info_*.zip' | Select-Object -First 1
+    83	          Expand-Archive $garage.FullName -DestinationPath garage_test
+    84	          $visual = Get-ChildItem artefact -Recurse -Filter 'MXB_Visual_Damage_*.zip' | Select-Object -First 1
+    85	          Expand-Archive $visual.FullName -DestinationPath visual_test
+    86	      - name: INSTALL.bat and UNINSTALL.bat
+    87	        shell: pwsh
+    88	        run: |
+    89	          $dir = (Get-ChildItem paquet_test -Directory | Select-Object -First 1).FullName
+    90	          powershell -NoProfile -ExecutionPolicy Bypass -File tests\installateur\test_installateur.ps1 $dir
+    91	      - name: MXB Rider Fatigue (test mod) INSTALL.bat and UNINSTALL.bat
+    92	        shell: pwsh
+    93	        run: |
+    94	          $dir = (Get-ChildItem rider_test -Directory | Select-Object -First 1).FullName
+    95	          powershell -NoProfile -ExecutionPolicy Bypass -File tests\installateur\test_rider.ps1 $dir
+    96	      - name: MXB Garage Info (test mod) INSTALL.bat and UNINSTALL.bat
+    97	        shell: pwsh
+    98	        run: |
+    99	          $dir = (Get-ChildItem garage_test -Directory | Select-Object -First 1).FullName
+   100	          powershell -NoProfile -ExecutionPolicy Bypass -File tests\installateur\test_garage.ps1 $dir
+   101	      - name: MXB Visual Damage (test mod) INSTALL.bat and UNINSTALL.bat
+   102	        shell: pwsh
+   103	        run: |
+   104	          $dir = (Get-ChildItem visual_test -Directory | Select-Object -First 1).FullName
+   105	          powershell -NoProfile -ExecutionPolicy Bypass -File tests\installateur\test_visual.ps1 $dir
+   106	
+   107	  release:
+   108	    if: startsWith(github.ref, 'refs/tags/v')
+   109	    needs: [build, installer]
+   110	    runs-on: ubuntu-24.04
+   111	    permissions:
+   112	      contents: write        # create the GitHub release
+   113	      id-token: write        # build provenance attestation
+   114	      attestations: write
+   115	      actions: read
+   116	    steps:
+   117	      - name: Get the files built above
+   118	        env:
+   119	          GH_TOKEN: ${{ github.token }}
+   120	        run: |
+   121	          gh run download ${{ github.run_id }} -R "$GITHUB_REPOSITORY" -n mxb-engine-tyre-damage -D .
+   122	          find . -type f | sort
+   123	          sha256sum -c dist/plugins.sha256 --ignore-missing || (cd build-win && sha256sum mxb_engine_damage.dlo mxb_engine_damage.dli)
+   124	
+   125	      - name: Build provenance attestation
+   126	        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
+   127	        with:
+   128	          subject-path: |
+   129	            dist/*.zip
+   130	            build-win/mxb_engine_damage.dlo
+   131	            build-win/mxb_engine_damage.dli
+   132	
+   133	      - name: GitHub release
+   134	        env:
+   135	          GH_TOKEN: ${{ github.token }}
+   136	          VERSION: ${{ needs.build.outputs.version }}
+   137	        run: |
+   138	          if gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+   139	            gh release upload "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" dist/*.zip dist/plugins.sha256 --clobber
+   140	            exit 0
+   141	          fi
+   142	          gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" dist/*.zip dist/plugins.sha256 \
+   143	            --title "MXB Race Team $VERSION" \
+   144	            --notes "Built by GitHub Actions from tag $GITHUB_REF_NAME (commit $GITHUB_SHA), installer tested on Windows. SHA-256 in plugins.sha256. Verify: gh attestation verify <file> --repo $GITHUB_REPOSITORY" \
+   145	            ${{ contains(github.ref_name, 'rc') && '--prerelease' || '' }}
+(exit 0)

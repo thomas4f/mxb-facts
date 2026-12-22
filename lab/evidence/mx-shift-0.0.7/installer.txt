@@ -1,0 +1,86 @@
+$ for f in *.cmd; do echo "==== $f"; tr -d '\r' < "$f"; done
+==== Install-MXShiftPlus.cmd
+@echo off
+setlocal EnableExtensions DisableDelayedExpansion
+title MX Shift+ 0.0.7 Customer Installer
+if not exist "%~dp0plugins\MXShiftPlus64.dlo" goto missing
+if not exist "%~dp0plugins\MXShiftPlus.ini" goto missing
+tasklist /FI "IMAGENAME eq mxbikes.exe" /NH 2>nul | findstr /I /B /C:"mxbikes.exe" >nul
+if not errorlevel 1 goto busy
+set "root=%~1"
+set "backup="
+set "newInstall="
+if /I "%~nx1"=="mxbikes.exe" set "root=%~dp1"
+if not defined root if exist "%ProgramFiles(x86)%\Steam\steamapps\common\MX Bikes\mxbikes.exe" set "root=%ProgramFiles(x86)%\Steam\steamapps\common\MX Bikes"
+if not defined root if exist "%ProgramFiles%\Steam\steamapps\common\MX Bikes\mxbikes.exe" set "root=%ProgramFiles%\Steam\steamapps\common\MX Bikes"
+if not defined root if exist "C:\Games\steamapps\common\MX Bikes\mxbikes.exe" set "root=C:\Games\steamapps\common\MX Bikes"
+if not defined root set /p "root=Paste your MX Bikes install folder from Steam - Manage - Browse local files: "
+if not defined root goto fail
+set "root=%root:"=%"
+for %%G in ("%root%") do set "root=%%~fG"
+if not exist "%root%\mxbikes.exe" goto fail
+set "dst=%root%\plugins"
+echo Target: "%dst%"
+choice /M "Install MX Shift+ 0.0.7 (backs up earlier version)"
+if errorlevel 2 exit /b 0
+if not exist "%dst%\" mkdir "%dst%"
+if not exist "%dst%\" goto fail
+if not exist "%dst%\MXShiftPlus64.dlo" set "newInstall=1"
+if defined newInstall goto install
+fc.exe /B "%~dp0plugins\MXShiftPlus64.dlo" "%dst%\MXShiftPlus64.dlo" >nul
+if not errorlevel 1 goto success
+set "backup=%root%\MXShiftPlus-backup-%RANDOM%-%RANDOM%"
+if exist "%backup%" goto fail
+mkdir "%backup%" || goto fail
+copy /B /Y "%dst%\MXShiftPlus64.dlo" "%backup%\MXShiftPlus64.dlo" >nul || goto fail
+fc.exe /B "%dst%\MXShiftPlus64.dlo" "%backup%\MXShiftPlus64.dlo" >nul || goto fail
+echo Previous plugin backed up to "%backup%"
+:install
+copy /B /Y "%~dp0plugins\MXShiftPlus64.dlo" "%dst%\MXShiftPlus64.dlo" >nul || goto restore
+fc.exe /B "%~dp0plugins\MXShiftPlus64.dlo" "%dst%\MXShiftPlus64.dlo" >nul || goto restore
+:success
+if not exist "%dst%\MXShiftPlus.ini" (
+ copy /B /Y "%~dp0plugins\MXShiftPlus.ini" "%dst%\MXShiftPlus.ini" >nul
+ if errorlevel 1 goto configwarn
+ fc.exe /B "%~dp0plugins\MXShiftPlus.ini" "%dst%\MXShiftPlus.ini" >nul
+ if errorlevel 1 goto configwarn
+)
+echo Configuration ready. Existing settings were preserved.
+echo Installed and verified MXShiftPlus64.dlo.
+echo Enter offline Testing and idle in neutral for 5 seconds, then ride.
+echo Press F3 while stopped on track to adjust settings.
+echo Ctrl+Shift+9 toggles automatic RPM cues.
+echo Ctrl+Shift+1 = Shift, +2 = Redline, +3 = Bog.
+echo Log: %%TEMP%%\MXShiftPlus_0.0.7.log
+echo See README.txt for setup, controller support and troubleshooting.
+pause
+exit /b 0
+:configwarn
+echo The plugin was installed, but the default INI could not be verified.
+echo Copy plugins\MXShiftPlus.ini manually if necessary. See README.txt.
+pause
+exit /b 1
+:restore
+if defined newInstall if exist "%dst%\MXShiftPlus64.dlo" del /Q "%dst%\MXShiftPlus64.dlo"
+if defined backup if exist "%backup%\MXShiftPlus64.dlo" copy /B /Y "%backup%\MXShiftPlus64.dlo" "%dst%\MXShiftPlus64.dlo" >nul
+echo Install failed. Check the backup folder if one was created.
+goto fail
+:busy
+echo Close MX Bikes before installing.
+goto fail
+:missing
+echo Extract the entire ZIP before running the installer.
+:fail
+echo Installation not verified. See README.txt for manual setup.
+pause
+exit /b 1
+==== Open-Latest-Log.cmd
+@echo off
+if exist "%TEMP%\MXShiftPlus_0.0.7.log" (
+ start "" notepad.exe "%TEMP%\MXShiftPlus_0.0.7.log"
+ exit /b 0
+)
+echo No MX Shift+ log was found in TEMP.
+echo Check the MX Bikes installation's plugins folder for MXShiftPlus_0.0.7.log.
+pause
+(exit 0)

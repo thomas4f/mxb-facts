@@ -1,0 +1,175 @@
+$ for f in README.txt plugins/MXShiftPlus.ini; do echo "==== $f"; tr -d '\r' < "$f"; done
+==== README.txt
+MX SHIFT+
+Version 0.0.7 | Customer Beta
+MXB New Wave | MX Bikes (Windows x64)
+
+MX Shift+ provides controller vibration as a riding aid: a short upshift
+cue, continuous redline feedback and a low steady bogging cue. It reads
+bike telemetry and does not shift gears or change bike physics.
+
+QUICK START
+-----------
+1. Close MX Bikes completely and extract the entire ZIP.
+2. Run Install-MXShiftPlus.cmd. Confirm the detected game directory; if
+   not detected, browse to MX Bikes in Steam and paste its game folder.
+3. Connect your controller and start MX Bikes. Enter offline Testing.
+4. Stop in neutral with the throttle closed for at least five seconds.
+   This allows the mod to estimate the current bike's idle RPM.
+5. Ride normally. Press F3 while stationary to open the settings menu.
+
+The installer checks the installed DLO against the included DLO, backs
+up a different previous version outside the plugins folder and preserves
+your existing configuration. If the installer cannot write to Steam's
+installation directory, use the manual instructions below.
+No Python, separate GUI application or extra runtime is required.
+
+MANUAL INSTALL / UPDATE
+-----------------------
+1. In Steam, right-click MX Bikes > Manage > Browse local files.
+2. Open or create the "plugins" folder alongside mxbikes.exe.
+3. If MXShiftPlus64.dlo already exists, back it up outside the plugins folder.
+4. Copy plugins\MXShiftPlus64.dlo from this package into that folder.
+5. Copy plugins\MXShiftPlus.ini next to the DLO only if no INI exists.
+6. Do not keep multiple copies of the plugin in the game plugins folder.
+
+CONTROLLER COMPATIBILITY
+------------------------
+XInput (Xbox-style controllers, including GameSir in XInput mode):
+  Automatic detection. Output uses the first connected XInput slot.
+
+DualSense / DualSense Edge (native USB):
+  Connect the controller by USB. If no XInput output is available, a
+  supported Sony HID gamepad collection is selected automatically.
+
+DualSense / DualSense Edge (Bluetooth):
+  Steam Input's virtual XInput route is recommended.
+  Native Bluetooth output is available as an opt-in. Close MX Bikes and
+  add or change DualSenseBluetooth=1 under [MXShiftPlus] in the INI.
+  Native Bluetooth can change the controller's input report mode and may
+  interfere with DirectInput controls. If that occurs, close MX Bikes,
+  set DualSenseBluetooth=0 and power-cycle/reconnect the controller.
+
+XInput has priority over native HID; USB has priority over native
+Bluetooth. Connect just the controller you intend to use. Avoid competing
+rumble applications. Drivers or HID-hiding software can prevent native
+access. DualSense uses compatible body rumble, not adaptive triggers or
+high-definition audio waveform haptics; physical strength varies by pad.
+
+THE HAPTICS
+-----------
+UPSHIFT  - 180 ms steady pulse. Default shift target is the bike's
+           reported shift reference + 1,200 RPM, capped at limiter - 500
+           RPM when the limiter is known. No upshift cue in top gear.
+REDLINE  - Continuous vibration near the reported limiter. By default,
+           right channel 55%, left channel 22%. Stops as RPM falls.
+BOG      - A low steady whirr during sustained low-RPM acceleration in
+           second gear or higher. Default left channel 35%.
+These are assistance cues, not a guarantee of the fastest shift point.
+If the limiter is not reported, no automatic redline cue is generated.
+If idle calibration is unavailable, the bog cue remains disabled.
+
+F3 SETTINGS MENU
+----------------
+The charcoal/lime menu shows model, RPM, gear, controller output and
+available bike thresholds. Use the mouse, +/- buttons or keyboard
+Tab/arrow keys to adjust values.
+
+SHIFT RPM      : Add 0 to 3000 RPM to the bike's shift reference.
+SHIFT HAPTIC   : Short pulse intensity (0–100%).
+REDLINE        : Redline intensity (0–100%).
+BOG            : Bog intensity (0–100%).
+AUTO ON/OFF    : Enable or disable automatic haptics.
+SAVE SETTINGS  : Persist adjustments to the INI.
+RESET DEFAULTS : Restore default values; use SAVE to keep them.
+
+Changes apply immediately. A zero intensity disables that cue.
+F3 toggles the menu; vibrations are paused while it is open.
+Open the menu while stopped because it does not block game controls.
+Menu Preview.png is a headless-test preview with sample telemetry,
+not an in-game screenshot.
+
+KEYBOARD SHORTCUTS
+------------------
+F3              Settings menu
+Ctrl + Shift + 1  Test upshift pulse
+Ctrl + Shift + 2  Test redline (1 second)
+Ctrl + Shift + 3  Test bog (1 second)
+Ctrl + Shift + 9  Toggle automatic haptics
+Ctrl + Shift + 0  Cancel vibration and disable automatic haptics
+
+Manual vibration tests require the game focused, bike stationary,
+engine running, neutral selected and throttle closed. Close F3 first.
+The three test cues are safe ways to tune intensity before riding.
+
+CONFIGURATION FILE
+------------------
+MXShiftPlus.ini is stored alongside the DLO in the game plugins folder.
+Edit it only when the game is closed or use the menu and save.
+
+[MXShiftPlus]
+ShiftOffsetRPM=1200
+ShiftIntensity=100
+RedlineIntensity=55
+BogIntensity=35
+AutomaticEnabled=1
+DualSenseBluetooth=0
+
+The percentage values are motor commands, not measured physical strength.
+Existing INIs may omit DualSenseBluetooth; it defaults to 0.
+
+TROUBLESHOOTING
+---------------
+No vibration:
+- Verify the DLO is in the game's plugins directory, not a nested folder.
+- Connect the controller before entering offline Testing and close F3.
+- Check Auto is on and the intensity isn't zero.
+- Run Ctrl+Shift+1 in neutral, stationary with throttle closed.
+- Check the selected controller output in F3. XInput takes priority.
+- If using native Bluetooth, see the compatibility section above.
+
+Bog feedback missing: idle in neutral with the engine running for five
+seconds. Some bike metadata or conditions may prevent the cue.
+Redline feedback missing: some bikes do not report a valid limiter.
+F3 not visible: enter the track in offline testing; the menu needs the
+game's Draw callback and OpenGL context. You can use the INI if needed.
+Unexpected or persistent rumble: press Ctrl+Shift+0, leave the track,
+close the game or disconnect the controller if necessary. Stop delivery
+can fail if a controller disconnects or a device driver returns errors.
+
+SUPPORT
+-------
+Run Open-Latest-Log.cmd after reproducing an issue. Alternatively, open
+%TEMP%\MXShiftPlus_0.0.7.log (also mirrored to the plugins folder when
+writable). Share the log, bike model, controller model, connection type
+and a brief description of the issue with the MXB New Wave support team.
+Review any local file paths in the log before posting it publicly.
+
+UNINSTALL / ROLLBACK
+---------------------
+Close MX Bikes. Remove MXShiftPlus64.dlo from the game plugins folder.
+Keep MXShiftPlus.ini if you want to retain your settings, or remove it.
+To roll back, restore the previous backup DLO from outside plugins.
+
+BETA STATUS
+-----------
+This customer package contains the exact V0.0.7 beta plugin. The
+simulation passed 13 scenarios, including XInput and native DualSense
+USB/Bluetooth packet handling, zero/stop commands and error cases.
+This was not a physical Sony controller, live Windows or in-game
+render test. Native DualSense support and the F3 rendering need real
+hardware/game confirmation before being considered stable.
+
+Third-party notices are in the Licenses folder (Dear ImGui, Liberation
+Sans). SHA256SUMS.txt identifies the packaged DLO and default INI.
+==== plugins/MXShiftPlus.ini
+[MXShiftPlus]
+ShiftOffsetRPM=1200
+ShiftIntensity=100
+RedlineIntensity=55
+BogIntensity=35
+AutomaticEnabled=1
+
+; Native Bluetooth rumble opt-in; may alter DirectInput reports.
+DualSenseBluetooth=0
+(exit 0)

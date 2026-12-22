@@ -1,0 +1,16 @@
+$ unzip -p 1787291259-ak-bikes-wheel-fix-v1.0.zip '*.ps1' '*.bat' | grep -nE '\[System\.|\[Environment|Add-Type|New-Item|Remove-Item|Copy-Item|Move-Item|Get-Content|Read-Host|Set-|Invoke-|Start-Process|http|Net\.|WebClient|Registry|HK(LM|CU)|ExecutionPolicy|RunAs|Verb'
+3:powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0patch.ps1"
+19:Add-Type -AssemblyName System.IO.Compression.FileSystem
+36:    foreach ($m in [regex]::Matches((Get-Content $vdf -Raw), '"path"\s+"([^"]+)"')) {
+45:    $p = Read-Host 'Paste the full path of your MX Bikes install folder (the one with mxbikes.exe)'
+52:$docs = [Environment]::GetFolderPath('MyDocuments')
+57:    Read-Host 'Press Enter to exit'
+61:New-Item -ItemType Directory -Force -Path $dst | Out-Null
+65:$zip = [System.IO.Compression.ZipFile]::OpenRead((Join-Path $game 'tyres.pkz'))
+76:        $fs = [System.IO.File]::Create($out)
+91:Read-Host 'Press Enter to close'
+94:powershell -NoProfile -ExecutionPolicy Bypass -Command ^
+95:  "$d = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'PiBoSo\MX Bikes\mods\tyres\AK_mx';" ^
+96:  "if (Test-Path $d) { Remove-Item -Recurse -Force $d; Write-Host 'Removed' $d } else { Write-Host 'Already uninstalled.' };" ^
+97:  "Read-Host 'Press Enter to close'"
+(exit 0)

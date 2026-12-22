@@ -1,0 +1,280 @@
+$ for f in dsCandidate dsOpen.constprop.0 dsWrite; do awk -v n="$f" '/^\/\/ ==== /{p=($3==n && $5>="2bbfd9990")} p' $W/dec.c; done
+// ==== dsCandidate @ 2bbfdc050
+
+int dsCandidate(HANDLE param_1,int param_2,int param_3,int param_4)
+
+{
+  byte bVar1;
+  UINT UVar2;
+  HANDLE hObject;
+  longlong lVar3;
+  undefined2 local_422;
+  uint local_420;
+  int local_41c;
+  byte local_418 [1032];
+  
+  if (dsLib == 0) {
+    return param_4;
+  }
+  if (param_2 != 0x54c) {
+    return param_4;
+  }
+  if ((param_3 != 0xdf2) && (param_3 != 0xce6)) {
+    return param_4;
+  }
+  if (param_4 == 4) {
+    return 4;
+  }
+  local_418[0x3ff] = '\0';
+  local_422 = 0;
+  local_418[0] = 0;
+  local_420 = 0x400;
+  local_41c = -1;
+  UVar2 = GetRawInputDeviceInfoA(param_1,0x20000007,local_418,&local_420);
+  if (0x3fe < UVar2 - 1) {
+    return param_4;
+  }
+  if (local_418[0] == 0) {
+    return param_4;
+  }
+  if (local_418[0x3ff] != '\0') {
+    return param_4;
+  }
+  local_418[UVar2] = 0;
+  hObject = (HANDLE)dsOpen_constprop_0(local_418,&local_422,&local_41c);
+  if (hObject == (HANDLE)0xffffffffffffffff) {
+    return param_4;
+  }
+  CloseHandle(hObject);
+  if (local_41c == 5) {
+    if (dsBluetooth == 0) {
+      return param_4;
+    }
+  }
+  else if (local_41c == 4) goto LAB_2bbfdc139;
+  if (3 < param_4) {
+    return param_4;
+  }
+LAB_2bbfdc139:
+  lVar3 = 0;
+  do {
+    bVar1 = local_418[lVar3];
+    if (bVar1 == 0) break;
+    if (bVar1 < 0x20) {
+      bVar1 = 0x3f;
+    }
+    (&dsPath)[lVar3] = bVar1;
+    lVar3 = lVar3 + 1;
+  } while (lVar3 != 0x3ff);
+  (&dsPath)[lVar3] = 0;
+  return local_41c;
+}
+
+
+// ==== dsOpen.constprop.0 @ 2bbfdbec0
+
+HANDLE dsOpen_constprop_0(LPCSTR param_1,ushort *param_2,undefined4 *param_3)
+
+{
+  char cVar1;
+  int iVar2;
+  HANDLE hObject;
+  undefined8 local_80;
+  undefined8 local_74;
+  undefined2 local_6c;
+  undefined1 local_68 [16];
+  undefined1 local_58 [16];
+  undefined1 local_48 [16];
+  undefined1 local_38 [16];
+  
+  if ((*param_1 != '\0') &&
+     (hObject = CreateFileA(param_1,0x40000000,3,(LPSECURITY_ATTRIBUTES)0x0,3,0x40000000,(HANDLE)0x0
+                           ), (longlong)hObject - 1U < 0xfffffffffffffffe)) {
+    local_74 = 0xc;
+    local_6c = 0;
+    local_80 = 0;
+    local_68 = (undefined1  [16])0x0;
+    local_58 = (undefined1  [16])0x0;
+    local_48 = (undefined1  [16])0x0;
+    local_38 = (undefined1  [16])0x0;
+    if ((((dsLib != 0) &&
+         ((cVar1 = (*dsAttributes)(hObject,&local_74), cVar1 != '\0' && (local_74._4_2_ == 0x54c))))
+        && ((local_74._6_2_ == 0xce6 || (local_74._6_2_ == 0xdf2)))) &&
+       (cVar1 = (*dsPreparsed)(hObject,&local_80), cVar1 != '\0')) {
+      iVar2 = (*dsCaps)(local_80,local_68);
+      (*dsFreePreparsed)(local_80);
+      if (((iVar2 == 0x110000) && (local_68._2_2_ == 1)) &&
+         (((ushort)(local_68._0_2_ - 4) < 2 || (local_68._0_2_ == 8)))) {
+        *param_2 = local_68._6_2_;
+        if ((ushort)local_68._6_2_ < 0x41) {
+          if ((0x3e < (ushort)local_68._6_2_) || (local_68._6_2_ == 0x30)) {
+            *param_3 = 4;
+            return hObject;
+          }
+        }
+        else if (local_68._6_2_ == 0x4e) {
+          *param_3 = 5;
+          return hObject;
+        }
+      }
+    }
+    CloseHandle(hObject);
+  }
+  return (HANDLE)0xffffffffffffffff;
+}
+
+
+// ==== dsWrite @ 2bbfdb960
+
+/* WARNING: Type propagation algorithm not settling */
+
+DWORD dsWrite(undefined8 *param_1,undefined4 param_2)
+
+{
+  ushort uVar1;
+  HANDLE hFile;
+  undefined1 auVar2 [16];
+  undefined1 auVar3 [16];
+  undefined1 uVar4;
+  undefined1 uVar9;
+  BOOL BVar5;
+  DWORD DVar6;
+  uint uVar7;
+  DWORD DVar8;
+  ulonglong uVar10;
+  int iVar11;
+  undefined8 *puVar12;
+  longlong lVar13;
+  DWORD local_9c;
+  undefined1 local_98 [16];
+  _union_540 local_88;
+  HANDLE local_80;
+  undefined1 local_78 [5];
+  undefined1 auStack_73 [11];
+  undefined1 local_68 [16];
+  undefined1 local_58 [16];
+  undefined1 local_48 [14];
+  undefined2 uStack_3a;
+  undefined1 auStack_38 [14];
+  
+  hFile = (HANDLE)*param_1;
+  local_9c = 0;
+  if (0xfffffffffffffffd < (longlong)hFile - 1U) {
+    return 0x48f;
+  }
+  local_80 = (HANDLE)param_1[1];
+  if (0xfffffffffffffffd < (longlong)local_80 - 1U) {
+    return 0x48f;
+  }
+  uVar1 = *(ushort *)(param_1 + 2);
+  uVar9 = (undefined1)((uint)param_2 >> 8);
+  uVar4 = (undefined1)((uint)param_2 >> 0x18);
+  if (uVar1 < 0x41) {
+    if ((uVar1 < 0x3f) && (uVar1 != 0x30)) {
+      return 0x57;
+    }
+    DVar8 = (DWORD)uVar1;
+    puVar12 = (undefined8 *)local_78;
+    for (uVar10 = (ulonglong)(uVar1 >> 3); uVar10 != 0; uVar10 = uVar10 - 1) {
+      *puVar12 = 0;
+      puVar12 = puVar12 + 1;
+    }
+    auVar2 = _local_78;
+    if ((uVar1 & 4) != 0) {
+      *(undefined4 *)puVar12 = 0;
+      puVar12 = (undefined8 *)((longlong)puVar12 + 4);
+      auVar2 = _local_78;
+    }
+    if ((uVar1 & 2) != 0) {
+      *(undefined2 *)puVar12 = 0;
+      puVar12 = (undefined8 *)((longlong)puVar12 + 2);
+    }
+    if ((uVar1 & 1) != 0) {
+      *(undefined1 *)puVar12 = 0;
+    }
+    stack0xffffffffffffff8c = auVar2._4_12_;
+    local_78._0_3_ = auVar2._0_3_;
+    local_78[3] = uVar4;
+    local_78._0_2_ = 0x302;
+    auVar3 = _local_78;
+    auStack_73 = auVar2._5_11_;
+    local_78._0_4_ = auVar3._0_4_;
+    local_78[4] = uVar9;
+  }
+  else {
+    if (uVar1 != 0x4e) {
+      return 0x57;
+    }
+    iVar11 = 8;
+    local_48 = SUB1614((undefined1  [16])0x0,0);
+    local_78[1] = (char)(dsSeq << 4);
+    local_78[0] = 0x31;
+    stack0xffffffffffffff8c = SUB1612((undefined1  [16])0x0,4);
+    local_78._2_2_ = 0x310;
+    local_68 = (undefined1  [16])0x0;
+    auStack_73[0] = uVar4;
+    auStack_73._2_9_ = SUB169((undefined1  [16])0x0,7);
+    auStack_73[1] = uVar9;
+    uVar7 = 0xffffff5d;
+    local_58 = (undefined1  [16])0x0;
+    uStack_3a = 0;
+    auStack_38 = SUB1614((undefined1  [16])0x0,2);
+    do {
+      uVar7 = -(uVar7 & 1) & 0xedb88320 ^ uVar7 >> 1;
+      iVar11 = iVar11 + -1;
+    } while (iVar11 != 0);
+    lVar13 = 0;
+    do {
+      uVar7 = uVar7 ^ (byte)local_78[lVar13];
+      iVar11 = 8;
+      do {
+        uVar7 = -(uVar7 & 1) & 0xedb88320 ^ uVar7 >> 1;
+        iVar11 = iVar11 + -1;
+      } while (iVar11 != 0);
+      lVar13 = lVar13 + 1;
+    } while (lVar13 != 0x4a);
+    lVar13 = 0;
+    do {
+      auStack_38[lVar13 + 10] = (char)(~uVar7 >> ((char)lVar13 * '\b' & 0x1fU));
+      lVar13 = lVar13 + 1;
+    } while (lVar13 != 4);
+    dsSeq = dsSeq + 1 & 0xf;
+    DVar8 = 0x4e;
+  }
+  local_88.Pointer = (PVOID)0x0;
+  local_98 = (undefined1  [16])0x0;
+  BVar5 = WriteFile(hFile,local_78,DVar8,&local_9c,(LPOVERLAPPED)local_98);
+  if (BVar5 == 0) {
+    DVar6 = GetLastError();
+    if (DVar6 == 0) {
+      return 0x1f;
+    }
+    if (DVar6 != 0x3e5) {
+      return DVar6;
+    }
+    DVar6 = WaitForSingleObject((HANDLE)param_1[1],0x50);
+    if (DVar6 != 0) {
+      CancelIoEx((HANDLE)*param_1,(LPOVERLAPPED)local_98);
+      GetOverlappedResult((HANDLE)*param_1,(LPOVERLAPPED)local_98,&local_9c,1);
+      if (DVar6 != 0x102) {
+        return 0x1f;
+      }
+      return 0x5b4;
+    }
+  }
+  BVar5 = GetOverlappedResult((HANDLE)*param_1,(LPOVERLAPPED)local_98,&local_9c,0);
+  if (BVar5 != 0) {
+    if (local_9c == DVar8) {
+      return 0;
+    }
+    return 0x1d;
+  }
+  DVar8 = GetLastError();
+  if (DVar8 == 0) {
+    return 0x1f;
+  }
+  return DVar8;
+}
+
+
+(exit 0)

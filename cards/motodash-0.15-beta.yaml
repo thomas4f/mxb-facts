@@ -1,0 +1,543 @@
+tool: MotoDash
+version: 0.15-beta
+asked: v10
+summary: >-
+  A closed-source HUD plugin for MX Bikes, by Lucii, with speed, timing, standings, map, radar and a live pit board: a friend
+  writes on it from a web page and it shows on your screen. The pit board's link is off each time the game starts; while you
+  have it on, your name, position, lap times and the names of the riders next to you go to etopaddock.com. It uses only the
+  plugin interface and changes nothing in the game.
+header:
+  What it is: >-
+    A plugin for MX Bikes, `plugins\MotoDash.dlo`, with a folder of fonts, copied in by hand. On track it draws its panels
+    and, on Caps Lock, a menu to turn them on, move and size them. Its Pitboard page has a "Mechanic link": it shows a code,
+    and a friend who enters it at etopaddock.com/mechanic sees your timing and can send one board per lap.
+  In one line: >-
+    HUD with timing, standings, map, radar and a pit board a friend writes on from a web page
+  Category: >-
+    HUD
+  Author: >-
+    Lucii (the name on its mxb-mods.com page)
+  Game: >-
+    MX Bikes
+  mxb-mods.com: '[MotoDash HUD – Live Pit Board](https://mxb-mods.com/motodash-hud-live-pit-board/), published 22 Dec 2026'
+  Homepage: '[etopaddock.com](https://etopaddock.com)'
+  GitHub: >-
+    None found
+  Version analysed: >-
+    0.15 beta: `1797936021-motodash.zip`, the file its mxb-mods.com page offers, downloaded on 22 Dec 2026; its README names
+    V0.15 BETA and the plugin calls itself `MotoDash/0.15` to its server.
+  Source commit: >-
+    None. No source is public.
+  Analysed on: >-
+    22 Dec 2026
+  Tested in: 'MX Bikes beta21g (demo), installer SHA-256 `757d0c5ebfcbfe0d1a82784df93d93760d86a7f5ab6181662e698a81b20c4972`'
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-6`, low effort, from the published prompt (prompts/analyse-tool.md), in
+    a Claude Code cloud session rather than the "Analyse a tool" workflow. No licence for the tool was found, so nothing
+    forbids the analysis; closed source, so the release files were examined. The plugin is native 64-bit code without function
+    names: its headers, imports and text were listed (`objdump -p`, `strings`), and it was decompiled with Ghidra 11.4.2
+    (`lab/evidence/DecompileAll.java`); the functions behind its connection, files, keys, clipboard and plugin calls were read
+    step by step. Every command is in `lab/evidence/motodash-0.15-beta/run.sh`. Under Wine 11.23 in a bubblewrap sandbox with
+    no network (`lab/sandbox.sh`), with Mesa's software OpenGL, not Windows on a real GPU: the bare MX Bikes demo (beta21g) as
+    baseline, then a ride with the plugin that opened and closed its menu with Caps Lock (`lab/real-game/`). The mechanic link
+    wasn't turned on. VirusTotal: hash lookups by the "VirusTotal lookup" workflow on 22 Dec 2026, which uploaded the zip (P1).
+files:
+  - name: 1797936021-motodash.zip
+    sha256: e03a4d4b7675713d14b1b9926a58fde782b771a4a0ae0fd7a81005f75e180110
+    note: >-
+      The release download, the file its mxb-mods.com page offers.
+  - name: plugins/MotoDash.dlo
+    inside: 1797936021-motodash.zip
+    sha256: 5cf600c7ff8db940106868ddce15e6a0b25ffe22d334f750c827b2e5d406342a
+    note: >-
+      The plugin the game loads (64-bit native DLL, not code-signed).
+  - name: README.txt
+    inside: 1797936021-motodash.zip
+    sha256: 01e9dbae6cffb1c6cf3af04a5386262cbc0cc180c6a856cd33301c7ee6c5ef9e
+    note: >-
+      Its instructions.
+files_note: >-
+  The zip also holds 31 font files (`.fnt`) and `OFL.txt` in `plugins/MotoDash_data`; every file and its SHA-256 is in
+  `lab/evidence/motodash-0.15-beta/files.txt`.
+key:
+  K1: >-
+    No malware found; its decompiled code was read. No antivirus engine flags the download (P1).
+  K2: 'No. It has no updater.'
+  K3: 'No. It writes only its own settings files.'
+  K4: >-
+    Not by default. Only while you turn its mechanic link on: your rider name, position and lap times, for the friend you give
+    the code.
+  K5: 'No. It only draws on the screen, through the plugin interface.'
+  K6: 'No. It opens nobody''s content.'
+  K7: 'No. Only the compiled plugin is published, with no licence.'
+  K8: 'Yes, as far as checked. Its list of what the mechanic link sends leaves out a few items.'
+  K9: 'No. Not code-signed, and there is no public source to trace it to.'
+  K10: 'Not by default. Only while the mechanic link is on, to etopaddock.com; it is off at each game start.'
+areas:
+  Your PC and files: >-
+    You copy the plugin in yourself; it writes only its settings in Documents; not code-signed.
+  Your data: >-
+    With the mechanic link on, which it never is when the game starts, your name, number, position and lap times, and in a
+    race the names of the riders next to you, go to etopaddock.com about once a second; nothing is sent otherwise.
+  Your game: >-
+    A plugin that only draws; it reads keys and the mouse for its own menu while the game is in front.
+  Creators' content: >-
+    Opens no one's content; credits its fonts.
+  Transparency: >-
+    Closed source with no licence and no public history.
+  Money: >-
+    Free; no shop or donation link.
+sections:
+  - title: Your PC and files
+    blocks: []
+  - title: Your data
+    blocks:
+      - text: >-
+          Also found: the code and the board travel through the author's server, which this analysis can't see, and anyone who
+          has the code can enter it on the mechanic page; "NEW CODE" in the menu replaces it
+          (`lab/evidence/motodash-0.15-beta/menu-link.txt`, `lab/evidence/motodash-0.15-beta/dec.link.txt`).
+        mark: note
+  - title: Your game
+    blocks: []
+  - title: Creators' content
+    blocks: []
+  - title: Transparency
+    blocks: []
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: >-
+              "The link is always off when you start the game." (README)
+            Verdict: Matches
+            Evidence: >-
+              The setting isn't saved, and nothing starts the link but its row in the menu
+              (`lab/evidence/motodash-0.15-beta/dec.link.txt`, `lab/evidence/motodash-0.15-beta/dec.files.txt`,
+              `lab/evidence/motodash-0.15-beta/menu-link.txt`); the ride tried no connection of its own
+              (`lab/results/motodash-0.15-beta/ride/network.txt`).
+          - Claim: >-
+              "While the link is on, MotoDash sends your rider name, position, gaps (with the names of the riders next to you)
+              and lap times to etopaddock.com" (README)
+            Verdict: Partly
+            Evidence: >-
+              It sends those, and also your race number, whether you are on track, the session's name, what is left of it,
+              your lap number and how many riders there are (`lab/evidence/motodash-0.15-beta/dec.sent.txt`).
+          - Claim: >-
+              "No account needed, and the mechanic doesn't need the game." (its mxb-mods.com page)
+            Verdict: Matches
+            Evidence: >-
+              The plugin asks its server for a code without any sign-in (`lab/evidence/motodash-0.15-beta/dec.worker.txt`);
+              the mechanic page, opened on 22 Dec 2026, asks only for the code and a name.
+          - Claim: >-
+              "Your mechanic can send one board per lap." (README)
+            Verdict: Not checked
+            Evidence: >-
+              That limit is kept by the server, which this analysis can't see.
+          - Claim: >-
+              "Your settings are saved as MotoDash*.ini in Documents\PiBoSo\MX Bikes\ - delete those too if you want a clean
+              start." (README)
+            Verdict: Matches
+            Evidence: >-
+              `lab/evidence/motodash-0.15-beta/dec.files.txt`, `lab/results/motodash-0.15-beta/ride/files.diff`.
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              The mechanic link wasn't turned on in the ride (no network in the sandbox), so what it sends comes from the
+              code, not from seen traffic.
+            questions: [D1, D2, D4]
+          - text: >-
+              What etopaddock.com keeps, for how long, and who can see it isn't visible from here; its privacy page asks for a
+              sign-in.
+            questions: [D2, D4, D7]
+          - text: >-
+              The demo has no online play, so standings, radar and the neighbours' names weren't seen with other riders.
+            questions: [D4, G3]
+answers:
+  P1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No engine flagged `1797936021-motodash.zip` (0 of 68, last scanned 22 Dec 2026). Not on VirusTotal: `MotoDash.dlo` and
+      `README.txt`, inside the zip. Hash lookups on 22 Dec 2026; the "VirusTotal lookup" workflow uploaded
+      `1797936021-motodash.zip` that day, as VirusTotal had no record of it.
+    evidence: >-
+      [1797936021-motodash.zip](https://www.virustotal.com/gui/file/e03a4d4b7675713d14b1b9926a58fde782b771a4a0ae0fd7a81005f75e180110),
+      [MotoDash.dlo](https://www.virustotal.com/gui/file/5cf600c7ff8db940106868ddce15e6a0b25ffe22d334f750c827b2e5d406342a),
+      [README.txt](https://www.virustotal.com/gui/file/01e9dbae6cffb1c6cf3af04a5386262cbc0cc180c6a856cd33301c7ee6c5ef9e).
+  P2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It has no updater; the three addresses it calls are the mechanic link's (D1).
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/strings-urls.txt`, `lab/evidence/motodash-0.15-beta/dec.worker.txt`.
+  P3:
+    verdict: Doesn't apply
+    text: >-
+      There is no updater.
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/strings-urls.txt`.
+  P4:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It has no installer (you copy the `plugins` folder yourself) and writes only its own settings files; it calls nothing
+      that deletes, moves or renames a file.
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/dec.files.txt`, `lab/evidence/motodash-0.15-beta/imports-absent.txt`,
+      `lab/results/motodash-0.15-beta/ride/files.diff`.
+  P5:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      `MotoDash.dlo` isn't code-signed, and there is no public source to trace it to.
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/signature.txt`.
+  P6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It imports no registry function and changes no Windows setting.
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/MotoDash.dlo.iat.txt`, `lab/evidence/motodash-0.15-beta/imports-absent.txt`.
+  P7:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Into the game folder go only `plugins\MotoDash.dlo` and `plugins\MotoDash_data`, which you copy there; the plugin writes
+      its settings to the folder the game gives plugins, `Documents\PiBoSo\MX Bikes`.
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/docs.txt`, `lab/evidence/motodash-0.15-beta/dec.files.txt`,
+      `lab/results/motodash-0.15-beta/ride/files.diff`.
+  P8:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      There is no uninstaller: the README says to delete `MotoDash.dlo` and `MotoDash_data`. Its settings, `MotoDash*.ini` in
+      `Documents\PiBoSo\MX Bikes`, stay unless you delete them, which the README says too. It changes nothing else.
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/docs.txt`, `lab/evidence/motodash-0.15-beta/dec.files.txt`.
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. Its code was decompiled whole and read where it connects, writes files, reads keys and uses the
+      clipboard; it isn't packed or disguised, starts no program and opens no other process. `VirtualProtect` and
+      `SetUnhandledExceptionFilter` are called only by the Microsoft C runtime built in.
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/callers.txt`, `lab/evidence/motodash-0.15-beta/imports-absent.txt`,
+      `lab/evidence/motodash-0.15-beta/dec.worker.txt`, `lab/evidence/motodash-0.15-beta/dec.files.txt`,
+      `lab/evidence/motodash-0.15-beta/dec.keys.txt`.
+  P10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It has no installer and nothing in it asks for administrator rights.
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/privileges.txt`.
+  P11:
+    verdict: Doesn't apply
+    text: >-
+      It downloads no mods, programs or models; the mechanic link brings back only the text and drawing of a board.
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/dec.worker.txt`.
+  D1:
+    verdict: Yes, not by default
+    mark: note
+    text: >-
+      Only while "Mechanic link" is on in its menu's Pitboard page; it is off at each game start, whatever you chose before.
+      It then calls `https://etopaddock.com` (`/api/pit/start`, then `/api/pit/sync` about once a second, and `/api/pit/stop`
+      when you turn it off). A `MotoDash_server.txt` in `Documents\PiBoSo\MX Bikes`, which the release doesn't ship, makes it
+      use the address written there instead. In the ride, with the link left off, it tried no connection beyond the bare
+      demo's own.
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/dec.link.txt`, `lab/evidence/motodash-0.15-beta/dec.worker.txt`,
+      `lab/evidence/motodash-0.15-beta/menu-link.txt`, `lab/evidence/motodash-0.15-beta/strings-urls.txt`;
+      `lab/results/motodash-0.15-beta/ride/network.txt` against `lab/results/motodash-0.15-beta/baseline/network.txt`.
+  D2:
+    verdict: Yes, not by default
+    mark: concern
+    text: >-
+      Only while the mechanic link is on: your rider name and race number, whether you are on track, the session's name and
+      what is left of it, your lap, last and best lap times and position, and how many riders there are, for whoever enters
+      the code you share. The README and the menu page name the rider name, position, gaps and lap times.
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/dec.sent.txt`, `lab/evidence/motodash-0.15-beta/dec.worker.txt`,
+      `lab/evidence/motodash-0.15-beta/strings-net.txt`, `lab/evidence/motodash-0.15-beta/docs.txt`.
+  D3:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No Steam ID, GUID or machine ID is sent; each time you turn the link on, the server gives it a new code and key, which
+      it sends back until you turn it off.
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/dec.worker.txt`, `lab/evidence/motodash-0.15-beta/dec.sent.txt`.
+  D4:
+    verdict: Yes, not by default
+    mark: concern
+    text: >-
+      Only while the mechanic link is on, and in a race: the names of the riders just ahead of and behind you, with their gaps
+      to you. The README and its mxb-mods.com page say so; the other riders aren't told.
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/dec.sent.txt`, `lab/evidence/motodash-0.15-beta/docs.txt`.
+  D5:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It opens no port: it imports no socket function and only calls out through WinHTTP.
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/MotoDash.dlo.iat.txt`, `lab/evidence/motodash-0.15-beta/imports-absent.txt`.
+  D6:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      When it finds no settings of its own, it reads `GittaV3HUD.ini` in `Documents\PiBoSo\MX Bikes`, the settings file of a
+      HUD of that name, and starts from them. It reads no other program's files.
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/dec.files.txt`, `lab/evidence/motodash-0.15-beta/strings-files.txt`.
+  D7:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Nothing it sends is published as far as seen: the mechanic page shows a rider's data only to someone who enters that
+      rider's code.
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/dec.worker.txt`, `lab/evidence/motodash-0.15-beta/docs.txt`; the server itself can't be
+      seen (Limits).
+  D8:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      Its only connection is the mechanic link, which is off at each game start and has its own ON/OFF row in the menu.
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/dec.link.txt`, `lab/evidence/motodash-0.15-beta/menu-link.txt`.
+  D9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It needs no account; the mechanic enters only the code.
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/docs.txt`, `lab/evidence/motodash-0.15-beta/dec.worker.txt`.
+  D10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It shares nothing with other programs: no port, shared memory or pipe. Clicking the code in the menu copies it to the
+      clipboard.
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/imports-absent.txt`, `lab/evidence/motodash-0.15-beta/callers.txt`.
+  D11:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It shows no web page, sign-in or payment.
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/imports-absent.txt`, `lab/evidence/motodash-0.15-beta/strings-urls.txt`.
+  G1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The game loads it as a plugin; nothing injects code from another program.
+    evidence: >-
+      `lab/results/motodash-0.15-beta/ride/loaded.txt`, `lab/evidence/motodash-0.15-beta/imports-absent.txt`.
+  G2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It uses the plugin interface only: it draws with the quads and texts the game asks each plugin for, hooks nothing and
+      changes no memory protection outside the C runtime.
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/dec.plugin-api.txt`, `lab/evidence/motodash-0.15-beta/callers.txt`,
+      `lab/evidence/motodash-0.15-beta/imports-absent.txt`.
+  G3:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It shows information and changes nothing in the game, online or offline.
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/dec.plugin-api.txt`, `lab/evidence/motodash-0.15-beta/imports-absent.txt`.
+  G4:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It reads the game's data only from the plugin interface.
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/dec.plugin-api.txt`, `lab/evidence/motodash-0.15-beta/imports-absent.txt`.
+  G5:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It reads its keys and the mouse for its own menu and leaves them to the game; it presses no key.
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/dec.keys.txt`, `lab/evidence/motodash-0.15-beta/imports-absent.txt`.
+  G6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It touches no other plugin or tool.
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/dec.files.txt`, `lab/results/motodash-0.15-beta/ride/files.diff`.
+  G7:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It reads keys with `GetAsyncKeyState` only while the window in front belongs to the game.
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/dec.keys.txt`, `lab/evidence/motodash-0.15-beta/callers.txt`.
+  G8:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Its one `SetUnhandledExceptionFilter` call is the C runtime's own abort code.
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/callers.txt`.
+  G9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It installs nothing that starts with Windows.
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/imports-absent.txt`, `lab/evidence/motodash-0.15-beta/docs.txt`.
+  G10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No program runs next to the game.
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/imports-absent.txt`.
+  G11:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      `MotoDash.dlo` is a game plugin, loaded by the game from `plugins`.
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/dec.plugin-api.txt`, `lab/results/motodash-0.15-beta/ride/loaded.txt`.
+  G12:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It gets around no check.
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/imports-absent.txt`, `lab/evidence/motodash-0.15-beta/dec.plugin-api.txt`.
+  C1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It opens no mod or game content.
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/dec.files.txt`.
+  C2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It saves no model or texture.
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/dec.files.txt`, `lab/results/motodash-0.15-beta/ride/files.diff`.
+  C3:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It shares no content.
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/dec.sent.txt`.
+  C4:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      The README and `OFL.txt` credit its fonts, Barlow and Barlow Condensed (SIL Open Font License 1.1). No third-party
+      library was found in the plugin beyond the Microsoft C runtime.
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/docs.txt`, `lab/evidence/motodash-0.15-beta/assets.txt`,
+      `lab/evidence/motodash-0.15-beta/strings-thirdparty.txt`.
+  C5:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It opens no mods, paints, tracks or models; the track map comes from the plugin interface.
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/dec.files.txt`, `lab/evidence/motodash-0.15-beta/dec.plugin-api.txt`.
+  C6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It uploads no files.
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/dec.sent.txt`, `lab/evidence/motodash-0.15-beta/dec.worker.txt`.
+  T1:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      No source is public; the release is the compiled plugin.
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/mxb-mods.txt`, `lab/evidence/motodash-0.15-beta/docs.txt`.
+  T2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      What the README and its page say on these questions matches the plugin; what they list as sent leaves out a few things.
+      See "What it says vs what it does".
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/docs.txt`, `lab/evidence/motodash-0.15-beta/mxb-mods.txt`.
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      The release is a zip on its mxb-mods.com page; there is no public source or build.
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/mxb-mods.txt`.
+  T4:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      There is no public source to rebuild from.
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/mxb-mods.txt`.
+  T5:
+    verdict: 'No'
+    mark: note
+    text: >-
+      No development history is public.
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/mxb-mods.txt`.
+  T6:
+    verdict: Not checked
+    text: >-
+      No source or build files are public, so its dependencies can't be read.
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/strings-thirdparty.txt`.
+  T7:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      No licence for the plugin was found in the zip, the plugin or its page; `OFL.txt` covers the fonts only.
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/files.txt`, `lab/evidence/motodash-0.15-beta/docs.txt`.
+  M1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It is free.
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/mxb-mods.txt`.
+  M2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Nothing is sold or unlocked.
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/strings-money.txt`, `lab/evidence/motodash-0.15-beta/docs.txt`.
+  M3:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It asks for no donations.
+    evidence: >-
+      `lab/evidence/motodash-0.15-beta/strings-money.txt`, `lab/evidence/motodash-0.15-beta/docs.txt`.
+corrections: []
+history:
+  - date: 22 Dec 2026
+    change: >-
+      First card, for 0.15 beta.

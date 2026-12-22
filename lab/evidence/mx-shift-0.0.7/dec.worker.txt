@@ -1,0 +1,1142 @@
+$ for f in hWorker hBaseSafe hSafe hQueue scanControllers; do awk -v n="$f" '/^\/\/ ==== /{p=($3==n && $5>="2bbfd9990")} p' $W/dec.c; done
+// ==== hWorker @ 2bbfdc1a0
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+undefined8 hWorker(void)
+
+{
+  uint uVar1;
+  short sVar2;
+  short sVar3;
+  bool bVar4;
+  int iVar5;
+  HANDLE hObject;
+  int iVar6;
+  int iVar7;
+  DWORD DVar8;
+  DWORD DVar9;
+  ULONGLONG UVar10;
+  ULONGLONG UVar11;
+  short sVar12;
+  int iVar13;
+  DWORD DVar14;
+  uint uVar15;
+  code *pcVar16;
+  bool bVar17;
+  bool bVar18;
+  bool bVar19;
+  int local_cc;
+  uint local_c4;
+  HANDLE local_c0;
+  int local_ac;
+  int local_a8;
+  HANDLE local_a0;
+  ULONGLONG local_98;
+  undefined4 local_80;
+  undefined4 local_7c;
+  int local_78 [4];
+  HANDLE local_68;
+  HANDLE pvStack_60;
+  undefined2 local_58 [12];
+  
+  while (hQuit == 0) {
+    while (DVar9 = hQuit, iVar5 = hPattern, iVar6 = hSlot, iVar13 = hSource, hStatus == 1) {
+      bVar17 = hSource == 1;
+      bVar19 = hPattern - 2U < 2;
+      UVar10 = GetTickCount64();
+      local_80 = 0;
+      local_58[0] = 0;
+      hStatus = 2;
+      iVar7 = hSafe(iVar13);
+      if (iVar7 == 0) {
+        iVar13 = 4;
+        local_cc = 0;
+        DVar8 = 0;
+        uVar15 = 0;
+        iVar6 = 0;
+        goto LAB_2bbfdc279;
+      }
+      uVar1 = iVar6 - 4;
+      if (uVar1 < 2) {
+        local_78[0] = -1;
+        local_68 = _DAT_2bc0e0e10;
+        pvStack_60 = _UNK_2bc0e0e18;
+        local_c0 = (HANDLE)dsOpen_constprop_0(&hNativePath,local_58);
+        hObject = pvStack_60;
+        if (local_c0 == (HANDLE)0xffffffffffffffff) {
+          DVar8 = GetLastError();
+          if (DVar8 != 0) goto LAB_2bbfdc5a4;
+          if ((longlong)hObject - 1U < 0xfffffffffffffffe) {
+            CloseHandle(hObject);
+          }
+          DVar9 = 0;
+          local_cc = 0;
+          iVar13 = 5;
+          DVar8 = 0x1f;
+          uVar15 = 0;
+          iVar6 = 0;
+        }
+        else if (iVar6 == local_78[0]) {
+          local_a0 = CreateEventA((LPSECURITY_ATTRIBUTES)0x0,1,0,(LPCSTR)0x0);
+          if ((longlong)local_a0 - 1U < 0xfffffffffffffffe) goto LAB_2bbfdc38a;
+          DVar8 = GetLastError();
+          if (DVar8 == 0) {
+            DVar9 = 0;
+            iVar13 = 5;
+            local_cc = 0;
+            CloseHandle(local_c0);
+            DVar8 = 0x1f;
+            uVar15 = 0;
+            iVar6 = 0;
+          }
+          else {
+            iVar13 = 5;
+            local_cc = 0;
+            CloseHandle(local_c0);
+            uVar15 = 0;
+            iVar6 = 0;
+          }
+        }
+        else {
+          CloseHandle(local_c0);
+          DVar8 = 0x48f;
+LAB_2bbfdc5a4:
+          if (0xfffffffffffffffd < (longlong)hObject - 1U) goto LAB_2bbfdc26b;
+          iVar13 = 5;
+          local_cc = 0;
+          CloseHandle(hObject);
+          uVar15 = 0;
+          iVar6 = 0;
+        }
+      }
+      else {
+        DVar8 = (*xstate)(iVar6,local_78);
+        if (DVar8 == 0) {
+          local_a0 = (HANDLE)0x0;
+          local_c0 = (HANDLE)0xffffffffffffffff;
+LAB_2bbfdc38a:
+          UVar10 = GetTickCount64();
+          local_a8 = 0;
+          local_c4 = 0;
+          sVar2 = 0;
+          local_ac = 0;
+          sVar3 = 0;
+          bVar4 = false;
+          local_98 = 0;
+          while( true ) {
+            UVar11 = GetTickCount64();
+            iVar7 = hSafe(iVar13);
+            if (iVar7 == 0) break;
+            if (!bVar17 || !bVar19) {
+              if (iVar5 == 1) {
+                if (UVar11 - UVar10 < 0xb4) goto LAB_2bbfdc420;
+LAB_2bbfdc4e0:
+                if (!bVar4) {
+                  DVar14 = 0;
+                  if (1 < uVar1) goto LAB_2bbfdc508;
+                  iVar13 = 3;
+                  goto LAB_2bbfdc745;
+                }
+                iVar13 = 3;
+              }
+              else {
+                if ((999 < UVar11 - UVar10) || (5 < iVar5 - 2U)) goto LAB_2bbfdc4e0;
+LAB_2bbfdc420:
+                local_7c = patternAt_part_0(iVar5);
+                sVar12 = (short)((uint)local_7c >> 0x10);
+                if ((sVar2 != sVar12) || (sVar3 != (short)local_7c)) goto LAB_2bbfdc448;
+                if ((short)local_7c == 0 && sVar12 == 0) goto LAB_2bbfdc554;
+                if ((iVar5 == 7) || (UVar11 = GetTickCount64(), UVar11 - local_98 < 0x1e))
+                goto LAB_2bbfdc4b3;
+                iVar7 = 1;
+LAB_2bbfdc44b:
+                if (uVar1 < 2) {
+                  local_68 = local_c0;
+                  pvStack_60 = local_a0;
+                  DVar8 = dsWrite(&local_68,local_7c);
+                }
+                else {
+                  DVar8 = (*xset)(iVar6,&local_7c);
+                }
+                local_ac = local_ac + 1;
+                if (DVar8 == 0) {
+                  if (iVar7 != 1) {
+                    local_c4 = (local_c4 + 1) - (uint)((short)local_7c == 0 && local_7c._2_2_ == 0);
+                  }
+                  local_a8 = local_a8 + iVar7;
+                  local_98 = GetTickCount64();
+                  bVar4 = true;
+                  sVar2 = local_7c._2_2_;
+                  sVar3 = (short)local_7c;
+                  goto LAB_2bbfdc4b3;
+                }
+                iVar13 = 5;
+                DVar9 = DVar8;
+              }
+              bVar18 = iVar13 == 3;
+              DVar14 = DVar9;
+              goto LAB_2bbfdc5e5;
+            }
+            if (iVar5 - 1U < 7) goto LAB_2bbfdc420;
+            local_7c = 0;
+            if (sVar2 != 0 || sVar3 != 0) {
+LAB_2bbfdc448:
+              iVar7 = 0;
+              goto LAB_2bbfdc44b;
+            }
+LAB_2bbfdc554:
+            sVar2 = 0;
+            sVar3 = 0;
+LAB_2bbfdc4b3:
+            Sleep(5);
+          }
+          bVar18 = local_c4 != 0 && (bVar17 && bVar19);
+          DVar14 = DVar9;
+          local_cc = local_ac;
+          if ((local_c4 == 0 || (!bVar17 || !bVar19)) ||
+             (iVar13 = hBaseSafe(), pcVar16 = CloseHandle_exref, iVar13 == 0)) {
+            pcVar16 = CloseHandle_exref;
+            if (bVar4) goto LAB_2bbfdca30;
+joined_r0x0002bbfdc974:
+            iVar13 = 4;
+            CloseHandle_exref = pcVar16;
+            DVar8 = 0;
+            uVar15 = local_c4;
+            iVar6 = local_a8;
+            if (uVar1 < 2) {
+              DVar14 = 0;
+              iVar13 = 4;
+              DVar8 = DVar14;
+              if ((longlong)local_a0 - 1U < 0xfffffffffffffffe) {
+                CloseHandle(local_a0);
+                uVar15 = local_c4;
+                iVar6 = local_a8;
+                if (local_c0 != (HANDLE)0xffffffffffffffff) {
+                  iVar7 = 4;
+                  goto LAB_2bbfdc880;
+                }
+              }
+              else {
+                iVar13 = 4;
+                uVar15 = local_c4;
+                iVar6 = local_a8;
+                if (local_c0 != (HANDLE)0xffffffffffffffff) {
+                  CloseHandle(local_c0);
+                  uVar15 = local_c4;
+                  iVar6 = local_a8;
+                }
+              }
+            }
+            goto LAB_2bbfdc279;
+          }
+          if (hAutoAllowed == 0) {
+            if (!bVar4) {
+              DVar9 = 0;
+              goto joined_r0x0002bbfdc974;
+            }
+LAB_2bbfdca30:
+            bVar18 = false;
+            iVar13 = 4;
+LAB_2bbfdc5e5:
+            if (uVar1 < 2) {
+              local_68 = local_c0;
+              pvStack_60 = local_a0;
+              DVar9 = dsWrite(&local_68,local_80);
+            }
+            else {
+              DVar9 = (*xset)(iVar6,&local_80);
+            }
+            bVar19 = DVar9 != 0;
+            iVar7 = local_ac + 1;
+            if ((DVar9 == 0x48f) || (!bVar19)) {
+LAB_2bbfdca3f:
+              bVar18 = (bool)(bVar18 & bVar19);
+              local_cc = iVar7;
+            }
+            else {
+              do {
+                Sleep(10);
+                if (uVar1 < 2) {
+                  local_68 = local_c0;
+                  pvStack_60 = local_a0;
+                  DVar9 = dsWrite(&local_68,local_80);
+                }
+                else {
+                  DVar9 = (*xset)(iVar6,&local_80);
+                }
+                iVar7 = iVar7 + 1;
+                bVar19 = DVar9 != 0;
+                if ((DVar9 == 0x48f) || (!bVar19)) goto LAB_2bbfdca3f;
+                local_cc = local_ac + 3;
+              } while (iVar7 != local_ac + 3);
+            }
+            if (bVar18) {
+              DVar8 = DVar14;
+              if (uVar1 < 2) {
+                if ((longlong)local_a0 - 1U < 0xfffffffffffffffe) {
+                  CloseHandle(local_a0);
+                  if (local_c0 != (HANDLE)0xffffffffffffffff) {
+                    CloseHandle(local_c0);
+                    goto LAB_2bbfdcaa9;
+                  }
+                }
+                else if (local_c0 != (HANDLE)0xffffffffffffffff) {
+                  CloseHandle(local_c0);
+LAB_2bbfdcaa9:
+                  iVar13 = 5;
+                  uVar15 = local_c4;
+                  iVar6 = local_a8;
+                  goto LAB_2bbfdc279;
+                }
+              }
+              iVar13 = 5;
+              uVar15 = local_c4;
+              iVar6 = local_a8;
+              goto LAB_2bbfdc279;
+            }
+            local_ac = local_cc;
+            if (uVar1 < 2) {
+LAB_2bbfdc745:
+              if ((longlong)local_a0 - 1U < 0xfffffffffffffffe) {
+                CloseHandle(local_a0);
+              }
+              pcVar16 = CloseHandle_exref;
+              local_cc = local_ac;
+              iVar7 = iVar13;
+              if (local_c0 != (HANDLE)0xffffffffffffffff) {
+LAB_2bbfdc880:
+                iVar13 = iVar7;
+                (*pcVar16)(local_c0);
+                local_cc = local_ac;
+              }
+            }
+            local_ac = local_cc;
+            DVar8 = DVar14;
+            uVar15 = local_c4;
+            iVar6 = local_a8;
+            if (iVar13 != 3) goto LAB_2bbfdc279;
+LAB_2bbfdc508:
+            uVar15 = (uint)(iVar5 - 1U < 7);
+            local_cc = local_ac;
+          }
+          else {
+            if (hAutoWanted == iVar5) {
+              if (bVar4) goto LAB_2bbfdca30;
+              if (uVar1 < 2) {
+                if ((longlong)local_a0 - 1U < 0xfffffffffffffffe) {
+                  CloseHandle(local_a0);
+                  DVar14 = 0;
+                  iVar13 = 4;
+                  iVar7 = 4;
+                  DVar8 = 0;
+                  uVar15 = local_c4;
+                  iVar6 = local_a8;
+                  if (local_c0 == (HANDLE)0xffffffffffffffff) goto LAB_2bbfdc279;
+                  goto LAB_2bbfdc880;
+                }
+                if (local_c0 != (HANDLE)0xffffffffffffffff) {
+                  CloseHandle(local_c0);
+                }
+              }
+              iVar13 = 4;
+              DVar8 = 0;
+              uVar15 = local_c4;
+              iVar6 = local_a8;
+              goto LAB_2bbfdc279;
+            }
+            if (bVar4) {
+              iVar13 = 3;
+              goto LAB_2bbfdc5e5;
+            }
+            if (uVar1 < 2) {
+              if ((longlong)local_a0 - 1U < 0xfffffffffffffffe) {
+                CloseHandle(local_a0);
+                if (local_c0 != (HANDLE)0xffffffffffffffff) {
+                  DVar14 = 0;
+                  iVar7 = 3;
+                  goto LAB_2bbfdc880;
+                }
+              }
+              else {
+                if (local_c0 == (HANDLE)0xffffffffffffffff) goto LAB_2bbfdcb35;
+                CloseHandle(local_c0);
+              }
+              DVar14 = 0;
+              goto LAB_2bbfdc508;
+            }
+LAB_2bbfdcb35:
+            DVar14 = 0;
+            iVar13 = 6;
+            DVar8 = 0;
+            uVar15 = local_c4;
+            iVar6 = local_a8;
+            if (6 < iVar5 - 1U) goto LAB_2bbfdc279;
+            uVar15 = 1;
+          }
+          iVar13 = (uint)(local_c4 != uVar15) * 3 + 3;
+          DVar8 = DVar14;
+          uVar15 = local_c4;
+          iVar6 = local_a8;
+          goto LAB_2bbfdc279;
+        }
+LAB_2bbfdc26b:
+        iVar13 = 5;
+        local_cc = 0;
+        uVar15 = 0;
+        iVar6 = 0;
+      }
+LAB_2bbfdc279:
+      hRefreshes = iVar6;
+      hPulses = uVar15;
+      hResult = DVar8;
+      hZeroResult = DVar9;
+      hWrites = local_cc;
+      UVar11 = GetTickCount64();
+      hPlayedMs = UVar11 - UVar10;
+      hStatus = iVar13;
+      if (hQuit != 0) goto LAB_2bbfdc2bb;
+    }
+    Sleep(8);
+  }
+LAB_2bbfdc2bb:
+  if (hStatus == 1) {
+    hRefreshes = 0;
+    hPulses = 0;
+    hWrites = 0;
+    hZeroResult = 0;
+    hResult = 0;
+    hPlayedMs = 0;
+    hStatus = 4;
+  }
+  return 0;
+}
+
+
+// ==== hBaseSafe @ 2bbfdb8d0
+
+undefined8 hBaseSafe(void)
+
+{
+  ulonglong uVar1;
+  DWORD DVar2;
+  ULONGLONG UVar3;
+  HWND hWnd;
+  DWORD local_c;
+  
+  uVar1 = hHeartbeat;
+  UVar3 = GetTickCount64();
+  if ((((hQuit == 0) && (hCancel == 0)) && (menuOpen == 0)) &&
+     ((uVar1 <= UVar3 && (UVar3 - uVar1 < 0x12d)))) {
+    local_c = 0;
+    hWnd = GetForegroundWindow();
+    if ((hWnd != (HWND)0x0) &&
+       ((DVar2 = GetWindowThreadProcessId(hWnd,&local_c), DVar2 != 0 && (local_c == hProcess)))) {
+      return 1;
+    }
+  }
+  return 0;
+}
+
+
+// ==== hSafe @ 2bbfdbdd0
+
+uint hSafe(int param_1,int param_2)
+
+{
+  int iVar1;
+  uint uVar2;
+  
+  iVar1 = hBaseSafe();
+  if (iVar1 == 0) {
+    return 0;
+  }
+  uVar2 = hManualAllowed;
+  if (param_1 != 0) {
+    if (hAutoAllowed == 0) {
+      return 0;
+    }
+    if (param_2 != 1) {
+      return (uint)(hAutoWanted == param_2);
+    }
+    uVar2 = (uint)(hAutoWanted == 0);
+  }
+  return uVar2;
+}
+
+
+// ==== hQueue @ 2bbfde910
+
+undefined8 hQueue(int param_1,uint param_2,ulonglong param_3)
+
+{
+  byte bVar1;
+  uint uVar2;
+  int iVar3;
+  longlong lVar4;
+  char *pcVar5;
+  
+  if (menuOpen != 0) {
+    return 0;
+  }
+  if (param_1 == 1) {
+    if (DAT_2bc0d4204 == 0) {
+      return 0;
+    }
+  }
+  else if (param_1 == 2) {
+    if (DAT_2bc0d4208 == 0) {
+      return 0;
+    }
+  }
+  else if ((param_1 == 3) && (DAT_2bc0d420c == 0)) {
+    return 0;
+  }
+  if (0xfffffffffffffffd < hThread - 1U) {
+    return 0;
+  }
+  if (hStatus != 0) {
+    return 0;
+  }
+  iVar3 = dsSelected;
+  if (param_2 == 1) {
+    if (param_3 < hErrorUntil) {
+      return 0;
+    }
+    if ((xstate == 0) || (xset == 0)) goto LAB_2bbfde9bc;
+LAB_2bbfde97e:
+    lVar4 = 0;
+    do {
+      if ((&lastSlot)[lVar4] == 0) {
+        iVar3 = (int)lVar4;
+        goto LAB_2bbfdea43;
+      }
+      lVar4 = lVar4 + 1;
+    } while (lVar4 != 4);
+  }
+  else if ((xstate != 0) && (xset != 0)) goto LAB_2bbfde97e;
+  if ((dsSelected < 0) && ((param_2 & 1) == 0)) {
+    scanControllers(1);
+    iVar3 = uiSlot;
+  }
+LAB_2bbfde9bc:
+  if (iVar3 < 4) {
+    if (iVar3 < 0) {
+      return 0;
+    }
+  }
+  else {
+    lVar4 = 0;
+    do {
+      bVar1 = (&dsPath)[lVar4];
+      if (bVar1 == 0) break;
+      if (bVar1 < 0x20) {
+        bVar1 = 0x3f;
+      }
+      (&hNativePath)[lVar4] = bVar1;
+      lVar4 = lVar4 + 1;
+    } while (lVar4 != 0x3ff);
+    (&hNativePath)[lVar4] = 0;
+  }
+LAB_2bbfdea43:
+  hRefreshes = 0;
+  hPulses = 0;
+  hWrites = 0;
+  hZeroResult = 0;
+  hResult = 0;
+  hPlayedMs = 0;
+  hCancel = 0;
+  hStatus = 1;
+  hSource = param_2;
+  hSlot = iVar3;
+  hPattern = param_1;
+  stamp("HAPTIC TEST QUEUED");
+  pcVar5 = "MANUAL TEST";
+  if (param_2 == 1) {
+    pcVar5 = "AUTOMATIC RPM";
+  }
+  field("Source",pcVar5);
+  switch(param_1) {
+  default:
+    pcVar5 = "SHIFT SHORT STEADY";
+    break;
+  case 2:
+    pcVar5 = "REDLINE STEADY WHIRR";
+    break;
+  case 3:
+    pcVar5 = "BOG LOW STEADY WHIRR";
+    break;
+  case 4:
+    pcVar5 = "MAX BOTH MOTORS (REFRESHED)";
+    break;
+  case 5:
+    pcVar5 = "MAX LOW-FREQUENCY MOTOR";
+    break;
+  case 6:
+    pcVar5 = "MAX HIGH-FREQUENCY MOTOR";
+    break;
+  case 7:
+    pcVar5 = "MAX BOTH MOTORS (SINGLE WRITE)";
+  }
+  field("Pattern",pcVar5);
+  if (iVar3 == 4) {
+    field("Controller output","DualSense USB HID");
+  }
+  else if (iVar3 < 5) {
+    field("Controller output","XInput");
+    number("XInput slot",iVar3);
+  }
+  else if (iVar3 == 5) {
+    field("Controller output","DualSense Bluetooth HID");
+  }
+  else {
+    field("Controller output",&DAT_2bc0dfc2f);
+  }
+  if ((param_2 == 1) && (param_1 - 2U < 2)) {
+    field("Duration","Until live condition clears");
+  }
+  else if (param_1 == 1) {
+    number("Nominal pattern length ms",0xb4);
+  }
+  else {
+    number("Nominal pattern length ms",1000);
+  }
+  uVar2 = patternAt_part_0(param_1);
+  number("Commanded peak left motor",uVar2 & 0xffff);
+  number("Commanded peak right motor",uVar2 >> 0x10);
+  output();
+  return 1;
+}
+
+
+// ==== scanControllers @ 2bbfdda80
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+void scanControllers(int param_1)
+
+{
+  uint uVar1;
+  uint uVar2;
+  undefined8 uVar3;
+  undefined8 uVar4;
+  int iVar5;
+  int iVar6;
+  UINT UVar7;
+  uint uVar8;
+  ulonglong uVar9;
+  longlong lVar10;
+  undefined8 *puVar11;
+  undefined8 *puVar12;
+  int *piVar13;
+  int *piVar14;
+  uint uVar15;
+  UINT UVar16;
+  uint uVar17;
+  int iVar18;
+  ulonglong uVar19;
+  undefined8 *puVar20;
+  uint *puVar21;
+  char cVar22;
+  char *pcVar23;
+  bool bVar24;
+  uint local_c0;
+  uint local_a0;
+  uint local_9c;
+  undefined1 local_98 [16];
+  undefined1 local_88;
+  undefined1 local_87;
+  undefined2 local_86;
+  undefined2 local_78;
+  undefined2 local_76;
+  undefined4 local_68;
+  int local_64;
+  ulonglong local_60;
+  short local_54;
+  ushort local_52;
+  
+  if (param_1 == 0) {
+    if (xstate == (code *)0x0) {
+      dsPath = 0;
+      dsSelected = 0xffffffff;
+      local_a0 = 0x100;
+      UVar7 = GetRawInputDeviceList((PRAWINPUTDEVICELIST)&rawDevices,&local_a0,0x10);
+      uVar19 = (ulonglong)UVar7;
+      if (0x100 < UVar7) {
+        uVar8 = 0xffffffff;
+        goto LAB_2bbfddec8;
+      }
+      uVar8 = 0xffffffff;
+      if (UVar7 == 0) goto LAB_2bbfddfdb;
+LAB_2bbfdddb9:
+      puVar20 = &rawDevices;
+      uVar15 = 0;
+      local_c0 = 0xffffffff;
+      UVar16 = 0;
+      do {
+        while (*(int *)(puVar20 + 1) != 2) {
+LAB_2bbfdddf0:
+          puVar20 = puVar20 + 2;
+          if (&rawDevices + uVar19 * 2 == puVar20) goto LAB_2bbfde000;
+        }
+        local_68 = 0x20;
+        local_9c = 0x20;
+        UVar7 = GetRawInputDeviceInfoA((HANDLE)*puVar20,0x2000000b,&local_68,&local_9c);
+        if ((UVar7 != 0xffffffff) && (0x17 < local_9c)) {
+          if (((local_64 == 2) && (local_54 == 1)) &&
+             (((ushort)(local_52 - 4) < 2 || (local_52 == 8)))) {
+            lVar10 = (longlong)(int)uVar15;
+            uVar15 = uVar15 + 1;
+            (&currentHid)[lVar10 * 2] = local_60;
+            (&DAT_2bc0f71e8)[lVar10 * 4] = 1;
+            (&DAT_2bc0f71ec)[lVar10 * 4] = (uint)local_52;
+            if (uVar8 == 0xffffffff) {
+              local_c0 = dsCandidate(*puVar20,local_60 & 0xffffffff,local_60 >> 0x20,local_c0);
+            }
+          }
+          goto LAB_2bbfdddf0;
+        }
+        puVar20 = puVar20 + 2;
+        UVar16 = UVar16 + 1;
+      } while (&rawDevices + uVar19 * 2 != puVar20);
+LAB_2bbfde000:
+      UVar7 = UVar16;
+      if ((int)uVar15 < 2) {
+        if (param_1 == 0) goto LAB_2bbfde0fa;
+LAB_2bbfde107:
+        stamp("RAW HID controller snapshot (can overlap XInput; not a unique controller count)");
+        number("HID gamepad/joystick collections",uVar15);
+        number("Unqueryable HID entries",UVar16);
+        if (uVar15 != 0) {
+          lVar10 = (longlong)(int)uVar15;
+LAB_2bbfde14d:
+          puVar21 = (uint *)&currentHid;
+          do {
+            uVar19 = (ulonglong)loglen;
+            uVar17 = puVar21[1];
+            uVar1 = *puVar21;
+            cVar22 = ' ';
+            pcVar23 = "  VID=";
+            uVar2 = puVar21[3];
+            do {
+              pcVar23 = pcVar23 + 1;
+              if ((int)uVar19 == 0x1000) {
+                output();
+                uVar19 = (ulonglong)loglen;
+              }
+              (&logbuf)[uVar19] = cVar22;
+              cVar22 = *pcVar23;
+              loglen = (int)uVar19 + 1;
+              uVar19 = (ulonglong)loglen;
+            } while (cVar22 != '\0');
+            iVar18 = 0xc;
+            while( true ) {
+              cVar22 = "0123456789ABCDEF"[uVar1 >> ((byte)iVar18 & 0x1f) & 0xf];
+              if ((int)uVar19 == 0x1000) {
+                output();
+                uVar19 = (ulonglong)loglen;
+              }
+              loglen = (int)uVar19 + 1;
+              uVar9 = (ulonglong)loglen;
+              iVar18 = iVar18 + -4;
+              (&logbuf)[uVar19] = cVar22;
+              if (iVar18 == -4) break;
+              uVar19 = (ulonglong)loglen;
+            }
+            cVar22 = ' ';
+            pcVar23 = " PID=";
+            do {
+              pcVar23 = pcVar23 + 1;
+              if ((int)uVar9 == 0x1000) {
+                output();
+                uVar9 = (ulonglong)loglen;
+              }
+              (&logbuf)[uVar9] = cVar22;
+              cVar22 = *pcVar23;
+              loglen = (int)uVar9 + 1;
+              uVar9 = (ulonglong)loglen;
+            } while (cVar22 != '\0');
+            iVar18 = 0xc;
+            while( true ) {
+              cVar22 = "0123456789ABCDEF"[uVar17 >> ((byte)iVar18 & 0x1f) & 0xf];
+              if ((int)uVar9 == 0x1000) {
+                output();
+                uVar9 = (ulonglong)loglen;
+              }
+              loglen = (int)uVar9 + 1;
+              iVar18 = iVar18 + -4;
+              (&logbuf)[uVar9] = cVar22;
+              if (iVar18 == -4) break;
+              uVar9 = (ulonglong)loglen;
+            }
+            cVar22 = ' ';
+            pcVar23 = " usage=";
+            do {
+              pcVar23 = pcVar23 + 1;
+              if (loglen == 0x1000) {
+                output();
+              }
+              (&logbuf)[loglen] = cVar22;
+              cVar22 = *pcVar23;
+              loglen = loglen + 1;
+            } while (cVar22 != '\0');
+            cVar22 = ' ';
+            pcVar23 = " | ";
+            num(uVar2);
+            uVar19 = (ulonglong)loglen;
+            do {
+              pcVar23 = pcVar23 + 1;
+              if ((int)uVar19 == 0x1000) {
+                output();
+                uVar19 = (ulonglong)loglen;
+              }
+              (&logbuf)[uVar19] = cVar22;
+              cVar22 = *pcVar23;
+              loglen = (int)uVar19 + 1;
+              uVar19 = (ulonglong)loglen;
+            } while (cVar22 != '\0');
+            if (uVar1 == 0x54c) {
+              if ((uVar17 == 0x5c4) || (uVar17 == 0x9cc)) {
+                cVar22 = 'S';
+                pcVar23 = "Sony DualShock 4 family (VID/PID hint)";
+              }
+              else if (uVar17 == 0xce6) {
+                cVar22 = 'S';
+                pcVar23 = "Sony DualSense (VID/PID hint)";
+              }
+              else {
+                if (uVar17 != 0xdf2) goto LAB_2bbfde410;
+                cVar22 = 'S';
+                pcVar23 = "Sony DualSense Edge (VID/PID hint)";
+              }
+            }
+            else if (uVar1 == 0x45e) {
+              cVar22 = 'M';
+              pcVar23 = "Microsoft HID device";
+            }
+            else {
+LAB_2bbfde410:
+              cVar22 = 'G';
+              pcVar23 = "Generic/other HID controller";
+            }
+            do {
+              pcVar23 = pcVar23 + 1;
+              if ((int)uVar19 == 0x1000) {
+                output();
+                uVar19 = (ulonglong)loglen;
+              }
+              (&logbuf)[uVar19] = cVar22;
+              cVar22 = *pcVar23;
+              loglen = (int)uVar19 + 1;
+              uVar19 = (ulonglong)loglen;
+            } while (cVar22 != '\0');
+            if (loglen == 0x1000) {
+              output();
+              uVar19 = (ulonglong)loglen;
+            }
+            loglen = (int)uVar19 + 1;
+            (&logbuf)[uVar19] = 0xd;
+            if (loglen == 0x1000) {
+              output();
+            }
+            uVar19 = (ulonglong)loglen;
+            loglen = loglen + 1;
+            puVar21 = puVar21 + 4;
+            (&logbuf)[uVar19] = 10;
+          } while (puVar21 != (uint *)(&currentHid + lVar10 * 2));
+LAB_2bbfde4d1:
+          memcpy(&previousHid,&currentHid,(ulonglong)uVar15 << 4);
+        }
+        dsSelected = local_c0;
+        previousRawStatus = 1;
+        previousHidCount = uVar15;
+        rawPreviousError = UVar7;
+        if (uVar8 != 0xffffffff) goto LAB_2bbfddf10;
+LAB_2bbfde510:
+        if (param_1 == 0) goto LAB_2bbfde7c0;
+      }
+      else {
+        puVar20 = (undefined8 *)&DAT_2bc0f71f0;
+        uVar19 = 1;
+LAB_2bbfde030:
+        do {
+          uVar3 = *puVar20;
+          uVar4 = puVar20[1];
+          iVar18 = (int)uVar19;
+          uVar17 = *(uint *)((longlong)puVar20 + 0xc);
+          uVar1 = *(uint *)(puVar20 + 1);
+          uVar2 = *(uint *)((longlong)puVar20 + 4);
+          puVar11 = &currentHid + uVar19 * 2;
+          do {
+            iVar5 = (int)uVar19;
+            uVar19 = (ulonglong)(iVar5 - 1U);
+            if (*(uint *)(puVar11 + -2) == (uint)uVar3) {
+              if (*(uint *)((longlong)puVar11 + -0xc) == uVar2) {
+                if (*(uint *)(puVar11 + -1) != uVar1) {
+                  if (*(uint *)(puVar11 + -1) <= uVar1) goto LAB_2bbfde0d0;
+                  goto LAB_2bbfde065;
+                }
+                bVar24 = uVar17 < *(uint *)((longlong)puVar11 + -4);
+              }
+              else {
+                bVar24 = uVar2 < *(uint *)((longlong)puVar11 + -0xc);
+              }
+              if (!bVar24) {
+                puVar12 = &currentHid + (longlong)iVar5 * 2;
+                break;
+              }
+            }
+            else if (*(uint *)(puVar11 + -2) <= (uint)uVar3) {
+LAB_2bbfde0d0:
+              uVar17 = iVar18 + 1;
+              uVar19 = (ulonglong)uVar17;
+              puVar20 = puVar20 + 2;
+              (&currentHid)[(longlong)iVar5 * 2] = uVar3;
+              *(undefined8 *)(&DAT_2bc0f71e8 + (longlong)iVar5 * 4) = uVar4;
+              if (uVar17 == uVar15) goto joined_r0x0002bbfde0f4;
+              goto LAB_2bbfde030;
+            }
+LAB_2bbfde065:
+            *puVar11 = puVar11[-2];
+            puVar11[1] = puVar11[-1];
+            puVar12 = &currentHid;
+            puVar11 = puVar11 + -2;
+          } while (iVar5 - 1U != 0);
+          uVar17 = iVar18 + 1;
+          uVar19 = (ulonglong)uVar17;
+          *puVar12 = uVar3;
+          puVar12[1] = uVar4;
+          puVar20 = puVar20 + 2;
+        } while (uVar17 != uVar15);
+joined_r0x0002bbfde0f4:
+        if (param_1 != 0) {
+          stamp("RAW HID controller snapshot (can overlap XInput; not a unique controller count)");
+          number("HID gamepad/joystick collections",uVar15);
+          number("Unqueryable HID entries",UVar16);
+          lVar10 = (longlong)(int)uVar15;
+          goto LAB_2bbfde14d;
+        }
+LAB_2bbfde0fa:
+        if (((previousRawStatus != 1) || (previousHidCount != uVar15)) ||
+           (rawPreviousError != UVar7)) goto LAB_2bbfde107;
+        if (uVar15 != 0) {
+          lVar10 = (longlong)(int)uVar15;
+          piVar14 = (int *)&currentHid;
+          piVar13 = &previousHid;
+          do {
+            if (((*piVar14 != *piVar13 || piVar14[1] != piVar13[1]) || piVar14[2] != piVar13[2]) ||
+               (piVar14[3] != piVar13[3])) {
+              stamp(
+                   "RAW HID controller snapshot (can overlap XInput; not a unique controller count)"
+                   );
+              number("HID gamepad/joystick collections",uVar15);
+              number("Unqueryable HID entries",UVar16);
+              goto LAB_2bbfde14d;
+            }
+            piVar14 = piVar14 + 4;
+            piVar13 = piVar13 + 4;
+          } while ((int *)(&currentHid + lVar10 * 2) != piVar14);
+          goto LAB_2bbfde4d1;
+        }
+        dsSelected = local_c0;
+        if (uVar8 != 0xffffffff) goto LAB_2bbfde642;
+LAB_2bbfde7c0:
+        uVar15 = dsSelected;
+        if (dsReported == dsSelected) goto LAB_2bbfddf35;
+      }
+      pcVar23 = "DualSense USB HID";
+      uVar8 = dsSelected;
+      uVar15 = 4;
+      if (dsSelected != 4) {
+        if ((int)dsSelected < 5) goto LAB_2bbfde730;
+        pcVar23 = "DualSense Bluetooth HID";
+        uVar15 = 5;
+        if (dsSelected != 5) goto LAB_2bbfde551;
+      }
+    }
+    else {
+LAB_2bbfddaad:
+      iVar18 = 0;
+      uVar19 = 0;
+      bVar24 = false;
+      do {
+        iVar5 = (*xstate)(uVar19 & 0xffffffff,local_98);
+        if (iVar5 == 0) {
+          iVar18 = iVar18 + 1;
+        }
+        if ((param_1 != 0) || ((&lastSlot)[uVar19] != iVar5)) {
+          cVar22 = ' ';
+          pcVar23 = "  XInput slot ";
+          do {
+            pcVar23 = pcVar23 + 1;
+            if (loglen == 0x1000) {
+              output();
+            }
+            (&logbuf)[loglen] = cVar22;
+            cVar22 = *pcVar23;
+            loglen = loglen + 1;
+          } while (cVar22 != '\0');
+          pcVar23 = " CONNECTED";
+          num(uVar19);
+          if ((iVar5 != 0) && (pcVar23 = " DISCONNECTED", iVar5 != 0x48f)) {
+            pcVar23 = " QUERY ERROR";
+          }
+          uVar9 = (ulonglong)loglen;
+          cVar22 = ' ';
+          do {
+            pcVar23 = pcVar23 + 1;
+            if ((int)uVar9 == 0x1000) {
+              output();
+              uVar9 = (ulonglong)loglen;
+            }
+            (&logbuf)[uVar9] = cVar22;
+            cVar22 = *pcVar23;
+            loglen = (int)uVar9 + 1;
+            uVar9 = (ulonglong)loglen;
+          } while (cVar22 != '\0');
+          cVar22 = ' ';
+          pcVar23 = " (code ";
+          do {
+            pcVar23 = pcVar23 + 1;
+            if ((int)uVar9 == 0x1000) {
+              output();
+              uVar9 = (ulonglong)loglen;
+            }
+            (&logbuf)[uVar9] = cVar22;
+            cVar22 = *pcVar23;
+            loglen = (int)uVar9 + 1;
+            uVar9 = (ulonglong)loglen;
+          } while (cVar22 != '\0');
+          num(iVar5);
+          if (loglen == 0x1000) {
+            output();
+          }
+          uVar9 = (ulonglong)loglen;
+          loglen = loglen + 1;
+          (&logbuf)[uVar9] = 0x29;
+          if (loglen == 0x1000) {
+            output();
+          }
+          uVar9 = (ulonglong)loglen;
+          loglen = loglen + 1;
+          (&logbuf)[uVar9] = 0xd;
+          if (loglen == 0x1000) {
+            output();
+          }
+          uVar9 = (ulonglong)loglen;
+          loglen = loglen + 1;
+          (&logbuf)[uVar9] = 10;
+          if (((iVar5 == 0) && (xcaps != (code *)0x0)) &&
+             (iVar6 = (*xcaps)(uVar19 & 0xffffffff,0,&local_88), iVar6 == 0)) {
+            number("    subtype",local_87);
+            number("    capability flags",local_86);
+            number("    reported left motor",local_78);
+            number("    reported right motor",local_76);
+          }
+          bVar24 = true;
+        }
+        (&lastSlot)[uVar19] = iVar5;
+        uVar19 = uVar19 + 1;
+      } while (uVar19 != 4);
+      if (bVar24 || param_1 != 0) {
+        number("XInput connected slots",iVar18);
+      }
+      uVar8 = 0xffffffff;
+      if (xset != 0) {
+        lVar10 = 0;
+        do {
+          if ((&lastSlot)[lVar10] == 0) {
+            uVar8 = (uint)lVar10;
+            goto LAB_2bbfddd6f;
+          }
+          lVar10 = lVar10 + 1;
+        } while (lVar10 != 4);
+        uVar8 = 0xffffffff;
+      }
+LAB_2bbfddd6f:
+      dsPath = 0;
+      dsSelected = 0xffffffff;
+      local_a0 = 0x100;
+      UVar7 = GetRawInputDeviceList((PRAWINPUTDEVICELIST)&rawDevices,&local_a0,0x10);
+      uVar19 = (ulonglong)UVar7;
+      if (UVar7 < 0x101) {
+        if (UVar7 != 0) goto LAB_2bbfdddb9;
+        UVar7 = 0;
+        if (param_1 != 0) goto LAB_2bbfde6d6;
+LAB_2bbfddfdb:
+        local_c0 = 0xffffffff;
+        uVar15 = 0;
+        UVar16 = 0;
+        goto LAB_2bbfde0fa;
+      }
+      if (param_1 != 0) goto LAB_2bbfdded6;
+LAB_2bbfddec8:
+      if ((previousRawStatus == 0) && (rawPreviousError == local_a0)) {
+        if (uVar8 == 0xffffffff) goto LAB_2bbfde7c0;
+      }
+      else {
+LAB_2bbfdded6:
+        stamp("RAW HID scan failed or device list exceeds 256 slots");
+        number("Raw reported count",local_a0);
+        previousRawStatus = 0;
+        rawPreviousError = local_a0;
+        if (uVar8 == 0xffffffff) goto LAB_2bbfde510;
+LAB_2bbfddf10:
+        if (param_1 != 0) goto LAB_2bbfddf18;
+      }
+LAB_2bbfde642:
+      pcVar23 = "XInput";
+      uVar15 = uVar8;
+      if (dsReported == uVar8) goto LAB_2bbfddf35;
+    }
+  }
+  else {
+    stamp("CONTROLLER SCAN");
+    if (xstate != (code *)0x0) goto LAB_2bbfddaad;
+    stamp("XInput unavailable; trying native Sony HID");
+    dsPath = 0;
+    dsSelected = 0xffffffff;
+    local_a0 = 0x100;
+    UVar7 = GetRawInputDeviceList((PRAWINPUTDEVICELIST)&rawDevices,&local_a0,0x10);
+    uVar19 = (ulonglong)UVar7;
+    if (0x100 < UVar7) {
+      uVar8 = 0xffffffff;
+      goto LAB_2bbfdded6;
+    }
+    uVar8 = 0xffffffff;
+    if (UVar7 != 0) goto LAB_2bbfdddb9;
+LAB_2bbfde6d6:
+    stamp("RAW HID controller snapshot (can overlap XInput; not a unique controller count)");
+    number("HID gamepad/joystick collections",0);
+    number("Unqueryable HID entries",0);
+    previousHidCount = 0;
+    previousRawStatus = 1;
+    rawPreviousError = 0;
+    dsSelected = 0xffffffff;
+    if (uVar8 != 0xffffffff) {
+LAB_2bbfddf18:
+      pcVar23 = "XInput";
+      uVar15 = uVar8;
+      goto LAB_2bbfddf22;
+    }
+LAB_2bbfde730:
+    pcVar23 = "XInput";
+    uVar15 = uVar8;
+    if (3 < uVar8) {
+LAB_2bbfde551:
+      pcVar23 = "None";
+      uVar15 = uVar8;
+    }
+  }
+LAB_2bbfddf22:
+  field("Selected output",pcVar23);
+  dsReported = uVar8;
+LAB_2bbfddf35:
+  uiSlot = uVar15;
+  _lastPoll = GetTickCount64();
+  output();
+  return;
+}
+
+
+(exit 0)
