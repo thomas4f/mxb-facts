@@ -1,0 +1,564 @@
+tool: RutLight
+version: '1'
+asked: v10
+summary: >-
+  A closed-source graphics plugin for MX Bikes, by Czib, that changes how the game lights and draws the world: its own
+  versions of 42 of the game's shaders, and shadows, bounce light and colour added over each frame. It does so by redirecting
+  the game's OpenGL calls through itself, without checking first what it replaces, on servers as well as offline, on your own
+  screen only. It isn't a ReShade preset, though one of its pages says you need ReShade; it makes no connection.
+header:
+  What it is: >-
+    A plugin for MX Bikes, `plugins\my_graphics_mod.dlo`, with a folder `plugins\my_mod` that holds its settings, its
+    replacement shaders and its effects as readable text. `INSTALL.bat` finds the game through Steam and copies both in;
+    `UNINSTALL.bat` removes them. In the game, F8 switches the added effects on and off; the replaced shaders stay.
+  In one line: >-
+    Graphics plugin with new lighting, shadows and ground shading
+  Category: >-
+    Gameplay and visuals
+  Author: >-
+    Czib (the name on its mxb-mods.com pages)
+  Game: >-
+    MX Bikes
+  mxb-mods.com: '[RutLightV1.0](https://mxb-mods.com/rutlightv1-0/) and [a second page](https://mxb-mods.com/rutlightv1-0-2/) with the same file, both published 22 Dec 2026'
+  Homepage: >-
+    None found
+  GitHub: >-
+    None found
+  Version analysed: >-
+    V1: `1797920974-rutlight-v1.zip`, the file both of its mxb-mods.com pages offer, downloaded on 22 Dec 2026; its README is
+    headed "RUTLIGHT V1".
+  Source commit: >-
+    None. No source is public.
+  Analysed on: >-
+    22 Dec 2026
+  Tested in: 'MX Bikes beta21g (demo), installer SHA-256 `757d0c5ebfcbfe0d1a82784df93d93760d86a7f5ab6181662e698a81b20c4972`'
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-6`, low effort, from the published prompt (prompts/analyse-tool.md), in
+    a Claude Code cloud session rather than the "Analyse a tool" workflow. No licence for the tool was found, so nothing
+    forbids the analysis; closed source, so the release files were examined. The plugin is native 64-bit code without function
+    names: its headers, imports and text were listed (`objdump -p`, `strings`), and it was decompiled with Ghidra 11.4.2
+    (`lab/evidence/DecompileAll.java`); the functions behind its hooks, files and key were read step by step. The scripts and
+    shaders are plain text. Every command is in `lab/evidence/rutlight-1/run.sh`. Under Wine 11.23 in a bubblewrap sandbox
+    with no network (`lab/sandbox.sh`), with Mesa's software OpenGL, not Windows on a real GPU: the bare MX Bikes demo
+    (beta21g) as baseline, then a ride with the plugin and its folder in `plugins`, as its README's by-hand install says,
+    pressing F8 (`lab/real-game/`). The scripts weren't run. VirusTotal: not looked up yet (P1).
+files:
+  - name: 1797920974-rutlight-v1.zip
+    sha256: 3e5b7c8bf5c59ec2b1627b456bc9a488c79ce196ab4f45a3548bb63937917ff4
+    note: >-
+      The release download, the same file on both of its mxb-mods.com pages.
+  - name: RutLight v1/files/my_graphics_mod.dlo
+    inside: 1797920974-rutlight-v1.zip
+    sha256: 2bbde1df4d34fb85a17ebafd6d14973e8c699148344c92e03f66d2eab5b335fa
+    note: >-
+      The plugin the game loads (64-bit native DLL, not code-signed).
+  - name: RutLight v1/INSTALL.bat
+    inside: 1797920974-rutlight-v1.zip
+    sha256: 3283f5556ad318a25f1a2c37be578a963a1353882fee5e9903418fc032226182
+    note: >-
+      The installer, a Windows batch script.
+  - name: RutLight v1/UNINSTALL.bat
+    inside: 1797920974-rutlight-v1.zip
+    sha256: 59f7597b7018d6edd5139a236b9d21104e025df2952afe73cd701cadf02fdc78
+    note: >-
+      The uninstaller, a Windows batch script.
+  - name: RutLight v1/files/my_mod/settings.ini
+    inside: 1797920974-rutlight-v1.zip
+    sha256: 2301f081c4e6746343b2cbb67ccca88672cc88f4a64a47418a0d94953de2c4fe
+    note: >-
+      Its settings, as installed.
+files_note: >-
+  The zip also holds `READ ME FIRST.txt`, MinHook's licence, 42 replacement shaders in `files/my_mod/override` and four
+  effects in `files/my_mod/post`; every file and its SHA-256 is in `lab/evidence/rutlight-1/files.txt`.
+key:
+  K1: 'Not checked.'
+  K2: 'No. It has no updater and makes no connection.'
+  K3: >-
+    On request. Its installer offers to switch off another graphics mod by renaming its file; otherwise it writes only its own
+    files.
+  K4: 'No. It makes no connection.'
+  K5: >-
+    Yes. It redirects the game's OpenGL calls through itself, unchecked, and changes what you see, also on a server; nothing
+    it changes reaches physics or what the game sends.
+  K6: 'No. It opens no mods; it ships and saves versions of the game''s own shaders.'
+  K7: 'No. Its shaders are readable text, but the plugin is only published compiled, with no licence.'
+  K8: 'Yes, as far as checked.'
+  K9: 'No. Not code-signed, and there is no public source to trace it to.'
+  K10: 'No. It makes no connection.'
+areas:
+  Your PC and files: >-
+    Its installer finds the game through Steam, copies in its own files and asks before renaming another graphics mod; its
+    uninstaller removes them; not code-signed.
+  Your data: >-
+    Makes no connection; the scripts read Steam's install path and library list.
+  Your game: >-
+    A plugin that hooks the game's OpenGL functions in memory without checking them first, to change lighting and shaders on
+    your own screen, offline and on servers alike.
+  Creators' content: >-
+    Opens no mods; ships modified versions of 42 of the game's shaders, credited to PiBoSo, and saves copies of the game's
+    shaders in its own folder.
+  Transparency: >-
+    Closed source with no licence and no public history.
+  Money: >-
+    Free; no shop or donation link.
+sections:
+  - title: Your PC and files
+    blocks: []
+  - title: Your data
+    blocks: []
+  - title: Your game
+    blocks:
+      - text: >-
+          Also found: the settings `shot` and `trace`, 0 as installed, save pictures of one frame or a log of its draw calls
+          in `my_mod` when you change the number (`lab/evidence/rutlight-1/docs.txt`,
+          `lab/evidence/rutlight-1/strings-files.txt`).
+        mark: note
+  - title: Creators' content
+    blocks:
+      - text: >-
+          Also found: the 42 files in `my_mod\override` are the game's own shaders with changes, as the README says
+          (`lab/evidence/rutlight-1/docs.txt`, `lab/evidence/rutlight-1/shaders.txt`), and at each start it writes the text of
+          every game shader it meets, once each, to `my_mod\dump`, on your PC only (`lab/evidence/rutlight-1/dec.files.txt`,
+          `lab/results/rutlight-1/ride-f8/files.diff`).
+        mark: note
+  - title: Transparency
+    blocks:
+      - text: >-
+          Also found: its [first page](https://mxb-mods.com/rutlightv1-0/) is listed under ReShade presets and shows the
+          site's box "This is a ReShade preset. You need ReShade installed to use it."; the text below it says it isn't one,
+          and nothing in the plugin uses ReShade (`lab/evidence/rutlight-1/mxb-mods.txt`,
+          `lab/evidence/rutlight-1/strings-dlls.txt`).
+        mark: note
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: >-
+              "This changes graphics only: no physics, no online data, no game files." (README)
+            Verdict: Matches
+            answers: [G3]
+            Evidence: >-
+              It takes nothing from the game but what is drawn, imports no network function, and writes only in
+              `plugins\my_mod` (`lab/evidence/rutlight-1/hooks.txt`, `lab/evidence/rutlight-1/imports-absent.txt`,
+              `lab/evidence/rutlight-1/dec.files.txt`).
+          - Claim: >-
+              "F8 switches the effects on and off. The improved dirt, bikes and trees stay on." (README)
+            Verdict: Matches
+            Evidence: >-
+              The key turns off only the effects drawn over the frame; the replaced shaders are loaded once, when the game
+              makes them (`lab/evidence/rutlight-1/frame.txt`, `lab/evidence/rutlight-1/hooks.txt`). The key press itself
+              wasn't caught in the ride (Limits).
+          - Claim: >-
+              "The mod hooks the game's graphics calls and is not digitally signed" (README)
+            Verdict: Matches
+            answers: [G2, P5]
+            Evidence: >-
+              `lab/evidence/rutlight-1/dec.minhook.txt`, `lab/evidence/rutlight-1/signature.txt`.
+          - Claim: >-
+              "The files in my_mod\override are modified versions of the game's own shaders." (README)
+            Verdict: Matches
+            Evidence: >-
+              In the ride the plugin replaced shaders the game had handed the driver, matched by their text
+              (`lab/results/rutlight-1/ride-f8/my_graphics_mod.log`, `lab/evidence/rutlight-1/shaders.txt`).
+          - Claim: >-
+              "Switch the other one off (it is only renamed, not deleted)" (INSTALL.bat)
+            Verdict: Matches
+            answers: [G6]
+            Evidence: >-
+              `lab/evidence/rutlight-1/installer.txt`.
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              The demo has no online play, so what it does on a server comes from its code: its hooks are made at start-up and
+              nothing in it asks about a server.
+            questions: [G3]
+          - text: >-
+              With software OpenGL the demo ran at about one frame a second with it, so the F8 press wasn't caught, and its
+              speed says nothing about a real graphics card.
+            questions: [G5, G7]
+          - text: >-
+              The hooks go into the graphics driver's code, which differs by maker; only Mesa's was seen.
+            questions: [G2]
+          - text: >-
+              `INSTALL.bat` and `UNINSTALL.bat` were read, not run.
+            questions: [P4, P7, P8]
+answers:
+  P1:
+    verdict: Not checked
+    text: >-
+      Not looked up on VirusTotal yet; the lookup runs with the card's pull request.
+    evidence: >-
+      The files' SHA-256 are listed above and in `lab/evidence/rutlight-1/files.txt`.
+  P2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It has no updater and makes no connection.
+    evidence: >-
+      `lab/evidence/rutlight-1/imports-absent.txt`, `lab/evidence/rutlight-1/strings-urls.txt`.
+  P3:
+    verdict: Doesn't apply
+    text: >-
+      There is no updater.
+    evidence: >-
+      `lab/evidence/rutlight-1/strings-urls.txt`.
+  P4:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      If the game folder holds an `opengl32.dll` (how ReShade and some graphics mods load), `INSTALL.bat` asks whether to
+      switch it off, and on Y renames it to `opengl32_off.dll`; it stops if that name is taken. Everything else it writes is
+      its own; installing again puts back its own `settings.ini` and shaders over your edits.
+    evidence: >-
+      `lab/evidence/rutlight-1/installer.txt`.
+  P5:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      `my_graphics_mod.dlo` isn't code-signed, and there is no public source to trace it to.
+    evidence: >-
+      `lab/evidence/rutlight-1/signature.txt`.
+  P6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The scripts only read Steam's install path from the registry; the plugin imports no registry function.
+    evidence: >-
+      `lab/evidence/rutlight-1/installer.txt`, `lab/evidence/rutlight-1/imports-absent.txt`.
+  P7:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Everything it writes in the game folder is its own, in `plugins\my_mod`: its log and, in `dump`, a text copy of each of
+      the game's shaders it meets (79 in the ride), which nothing in its README mentions.
+    evidence: >-
+      `lab/evidence/rutlight-1/dec.files.txt`, `lab/results/rutlight-1/ride-f8/files.diff`.
+  P8:
+    verdict: Yes, not by default
+    mark: note
+    text: >-
+      `UNINSTALL.bat` asks, then deletes the plugin and the whole `my_mod` folder. An `opengl32.dll` you let the installer
+      rename stays `opengl32_off.dll`; the uninstaller tells you to rename it back.
+    evidence: >-
+      `lab/evidence/rutlight-1/installer.txt`.
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. The plugin was decompiled whole and read where it hooks, writes files and reads keys; it isn't packed
+      or disguised, makes no connection and starts no program. It suspends threads and changes memory protection inside its
+      own process for MinHook's hooks (G2); the other such calls are the Microsoft C runtime's.
+    evidence: >-
+      `lab/evidence/rutlight-1/callers.txt`, `lab/evidence/rutlight-1/imports-absent.txt`,
+      `lab/evidence/rutlight-1/dec.minhook.txt`, `lab/evidence/rutlight-1/dec.files.txt`.
+  P10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Nothing asks for administrator rights; the scripts only suggest "Run as administrator" when a copy fails.
+    evidence: >-
+      `lab/evidence/rutlight-1/privileges.txt`, `lab/evidence/rutlight-1/installer.txt`.
+  P11:
+    verdict: Doesn't apply
+    text: >-
+      It downloads nothing.
+    evidence: >-
+      `lab/evidence/rutlight-1/imports-absent.txt`.
+  D1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The plugin imports no network function and holds no web address; the ride tried no connection beyond the bare demo's
+      own.
+    evidence: >-
+      `lab/evidence/rutlight-1/imports-absent.txt`, `lab/evidence/rutlight-1/strings-urls.txt`;
+      `lab/results/rutlight-1/ride-f8/network.txt` against `lab/results/rutlight-1/baseline/network.txt`.
+  D2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It makes no connection (D1).
+    evidence: >-
+      `lab/evidence/rutlight-1/imports-absent.txt`.
+  D3:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It makes no connection (D1).
+    evidence: >-
+      `lab/evidence/rutlight-1/imports-absent.txt`.
+  D4:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It makes no connection (D1).
+    evidence: >-
+      `lab/evidence/rutlight-1/imports-absent.txt`.
+  D5:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It opens no port; it imports no socket function.
+    evidence: >-
+      `lab/evidence/rutlight-1/imports-absent.txt`.
+  D6:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      To find the game, the scripts read Steam's install path from the registry and its `libraryfolders.vdf`. None of it is
+      other people's data.
+    evidence: >-
+      `lab/evidence/rutlight-1/installer.txt`.
+  D7:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It makes no connection, so nothing about its users is published.
+    evidence: >-
+      `lab/evidence/rutlight-1/imports-absent.txt`.
+  D8:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      It makes no connection, so there is nothing to switch off.
+    evidence: >-
+      `lab/evidence/rutlight-1/imports-absent.txt`.
+  D9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It needs no account.
+    evidence: >-
+      `lab/evidence/rutlight-1/docs.txt`.
+  D10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It shares nothing with other programs.
+    evidence: >-
+      `lab/evidence/rutlight-1/imports-absent.txt`.
+  D11:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It shows no web page, sign-in or payment.
+    evidence: >-
+      `lab/evidence/rutlight-1/imports-absent.txt`, `lab/evidence/rutlight-1/strings-urls.txt`.
+  G1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The game loads it as a plugin; nothing injects code from another program.
+    evidence: >-
+      `lab/results/rutlight-1/ride-f8/loaded.txt`, `lab/evidence/rutlight-1/imports-absent.txt`.
+  G2:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      At start-up it puts jumps at the start of OpenGL functions inside the game's process, with the MinHook library: first
+      `wglMakeCurrent` and `wglSwapBuffers`, then the shader functions the graphics driver gives and the drawing and state
+      functions. It doesn't check the game's version or the bytes it replaces first. Through them it gives the driver its own
+      version of 42 of the game's shaders, each only where the shader's text is the one it expects (by a hash), and draws its
+      lighting effects over each frame. At shutdown it turns the hooks off.
+    evidence: >-
+      `lab/evidence/rutlight-1/dec.startup.txt`, `lab/evidence/rutlight-1/dec.minhook.txt`,
+      `lab/evidence/rutlight-1/hooks.txt`, `lab/evidence/rutlight-1/callers.txt`, `lab/evidence/rutlight-1/shaders.txt`;
+      `lab/results/rutlight-1/ride-f8/my_graphics_mod.log`.
+  G3:
+    verdict: Partly
+    mark: concern
+    text: >-
+      Its hooks are made at start-up with no online condition, and it holds no word about servers or online play, so on a
+      server it changes lighting, shadows and surfaces on your own screen as it does offline. It writes nothing to physics or
+      timing and sends nothing. Not seen online (Limits).
+    evidence: >-
+      `lab/evidence/rutlight-1/dec.startup.txt`, `lab/evidence/rutlight-1/strings-online.txt`,
+      `lab/evidence/rutlight-1/hooks.txt`.
+  G4:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      Through its OpenGL hooks it reads what the game hands the driver: the text of its shaders and their values, such as the
+      camera's, and the finished picture and its depth. It reads no rider, race or physics data.
+    evidence: >-
+      `lab/evidence/rutlight-1/hooks.txt`, `lab/evidence/rutlight-1/dec.files.txt`.
+  G5:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It reads one key, F8, and leaves it to the game; it takes over no input and presses nothing.
+    evidence: >-
+      `lab/evidence/rutlight-1/frame.txt`, `lab/evidence/rutlight-1/imports-absent.txt`.
+  G6:
+    verdict: Yes, on request
+    mark: concern
+    text: >-
+      Only when you answer Y in its installer: it switches another graphics mod off by renaming its `opengl32.dll` (P4).
+    evidence: >-
+      `lab/evidence/rutlight-1/installer.txt`.
+  G7:
+    verdict: 'No'
+    mark: good
+    text: >-
+      F8 counts only while the window in front belongs to the game.
+    evidence: >-
+      `lab/evidence/rutlight-1/frame.txt`, `lab/evidence/rutlight-1/callers.txt`.
+  G8:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Its one `SetUnhandledExceptionFilter` call is the C runtime's own abort code.
+    evidence: >-
+      `lab/evidence/rutlight-1/callers.txt`.
+  G9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It installs nothing that starts with Windows.
+    evidence: >-
+      `lab/evidence/rutlight-1/installer.txt`.
+  G10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No program runs next to the game.
+    evidence: >-
+      `lab/evidence/rutlight-1/imports-absent.txt`.
+  G11:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      `my_graphics_mod.dlo` is a game plugin, loaded by the game from `plugins`.
+    evidence: >-
+      `lab/evidence/rutlight-1/my_graphics_mod.dlo.objdump-p.txt`, `lab/results/rutlight-1/ride-f8/loaded.txt`.
+  G12:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It gets around no check.
+    evidence: >-
+      `lab/evidence/rutlight-1/imports-absent.txt`, `lab/evidence/rutlight-1/hooks.txt`.
+  C1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It decrypts nothing; it reads the shaders' text as the game gives it to the driver.
+    evidence: >-
+      `lab/evidence/rutlight-1/dec.files.txt`, `lab/evidence/rutlight-1/hooks.txt`.
+  C2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It saves no model or texture. What it saves and ships are the game's shaders, small programs that say how surfaces are
+      lit ("Also found" under Creators' content).
+    evidence: >-
+      `lab/evidence/rutlight-1/dec.files.txt`, `lab/evidence/rutlight-1/shaders.txt`,
+      `lab/results/rutlight-1/ride-f8/files.diff`.
+  C3:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It shares nothing; it makes no connection.
+    evidence: >-
+      `lab/evidence/rutlight-1/imports-absent.txt`.
+  C4:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      The README credits MinHook by Tsuda Kageyu, whose licence is in the zip, and says the files in `my_mod\override` are
+      modified versions of the game's own shaders, which belong to PiBoSo.
+    evidence: >-
+      `lab/evidence/rutlight-1/docs.txt`, `lab/evidence/rutlight-1/strings-thirdparty.txt`,
+      `lab/evidence/rutlight-1/assets.txt`.
+  C5:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It opens no mods, paints, tracks or models; it hooks how they are drawn, not their files.
+    evidence: >-
+      `lab/evidence/rutlight-1/dec.files.txt`, `lab/evidence/rutlight-1/hooks.txt`.
+  C6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It uploads nothing.
+    evidence: >-
+      `lab/evidence/rutlight-1/imports-absent.txt`.
+  T1:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      The plugin's source isn't public; the shaders are readable text, but the program that loads them is only published
+      compiled.
+    evidence: >-
+      `lab/evidence/rutlight-1/mxb-mods.txt`, `lab/evidence/rutlight-1/file.txt`.
+  T2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      What its README and pages say on these questions matches the plugin and scripts. See "What it says vs what it does".
+    evidence: >-
+      `lab/evidence/rutlight-1/docs.txt`, `lab/evidence/rutlight-1/mxb-mods.txt`.
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      The release is a zip on its mxb-mods.com pages; there is no public source or build.
+    evidence: >-
+      `lab/evidence/rutlight-1/mxb-mods.txt`.
+  T4:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      There is no public source to rebuild from.
+    evidence: >-
+      `lab/evidence/rutlight-1/mxb-mods.txt`.
+  T5:
+    verdict: 'No'
+    mark: note
+    text: >-
+      No development history is public.
+    evidence: >-
+      `lab/evidence/rutlight-1/mxb-mods.txt`.
+  T6:
+    verdict: Not checked
+    text: >-
+      No source or build files are public, so the versions of its dependencies can't be read.
+    evidence: >-
+      `lab/evidence/rutlight-1/strings-thirdparty.txt`.
+  T7:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      No licence for the plugin was found in the zip or on its pages; the licence file in the zip is MinHook's.
+    evidence: >-
+      `lab/evidence/rutlight-1/files.txt`, `lab/evidence/rutlight-1/docs.txt`.
+  M1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It is free.
+    evidence: >-
+      `lab/evidence/rutlight-1/mxb-mods.txt`.
+  M2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Nothing is sold or unlocked.
+    evidence: >-
+      `lab/evidence/rutlight-1/strings-money.txt`, `lab/evidence/rutlight-1/docs.txt`.
+  M3:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It asks for no donations.
+    evidence: >-
+      `lab/evidence/rutlight-1/strings-money.txt`, `lab/evidence/rutlight-1/docs.txt`.
+corrections: []
+history:
+  - date: 22 Dec 2026
+    change: >-
+      First card, for V1.

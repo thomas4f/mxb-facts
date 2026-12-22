@@ -1,0 +1,545 @@
+tool: MX Shift+
+version: 0.0.7
+asked: v10
+summary: >-
+  A closed-source MX Bikes plugin that makes your controller vibrate when it is time to shift up, at the rev limiter and when
+  the engine bogs down. It reads the bike through the plugin interface, sends vibration to Xbox-type and DualSense
+  controllers, and changes nothing in the game. It makes no connection.
+header:
+  What it is: >-
+    A plugin for MX Bikes, `plugins\MXShiftPlus64.dlo`, with its settings file, and `Install-MXShiftPlus.cmd`, a script that
+    asks, then copies both in. F3 on track opens a menu for the shift point and each vibration's strength; Ctrl+Shift with a
+    number tests them.
+  In one line: >-
+    Controller vibration for upshifts, the rev limiter and bogging
+  Category: >-
+    Controllers
+  Author: >-
+    jcm.jay14 (the name on its mxb-mods.com page); its README says MXB New Wave
+  Game: >-
+    MX Bikes
+  mxb-mods.com: '[MX Shift+](https://mxb-mods.com/mx-shift/), published 22 Dec 2026'
+  Homepage: >-
+    None found
+  GitHub: >-
+    None found
+  Version analysed: >-
+    0.0.7: `1797934247-mx-shift-0.0.7.zip`, the file its mxb-mods.com page offers, downloaded on 22 Dec 2026; its README and
+    log name 0.0.7 ("Customer Beta").
+  Source commit: >-
+    None. No source is public.
+  Analysed on: >-
+    22 Dec 2026
+  Tested in: 'MX Bikes beta21g (demo), installer SHA-256 `757d0c5ebfcbfe0d1a82784df93d93760d86a7f5ab6181662e698a81b20c4972`'
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-6`, low effort, from the published prompt (prompts/analyse-tool.md), in
+    a Claude Code cloud session rather than the "Analyse a tool" workflow. No licence for the tool was found, so nothing
+    forbids the analysis; closed source, so the release files were examined. The plugin is native 64-bit code that keeps its
+    function names: its headers, imports and text were listed (`objdump`, `strings`), and it was decompiled with Ghidra 11.4.2
+    (`lab/evidence/DecompileAll.java`); its own functions behind files, keys, controllers, drawing and plugin calls were read
+    step by step. The scripts are plain text. Every command is in `lab/evidence/mx-shift-0.0.7/run.sh`. Under Wine 11.23 in a
+    bubblewrap sandbox with no network (`lab/sandbox.sh`), with Mesa's software OpenGL, not Windows on a real GPU: the bare MX
+    Bikes demo (beta21g) as baseline, then a ride with the plugin and its settings in `plugins`, pressing F3
+    (`lab/real-game/`). No controller was connected. The scripts weren't run. VirusTotal: not looked up yet (P1).
+files:
+  - name: 1797934247-mx-shift-0.0.7.zip
+    sha256: aad4c4c99ff63215ae963c917094f57a7c4c287515c68bee72ccd3cc441d0b0f
+    note: >-
+      The release download, the file its mxb-mods.com page offers.
+  - name: MX Shift+ 0.0.7 Customer/plugins/MXShiftPlus64.dlo
+    inside: 1797934247-mx-shift-0.0.7.zip
+    sha256: cb7e256436107019c778f474c9be7c5defa14c95c329d69b23909a072c134402
+    note: >-
+      The plugin the game loads (64-bit native DLL, not code-signed).
+  - name: MX Shift+ 0.0.7 Customer/plugins/MXShiftPlus.ini
+    inside: 1797934247-mx-shift-0.0.7.zip
+    sha256: 8a1187537bce2299651bbc02fdd83b593bb5048dfd4d8b2cfbdcfae57338cc2c
+    note: >-
+      Its settings, as installed.
+  - name: MX Shift+ 0.0.7 Customer/Install-MXShiftPlus.cmd
+    inside: 1797934247-mx-shift-0.0.7.zip
+    sha256: 334644481e152bee8f629c9663b27cecd93b3e4b68452d8af0a7235f3189b45e
+    note: >-
+      The installer, a Windows batch script.
+  - name: MX Shift+ 0.0.7 Customer/Open-Latest-Log.cmd
+    inside: 1797934247-mx-shift-0.0.7.zip
+    sha256: 134a2652614eb1f8636f6360baa0befcd4b70d7287e9a0ec5322aefd66a8b7b8
+    note: >-
+      A script that opens its log in Notepad.
+files_note: >-
+  The zip also holds `README.txt` and a `Licenses` folder; every file and its SHA-256 is in
+  `lab/evidence/mx-shift-0.0.7/files.txt`.
+key:
+  K1: 'Not checked.'
+  K2: 'No. It has no updater and makes no connection.'
+  K3: 'No. It writes only its own files, and its installer keeps a copy of an earlier version it replaces.'
+  K4: 'No. It makes no connection.'
+  K5: 'No. It reads the bike through the plugin interface and only makes your controller vibrate.'
+  K6: 'No. It opens nobody''s content.'
+  K7: 'No. Only the compiled plugin is published, with no licence.'
+  K8: 'Yes, as far as checked. Its README names a checksum file that isn''t in the zip.'
+  K9: 'No. Not code-signed, and there is no public source to trace it to.'
+  K10: 'No. It makes no connection.'
+areas:
+  Your PC and files: >-
+    Its installer asks, then copies two files into `plugins`, keeping an earlier version it replaces; the plugin writes a log
+    at each game start; no uninstaller; not code-signed.
+  Your data: >-
+    Makes no connection and reads no other program's data.
+  Your game: >-
+    A plugin that reads the bike and makes the controller vibrate; it changes nothing in the game, and its menu leaves your
+    controls to the game.
+  Creators' content: >-
+    Opens no one's content; credits the library and font it ships.
+  Transparency: >-
+    Closed source with no licence and no public history.
+  Money: >-
+    Free; no shop or donation link.
+sections:
+  - title: Your PC and files
+    blocks: []
+  - title: Your data
+    blocks: []
+  - title: Your game
+    blocks:
+      - text: >-
+          Also found: it sends vibration through Windows' XInput library to the first Xbox-type controller. Without one, it
+          opens a Sony DualSense or DualSense Edge over USB directly and writes vibration reports to it; over Bluetooth only
+          with `DualSenseBluetooth=1`, which the README says can disturb DirectInput controls
+          (`lab/evidence/mx-shift-0.0.7/dec.worker.txt`, `lab/evidence/mx-shift-0.0.7/dec.dualsense.txt`,
+          `lab/evidence/mx-shift-0.0.7/docs.txt`).
+        mark: note
+  - title: Creators' content
+    blocks: []
+  - title: Transparency
+    blocks:
+      - text: >-
+          Also found: the README says `SHA256SUMS.txt` "identifies the packaged DLO and default INI" and mentions a `Menu
+          Preview.png`; the zip holds neither (`lab/evidence/mx-shift-0.0.7/docs.txt`,
+          `lab/evidence/mx-shift-0.0.7/files.txt`).
+        mark: note
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: >-
+              "It reads bike telemetry and does not shift gears or change bike physics." (README)
+            Verdict: Matches
+            Evidence: >-
+              It reads the plugin interface's data and sends only vibration to the controller; it imports nothing that presses
+              keys (`lab/evidence/mx-shift-0.0.7/dec.telemetry.txt`, `lab/evidence/mx-shift-0.0.7/dec.worker.txt`,
+              `lab/evidence/mx-shift-0.0.7/imports-absent.txt`).
+          - Claim: >-
+              "The installer checks the installed DLO against the included DLO, backs up a different previous version outside
+              the plugins folder and preserves your existing configuration." (README)
+            Verdict: Matches
+            Evidence: >-
+              `lab/evidence/mx-shift-0.0.7/installer.txt`.
+          - Claim: >-
+              "vibrations are paused while it is open. Open the menu while stopped because it does not block game controls."
+              (README, on the F3 menu)
+            Verdict: Matches
+            Evidence: >-
+              `lab/evidence/mx-shift-0.0.7/dec.telemetry.txt`, `lab/evidence/mx-shift-0.0.7/dec.menu.txt`.
+          - Claim: >-
+              "SHA256SUMS.txt identifies the packaged DLO and default INI." (README)
+            Verdict: Doesn't match
+            Evidence: >-
+              The zip holds no such file (`lab/evidence/mx-shift-0.0.7/files.txt`).
+          - Claim: >-
+              "The simulation passed 13 scenarios" (README)
+            Verdict: Not checked
+            Evidence: >-
+              The simulation isn't published.
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              No controller was connected in the ride, so no vibration was sent; what it sends comes from the code. A
+              DualSense wasn't tried.
+            questions: [D10, G5]
+          - text: >-
+              The demo has no online play; that it does the same on a server comes from its code, which asks nothing about
+              one.
+            questions: [G3]
+          - text: >-
+              The installer was read, not run.
+            questions: [P4, P7]
+answers:
+  P1:
+    verdict: Not checked
+    text: >-
+      Not looked up on VirusTotal yet; the lookup runs with the card's pull request.
+    evidence: >-
+      The files' SHA-256 are listed above and in `lab/evidence/mx-shift-0.0.7/files.txt`.
+  P2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It has no updater and makes no connection.
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/imports-absent.txt`, `lab/evidence/mx-shift-0.0.7/strings-urls.txt`.
+  P3:
+    verdict: Doesn't apply
+    text: >-
+      There is no updater.
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/strings-urls.txt`.
+  P4:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The installer writes only `MXShiftPlus64.dlo` and, when there is none, `MXShiftPlus.ini`; it copies a different earlier
+      `MXShiftPlus64.dlo` to a backup folder first. The plugin writes only its own log and settings.
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/installer.txt`, `lab/evidence/mx-shift-0.0.7/dec.files.txt`.
+  P5:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      `MXShiftPlus64.dlo` isn't code-signed, and there is no public source to trace it to.
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/signature.txt`.
+  P6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The plugin imports no registry function and the installer touches no registry key.
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/imports-absent.txt`, `lab/evidence/mx-shift-0.0.7/installer.txt`.
+  P7:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      At each game start the plugin writes a log, `MXShiftPlus_0.0.7.log`, in `plugins` (and one in `%TEMP%`). When it
+      replaces a different earlier version, the installer keeps that one in a new `MXShiftPlus-backup-<numbers>` folder beside
+      `mxbikes.exe`.
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/dec.startup.txt`, `lab/evidence/mx-shift-0.0.7/installer.txt` (`:install` and above),
+      `lab/results/mx-shift-0.0.7/ride/files.diff`.
+  P8:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      There is no uninstaller: the README says to remove `MXShiftPlus64.dlo`, and its settings file if you want. Its logs in
+      `plugins` and `%TEMP%` and any backup folder stay unless you delete them. It changes nothing else.
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/docs.txt`, `lab/evidence/mx-shift-0.0.7/dec.startup.txt`,
+      `lab/evidence/mx-shift-0.0.7/installer.txt`.
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. The plugin keeps its function names and was decompiled whole; its own functions were read where they
+      open files, load libraries, read keys and drive the controller. `OpenProcess`, `SuspendThread` and `SetThreadContext`
+      are called only by the MinGW-w64 thread library, `VirtualProtect` only by its start-up code, and `ShellExecuteW` only by
+      Dear ImGui's link opener, which nothing in it uses.
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/callers.txt`, `lab/evidence/mx-shift-0.0.7/symbols.txt`,
+      `lab/evidence/mx-shift-0.0.7/dec.startup.txt`, `lab/evidence/mx-shift-0.0.7/imports-absent.txt`.
+  P10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Nothing asks for administrator rights; if the installer can't write to the game folder, the README sends you to the
+      by-hand install.
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/privileges.txt`, `lab/evidence/mx-shift-0.0.7/installer.txt`,
+      `lab/evidence/mx-shift-0.0.7/docs.txt`.
+  P11:
+    verdict: Doesn't apply
+    text: >-
+      It downloads nothing.
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/imports-absent.txt`.
+  D1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The plugin imports no network function; the only web addresses in it are the font's. The ride tried no connection beyond
+      the bare demo's own.
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/imports-absent.txt`, `lab/evidence/mx-shift-0.0.7/strings-urls.txt`;
+      `lab/results/mx-shift-0.0.7/ride/network.txt` against `lab/results/mx-shift-0.0.7/baseline/network.txt`.
+  D2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It makes no connection (D1).
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/imports-absent.txt`.
+  D3:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It makes no connection (D1).
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/imports-absent.txt`.
+  D4:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It makes no connection (D1).
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/imports-absent.txt`.
+  D5:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It opens no port; it imports no socket function.
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/imports-absent.txt`.
+  D6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The installer only looks whether `mxbikes.exe` is in three usual Steam folders, and asks you otherwise; the plugin reads
+      only its own settings.
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/installer.txt`, `lab/evidence/mx-shift-0.0.7/dec.files.txt`.
+  D7:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It makes no connection, so nothing about its users is published.
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/imports-absent.txt`.
+  D8:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      It makes no connection, so there is nothing to switch off.
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/imports-absent.txt`.
+  D9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It needs no account.
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/docs.txt`.
+  D10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It shares nothing with other programs; it only sends vibration to your controller.
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/dec.worker.txt`, `lab/evidence/mx-shift-0.0.7/imports-absent.txt`.
+  D11:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It shows no web page, sign-in or payment.
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/imports-absent.txt`, `lab/evidence/mx-shift-0.0.7/strings-urls.txt`.
+  G1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The game loads it as a plugin; nothing injects code from another program.
+    evidence: >-
+      `lab/results/mx-shift-0.0.7/ride/loaded.txt`, `lab/evidence/mx-shift-0.0.7/imports-absent.txt`.
+  G2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It hooks nothing: it reads the bike through the plugin interface, and draws its menu with OpenGL when the game calls the
+      plugin's own `Draw`, putting the game's OpenGL state back after.
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/dec.telemetry.txt`, `lab/evidence/mx-shift-0.0.7/dec.menu.txt`,
+      `lab/evidence/mx-shift-0.0.7/callers.txt`, `lab/evidence/mx-shift-0.0.7/symbols.txt`.
+  G3:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It only makes the controller vibrate and draws its menu, online or offline; it changes nothing in the game.
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/dec.telemetry.txt`, `lab/evidence/mx-shift-0.0.7/dec.worker.txt`,
+      `lab/evidence/mx-shift-0.0.7/strings-online.txt`.
+  G4:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It reads the game's data only from the plugin interface.
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/dec.telemetry.txt`, `lab/evidence/mx-shift-0.0.7/imports-absent.txt`.
+  G5:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It reads its keys, the mouse for its menu, and which controller is there; it leaves them all to the game, as its README
+      says, and presses nothing.
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/dec.telemetry.txt`, `lab/evidence/mx-shift-0.0.7/dec.menu.txt`,
+      `lab/evidence/mx-shift-0.0.7/imports-absent.txt`.
+  G6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It touches no other plugin or tool.
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/installer.txt`, `lab/evidence/mx-shift-0.0.7/dec.files.txt`.
+  G7:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It reads its keys (F3 and Ctrl+Shift with a number) only while the window in front belongs to the game.
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/dec.telemetry.txt`, `lab/evidence/mx-shift-0.0.7/dec.menu.txt`.
+  G8:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It sets no crash handler.
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/callers.txt`.
+  G9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It installs nothing that starts with Windows.
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/installer.txt`.
+  G10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No program runs next to the game.
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/imports-absent.txt`.
+  G11:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      `MXShiftPlus64.dlo` is a game plugin, loaded by the game from `plugins`.
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/MXShiftPlus64.dlo.objdump-p.txt`, `lab/results/mx-shift-0.0.7/ride/loaded.txt`.
+  G12:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It gets around no check.
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/imports-absent.txt`, `lab/evidence/mx-shift-0.0.7/dec.startup.txt`.
+  C1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It opens no mod or game content.
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/dec.files.txt`.
+  C2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It saves no model or texture.
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/dec.files.txt`, `lab/results/mx-shift-0.0.7/ride/files.diff`.
+  C3:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It shares nothing; it makes no connection.
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/imports-absent.txt`.
+  C4:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      The README and the `Licenses` folder credit Dear ImGui (MIT) and the Liberation Sans font (SIL Open Font License 1.1)
+      built into the plugin. The MinGW-w64 and GCC runtime, also built in, isn't named.
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/licences.txt`, `lab/evidence/mx-shift-0.0.7/docs.txt`,
+      `lab/evidence/mx-shift-0.0.7/assets.txt`, `lab/evidence/mx-shift-0.0.7/strings-thirdparty.txt`.
+  C5:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It opens no mods, paints, tracks or models.
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/dec.files.txt`.
+  C6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It uploads nothing.
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/imports-absent.txt`.
+  T1:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      No source is public; the release is the compiled plugin.
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/mxb-mods.txt`, `lab/evidence/mx-shift-0.0.7/docs.txt`.
+  T2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      What its README says on these questions matches the plugin and the installer. It names a checksum file that isn't in the
+      zip, which none of these questions rests on. See "What it says vs what it does".
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/docs.txt`, `lab/evidence/mx-shift-0.0.7/files.txt`.
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      The release is a zip on its mxb-mods.com page; there is no public source or build.
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/mxb-mods.txt`.
+  T4:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      There is no public source to rebuild from.
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/mxb-mods.txt`.
+  T5:
+    verdict: 'No'
+    mark: note
+    text: >-
+      No development history is public.
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/mxb-mods.txt`.
+  T6:
+    verdict: Not checked
+    text: >-
+      No source or build files are public, so how its dependencies are pinned can't be read.
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/strings-thirdparty.txt`.
+  T7:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      No licence for the plugin was found in the zip or on its page; the `Licenses` folder covers Dear ImGui and the font.
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/files.txt`, `lab/evidence/mx-shift-0.0.7/licences.txt`.
+  M1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It is free.
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/mxb-mods.txt`.
+  M2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Nothing is sold or unlocked.
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/strings-money.txt`, `lab/evidence/mx-shift-0.0.7/docs.txt`.
+  M3:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It asks for no donations.
+    evidence: >-
+      `lab/evidence/mx-shift-0.0.7/strings-money.txt`, `lab/evidence/mx-shift-0.0.7/docs.txt`,
+      `lab/evidence/mx-shift-0.0.7/mxb-mods.txt`.
+corrections: []
+history:
+  - date: 22 Dec 2026
+    change: >-
+      First card, for 0.0.7.

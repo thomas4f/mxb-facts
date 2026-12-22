@@ -1,0 +1,113 @@
+$ cat -n MXB_Race_Team_3.1_beta_2/UNINSTALL.bat
+     1	@echo off
+     2	setlocal EnableExtensions
+     3	title MXB Engine ^& Tyre Damage - Uninstall
+     4	set "ICI=%~dp0"
+     5	set "JEU="
+     6	for /f "usebackq delims=" %%G in (`powershell -NoProfile -ExecutionPolicy Bypass -File "%ICI%tools\find_game.ps1"`) do set "JEU=%%G"
+     7	if defined JEU if exist "%JEU%\mxbikes.exe" goto jeu_ok
+     8	set /p "JEU=Paste the folder that contains mxbikes.exe / Colle le dossier qui contient mxbikes.exe : "
+     9	if not exist "%JEU%\mxbikes.exe" ( echo mxbikes.exe not found / introuvable. & pause & exit /b 1 )
+    10	
+    11	:jeu_ok
+    12	set "PL=%JEU%\plugins"
+    13	tasklist /FI "IMAGENAME eq mxbikes.exe" 2>nul | find /I "mxbikes.exe" >nul
+    14	if not errorlevel 1 ( echo Close MX Bikes first / Ferme d'abord MX Bikes. & pause & exit /b 1 )
+    15	
+    16	echo Removes only this mod's files / Retire seulement les fichiers de ce mod :
+    17	echo   mxb_engine_damage.dlo, mxb_engine_damage.dli, mxb_engine_damage_data, mxb_garage_info.dlo
+    18	echo and puts the game's xinput64.dli back / et remet le xinput64.dli du jeu.
+    19	echo Your settings, wear and reports are kept unless you say otherwise below.
+    20	echo Tes reglages, usures et rapports sont gardes, sauf si tu choisis de les retirer ensuite.
+    21	choice /C YN /M "Continue? Continuer ? (Y/N)"
+    22	if errorlevel 2 ( echo Nothing changed / Rien n'a change. & pause & exit /b 0 )
+    23	
+    24	if exist "%PL%\mxb_engine_damage.dlo" del /F /Q "%PL%\mxb_engine_damage.dlo" || goto erreur
+    25	if exist "%PL%\mxb_engine_damage_data" rmdir /S /Q "%PL%\mxb_engine_damage_data"
+    26	if exist "%PL%\mxb_engine_damage.dli" del /F /Q "%PL%\mxb_engine_damage.dli" || goto erreur
+    27	if exist "%PL%\mxb_garage_info.dlo" del /F /Q "%PL%\mxb_garage_info.dlo" || goto erreur
+    28	if not exist "%PL%\xinput64.dli.off" goto xi_fin
+    29	if exist "%PL%\xinput64.dli" goto xi_deux
+    30	ren "%PL%\xinput64.dli.off" xinput64.dli || goto erreur
+    31	echo The game's controller plugin is back. / La manette d'origine est remise.
+    32	goto xi_fin
+    33	:xi_deux
+    34	echo An xinput64.dli is already there (game update or another mod): it is kept.
+    35	echo Un xinput64.dli est deja la (mise a jour du jeu ou autre mod) : il est garde.
+    36	echo The older copy set aside by INSTALL.bat is xinput64.dli.off.
+    37	echo L'ancienne copie mise de cote par INSTALL.bat est xinput64.dli.off.
+    38	choice /C YN /M "Delete xinput64.dli.off? Supprimer xinput64.dli.off ? (Y = delete/supprimer, N = keep/garder)"
+    39	if errorlevel 2 goto xi_fin
+    40	del /F /Q "%PL%\xinput64.dli.off" && echo Deleted / Supprime : xinput64.dli.off
+    41	:xi_fin
+    42	echo Mod removed. / Mod desinstalle.
+    43	
+    44	rem ---- Optional clean-up of this mod's own data (default: keep) ----
+    45	set "DOCS="
+    46	for /f "usebackq delims=" %%D in (`powershell -NoProfile -Command "[Environment]::GetFolderPath('MyDocuments')"`) do set "DOCS=%%D\PiBoSo\MX Bikes"
+    47	if not defined DOCS goto bureau
+    48	if not exist "%DOCS%" goto bureau
+    49	
+    50	echo.
+    51	echo Also delete this mod's settings, bike wear, credits and logs?
+    52	echo   %DOCS%\mxb_engine_damage.ini, mxb_engine_damage_motos.ini,
+    53	echo   mxb_engine_damage.log, mxb_engine_damage_manette.log, mxb_engine_damage_rapport.txt,
+    54	echo   mxb_engine_damage_garage.ini, copies de secours / backups (*.sauvegarde, *.sauvegarde2, *.corrompu)
+    55	echo Supprimer aussi les reglages, l'usure des motos, les credits et les journaux de ce mod ?
+    56	choice /C YN /M "(Y = delete/supprimer, N = keep/garder)"
+    57	if errorlevel 2 goto suspension
+    58	for %%F in (mxb_engine_damage.ini mxb_engine_damage_motos.ini mxb_engine_damage.log mxb_engine_damage_manette.log mxb_engine_damage.log.old mxb_engine_damage_rapport.txt mxb_engine_damage_garage.ini mxb_garage_info.log) do if exist "%DOCS%\%%F" del /F /Q "%DOCS%\%%F" && echo Deleted / Supprime : %%F
+    59	for %%B in (mxb_engine_damage.ini mxb_engine_damage_motos.ini) do for %%X in (sauvegarde sauvegarde2 corrompu sauvegarde.tmp) do if exist "%DOCS%\%%B.%%X" del /F /Q "%DOCS%\%%B.%%X" && echo Deleted / Supprime : %%B.%%X
+    60	if exist "%DOCS%\mxb_garage_info_menus" rmdir /S /Q "%DOCS%\mxb_garage_info_menus" && echo Deleted / Supprime : mxb_garage_info_menus
+    61	
+    62	:suspension
+    63	if not exist "%DOCS%\suspension_lab" goto auto
+    64	echo.
+    65	echo Also delete SetupPilot MX data (reports, telemetry, history)?
+    66	echo   %DOCS%\suspension_lab
+    67	echo Supprimer aussi les donnees de SetupPilot MX (rapports, telemetrie, historique) ?
+    68	choice /C YN /M "(Y = delete/supprimer, N = keep/garder)"
+    69	if errorlevel 2 goto auto
+    70	rmdir /S /Q "%DOCS%\suspension_lab" && echo Deleted / Supprime : suspension_lab
+    71	
+    72	:auto
+    73	rem _auto setups made by SetupPilot MX: <setup>_autoN.stp, never your own setups
+    74	set "NAUTO=0"
+    75	for /f "usebackq delims=" %%N in (`powershell -NoProfile -Command "@(Get-ChildItem -LiteralPath '%DOCS%\profiles' -Recurse -File -Filter *.stp -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '_auto[0-9]+\.stp$' }).Count"`) do set "NAUTO=%%N"
+    76	if "%NAUTO%"=="0" goto bureau
+    77	echo.
+    78	echo SetupPilot MX made %NAUTO% "_auto" setup file(s) (names ending in _autoN.stp):
+    79	echo SetupPilot MX a cree %NAUTO% reglage(s) "_auto" (noms finissant par _autoN.stp) :
+    80	powershell -NoProfile -Command "Get-ChildItem -LiteralPath '%DOCS%\profiles' -Recurse -File -Filter *.stp -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '_auto[0-9]+\.stp$' } | Select-Object -First 15 | ForEach-Object { '   ' + $_.FullName }"
+    81	choice /C YN /M "Delete them? Les supprimer ? (Y = delete/supprimer, N = keep/garder)"
+    82	if errorlevel 2 goto bureau
+    83	powershell -NoProfile -Command "Get-ChildItem -LiteralPath '%DOCS%\profiles' -Recurse -File -Filter *.stp -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '_auto[0-9]+\.stp$' } | Remove-Item -Force" && echo Deleted / Supprimes.
+    84	
+    85	:bureau
+    86	set "BUREAU="
+    87	for /f "usebackq delims=" %%B in (`powershell -NoProfile -Command "[Environment]::GetFolderPath('Desktop')"`) do set "BUREAU=%%B"
+    88	if not defined BUREAU goto fin
+    89	if not exist "%BUREAU%\SetupPilot MX - Analyseur.html" goto fin
+    90	echo.
+    91	choice /C YN /M "Delete 'SetupPilot MX - Analyseur.html' from the Desktop? Le supprimer du Bureau ? (Y/N)"
+    92	if errorlevel 2 goto fin
+    93	del /F /Q "%BUREAU%\SetupPilot MX - Analyseur.html" && echo Deleted / Supprime.
+    94	
+    95	:fin
+    96	echo.
+    97	if not exist "%JEU%\mxb_engine_damage_backup" goto fin2
+    98	echo Old versions set aside by INSTALL.bat are in / Les anciennes versions mises de cote sont dans :
+    99	echo   "%JEU%\mxb_engine_damage_backup"
+   100	choice /C YN /M "Delete this folder? Supprimer ce dossier ? (Y = delete/supprimer, N = keep/garder)"
+   101	if errorlevel 2 goto fin2
+   102	rmdir /S /Q "%JEU%\mxb_engine_damage_backup" && echo Deleted / Supprime : mxb_engine_damage_backup
+   103	:fin2
+   104	echo DONE / TERMINE
+   105	pause
+   106	exit /b 0
+   107	
+   108	:erreur
+   109	echo Failed: run as administrator. / Echec : executer en tant qu'administrateur.
+   110	pause
+   111	exit /b 1
+(exit 0)

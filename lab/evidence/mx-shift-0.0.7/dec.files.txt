@@ -1,0 +1,95 @@
+$ for f in output writeSetting MXMenuSave; do awk -v n="$f" '/^\/\/ ==== /{p=($3==n && $5>="2bbfd9990")} p' $W/dec.c; done
+// ==== output @ 2bbfdb7e0
+
+void output(void)
+
+{
+  BOOL BVar1;
+  DWORD local_c [3];
+  
+  if (loglen != 0) {
+    if ((longlong)primary - 1U < 0xfffffffffffffffe) {
+      BVar1 = WriteFile(primary,&logbuf,loglen,local_c,(LPOVERLAPPED)0x0);
+      if ((BVar1 == 0) || (local_c[0] != loglen)) {
+        CloseHandle(primary);
+        primary = (HANDLE)0xffffffffffffffff;
+      }
+    }
+    if ((longlong)mirror - 1U < 0xfffffffffffffffe) {
+      BVar1 = WriteFile(mirror,&logbuf,loglen,local_c,(LPOVERLAPPED)0x0);
+      if ((BVar1 == 0) || (local_c[0] != loglen)) {
+        CloseHandle(mirror);
+        mirror = (HANDLE)0xffffffffffffffff;
+      }
+    }
+    loglen = 0;
+  }
+  return;
+}
+
+
+// ==== writeSetting @ 2bbfdb700
+
+void writeSetting(LPCSTR param_1,int param_2)
+
+{
+  CHAR *pCVar1;
+  longlong lVar2;
+  LPCSTR pCVar3;
+  LPCSTR pCVar4;
+  longlong lVar5;
+  char *pcVar6;
+  int iVar7;
+  CHAR local_28 [15];
+  char local_19 [25];
+  
+  lVar2 = 1;
+  do {
+    lVar5 = lVar2;
+    iVar7 = param_2 / 10;
+    local_19[lVar5] = (char)param_2 + (char)iVar7 * -10 + '0';
+    lVar2 = lVar5 + 1;
+    param_2 = iVar7;
+  } while (iVar7 != 0);
+  iVar7 = (int)lVar5;
+  pcVar6 = local_19 + (longlong)iVar7 + 1;
+  pCVar3 = local_28;
+  do {
+    pCVar1 = pcVar6 + -1;
+    pCVar4 = pCVar3 + 1;
+    pcVar6 = pcVar6 + -1;
+    *pCVar3 = *pCVar1;
+    pCVar3 = pCVar4;
+  } while (pCVar4 != local_28 + (ulonglong)(iVar7 - 1) + 1);
+  local_28[iVar7] = '\0';
+  WritePrivateProfileStringA("MXShiftPlus",param_1,local_28,&settingsPath);
+  return;
+}
+
+
+// ==== MXMenuSave @ 2bbfdee00
+
+bool MXMenuSave(void)
+
+{
+  uint uVar1;
+  uint uVar2;
+  uint uVar3;
+  uint uVar4;
+  uint uVar5;
+  bool bVar6;
+  
+  bVar6 = false;
+  if (settingsPath != '\0') {
+    uVar1 = writeSetting("ShiftOffsetRPM",settings);
+    uVar2 = writeSetting("ShiftIntensity",DAT_2bc0d4204);
+    uVar3 = writeSetting("RedlineIntensity",DAT_2bc0d4208);
+    uVar4 = writeSetting("BogIntensity",DAT_2bc0d420c);
+    uVar5 = writeSetting("AutomaticEnabled",DAT_2bc0d4210);
+    bVar6 = (uVar1 & uVar2 & uVar3 & uVar4 & uVar5) != 0;
+  }
+  return bVar6;
+}
+
+
+(exit 0)

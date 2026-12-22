@@ -1,0 +1,58 @@
+$ sed -n '/public unsafe static void EventInit(/,/^\t}/p;/public static void EventDeinit()/,/^\t}/p' $W/dec/dll/Plugin.cs; grep -n 'offline' $W/dec/dll/Plugin.cs; sed -n '/private static void StartTrick()/,/^\t}/p' $W/dec/dll/Plugin.cs
+	public unsafe static void EventInit(IntPtr data, int size)
+	{
+		byte* ptr = (byte*)(void*)data;
+		lock (gate)
+		{
+			int num = ((size >= 652) ? ((int*)ptr)[162] : 0);
+			offline = ((size >= 720) ? (((int*)ptr)[179] == 0) : (num == 1));
+			gears = ((size >= 312) ? ((int*)ptr)[75] : 0);
+			revLimit = ((size >= 312) ? ((int*)ptr)[77] : 0);
+			stats.Bike = ((size >= 200) ? Str(ptr + 100, 100) : "");
+			stats.Track = ((size >= 644) ? Str(ptr + 544, 100) : "");
+			LoadBike();
+		}
+	}
+	public static void EventDeinit()
+	{
+		lock (gate)
+		{
+			offline = false;
+			Halt();
+		}
+	}
+127:	private static bool offline;
+378:		string s = (offline ? Status() : "Online, assists off");
+603:		if (!offline)
+826:			offline = ((size >= 720) ? (((int*)ptr)[179] == 0) : (num == 1));
+839:			offline = false;
+932:			if (offline)
+952:			stats.Step(bike, num5, bal.Target, offline && (flag || side.Active));
+977:				Steer = (offline ? side.Steer : 0f),
+1204:		if (!offline)
+1293:		if (!offline)
+1318:		if (!offline)
+	private static void StartTrick()
+	{
+		lastMessage = Now;
+		if (!offline)
+		{
+			bal.Message = "OFF WHEN ONLINE";
+		}
+		else if (padId < 0)
+		{
+			bal.Message = "NEEDS A CONTROLLER";
+		}
+		else if (!Finish())
+		{
+			if (playerFrontBrake > 0.25f && assists.Stoppie)
+			{
+				assists.StartStoppie(bike);
+			}
+			else
+			{
+				bal.StartButton(bike);
+			}
+		}
+	}
+(exit 0)

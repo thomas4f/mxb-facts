@@ -1,0 +1,87 @@
+$ cd $SRC/src && grep -n 'FindFirstFileA\|FindNextFileA' casse.cpp setuppilot/*.c; grep -n 'courseVirtuelle\|enLigne()' casse.cpp | head -60; cd .. && git log --format='%h %ad %s' --date=iso 196a659c616a81eb6316b8725d4f56ad494627ff..HEAD && git diff --stat 196a659c616a81eb6316b8725d4f56ad494627ff HEAD | tail -40
+casse.cpp:2499:		HANDLE h = FindFirstFileA(motif, &fd);
+casse.cpp:2508:		} while (FindNextFileA(h, &fd));
+casse.cpp:2515:			HANDLE h2 = FindFirstFileA(motif, &fd);
+casse.cpp:2522:				} while (++n < 400 && FindNextFileA(h2, &fd));
+casse.cpp:2541:			HANDLE hp = FindFirstFileA(motif, &fp);
+casse.cpp:2548:						HANDLE ht = FindFirstFileA(motif, &ft);
+casse.cpp:2555:						} while (++nt < 2000 && FindNextFileA(ht, &ft));
+casse.cpp:2558:				} while (++np < 50 && FindNextFileA(hp, &fp));
+setuppilot/lab.c:103:    h = FindFirstFileA(motif, &fd);
+setuppilot/lab.c:112:    } while (FindNextFileA(h, &fd));
+setuppilot/lab.c:571:    hp = FindFirstFileA(pat, &fp);
+setuppilot/lab.c:576:        hb = FindFirstFileA(pat, &fb);
+setuppilot/lab.c:596:        } while (FindNextFileA(hb, &fb));
+setuppilot/lab.c:598:    } while (FindNextFileA(hp, &fp));
+152:		bool courseVirtuelle = false; int coursePilotes = 12, courseNiveau = 0, courseTours = 8;   // 3.1
+604:	bool enLigne() { return g_surServeur.load() || g_nbAutresPilotes.load() > 0; }
+607:	bool effetsActifs() { return g_cfg.effetsCommandes && (g_cfg.effetsEnLigne || !enLigne()); }
+809:		g_cfg.courseVirtuelle  = GetPrivateProfileIntA("course", "active", 0, chemin) != 0;   // 3.1
+3555:				if (!g_cfg.courseVirtuelle) { g_cfg.courseVirtuelle = 1; ecrireIniInt("course", "active", 1); }
+3562:			g_cfg.courseVirtuelle = !g_cfg.courseVirtuelle;
+3563:			ecrireIniInt("course", "active", g_cfg.courseVirtuelle);
+3564:			if (!g_cfg.courseVirtuelle) g_course.arreter();
+4013:			snprintf(valeur, taille, "%s", ouiNon(g_cfg.courseVirtuelle));
+4014:			if (g_cfg.courseVirtuelle) couleur = POSITIF;
+5459:		fprintf(f, "Online / en ligne: %s (server name: %s, other riders: %d)\n", enLigne() ? "yes" : "no", g_surServeur.load() ? "yes" : "no", g_nbAutresPilotes.load());
+6688:		if (!g_cfg.courseVirtuelle || !g_cfg.actif || enLigne()) { g_course.arreter(); return; }
+6711:		g_primeCourse = g_cfg.economie && !enLigne() ? g_course.prime(g_placeCourse) : 0;
+6717:		if (g_champ.enCours() && !enLigne() && g_courseCompte) {   // 3.1 : la course compte comme une manche
+7086:		if (g_cfg.actif && g_bilan.temps >= 120.0f && !enLigne())   // 3.1 : contrat de sponsor
+7140:			if (!enLigne()) noterTour(t.m_iLapTime, !t.m_iInvalid);
+7231:		if (enLigne() && g_cfg.effetsCommandes && !g_cfg.effetsEnLigne && !g_avertiEnLigne) {   // 3.0
+8151647 2026-12-21 16:43:40 +0100 Course virtuelle : le passage au stand met la course en pause (temps perdu compté) au lieu de l'abandonner
+d30bb42 2026-12-21 16:31:37 +0100 Calendrier : pistes des sous-dossiers de mods/tracks et des profils ; piste de la manche suivante dans le classement
+726c70a 2026-12-21 13:31:28 +0100 SetupPilot : réglages _auto pour cette piste seulement (option)
+fe89e6f 2026-12-21 12:46:20 +0100 Budget de départ du championnat (une fois par championnat)
+2880400 2026-12-21 12:32:14 +0100 Calendrier du championnat (une piste par manche) ; achat automatique dans la zone de réparation
+5cea273 2026-12-21 11:55:54 +0100 Nouveau nom : MXB Race Team (anciennement MXB Engine & Tyre Damage) ; fichiers internes inchangés
+71c99ef 2026-12-21 11:47:00 +0100 Pointeur toujours visible dans le menu, même avec MXBMRP3
+da0dd35 2026-12-21 08:08:56 +0100 Zone de réparation au bord de la piste (une par piste, compte comme le stand)
+40a8c5c 2026-12-20 19:59:27 +0100 Radiateurs et jantes moins fragiles ; son du pot abîmé refait (plus sourd, moins fort)
+9c7bfa0 2026-12-20 08:51:37 +0100 Menu v2 : 4 familles et sous-onglets, favoris (F), profils de jeu, tuiles de pièces, ligne d'aide ; championnat virtuel
+9c2934b 2026-12-20 08:51:37 +0100 Style race team du menu et du tableau de bord (patch mxb-race-team)
+3b47090 2026-12-19 08:07:39 +0100 Contrats de sponsors (onglet SAISON) ; pression des pneus lisible dans toutes les langues
+53fe0f0 2026-12-19 08:03:04 +0100 Pilotes virtuels hors ligne : départ lancé, place en direct, classement et prime
+d555d9b 2026-12-19 07:55:48 +0100 Carnet d'entretien exporté en fichier texte (onglet SAISON)
+d4efdd1 2026-12-19 07:51:46 +0100 Usure selon la piste : moteur, embrayage et freins selon le terrain, message au départ
+2cb7bef 2026-12-17 18:36:03 +0100 Vibration jante voilée / roulement : moitié moins forte
+eb35a12 2026-12-17 18:16:25 +0100 3.1 beta 2 : MXB Garage Info retiré du paquet (l'atelier se fait dans le menu du mod) ; INSTALL.bat retire une ancienne copie
+a7851e9 2026-12-17 18:07:54 +0100 MXB Garage Info 0.6 : complète les copies des menus faites par un autre plugin (MXRP Ragdoll) au lieu de les remplacer
+ .github/workflows/release.yml                      |    4 +-
+ NOTICE.txt                                         |   44 +-
+ README.md                                          |    7 +-
+ apercu/shim/windows.h                              |   31 +
+ apercu/test_alpha2.cpp                             |    6 +-
+ apercu/test_alpha3.cpp                             |  225 +++-
+ data/mxb_engine_damage_data/sounds/echappement.wav |  Bin 79424 -> 61782 bytes
+ data/mxb_engine_damage_data/sounds/pot_perce.wav   |  Bin 97064 -> 88244 bytes
+ mods/garage_info/src/garage_info.cpp               |  113 +-
+ outils/fabriquer_sons.py                           |   51 +-
+ outils/traductions.py                              |  150 ++-
+ outils/traductions_lab_textes.py                   |    1 +
+ paquet/CHANGELOG.txt                               |  159 ++-
+ paquet/INSTALL.bat                                 |   14 +-
+ paquet/LEEME_ES.txt                                |    5 +-
+ paquet/LEGGIMI_IT.txt                              |    5 +-
+ paquet/LEIAME_PT.txt                               |    5 +-
+ paquet/LIESMICH_DE.txt                             |    5 +-
+ paquet/LISEZMOI_FR.txt                             |   19 +-
+ paquet/README_EN.txt                               |   17 +-
+ paquet/SECURITE_SECURITY.txt                       |   39 +-
+ scripts/paquet.py                                  |    4 +-
+ src/calendrier.h                                   |   91 ++
+ src/casse.cpp                                      | 1408 ++++++++++++++++++--
+ src/championnat.h                                  |   88 ++
+ src/chocs.h                                        |    4 +-
+ src/course_virtuelle.h                             |  211 +++
+ src/mecanique.h                                    |   12 +-
+ src/setuppilot/lab.c                               |   32 +-
+ src/setuppilot/traductions_lab.h                   |    1 +
+ src/sponsors.h                                     |   72 +
+ src/terrain.h                                      |   11 +-
+ src/traductions.h                                  |  150 ++-
+ src/zone_reparation.h                              |   49 +
+ tests/tests.cpp                                    |  132 +-
+ 35 files changed, 2851 insertions(+), 314 deletions(-)
+(exit 0)

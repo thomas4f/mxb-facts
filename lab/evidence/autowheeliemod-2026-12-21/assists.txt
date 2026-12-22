@@ -1,0 +1,368 @@
+$ cat $W/dec/dll/SideBalance.cs $W/dec/dll/Assists.cs
+using System;
+
+public class SideBalance
+{
+	private const float MaxLean = 12f;
+
+	public bool On = true;
+
+	public float Strength = 1f;
+
+	public bool Active;
+
+	public float Steer;
+
+	public float Lean;
+
+	public float Rate;
+
+	public float DropFront;
+
+	public int Direction = 1;
+
+	private float last;
+
+	private float hold;
+
+	private float evidence;
+
+	private bool haveLast;
+
+	private static float Clamp(float v, float lo, float hi)
+	{
+		if (!(v < lo))
+		{
+			if (!(v > hi))
+			{
+				return v;
+			}
+			return hi;
+		}
+		return lo;
+	}
+
+	public void Reset()
+	{
+		Active = false;
+		Steer = 0f;
+		DropFront = 0f;
+		hold = 0f;
+		haveLast = false;
+		Rate = 0f;
+	}
+
+	public void Step(Bike b, float dt, float pitch, float roll, float stick)
+	{
+		Lean = (float)(Math.Asin(Clamp((float)(Math.Sin((double)roll / 57.29578) * Math.Cos((double)pitch / 57.29578)), -1f, 1f)) * 57.29578);
+		if (haveLast)
+		{
+			Rate += ((Lean - last) / dt - Rate) * Clamp(dt / 0.03f, 0f, 1f);
+		}
+		last = Lean;
+		haveLast = true;
+		if (b.Front && b.Rear && b.Speed > 5f && Math.Abs(stick) > 0.35f && Math.Abs(Lean) > 8f && Math.Abs(Rate) < 40f)
+		{
+			evidence = Clamp(evidence + ((stick * Lean > 0f) ? dt : (0f - dt)), -3f, 3f);
+			if (evidence < -2f)
+			{
+				Direction = -1;
+			}
+			else if (evidence > 2f)
+			{
+				Direction = 1;
+			}
+		}
+		Active = On && !b.Crashed && b.Rear && !b.Front && b.Angle > 6f && b.Speed > 1.5f;
+		if (!Active)
+		{
+			Steer = 0f;
+			DropFront = 0f;
+			hold = 0f;
+			return;
+		}
+		float num = ((Math.Abs(stick) < 0.15f) ? 0f : (stick * (float)Direction * 12f));
+		float num2 = num - Lean;
+		hold = Clamp(hold + num2 * 0.02f * Strength * dt, -0.35f, 0.35f);
+		Steer = Clamp((num2 * 0.055f - Rate * 0.014f) * Strength + hold, -1f, 1f) * (float)Direction;
+		float num3 = Math.Abs(Lean + Rate * 0.25f);
+		DropFront = ((num3 > 20f) ? Math.Min(30f, (num3 - 20f) * 2f) : Math.Max(0f, DropFront - 20f * dt));
+	}
+}
+using System;
+
+public class Assists
+{
+	public bool Stoppie = true;
+
+	public bool JumpLevel;
+
+	public bool LaunchControl;
+
+	public bool LoopSaver = true;
+
+	public float StoppieAngle = 25f;
+
+	public float Throttle;
+
+	public float FrontBrake;
+
+	public float Lean;
+
+	public bool RearBrake;
+
+	public int Clutch;
+
+	public string Status = "";
+
+	public string Message = "";
+
+	private bool stoppie;
+
+	private bool stoppieButton;
+
+	private bool saver;
+
+	private float regain = 1f;
+
+	private float timer;
+
+	private float integral;
+
+	private float catchTime;
+
+	private float releaseTime;
+
+	private float lostTime;
+
+	private float airTime;
+
+	private int launch;
+
+	private float launchTime;
+
+	public bool StoppieActive => stoppie;
+
+	private static float Clamp(float v, float lo, float hi)
+	{
+		if (!(v < lo))
+		{
+			if (!(v > hi))
+			{
+				return v;
+			}
+			return hi;
+		}
+		return lo;
+	}
+
+	private void Clear()
+	{
+		Throttle = -1f;
+		FrontBrake = -1f;
+		Lean = float.NaN;
+		RearBrake = false;
+		Clutch = 0;
+		Status = "";
+	}
+
+	public void Reset()
+	{
+		Clear();
+		stoppie = (saver = false);
+		regain = 1f;
+		launch = 0;
+		catchTime = (airTime = 0f);
+	}
+
+	public void StartStoppie(Bike b)
+	{
+		if (b.Speed < 5f)
+		{
+			Message = "GO FASTER FOR A STOPPIE";
+		}
+		else
+		{
+			BeginStoppie(button: true);
+		}
+	}
+
+	public void StopStoppie()
+	{
+		stoppie = false;
+		Clear();
+	}
+
+	private void BeginStoppie(bool button)
+	{
+		stoppie = true;
+		stoppieButton = button;
+		timer = (releaseTime = (lostTime = 0f));
+		integral = (button ? 0.35f : 0.2f);
+		Message = "";
+	}
+
+	public void Step(Bike b, float dt, float rate, float gas, float front, bool clutchHeld, bool wheelieActive, float wheelieTarget, bool useLean)
+	{
+		Clear();
+		if (b.Crashed || wheelieActive)
+		{
+			stoppie = (saver = false);
+			launch = 0;
+			airTime = 0f;
+			return;
+		}
+		float num = 0f - b.Angle;
+		float num2 = 0f - rate;
+		if (!stoppie && Stoppie)
+		{
+			bool flag = b.Front && !b.Rear && front > 0.2f && b.Speed > 2f && num + num2 * 0.2f > 8f;
+			catchTime = (flag ? (catchTime + dt) : 0f);
+			if (catchTime > 0.08f)
+			{
+				BeginStoppie(button: false);
+			}
+		}
+		if (stoppie)
+		{
+			StoppieStep(b, dt, num, num2, gas, front, useLean);
+			if (stoppie)
+			{
+				return;
+			}
+			Clear();
+		}
+		airTime = ((!b.Front && !b.Rear) ? (airTime + dt) : 0f);
+		if (JumpLevel && airTime > 0.15f)
+		{
+			float num3 = (float)(Math.Atan2(b.Up, Math.Max(1f, b.Along)) * 57.29578);
+			float num4 = Clamp((Clamp(num3 * 0.8f, -30f, 20f) - b.Angle) * 4f, -110f, 110f);
+			float num5 = num4 - rate;
+			Status = "LEVELING JUMP";
+			if (num5 > 8f)
+			{
+				Throttle = Clamp(num5 / 60f, 0.3f, 1f);
+			}
+			else if (num5 < -8f)
+			{
+				Throttle = 0f;
+				RearBrake = true;
+			}
+			if (useLean)
+			{
+				Lean = Clamp((0f - num5) * 0.015f, -1f, 1f);
+			}
+			return;
+		}
+		if (LoopSaver && b.Rear && !b.Front)
+		{
+			float num6 = Math.Max(48f, wheelieTarget + 14f) - Math.Max(0f, 7f - b.Speed) * 4f;
+			if (!saver)
+			{
+				saver = b.Angle > 15f && b.Angle + Math.Max(0f, rate) * 0.45f > num6;
+			}
+			else
+			{
+				saver = b.Angle + rate * 0.3f > num6 - 20f;
+			}
+			if (saver)
+			{
+				regain = 0f;
+				Throttle = 0f;
+				RearBrake = true;
+				if (useLean)
+				{
+					Lean = 1f;
+				}
+				Status = "LOOP-OUT SAVE";
+				return;
+			}
+			if (regain < 1f)
+			{
+				regain += dt / 1.5f;
+				Throttle = gas * Math.Min(1f, regain);
+				Status = "EASING GAS BACK IN";
+				return;
+			}
+		}
+		else
+		{
+			saver = false;
+			regain = 1f;
+		}
+		if (!LaunchControl || gas < 0.5f)
+		{
+			launch = 0;
+			return;
+		}
+		if (launch == 0 && b.Speed < 0.7f && b.Gear > 0 && clutchHeld)
+		{
+			launch = 1;
+		}
+		if (launch == 1)
+		{
+			Status = "LAUNCH READY";
+			Clutch = 1;
+			Throttle = Clamp(0.4f + (0.7f - b.Revs) * 3f, 0f, 1f);
+			if (!clutchHeld)
+			{
+				launch = 2;
+				launchTime = 0f;
+			}
+		}
+		if (launch == 2)
+		{
+			launchTime += dt;
+			Status = "LAUNCH";
+			float num7 = 0.5f * (1f - launchTime / 0.4f);
+			Clutch = ((num7 > 0f && launchTime % 0.08f < num7 * 0.08f) ? 1 : 0);
+			float num8 = Math.Max(0f, b.RearSpeed - b.Speed - 2f);
+			float num9 = ((b.Rear && !b.Front) ? Math.Max(0f, b.Angle + rate * 0.25f - 10f) : 0f);
+			Throttle = Clamp(Math.Min(gas, 1f - num8 * 0.18f - num9 * 0.06f), 0.1f, 1f);
+			if (useLean)
+			{
+				Lean = ((num9 > 0f) ? 1f : 0.4f);
+			}
+			if (b.Speed > 13f || launchTime > 5f)
+			{
+				launch = 0;
+			}
+		}
+	}
+
+	private void StoppieStep(Bike b, float dt, float nose, float noseRate, float gas, float front, bool useLean)
+	{
+		timer += dt;
+		releaseTime = ((!stoppieButton && front < 0.05f) ? (releaseTime + dt) : 0f);
+		lostTime = ((!b.Front) ? (lostTime + dt) : 0f);
+		if (gas > 0.3f || releaseTime > 0.15f || lostTime > 0.25f || b.Speed < 1.2f)
+		{
+			stoppie = false;
+			return;
+		}
+		if (b.Rear && timer > 1.8f)
+		{
+			stoppie = false;
+			if (stoppieButton)
+			{
+				Message = "NOT ENOUGH GRIP FOR A STOPPIE";
+			}
+			return;
+		}
+		float num = Clamp((StoppieAngle - nose) * 1.8f, -50f, 25f);
+		float num2 = num - noseRate;
+		float num3 = integral + 0.016f * num2;
+		if ((num3 < 1f || num2 < 0f) && (num3 > 0f || num2 > 0f))
+		{
+			integral = Clamp(integral + 0.03f * num2 * dt, 0f, 1f);
+		}
+		FrontBrake = ((nose + noseRate * 0.3f > StoppieAngle + 6f) ? 0f : Clamp(num3, 0f, 1f));
+		Throttle = 0f;
+		if (useLean)
+		{
+			Lean = Clamp(num2 * 0.02f, -1f, 1f);
+		}
+		Status = (b.Rear ? "LIFTING REAR" : "STOPPIE");
+	}
+}
+(exit 0)

@@ -1,0 +1,74 @@
+$ grep -n 'GetAsyncKeyState\|GetForegroundWindow\|menuKey\|trickKey' $W/dec/dll/Plugin.cs; sed -n '/private static void Keyboard()/,/^\t}/p' $W/dec/dll/Plugin.cs
+167:	private static int menuKey = 118;
+669:		IntPtr foregroundWindow = GetForegroundWindow();
+676:		bool flag = (GetAsyncKeyState(1) & 0x8000) != 0;
+768:	private static extern short GetAsyncKeyState(int vk);
+771:	private static extern IntPtr GetForegroundWindow();
+1364:		bool flag = (GetAsyncKeyState(vk) & 0x8000) != 0;
+1382:		IntPtr foregroundWindow = GetForegroundWindow();
+1392:		if (Key(menuKey, repeats: false))
+1785:								menuKey = num2;
+1841:		sb.AppendFormat(Inv, "; Controller inputs the plugin presses. Change these if you rebind them in the game (numbers as in profiles\\<name>\\controls.txt).\r\nthrottle_slider={0}\r\nfront_brake_slider={1}\r\nrear_brake_button={2}\r\nclutch_button={3}\r\nshift_up_button={4}\r\nlean_axis={5}\r\nsteer_axis={8}\r\nside_lean_axis={9}\r\nside_direction={10}\r\n; Windows virtual key codes: 118 = F7, 119 = F8\r\nmenu_key={6}\r\nwheelie_key={7}\r\n", throttleSlider, frontBrakeSlider, rearBrakeButton, clutchButton, shiftUpButton, leanAxis, menuKey, wheelieKey, steerAxis, sideLeanAxis, side.Direction);
+	private static void Keyboard()
+	{
+		IntPtr foregroundWindow = GetForegroundWindow();
+		GetWindowThreadProcessId(foregroundWindow, out var pid);
+		if (pid != ownPid)
+		{
+			return;
+		}
+		if (GetClientRect(foregroundWindow, out var r) && r.B > 200)
+		{
+			Canvas.ScreenHeight = r.B;
+		}
+		if (Key(menuKey, repeats: false))
+		{
+			if (menuOpen)
+			{
+				CloseMenu();
+			}
+			else
+			{
+				OpenMenu();
+			}
+		}
+		if (Key(wheelieKey, repeats: false))
+		{
+			StartTrick();
+		}
+		bool flag = Key(38, repeats: false);
+		bool flag2 = Key(40, repeats: false);
+		bool flag3 = Key(37, !menuOpen || RowRepeats);
+		bool flag4 = Key(39, !menuOpen || RowRepeats);
+		if (menuOpen)
+		{
+			if (flag)
+			{
+				Select(-1);
+			}
+			if (flag2)
+			{
+				Select(1);
+			}
+			if (flag3)
+			{
+				Change(-1);
+			}
+			else if (flag4)
+			{
+				Change(1);
+			}
+		}
+		else if (PopupVisible(Now))
+		{
+			if (flag3)
+			{
+				Nudge(-1);
+			}
+			if (flag4)
+			{
+				Nudge(1);
+			}
+		}
+	}
+(exit 0)

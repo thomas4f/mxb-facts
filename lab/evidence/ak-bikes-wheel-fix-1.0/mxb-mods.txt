@@ -1,0 +1,32 @@
+$ curl -sSL -A 'mxb-facts-fetch/1.0' https://mxb-mods.com/a-kit-bikes-wheel-fix-v1-0-brings-back-the-wheels-on-all-25-scrallex-ak-bikes/ | python3 -I -c "import html,re,sys;t=sys.stdin.read();t=re.sub(r'(?s)<(script|style).*?</\\1>','',t);t=re.sub(r'<br\\s*/?>|</p>|</li>|</h[0-9]>|</div>','\\n',t);t=re.sub(r'<[^>]+>','',t);[print(l.strip()) for l in html.unescape(t).splitlines() if l.strip()]" | sed -n '/^Description$/,/^Mod Rating/p'
+Description
+Downloads
+If you run the A-Kit bikes by Alex Nagy (scrallex), you’ve probably noticed the wheels stopped rendering after the Beta 21 update. Bikes still ride fine — you just can’t see the wheels. This fixes it. All 25 AK bikes, one install.
+What actually broke
+The AK bikes use their own tyre set (AK_mx) for physics. That set never carried wheel graphics — the game silently borrowed them from the stock p_mx tyres. The Beta 21 update removed that fallback, so the wheels vanished. Nothing in Alex’s files is broken and nothing in them ever changed.
+What this patch does
+It copies the stock wheel graphics out of your own game install (tyres.pkz) into Documents\PiBoSo\MX Bikes\mods\tyres\AK_mx\. The game merges that folder with the AK_mx tyre set, so the bikes get stock wheels back while keeping Alex’s original tyre physics.
+no game files modified
+no bike files modified — checksums unchanged, safe for online
+no PiBoSo or scrallex content in the download (3 KB — the wheel files are extracted locally from the game you already own)
+survives future game updates: re-running the installer always pulls from your current game files
+Install
+Run MX Bikes at least once so Documents\PiBoSo\MX Bikes exists
+Unzip anywhere, double-click INSTALL.bat
+Start the game — wheels are back
+The installer finds Steam automatically (custom library locations too). If it can’t, it asks you to paste your MX Bikes folder path.
+Uninstall
+Double-click UNINSTALL.bat, or delete the AK_mx folder above. Everything goes back exactly as it was.
+Credits
+Bikes by Alex Nagy (scrallex) — this patch adds no content of its own, it only reconnects his bikes to the stock wheels they always displayed. Fix and installer by johnnybang
+AK_Bikes_Wheel_Fix_v1.0
+.AK_Bikes_Wheel_Fix_v1.0
+Downloads
+Total downloads1,759
+Made for Beta 21.
+Hotfix
+drive.google.com
+Download from drive.google.com
+https://drive.google.com/file/d/1UO1Niaw19kpR_nLLzonJSGzj2lBd3O55/view?usp=sharing
+Mod Rating
+(exit 0)

@@ -1,0 +1,132 @@
+$ cat -n $W/dec/setup/Program.cs; sed -n '/private void Update2()/,/^\t}/p;/private bool Do(/,/^\t}/p' $W/dec/setup/SetupForm.cs | grep -v '//IL_'
+     1	using System;
+     2	using System.Drawing;
+     3	using System.Windows.Forms;
+     4	
+     5	internal static class Program
+     6	{
+     7		[STAThread]
+     8		private static int Main(string[] a)
+     9		{
+    10			//IL_011c: Unknown result type (might be due to invalid IL or missing references)
+    11			//IL_0123: Expected O, but got Unknown
+    12			string text = null;
+    13			string text2 = null;
+    14			string text3 = null;
+    15			for (int i = 0; i < a.Length; i++)
+    16			{
+    17				if (a[i] == "/game" && i + 1 < a.Length)
+    18				{
+    19					text = a[++i];
+    20				}
+    21				else if (a[i] == "/screenshot" && i + 1 < a.Length)
+    22				{
+    23					text3 = a[++i];
+    24				}
+    25				else
+    26				{
+    27					text2 = a[i];
+    28				}
+    29			}
+    30			if (text2 == "/install" || text2 == "/uninstall")
+    31			{
+    32				try
+    33				{
+    34					string g = text ?? Installer.Find();
+    35					if (text2 == "/install")
+    36					{
+    37						Installer.Install(g);
+    38					}
+    39					else
+    40					{
+    41						Installer.Uninstall(g);
+    42					}
+    43					return 0;
+    44				}
+    45				catch (Exception ex)
+    46				{
+    47					Console.Error.WriteLine(ex.Message);
+    48					return 1;
+    49				}
+    50			}
+    51			Application.EnableVisualStyles();
+    52			if (text3 != null)
+    53			{
+    54				SetupForm setupForm = new SetupForm();
+    55				try
+    56				{
+    57					((Form)setupForm).StartPosition = (FormStartPosition)0;
+    58					((Form)setupForm).Location = new Point(-9000, -9000);
+    59					((Form)setupForm).ShowInTaskbar = false;
+    60					((Control)setupForm).Show();
+    61					Application.DoEvents();
+    62					Bitmap val = new Bitmap(((Control)setupForm).Width, ((Control)setupForm).Height);
+    63					try
+    64					{
+    65						((Control)setupForm).DrawToBitmap(val, new Rectangle(0, 0, ((Control)setupForm).Width, ((Control)setupForm).Height));
+    66						((Image)val).Save(text3);
+    67					}
+    68					finally
+    69					{
+    70						((IDisposable)val)?.Dispose();
+    71					}
+    72				}
+    73				finally
+    74				{
+    75					((IDisposable)setupForm)?.Dispose();
+    76				}
+    77				return 0;
+    78			}
+    79			SetupForm form = new SetupForm();
+    80			if (text != null)
+    81			{
+    82				form.UseFolder(text);
+    83			}
+    84			if (text2 == "/press-install")
+    85			{
+    86				((Form)form).ShowInTaskbar = false;
+    87				((Form)form).StartPosition = (FormStartPosition)0;
+    88				((Form)form).Location = new Point(-9000, -9000);
+    89				((Form)form).Shown += delegate
+    90				{
+    91					form.PressInstall();
+    92				};
+    93			}
+    94			Application.Run((Form)(object)form);
+    95			return 0;
+    96		}
+    97	}
+	private void Update2()
+	{
+		bool flag = Installer.Valid(((Control)path).Text);
+		bool flag2 = Installer.Installed(((Control)path).Text);
+		((Control)install).Enabled = flag;
+		((Control)remove).Enabled = flag2;
+		((Control)install).Text = (flag2 ? "Update" : "Install");
+		((Control)status).ForeColor = Grey;
+		((Control)status).Text = ((((Control)path).Text == "") ? "MX Bikes was not found. Choose its folder." : ((!flag) ? "This folder does not contain MX Bikes." : (flag2 ? "Already installed. Your settings are kept when you update." : "Ready to install.")));
+	}
+	private bool Do(Action<string> what, string done)
+	{
+		bool flag = false;
+		string text;
+		try
+		{
+			what(((Control)path).Text);
+			text = done;
+			flag = true;
+		}
+		catch (UnauthorizedAccessException)
+		{
+			text = "Windows blocked writing to the game folder. Run this setup as administrator.";
+		}
+		catch (Exception ex2)
+		{
+			text = ex2.Message;
+		}
+		Update2();
+		((Control)status).Text = text;
+		((Control)status).ForeColor = (flag ? Color.White : Color.FromArgb(240, 150, 150));
+		return flag;
+	}
+(exit 0)

@@ -1,0 +1,48 @@
+$ cat -n Launch-MX-Bikes.bat
+     1	@echo off
+     2	setlocal EnableDelayedExpansion
+     3	
+     4	set "UI=C:\Program Files (x86)\Steam\steamapps\common\MX Bikes\ui"
+     5	
+     6	rem -------------------------
+     7	rem Random splash image
+     8	rem -------------------------
+     9	set count=0
+    10	for %%F in ("%UI%\splash-bgs\*.tga") do (
+    11	    set /a count+=1
+    12	    set "splash[!count!]=%%F"
+    13	)
+    14	
+    15	if %count%==0 (
+    16	    echo No .tga files found in splash-bgs
+    17	    pause
+    18	    exit /b
+    19	)
+    20	
+    21	set /a pick=(%random% %% count)+1
+    22	copy /Y "!splash[%pick%]!" "%UI%\splash.tga" >nul
+    23	
+    24	rem -------------------------
+    25	rem Random background image
+    26	rem -------------------------
+    27	set count=0
+    28	for %%F in ("%UI%\bkgrnd-bgs\*.tga") do (
+    29	    set /a count+=1
+    30	    set "bg[!count!]=%%F"
+    31	)
+    32	
+    33	if %count%==0 (
+    34	    echo No .tga files found in bkgrnd-bgs
+    35	    pause
+    36	    exit /b
+    37	)
+    38	
+    39	set /a pick=(%random% %% count)+1
+    40	copy /Y "!bg[%pick%]!" "%UI%\bkgrnd.tga" >nul
+    41	
+    42	rem -------------------------
+    43	rem Launch MX Bikes
+    44	rem -------------------------
+    45	start "" steam://rungameid/655500
+    46	
+    47	exit(exit 0)

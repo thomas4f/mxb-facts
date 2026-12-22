@@ -1,0 +1,418 @@
+$ for f in Draw DrawInit MXMenuDraw; do awk -v n="$f" '/^\/\/ ==== /{p=($3==n && $5>="2bbfd9990")} p' $W/dec.c; done
+// ==== Draw @ 2bbfe1340
+
+void Draw(undefined8 param_1,undefined4 *param_2,undefined8 *param_3,undefined4 *param_4,
+         undefined8 *param_5)
+
+{
+                    /* 0x81340  1  Draw */
+  if (param_2 != (undefined4 *)0x0) {
+    *param_2 = 0;
+  }
+  if (param_3 != (undefined8 *)0x0) {
+    *param_3 = 0;
+  }
+  if (param_4 != (undefined4 *)0x0) {
+    *param_4 = 0;
+  }
+  if (param_5 != (undefined8 *)0x0) {
+    *param_5 = 0;
+  }
+  if (started == 0) {
+    return;
+  }
+  MXMenuDraw();
+  return;
+}
+
+
+// ==== DrawInit @ 2bbfe1300
+
+undefined8 DrawInit(undefined4 *param_1,undefined8 *param_2,undefined4 *param_3,undefined8 *param_4)
+
+{
+                    /* 0x81300  2  DrawInit */
+  if ((((param_1 != (undefined4 *)0x0) && (param_2 != (undefined8 *)0x0)) &&
+      (param_3 != (undefined4 *)0x0)) && (param_4 != (undefined8 *)0x0)) {
+    *param_1 = 0;
+    *param_3 = 0;
+    *param_2 = &empty_0;
+    *param_4 = &empty_0;
+    return 0;
+  }
+  return 0xffffffff;
+}
+
+
+// ==== MXMenuDraw @ 2bbfdac70
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+void MXMenuDraw(void)
+
+{
+  undefined8 uVar1;
+  undefined8 uVar2;
+  char cVar3;
+  SHORT SVar4;
+  DWORD DVar5;
+  BOOL BVar6;
+  HWND hWnd;
+  HGLRC pHVar7;
+  ImGuiIO *this;
+  ULONGLONG UVar8;
+  ImDrawData *pIVar9;
+  PROC pPVar10;
+  PROC pPVar11;
+  PROC pPVar12;
+  PROC pPVar13;
+  char *pcVar14;
+  uint *puVar15;
+  longlong lVar16;
+  undefined8 uVar17;
+  ImGuiIO *pIVar18;
+  byte bVar19;
+  ImFontConfig *pIVar20;
+  ImFontConfig *pIVar21;
+  PROC pPVar22;
+  bool bVar23;
+  float fVar24;
+  float fVar25;
+  undefined1 auVar26 [16];
+  int iVar27;
+  int iVar29;
+  undefined1 auVar28 [16];
+  undefined8 local_128;
+  undefined8 uStack_120;
+  uint local_10c;
+  uint local_108;
+  uint local_104;
+  tagPOINT local_100;
+  tagRECT local_f8;
+  undefined1 local_e8 [16];
+  undefined8 local_d8;
+  uint5 uStack_d0;
+  undefined3 uStack_cb;
+  undefined8 local_c8;
+  undefined8 uStack_c0;
+  undefined8 local_b8;
+  undefined8 uStack_b0;
+  undefined8 local_a8;
+  undefined8 uStack_a0;
+  undefined8 local_98;
+  undefined8 uStack_90;
+  undefined8 local_88;
+  undefined8 uStack_80;
+  ImFontConfig local_78 [56];
+  
+  hWnd = GetForegroundWindow();
+  local_d8 = (ulonglong)local_d8._4_4_ << 0x20;
+  if (hWnd == (HWND)0x0) {
+    GetCurrentProcessId();
+  }
+  else {
+    GetWindowThreadProcessId(hWnd,(LPDWORD)&local_d8);
+    DVar5 = GetCurrentProcessId();
+    if (DVar5 == (DWORD)local_d8) {
+      SVar4 = GetAsyncKeyState(0x72);
+      bVar19 = (byte)((ushort)SVar4 >> 0xf);
+      if ((SVar4 < 0) && (lastF3 == 0)) {
+        open = open ^ 1;
+        MXMenuSetOpen(open);
+      }
+      if (open == 0) {
+        lastF3 = bVar19;
+        return;
+      }
+      lastF3 = bVar19;
+      pHVar7 = wglGetCurrentContext();
+      uVar17 = 0xffffffff;
+      if (pHVar7 != (HGLRC)0x0) {
+        if (context == (ImGuiContext *)0x0) {
+          pcVar14 = (char *)glGetString();
+          if (((pcVar14 != (char *)0x0) && (cVar3 = *pcVar14, (byte)(cVar3 - 0x31U) < 9)) &&
+             (context = (ImGuiContext *)ImGui::CreateContext((ImFontAtlas *)0x0),
+             context != (ImGuiContext *)0x0)) {
+            ImGui::SetCurrentContext(context);
+            puVar15 = (uint *)ImGui::GetIO();
+            *puVar15 = *puVar15 | 1;
+            *(char **)(puVar15 + 0x22) = "MXShiftPlus_Win32Polling";
+            *(undefined1 (*) [16])(puVar15 + 6) = (undefined1  [16])0x0;
+            lVar16 = ImGui::GetIO();
+            ImFontConfig::ImFontConfig((ImFontConfig *)&local_d8);
+            uStack_d0 = (uint5)(uint)uStack_d0;
+            bodyFont = ImFontAtlas::AddFontFromMemoryTTF
+                                 (*(ImFontAtlas **)(lVar16 + 0x30),&mx_bold_ttf,0x65368,
+                                  DAT_2bc0df8d4,(ImFontConfig *)&local_d8,(ushort *)0x0);
+            titleFont = ImFontAtlas::AddFontFromMemoryTTF
+                                  (*(ImFontAtlas **)(lVar16 + 0x30),&mx_italic_ttf,0x63e14,
+                                   DAT_2bc0df8e8,(ImFontConfig *)&local_d8,(ushort *)0x0);
+            *(undefined8 *)(lVar16 + 0x40) = bodyFont;
+            ImGui::StyleColorsDark((ImGuiStyle *)0x0);
+            lVar16 = ImGui::GetStyle();
+            uVar2 = _DAT_2bc0dfa58;
+            uVar1 = _DAT_2bc0dfa50;
+            uVar17 = DAT_2bc0dfa38;
+            *(undefined4 *)(lVar16 + 0x48) = 0x40c00000;
+            *(undefined8 *)(lVar16 + 0x40) = uVar17;
+            uVar17 = DAT_2bc0dfa40;
+            *(undefined4 *)(lVar16 + 0x84) = 0x40400000;
+            *(undefined8 *)(lVar16 + 0x50) = uVar17;
+            *(undefined8 *)(lVar16 + 8) = uVar1;
+            *(undefined8 *)(lVar16 + 0x10) = uVar2;
+            ImGui::ColorConvertU32ToFloat4((ImGui *)&local_128,0xff19130f);
+            *(undefined8 *)(lVar16 + 0x11c) = local_128;
+            *(undefined8 *)(lVar16 + 0x124) = uStack_120;
+            ImGui::ColorConvertU32ToFloat4((ImGui *)&local_128,0xff4d4237);
+            *(undefined8 *)(lVar16 + 0x14c) = local_128;
+            *(undefined8 *)(lVar16 + 0x154) = uStack_120;
+            ImGui::ColorConvertU32ToFloat4((ImGui *)&local_128,0xfffbf8f5);
+            *(undefined8 *)(lVar16 + 0xfc) = local_128;
+            *(undefined8 *)(lVar16 + 0x104) = uStack_120;
+            ImGui::ColorConvertU32ToFloat4((ImGui *)&local_128,0xffbfb1a4);
+            *(undefined8 *)(lVar16 + 0x10c) = local_128;
+            *(undefined8 *)(lVar16 + 0x114) = uStack_120;
+            ImGui::ColorConvertU32ToFloat4((ImGui *)&local_128,0xff19130f);
+            *(undefined8 *)(lVar16 + 0x16c) = local_128;
+            *(undefined8 *)(lVar16 + 0x174) = uStack_120;
+            ImGui::ColorConvertU32ToFloat4((ImGui *)&local_128,0xff433a33);
+            *(undefined8 *)(lVar16 + 0x17c) = local_128;
+            *(undefined8 *)(lVar16 + 0x184) = uStack_120;
+            ImGui::ColorConvertU32ToFloat4((ImGui *)&local_128,0xff433a33);
+            *(undefined8 *)(lVar16 + 0x18c) = local_128;
+            *(undefined8 *)(lVar16 + 0x194) = uStack_120;
+            ImGui::ColorConvertU32ToFloat4((ImGui *)&local_128,0xff31ffcc);
+            *(undefined8 *)(lVar16 + 0x22c) = local_128;
+            *(undefined8 *)(lVar16 + 0x234) = uStack_120;
+            ImGui::ColorConvertU32ToFloat4((ImGui *)&local_128,0xff31ffcc);
+            *(undefined8 *)(lVar16 + 0x23c) = local_128;
+            *(undefined8 *)(lVar16 + 0x244) = uStack_120;
+            ImGui::ColorConvertU32ToFloat4((ImGui *)&local_128,0xff19130f);
+            *(undefined8 *)(lVar16 + 0x24c) = local_128;
+            *(undefined8 *)(lVar16 + 0x254) = uStack_120;
+            ImGui::ColorConvertU32ToFloat4((ImGui *)&local_128,0xff433a33);
+            *(undefined8 *)(lVar16 + 0x25c) = local_128;
+            *(undefined8 *)(lVar16 + 0x264) = uStack_120;
+            ImGui::ColorConvertU32ToFloat4((ImGui *)&local_128,0xff584e44);
+            *(undefined8 *)(lVar16 + 0x26c) = local_128;
+            *(undefined8 *)(lVar16 + 0x274) = uStack_120;
+            ImGui::ColorConvertU32ToFloat4((ImGui *)&local_128,0xff31ffcc);
+            *(undefined8 *)(lVar16 + 0x43c) = local_128;
+            *(undefined8 *)(lVar16 + 0x444) = uStack_120;
+            if (cVar3 < '3') {
+              renderer = 2;
+              cVar3 = ImGui_ImplOpenGL2_Init();
+            }
+            else {
+              renderer = 1;
+              cVar3 = ImGui_ImplOpenGL3_Init("#version 130");
+            }
+            if (cVar3 != '\0') {
+              renderContext = pHVar7;
+              lastTime = GetTickCount64();
+              goto LAB_2bbfdad54;
+            }
+            renderer = 0;
+            ImGui::DestroyContext(context);
+            context = (ImGuiContext *)0x0;
+          }
+          uVar17 = 0xfffffffe;
+        }
+        else {
+          if (renderContext == pHVar7) {
+LAB_2bbfdad54:
+            ImGui::SetCurrentContext(context);
+            local_f8.left = 0;
+            local_f8.top = 0;
+            local_f8.right = 0;
+            local_f8.bottom = 0;
+            local_e8 = (undefined1  [16])0x0;
+            BVar6 = GetClientRect(hWnd,&local_f8);
+            if (BVar6 == 0) {
+              return;
+            }
+            glGetIntegerv(0xba2,local_e8);
+            if (local_f8.right - local_f8.left < 0x118) {
+              return;
+            }
+            if (local_f8.bottom - local_f8.top < 0xe6) {
+              return;
+            }
+            if ((int)local_e8._8_4_ < 0x118) {
+              return;
+            }
+            if ((int)local_e8._12_4_ < 0xe6) {
+              return;
+            }
+            iVar27 = local_f8.right - local_f8.left;
+            iVar29 = local_f8.bottom - local_f8.top;
+            this = (ImGuiIO *)ImGui::GetIO();
+            auVar26._0_4_ = (float)local_e8._8_4_;
+            auVar26._4_4_ = (float)local_e8._12_4_;
+            auVar26._8_8_ = 0;
+            auVar28._0_8_ = CONCAT44((float)iVar29,(float)iVar27);
+            *(undefined8 *)(this + 8) = auVar28._0_8_;
+            auVar28._8_8_ = DAT_2bc0df920;
+            auVar26 = divps(auVar26,auVar28);
+            *(longlong *)(this + 0x48) = auVar26._0_8_;
+            UVar8 = GetTickCount64();
+            fVar24 = (float)(UVar8 - lastTime) / _DAT_2bc0dfa60;
+            fVar25 = DAT_2bc0dfa30;
+            if ((DAT_2bc0dfa30 <= fVar24) && (fVar25 = fVar24, DAT_2bc0dfa34 < fVar24)) {
+              fVar25 = DAT_2bc0dfa34;
+            }
+            lastTime = UVar8;
+            *(float *)(this + 0x10) = fVar25;
+            BVar6 = GetCursorPos(&local_100);
+            if ((BVar6 == 0) || (BVar6 = ScreenToClient(hWnd,&local_100), BVar6 == 0)) {
+              ImGuiIO::AddMousePosEvent(this,DAT_2bc0dfa64,DAT_2bc0dfa64);
+            }
+            else {
+              ImGuiIO::AddMousePosEvent(this,(float)local_100.x,(float)local_100.y);
+            }
+            SVar4 = GetAsyncKeyState(1);
+            ImGuiIO::AddMouseButtonEvent(this,0,(bool)((byte)(SVar4 >> 0xf) >> 7));
+            SVar4 = GetAsyncKeyState(2);
+            ImGuiIO::AddMouseButtonEvent(this,1,(bool)((byte)(SVar4 >> 0xf) >> 7));
+            local_d8 = _DAT_2bc0dfa70;
+            _uStack_d0 = _UNK_2bc0dfa78;
+            local_c8 = _DAT_2bc0dfa80;
+            uStack_c0 = _UNK_2bc0dfa88;
+            local_b8 = _DAT_2bc0dfa90;
+            uStack_b0 = _UNK_2bc0dfa98;
+            local_a8 = _DAT_2bc0dfaa0;
+            uStack_a0 = _UNK_2bc0dfaa8;
+            local_98 = _DAT_2bc0dfab0;
+            uStack_90 = _UNK_2bc0dfab8;
+            local_88 = _DAT_2bc0dfac0;
+            uStack_80 = _UNK_2bc0dfac8;
+            pIVar20 = (ImFontConfig *)&local_d8;
+            do {
+              pIVar21 = pIVar20 + 8;
+              SVar4 = GetAsyncKeyState(*(int *)(pIVar20 + 4));
+              ImGuiIO::AddKeyEvent(this,*(undefined4 *)pIVar20,(uint)(int)SVar4 >> 0x1f);
+              pIVar20 = pIVar21;
+            } while (local_78 != pIVar21);
+            SVar4 = GetAsyncKeyState(0x11);
+            ImGuiIO::AddKeyEvent(this,0x1000,(uint)(int)SVar4 >> 0x1f);
+            SVar4 = GetAsyncKeyState(0x10);
+            ImGuiIO::AddKeyEvent(this,0x2000,(uint)(int)SVar4 >> 0x1f);
+            SVar4 = GetAsyncKeyState(0x12);
+            pIVar18 = this;
+            ImGuiIO::AddKeyEvent(this,0x4000,(uint)(int)SVar4 >> 0x1f);
+            bVar23 = renderer == 1;
+            this[0x57] = (ImGuiIO)0x1;
+            if (bVar23) {
+              ImGui_ImplOpenGL3_NewFrame();
+            }
+            else {
+              ImGui_ImplOpenGL2_NewFrame();
+            }
+            ImGui::NewFrame();
+            MenuPanel((bool *)pIVar18);
+            ImGui::Render();
+            if (renderer == 1) {
+              pIVar9 = (ImDrawData *)ImGui::GetDrawData();
+              ImGui_ImplOpenGL3_RenderDrawData(pIVar9);
+            }
+            else {
+              pIVar9 = (ImDrawData *)ImGui::GetDrawData();
+              pPVar22 = (PROC)0x0;
+              pPVar10 = wglGetProcAddress("glBindBuffer");
+              if ((code *)0xfffffffffffffffa < pPVar10 + -4) {
+                pPVar10 = pPVar22;
+              }
+              pPVar11 = wglGetProcAddress("glUseProgram");
+              if ((code *)0xfffffffffffffffa < pPVar11 + -4) {
+                pPVar11 = pPVar22;
+              }
+              pPVar12 = wglGetProcAddress("glActiveTexture");
+              if ((code *)0xfffffffffffffffa < pPVar12 + -4) {
+                pPVar12 = pPVar22;
+              }
+              pPVar13 = wglGetProcAddress("glClientActiveTexture");
+              local_10c = 0;
+              local_108 = 0;
+              local_104 = 0;
+              if ((code *)0xfffffffffffffffa < pPVar13 + -4) {
+                pPVar13 = pPVar22;
+              }
+              local_100.x = 0;
+              local_d8 = local_d8 & 0xffffffff00000000;
+              glPushAttrib(0xfffff);
+              glPushClientAttrib(0xffffffff);
+              if (pPVar11 != (PROC)0x0) {
+                glGetIntegerv(0x8b8d,&local_104);
+                (*pPVar11)(0);
+              }
+              if (pPVar10 != (PROC)0x0) {
+                glGetIntegerv(0x8894,&local_10c);
+                glGetIntegerv(0x8895,&local_108);
+                (*pPVar10)(0x8892,0);
+                (*pPVar10)(0x8893,0);
+              }
+              if (pPVar12 == (PROC)0x0) {
+                if (pPVar13 == (PROC)0x0) {
+                  ImGui_ImplOpenGL2_RenderDrawData(pIVar9);
+                  glPopClientAttrib();
+                  glPopAttrib();
+                }
+                else {
+                  glGetIntegerv(0x84e1,(ImFontConfig *)&local_d8);
+                  (*pPVar13)(0x84c0);
+                  ImGui_ImplOpenGL2_RenderDrawData(pIVar9);
+                  glPopClientAttrib();
+                  glPopAttrib();
+                  (*pPVar13)(local_d8 & 0xffffffff);
+                }
+              }
+              else {
+                glGetIntegerv(0x84e0,&local_100);
+                (*pPVar12)(0x84c0);
+                if (pPVar13 == (PROC)0x0) {
+                  ImGui_ImplOpenGL2_RenderDrawData(pIVar9);
+                  glPopClientAttrib();
+                  glPopAttrib();
+                }
+                else {
+                  glGetIntegerv(0x84e1,(ImFontConfig *)&local_d8);
+                  (*pPVar13)(0x84c0);
+                  ImGui_ImplOpenGL2_RenderDrawData(pIVar9);
+                  glPopClientAttrib();
+                  glPopAttrib();
+                  (*pPVar13)(local_d8 & 0xffffffff);
+                }
+                (*pPVar12)((ulonglong)(uint)local_100.x);
+              }
+              if (pPVar10 != (PROC)0x0) {
+                (*pPVar10)(0x8892,(ulonglong)local_10c);
+                (*pPVar10)(0x8893,(ulonglong)local_108);
+              }
+              if (pPVar11 != (PROC)0x0) {
+                (*pPVar11)((ulonglong)local_104);
+              }
+            }
+            MXMenuRenderStatus(renderer);
+            MXMenuSetOpen(open);
+            return;
+          }
+          uVar17 = 0xfffffffd;
+        }
+      }
+      MXMenuRenderStatus(uVar17);
+      goto LAB_2bbfdb218;
+    }
+  }
+  SVar4 = GetAsyncKeyState(0x72);
+  lastF3 = (byte)((ushort)SVar4 >> 0xf);
+  if (open == 0) {
+    return;
+  }
+LAB_2bbfdb218:
+  open = 0;
+  MXMenuSetOpen(0);
+  return;
+}
+
+
+(exit 0)

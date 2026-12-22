@@ -1,0 +1,41 @@
+$ for i in LoadLibraryA CreateFileA _wfopen WriteFile WritePrivateProfileStringA GetTempPathA CreateThread GetAsyncKeyState GetForegroundWindow VirtualProtect ShellExecuteW TextLinkOpenURL OpenProcess SuspendThread SetThreadContext SetUnhandledExceptionFilter AddVectoredExceptionHandler; do echo "== $i"; awk -v i="$i" '/^\/\/ ==== /{f=$3; next} f != i && match($0, "(^|[^A-Za-z0-9_])" i "\\(") {print f}' $W/dec.c | sort | uniq -c; done
+== LoadLibraryA
+      2 Startup
+      1 imgl3wInit
+== CreateFileA
+      2 Startup
+      1 dsOpen.constprop.0
+== _wfopen
+      1 ImFileOpen
+== WriteFile
+      1 dsWrite
+      2 output
+== WritePrivateProfileStringA
+      1 writeSetting
+== GetTempPathA
+      1 Startup
+== CreateThread
+      1 Startup
+== GetAsyncKeyState
+      8 MXMenuDraw
+     11 RunTelemetry
+== GetForegroundWindow
+      1 MXMenuDraw
+      1 RunTelemetry
+      1 hBaseSafe
+== VirtualProtect
+      1 _pei386_runtime_relocator
+      1 mark_section_writable
+== ShellExecuteW
+      1 Platform_OpenInShellFn_DefaultImpl
+== TextLinkOpenURL
+== OpenProcess
+      1 sched_getscheduler
+      1 sched_setscheduler
+== SuspendThread
+      1 pthread_cancel
+== SetThreadContext
+      1 pthread_cancel
+== SetUnhandledExceptionFilter
+== AddVectoredExceptionHandler
+(exit 0)

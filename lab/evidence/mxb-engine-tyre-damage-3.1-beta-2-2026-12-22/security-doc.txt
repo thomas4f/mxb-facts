@@ -1,0 +1,152 @@
+$ sed -n '/--- ENGLISH/,$p' MXB_Race_Team_3.1_beta_2/SECURITE_SECURITY.txt | cat -n
+     1	--- ENGLISH ----------------------------------------------------------------
+     2	
+     3	MOD FILES
+     4	- plugins\mxb_engine_damage.dlo: output plugin (damage, menu, widget,
+     5	  SetupPilot MX). Loaded by MX Bikes like all its plugins.
+     6	- plugins\mxb_engine_damage.dli: OPTIONAL controller plugin (INSTALL.bat
+     7	  asks, No by default; without it your inputs are never changed). It takes
+     8	  over the role of the game's xinput64.dli (same "XInput 1..4" names, same data) and adds
+     9	  the power loss, brake and rumble effects of the damage.
+    10	- plugins\mxb_engine_damage_data: fonts, icons, sounds (no programs).
+    11	- INSTALL.bat / UNINSTALL.bat and tools\find_game.ps1: plain text, open
+    12	  them in Notepad to read every line.
+    13	
+    14	INTERNET: NONE
+    15	- The plugins use no Windows network function (no ws2_32, wininet,
+    16	  winhttp, urlmon). Nothing is sent, nothing is downloaded, no account, no
+    17	  automatic updates.
+    18	- The mod reads no credentials (Steam, passwords, accounts).
+    19	
+    20	REGISTRY AND WINDOWS
+    21	- The plugins neither read nor write the registry. The .dlo imports ONE
+    22	  advapi32 function only: ConvertStringSecurityDescriptorToSecurity-
+    23	  DescriptorA, to make the sharing block (bridge, see below) read-only for
+    24	  other programs. No registry function is imported.
+    25	- tools\find_game.ps1 (run by INSTALL.bat and UNINSTALL.bat) only READS
+    26	  the Steam path in the registry to find MX Bikes. It writes nothing.
+    27	- No service, no driver, nothing at Windows startup, no program running
+    28	  next to the game. Administrator rights are not requested (only
+    29	  suggested if Windows refuses the copy).
+    30	
+    31	THE GAME
+    32	- No code injection, no reading or writing of the
+    33	  game's memory. It only uses PiBoSo's official plugin interface: it
+    34	  receives the telemetry of YOUR bike and draws on screen.
+    35	- MXB Garage Info (mxb_garage_info.dlo), which went beyond that interface,
+    36	  is no longer included since 3.1 beta 2; INSTALL.bat removes an old copy.
+    37	- The controller plugin (optional, absent if you answered No) only changes
+    38	  YOUR inputs before they reach the
+    39	  game (throttle reduced or cut by failures, weaker brake when the brakes
+    40	  are worn, steering pull of up to 30 % of the stick range with a flat
+    41	  tyre, a bent handlebar or a bent rim). If you pick a controller button for the goggles
+    42	  tear-off (2.1), that button is hidden from the game (offline only, see
+    43	  below). It does not touch other riders, the server or the game files.
+    44	  ONLINE (3.0): when the event has a server name (given by the game in
+    45	  EventInit, even if you are alone) or other riders are in it
+    46	  (RaceAddEntry), these effects on the controls are TURNED OFF by default
+    47	  and the tear-off button is no longer hidden: damage is only shown. They
+    48	  come back only if you choose Yes in EFFECTS > "Online: damage on
+    49	  controls".
+    50	- Fuel (3.4): the mod only READS the tank level given by the game. It
+    51	  neither fills nor drains the tank.
+    52	- It bypasses no check (anti-cheat, version, Steam).
+    53	- Keyboard and mouse are read only while the MX Bikes window is in the
+    54	  foreground (menu keys).
+    55	
+    56	BRIDGE FOR OTHER PLUGINS (2.1)
+    57	Sharing is off by default. When enabled in Effects, the plugin
+    58	creates a small shared memory block named
+    59	"Local\MXB_Engine_Damage_Bridge_v1" (under 400 bytes) with the state of
+    60	YOUR bike: wear, failures, crashes, repairs, bike name (3.1-3.2: filter,
+    61	fork seals, race position, rims, coolant, exhaust). Other plugins can
+    62	read it to react to it. The plugin only writes to it and never reads it
+    63	back: nothing leaves the PC, nothing comes into the mod. The block is gone
+    64	when MX Bikes closes. Full description:
+    65	pont_bridge\mxb_engine_damage_bridge.h.
+    66	
+    67	FILES WRITTEN
+    68	In the game folder, by INSTALL.bat. It first shows the list of what it
+    69	will do and changes NOTHING without your answer (Y/N). It deletes no file:
+    70	- copies the mod files into MX Bikes\plugins;
+    71	- ONLY if you choose the optional controller plugin: the xinput64.dli in
+    72	  plugins (the game's, or another mod's) is renamed
+    73	  to xinput64.dli.off. If an xinput64.dli.off already exists, it is
+    74	  renamed to xinput64.dli.off2 (then off3...): never deleted.
+    75	  UNINSTALL.bat puts xinput64.dli.off back;
+    76	- older separate versions (mxb_casse, suspension_lab = old SetupPilot MX,
+    77	  mxb_garage = old MXB Garage, all by cross6200) are MOVED to
+    78	  MX Bikes\mxb_engine_damage_backup, not deleted;
+    79	- INSTALL.bat also reads mxbmrp3.dlo (without changing it) to spot a
+    80	  custom build that would already include the damage.
+    81	In Documents\PiBoSo\MX Bikes, by INSTALL.bat: if it finds an old
+    82	mxb_garage folder, it OFFERS to copy its data into suspension_lab (Y/N);
+    83	the original stays. The mod in game no longer renames that folder.
+    84	On the Desktop, by INSTALL.bat: "SetupPilot MX - Analyseur.html" (a page
+    85	read in your browser, offline).
+    86	In Documents\PiBoSo\MX Bikes, by the mod in game:
+    87	- mxb_engine_damage.ini (settings; [pilote] section: rider fatigue and
+    88	  injuries, 3.0 RC7), mxb_engine_damage_motos.ini (wear,
+    89	  hours, credits, season, crash and workshop history, per-bike
+    90	  statistics), mxb_engine_damage.log and
+    91	  mxb_engine_damage_manette.log (logs);
+    92	- mxb_engine_damage_rapport.txt: ONLY when you click STYLE > HELP >
+    93	  "Bug report" (3.0 RC6). Version, settings, bike condition, end of the
+    94	  logs; your Windows folder is replaced by %USERPROFILE%. Nothing is sent:
+    95	  you attach it to your message yourself.
+    96	- mxb_engine_damage_garage.ini (3.0 RC7): part state, prices and credits
+    97	  for the game Garage, and parts ticked in the Garage (MXB Garage Info test
+    98	  mod). Without that mod the file is written but nothing reads it.
+    99	- mxb_engine_damage.ini.sauvegarde / .sauvegarde2 and
+   100	  mxb_engine_damage_motos.ini.sauvegarde / .sauvegarde2 (3.0 RC7): backup
+   101	  copies made when the game starts. If one of those two files is damaged
+   102	  (empty, null bytes, line cut after a crash or power cut), it is kept as
+   103	  .corrompu and replaced by the last good copy. A deleted file is never
+   104	  recreated.
+   105	- suspension_lab\ (SetupPilot MX: config.ini, reglages.ini, reports,
+   106	  telemetry, historique.csv). If an old mxb_garage folder (MXB Garage)
+   107	  exists and suspension_lab does not yet, its content is COPIED once into
+   108	  suspension_lab (3.3: no longer moved, the old folder stays intact).
+   109	- _auto setups (SetupPilot MX, "Create _auto setups" option, OFF by
+   110	  default since 3.0, turn it on in the Suspension tab; a choice already
+   111	  saved is kept): a NEW .stp setup file
+   112	  named <setup>_autoN, next to your Garage setup. It never overwrites or
+   113	  changes your setups.
+   114	FILES READ
+   115	SetupPilot MX reads your own Garage setup files for the current bike
+   116	(Documents\PiBoSo\MX Bikes\profiles\<profile>\setups\...\*.stp) to show
+   117	the CURRENT values of the sheet. The mod does not read, copy or open other
+   118	authors' mods, paints or tracks.
+   119	
+   120	UNINSTALL
+   121	UNINSTALL.bat (after your Y/N answer) deletes the mod files in
+   122	MX Bikes\plugins and renames xinput64.dli.off back to its original name.
+   123	If an xinput64.dli is already back (game update, another mod), it keeps it
+   124	and says so, then OFFERS (Y/N) to delete the .off copy.
+   125	Then it OFFERS (Y/N, one question each, nothing deleted without your
+   126	answer) to also remove:
+   127	- the mod's settings, bike wear, credits and logs
+   128	  (mxb_engine_damage*.ini and *.log in Documents\PiBoSo\MX Bikes);
+   129	- SetupPilot MX data (suspension_lab folder);
+   130	- the "_auto" setups made by SetupPilot MX (*_autoN.stp files, listed
+   131	  before the question; your own setups are never touched);
+   132	- the analyzer on the Desktop.
+   133	- older versions set aside (MX Bikes\mxb_engine_damage_backup).
+   134	If you answer Yes to everything, nothing from the mod is left on your PC.
+   135	
+   136	"SCARY" WINDOWS FUNCTIONS
+   137	The plugins' import list contains SuspendThread, Get/SetThreadContext,
+   138	VirtualProtect, OpenProcess... They do not come from the mod's code: they
+   139	are the MinGW compiler's standard libraries (threads, exceptions, program
+   140	loading), linked into the plugin so that no DLL needs installing. The
+   141	mod's code does not call them.
+   142	
+   143	SIGNING
+   144	Test build 3.1 beta 2: built outside GitHub Actions, no attestation;
+   145	check the hashes in SHA256SUMS.txt. Published releases (RC) are built by
+   146	GitHub Actions from the public code, with a
+   147	GitHub build provenance attestation (command: gh attestation verify
+   148	<file> --repo anthony-dupont02/mxb-engine-tyre-damage). Windows code
+   149	signing has been applied for. Also compare the hashes with SHA256SUMS.txt
+   150	and with the GitHub release page.
+(exit 0)

@@ -1,0 +1,177 @@
+$ cat -n $W/dec/setup/Installer.cs
+     1	using System;
+     2	using System.Collections.Generic;
+     3	using System.Diagnostics;
+     4	using System.IO;
+     5	using System.Reflection;
+     6	using System.Text;
+     7	using System.Text.RegularExpressions;
+     8	using Microsoft.Win32;
+     9	
+    10	internal static class Installer
+    11	{
+    12		public static string Find()
+    13		{
+    14			List<string> list = new List<string>();
+    15			string[] array = new string[2] { "HKEY_CURRENT_USER\\Software\\Valve\\Steam|SteamPath", "HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Valve\\Steam|InstallPath" };
+    16			foreach (string text in array)
+    17			{
+    18				string[] array2 = text.Split(new char[1] { '|' });
+    19				if (!(Registry.GetValue(array2[0], array2[1], null) is string text2))
+    20				{
+    21					continue;
+    22				}
+    23				list.Add(text2);
+    24				string path = Path.Combine(text2, "steamapps\\libraryfolders.vdf");
+    25				if (!File.Exists(path))
+    26				{
+    27					continue;
+    28				}
+    29				foreach (Match item in Regex.Matches(File.ReadAllText(path), "\"path\"\\s+\"(.+?)\""))
+    30				{
+    31					list.Add(item.Groups[1].Value.Replace("\\\\", "\\"));
+    32				}
+    33			}
+    34			foreach (string item2 in list)
+    35			{
+    36				string fullPath = Path.GetFullPath(Path.Combine(item2, "steamapps\\common\\MX Bikes"));
+    37				if (Valid(fullPath))
+    38				{
+    39					return fullPath;
+    40				}
+    41			}
+    42			return "";
+    43		}
+    44	
+    45		public static bool Valid(string g)
+    46		{
+    47			try
+    48			{
+    49				return g != "" && File.Exists(Path.Combine(g, "mxbikes.exe")) && Directory.Exists(Path.Combine(g, "plugins"));
+    50			}
+    51			catch (ArgumentException)
+    52			{
+    53				return false;
+    54			}
+    55		}
+    56	
+    57		private static bool Ours(string f)
+    58		{
+    59			if (File.Exists(f))
+    60			{
+    61				return Encoding.ASCII.GetString(File.ReadAllBytes(f)).Contains("WheelieCore");
+    62			}
+    63			return false;
+    64		}
+    65	
+    66		public static bool Installed(string g)
+    67		{
+    68			if (Valid(g))
+    69			{
+    70				return File.Exists(Path.Combine(g, "plugins\\wheelie.dlo"));
+    71			}
+    72			return false;
+    73		}
+    74	
+    75		private static void CheckClosed(string g)
+    76		{
+    77			Process[] processesByName = Process.GetProcessesByName("mxbikes");
+    78			foreach (Process process in processesByName)
+    79			{
+    80				string text = null;
+    81				try
+    82				{
+    83					text = Path.GetDirectoryName(process.MainModule.FileName);
+    84				}
+    85				catch (Exception)
+    86				{
+    87				}
+    88				if (text == null || string.Equals(Path.GetFullPath(text), Path.GetFullPath(g).TrimEnd(new char[1] { '\\' }), StringComparison.OrdinalIgnoreCase))
+    89				{
+    90					throw new InvalidOperationException("Close MX Bikes first, then try again.");
+    91				}
+    92			}
+    93		}
+    94	
+    95		private static void Clean(string data)
+    96		{
+    97			string[] array = new string[2] { "WheelieCore.dll", "cimgui.dll" };
+    98			foreach (string path in array)
+    99			{
+   100				File.Delete(Path.Combine(data, path));
+   101			}
+   102			if (Directory.Exists(Path.Combine(data, "ui")))
+   103			{
+   104				Directory.Delete(Path.Combine(data, "ui"), recursive: true);
+   105			}
+   106		}
+   107	
+   108		public static void Install(string g)
+   109		{
+   110			if (!Valid(g))
+   111			{
+   112				throw new InvalidOperationException("That is not the MX Bikes folder.");
+   113			}
+   114			CheckClosed(g);
+   115			string path = Path.Combine(g, "plugins");
+   116			string text = Path.Combine(path, "wheelie_data");
+   117			string text2 = Path.Combine(path, "xinput64.dli");
+   118			string text3 = Path.Combine(text, "xinput64_stock.dll");
+   119			Directory.CreateDirectory(text);
+   120			if (File.Exists(text2) && !Ours(text2))
+   121			{
+   122				File.Copy(text2, text3, overwrite: true);
+   123			}
+   124			if (!File.Exists(text3))
+   125			{
+   126				throw new InvalidOperationException("The game's own xinput64.dli is missing. Verify the game files in Steam first.");
+   127			}
+   128			Clean(text);
+   129			Assembly executingAssembly = Assembly.GetExecutingAssembly();
+   130			string[] manifestResourceNames = executingAssembly.GetManifestResourceNames();
+   131			foreach (string text4 in manifestResourceNames)
+   132			{
+   133				if (!text4.StartsWith("file:"))
+   134				{
+   135					continue;
+   136				}
+   137				string path2 = Path.Combine(path, text4.Substring(5).Replace('/', '\\'));
+   138				Directory.CreateDirectory(Path.GetDirectoryName(path2));
+   139				using Stream stream = executingAssembly.GetManifestResourceStream(text4);
+   140				using FileStream destination = File.Create(path2);
+   141				stream.CopyTo(destination);
+   142			}
+   143		}
+   144	
+   145		public static void Uninstall(string g)
+   146		{
+   147			if (!Valid(g))
+   148			{
+   149				throw new InvalidOperationException("That is not the MX Bikes folder.");
+   150			}
+   151			CheckClosed(g);
+   152			string path = Path.Combine(g, "plugins");
+   153			string text = Path.Combine(path, "wheelie_data");
+   154			string text2 = Path.Combine(path, "xinput64.dli");
+   155			string text3 = Path.Combine(text, "xinput64_stock.dll");
+   156			if (Ours(text2))
+   157			{
+   158				if (!File.Exists(text3))
+   159				{
+   160					throw new InvalidOperationException("The backup of xinput64.dli is missing. Verify the game files in Steam to restore it.");
+   161				}
+   162				File.Copy(text3, text2, overwrite: true);
+   163			}
+   164			File.Delete(Path.Combine(path, "wheelie.dlo"));
+   165			if (Directory.Exists(text))
+   166			{
+   167				Clean(text);
+   168				File.Delete(text3);
+   169				if (Directory.GetFileSystemEntries(text).Length == 0)
+   170				{
+   171					Directory.Delete(text);
+   172				}
+   173			}
+   174		}
+   175	}
+(exit 0)

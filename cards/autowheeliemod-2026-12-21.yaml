@@ -1,0 +1,550 @@
+tool: AutoWheelieMod
+version: '2026-12-21'
+asked: v10
+summary: >-
+  A closed-source MX Bikes mod that rides wheelies for you, offline: tap D-pad down and it lifts the front and holds it at the
+  angle you set, and its side balance and flip saver help on any wheelie. To do that it replaces the game's controller plugin
+  with one that changes your throttle, brakes, clutch, gears, lean and steering, keeping the original to put back. On a server
+  it leaves the riding controls alone and only shows angle, score and records. It makes no connection.
+header:
+  What it is: >-
+    A setup, `WheelieSetup.exe`, that finds MX Bikes through Steam and installs a game plugin, `wheelie.dlo`, a controller
+    plugin in the place of the game's `xinput64.dli`, and a `wheelie_data` folder with the library both use, the original
+    `xinput64.dli` and the menu's pictures. The same setup uninstalls it. In the game, holding D-pad down or F7 opens its
+    menu. It needs an Xbox-type controller. Its page says it was made with AI tools.
+  In one line: >-
+    Holds wheelies and stoppies for you offline, with live angle, score and records
+  Category: >-
+    Gameplay and visuals
+  Author: >-
+    marthxxxx100 (the name on its mxb-mods.com page)
+  Game: >-
+    MX Bikes
+  mxb-mods.com: '[AutoWheelieMod](https://mxb-mods.com/autowheeliemod/), published 21 Dec 2026'
+  Homepage: >-
+    None found
+  GitHub: >-
+    None found
+  Version analysed: >-
+    The file of 21 Dec 2026: `WheelieSetup.exe`, from the MediaFire folder its mxb-mods.com page links, downloaded on 22 Dec
+    2026. Neither its page nor its menu gives a version; the file's own properties say 1.0.0.0.
+  Source commit: >-
+    None. No source is public.
+  Analysed on: >-
+    22 Dec 2026
+  Tested in: 'MX Bikes beta21g (demo), installer SHA-256 `757d0c5ebfcbfe0d1a82784df93d93760d86a7f5ab6181662e698a81b20c4972`'
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-6`, low effort, from the published prompt (prompts/analyse-tool.md), in
+    a Claude Code cloud session rather than the "Analyse a tool" workflow. No licence for the tool was found, so nothing
+    forbids the analysis; closed source, so the release files were examined. The setup and the three program files in it are
+    .NET Framework 4 programs that aren't obfuscated: they were decompiled with ILSpy 9.1 and read. Every command is in
+    `lab/evidence/autowheeliemod-2026-12-21/run.sh`. Under Wine 11.23 with Wine Mono in a bubblewrap sandbox with no network
+    (`lab/sandbox.sh`), with Mesa's software OpenGL, not Windows on a real GPU: the setup's own install and uninstall commands
+    on a copy of the MX Bikes demo's plugins folder (`lab/evidence/autowheeliemod-2026-12-21/setup-wine.sh`), the bare demo
+    (beta21g) as baseline, and a ride with the files the setup had installed, pressing F7 and F8 (`lab/real-game/`). No
+    controller was connected. VirusTotal: not looked up yet (P1).
+files:
+  - name: WheelieSetup.exe
+    sha256: 4afb1eedea3f5677d0cf9ae4212fbb11dee8c35046644e6e2143827f8e4101bd
+    note: >-
+      The release download: the setup, which holds every other file (.NET, not code-signed).
+  - name: plugins/wheelie.dlo
+    inside: WheelieSetup.exe
+    sha256: fc43e34f72dbdba3dff8f7952e33d87285393011b7b1665d10524881f32e0490
+    note: >-
+      The plugin the game loads (.NET, not code-signed).
+  - name: plugins/xinput64.dli
+    inside: WheelieSetup.exe
+    sha256: c125bb32b1f4c339a6c7b7415de37b6ad1ef14d4e907fbda1560077ce97c270f
+    note: >-
+      Its controller plugin, put in the place of the game's own (.NET, not code-signed).
+  - name: plugins/wheelie_data/WheelieCore.dll
+    inside: WheelieSetup.exe
+    sha256: 557b26de39d6535977615cd29c2dbd682653d2c12c54f9be8a3cb49581a9c1a2
+    note: >-
+      The library both hand their calls to (.NET, not code-signed).
+files_note: >-
+  The setup also holds 311 small pictures for the menu's letters and bars and a list of them; what it installs is in
+  `lab/results/autowheeliemod-2026-12-21/setup-wine/steps.txt` and `lab/evidence/autowheeliemod-2026-12-21/embedded.txt`.
+key:
+  K1: 'Not checked.'
+  K2: 'No. It has no updater and makes no connection.'
+  K3: 'Partly. It replaces the game''s controller plugin, but keeps the original and puts it back when you uninstall.'
+  K4: 'No. It makes no connection.'
+  K5: >-
+    No. It works through plugins and leaves the game's memory alone; offline it changes your controls, online it leaves the
+    riding controls as they are.
+  K6: 'No. It opens nobody''s content.'
+  K7: 'No. Only the compiled setup is published, with no licence.'
+  K8: 'Yes, as far as checked. Its page leaves out that it takes D-pad down for its menu online too.'
+  K9: 'No. Not code-signed, and there is no public source to trace it to.'
+  K10: 'No. It makes no connection.'
+areas:
+  Your PC and files: >-
+    Its setup replaces the game's controller plugin, keeping the original and putting it back on uninstall; its settings and
+    records stay in Documents; not code-signed.
+  Your data: >-
+    Makes no connection; the setup reads Steam's install path and library list to find the game.
+  Your game: >-
+    Two plugins; offline they ride wheelies and stoppies for you by changing what your controller sends, some of it on as
+    installed; on a server the riding controls are left alone.
+  Creators' content: >-
+    Opens no one's content; the font behind its menu's letters isn't named.
+  Transparency: >-
+    Closed source with no licence and no public history.
+  Money: >-
+    Free; no shop or donation link.
+sections:
+  - title: Your PC and files
+    blocks: []
+  - title: Your data
+    blocks: []
+  - title: Your game
+    blocks:
+      - text: >-
+          Also found: it follows only an Xbox-type controller; with none connected it changes nothing and its menu can still
+          be opened with F7. If the kept `xinput64_stock.dll` is missing, the game sees no Xbox-type controller through it
+          (`lab/evidence/autowheeliemod-2026-12-21/controller.txt`).
+        mark: note
+  - title: Creators' content
+    blocks: []
+  - title: Transparency
+    blocks: []
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: >-
+              "The assists only work offline. Online, your controls are left alone, but angle, score and records still work."
+              (its mxb-mods.com page)
+            Verdict: Partly
+            Evidence: >-
+              Outside offline testing its code returns before it changes the throttle, brakes, clutch, gears, lean or
+              steering. It has already taken the D-pad by then: D-pad down never reaches the game, nor the other directions
+              while its menu is open (`lab/evidence/autowheeliemod-2026-12-21/controller.txt`,
+              `lab/evidence/autowheeliemod-2026-12-21/online.txt`).
+          - Claim: >-
+              "The setup replaces the game's xinput64.dli with a version that passes your controller through to the original.
+              The original is backed up, and Uninstall puts it back." (its mxb-mods.com page)
+            Verdict: Matches
+            Evidence: >-
+              `lab/evidence/autowheeliemod-2026-12-21/install.txt`,
+              `lab/results/autowheeliemod-2026-12-21/setup-wine/steps.txt`,
+              `lab/evidence/autowheeliemod-2026-12-21/controller.txt`.
+          - Claim: >-
+              "Optional jump leveling and launch control (off by default)" (its mxb-mods.com page)
+            Verdict: Matches
+            answers: [G5]
+            Evidence: >-
+              `lab/evidence/autowheeliemod-2026-12-21/defaults.txt`.
+          - Claim: >-
+              "The setup is not signed" (its mxb-mods.com page)
+            Verdict: Matches
+            answers: [P5]
+            Evidence: >-
+              `lab/evidence/autowheeliemod-2026-12-21/signature.txt`.
+          - Claim: >-
+              "Records per bike and track, with assisted and unassisted wheelies kept apart" (its mxb-mods.com page)
+            Verdict: Not checked
+            Evidence: >-
+              No wheelie was ridden with it here.
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              No controller was connected in the ride, so the change to the controls wasn't seen; it rests on the decompiled
+              code.
+            questions: [G3, G5]
+          - text: >-
+              The demo has no online play, so the online check wasn't seen at work. It reads the event's type at a fixed place
+              in the plugin interface's data; that place matches the published interface.
+            questions: [G3]
+          - text: >-
+              The setup's window wasn't clicked through; its install and uninstall commands, which run the same code, were.
+            questions: [P4, P7, P8]
+answers:
+  P1:
+    verdict: Not checked
+    text: >-
+      Not looked up on VirusTotal yet; the lookup runs with the card's pull request.
+    evidence: >-
+      The files' SHA-256 are listed above and in `lab/evidence/autowheeliemod-2026-12-21/files.txt`.
+  P2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It has no updater and makes no connection; you update by running a newer setup.
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/absent.txt`, `lab/evidence/autowheeliemod-2026-12-21/mxb-mods.txt`.
+  P3:
+    verdict: Doesn't apply
+    text: >-
+      There is no updater.
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/absent.txt`.
+  P4:
+    verdict: Partly
+    mark: note
+    text: >-
+      The setup replaces the game's own controller plugin, `plugins\xinput64.dli`, with its own as soon as you press Install;
+      it first copies the one it finds, the game's or another mod's, to `plugins\wheelie_data\xinput64_stock.dll`, and its
+      uninstall puts that copy back. Its page says so. Run here on a copy of the demo's plugins folder, it did both, and the
+      game's file came back byte for byte.
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/install.txt`, `lab/results/autowheeliemod-2026-12-21/setup-wine/steps.txt`,
+      `lab/evidence/autowheeliemod-2026-12-21/mxb-mods.txt`.
+  P5:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      Neither the setup nor the three program files in it are code-signed, and there is no public source to trace them to.
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/signature.txt`.
+  P6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The setup only reads Steam's install path from the registry; nothing writes to it.
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/install.txt`, `lab/evidence/autowheeliemod-2026-12-21/absent.txt`.
+  P7:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      Beside its own `wheelie.dlo` and `wheelie_data` in `plugins`, it replaces the game's `plugins\xinput64.dli` (P4). Its
+      settings and records go in `Documents\PiBoSo\MX Bikes`.
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/install.txt`, `lab/evidence/autowheeliemod-2026-12-21/plugin-files.txt`,
+      `lab/results/autowheeliemod-2026-12-21/setup-wine/steps.txt`,
+      `lab/results/autowheeliemod-2026-12-21/ride-wheelie/files.diff`.
+  P8:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      Uninstall in the setup puts the kept `xinput64.dli` back and removes its plugin and `wheelie_data`; run here, it left
+      the plugins folder as it was before. Its own files in `Documents\PiBoSo\MX Bikes` stay: `wheelie.ini`,
+      `wheelie_records.txt`, `wheelie_bikes.txt` and any ride log.
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/install.txt`, `lab/results/autowheeliemod-2026-12-21/setup-wine/steps.txt`,
+      `lab/evidence/autowheeliemod-2026-12-21/plugin-files.txt`.
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. The setup and the three files in it are .NET programs that aren't obfuscated; their decompiled code
+      was read whole. It connects to nothing, starts no program, opens no other process and changes no memory protection.
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/decompile.txt`, `lab/evidence/autowheeliemod-2026-12-21/absent.txt`,
+      `lab/evidence/autowheeliemod-2026-12-21/entry.txt`, `lab/evidence/autowheeliemod-2026-12-21/install.txt`.
+  P10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The setup runs with your own rights (`asInvoker`) and installs no service or driver.
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/privileges.txt`, `lab/evidence/autowheeliemod-2026-12-21/install.txt`.
+  P11:
+    verdict: Doesn't apply
+    text: >-
+      It downloads nothing.
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/absent.txt`.
+  D1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Nothing in its code connects, and it holds no web address; the ride tried no connection beyond the bare demo's own.
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/absent.txt`, `lab/evidence/autowheeliemod-2026-12-21/money.txt`;
+      `lab/results/autowheeliemod-2026-12-21/ride-wheelie/network.txt` against
+      `lab/results/autowheeliemod-2026-12-21/baseline-mono/network.txt`.
+  D2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It makes no connection (D1).
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/absent.txt`.
+  D3:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It makes no connection (D1).
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/absent.txt`.
+  D4:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It makes no connection (D1).
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/absent.txt`.
+  D5:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It opens no port.
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/absent.txt`.
+  D6:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      To find the game, the setup reads Steam's install path from the registry and its `libraryfolders.vdf`. None of it is
+      other people's data.
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/install.txt`.
+  D7:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It makes no connection, so nothing about its users is published.
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/absent.txt`.
+  D8:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      It makes no connection, so there is nothing to switch off.
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/absent.txt`.
+  D9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It needs no account.
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/absent.txt`, `lab/evidence/autowheeliemod-2026-12-21/mxb-mods.txt`.
+  D10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It shares nothing with other programs; its two plugins work through one library inside the game.
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/entry.txt`, `lab/evidence/autowheeliemod-2026-12-21/absent.txt`.
+  D11:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It shows no web page, sign-in or payment.
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/absent.txt`.
+  G1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The game loads both its files as plugins; nothing injects code from another program.
+    evidence: >-
+      `lab/results/autowheeliemod-2026-12-21/ride-wheelie/loaded.txt`, `lab/evidence/autowheeliemod-2026-12-21/absent.txt`.
+  G2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It hooks nothing and changes no memory of the game: one file is a game plugin, the other a controller plugin of the
+      game's own kind that hands every call to the kept original.
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/entry.txt`, `lab/evidence/autowheeliemod-2026-12-21/controller.txt`,
+      `lab/evidence/autowheeliemod-2026-12-21/absent.txt`.
+  G3:
+    verdict: 'No'
+    mark: good
+    text: >-
+      On a server it leaves the throttle, brakes, clutch, gears, lean and steering as you make them: it takes the event's type
+      from the plugin interface, and only offline testing counts as offline. Its angle, score and records keep working, and it
+      still takes the D-pad for its own menu (G5). Not seen online (Limits).
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/online.txt`, `lab/evidence/autowheeliemod-2026-12-21/controller.txt`.
+  G4:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It reads the game's data only from the plugin interface and the controller plugin.
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/entry.txt`, `lab/evidence/autowheeliemod-2026-12-21/absent.txt`.
+  G5:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      Offline, it stands between an Xbox-type controller and the game and changes what the game gets, for you. On a tap of
+      D-pad down (or F8) it holds a wheelie with throttle, rear brake, clutch, upshifts and lean. On without a tap, as
+      installed: during any wheelie it steers and leans to keep the bike upright; when one is about to flip it closes the
+      throttle and brakes; when you lift the rear with the front brake it takes over the brake. Jump leveling and launch
+      control do more of the same but are off as installed. Online or offline, the game doesn't see D-pad down, nor the other
+      directions while its menu is open.
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/controller.txt`, `lab/evidence/autowheeliemod-2026-12-21/assists.txt`,
+      `lab/evidence/autowheeliemod-2026-12-21/defaults.txt`, `lab/evidence/autowheeliemod-2026-12-21/online.txt`.
+  G6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It changes no other plugin or tool. The controller plugin it replaces ships with the game, so that is counted under P4
+      and P7; if another mod's is there, it keeps that one and passes the controller through it.
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/install.txt`, `lab/evidence/autowheeliemod-2026-12-21/controller.txt`.
+  G7:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It reads its keys (F7, F8, the arrows) and the mouse only while the window in front belongs to the game.
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/keys.txt`.
+  G8:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It sets no crash handler. The `wheelie_crash.csv` it writes is its ride log of a wheelie that ended in a fall.
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/absent.txt`, `lab/evidence/autowheeliemod-2026-12-21/plugin-files.txt`.
+  G9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It installs nothing that starts with Windows.
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/absent.txt`, `lab/evidence/autowheeliemod-2026-12-21/install.txt`.
+  G10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No program runs next to the game.
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/absent.txt`.
+  G11:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      `wheelie.dlo` and its `xinput64.dli` are plugins the game loads from `plugins`; both hand their calls to
+      `WheelieCore.dll`.
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/exports.txt`, `lab/evidence/autowheeliemod-2026-12-21/entry.txt`,
+      `lab/results/autowheeliemod-2026-12-21/ride-wheelie/loaded.txt`.
+  G12:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It gets around no check.
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/absent.txt`, `lab/evidence/autowheeliemod-2026-12-21/online.txt`.
+  C1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It opens no mod or game content.
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/plugin-files.txt`.
+  C2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It saves no model or texture.
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/plugin-files.txt`,
+      `lab/results/autowheeliemod-2026-12-21/ride-wheelie/files.diff`.
+  C3:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It shares nothing; it makes no connection.
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/absent.txt`.
+  C4:
+    verdict: 'No'
+    mark: note
+    text: >-
+      It ships no third-party code, only .NET Framework parts that come with Windows. Its menu's letters are pictures drawn
+      from a font that nothing in the download or on its page names.
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/embedded.txt`, `lab/evidence/autowheeliemod-2026-12-21/thirdparty.txt`,
+      `lab/evidence/autowheeliemod-2026-12-21/decompile.txt`.
+  C5:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It opens no mods, paints, tracks or models.
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/plugin-files.txt`.
+  C6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It uploads nothing.
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/absent.txt`.
+  T1:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      No source is public; the release is one compiled setup.
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/mxb-mods.txt`, `lab/evidence/autowheeliemod-2026-12-21/thirdparty.txt`.
+  T2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      What its page says on these questions matches its code, but for the D-pad online, which it leaves out. See "What it says
+      vs what it does".
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/mxb-mods.txt`.
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      The release is a file in a MediaFire folder; there is no public source or build.
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/mxb-mods.txt`.
+  T4:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      There is no public source to rebuild from.
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/mxb-mods.txt`.
+  T5:
+    verdict: 'No'
+    mark: note
+    text: >-
+      No development history is public.
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/mxb-mods.txt`.
+  T6:
+    verdict: Not checked
+    text: >-
+      No source or build files are public, so how its dependencies are pinned can't be read; it uses only .NET Framework.
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/decompile.txt`.
+  T7:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      No licence was found in the setup or on its page.
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/thirdparty.txt`, `lab/evidence/autowheeliemod-2026-12-21/mxb-mods.txt`.
+  M1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It is free.
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/mxb-mods.txt`.
+  M2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Nothing is sold or unlocked.
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/money.txt`.
+  M3:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It asks for no donations.
+    evidence: >-
+      `lab/evidence/autowheeliemod-2026-12-21/money.txt`, `lab/evidence/autowheeliemod-2026-12-21/mxb-mods.txt`.
+corrections: []
+history:
+  - date: 22 Dec 2026
+    change: >-
+      First card, for the file of 21 Dec 2026.
