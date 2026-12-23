@@ -69,6 +69,7 @@ CARDS=[  # (card file, tool in registry/tools.json), alphabetical
     ('mx-setup-lab-8.3.yaml', 'mx-setup-lab'),
     ('mx-setup-lab-8.4.yaml', 'mx-setup-lab'),
     ('mx-shift-0.0.7.yaml', 'mx-shift'),
+    ('mx-wind-0.1.0.yaml', 'mx-wind'),
     ('mxb-app-0.20.18.yaml', 'mxb-app'),
     ('mxb-app-0.20.35.yaml', 'mxb-app'),
     ('mxb-coach-0.1.27.yaml', 'mxb-coach'),

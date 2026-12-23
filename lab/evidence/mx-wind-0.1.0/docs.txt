@@ -1,0 +1,349 @@
+$ for f in README.txt TUTORIAL.txt CHANGELOG.txt plugins/MXWind.ini; do echo "==== $f"; tr -d '\r' < "$f"; done
+==== README.txt
+MX WIND v0.1
+MXB NEW WAVE | CUSTOMER PREVIEW
+22 December 2026
+================================
+
+MX Wind is a visual clothing-flutter plugin for MX Bikes. It adds
+airflow-responsive motion to rider gear without changing bike physics,
+controls, rider handling or original game assets.
+
+READ THIS FIRST
+---------------
+This is an early-access customer preview based on development build 0.0.9.
+Use it in offline Testing. First-person sleeve movement was confirmed
+in an earlier live build. Third-person movement and dirt-layer
+flickering are still under evaluation; some rider models may not work.
+The amount of visible movement can vary by bike/rider/camera and renderer.
+This is a visual cloth approximation, not a complete cloth collision
+simulation. Native in-game weather wind is NOT currently exposed to
+the plugin; bike-speed airflow and optional custom wind are supported.
+Online/server compatibility and compatibility with other graphics-hook
+plugins have not been established.
+
+PACKAGE CONTENTS
+----------------
+Install MX Wind.cmd      Automatic installer
+README.txt              Installation, compatibility and support
+TUTORIAL.txt            Step-by-step in-game setup and controls
+Menu Preview.png        Preview of the MX Wind menu (not a screenshot)
+CHANGELOG.txt           Release notes and validation scope
+SHA256SUMS.txt          Runtime file checksums (optional verification)
+plugins/
+    MXWind64.dlo        Windows x64 plugin
+    MXWind.ini          Settings and advanced options
+    MXWind_data/        All 26 required menu sprite files
+
+AUTOMATIC INSTALLATION (RECOMMENDED)
+----------------------------------
+1. Close MX Bikes completely.
+2. Extract ALL files from the ZIP to a separate folder, such as Downloads.
+   Do not run the installer from inside the compressed ZIP.
+3. Double-click Install MX Wind.cmd.
+4. Verify the MX Bikes installation path. If the standard Steam path
+   is not detected, use Steam > Library > MX Bikes > Manage > Browse
+   local files and paste the folder that contains mxbikes.exe.
+5. Confirm the displayed target. If upgrading, the installer offers to
+   keep a verified backup of the existing MXWind64.dlo outside plugins.
+6. Wait for "Installed and binary verified" or the already-installed
+   message. The installer preserves an existing MXWind.ini. If the
+   folder is not writable, use the manual method with appropriate
+   permission. Never disable security software to install a mod.
+7. Start the game and follow TUTORIAL.txt.
+
+MANUAL INSTALLATION
+-------------------
+1. Close MX Bikes. Open the game installation folder:
+   Steam > Library > MX Bikes > Manage > Browse local files.
+   The correct folder contains mxbikes.exe.
+2. Open (or create if missing) the plugins folder next to mxbikes.exe.
+3. If updating, back up any existing MXWind64.dlo and MXWind.ini outside
+   the plugins folder before proceeding.
+4. From this ZIP's plugins folder, copy MXWind64.dlo and the entire
+   MXWind_data folder into the game's plugins folder. Merge the asset
+   folder and replace the included MX Wind files when upgrading.
+5. Copy MXWind.ini if you do not have an existing MX Wind configuration.
+   Keep an existing INI if you want to preserve your preferences.
+
+The final installation should look like this:
+
+  MX Bikes    mxbikes.exe
+    plugins      MXWind64.dlo
+      MXWind.ini
+      MXWind_data        Menu5.tga
+        D0.tga
+        ... all remaining included TGA sprites
+
+Do not copy files into DocumentsPiBoSoMX Bikesmods.
+Do not leave duplicate copies of MX Wind DLO files in plugins.
+No Python, third-party runtime, asset extraction or additional mod is
+required for the included plugin and menu.
+
+COMPATIBILITY AND TROUBLESHOOTING
+---------------------------------
+* The plugin is for Windows x64 MX Bikes; actual supported game builds
+  depend on the rendering path. A game update may require a new version.
+* For initial testing, temporarily move MX Flex, MX Render, graphics
+  overhaul or other rendering-hook DLOs outside plugins. Keep copies;
+  don't delete any other mods. Coexistence has not been validated.
+* If nothing happens, enter offline Testing, stop the bike, make sure
+  the game window has focus, wait for a capture and try F6.
+* If the menu is missing, check that MXWind_data is alongside the DLO
+  and contains every sprite. Try windowed mode. Keyboard shortcuts in
+  TUTORIAL.txt are available even if the menu fails to draw.
+* If the outfit does not move or the wrong object disappears, capture
+  the correct camera again and preview the next candidate. Never arm
+  an unconfirmed mesh. Speed must be above calm threshold, and the
+  effect is time-limited. Third-person may still show no visible ripple.
+* If flickering occurs when dirt accumulates, lower the corresponding
+  amplitude or stop wind. Version 0.1 synchronizes supported matching
+  rendering passes but does not guarantee every dirt layer is covered.
+* If performance suffers, clothing intersects the body, or unexpected
+  objects change, press Ctrl+Shift+F9 to clear the effect. If necessary,
+  close the game and remove MXWind64.dlo from plugins. Restore other
+  mods only after removing this plugin when isolating a problem.
+
+SUPPORT
+-------
+A fresh log is created at MX BikespluginsMXWind_0.1.log.
+If this folder is not writable, check %TEMP%MXWind_0.1.log.
+The log is overwritten on each complete game launch, so save the
+relevant log before restarting. Send it to MXB New Wave support,
+along with your game version, camera, wind settings, what vanished
+during PREVIEW NEXT, and whether the issue occurs on clean or dirty
+gear. A short gameplay clip is useful. The log contains render and
+telemetry diagnostic information; review it before sharing.
+Community / support: https://discord.gg/P6aqTgP3gj
+
+UNINSTALL OR ROLLBACK
+---------------------
+Close MX Bikes. Remove ONLY MXWind64.dlo, the MXWind_data folder and,
+optionally, MXWind.ini. Keep the INI if you plan to reinstall. Logs may
+also be kept or removed. To roll back, reinstall the earlier version
+and restore its matching menu assets and settings. The auto installer
+may have saved a previous DLO as MXWind64-before-0.1-*.bak in the game
+installation folder. Use it only if it is the intended earlier build;
+restore matching assets from that earlier package.
+
+Thank you for supporting MXB New Wave.
+==== TUTORIAL.txt
+MX WIND v0.1 | HOW TO USE
+MXB NEW WAVE
+=========================
+
+Follow README.txt to install first. This plugin is a manually armed
+visual effect for offline Testing. It does not start deforming gear
+automatically. First-person movement was confirmed in an earlier
+development release; third-person and dirt-layer behaviour remain
+experimental in v0.1.
+
+1. FIRST LAUNCH (THIRD PERSON)
+----------------------------
+a) Start MX Bikes, enter offline Testing and switch to third person.
+b) Stop the bike and wait about 10-12 seconds. The default automatic
+   capture starts 3 seconds after entering Testing and lasts 6 seconds.
+c) Press F6 to open the right-hand MX Wind menu. If no target is ready,
+   select CAPTURE 3RD, close/leave the menu and wait 8 seconds.
+d) Select PREVIEW NEXT. The menu closes and the candidate disappears
+   temporarily, for about 1.2 seconds. Watch your rider.
+e) If ONLY the jersey and trousers disappear, wait for them to return.
+   If another mesh disappears, or nothing clearly changes, re-open F6
+   and choose PREVIEW NEXT again. Do not arm unknown geometry.
+f) Re-open F6. Set THIRD PERSON to 30 mm to start. Select ARM WIND.
+   The menu closes. Ride and look for movement in the clothing.
+g) If the effect is weak, try 40-45 mm, then up to 60 mm if needed.
+   Third-person may still fail to show visible movement in v0.1;
+   raising amplitude is not guaranteed to fix it. Stop if you see
+   clipping, flickering or unusual objects changing.
+
+2. FIRST PERSON (SLEEVES)
+------------------------
+a) Stop the bike and switch the actual game camera to first person.
+b) Press F6 and click CAPTURE 1ST. This clears the old selection.
+   Wait around 8 seconds while keeping the camera in first person.
+c) Press F6, select PREVIEW NEXT and watch which mesh disappears.
+   The first candidate is often the sleeves on the known rider model.
+d) If ONLY the clothing/sleeves disappear, wait for them to return.
+   If the hands, gloves, bike or other objects disappear, cycle to a
+   different candidate. Never arm the wrong mesh.
+e) Re-open F6. Set FIRST PERSON to 12 mm initially. If you prefer a
+   stronger effect, raise it gradually (up to 24 mm).
+f) Select ARM WIND, ride and enjoy the sleeve flutter.
+
+3. SWITCHING CAMERAS
+--------------------
+Only ONE clothing target is selected at a time in v0.1. The plugin
+does not automatically switch between the rider and c_rider models.
+Stop, switch your camera in MX Bikes, open F6, select the matching
+CAPTURE 3RD or CAPTURE 1ST, wait, PREVIEW NEXT to confirm clothing,
+then ARM WIND again. New runs, new captures or cancel can clear the
+selection. Re-confirm after such changes.
+
+4. WHAT THE MENU SETTINGS MEAN
+------------------------------
+THIRD PERSON (1-60 mm; default 30)
+    Maximum requested displacement for third-person clothing.
+    Start at 30; higher values are stronger but can cause clipping.
+
+FIRST PERSON (1-24 mm; default 12)
+    Independent maximum requested sleeve displacement.
+    Start at 12; increase if desired.
+
+FULL EFFECT AT (20-150 km/h; default 55)
+    The airflow speed needed to reach full response. A LOWER value
+    makes the effect reach full strength sooner; a higher value does
+    NOT increase the maximum intensity. Leave at 55 to start.
+
+WIND (SPEED ONLY / CUSTOM)
+    SPEED ONLY calculates relative airflow from your bike velocity.
+    CUSTOM adds your configured world-space ambient wind to bike
+    velocity, so headwinds and tailwinds can alter relative airflow,
+    even at low speeds.
+    Default combined mode falls back to speed only because actual
+    in-game weather wind is not available to this plugin.
+
+CUSTOM WIND (0-150 km/h; default 15)
+    Only applies when CUSTOM is selected. CustomDirectionDegrees and
+    EnvironmentalInfluence can be edited in MXWind.ini with the game
+    closed; see comments in that file. The direction is where the air
+    moves TOWARDS in world axes, not a wind-from compass heading.
+
+OUTWARD BIAS (default ON)
+    Uses outward-biased motion where mesh normals allow it, helping to
+    reduce inward clipping. It does not guarantee collision avoidance
+    or fix all dirt/depth-layer conflicts. Try comparing OFF only if
+    you can monitor the result; cancel if anything looks wrong.
+
+SAVE SETTINGS
+    Stores the visible settings in MXWind.ini for future launches.
+    It does NOT save the selected clothing mesh or arm state.
+
+RESET DEFAULTS
+    Restores the visible default settings in the menu. Click SAVE
+    SETTINGS afterward if you want the reset to persist.
+
+5. ARMING, KEEPING IT ACTIVE AND STOPPING
+----------------------------------------
+By default each manual arm lasts 30 seconds. It can also stop earlier
+due to the proof budget, failed reads, a changed run/context, or lost
+focus. If it expires with your confirmed selection retained, open F6
+and select ARM WIND again. Otherwise recapture and re-preview.
+Advanced TestSeconds in MXWind.ini accepts 5-45 seconds (restart
+the game after editing). There is no always-on option in v0.1.
+
+WIND ACTIVE means a target is armed; airflow can still be calm.
+The displayed airflow is relative wind speed, not displacement.
+The effect eases down when you stop or telemetry becomes unavailable.
+To stop without clearing a confirmed selection, press F6 and STOP WIND
+or Ctrl+Shift+F12. Ctrl+Shift+F9 stops and clears the selection.
+
+6. KEYBOARD / MOUSE CONTROLS
+----------------------------
+F6                  Open or close menu
+Esc                 Close menu
+Up / Down / Tab     Select menu row
+Left / Right        Adjust selected setting
+Enter               Activate selected action
+Mouse               Click slider, +/- button, toggle or action
+Ctrl+Shift+F8       Capture first-person geometry
+Ctrl+Shift+F9       Cancel wind and clear selected target
+Ctrl+Shift+F10      Capture third-person geometry
+Ctrl+Shift+F11      Preview next candidate
+Ctrl+Shift+F12      Arm (after preview) or stop wind
+
+The menu does not block game controls. Use it while stopped.
+
+7. CHECKING DIRT AND REPORTING ISSUES
+-------------------------------------
+Test on clean gear first, then ride until dirt accumulates. If layers
+start flickering, lower amplitude or cancel with Ctrl+Shift+F9.
+The v0.1 rendering changes synchronize compatible clothing and
+material passes, but separate unsupported dirt geometry can still
+flicker. Do not assume it is fully fixed.
+
+If something isn't working, copy MXWind_0.1.log from the game's
+plugins folder (fallback: %TEMP%) before restarting the game.
+Report camera, game version, selected settings, the mesh that vanished
+during preview, and whether the issue affects fresh or dirty gear.
+See README.txt for removal and support instructions.
+==== CHANGELOG.txt
+MX WIND v0.1 - CUSTOMER PREVIEW
+================================
+Based on development build 0.0.9. Version and log path updated
+for this release; no additional deformation features or altered defaults.
+
+- Independently adjustable first- and third-person airflow flutter.
+- Right-docked MX Launch-style F6 menu with settings save/reset.
+- Speed-derived airflow and optional custom directional wind.
+- Camera-specific capture, temporary clothing preview, manual arming.
+- Pinned boundaries, welded seams, motion/edge-strain caps.
+- Third-person local length constraints and stronger mid-speed gain.
+- Matched material/depth pass synchronization using verified same-frame
+  geometry; guarded matching shader position redirection.
+- Installer, manual install guide, and separate step-by-step tutorial.
+
+VALIDATION / CURRENT LIMITATIONS
+--------------------------------
+The rebranded Windows x64 DLO passed 38 synthetic Win32/OpenGL
+scenarios, plus shared-source synthetic garment tests. These are
+simulator tests, not a real Windows, GPU or MX Bikes test. An earlier
+build was live-confirmed for first-person sleeves. The most recent
+reported third-person effect was not visible, and dirt caused
+flickering. Rendering-layer synchronization was implemented in 0.0.9,
+but its actual in-game results have not yet been confirmed. This is
+an early-access release; native in-game wind, other rider models,
+online use and graphics-hook mod coexistence are unverified/unsupported
+as described in README.txt. No game assets or other mods included.
+==== plugins/MXWind.ini
+; MX Wind 0.1 - restart MX Bikes after changing this file.
+; Dual-view visual cloth; manually armed, no bike physics changes.
+[Benchmark]
+; 0 = official telemetry callbacks only, no render hooks
+RenderHooks=1
+; 0 = only draw metadata; 1 = bounded, temporary position/index readback
+Readback=1
+; Capture automatically 3 seconds after entering Testing.
+AutoCapture=1
+; Each capture duration in seconds (3-12). Ctrl+Shift+F10 starts another.
+CaptureSeconds=6
+; Focus captures on visible legacy indexed draws; 0 = broad diagnostics.
+FocusVisible=1
+; Observed draw-count hints; confirm the mesh with preview each session.
+TargetCountA=11712
+TargetCountB=10401
+; Optional first-person index-count priority hints.
+FirstPersonCountA=0
+FirstPersonCountB=0
+; Prioritize known rider range hints. Preview to verify the clothing.
+PrioritizeFirstRider=1
+; 0 = read-only diagnostic mode (disable F11 and F12).
+AllowVisualProof=1
+
+[Cloth]
+; Independent maximum displacement caps, model units assumed metres.
+ThirdPersonAmplitudeMM=30
+FirstPersonAmplitudeMM=12
+; Visual edge strain limiter (5-25%; tiny-edge tolerance 0.35 mm).
+MaxEdgeStrainPercent=18
+; 1 = outward-biased normal movement (reduces inward intersection risk).
+OutwardBias=1
+; Duration of manually armed effect (5-45 seconds).
+TestSeconds=30
+; Airflow speed in km/h for full response (20-150); higher delays full effect.
+FullStrengthKPH=55
+
+[Wind]
+; 0 = speed only
+; 1 = environmental only (falls back to speed until native wind is available)
+; 2 = combined (default; falls back to speed until native wind is available)
+; 3 = custom world-space wind combined with bike velocity
+Mode=2
+; Applied to custom wind, or reserved for eventual native wind (0-200)
+EnvironmentalInfluence=100
+; Custom wind speed in km/h (0-150), only mode 3.
+CustomSpeedKPH=15
+; Direction the air moves TOWARDS: +Z=0, +X=90, -Z=180, -X=270.
+; World axes, not compass bearings / wind FROM directions.
+CustomDirectionDegrees=0
+(exit 0)

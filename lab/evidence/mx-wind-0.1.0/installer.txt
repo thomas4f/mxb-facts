@@ -1,0 +1,129 @@
+$ tr -d '\r' < 'Install MX Wind.cmd'
+@echo off
+setlocal EnableExtensions DisableDelayedExpansion
+title MX Wind 0.1 - Install
+set "backup="
+echo MX Wind 0.1 - customer preview - dual-view visual cloth
+echo Close MX Bikes first. No other game files will be modified.
+if not exist "%~dp0plugins\MXWind64.dlo" goto incomplete
+if not exist "%~dp0plugins\MXWind.ini" goto incomplete
+if not exist "%~dp0plugins\MXWind_data\Menu5.tga" goto incomplete
+tasklist /FI "IMAGENAME eq mxbikes.exe" /NH 2>nul | findstr /I /B /C:"mxbikes.exe" >nul
+if not errorlevel 1 goto busy
+set "root=%~1"
+if /I "%~nx1"=="mxbikes.exe" set "root=%~dp1"
+if defined root goto pathcheck
+if not exist "%ProgramFiles(x86)%\Steam\steamapps\common\MX Bikes\mxbikes.exe" goto try64
+set "root=%ProgramFiles(x86)%\Steam\steamapps\common\MX Bikes"
+goto confirm
+:try64
+if not exist "%ProgramFiles%\Steam\steamapps\common\MX Bikes\mxbikes.exe" goto ask
+set "root=%ProgramFiles%\Steam\steamapps\common\MX Bikes"
+goto confirm
+:ask
+echo Steam: Library - MX Bikes - Manage - Browse local files.
+set /p "root=Paste the MX Bikes installation folder: "
+if not defined root goto fail
+:pathcheck
+set "root=%root:"=%"
+if not exist "%root%\mxbikes.exe" goto fail
+:confirm
+for %%I in ("%root%") do set "root=%%~fI"
+set "dst=%root%\plugins"
+echo.
+echo Target: "%dst%"
+choice /M "Install MX Wind 0.1 here"
+if errorlevel 2 goto cancel
+if /I "%~dp0plugins"=="%dst%" goto incomplete
+if not exist "%dst%\" mkdir "%dst%"
+if not exist "%dst%\" goto fail
+if exist "%dst%\MXWind64.dlo.installing" goto staged
+if exist "%dst%\MXWind.ini.installing" goto staged
+if exist "%dst%\MXWind64.dlo" goto existing
+:settings
+call :assets
+if errorlevel 1 goto fail
+if exist "%dst%\MXWind.ini" goto stageplugin
+copy /B /Y "%~dp0plugins\MXWind.ini" "%dst%\MXWind.ini.installing" >nul || goto clearstage
+fc /B "%~dp0plugins\MXWind.ini" "%dst%\MXWind.ini.installing" >nul || goto clearstage
+move /-Y "%dst%\MXWind.ini.installing" "%dst%\MXWind.ini" >nul || goto clearstage
+:stageplugin
+copy /B /Y "%~dp0plugins\MXWind64.dlo" "%dst%\MXWind64.dlo.installing" >nul || goto clearstage
+fc /B "%~dp0plugins\MXWind64.dlo" "%dst%\MXWind64.dlo.installing" >nul || goto clearstage
+if defined backup goto replace
+move /-Y "%dst%\MXWind64.dlo.installing" "%dst%\MXWind64.dlo" >nul || goto clearstage
+goto verify
+:replace
+move /Y "%dst%\MXWind64.dlo.installing" "%dst%\MXWind64.dlo" >nul || goto rollback
+:verify
+fc /B "%~dp0plugins\MXWind64.dlo" "%dst%\MXWind64.dlo" >nul || goto rollback
+echo.
+echo Installed and binary verified.
+echo Your existing INI, if any, was preserved.
+if defined backup echo Previous plugin backup: "%backup%"
+echo Next: offline Testing, press F6 for the MX Wind menu.
+echo Read TUTORIAL.txt for setup, settings and camera capture.
+echo Log: "%dst%\MXWind_0.1.log"
+pause
+exit /b 0
+:existing
+fc /B "%~dp0plugins\MXWind64.dlo" "%dst%\MXWind64.dlo" >nul
+if errorlevel 1 goto different
+call :assets
+if errorlevel 1 goto fail
+echo This exact MX Wind DLO is already installed; menu assets verified.
+if not exist "%dst%\MXWind.ini" copy /B /-Y "%~dp0plugins\MXWind.ini" "%dst%\MXWind.ini" >nul
+pause
+exit /b 0
+:different
+echo A different MXWind64.dlo is installed.
+choice /M "Back it up outside plugins and install 0.1"
+if errorlevel 2 goto cancel
+set "backup=%root%\MXWind64-before-0.1-%RANDOM%-%RANDOM%.bak"
+if exist "%backup%" goto fail
+copy /B /-Y "%dst%\MXWind64.dlo" "%backup%" >nul || goto fail
+fc /B "%dst%\MXWind64.dlo" "%backup%" >nul || goto fail
+goto settings
+:rollback
+if not defined backup goto fail
+echo Replacement could not be verified. Attempting to restore "%backup%".
+copy /B /Y "%backup%" "%dst%\MXWind64.dlo" >nul || goto fail
+fc /B "%backup%" "%dst%\MXWind64.dlo" >nul || goto fail
+echo Original DLO restored.
+goto clearstage
+:staged
+echo A prior staging file exists. Nothing overwritten.
+echo Inspect and remove MXWind*.installing only if it belongs to this installer.
+goto stop
+:clearstage
+if exist "%dst%\MXWind64.dlo.installing" del "%dst%\MXWind64.dlo.installing"
+if exist "%dst%\MXWind.ini.installing" del "%dst%\MXWind.ini.installing"
+echo Installation failed. A newly copied INI may remain; no prior settings were replaced.
+if defined backup echo Original backup: "%backup%"
+goto stop
+:busy
+echo MX Bikes is running. Close the game and run this installer again.
+goto stop
+:incomplete
+echo Extract the complete ZIP outside the game folder first.
+goto stop
+:fail
+echo Installation could not be verified. Check permissions and the game folder.
+echo Manual installation is in README.txt.
+:stop
+pause
+exit /b 1
+:cancel
+echo Cancelled.
+exit /b 0
+
+:assets
+if not exist "%dst%\MXWind_data" mkdir "%dst%\MXWind_data"
+if not exist "%dst%\MXWind_data" exit /b 1
+for %%F in (Menu5 D0 D1 D2 D3 D4 D5 D6 D7 D8 D9 Idle Capture Ready Preview Confirmed Active Saved SaveFailed Speed Custom On Off Arm Stop Pointer) do (
+  if not exist "%~dp0plugins\MXWind_data\%%F.tga" exit /b 1
+  copy /B /Y "%~dp0plugins\MXWind_data\%%F.tga" "%dst%\MXWind_data\%%F.tga" >nul || exit /b 1
+  fc /B "%~dp0plugins\MXWind_data\%%F.tga" "%dst%\MXWind_data\%%F.tga" >nul || exit /b 1
+)
+exit /b 0
+(exit 0)

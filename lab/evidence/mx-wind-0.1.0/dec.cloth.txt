@@ -1,0 +1,218 @@
+$ for f in readSpan redirectProof restoreDrawPointers; do awk -v n="$f" '/^\/\/ ==== /{p=($3==n)} p' $W/dec.c; done
+// ==== readSpan @ 180001f00
+
+undefined4 readSpan(int param_1,int param_2,undefined1 *param_3,ulonglong param_4)
+
+{
+  undefined4 uVar1;
+  int iVar2;
+  undefined1 *puVar3;
+  undefined8 uVar4;
+  longlong lVar5;
+  undefined1 *puVar6;
+  int local_48;
+  int local_44;
+  int local_40;
+  int local_3c [3];
+  
+  if (0x7ffff < param_4 - 1) {
+    return 0;
+  }
+  puVar6 = param_3 + param_4;
+  if (CARRY8(param_4,(ulonglong)param_3)) {
+    return 0;
+  }
+  if (((undefined1 *)0x7fffffff < param_3) && (param_2 != 0)) {
+    return 0;
+  }
+  puVar3 = &raw;
+  if ((param_4 & 1) == 0) goto LAB_180001f80;
+  raw = 0xff;
+  for (puVar3 = &DAT_18065cae1; &raw + param_4 != puVar3; puVar3 = puVar3 + 2) {
+LAB_180001f80:
+    *puVar3 = 0xff;
+    puVar3[1] = 0xff;
+  }
+  if (param_2 == 0) {
+    iVar2 = rangeReadable(param_3,param_4);
+    if (iVar2 == 0) {
+      return 0;
+    }
+    lVar5 = (longlong)&raw - (longlong)param_3;
+    do {
+      param_3[lVar5] = *param_3;
+      param_3 = param_3 + 1;
+    } while (puVar6 != param_3);
+  }
+  else {
+    if (bufferOK == 0) {
+      return 0;
+    }
+    local_48 = -1;
+    local_44 = 1;
+    local_40 = 0;
+    if (param_1 == 0x8892) {
+      glGetIntegerv(0x8894,&local_40);
+      if (local_40 < 0) {
+        return 0;
+      }
+      (*bindBuffer)(0x8892,param_2);
+      local_3c[0] = -1;
+      glGetIntegerv(0x8894,local_3c);
+      if (local_3c[0] != param_2) {
+        (*bindBuffer)(0x8892,local_40);
+        return 0;
+      }
+      (*bufferParam)(0x8892,0x8764,&local_48);
+      (*bufferParam)(0x8892,0x88bc,&local_44);
+      if ((local_48 < 1) || (local_44 != 0)) {
+        uVar1 = 0;
+        goto LAB_180002140;
+      }
+      uVar4 = 0x8892;
+      uVar1 = 0;
+      if ((undefined1 *)(longlong)local_48 < puVar6) goto LAB_180002140;
+    }
+    else {
+      local_3c[0] = -1;
+      glGetIntegerv(0x8895,local_3c);
+      if (local_3c[0] != param_2) {
+        return 0;
+      }
+      (*bufferParam)(0x8893,0x8764,&local_48);
+      (*bufferParam)(0x8893,0x88bc,&local_44);
+      if (local_48 < 1) {
+        return 0;
+      }
+      if (local_44 != 0) {
+        return 0;
+      }
+      if ((undefined1 *)(longlong)local_48 < puVar6) {
+        return 0;
+      }
+      uVar4 = 0x8893;
+    }
+    (*readBuffer)(uVar4,param_3,param_4,&raw);
+    if (param_1 == 0x8892) {
+      uVar1 = 1;
+LAB_180002140:
+      (*bindBuffer)(0x8892,local_40);
+      return uVar1;
+    }
+  }
+  return 1;
+}
+
+
+// ==== redirectProof @ 18000a2f0
+
+undefined8 redirectProof(int *param_1,undefined4 *param_2,undefined8 param_3,int param_4)
+
+{
+  undefined8 uVar1;
+  int iVar2;
+  int local_48;
+  undefined1 local_44 [4];
+  int local_40;
+  int local_3c;
+  int local_38;
+  int local_34;
+  longlong local_30 [2];
+  
+  if (scratchVbo == 0) {
+LAB_18000a33d:
+    if (param_4 == 0) {
+      return 0;
+    }
+    (*genBuffers)(1,&scratchVbo);
+    if (((scratchVbo == 0) || (scratchVbo == *param_1)) || (scratchVbo == param_1[1])) {
+      scratchVbo = 0;
+      return 0;
+    }
+    scratchContext = renderContext;
+  }
+  else if (scratchContext != renderContext) {
+    scratchVbo = 0;
+    scratchContext = 0;
+    cacheState = 0;
+    goto LAB_18000a33d;
+  }
+  local_48 = 0;
+  glGetIntegerv(0x8894,&local_48);
+  if (local_48 < 0) {
+    return 0;
+  }
+  iVar2 = param_1[10];
+  param_2[3] = *param_1;
+  uVar1 = *(undefined8 *)(param_1 + 0x12);
+  *(ulonglong *)(param_2 + 1) = CONCAT44(iVar2,local_48);
+  iVar2 = param_1[0xd];
+  *(undefined8 *)(param_2 + 4) = uVar1;
+  param_2[6] = iVar2;
+  iVar2 = sharedShaderPosition(param_1,param_2,local_44);
+  (*bindBuffer)(0x8892,scratchVbo);
+  local_40 = -1;
+  glGetIntegerv(0x8894,&local_40);
+  if (local_40 != scratchVbo) {
+LAB_18000a454:
+    (*bindBuffer)(0x8892,local_48);
+    return 0;
+  }
+  if (param_4 != 0) {
+    (*bufferData)(0x8892,param_3,&proofPositions,0x88e0);
+  }
+  local_3c = -1;
+  (*bufferParam)(0x8892,0x8764,&local_3c);
+  if (local_3c != (int)param_3) goto LAB_18000a454;
+  glVertexPointer(3,0x1406,0xc,0);
+  *param_2 = 1;
+  if (iVar2 == 1) {
+    local_38 = -1;
+    local_34 = -1;
+    local_30[0] = 1;
+    (*getAttrib)(param_2[8],0x889f,&local_38);
+    (*getAttrib)(param_2[8],0x8624,&local_34);
+    (*getAttribPointer)(param_2[8],0x8645,local_30);
+    if (((local_38 != scratchVbo) || (local_30[0] != 0)) || ((local_34 != 0xc && (local_34 != 0))))
+    {
+      param_2[7] = 1;
+      (*setAttrib)(param_2[8],3,0x1406,*(undefined1 *)(param_2 + 10),0xc,0);
+      (*getAttrib)(param_2[8],0x889f,&local_38);
+      (*getAttrib)(param_2[8],0x8624,&local_34);
+      (*getAttribPointer)(param_2[8],0x8645,local_30);
+      if (((local_38 != scratchVbo) || (local_30[0] != 0)) || ((local_34 != 0 && (local_34 != 0xc)))
+         ) goto LAB_18000a4dd;
+    }
+    proofGeneric = proofGeneric + 1;
+  }
+  local_30[0] = CONCAT44(local_30[0]._4_4_,0xffffffff);
+  glGetIntegerv(0x8896,local_30);
+  (*bindBuffer)(0x8892,local_48);
+  if ((int)local_30[0] == scratchVbo) {
+    return 1;
+  }
+LAB_18000a4dd:
+  restoreDrawPointers(param_2);
+  return 0;
+}
+
+
+// ==== restoreDrawPointers @ 180001bb0
+
+void restoreDrawPointers(undefined4 *param_1)
+
+{
+  (*bindBuffer)(0x8892,param_1[3]);
+  glVertexPointer(param_1[6],0x1406,param_1[2],*(undefined8 *)(param_1 + 4));
+  if (param_1[7] != 0) {
+    (*bindBuffer)(0x8892,param_1[0xb]);
+    (*setAttrib)(param_1[8],3,0x1406,*(undefined1 *)(param_1 + 10),param_1[9],
+                 *(undefined8 *)(param_1 + 0xc));
+  }
+  (*bindBuffer)(0x8892,param_1[1]);
+  *param_1 = 0;
+  return;
+}
+
+
+(exit 0)
