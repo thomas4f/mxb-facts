@@ -1,0 +1,278 @@
+$ for f in tick presentTick; do awk -v n="$f" '/^\/\/ ==== /{p=($3==n)} p' $W/dec.c; done
+// ==== tick @ 18000ca70
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+void tick(ulonglong param_1,longlong param_2,uint param_3)
+
+{
+  uint uVar1;
+  longlong lVar2;
+  SHORT SVar3;
+  DWORD DVar4;
+  uint uVar5;
+  HWND hWnd;
+  longlong lVar6;
+  DWORD *pDVar7;
+  char *pcVar8;
+  char cVar9;
+  int iVar10;
+  bool bVar11;
+  undefined4 local_22c;
+  DWORD local_228 [122];
+  DWORD local_3e [5];
+  
+  bVar11 = param_2 == 0;
+  if (((param_3 & 1) == 0) || (bVar11)) {
+    if ((enableRender != 0) && (!bVar11)) {
+LAB_18000cc71:
+      if (actualSeen == 0) {
+LAB_18000cc81:
+        if (renderContext != param_2) {
+          if (capturing != 0) {
+            captureFinish_part_0("context-change");
+          }
+          cancelVisual("context-change",1);
+          programCount = 0;
+          bufferOK = 0;
+          genericOK = 0;
+          pointerOK = 0;
+          legacyOK = 0;
+          contextProfile = 0;
+          minorGL = 0;
+          majorGL = 0;
+          renderContext = param_2;
+          initGL_part_0();
+          if (enableRender != 0) {
+            install(1);
+          }
+          autoAt = param_1 + 3000;
+          autoDone = 0;
+          if (inRun == 0) {
+            autoAt = 0;
+          }
+        }
+      }
+      else if (param_2 == liveContext) goto LAB_18000d13e;
+    }
+  }
+  else if ((actualSeen == 0) || (liveContext != param_2)) {
+    actualSeen = 1;
+    liveContext = param_2;
+    liveThread = GetCurrentThreadId();
+    logLine("Live render context observed through draw/present hook.");
+    if (enableRender != 0) goto LAB_18000cc71;
+  }
+  else if (enableRender != 0) {
+LAB_18000d13e:
+    DVar4 = GetCurrentThreadId();
+    if (DVar4 == liveThread) goto LAB_18000cc81;
+  }
+  if (seenGeneration != runGeneration) {
+    if (capturing != 0) {
+      captureFinish_part_0("run-change");
+    }
+    cancelVisual("run-change",1);
+    autoDone = 0;
+    installAttempts = 0;
+    seenGeneration = runGeneration;
+    autoAt = param_1 + 3000;
+    nameScanDone = 0;
+    if (inRun == 0) {
+      autoAt = 0;
+    }
+    if (((enableRender != 0) && (!bVar11)) && (renderContext == param_2)) {
+      install(1);
+    }
+  }
+  if ((capturing != 0) && (captureUntil <= param_1)) {
+    captureFinish_part_0("elapsed");
+  }
+  if ((visualMode != 0) && ((inRun == 0 || (visualUntil <= param_1)))) {
+    pcVar8 = "run-end";
+    if (inRun != 0) {
+      pcVar8 = "elapsed";
+    }
+    cancelVisual(pcVar8,inRun == 0);
+  }
+  if ((enableRender == 0) || (bVar11)) {
+LAB_18000cd70:
+    if (0x1d < param_1 - _lastKeyPoll) {
+LAB_18000ce20:
+      local_228[0] = 0;
+      _lastKeyPoll = param_1;
+      hWnd = GetForegroundWindow();
+      if (hWnd != (HWND)0x0) {
+        GetWindowThreadProcessId(hWnd,local_228);
+      }
+      DVar4 = GetCurrentProcessId();
+      if (((DVar4 == local_228[0]) && (SVar3 = GetAsyncKeyState(0x11), SVar3 < 0)) &&
+         (SVar3 = GetAsyncKeyState(0x10), SVar3 < 0)) {
+        uVar5 = 0;
+        iVar10 = 0;
+        do {
+          SVar3 = GetAsyncKeyState(iVar10 + 0x78);
+          if (SVar3 < 0) {
+            uVar5 = 1 << ((byte)iVar10 & 0x1f) | uVar5;
+          }
+          iVar10 = iVar10 + 1;
+        } while (iVar10 != 4);
+        SVar3 = GetAsyncKeyState(0x77);
+        if (SVar3 < 0) {
+          uVar5 = uVar5 | 0x10;
+        }
+      }
+      else {
+        uVar5 = 0;
+      }
+      uVar1 = hotkeyDown;
+      hotkeyDown = uVar5;
+      DVar4 = GetCurrentProcessId();
+      if ((DVar4 != local_228[0]) && (visualMode != 0)) {
+        cancelVisual("focus-lost",1);
+      }
+      if (enableRender == 0) goto LAB_18000cc31;
+      uVar5 = ~uVar1 & uVar5;
+      if ((uVar5 & 1) == 0) {
+        if ((uVar5 & 0x10) == 0) {
+          if ((uVar5 & 2) == 0) {
+            if ((uVar5 & 4) == 0) {
+              if (uVar5 == 0) goto LAB_18000cc23;
+              startProof(param_1);
+            }
+            else if ((((allowVisual == 0) || (inRun == 0)) || (capturing != 0)) || (shortCount == 0)
+                    ) {
+              logLine(
+                     "PREVIEW REFUSED: allow visual test, finish a capture in Testing, and require a shortlist."
+                     );
+            }
+            else {
+              choosePreview_part_0(param_1);
+            }
+            goto LAB_18000cd84;
+          }
+          captureStart(param_1,0);
+        }
+        else {
+          captureStart(param_1,1);
+        }
+        if ((param_2 != 0) && (renderContext == param_2)) {
+          install(1);
+        }
+      }
+      else {
+        cancelVisual("manual-cancel",1);
+      }
+    }
+LAB_18000cd84:
+    if (enableRender == 0) goto LAB_18000cc31;
+  }
+  else {
+    if ((renderContext == param_2) && ((actualSeen == 0 || (liveContext == param_2)))) {
+      install(0);
+      goto LAB_18000cd70;
+    }
+    if (0x1d < param_1 - _lastKeyPoll) goto LAB_18000ce20;
+  }
+LAB_18000cc23:
+  if (((autoCapture != 0) && (autoDone == 0)) &&
+     ((autoAt - 1U < param_1 &&
+      ((captureStart(param_1,0), param_2 != 0 && (renderContext == param_2)))))) {
+    install(1);
+  }
+LAB_18000cc31:
+  if (param_1 - _lastReport < 5000) {
+    return;
+  }
+  bVar11 = false;
+  cVar9 = 'H';
+  local_228[0] = local_228[0] & 0xffffff00;
+  local_22c = 0;
+  lVar2 = 1;
+  do {
+    lVar6 = lVar2;
+    if (lVar6 == 0x1eb) {
+      pDVar7 = local_228;
+      if (bVar11) {
+        local_22c = 0x1ea;
+        pDVar7 = local_3e;
+      }
+      goto LAB_18000cf7f;
+    }
+    *(char *)((longlong)local_228 + lVar6 + -1) = cVar9;
+    cVar9 = "HEARTBEAT"[lVar6];
+    bVar11 = true;
+    lVar2 = lVar6 + 1;
+  } while (cVar9 != '\0');
+  local_22c = (int)lVar6;
+  pDVar7 = (DWORD *)((longlong)local_22c + (longlong)local_228);
+LAB_18000cf7f:
+  *(undefined1 *)pDVar7 = 0;
+  _lastReport = param_1;
+  field(local_228,&local_22c," draw_callbacks=",frameTotal);
+  field(local_228,&local_22c," draw_calls=",drawTotal);
+  field(local_228,&local_22c," range_calls=",rangeTotal);
+  field(local_228,&local_22c," base_calls=",baseTotal);
+  field(local_228,&local_22c," presents=",presentTotal);
+  field(local_228,&local_22c," hook_slots=",(longlong)hookCount);
+  field(local_228,&local_22c," run=",(longlong)inRun);
+  logLine(local_228);
+  return;
+}
+
+
+// ==== presentTick @ 180010b90
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+void presentTick(void)
+
+{
+  HGLRC pHVar1;
+  ULONGLONG UVar2;
+  int iVar3;
+  
+  iVar3 = renderLock;
+  if (running != 0) {
+    LOCK();
+    renderLock = 1;
+    UNLOCK();
+    if (iVar3 == 0) {
+      presentTotal = presentTotal + 1;
+      _lastPresentAt = GetTickCount64();
+      pHVar1 = wglGetCurrentContext();
+      iVar3 = actualDrawSeen;
+      if (firstPresentLogged == 0) {
+        firstPresentLogged = 1;
+        logLine("First actual frame-present reached.");
+        iVar3 = actualDrawSeen;
+        if (((pHVar1 != (HGLRC)0x0) && (actualDrawSeen == 0)) &&
+           (iVar3 = enableRender, enableRender != 0)) {
+          if ((pHVar1 != renderContext) && (capturing != 0)) {
+            captureFinish_part_0("context-change");
+          }
+          programCount = 0;
+          bufferOK = 0;
+          genericOK = 0;
+          pointerOK = 0;
+          legacyOK = 0;
+          contextProfile = 0;
+          minorGL = 0;
+          majorGL = 0;
+          renderContext = pHVar1;
+          initGL_part_0();
+          install(1);
+          iVar3 = actualDrawSeen;
+        }
+      }
+      UVar2 = GetTickCount64();
+      tick(UVar2,pHVar1,iVar3 == 0);
+      renderLock = 0;
+      return;
+    }
+  }
+  return;
+}
+
+
+(exit 0)

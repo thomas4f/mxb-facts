@@ -1,0 +1,183 @@
+$ for f in uiAction uiAdjust; do awk -v n="$f" '/^\/\/ ==== /{p=($3==n)} p' $W/dec.c; done
+// ==== uiAction @ 180008dd0
+
+void uiAction(int param_1,undefined8 param_2)
+
+{
+  char cVar1;
+  BOOL BVar2;
+  BOOL BVar3;
+  BOOL BVar4;
+  BOOL BVar5;
+  char *pcVar6;
+  uint uVar7;
+  uint uVar8;
+  undefined8 unaff_R12;
+  undefined4 local_4c;
+  CHAR local_48 [32];
+  
+  if (param_1 < 4) {
+    return;
+  }
+  if (param_1 == 4) {
+    windMode = (uint)(windMode != 3) + (uint)(windMode != 3) * 2;
+    menuSaveState = 0;
+    return;
+  }
+  if (param_1 == 5) {
+    menuSaveState = 0;
+    outwardBias = (uint)(outwardBias == 0);
+    return;
+  }
+  if (param_1 - 6U < 2) {
+    if ((enableRender != 0) && (inRun != 0)) {
+      menuSaveState = 0;
+      captureStart(param_2,param_1 == 7);
+      menuOpen = 0;
+      return;
+    }
+    logLine("MENU: render capture disabled.");
+    return;
+  }
+  if (param_1 == 8) {
+    if ((((capturing == 0) && (shortCount != 0)) && (inRun != 0)) && (allowVisual != 0)) {
+      menuSaveState = 0;
+      if (inRun == 0) {
+        logLine(
+               "PREVIEW REFUSED: allow visual test, finish a capture in Testing, and require a shortlist."
+               );
+      }
+      else {
+        choosePreview_part_0();
+      }
+      menuOpen = 0;
+      return;
+    }
+    pcVar6 = "MENU: finish capture before preview.";
+    goto LAB_180008ec7;
+  }
+  if (param_1 == 9) {
+    if ((visualMode == 2) ||
+       (((visualMode == 0 && (selectionValid != 0)) && ((previewConfirmed != 0 && (inRun != 0))))))
+    {
+      menuSaveState = 0;
+      startProof();
+      menuOpen = 0;
+      return;
+    }
+    pcVar6 = "MENU: confirm clothing with preview before arming.";
+    goto LAB_180008ec7;
+  }
+  if (param_1 != 10) {
+    if (param_1 != 0xb) {
+      return;
+    }
+    proofMM = 0x1e;
+    pcVar6 = "MENU: visible settings reset; save to persist.";
+    firstProofMM = 0xc;
+    fullWindKph = 0x37;
+    outwardBias = 1;
+    windMode = 2;
+    customKph = 0xf;
+    menuSaveState = 0;
+    goto LAB_180008ec7;
+  }
+  local_4c = 0;
+  local_48[0] = '\0';
+  numAppend(local_48,&local_4c,(longlong)proofMM);
+  if (iniPath == '\0') {
+    local_4c = 0;
+    numAppend(local_48,&local_4c,(longlong)firstProofMM);
+LAB_180009010:
+    local_4c = 0;
+    numAppend(local_48,&local_4c,(longlong)fullWindKph);
+LAB_18000902a:
+    local_4c = 0;
+    numAppend(local_48,&local_4c,(longlong)(int)outwardBias);
+LAB_180009044:
+    uVar7 = 0;
+  }
+  else {
+    BVar5 = WritePrivateProfileStringA("Cloth","ThirdPersonAmplitudeMM",local_48,&iniPath);
+    cVar1 = iniPath;
+    local_48[0] = '\0';
+    local_4c = 0;
+    numAppend(local_48,&local_4c,(longlong)firstProofMM);
+    if (cVar1 == '\0') goto LAB_180009010;
+    BVar2 = WritePrivateProfileStringA("Cloth","FirstPersonAmplitudeMM",local_48,&iniPath);
+    cVar1 = iniPath;
+    local_48[0] = '\0';
+    local_4c = 0;
+    numAppend(local_48,&local_4c,(longlong)fullWindKph);
+    if (cVar1 == '\0') goto LAB_18000902a;
+    BVar3 = WritePrivateProfileStringA("Cloth","FullStrengthKPH",local_48,&iniPath);
+    cVar1 = iniPath;
+    local_48[0] = '\0';
+    local_4c = 0;
+    numAppend(local_48,&local_4c,(longlong)(int)outwardBias);
+    if (cVar1 == '\0') goto LAB_180009044;
+    BVar4 = WritePrivateProfileStringA("Cloth","OutwardBias",local_48,&iniPath);
+    uVar7 = (uint)(BVar4 != 0) &
+            (uint)(BVar3 != 0) &
+            (uint)(BVar2 != 0) & (uint)CONCAT71((int7)((ulonglong)unaff_R12 >> 8),BVar5 != 0);
+  }
+  uVar8 = 0;
+  local_4c = 0;
+  local_48[0] = '\0';
+  numAppend(local_48,&local_4c,(longlong)windMode);
+  if (iniPath != '\0') {
+    BVar5 = WritePrivateProfileStringA("Wind","Mode",local_48,&iniPath);
+    uVar8 = BVar5 != 0 & uVar7;
+  }
+  local_4c = 0;
+  local_48[0] = '\0';
+  numAppend(local_48,&local_4c,(longlong)customKph);
+  if (((iniPath == '\0') ||
+      (BVar5 = WritePrivateProfileStringA("Wind","CustomSpeedKPH",local_48,&iniPath), BVar5 == 0))
+     || (uVar8 == 0)) {
+    pcVar6 = "MENU: settings save failed.";
+    menuSaveState = 2;
+  }
+  else {
+    pcVar6 = "MENU: settings saved.";
+    menuSaveState = uVar8;
+  }
+LAB_180008ec7:
+  logLine(pcVar6);
+  return;
+}
+
+
+// ==== uiAdjust @ 1800092b0
+
+void uiAdjust(int param_1,int param_2,undefined8 param_3)
+
+{
+  int iVar1;
+  
+  if (param_1 < 4) {
+    iVar1 = proofMM;
+    if ((param_1 != 0) && (iVar1 = firstProofMM, param_1 != 1)) {
+      if (param_1 == 2) {
+        param_2 = param_2 * 5;
+        iVar1 = fullWindKph;
+      }
+      else {
+        iVar1 = customKph;
+        if (1 < param_1) {
+          param_2 = param_2 * 5;
+        }
+      }
+    }
+    uiSet(param_1,param_2 + iVar1);
+    return;
+  }
+  if (param_1 < 6) {
+    uiAction(param_1,param_3);
+    return;
+  }
+  return;
+}
+
+
+(exit 0)

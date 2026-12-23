@@ -1,0 +1,332 @@
+$ for f in Startup openLog; do awk -v n="$f" '/^\/\/ ==== /{p=($3==n)} p' $W/dec.c; done
+// ==== Startup @ 180010d70
+
+undefined8 Startup(void)
+
+{
+  HMODULE pHVar1;
+  HGLRC pHVar2;
+  
+                    /* 0x10d70  12  Startup */
+  openLog();
+  running = 1;
+  logLine("Startup: API data 8 / interface 9 / telemetry rate code 0.");
+  pHVar1 = GetModuleHandleA("overhaul64.dlo");
+  logNum("Graphics Overhaul loaded=",pHVar1 != (HMODULE)0x0);
+  pHVar1 = GetModuleHandleA("MXFlex64.dlo");
+  logNum("MX Flex loaded=",pHVar1 != (HMODULE)0x0);
+  if (logFile - 1U < 0xfffffffffffffffe) {
+    if (enableRender != 0) {
+      pHVar2 = wglGetCurrentContext();
+      if (pHVar2 != (HGLRC)0x0) {
+        programCount = 0;
+        bufferOK = 0;
+        genericOK = 0;
+        pointerOK = 0;
+        legacyOK = 0;
+        contextProfile = 0;
+        minorGL = 0;
+        majorGL = 0;
+        renderContext = pHVar2;
+        initGL_part_0();
+      }
+      install(1);
+      return 0;
+    }
+  }
+  else {
+    enableRender = 0;
+  }
+  return 0;
+}
+
+
+// ==== openLog @ 180003780
+
+void openLog(void)
+
+{
+  uint uVar1;
+  int iVar2;
+  UINT UVar3;
+  DWORD DVar4;
+  longlong lVar5;
+  ulonglong uVar6;
+  LPSTR pCVar7;
+  longlong lVar8;
+  uint uVar9;
+  uint uVar10;
+  int iVar11;
+  char *pcVar12;
+  bool bVar13;
+  CHAR local_828 [1024];
+  char local_428 [1024];
+  
+  uVar1 = GetModuleFileNameA(self,local_828,0x400);
+  uVar9 = uVar1 - 1;
+  if (uVar9 < 0x3df) {
+    pCVar7 = local_828 + uVar9;
+    while( true ) {
+      uVar10 = uVar9;
+      if ((*pCVar7 == '\\') || (*pCVar7 == '/')) break;
+      pCVar7 = pCVar7 + -1;
+      if (uVar10 == 0) {
+        uVar1 = 0;
+        goto LAB_1800037f9;
+      }
+      uVar9 = uVar10 - 1;
+      uVar1 = uVar10;
+    }
+    uVar6 = 0;
+    do {
+      local_428[uVar6] = local_828[uVar6];
+      uVar6 = uVar6 + 1;
+    } while (uVar6 != uVar1);
+LAB_1800037f9:
+    pcVar12 = "MXWind.ini";
+    iVar2 = 0;
+    do {
+      pcVar12 = pcVar12 + 1;
+      lVar8 = (longlong)iVar2;
+      iVar2 = iVar2 + 1;
+    } while (*pcVar12 != '\0');
+    if (iVar2 + uVar1 < 0x400) {
+      lVar5 = 0;
+      do {
+        local_428[lVar5 + (ulonglong)uVar1] = "MXWind.ini"[lVar5];
+        lVar5 = lVar5 + 1;
+      } while (lVar8 + 2 != lVar5);
+    }
+    lVar8 = 1;
+    if (local_428[0] != '\0') {
+      do {
+        *(char *)((longlong)&realDraw + lVar8 + 7) = local_428[0];
+        local_428[0] = local_428[lVar8];
+        bVar13 = lVar8 != 0x3ff;
+        lVar8 = lVar8 + 1;
+      } while (local_428[0] != '\0' && bVar13);
+    }
+    enableRender = GetPrivateProfileIntA("Benchmark","RenderHooks",1,local_428);
+    if (0 < (int)enableRender) {
+      enableRender = 1;
+    }
+    if ((int)enableRender < 0) {
+      enableRender = 0;
+    }
+    enableReadback = GetPrivateProfileIntA("Benchmark","Readback",1,local_428);
+    if (0 < (int)enableReadback) {
+      enableReadback = 1;
+    }
+    if ((int)enableReadback < 0) {
+      enableReadback = 0;
+    }
+    autoCapture = GetPrivateProfileIntA("Benchmark","AutoCapture",1,local_428);
+    if (0 < (int)autoCapture) {
+      autoCapture = 1;
+    }
+    if ((int)autoCapture < 0) {
+      autoCapture = 0;
+    }
+    focusVisible = GetPrivateProfileIntA("Benchmark","FocusVisible",1,local_428);
+    if (0 < (int)focusVisible) {
+      focusVisible = 1;
+    }
+    if ((int)focusVisible < 0) {
+      focusVisible = 0;
+    }
+    targetA = GetPrivateProfileIntA("Benchmark","TargetCountA",0x2dc0,local_428);
+    if (100000 < (int)targetA) {
+      targetA = 100000;
+    }
+    if ((int)targetA < 0) {
+      targetA = 0;
+    }
+    targetB = GetPrivateProfileIntA("Benchmark","TargetCountB",0x28a1,local_428);
+    if (100000 < (int)targetB) {
+      targetB = 100000;
+    }
+    if ((int)targetB < 0) {
+      targetB = 0;
+    }
+    allowVisual = GetPrivateProfileIntA("Benchmark","AllowVisualProof",1,local_428);
+    if (0 < (int)allowVisual) {
+      allowVisual = 1;
+    }
+    if ((int)allowVisual < 0) {
+      allowVisual = 0;
+    }
+    proofMM = GetPrivateProfileIntA("Cloth","ThirdPersonAmplitudeMM",0x1e,local_428);
+    if (0x3c < (int)proofMM) {
+      proofMM = 0x3c;
+    }
+    if ((int)proofMM < 1) {
+      proofMM = 1;
+    }
+    firstProofMM = GetPrivateProfileIntA("Cloth","FirstPersonAmplitudeMM",0xc,local_428);
+    if (0x18 < (int)firstProofMM) {
+      firstProofMM = 0x18;
+    }
+    if ((int)firstProofMM < 1) {
+      firstProofMM = 1;
+    }
+    edgeStrain = GetPrivateProfileIntA("Cloth","MaxEdgeStrainPercent",0x12,local_428);
+    if (0x19 < (int)edgeStrain) {
+      edgeStrain = 0x19;
+    }
+    if ((int)edgeStrain < 5) {
+      edgeStrain = 5;
+    }
+    outwardBias = GetPrivateProfileIntA("Cloth","OutwardBias",1,local_428);
+    if (0 < (int)outwardBias) {
+      outwardBias = 1;
+    }
+    if ((int)outwardBias < 0) {
+      outwardBias = 0;
+    }
+    clothSeconds = GetPrivateProfileIntA("Cloth","TestSeconds",0x1e,local_428);
+    if (0x2d < (int)clothSeconds) {
+      clothSeconds = 0x2d;
+    }
+    if ((int)clothSeconds < 5) {
+      clothSeconds = 5;
+    }
+    fullWindKph = GetPrivateProfileIntA("Cloth","FullStrengthKPH",0x37,local_428);
+    if (0x96 < (int)fullWindKph) {
+      fullWindKph = 0x96;
+    }
+    if ((int)fullWindKph < 0x14) {
+      fullWindKph = 0x14;
+    }
+    firstTargetA = GetPrivateProfileIntA("Benchmark","FirstPersonCountA",0,local_428);
+    if (0x4000 < (int)firstTargetA) {
+      firstTargetA = 0x4000;
+    }
+    if ((int)firstTargetA < 0) {
+      firstTargetA = 0;
+    }
+    firstTargetB = GetPrivateProfileIntA("Benchmark","FirstPersonCountB",0,local_428);
+    if (0x4000 < (int)firstTargetB) {
+      firstTargetB = 0x4000;
+    }
+    if ((int)firstTargetB < 0) {
+      firstTargetB = 0;
+    }
+    prioritizeFirstRider = GetPrivateProfileIntA("Benchmark","PrioritizeFirstRider",1,local_428);
+    if (0 < (int)prioritizeFirstRider) {
+      prioritizeFirstRider = 1;
+    }
+    if ((int)prioritizeFirstRider < 0) {
+      prioritizeFirstRider = 0;
+    }
+    UVar3 = GetPrivateProfileIntA("Benchmark","CaptureSeconds",6,local_428);
+    if (0xc < (int)UVar3) {
+      UVar3 = 0xc;
+    }
+    if ((int)UVar3 < 3) {
+      UVar3 = 3;
+    }
+    captureMs = UVar3 * 1000;
+    windMode = GetPrivateProfileIntA("Wind","Mode",2,local_428);
+    if (3 < (int)windMode) {
+      windMode = 3;
+    }
+    if ((int)windMode < 0) {
+      windMode = 0;
+    }
+    envInfluence = GetPrivateProfileIntA("Wind","EnvironmentalInfluence",100,local_428);
+    if (200 < (int)envInfluence) {
+      envInfluence = 200;
+    }
+    if ((int)envInfluence < 0) {
+      envInfluence = 0;
+    }
+    customKph = GetPrivateProfileIntA("Wind","CustomSpeedKPH",0xf,local_428);
+    if (0x96 < (int)customKph) {
+      customKph = 0x96;
+    }
+    if ((int)customKph < 0) {
+      customKph = 0;
+    }
+    customDeg = GetPrivateProfileIntA("Wind","CustomDirectionDegrees",0,local_428);
+    if (0x168 < (int)customDeg) {
+      customDeg = 0x168;
+    }
+    if ((int)customDeg < 0) {
+      customDeg = 0;
+    }
+    pcVar12 = "MXWind_0.1.log";
+    iVar2 = 0;
+    do {
+      pcVar12 = pcVar12 + 1;
+      lVar8 = (longlong)iVar2;
+      iVar2 = iVar2 + 1;
+    } while (*pcVar12 != '\0');
+    if (iVar2 + uVar1 < 0x400) {
+      lVar5 = 0;
+      do {
+        local_828[lVar5 + (ulonglong)uVar1] = "MXWind_0.1.log"[lVar5];
+        lVar5 = lVar5 + 1;
+      } while (lVar8 + 2 != lVar5);
+    }
+    logFile = CreateFileA(local_828,0x40000000,3,(LPSECURITY_ATTRIBUTES)0x0,2,0x80,(HANDLE)0x0);
+  }
+  if ((0xfffffffffffffffd < (longlong)logFile - 1U) &&
+     (DVar4 = GetTempPathA(0x400,local_828), DVar4 - 1 < 0x3df)) {
+    pcVar12 = "MXWind_0.1.log";
+    iVar2 = 0;
+    do {
+      iVar11 = iVar2;
+      pcVar12 = pcVar12 + 1;
+      iVar2 = iVar11 + 1;
+    } while (*pcVar12 != '\0');
+    if (iVar2 + DVar4 < 0x400) {
+      lVar8 = 0;
+      do {
+        local_828[lVar8 + (ulonglong)DVar4] = "MXWind_0.1.log"[lVar8];
+        lVar8 = lVar8 + 1;
+      } while (lVar8 != (longlong)iVar11 + 2);
+      logFile = CreateFileA(local_828,0x40000000,3,(LPSECURITY_ATTRIBUTES)0x0,2,0x80,(HANDLE)0x0);
+    }
+  }
+  logLine("MX WIND 0.1 | CUSTOMER PREVIEW | DUAL-VIEW CLOTH");
+  logLine(
+         "No game files, original rider buffers, textures, shaders, physics, or controls are modified. Explicit timed visual probes only; no automatic deformation."
+         );
+  logLine(
+         "NATIVE_WIND=UNAVAILABLE_IN_DOCUMENTED_API: no environmental vector, gusts, or speed field exposed. No guessed values."
+         );
+  logNum("RenderHooks=",(longlong)(int)enableRender);
+  logNum("Readback=",(longlong)(int)enableReadback);
+  logNum("AutoCapture=",(longlong)(int)autoCapture);
+  logNum("CaptureMilliseconds=",(longlong)captureMs);
+  logNum("FocusVisible=",(longlong)(int)focusVisible);
+  logNum("TargetCountA=",(longlong)(int)targetA);
+  logNum("TargetCountB=",(longlong)(int)targetB);
+  logNum("AllowVisualProof=",(longlong)(int)allowVisual);
+  logNum("ThirdPersonAmplitudeMM=",(longlong)(int)proofMM);
+  logNum("FirstPersonAmplitudeMM=",(longlong)(int)firstProofMM);
+  logNum("MaxEdgeStrainPercent=",(longlong)(int)edgeStrain);
+  logNum("OutwardBias=",(longlong)(int)outwardBias);
+  logNum("FirstPersonCountA=",(longlong)(int)firstTargetA);
+  logNum("FirstPersonCountB=",(longlong)(int)firstTargetB);
+  logNum("PrioritizeFirstRider=",(longlong)(int)prioritizeFirstRider);
+  logNum("ClothTestSeconds=",(longlong)(int)clothSeconds);
+  logNum("ClothFullSpeedKPH=",(longlong)(int)fullWindKph);
+  logNum("WindMode=",(longlong)(int)windMode);
+  logNum("EnvironmentalInfluence=",(longlong)(int)envInfluence);
+  logNum("CustomSpeedKPH=",(longlong)(int)customKph);
+  logNum("CustomDirectionDegrees(towards +Z=0,+X=90)=",(longlong)(int)customDeg);
+  if (windMode - 1 < 2) {
+    logLine("Active airflow=Speed Only fallback (environmental vector unavailable).");
+  }
+  if (windMode == 3) {
+    logLine(
+           "Active airflow=Custom world-space wind minus bike world velocity; custom data is NOT native weather."
+           );
+    return;
+  }
+  return;
+}
+
+
+(exit 0)

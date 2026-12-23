@@ -1,0 +1,56 @@
+$ objdump -d --no-show-raw-insn --disassemble=hookedDraw MXWind64.dlo | sed -n '6,$p'
+
+0000000180010ae0 <hookedDraw>:
+   180010ae0:	push   %r13
+   180010ae2:	pxor   %xmm0,%xmm0
+   180010ae6:	push   %r12
+   180010ae8:	push   %rbp
+   180010ae9:	mov    %r9,%rbp
+   180010aec:	push   %rdi
+   180010aed:	mov    %r8d,%edi
+   180010af0:	push   %rsi
+   180010af1:	mov    %edx,%esi
+   180010af3:	push   %rbx
+   180010af4:	mov    %ecx,%ebx
+   180010af6:	sub    $0x88,%rsp
+   180010afd:	lea    0x40(%rsp),%r12
+   180010b02:	movaps %xmm0,0x40(%rsp)
+   180010b07:	mov    %r12,0x30(%rsp)
+   180010b0c:	movl   $0x0,0x28(%rsp)
+   180010b14:	movl   $0x0,0x20(%rsp)
+   180010b1c:	movq   $0x0,0x70(%rsp)
+   180010b25:	movaps %xmm0,0x50(%rsp)
+   180010b2a:	movaps %xmm0,0x60(%rsp)
+   180010b2f:	call   18000d230 <observe>
+   180010b34:	mov    0x40(%rsp),%r13d
+   180010b39:	cmp    $0x1,%eax
+   180010b3c:	je     180010b4e <hookedDraw+0x6e>
+   180010b3e:	mov    %rbp,%r9
+   180010b41:	mov    %edi,%r8d
+   180010b44:	mov    %esi,%edx
+   180010b46:	mov    %ebx,%ecx
+   180010b48:	call   *0x6e46ea(%rip)        # 1806f5238 <realDraw>
+   180010b4e:	test   %r13d,%r13d
+   180010b51:	jne    180010b68 <hookedDraw+0x88>
+   180010b53:	add    $0x88,%rsp
+   180010b5a:	pop    %rbx
+   180010b5b:	pop    %rsi
+   180010b5c:	pop    %rdi
+   180010b5d:	pop    %rbp
+   180010b5e:	pop    %r12
+   180010b60:	pop    %r13
+   180010b62:	ret
+   180010b63:	nopl   0x0(%rax,%rax,1)
+   180010b68:	mov    %r12,%rcx
+   180010b6b:	call   180001bb0 <restoreDrawPointers>
+   180010b70:	movl   $0x0,0x6e3fae(%rip)        # 1806f4b28 <renderLock>
+   180010b7a:	add    $0x88,%rsp
+   180010b81:	pop    %rbx
+   180010b82:	pop    %rsi
+   180010b83:	pop    %rdi
+   180010b84:	pop    %rbp
+   180010b85:	pop    %r12
+   180010b87:	pop    %r13
+   180010b89:	ret
+   180010b8a:	nopw   0x0(%rax,%rax,1)
+(exit 0)

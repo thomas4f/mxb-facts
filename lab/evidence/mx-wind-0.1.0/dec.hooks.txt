@@ -1,0 +1,1712 @@
+$ for f in install scanGame probeSlot hookNamed driverAddress externalProc executableAddress peDataSlot; do awk -v n="$f" '/^\/\/ ==== /{p=($3==n)} p' $W/dec.c; done
+// ==== install @ 18000c880
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+void install(int param_1)
+
+{
+  ULONGLONG UVar1;
+  HMODULE hModule;
+  HMODULE hModule_00;
+  
+  UVar1 = GetTickCount64();
+  if ((param_1 != 0) || ((1999 < UVar1 - _lastInstall && (installAttempts < 5)))) {
+    installAttempts = installAttempts + 1;
+    _lastInstall = UVar1;
+    hModule = GetModuleHandleA("opengl32.dll");
+    if (hModule != (HMODULE)0x0) {
+      if (realDraw == (FARPROC)0x0) {
+        realDraw = GetProcAddress(hModule,"glDrawElements");
+      }
+      hModule_00 = GetModuleHandleA("gdi32.dll");
+      if ((hModule_00 != (HMODULE)0x0) && (realPresent == (FARPROC)0x0)) {
+        realPresent = GetProcAddress(hModule_00,"SwapBuffers");
+      }
+      if (realWglPresent == (FARPROC)0x0) {
+        realWglPresent = GetProcAddress(hModule,"wglSwapBuffers");
+      }
+      if (realLayerPresent == (FARPROC)0x0) {
+        realLayerPresent = GetProcAddress(hModule,"wglSwapLayerBuffers");
+      }
+      if (renderContext != 0) {
+        if (realRange == 0) {
+          realRange = glProc("glDrawRangeElements",0);
+        }
+        if (realRangeEXT == 0) {
+          realRangeEXT = glProc("glDrawRangeElementsEXT",0);
+        }
+        if (realBase == 0) {
+          realBase = glProc("glDrawRangeElementsBaseVertex",0);
+        }
+      }
+      scanGame();
+      logNum("Hook slots installed: ",(longlong)hookCount);
+      return;
+    }
+  }
+  return;
+}
+
+
+// ==== scanGame @ 18000a620
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+void scanGame(void)
+
+{
+  byte *pbVar1;
+  short *psVar2;
+  byte bVar3;
+  ushort uVar4;
+  ushort uVar5;
+  uint uVar6;
+  uint uVar7;
+  uint uVar8;
+  char *pcVar9;
+  byte *pbVar10;
+  byte *pbVar11;
+  longlong *plVar12;
+  int iVar13;
+  uint uVar14;
+  int iVar15;
+  uint uVar16;
+  HMODULE pHVar17;
+  SIZE_T SVar18;
+  LPCVOID pvVar19;
+  char *pcVar20;
+  ulonglong uVar21;
+  byte *pbVar22;
+  byte *pbVar23;
+  longlong lVar24;
+  int iVar25;
+  LPCVOID pvVar26;
+  ulonglong uVar27;
+  byte *pbVar28;
+  longlong *plVar29;
+  undefined8 *puVar30;
+  longlong lVar31;
+  undefined8 *puVar32;
+  ulonglong uVar33;
+  _MEMORY_BASIC_INFORMATION *p_Var34;
+  byte *pbVar35;
+  byte *pbVar36;
+  longlong lVar37;
+  byte *pbVar38;
+  uint uVar39;
+  LPCVOID pvVar40;
+  longlong *plVar41;
+  longlong *plVar42;
+  char *pcVar43;
+  longlong *plVar44;
+  char cVar45;
+  byte bVar46;
+  longlong lVar47;
+  LPCVOID pvVar48;
+  HMODULE pHVar49;
+  byte *pbVar50;
+  uint *puVar51;
+  byte *pbVar52;
+  byte *pbVar53;
+  int *piVar54;
+  bool bVar55;
+  _MEMORY_BASIC_INFORMATION *local_318;
+  int local_304;
+  int local_27c;
+  _MEMORY_BASIC_INFORMATION local_278;
+  _MEMORY_BASIC_INFORMATION local_248 [10];
+  
+  pHVar17 = GetModuleHandleA((LPCSTR)0x0);
+  if (((((pHVar17 != (HMODULE)0x0) && ((short)pHVar17->unused == 0x5a4d)) &&
+       (uVar21 = (ulonglong)(uint)pHVar17[0xf].unused, (uint)pHVar17[0xf].unused < 0x1001)) &&
+      ((*(int *)((longlong)&pHVar17->unused + uVar21) == 0x4550 &&
+       (*(short *)((longlong)&pHVar17[1].unused + uVar21) == -0x799c)))) &&
+     ((psVar2 = (short *)((longlong)&pHVar17[6].unused + uVar21), *psVar2 == 0x20b &&
+      (uVar6 = *(uint *)(psVar2 + 0x1c), uVar6 - 0x1000 < 0xffff001)))) {
+    uVar4 = *(ushort *)((longlong)&pHVar17[1].unused + uVar21 + 2);
+    uVar5 = *(ushort *)((longlong)&pHVar17[5].unused + uVar21);
+    if (uVar4 < 0x61 && 0x7f < uVar5) {
+      lVar47 = (longlong)nameScanDone;
+      iVar13 = *(int *)((longlong)&pHVar17[2].unused + uVar21);
+      if (nameScanDone == 0) {
+        local_248[0].BaseAddress._0_1_ = 0;
+        bVar55 = false;
+        cVar45 = 'G';
+        local_278.BaseAddress._0_4_ = 0;
+        lVar37 = 1;
+        do {
+          lVar31 = lVar37;
+          if (lVar31 == 0x1eb) {
+            if (bVar55) {
+              local_278.BaseAddress._0_4_ = 0x1ea;
+              lVar47 = 0x1ea;
+            }
+            goto LAB_18000bdb7;
+          }
+          (&local_278.field_0x2f)[lVar31] = cVar45;
+          cVar45 = "Game image size="[lVar31];
+          bVar55 = true;
+          lVar37 = lVar31 + 1;
+        } while (cVar45 != '\0');
+        local_278.BaseAddress._0_4_ = (int)lVar31;
+        lVar47 = (longlong)(int)local_278.BaseAddress;
+LAB_18000bdb7:
+        *(undefined1 *)((longlong)&local_248[0].BaseAddress + lVar47) = 0;
+        hexAppend(local_248,&local_278,uVar6);
+        bVar55 = false;
+        cVar45 = ' ';
+        lVar37 = (longlong)(int)local_278.BaseAddress;
+        lVar47 = lVar37;
+        do {
+          iVar25 = (int)lVar47;
+          if (0x1e9 < iVar25) {
+            if (bVar55) {
+              lVar37 = (longlong)iVar25;
+              local_278.BaseAddress._0_4_ = iVar25;
+            }
+            goto LAB_18000be41;
+          }
+          *(char *)((longlong)&local_248[0].BaseAddress + lVar47) = cVar45;
+          cVar45 = (&DAT_180016c90)[lVar47 - lVar37];
+          lVar47 = lVar47 + 1;
+          bVar55 = true;
+        } while (cVar45 != '\0');
+        local_278.BaseAddress._0_4_ = iVar25 + 1;
+        lVar37 = (longlong)(int)local_278.BaseAddress;
+LAB_18000be41:
+        *(undefined1 *)((longlong)&local_248[0].BaseAddress + lVar37) = 0;
+        hexAppend(local_248,&local_278);
+        logLine(local_248);
+      }
+      if ((renderContext != 0) && (uVar6 == 0x10fd000 && iVar13 == 0x6b09c7ba)) {
+        puVar51 = &rva_1;
+        logLine("Previous successful MX Flex render profile matches current game fingerprint.");
+        piVar54 = &DAT_180019000;
+        do {
+          uVar7 = *puVar51;
+          if ((uVar7 < 0x10fd000) && (7 < 0x10fd000 - uVar7)) {
+            plVar41 = (longlong *)((longlong)&pHVar17->unused + (ulonglong)uVar7);
+            iVar13 = peDataSlot(plVar41);
+            if ((iVar13 == 0) || (iVar13 = rangeReadable(plVar41,8), iVar13 == 0)) {
+              slotLog("Profile refused (not readable PE data): ",*piVar54,pHVar17,plVar41);
+            }
+            else {
+              if (hookCount < 1) {
+                lVar47 = *plVar41;
+              }
+              else {
+                puVar30 = &hooks;
+                lVar47 = *plVar41;
+                do {
+                  if ((plVar41 == (longlong *)*puVar30) && (lVar47 == puVar30[2])) {
+                    slotLog("Profile already owned: ",*piVar54,pHVar17,plVar41);
+                    goto LAB_18000a7cd;
+                  }
+                  puVar30 = puVar30 + 3;
+                } while (&hooks + (longlong)hookCount * 3 != puVar30);
+              }
+              bVar55 = false;
+              local_248[0].BaseAddress._0_1_ = 0;
+              cVar45 = 'P';
+              local_27c = 0;
+              lVar37 = 1;
+              do {
+                lVar31 = lVar37;
+                if (lVar31 == 0x1eb) {
+                  if (bVar55) {
+                    local_27c = 0x1ea;
+                  }
+                  goto LAB_18000c396;
+                }
+                (&local_278.field_0x2f)[lVar31] = cVar45;
+                cVar45 = "Profile "[lVar31];
+                bVar55 = true;
+                lVar37 = lVar31 + 1;
+              } while (cVar45 != '\0');
+              local_27c = (int)lVar31;
+LAB_18000c396:
+              lVar37 = (longlong)local_27c;
+              iVar13 = *piVar54;
+              pcVar20 = "glDrawRangeElements";
+              *(undefined1 *)((longlong)&local_248[0].BaseAddress + lVar37) = 0;
+              if (((iVar13 != 1) && (pcVar20 = "glDrawRangeElementsEXT", iVar13 != 2)) &&
+                 (pcVar20 = "glDrawElements", iVar13 != 0)) {
+                pcVar20 = "glDrawRangeElementsBaseVertex";
+              }
+              bVar55 = false;
+              cVar45 = 'g';
+              lVar31 = lVar37;
+              do {
+                iVar25 = (int)lVar31;
+                if (0x1e9 < iVar25) {
+                  if (bVar55) {
+                    lVar37 = (longlong)iVar25;
+                    local_27c = iVar25;
+                  }
+                  goto LAB_18000c42d;
+                }
+                *(char *)((longlong)&local_248[0].BaseAddress + lVar31) = cVar45;
+                cVar45 = pcVar20[(lVar31 + 1) - lVar37];
+                lVar31 = lVar31 + 1;
+                bVar55 = true;
+              } while (cVar45 != '\0');
+              local_27c = iVar25 + 1;
+              lVar37 = (longlong)local_27c;
+LAB_18000c42d:
+              bVar55 = false;
+              cVar45 = ' ';
+              *(undefined1 *)((longlong)&local_248[0].BaseAddress + lVar37) = 0;
+              lVar31 = lVar37;
+              do {
+                iVar25 = (int)lVar31;
+                if (0x1e9 < iVar25) {
+                  if (bVar55) {
+                    lVar37 = (longlong)iVar25;
+                    local_27c = iVar25;
+                  }
+                  goto LAB_18000c48e;
+                }
+                *(char *)((longlong)&local_248[0].BaseAddress + lVar31) = cVar45;
+                cVar45 = (&DAT_180016ca1)[lVar31 - lVar37];
+                lVar31 = lVar31 + 1;
+                bVar55 = true;
+              } while (cVar45 != '\0');
+              local_27c = iVar25 + 1;
+              lVar37 = (longlong)local_27c;
+LAB_18000c48e:
+              *(undefined1 *)((longlong)&local_248[0].BaseAddress + lVar37) = 0;
+              hexAppend(local_248,&local_27c,(ulonglong)uVar7);
+              lVar31 = (longlong)local_27c;
+              bVar55 = false;
+              cVar45 = ' ';
+              lVar37 = lVar31;
+              do {
+                iVar25 = (int)lVar37;
+                if (0x1e9 < iVar25) {
+                  if (bVar55) {
+                    lVar31 = (longlong)iVar25;
+                    local_27c = iVar25;
+                  }
+                  goto LAB_18000c50f;
+                }
+                *(char *)((longlong)&local_248[0].BaseAddress + lVar37) = cVar45;
+                cVar45 = " exact_live="[lVar37 + (1 - lVar31)];
+                lVar37 = lVar37 + 1;
+                bVar55 = true;
+              } while (cVar45 != '\0');
+              local_27c = iVar25 + 1;
+              lVar31 = (longlong)local_27c;
+LAB_18000c50f:
+              *(undefined1 *)((longlong)&local_248[0].BaseAddress + lVar31) = 0;
+              if (lVar47 == 0) {
+                numAppend(local_248,&local_27c,0);
+                SVar18 = VirtualQuery(plVar41,&local_278,0x30);
+                if (SVar18 != 0) goto LAB_18000c61f;
+                logLine(local_248);
+                pointerLog("Profile target: ",0);
+              }
+              else {
+                lVar37 = realRange;
+                if (((iVar13 != 1) && (lVar37 = realRangeEXT, iVar13 != 2)) &&
+                   (lVar37 = realBase, iVar13 == 0)) {
+                  lVar37 = realDraw;
+                }
+                numAppend(local_248,&local_27c,lVar47 == lVar37);
+                SVar18 = VirtualQuery(plVar41,&local_278,0x30);
+                if (SVar18 == 0) {
+                  logLine(local_248);
+                  pointerLog("Profile target: ",lVar47);
+                }
+                else {
+LAB_18000c61f:
+                  bVar55 = false;
+                  lVar31 = (longlong)local_27c;
+                  cVar45 = ' ';
+                  lVar37 = lVar31;
+                  do {
+                    iVar25 = (int)lVar37;
+                    if (0x1e9 < iVar25) {
+                      if (bVar55) {
+                        lVar31 = (longlong)iVar25;
+                        local_27c = iVar25;
+                      }
+                      goto LAB_18000c698;
+                    }
+                    *(char *)((longlong)&local_248[0].BaseAddress + lVar37) = cVar45;
+                    cVar45 = " page_protect="[lVar37 + (1 - lVar31)];
+                    lVar37 = lVar37 + 1;
+                    bVar55 = true;
+                  } while (cVar45 != '\0');
+                  local_27c = iVar25 + 1;
+                  lVar31 = (longlong)local_27c;
+LAB_18000c698:
+                  *(undefined1 *)((longlong)&local_248[0].BaseAddress + lVar31) = 0;
+                  hexAppend(local_248,&local_27c,local_278.Protect);
+                  logLine(local_248);
+                  pointerLog("Profile target: ",lVar47);
+                  if (lVar47 == 0) goto LAB_18000c5aa;
+                }
+                lVar37 = realRange;
+                if (((iVar13 != 1) && (lVar37 = realRangeEXT, iVar13 != 2)) &&
+                   (lVar37 = realBase, iVar13 == 0)) {
+                  lVar37 = realDraw;
+                }
+                if ((lVar47 == lVar37) && (iVar25 = executableAddress(lVar47), iVar25 != 0)) {
+                  iVar25 = hookNamed(iVar13,pHVar17,plVar41,"hook: verified profile ");
+                  if (iVar25 == 0) {
+                    slotLog("Profile pointer exchange refused: ",iVar13,pHVar17,plVar41);
+                  }
+                  goto LAB_18000a7cd;
+                }
+              }
+LAB_18000c5aa:
+              slotLog("Profile left untouched (unknown, stale or external pointer): ",iVar13,pHVar17
+                      ,plVar41);
+            }
+          }
+LAB_18000a7cd:
+          puVar51 = puVar51 + 1;
+          piVar54 = piVar54 + 1;
+        } while (puVar51 != (uint *)&DAT_180019010);
+      }
+      uVar7 = *(uint *)(psVar2 + 0x3c);
+      if ((((uVar7 != 0) && (uVar7 < uVar6)) &&
+          (uVar14 = *(uint *)(psVar2 + 0x3e), uVar14 <= uVar6 - uVar7)) && (0x13 < uVar14)) {
+        uVar21 = 0;
+        while( true ) {
+          puVar51 = (uint *)((longlong)&pHVar17->unused + uVar21 + uVar7);
+          uVar16 = puVar51[4];
+          uVar8 = puVar51[3];
+          if (uVar16 == 0 && uVar8 == 0) break;
+          if ((uVar8 < uVar6) && (0xc < uVar6 - uVar8)) {
+            lVar47 = (longlong)&pHVar17->unused + (ulonglong)uVar8;
+            iVar13 = FUN_180001000(lVar47,"opengl32.dll");
+            if ((((iVar13 != 0) ||
+                 ((iVar13 = FUN_180001000(lVar47,"gdi32.dll"), iVar13 != 0 ||
+                  (iVar13 = FUN_180001000(lVar47,"gdi32full.dll"), iVar13 != 0)))) &&
+                (uVar8 = *puVar51, uVar8 != 0)) && (uVar16 != 0)) {
+              uVar39 = 0;
+              lVar47 = (longlong)&pHVar17->unused + (ulonglong)uVar16;
+              do {
+                if ((((uVar6 <= uVar8 + uVar39) || ((uVar6 - uVar8 & 0xfffffff8) == uVar39)) ||
+                    (uVar6 <= uVar16 + uVar39)) || ((uVar6 - uVar16 & 0xfffffff8) == uVar39)) break;
+                uVar27 = *(ulonglong *)((lVar47 - (ulonglong)uVar16) + (ulonglong)uVar8);
+                if (uVar27 == 0) break;
+                if ((-1 < (longlong)uVar27) && (uVar27 <= uVar6 - 0x40)) {
+                  lVar37 = uVar27 + 2;
+                  lVar31 = 0;
+                  do {
+                    cVar45 = *(char *)((longlong)&pHVar17->unused + lVar31 + lVar37);
+                    pcVar20 = "glDrawElements" + lVar31;
+                    if (cVar45 == '\0') {
+                      if (*pcVar20 == '\0') goto LAB_18000c371;
+                      break;
+                    }
+                    lVar31 = lVar31 + 1;
+                  } while (cVar45 == *pcVar20);
+                  lVar31 = 0;
+                  do {
+                    cVar45 = *(char *)((longlong)&pHVar17->unused + lVar31 + lVar37);
+                    pcVar20 = "glDrawRangeElements" + lVar31;
+                    if (cVar45 == '\0') {
+                      if (*pcVar20 == '\0') goto LAB_18000c371;
+                      break;
+                    }
+                    lVar31 = lVar31 + 1;
+                  } while (cVar45 == *pcVar20);
+                  lVar31 = 0;
+                  do {
+                    cVar45 = *(char *)((longlong)&pHVar17->unused + lVar31 + lVar37);
+                    pcVar20 = "glDrawRangeElementsEXT" + lVar31;
+                    if (cVar45 == '\0') {
+                      if (*pcVar20 == '\0') goto LAB_18000c371;
+                      break;
+                    }
+                    lVar31 = lVar31 + 1;
+                  } while (cVar45 == *pcVar20);
+                  lVar31 = 0;
+                  do {
+                    cVar45 = *(char *)((longlong)&pHVar17->unused + lVar31 + lVar37);
+                    pcVar20 = "glDrawRangeElementsBaseVertex" + lVar31;
+                    if (cVar45 == '\0') {
+                      if (*pcVar20 == '\0') goto LAB_18000c371;
+                      break;
+                    }
+                    lVar31 = lVar31 + 1;
+                  } while (cVar45 == *pcVar20);
+                  lVar31 = 0;
+                  do {
+                    cVar45 = *(char *)((longlong)&pHVar17->unused + lVar31 + lVar37);
+                    pcVar20 = "SwapBuffers" + lVar31;
+                    if (cVar45 == '\0') {
+                      if (*pcVar20 == '\0') goto LAB_18000c371;
+                      break;
+                    }
+                    lVar31 = lVar31 + 1;
+                  } while (cVar45 == *pcVar20);
+                  lVar31 = 0;
+                  do {
+                    cVar45 = *(char *)((longlong)&pHVar17->unused + lVar31 + lVar37);
+                    pcVar20 = "wglSwapBuffers" + lVar31;
+                    if (cVar45 == '\0') {
+                      if (*pcVar20 == '\0') goto LAB_18000c371;
+                      break;
+                    }
+                    lVar31 = lVar31 + 1;
+                  } while (cVar45 == *pcVar20);
+                  lVar31 = 0;
+                  do {
+                    cVar45 = *(char *)((longlong)&pHVar17->unused + lVar31 + lVar37);
+                    pcVar20 = "wglSwapLayerBuffers" + lVar31;
+                    if (cVar45 == '\0') {
+                      if (*pcVar20 == '\0') {
+LAB_18000c371:
+                        probeSlot();
+                      }
+                      break;
+                    }
+                    lVar31 = lVar31 + 1;
+                  } while (cVar45 == *pcVar20);
+                }
+                uVar39 = uVar39 + 8;
+                lVar47 = lVar47 + 8;
+              } while (uVar39 != 0x10000);
+            }
+          }
+          if (uVar14 < (int)uVar21 + 0x28U) break;
+          uVar21 = (ulonglong)((int)uVar21 + 0x14);
+        }
+      }
+      lVar47 = (longlong)psVar2 + (ulonglong)uVar5;
+      if (uVar4 != 0) {
+        lVar37 = lVar47;
+        do {
+          uVar7 = *(uint *)(lVar37 + 0xc);
+          if (((*(uint *)(lVar37 + 0x24) & 0x60000000) == 0x40000000) && (uVar7 < uVar6)) {
+            uVar14 = uVar6 - uVar7;
+            if (0x2000000 < uVar14) {
+              uVar14 = 0x2000000;
+            }
+            if (*(uint *)(lVar37 + 8) <= uVar14) {
+              pvVar26 = (LPCVOID)((longlong)&pHVar17[1].unused + (ulonglong)uVar7 + 3 &
+                                 0xfffffffffffffff8);
+              pvVar48 = (LPCVOID)((longlong)&pHVar17->unused +
+                                 (ulonglong)*(uint *)(lVar37 + 8) + (ulonglong)uVar7);
+              pvVar40 = (LPCVOID)((longlong)pvVar26 + 8);
+              if (pvVar40 <= pvVar48) {
+                do {
+                  SVar18 = VirtualQuery(pvVar26,local_248,0x30);
+                  if ((SVar18 == 0) ||
+                     (pvVar19 = (LPCVOID)(local_248[0].RegionSize +
+                                         CONCAT71(local_248[0].BaseAddress._1_7_,
+                                                  local_248[0].BaseAddress._0_1_)),
+                     pvVar19 <= pvVar26)) break;
+                  if (pvVar48 <= pvVar19) {
+                    pvVar19 = pvVar48;
+                  }
+                  if (((local_248[0].State == 0x1000) && ((local_248[0].Protect & 0x100) == 0)) &&
+                     (iVar13 = readableProtect_part_0(), iVar13 != 0)) {
+                    for (; pvVar40 <= pvVar19; pvVar40 = (LPCVOID)((longlong)pvVar40 + 8)) {
+                      probeSlot((longlong)pvVar40 - 8);
+                    }
+                  }
+                  pvVar26 = (LPCVOID)((longlong)pvVar19 + 7U & 0xfffffffffffffff8);
+                  pvVar40 = (LPCVOID)((longlong)pvVar26 + 8);
+                } while (pvVar40 <= pvVar48);
+              }
+            }
+          }
+          lVar37 = lVar37 + 0x28;
+        } while (lVar37 != lVar47 + (ulonglong)uVar4 * 0x28);
+      }
+      if ((renderContext != 0) &&
+         ((nameScanDone == 0 ||
+          (((nameScanDone == 1 && (2 < installAttempts)) && (rangeTotal == 0 && baseTotal == 0))))))
+      {
+        regCount = 0;
+        nameScanDone = nameScanDone + 1;
+        if (uVar4 != 0) {
+          lVar37 = lVar47 + (ulonglong)uVar4 * 0x28;
+          do {
+            uVar7 = *(uint *)(lVar47 + 0xc);
+            if ((uVar7 < uVar6) && (*(uint *)(lVar47 + 8) <= uVar6 - uVar7)) {
+              pvVar40 = (LPCVOID)((longlong)&pHVar17->unused + (ulonglong)uVar7);
+              pvVar26 = (LPCVOID)((ulonglong)*(uint *)(lVar47 + 8) + (longlong)pvVar40);
+              if (pvVar40 < pvVar26) {
+                uVar7 = *(uint *)(lVar47 + 0x24);
+                do {
+                  if ((((0xbf < regCount) ||
+                       (SVar18 = VirtualQuery(pvVar40,local_248,0x30), SVar18 == 0)) ||
+                      (pvVar48 = (LPCVOID)(local_248[0].RegionSize +
+                                          (longlong)
+                                          CONCAT71(local_248[0].BaseAddress._1_7_,
+                                                   local_248[0].BaseAddress._0_1_)),
+                      pvVar40 < (LPCVOID)CONCAT71(local_248[0].BaseAddress._1_7_,
+                                                  local_248[0].BaseAddress._0_1_))) ||
+                     (pvVar48 <= pvVar40)) break;
+                  pvVar19 = pvVar48;
+                  if (pvVar26 <= pvVar48) {
+                    pvVar19 = pvVar26;
+                  }
+                  if (((local_248[0].State == 0x1000) && ((local_248[0].Protect & 0x100) == 0)) &&
+                     (iVar13 = readableProtect_part_0(), iVar13 != 0)) {
+                    lVar31 = (longlong)regCount;
+                    regCount = regCount + 1;
+                    (&regs)[lVar31 * 3] = pvVar40;
+                    (&DAT_1806f3868)[lVar31 * 3] = pvVar19;
+                    (&DAT_1806f3870)[lVar31 * 6] = uVar7 >> 0x1d & 1;
+                  }
+                  pvVar40 = pvVar19;
+                } while (pvVar48 < pvVar26);
+              }
+            }
+            lVar47 = lVar47 + 0x28;
+          } while (lVar47 != lVar37);
+        }
+        nameCount = 0;
+        _refHits = 0;
+        _nameHits = 0;
+        _nCandidates = 0;
+        _DAT_1806f32e8 = 0;
+        _DAT_1806f32f8 = 0;
+        _DAT_1806f3308 = 0;
+        pointerLog("WGL resolved EXT: ",realRangeEXT);
+        _DAT_1806f32ec = 0;
+        _DAT_1806f32fc = 0;
+        _DAT_1806f330c = 0;
+        pointerLog("WGL resolved BaseVertex: ",realBase);
+        iVar13 = regCount;
+        if (0 < regCount) {
+          lVar47 = (longlong)regCount;
+          bVar55 = false;
+          puVar30 = &regs;
+          iVar25 = nameCount;
+          do {
+            pcVar20 = (char *)*puVar30;
+            pcVar9 = (char *)puVar30[1];
+            if (pcVar20 + 8 <= pcVar9) {
+              do {
+                if (((*pcVar20 == 'g') && (pcVar20[1] == 'l')) &&
+                   ((pcVar20[2] == 'D' && (pcVar20[3] == 'r')))) {
+                  lVar37 = 0;
+                  do {
+                    pcVar43 = "glDrawRangeElements";
+                    if (((lVar37 != 1) && (pcVar43 = "glDrawRangeElementsEXT", lVar37 != 2)) &&
+                       (pcVar43 = "glDrawRangeElementsBaseVertex", lVar37 == 0)) {
+                      pcVar43 = "glDrawElements";
+                    }
+                    uVar21 = 1;
+                    do {
+                      uVar27 = uVar21;
+                      uVar21 = uVar27 + 1;
+                    } while (pcVar43[uVar27] != '\0');
+                    if (uVar27 + 1 <= (ulonglong)((longlong)pcVar9 - (longlong)pcVar20)) {
+                      uVar21 = 0;
+                      do {
+                        if (pcVar20[uVar21] != pcVar43[uVar21]) goto LAB_18000afd6;
+                        uVar21 = uVar21 + 1;
+                      } while (uVar27 != uVar21);
+                      if ((pcVar20[uVar27] == '\0') &&
+                         ((&nameHits)[lVar37] = (&nameHits)[lVar37] + 1, iVar25 < 0x30)) {
+                        lVar31 = (longlong)iVar25;
+                        iVar25 = iVar25 + 1;
+                        bVar55 = true;
+                        (&names)[lVar31 * 2] = pcVar20;
+                        (&DAT_1806f3548)[lVar31 * 4] = (int)lVar37;
+                      }
+                    }
+LAB_18000afd6:
+                    lVar37 = lVar37 + 1;
+                  } while (lVar37 != 4);
+                }
+                pcVar20 = pcVar20 + 1;
+              } while (pcVar9 + -7 != pcVar20);
+            }
+            puVar30 = puVar30 + 3;
+          } while (puVar30 != &regs + lVar47 * 3);
+          if (bVar55) {
+            nameCount = iVar25;
+          }
+          iVar25 = 0;
+          puVar30 = &regs;
+          plVar41 = &regs;
+          do {
+            if (*(int *)(puVar30 + 2) != 0) {
+              pbVar10 = (byte *)*puVar30;
+              pbVar11 = (byte *)puVar30[1];
+              pbVar35 = pbVar10 + 7;
+              if (pbVar35 <= pbVar11) {
+                pbVar53 = pbVar10;
+LAB_18000b077:
+                if (((6 < (longlong)pbVar11 - (longlong)pbVar53) && ((byte)(*pbVar53 + 0xb8) < 8))
+                   && ((pbVar53[1] == 0x8d &&
+                       ((((pbVar53[2] & 199) == 5 &&
+                         (uVar21 = 0x306L >> (*pbVar53 * '\x02' & 8 | pbVar53[2] >> 3),
+                         uVar27 = (ulonglong)((uint)uVar21 & 1), (uVar21 & 1) != 0)) &&
+                        (0 < nameCount)))))) {
+                  puVar32 = &names;
+                  iVar13 = 0;
+                  do {
+                    if ((byte *)*puVar32 == pbVar35 + *(int *)(pbVar53 + 3)) {
+                      iVar13 = (&DAT_1806f3548)[(longlong)iVar13 * 4];
+                      if (-1 < iVar13) {
+                        (&refHits)[iVar13] = (&refHits)[iVar13] + 1;
+                        pbVar22 = pbVar53 + 0x70;
+                        if ((longlong)pbVar11 - (longlong)pbVar53 < 0x71) {
+                          pbVar22 = pbVar11;
+                        }
+                        if (pbVar22 <= pbVar35) goto LAB_18000b38a;
+                        local_304 = 0;
+                        pbVar23 = pbVar53 + -0x24;
+                        if ((longlong)pbVar53 - (longlong)pbVar10 < 0x25) {
+                          pbVar23 = pbVar10;
+                        }
+                        pbVar52 = pbVar35;
+                        goto LAB_18000b1e0;
+                      }
+                      break;
+                    }
+                    iVar13 = iVar13 + 1;
+                    puVar32 = puVar32 + 2;
+                  } while (iVar13 != nameCount);
+                }
+                goto LAB_18000b467;
+              }
+            }
+LAB_18000b02f:
+            iVar25 = iVar25 + 1;
+            puVar30 = puVar30 + 3;
+          } while (iVar25 < iVar13);
+          if (0 < iVar13) {
+            uVar21 = (ulonglong)uVar6;
+            iVar13 = 0;
+            do {
+              if ((int)plVar41[2] == 0) {
+                lVar47 = *plVar41;
+                plVar12 = (longlong *)plVar41[1];
+                plVar42 = (longlong *)(lVar47 + 7U & 0xfffffffffffffff8);
+                plVar44 = plVar42 + 1;
+                if (plVar44 <= plVar12) {
+                  do {
+                    plVar29 = &names;
+                    iVar25 = 0;
+                    if (0 < nameCount) {
+                      do {
+                        if (*plVar42 == *plVar29) {
+                          iVar25 = (&DAT_1806f3548)[(longlong)iVar25 * 4];
+                          if (-1 < iVar25) {
+                            if ((longlong *)(lVar47 + 8) <= plVar42) {
+                              recordCandidate(iVar25,pHVar17,uVar6,plVar42 + -1);
+                              pHVar49 = (HMODULE)plVar42[-1];
+                              if (((pHVar17 <= pHVar49) &&
+                                  ((ulonglong)((longlong)pHVar49 - (longlong)pHVar17) < uVar21)) &&
+                                 (7 < (longlong)pHVar17 + (uVar21 - (longlong)pHVar49))) {
+                                recordCandidate(iVar25,pHVar17);
+                              }
+                            }
+                            if (plVar12 < plVar42 + 2) goto LAB_18000bebf;
+                            recordCandidate(iVar25,pHVar17,uVar6,plVar44);
+                            pHVar49 = (HMODULE)plVar42[1];
+                            if (((pHVar17 <= pHVar49) &&
+                                ((ulonglong)((longlong)pHVar49 - (longlong)pHVar17) < uVar21)) &&
+                               (7 < (longlong)pHVar17 + (uVar21 - (longlong)pHVar49))) {
+                              recordCandidate(iVar25,pHVar17);
+                            }
+                          }
+                          break;
+                        }
+                        iVar25 = iVar25 + 1;
+                        plVar29 = plVar29 + 2;
+                      } while (iVar25 != nameCount);
+                    }
+                    if (plVar12 < plVar42 + 2) break;
+                    plVar42 = plVar44;
+                    plVar44 = plVar44 + 1;
+                  } while( true );
+                }
+              }
+LAB_18000bebf:
+              iVar13 = iVar13 + 1;
+              plVar41 = plVar41 + 3;
+            } while (iVar13 < regCount);
+          }
+        }
+        local_318 = &local_278;
+        puVar30 = &candidateSlots;
+        uVar21 = 0;
+        piVar54 = &nCandidates;
+        do {
+          bVar55 = false;
+          cVar45 = 'N';
+          local_248[0].BaseAddress._0_1_ = 0;
+          local_278.BaseAddress._0_4_ = 0;
+          lVar47 = 1;
+          do {
+            lVar37 = lVar47;
+            if (lVar37 == 0x1eb) {
+              if (bVar55) {
+                local_278.BaseAddress._0_4_ = 0x1ea;
+                lVar47 = 0x1ea;
+                p_Var34 = (_MEMORY_BASIC_INFORMATION *)&stack0xffffffffffffffa2;
+              }
+              else {
+                lVar47 = 0;
+                p_Var34 = local_248;
+              }
+              goto LAB_18000aa08;
+            }
+            (&local_278.field_0x2f)[lVar37] = cVar45;
+            cVar45 = "Name scan "[lVar37];
+            bVar55 = true;
+            lVar47 = lVar37 + 1;
+          } while (cVar45 != '\0');
+          local_278.BaseAddress._0_4_ = (int)lVar37;
+          lVar47 = (longlong)(int)local_278.BaseAddress;
+          p_Var34 = (_MEMORY_BASIC_INFORMATION *)
+                    ((longlong)&local_248[0].BaseAddress + (longlong)(int)local_278.BaseAddress);
+LAB_18000aa08:
+          *(undefined1 *)&p_Var34->BaseAddress = 0;
+          pcVar20 = "glDrawRangeElements";
+          if (((uVar21 != 1) && (pcVar20 = "glDrawRangeElementsEXT", uVar21 != 2)) &&
+             (pcVar20 = "glDrawElements", uVar21 != 0)) {
+            pcVar20 = "glDrawRangeElementsBaseVertex";
+          }
+          bVar55 = false;
+          cVar45 = 'g';
+          lVar37 = lVar47;
+          do {
+            iVar13 = (int)lVar37;
+            if (0x1e9 < iVar13) {
+              if (bVar55) {
+                lVar47 = (longlong)iVar13;
+                p_Var34 = (_MEMORY_BASIC_INFORMATION *)
+                          ((longlong)&local_248[0].BaseAddress + (longlong)iVar13);
+                local_278.BaseAddress._0_4_ = iVar13;
+              }
+              goto LAB_18000aabd;
+            }
+            *(char *)((longlong)&local_248[0].BaseAddress + lVar37) = cVar45;
+            cVar45 = pcVar20[(lVar37 + 1) - lVar47];
+            lVar37 = lVar37 + 1;
+            bVar55 = true;
+          } while (cVar45 != '\0');
+          local_278.BaseAddress._0_4_ = iVar13 + 1;
+          lVar47 = (longlong)(int)local_278.BaseAddress;
+          p_Var34 = (_MEMORY_BASIC_INFORMATION *)((longlong)&local_248[0].BaseAddress + lVar47);
+LAB_18000aabd:
+          *(undefined1 *)&p_Var34->BaseAddress = 0;
+          bVar55 = false;
+          cVar45 = ' ';
+          lVar37 = 1 - lVar47;
+          do {
+            iVar13 = (int)lVar47;
+            if (0x1e9 < iVar13) {
+              if (bVar55) {
+                p_Var34 = (_MEMORY_BASIC_INFORMATION *)
+                          ((longlong)&local_248[0].BaseAddress + (longlong)iVar13);
+                local_278.BaseAddress._0_4_ = iVar13;
+              }
+              goto LAB_18000ab38;
+            }
+            *(char *)((longlong)&local_248[0].BaseAddress + lVar47) = cVar45;
+            cVar45 = " strings="[lVar47 + lVar37];
+            lVar47 = lVar47 + 1;
+            bVar55 = true;
+          } while (cVar45 != '\0');
+          local_278.BaseAddress._0_4_ = iVar13 + 1;
+          p_Var34 = (_MEMORY_BASIC_INFORMATION *)
+                    ((longlong)&local_248[0].BaseAddress + (longlong)(int)local_278.BaseAddress);
+LAB_18000ab38:
+          *(undefined1 *)&p_Var34->BaseAddress = 0;
+          numAppend(local_248,local_318,(longlong)(int)(&nameHits)[uVar21]);
+          lVar37 = (longlong)(int)local_278.BaseAddress;
+          bVar55 = false;
+          cVar45 = ' ';
+          lVar47 = lVar37;
+          do {
+            iVar13 = (int)lVar47;
+            if (0x1e9 < iVar13) {
+              if (bVar55) {
+                lVar37 = (longlong)iVar13;
+                local_278.BaseAddress._0_4_ = iVar13;
+              }
+              goto LAB_18000abb5;
+            }
+            *(char *)((longlong)&local_248[0].BaseAddress + lVar47) = cVar45;
+            cVar45 = " code refs="[lVar47 + (1 - lVar37)];
+            lVar47 = lVar47 + 1;
+            bVar55 = true;
+          } while (cVar45 != '\0');
+          local_278.BaseAddress._0_4_ = iVar13 + 1;
+          lVar37 = (longlong)(int)local_278.BaseAddress;
+LAB_18000abb5:
+          *(undefined1 *)((longlong)&local_248[0].BaseAddress + lVar37) = 0;
+          numAppend(local_248,local_318,(longlong)(int)(&refHits)[uVar21]);
+          lVar37 = (longlong)(int)local_278.BaseAddress;
+          bVar55 = false;
+          cVar45 = ' ';
+          lVar47 = lVar37;
+          do {
+            iVar13 = (int)lVar47;
+            if (0x1e9 < iVar13) {
+              if (bVar55) {
+                lVar37 = (longlong)iVar13;
+                local_278.BaseAddress._0_4_ = iVar13;
+              }
+              goto LAB_18000ac35;
+            }
+            *(char *)((longlong)&local_248[0].BaseAddress + lVar47) = cVar45;
+            cVar45 = " validated slots="[lVar47 + (1 - lVar37)];
+            lVar47 = lVar47 + 1;
+            bVar55 = true;
+          } while (cVar45 != '\0');
+          local_278.BaseAddress._0_4_ = iVar13 + 1;
+          lVar37 = (longlong)(int)local_278.BaseAddress;
+LAB_18000ac35:
+          *(undefined1 *)((longlong)&local_248[0].BaseAddress + lVar37) = 0;
+          lVar47 = 1;
+          numAppend(local_248,local_318);
+          logLine(local_248);
+          if (0 < *piVar54) {
+            do {
+              slotLog("Candidate ",uVar21 & 0xffffffff,pHVar17,puVar30[lVar47 + -1]);
+              iVar13 = *piVar54;
+              bVar55 = lVar47 != 0x10;
+              iVar25 = (int)lVar47;
+              lVar47 = lVar47 + 1;
+            } while (bVar55 && iVar25 < iVar13);
+            if (iVar13 == 1) {
+              hookNamed(uVar21 & 0xffffffff,pHVar17,*puVar30,"hook: name-discovered ");
+            }
+            else if (1 < iVar13) {
+              logLine("Ambiguous name discovery: no additional slot patched");
+            }
+          }
+          uVar21 = uVar21 + 1;
+          puVar30 = puVar30 + 0x10;
+          piVar54 = piVar54 + 1;
+        } while (uVar21 != 4);
+      }
+    }
+  }
+  return;
+LAB_18000b1e0:
+  do {
+    lVar47 = (longlong)pbVar22 - (longlong)pbVar52;
+    if (((6 < lVar47) && ((byte)(*pbVar52 + 0xb8) < 8)) &&
+       (((pbVar52[1] == 0x8d &&
+         (((pbVar52[2] & 199) == 5 &&
+          ((0x306UL >> (pbVar52[2] >> 3 | *pbVar52 * '\x02' & 8) & 1) != 0)))) && (0 < nameCount))))
+    {
+      puVar32 = &names;
+      iVar15 = 0;
+      do {
+        if ((byte *)*puVar32 == pbVar52 + (longlong)*(int *)(pbVar52 + 3) + 7) {
+          if (-1 < (int)(&DAT_1806f3548)[(longlong)iVar15 * 4]) goto LAB_18000b349;
+          break;
+        }
+        iVar15 = iVar15 + 1;
+        puVar32 = puVar32 + 2;
+      } while (iVar15 != nameCount);
+    }
+    iVar15 = callSize(pbVar52,pbVar22,pHVar17,uVar6);
+    pbVar1 = pbVar52 + 1;
+    if (iVar15 == 0) {
+      if ((byte)(*pbVar52 - 0x40) < 0x10) {
+        if ((1 < (longlong)pbVar22 - (longlong)pbVar1) &&
+           (lVar37 = (longlong)pbVar22 - (longlong)pbVar1, pbVar50 = pbVar1, *pbVar1 == 0xff)) {
+LAB_18000b2be:
+          bVar3 = pbVar50[1];
+          if ((bVar3 & 0x38) == 0x10) {
+            bVar46 = bVar3 >> 6;
+            if ((bVar46 == 3) || ((bVar3 & 7) != 4)) {
+              if (bVar46 == 0) {
+                lVar31 = 6;
+                iVar15 = 6;
+                if ((bVar3 & 7) != 5) goto LAB_18000bcdc;
+                goto LAB_18000b315;
+              }
+LAB_18000bcdc:
+              iVar15 = 2;
+              if (bVar46 == 1) goto LAB_18000bd3e;
+LAB_18000bce7:
+              if (bVar46 == 2) {
+                iVar15 = iVar15 + 4;
+                lVar31 = (longlong)iVar15;
+                goto LAB_18000b315;
+              }
+            }
+            else {
+              if (lVar37 == 2) goto LAB_18000b320;
+              if ((pbVar50[2] & 7) == 5) {
+                lVar31 = 7;
+                iVar15 = 7;
+                if (bVar3 >> 6 == 0) goto LAB_18000b315;
+              }
+              iVar15 = 3;
+              if (bVar46 != 1) goto LAB_18000bce7;
+LAB_18000bd3e:
+              iVar15 = iVar15 + 1;
+              lVar31 = (longlong)iVar15;
+LAB_18000b315:
+              if (lVar37 < lVar31) goto LAB_18000b320;
+            }
+            iVar15 = iVar15 + ((int)pbVar50 - (int)pbVar52);
+            if (iVar15 != 0) {
+              lVar47 = (longlong)iVar15;
+              pbVar50 = pbVar52 + lVar47;
+              goto LAB_18000b48e;
+            }
+          }
+LAB_18000b320:
+          if ((4 < lVar47) && (*pbVar52 == 0xe8)) {
+            pbVar50 = pbVar52 + 5;
+            lVar47 = 5;
+            iVar15 = executableAddress(pbVar50 + *(int *)pbVar1);
+            if (iVar15 != 0) goto LAB_18000b48e;
+          }
+        }
+      }
+      else if (lVar47 != 1) {
+        lVar37 = lVar47;
+        pbVar50 = pbVar52;
+        if (*pbVar52 == 0xff) goto LAB_18000b2be;
+        goto LAB_18000b320;
+      }
+      bVar55 = true;
+    }
+    else {
+      lVar47 = (longlong)iVar15;
+      pbVar50 = pbVar52 + lVar47;
+LAB_18000b48e:
+      local_318 = &local_278;
+      local_304 = local_304 + 1;
+      bVar55 = false;
+      cVar45 = 'R';
+      local_248[0].BaseAddress._0_1_ = 0;
+      local_278.BaseAddress._0_4_ = 0;
+      uVar21 = uVar27;
+      do {
+        uVar33 = uVar21;
+        if (uVar33 == 0x1eb) {
+          if (bVar55) {
+            local_278.BaseAddress._0_4_ = 0x1ea;
+            lVar37 = 0x1ea;
+            p_Var34 = (_MEMORY_BASIC_INFORMATION *)&stack0xffffffffffffffa2;
+          }
+          else {
+            lVar37 = 0;
+            p_Var34 = local_248;
+          }
+          goto LAB_18000b50f;
+        }
+        (&local_278.field_0x2f)[uVar33] = cVar45;
+        bVar55 = true;
+        cVar45 = "Resolver-call candidate "[uVar33];
+        uVar21 = uVar33 + 1;
+      } while (cVar45 != '\0');
+      local_278.BaseAddress._0_4_ = (int)uVar33;
+      lVar37 = (longlong)(int)local_278.BaseAddress;
+      p_Var34 = (_MEMORY_BASIC_INFORMATION *)
+                ((longlong)&local_248[0].BaseAddress + (longlong)(int)local_278.BaseAddress);
+LAB_18000b50f:
+      *(undefined1 *)&p_Var34->BaseAddress = 0;
+      pcVar20 = "glDrawRangeElements";
+      if (((iVar13 != 1) && (pcVar20 = "glDrawRangeElementsEXT", iVar13 != 2)) &&
+         (pcVar20 = "glDrawElements", iVar13 != 0)) {
+        pcVar20 = "glDrawRangeElementsBaseVertex";
+      }
+      bVar55 = false;
+      cVar45 = 'g';
+      lVar31 = lVar37;
+      do {
+        iVar15 = (int)lVar31;
+        if (0x1e9 < iVar15) {
+          if (bVar55) {
+            lVar37 = (longlong)iVar15;
+            p_Var34 = (_MEMORY_BASIC_INFORMATION *)
+                      ((longlong)&local_248[0].BaseAddress + (longlong)iVar15);
+            local_278.BaseAddress._0_4_ = iVar15;
+          }
+          goto LAB_18000b5bc;
+        }
+        *(char *)((longlong)&local_248[0].BaseAddress + lVar31) = cVar45;
+        cVar45 = pcVar20[(lVar31 + 1) - lVar37];
+        lVar31 = lVar31 + 1;
+        bVar55 = true;
+      } while (cVar45 != '\0');
+      local_278.BaseAddress._0_4_ = iVar15 + 1;
+      lVar37 = (longlong)(int)local_278.BaseAddress;
+      p_Var34 = (_MEMORY_BASIC_INFORMATION *)((longlong)&local_248[0].BaseAddress + lVar37);
+LAB_18000b5bc:
+      *(undefined1 *)&p_Var34->BaseAddress = 0;
+      bVar55 = false;
+      cVar45 = ' ';
+      lVar31 = lVar37;
+      do {
+        iVar15 = (int)lVar31;
+        if (0x1e9 < iVar15) {
+          if (bVar55) {
+            p_Var34 = (_MEMORY_BASIC_INFORMATION *)
+                      ((longlong)&local_248[0].BaseAddress + (longlong)iVar15);
+            local_278.BaseAddress._0_4_ = iVar15;
+          }
+          goto LAB_18000b639;
+        }
+        *(char *)((longlong)&local_248[0].BaseAddress + lVar31) = cVar45;
+        cVar45 = (&DAT_180016ca1)[lVar31 - lVar37];
+        lVar31 = lVar31 + 1;
+        bVar55 = true;
+      } while (cVar45 != '\0');
+      local_278.BaseAddress._0_4_ = iVar15 + 1;
+      p_Var34 = (_MEMORY_BASIC_INFORMATION *)
+                ((longlong)&local_248[0].BaseAddress + (longlong)(int)local_278.BaseAddress);
+LAB_18000b639:
+      *(undefined1 *)&p_Var34->BaseAddress = 0;
+      hexAppend(local_248,local_318);
+      lVar31 = (longlong)(int)local_278.BaseAddress;
+      bVar55 = false;
+      cVar45 = ' ';
+      lVar37 = lVar31;
+      do {
+        iVar15 = (int)lVar37;
+        if (0x1e9 < iVar15) {
+          if (bVar55) {
+            lVar31 = (longlong)iVar15;
+            local_278.BaseAddress._0_4_ = iVar15;
+          }
+          goto LAB_18000b6b5;
+        }
+        *(char *)((longlong)&local_248[0].BaseAddress + lVar37) = cVar45;
+        cVar45 = " length="[lVar37 + (1 - lVar31)];
+        lVar37 = lVar37 + 1;
+        bVar55 = true;
+      } while (cVar45 != '\0');
+      local_278.BaseAddress._0_4_ = iVar15 + 1;
+      lVar31 = (longlong)(int)local_278.BaseAddress;
+LAB_18000b6b5:
+      *(undefined1 *)((longlong)&local_248[0].BaseAddress + lVar31) = 0;
+      numAppend(local_248,local_318,lVar47);
+      logLine(local_248);
+      pbVar38 = pbVar50 + 0x38;
+      if ((((longlong)pbVar11 - (longlong)pbVar50 < 0x39) &&
+          (pbVar38 = pbVar11, (longlong)pbVar11 - (longlong)pbVar50 < 3)) ||
+         (bVar3 = *pbVar50, 7 < (byte)(bVar3 + 0xb8))) {
+LAB_18000bc61:
+        uVar7 = 0xffffffff;
+        pbVar28 = pbVar50;
+      }
+      else {
+        bVar46 = pbVar50[2];
+        if ((~(uint)bVar46 & 0xc0) != 0) goto LAB_18000bc61;
+        uVar16 = (bVar3 & 1) << 3 | bVar46 & 7;
+        uVar14 = bVar46 >> 3 & 7 | (uint)bVar3 + (uint)bVar3 & 8;
+        uVar7 = uVar16;
+        if (((pbVar50[1] != 0x89) && (uVar7 = uVar14, uVar14 = uVar16, pbVar50[1] != 0x8b)) ||
+           (uVar14 != 0)) goto LAB_18000bc61;
+        pbVar28 = pbVar50 + 3;
+      }
+      if (pbVar50 + 7 <= pbVar38) {
+        pbVar36 = pbVar50;
+LAB_18000b7c0:
+        if ((pbVar36 == pbVar50) || (iVar15 = callSize(pbVar36,pbVar38,pHVar17,uVar6), iVar15 == 0))
+        {
+          if ((longlong)pbVar38 - (longlong)pbVar36 < 7) goto LAB_18000b8ae;
+          bVar3 = *pbVar36;
+          if ((byte)(bVar3 + 0xb8) < 8) {
+            if (pbVar36[1] == 0x8d) {
+              if ((((pbVar36[2] & 199) == 5) &&
+                  ((0x306UL >> (bVar3 * '\x02' & 8 | pbVar36[2] >> 3) & 1) != 0)) && (0 < nameCount)
+                 ) {
+                puVar32 = &names;
+                iVar15 = 0;
+                do {
+                  if ((byte *)*puVar32 == pbVar36 + (longlong)*(int *)(pbVar36 + 3) + 7) {
+                    if (-1 < (int)(&DAT_1806f3548)[(longlong)iVar15 * 4]) goto LAB_18000b8d2;
+                    break;
+                  }
+                  iVar15 = iVar15 + 1;
+                  puVar32 = puVar32 + 2;
+                } while (iVar15 != nameCount);
+              }
+              goto LAB_18000b884;
+            }
+            if ((pbVar36[1] != 0x89) || ((pbVar36[2] & 199) != 5)) goto LAB_18000b884;
+            uVar14 = (uint)(pbVar36[2] >> 3) | (uint)bVar3 + (uint)bVar3 & 8;
+            if (uVar14 != 0) goto LAB_18000b889;
+LAB_18000bbbf:
+            pbVar50 = pbVar36 + (longlong)*(int *)(pbVar36 + 3) + 7;
+          }
+          else {
+LAB_18000b884:
+            uVar14 = 0xffffffff;
+LAB_18000b889:
+            if ((pbVar28 == pbVar36 && uVar7 != 0xffffffff) && (uVar7 == uVar14))
+            goto LAB_18000bbbf;
+            if (((longlong)pbVar38 - (longlong)pbVar36 < 10) ||
+               ((bVar3 != 0x48 || (pbVar36[1] != 0xa3)))) goto LAB_18000b8ae;
+            lVar47 = 0;
+            pbVar50 = (byte *)0x0;
+            do {
+              lVar37 = lVar47 + 2;
+              cVar45 = (char)lVar47;
+              lVar47 = lVar47 + 1;
+              pbVar50 = (byte *)((ulonglong)pbVar50 |
+                                (ulonglong)pbVar36[lVar37] << (cVar45 * '\b' & 0x3fU));
+            } while (lVar47 != 8);
+          }
+          recordCandidate(iVar13,pHVar17,uVar6,pbVar50);
+        }
+      }
+LAB_18000b8d2:
+      pbVar50 = pbVar23 + 7;
+      if (pbVar23 + 7 <= pbVar52) {
+        do {
+          if (pbVar53 != pbVar50 + -7) {
+            bVar3 = pbVar50[-7];
+            pbVar38 = pbVar50;
+            if ((longlong)pbVar52 - (longlong)(pbVar50 + -7) < 7) {
+              if ((byte)(bVar3 + 0xb8) < 8) {
+LAB_18000bbf1:
+                if (((pbVar50[-6] == 0x8b) && ((pbVar50[-5] & 199) == 5)) &&
+                   ((0x306UL >> (pbVar50[-5] >> 3 | bVar3 * '\x02' & 8) & 1) != 0)) {
+                  bVar55 = false;
+                  pHVar49 = (HMODULE)(pbVar50 + *(int *)(pbVar50 + -4));
+                  if (nameCount < 1) {
+                    bVar55 = false;
+                    if (pbVar50 < pbVar53) goto LAB_18000ba70;
+                  }
+                  else {
+LAB_18000b98c:
+                    puVar32 = &names;
+                    iVar15 = 0;
+                    do {
+                      if (pHVar49 == (HMODULE)*puVar32) {
+                        if (-1 < (int)(&DAT_1806f3548)[(longlong)iVar15 * 4]) goto LAB_18000b9ce;
+                        break;
+                      }
+                      iVar15 = iVar15 + 1;
+                      puVar32 = puVar32 + 2;
+                    } while (iVar15 != nameCount);
+                    if (pbVar50 < pbVar53) {
+LAB_18000ba70:
+                      do {
+                        iVar15 = callSize(pbVar38,pbVar53,pHVar17,uVar6);
+                        if (iVar15 != 0) goto LAB_18000b9ce;
+                        pbVar38 = pbVar38 + 1;
+                      } while (pbVar53 != pbVar38);
+                    }
+                    if (bVar55) goto LAB_18000bb26;
+                  }
+                  if (((pHVar17 <= pHVar49) &&
+                      (uVar21 = (ulonglong)uVar6,
+                      (ulonglong)((longlong)pHVar49 - (longlong)pHVar17) < uVar21)) &&
+                     ((7 < (longlong)pHVar17 + (uVar21 - (longlong)pHVar49) &&
+                      ((((iVar15 = rangeReadable(pHVar49,8), iVar15 != 0 &&
+                         (pHVar49 = *(HMODULE *)pHVar49, pHVar17 <= pHVar49)) &&
+                        ((ulonglong)((longlong)pHVar49 - (longlong)pHVar17) < uVar21)) &&
+                       (7 < (longlong)pHVar17 + (uVar21 - (longlong)pHVar49))))))) {
+LAB_18000bb26:
+                    recordCandidate(iVar13,pHVar17,uVar6);
+                  }
+                }
+              }
+            }
+            else if ((byte)(bVar3 + 0xb8) < 8) {
+              if (pbVar50[-6] != 0x8d) goto LAB_18000bbf1;
+              if (((pbVar50[-5] & 199) == 5) &&
+                 ((0x306UL >> (pbVar50[-5] >> 3 | bVar3 * '\x02' & 8) & 1) != 0)) {
+                bVar55 = true;
+                pHVar49 = (HMODULE)(pbVar50 + *(int *)(pbVar50 + -4));
+                if (0 < nameCount) goto LAB_18000b98c;
+                bVar55 = true;
+                if (pbVar50 < pbVar53) goto LAB_18000ba70;
+                goto LAB_18000bb26;
+              }
+            }
+          }
+LAB_18000b9ce:
+          pbVar50 = pbVar50 + 1;
+        } while (pbVar50 != pbVar1);
+      }
+      bVar55 = local_304 != 8;
+    }
+  } while ((pbVar1 < pbVar22) && (pbVar52 = pbVar1, bVar55));
+LAB_18000b349:
+  if (local_304 == 0) {
+LAB_18000b38a:
+    local_248[0].BaseAddress._0_1_ = 0;
+    cVar45 = 'N';
+    do {
+      (&local_278.field_0x2f)[uVar27] = cVar45;
+      cVar45 = "No resolver-call pattern near "[uVar27];
+      if (cVar45 == '\0') {
+        iVar15 = (int)uVar27;
+        lVar37 = (longlong)iVar15;
+        lVar47 = (longlong)iVar15;
+        goto LAB_18000b3db;
+      }
+      uVar27 = uVar27 + 1;
+    } while (uVar27 != 0x1eb);
+    lVar37 = 0x1ea;
+    iVar15 = 0x1ea;
+    lVar47 = 0x1ea;
+LAB_18000b3db:
+    *(undefined1 *)((longlong)&local_248[0].BaseAddress + lVar47) = 0;
+    pcVar20 = "glDrawRangeElements";
+    if (((iVar13 != 1) && (pcVar20 = "glDrawRangeElementsEXT", iVar13 != 2)) &&
+       (pcVar20 = "glDrawRangeElementsBaseVertex", iVar13 == 0)) {
+      pcVar20 = "glDrawElements";
+    }
+    cVar45 = 'g';
+    lVar31 = (longlong)((int)lVar37 + 1);
+    lVar47 = lVar31;
+    do {
+      lVar24 = lVar47;
+      if (lVar24 == (ulonglong)(0x1ea - iVar15) + lVar31) {
+        lVar47 = 0x1ea;
+        goto LAB_18000b457;
+      }
+      (&local_278.field_0x2f)[lVar24] = cVar45;
+      cVar45 = pcVar20[lVar24 + 1 + (-1 - lVar37)];
+      lVar47 = lVar24 + 1;
+    } while (cVar45 != '\0');
+    lVar47 = (longlong)(int)lVar24;
+LAB_18000b457:
+    *(undefined1 *)((longlong)&local_248[0].BaseAddress + lVar47) = 0;
+    logLine(local_248);
+  }
+LAB_18000b467:
+  pbVar53 = pbVar53 + 1;
+  pbVar35 = pbVar35 + 1;
+  iVar13 = regCount;
+  if (pbVar53 == pbVar11 + -6) goto LAB_18000b02f;
+  goto LAB_18000b077;
+LAB_18000b8ae:
+  pbVar36 = pbVar36 + 1;
+  if (pbVar38 + -6 == pbVar36) goto LAB_18000b8d2;
+  goto LAB_18000b7c0;
+}
+
+
+// ==== probeSlot @ 180004720
+
+void probeSlot(longlong *param_1)
+
+{
+  longlong lVar1;
+  int iVar2;
+  longlong lVar3;
+  bool bVar4;
+  
+  lVar1 = *param_1;
+  if (lVar1 == 0) {
+    lVar3 = realBase;
+    if (realDraw != 0) {
+      if (realBase == 0) {
+LAB_180004960:
+        lVar3 = 0;
+      }
+LAB_1800048eb:
+      if ((realRangeEXT == lVar1) && (realRangeEXT != 0)) {
+        iVar2 = addHook(param_1,lVar1,&hookedRangeEXT);
+        if (iVar2 == 0) {
+          return;
+        }
+        logLine("hook: glDrawRangeElementsEXT");
+        return;
+      }
+    }
+LAB_180004840:
+    if ((lVar1 == realRange) && (realRange != 0)) {
+      iVar2 = addHook(param_1,lVar1,&hookedRange);
+      if (iVar2 != 0) {
+        logLine("hook: glDrawRangeElements");
+        return;
+      }
+    }
+    else if ((lVar1 == lVar3) && (lVar3 != 0)) {
+      iVar2 = addHook(param_1,lVar1,&hookedBase);
+      if (iVar2 != 0) {
+        logLine("hook: glDrawRangeElementsBaseVertex");
+        return;
+      }
+    }
+    else if ((realPresent == lVar1) && (realPresent != 0)) {
+      iVar2 = addHook(param_1,lVar1,&hookedPresent);
+      if (iVar2 != 0) {
+        logLine("hook: SwapBuffers");
+        return;
+      }
+    }
+    else if ((realWglPresent == lVar1) && (realWglPresent != 0)) {
+      iVar2 = addHook(param_1,lVar1,&hookedWglPresent);
+      if (iVar2 != 0) {
+        logLine("hook: wglSwapBuffers");
+        return;
+      }
+    }
+    else if ((realLayerPresent == lVar1) &&
+            ((realLayerPresent != 0 &&
+             (iVar2 = addHook(param_1,lVar1,&hookedLayerPresent), iVar2 != 0)))) {
+      logLine("hook: wglSwapLayerBuffers");
+      return;
+    }
+  }
+  else {
+    if (((((((lVar1 == realDraw) && (realDraw != 0)) || ((realRange == lVar1 && (realRange != 0))))
+          || ((realRangeEXT != 0 && (realRangeEXT == lVar1)))) ||
+         ((realBase == lVar1 && (realBase != 0)))) ||
+        ((((realPresent != 0 && (realPresent == lVar1)) ||
+          ((realWglPresent != 0 && (realWglPresent == lVar1)))) ||
+         ((realLayerPresent == lVar1 && (realLayerPresent != 0)))))) &&
+       (iVar2 = externalProc(lVar1), iVar2 != 0)) {
+      return;
+    }
+    lVar3 = realBase;
+    if (realDraw == 0) {
+      bVar4 = false;
+      if ((realRange == 0) || (lVar1 != realRange)) goto LAB_1800047ee;
+      if (realBase == 0) goto LAB_180004960;
+      if (lVar1 == realBase) {
+        return;
+      }
+LAB_180004a01:
+      if ((lVar1 != realDraw) || (realDraw == 0)) goto LAB_1800048eb;
+    }
+    else {
+      bVar4 = lVar1 == realDraw;
+      if ((realRange != 0) && (lVar1 == realRange)) {
+LAB_1800047ff:
+        if ((realBase != 0) && (lVar1 == realBase)) {
+          return;
+        }
+LAB_180004809:
+        if (bVar4) {
+          return;
+        }
+        goto LAB_180004a01;
+      }
+LAB_1800047ee:
+      if ((realRangeEXT != 0) && (realRangeEXT == lVar1)) goto LAB_1800047ff;
+      if ((realBase != 0) && (lVar1 == realBase)) goto LAB_180004809;
+      if ((lVar1 != realDraw) || (realDraw == 0)) goto LAB_180004840;
+    }
+    iVar2 = addHook(param_1,lVar1,&hookedDraw);
+    if (iVar2 != 0) {
+      logLine("hook: glDrawElements");
+      return;
+    }
+  }
+  return;
+}
+
+
+// ==== hookNamed @ 180004e10
+
+undefined8 hookNamed(int param_1,undefined8 param_2,longlong *param_3,undefined8 param_4)
+
+{
+  longlong lVar1;
+  int iVar2;
+  longlong *plVar3;
+  undefined1 *puVar4;
+  
+  if (0 < hookCount) {
+    plVar3 = &hooks;
+    do {
+      if ((param_3 == (longlong *)*plVar3) && (*param_3 == plVar3[2])) {
+        return 1;
+      }
+      plVar3 = plVar3 + 3;
+    } while (plVar3 != &hooks + (longlong)hookCount * 3);
+  }
+  if ((((ulonglong)param_3 & 7) == 0) && (iVar2 = rangeReadable(param_3,8), iVar2 != 0)) {
+    lVar1 = *param_3;
+    iVar2 = driverAddress(param_1,lVar1);
+    if (iVar2 == 0) {
+      slotLog("Named candidate skipped (not trusted GL driver): ",param_1,param_2,param_3);
+    }
+    else {
+      if (param_1 == 1) {
+        if (lVar1 == realRange) {
+          puVar4 = &hookedRange;
+        }
+        else {
+          if ((namedRange != lVar1) && (namedRange != 0)) {
+            return 0;
+          }
+          puVar4 = &hookedNamedRange;
+          namedRange = lVar1;
+        }
+      }
+      else if (param_1 == 2) {
+        if (lVar1 == realRangeEXT) {
+          puVar4 = &hookedRangeEXT;
+        }
+        else {
+          if ((namedRangeEXT != 0) && (namedRangeEXT != lVar1)) {
+            return 0;
+          }
+          puVar4 = &hookedNamedRangeEXT;
+          namedRangeEXT = lVar1;
+        }
+      }
+      else if (param_1 == 0) {
+        if (lVar1 == realDraw) {
+          puVar4 = &hookedDraw;
+        }
+        else {
+          if ((namedDraw != 0) && (namedDraw != lVar1)) {
+            return 0;
+          }
+          puVar4 = &hookedNamedDraw;
+          namedDraw = lVar1;
+        }
+      }
+      else if (lVar1 == realBase) {
+        puVar4 = &hookedBase;
+      }
+      else {
+        puVar4 = (undefined1 *)0x0;
+        if (param_1 == 3) {
+          if ((namedBase != lVar1) && (namedBase != 0)) {
+            return 0;
+          }
+          puVar4 = &hookedNamedBase;
+          namedBase = lVar1;
+        }
+      }
+      iVar2 = addHook(param_3,lVar1,puVar4);
+      if (iVar2 != 0) {
+        slotLog(param_4,param_1,param_2,param_3);
+        return 1;
+      }
+    }
+  }
+  return 0;
+}
+
+
+// ==== driverAddress @ 180003190
+
+/* WARNING: Type propagation algorithm not settling */
+
+uint driverAddress(int param_1,LPCSTR param_2)
+
+{
+  LPSTR pCVar1;
+  uint uVar2;
+  int iVar3;
+  BOOL BVar4;
+  DWORD DVar5;
+  LPCSTR pCVar6;
+  SIZE_T SVar7;
+  LPSTR pCVar8;
+  LPSTR lpFilename;
+  HMODULE local_250;
+  _MEMORY_BASIC_INFORMATION local_248;
+  _MEMORY_BASIC_INFORMATION local_218 [10];
+  
+  uVar2 = executableAddress(param_2);
+  if ((uVar2 != 0) && (iVar3 = externalProc(param_2), iVar3 == 0)) {
+    pCVar6 = realRange;
+    if ((param_1 != 1) &&
+       ((pCVar6 = realRangeEXT, param_1 != 2 && (pCVar6 = realDraw, param_1 != 0)))) {
+      pCVar6 = realBase;
+    }
+    if (param_2 == pCVar6) {
+      return uVar2;
+    }
+    local_250 = (HMODULE)0x0;
+    BVar4 = GetModuleHandleExA(6,param_2,&local_250);
+    if ((BVar4 != 0) && (local_250 != (HMODULE)0x0)) {
+      lpFilename = (LPSTR)local_218;
+      DVar5 = GetModuleFileNameA(local_250,lpFilename,0x200);
+      if (0x1fe < DVar5 - 1) {
+        return 0;
+      }
+      pCVar8 = (LPSTR)((longlong)local_218 + 1);
+      pCVar1 = pCVar8 + DVar5;
+      do {
+        if ((*(char *)((longlong)pCVar8 + 0xffffffffffffffff) == '/') ||
+           (*(char *)((longlong)pCVar8 + 0xffffffffffffffff) == '\\')) {
+          lpFilename = pCVar8;
+        }
+        pCVar8 = pCVar8 + 1;
+      } while (pCVar8 != pCVar1);
+      uVar2 = FUN_180001000(lpFilename,"opengl32.dll");
+      if (uVar2 != 0) {
+        return uVar2;
+      }
+      uVar2 = FUN_180001000(lpFilename,"nvoglv64.dll");
+      if (uVar2 != 0) {
+        return uVar2;
+      }
+      uVar2 = FUN_180001000(lpFilename,"atio6axx.dll");
+      if (uVar2 != 0) {
+        return uVar2;
+      }
+      uVar2 = FUN_180001000(lpFilename,"ig9icd64.dll");
+      if (uVar2 != 0) {
+        return uVar2;
+      }
+      uVar2 = FUN_180001000(lpFilename,"igxelpicd64.dll");
+      if (uVar2 != 0) {
+        return uVar2;
+      }
+      uVar2 = FUN_180001000(lpFilename,"ig4icd64.dll");
+      if (uVar2 != 0) {
+        return uVar2;
+      }
+      uVar2 = FUN_180001000(lpFilename,"ig7icd64.dll");
+      if (uVar2 != 0) {
+        return uVar2;
+      }
+      uVar2 = FUN_180001000(lpFilename,"ig8icd64.dll");
+      if (uVar2 != 0) {
+        return uVar2;
+      }
+      uVar2 = FUN_180001000(lpFilename,"ig11icd64.dll");
+      if (uVar2 != 0) {
+        return uVar2;
+      }
+      uVar2 = FUN_180001000(lpFilename,"ig12icd64.dll");
+      return uVar2;
+    }
+    pCVar6 = realRange;
+    if (((param_1 != 1) && (pCVar6 = realRangeEXT, param_1 != 2)) &&
+       (pCVar6 = realDraw, param_1 != 0)) {
+      pCVar6 = realBase;
+    }
+    if ((((pCVar6 != (LPCSTR)0x0) && (iVar3 = executableAddress(pCVar6), iVar3 != 0)) &&
+        ((SVar7 = VirtualQuery(param_2,&local_248,0x30), SVar7 != 0 &&
+         ((SVar7 = VirtualQuery(pCVar6,local_218,0x30), SVar7 != 0 &&
+          (local_248.AllocationBase != (PVOID)0x0)))))) &&
+       ((local_248.AllocationBase == local_218[0].AllocationBase &&
+        ((((local_248.Type == local_218[0].Type && ((local_248.Type - 0x20000 & 0xfffdffff) == 0))
+          && (local_248.Protect == local_218[0].Protect)) && (local_248.State == 0x1000)))))) {
+      return (uint)(local_218[0].State == 0x1000);
+    }
+  }
+  return 0;
+}
+
+
+// ==== externalProc @ 180001d90
+
+undefined8 externalProc(LPCSTR param_1)
+
+{
+  BOOL BVar1;
+  DWORD DVar2;
+  undefined8 uVar3;
+  undefined8 local_210;
+  CHAR local_208 [512];
+  
+  local_210 = (HMODULE)0x0;
+  if (((param_1 + -0x1001 < (LPCSTR)0xffffffffffffeffe) &&
+      (BVar1 = GetModuleHandleExA(6,param_1,(HMODULE *)&local_210), BVar1 != 0)) &&
+     (local_210 != (HMODULE)0x0)) {
+    DVar2 = GetModuleFileNameA(local_210,local_208,0x200);
+    if (0x1fe < DVar2 - 1) {
+      return 1;
+    }
+    if (3 < DVar2) {
+      uVar3 = FUN_180001000(local_208 + ((ulonglong)DVar2 - 4),&DAT_18001600d);
+      return uVar3;
+    }
+  }
+  return 0;
+}
+
+
+// ==== executableAddress @ 180001b00
+
+bool executableAddress(LPCVOID param_1)
+
+{
+  SIZE_T SVar1;
+  _MEMORY_BASIC_INFORMATION local_38;
+  
+  if (0xffffffffffffeffd < (longlong)param_1 - 0x1001U) {
+    return false;
+  }
+  SVar1 = VirtualQuery(param_1,&local_38,0x30);
+  if ((((SVar1 != 0) && ((CONCAT44(local_38.Protect,local_38.State) & 0x100ffffffff) == 0x1000)) &&
+      (local_38.BaseAddress <= param_1)) &&
+     ((ulonglong)((longlong)param_1 - (longlong)local_38.BaseAddress) < local_38.RegionSize)) {
+    if (0x40 < (byte)local_38.Protect) {
+      return (local_38.Protect & 0xff) == 0x80;
+    }
+    if ((local_38.Protect & 0xf0) != 0) {
+      return (0x1000000010001U >> ((ulonglong)((local_38.Protect & 0xff) - 0x10) & 0x3f) & 1) != 0;
+    }
+  }
+  return false;
+}
+
+
+// ==== peDataSlot @ 1800019c0
+
+bool peDataSlot(HMODULE param_1)
+
+{
+  longlong lVar1;
+  short *psVar2;
+  ushort uVar3;
+  ushort uVar4;
+  uint uVar5;
+  uint uVar6;
+  uint uVar7;
+  HMODULE pHVar8;
+  longlong lVar9;
+  ulonglong uVar10;
+  ulonglong uVar11;
+  
+  pHVar8 = GetModuleHandleA((LPCSTR)0x0);
+  if ((((pHVar8 != (HMODULE)0x0) && (pHVar8 <= param_1)) && (((ulonglong)param_1 & 7) == 0)) &&
+     (((uVar11 = (ulonglong)(uint)pHVar8[0xf].unused, (uint)pHVar8[0xf].unused < 0x1001 &&
+       (*(int *)((longlong)&pHVar8->unused + uVar11) == 0x4550)) &&
+      ((*(short *)((longlong)&pHVar8[1].unused + uVar11) == -0x799c &&
+       ((psVar2 = (short *)((longlong)&pHVar8[6].unused + uVar11), *psVar2 == 0x20b &&
+        (uVar5 = *(uint *)(psVar2 + 0x1c), uVar5 - 0x1000 < 0xffff001)))))))) {
+    uVar3 = *(ushort *)((longlong)&pHVar8[1].unused + uVar11 + 2);
+    uVar4 = *(ushort *)((longlong)&pHVar8[5].unused + uVar11);
+    if ((uVar3 < 0x61) && (0x7f < uVar4)) {
+      uVar11 = (longlong)param_1 - (longlong)pHVar8;
+      if (uVar5 <= uVar11) {
+        return false;
+      }
+      if ((longlong)pHVar8 + ((ulonglong)uVar5 - (longlong)param_1) < 8) {
+        return false;
+      }
+      lVar9 = (ulonglong)uVar4 + (longlong)psVar2;
+      if (uVar3 == 0) {
+        return false;
+      }
+      lVar1 = lVar9 + (ulonglong)uVar3 * 0x28;
+      do {
+        uVar6 = *(uint *)(lVar9 + 0xc);
+        uVar10 = (ulonglong)uVar6;
+        if (uVar6 < uVar5) {
+          uVar7 = *(uint *)(lVar9 + 8);
+          if (*(uint *)(lVar9 + 8) < *(uint *)(lVar9 + 0x10)) {
+            uVar7 = *(uint *)(lVar9 + 0x10);
+          }
+          if ((((uVar7 <= uVar5 - uVar6) && (uVar10 <= uVar11)) &&
+              (uVar11 - uVar10 <= (ulonglong)uVar7)) &&
+             (7 < (longlong)pHVar8 + (ulonglong)uVar7 + (uVar10 - (longlong)param_1))) {
+            return (*(uint *)(lVar9 + 0x24) & 0x60000020) == 0x40000000;
+          }
+        }
+        lVar9 = lVar9 + 0x28;
+      } while (lVar9 != lVar1);
+    }
+  }
+  return false;
+}
+
+
+(exit 0)

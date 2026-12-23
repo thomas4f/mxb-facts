@@ -1,0 +1,726 @@
+$ for f in captureStart choosePreview.part.0 startProof cancelVisual matchesSelected; do awk -v n="$f" '/^\/\/ ==== /{p=($3==n)} p' $W/dec.c; done
+// ==== captureStart @ 180008c40
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+void captureStart(longlong param_1,int param_2)
+
+{
+  char *pcVar1;
+  
+  if (captureSerial < 0x18) {
+    if (capturing != 0) {
+      captureFinish_part_0("new-capture");
+    }
+    cancelVisual("new-capture",1);
+    firstQueryWindow = 0;
+    captureSerial = captureSerial + 1;
+    firstWideReads = 0;
+    captureUntil = captureMs + param_1;
+    firstPrefilterNow = 0;
+    firstQueriesNow = 0;
+    firstPriorityReads = 0;
+    capturing = 1;
+    focusExcluded = 0;
+    skipped = 0;
+    overflow = 0;
+    readsOK = 0;
+    reads = 0;
+    queries = 0;
+    candidateCount = 0;
+    targetReadsNow = 0;
+    targetQueriesNow = 0;
+    readsNow = 0;
+    queriesNow = 0;
+    programCount = 0;
+    autoDone = 1;
+    _budgetWindow = param_1;
+    captureView = param_2;
+    logNum("CAPTURE START id=",(longlong)captureSerial);
+    pcVar1 = "CAPTURE VIEW third-person (user selected)";
+    if (param_2 != 0) {
+      pcVar1 = "CAPTURE VIEW first-person (user selected)";
+    }
+    logLine(pcVar1);
+    logLine("Hold test camera/pose steady until the capture ends, or ride for movement test.");
+    return;
+  }
+  logLine("Capture limit reached; restart MX Bikes to record more.");
+  return;
+}
+
+
+// ==== choosePreview.part.0 @ 180008420
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+void choosePreview_part_0(longlong param_1)
+
+{
+  bool bVar1;
+  int iVar2;
+  int iVar3;
+  longlong lVar4;
+  longlong lVar5;
+  ulonglong uVar6;
+  char cVar7;
+  int iVar8;
+  undefined4 *puVar9;
+  char *pcVar10;
+  int iVar11;
+  undefined8 uVar12;
+  longlong lVar13;
+  undefined4 local_23c;
+  char local_238 [520];
+  
+  cancelVisual("next-selection",0);
+  iVar3 = shortCount;
+  bVar1 = false;
+  selectionValid = 1;
+  previewConfirmed = 0;
+  iVar8 = (shortPos + 1) % shortCount;
+  proofFails = 0;
+  proofHits = 0;
+  previewHits = 0;
+  previewColorHits = 0;
+  nearNoteCount = 0;
+  layerNoteCount = 0;
+  visualMode = 1;
+  iVar11 = (&shortlist)[iVar8];
+  lVar4 = (longlong)iVar11;
+  lVar5 = lVar4 * 0x90;
+  _selected = *(ulonglong *)(&candidates + lVar4 * 0x24);
+  _DAT_18064b808 = *(undefined8 *)(&DAT_1806dcae8 + lVar4 * 0x24);
+  _DAT_18064b810 = *(undefined8 *)(&DAT_1806dcaf0 + lVar4 * 0x24);
+  _DAT_18064b818 = *(ulonglong *)(&DAT_1806dcaf8 + lVar4 * 0x24);
+  _DAT_18064b820 = *(undefined8 *)(&DAT_1806dcb00 + lVar4 * 0x24);
+  _DAT_18064b828 = *(undefined8 *)(&DAT_1806dcb08 + lVar4 * 0x24);
+  _DAT_18064b830 = *(undefined8 *)(&DAT_1806dcb10 + lVar4 * 0x24);
+  uRam000000018064b838 = *(undefined8 *)(&DAT_1806dcb18 + lVar4 * 0x24);
+  DAT_18064b840 = (&DAT_1806dcb20)[lVar4 * 0x12];
+  DAT_18064b848 = (&DAT_1806dcb28)[lVar4 * 0x12];
+  DAT_18064b850 = (&DAT_1806dcb30)[lVar4 * 0x12];
+  uRam000000018064b858 = *(undefined8 *)(&DAT_1806dcb38 + lVar4 * 0x24);
+  _DAT_18064b860 = *(undefined8 *)(&DAT_1806dcb40 + lVar5);
+  uRam000000018064b868 = *(undefined8 *)(&DAT_1806dcb48 + lVar4 * 0x24);
+  _DAT_18064b870 = *(undefined8 *)(&DAT_1806dcb50 + lVar5);
+  uRam000000018064b878 = *(undefined8 *)(&DAT_1806dcb58 + lVar4 * 0x24);
+  _DAT_18064b880 = *(undefined8 *)(&DAT_1806dcb60 + lVar5);
+  uRam000000018064b888 = *(undefined8 *)(lVar5 + 0x1806dcb68);
+  cVar7 = 'P';
+  local_23c = 0;
+  local_238[0] = '\0';
+  lVar4 = 1;
+  do {
+    lVar5 = lVar4;
+    if (lVar5 == 0x1eb) {
+      if (bVar1) {
+        local_23c = 0x1ea;
+        lVar4 = 0x1ea;
+        pcVar10 = local_238 + 0x1ea;
+      }
+      else {
+        lVar4 = 0;
+        pcVar10 = local_238;
+      }
+      goto LAB_180008606;
+    }
+    local_238[lVar5 + -1] = cVar7;
+    cVar7 = "PREVIEW START"[lVar5];
+    bVar1 = true;
+    lVar4 = lVar5 + 1;
+  } while (cVar7 != '\0');
+  local_23c = (int)lVar5;
+  lVar4 = (longlong)local_23c;
+  pcVar10 = local_238 + local_23c;
+LAB_180008606:
+  uVar12 = 3;
+  *pcVar10 = '\0';
+  if (captureView != 0) {
+    uVar12 = 1;
+  }
+  bVar1 = false;
+  cVar7 = ' ';
+  lVar5 = lVar4;
+  do {
+    iVar2 = (int)lVar5;
+    if (0x1e9 < iVar2) {
+      if (bVar1) {
+        pcVar10 = local_238 + iVar2;
+        local_23c = iVar2;
+      }
+      goto LAB_180008674;
+    }
+    local_238[lVar5] = cVar7;
+    cVar7 = "view="[lVar5 - lVar4];
+    lVar5 = lVar5 + 1;
+    bVar1 = true;
+  } while (cVar7 != '\0');
+  local_23c = iVar2 + 1;
+  pcVar10 = local_238 + local_23c;
+LAB_180008674:
+  *pcVar10 = '\0';
+  shortPos = iVar8;
+  visualUntil = param_1 + 0x4b0;
+  numAppend(local_238,&local_23c,uVar12);
+  field(local_238,&local_23c,&DAT_180016a4f,(longlong)(iVar8 + 1));
+  field(local_238,&local_23c,&DAT_180016b32,(longlong)iVar3);
+  field(local_238,&local_23c," candidate_id=",(longlong)(iVar11 + 1));
+  lVar5 = (longlong)local_23c;
+  bVar1 = false;
+  cVar7 = ' ';
+  lVar4 = lVar5;
+  do {
+    iVar11 = (int)lVar4;
+    if (0x1e9 < iVar11) {
+      if (bVar1) {
+        lVar5 = (longlong)iVar11;
+        local_23c = iVar11;
+      }
+      goto LAB_180008731;
+    }
+    local_238[lVar4] = cVar7;
+    cVar7 = " count="[lVar4 + (1 - lVar5)];
+    lVar4 = lVar4 + 1;
+    bVar1 = true;
+  } while (cVar7 != '\0');
+  local_23c = iVar11 + 1;
+  lVar5 = (longlong)local_23c;
+LAB_180008731:
+  local_238[lVar5] = '\0';
+  numAppend(local_238,&local_23c,_DAT_18064b818 & 0xffffffff);
+  lVar5 = (longlong)local_23c;
+  bVar1 = false;
+  cVar7 = ' ';
+  lVar4 = lVar5;
+  do {
+    iVar11 = (int)lVar4;
+    if (0x1e9 < iVar11) {
+      if (bVar1) {
+        lVar5 = (longlong)iVar11;
+        local_23c = iVar11;
+      }
+      goto LAB_1800087b1;
+    }
+    local_238[lVar4] = cVar7;
+    cVar7 = (&DAT_1800168ea)[lVar4 - lVar5];
+    lVar4 = lVar4 + 1;
+    bVar1 = true;
+  } while (cVar7 != '\0');
+  local_23c = iVar11 + 1;
+  lVar5 = (longlong)local_23c;
+LAB_1800087b1:
+  local_238[lVar5] = '\0';
+  numAppend(local_238,&local_23c,_selected & 0xffffffff);
+  lVar5 = (longlong)local_23c;
+  bVar1 = false;
+  cVar7 = ' ';
+  lVar4 = lVar5;
+  do {
+    iVar11 = (int)lVar4;
+    if (0x1e9 < iVar11) {
+      if (bVar1) {
+        lVar5 = (longlong)iVar11;
+        local_23c = iVar11;
+      }
+      goto LAB_180008831;
+    }
+    local_238[lVar4] = cVar7;
+    cVar7 = (&DAT_1800168f0)[lVar4 - lVar5];
+    lVar4 = lVar4 + 1;
+    bVar1 = true;
+  } while (cVar7 != '\0');
+  local_23c = iVar11 + 1;
+  lVar5 = (longlong)local_23c;
+LAB_180008831:
+  local_238[lVar5] = '\0';
+  numAppend(local_238,&local_23c,DAT_18064b804);
+  field(local_238,&local_23c," offset=",DAT_18064b850);
+  uVar6 = (ulonglong)candidateCount;
+  if (candidateCount == 0) {
+    lVar4 = 0;
+  }
+  else {
+    puVar9 = &candidates;
+    iVar11 = 0;
+    do {
+      iVar3 = sameDrawRange();
+      puVar9 = puVar9 + 0x24;
+      iVar11 = iVar11 + iVar3;
+    } while (&candidates + uVar6 * 0x24 != puVar9);
+    lVar4 = (longlong)iVar11;
+  }
+  lVar13 = (longlong)local_23c;
+  bVar1 = false;
+  cVar7 = ' ';
+  lVar5 = lVar13;
+  do {
+    iVar11 = (int)lVar5;
+    if (0x1e9 < iVar11) {
+      if (bVar1) {
+        lVar13 = (longlong)iVar11;
+        local_23c = iVar11;
+      }
+      goto LAB_18000892d;
+    }
+    local_238[lVar5] = cVar7;
+    cVar7 = " passes="[lVar5 + (1 - lVar13)];
+    lVar5 = lVar5 + 1;
+    bVar1 = true;
+  } while (cVar7 != '\0');
+  local_23c = iVar11 + 1;
+  lVar13 = (longlong)local_23c;
+LAB_18000892d:
+  local_238[lVar13] = '\0';
+  numAppend(local_238,&local_23c,lVar4);
+  logLine(local_238);
+  return;
+}
+
+
+// ==== startProof @ 1800089f0
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+void startProof(longlong param_1)
+
+{
+  int iVar1;
+  char *pcVar2;
+  
+  if (visualMode == 2) {
+    cancelVisual("manual-toggle",0);
+    return;
+  }
+  if (((((allowVisual != 0) && (enableReadback != 0)) && (inRun != 0)) &&
+      ((visualMode == 0 && capturing == 0 && (selectionValid != 0)))) && (previewConfirmed != 0)) {
+    if (((genBuffers != 0) && (deleteBuffers != 0)) && ((bufferData != 0 && (bufferOK != 0)))) {
+      proofPoseChanges = 0;
+      proofGeneric = 0;
+      proofComputes = 0;
+      proofReuses = 0;
+      proofSubsets = 0;
+      visualUntil = (longlong)clothSeconds * 1000 + param_1;
+      proofCompanions = 0;
+      proofFails = 0;
+      proofHits = 0;
+      nearNoteCount = 0;
+      layerNoteCount = 0;
+      syncKind = 0;
+      cacheState = 0;
+      visualMode = 2;
+      clothMaxLevel = 0;
+      _clothMaxMove = 0;
+      _clothAir = 0;
+      clothPhase = 0;
+      clothVelocity = 0;
+      clothLevel = 0;
+      clothLastLog = 0;
+      clothWelded = 0;
+      clothPinned = 0;
+      clothIdle = 0;
+      _clothLast = param_1;
+      logNum("PROOF START speed-responsive candidate_count=",DAT_18064b818);
+      iVar1 = proofMM;
+      if (captureView != 0) {
+        iVar1 = firstProofMM;
+      }
+      logNum("PROOF SETTINGS amplitude_mm=",(longlong)iVar1);
+      logNum("PROOF SETTINGS full_speed_kph=",(longlong)fullWindKph);
+      logNum("PROOF SETTINGS outward_bias=",(longlong)outwardBias);
+      pcVar2 = "PROOF VIEW third-person (user selected)";
+      if (captureView != 0) {
+        pcVar2 = "PROOF VIEW first-person (user selected)";
+      }
+      logLine(pcVar2);
+      return;
+    }
+    logLine("PROOF REFUSED: scratch-buffer API unavailable.");
+    return;
+  }
+  logLine(
+         "PROOF REFUSED: preview must end with a match; confirm visually that it is clothing before pressing F12."
+         );
+  return;
+}
+
+
+// ==== cancelVisual @ 180007b70
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+void cancelVisual(char *param_1,int param_2)
+
+{
+  undefined4 uVar1;
+  bool bVar2;
+  int iVar3;
+  int iVar4;
+  longlong lVar5;
+  longlong lVar6;
+  char cVar7;
+  char *pcVar8;
+  undefined4 local_22c;
+  char local_228 [520];
+  
+  iVar4 = visualMode;
+  if (visualMode != 0) {
+    local_228[0] = '\0';
+    pcVar8 = "PROOF END";
+    local_22c = 0;
+    if (visualMode == 1) {
+      pcVar8 = "PREVIEW END";
+    }
+    bVar2 = false;
+    cVar7 = 'P';
+    lVar5 = 1;
+    do {
+      lVar6 = lVar5;
+      if (lVar6 == 0x1eb) {
+        pcVar8 = local_228;
+        if (bVar2) {
+          local_22c = 0x1ea;
+          pcVar8 = local_228 + 0x1ea;
+        }
+        goto LAB_180007cfd;
+      }
+      local_228[lVar6 + -1] = cVar7;
+      bVar2 = true;
+      cVar7 = pcVar8[lVar6];
+      lVar5 = lVar6 + 1;
+    } while (cVar7 != '\0');
+    local_22c = (int)lVar6;
+    pcVar8 = local_228 + local_22c;
+LAB_180007cfd:
+    lVar6 = (longlong)local_22c;
+    *pcVar8 = '\0';
+    bVar2 = false;
+    cVar7 = ' ';
+    lVar5 = lVar6;
+    do {
+      iVar3 = (int)lVar5;
+      if (0x1e9 < iVar3) {
+        if (bVar2) {
+          lVar6 = (longlong)iVar3;
+          pcVar8 = local_228 + iVar3;
+          local_22c = iVar3;
+        }
+        goto LAB_180007d78;
+      }
+      local_228[lVar5] = cVar7;
+      cVar7 = " reason="[lVar5 + (1 - lVar6)];
+      lVar5 = lVar5 + 1;
+      bVar2 = true;
+    } while (cVar7 != '\0');
+    local_22c = iVar3 + 1;
+    lVar6 = (longlong)local_22c;
+    pcVar8 = local_228 + lVar6;
+LAB_180007d78:
+    cVar7 = *param_1;
+    *pcVar8 = '\0';
+    bVar2 = false;
+    lVar5 = lVar6;
+    if (cVar7 != '\0') {
+      do {
+        iVar3 = (int)lVar5;
+        if (0x1e9 < iVar3) {
+          if (bVar2) {
+            lVar6 = (longlong)iVar3;
+            pcVar8 = local_228 + iVar3;
+            local_22c = iVar3;
+          }
+          goto LAB_180007df9;
+        }
+        local_228[lVar5] = cVar7;
+        cVar7 = param_1[(lVar5 + 1) - lVar6];
+        lVar5 = lVar5 + 1;
+        bVar2 = true;
+      } while (cVar7 != '\0');
+      local_22c = iVar3 + 1;
+      lVar6 = (longlong)local_22c;
+      pcVar8 = local_228 + lVar6;
+    }
+LAB_180007df9:
+    *pcVar8 = '\0';
+    cVar7 = ' ';
+    uVar1 = previewHits;
+    if (visualMode != 1) {
+      uVar1 = proofHits;
+    }
+    bVar2 = false;
+    lVar5 = 1 - lVar6;
+    do {
+      iVar3 = (int)lVar6;
+      if (0x1e9 < iVar3) {
+        if (bVar2) {
+          pcVar8 = local_228 + iVar3;
+          local_22c = iVar3;
+        }
+        goto LAB_180007e74;
+      }
+      local_228[lVar6] = cVar7;
+      cVar7 = " matched="[lVar6 + lVar5];
+      lVar6 = lVar6 + 1;
+      bVar2 = true;
+    } while (cVar7 != '\0');
+    local_22c = iVar3 + 1;
+    pcVar8 = local_228 + local_22c;
+LAB_180007e74:
+    *pcVar8 = '\0';
+    numAppend(local_228,&local_22c,uVar1);
+    lVar6 = (longlong)local_22c;
+    bVar2 = false;
+    cVar7 = ' ';
+    lVar5 = lVar6;
+    do {
+      iVar3 = (int)lVar5;
+      if (0x1e9 < iVar3) {
+        if (bVar2) {
+          lVar6 = (longlong)iVar3;
+          local_22c = iVar3;
+        }
+        goto LAB_180007c5a;
+      }
+      local_228[lVar5] = cVar7;
+      cVar7 = " rejected="[lVar5 + (1 - lVar6)];
+      lVar5 = lVar5 + 1;
+      bVar2 = true;
+    } while (cVar7 != '\0');
+    local_22c = iVar3 + 1;
+    lVar6 = (longlong)local_22c;
+LAB_180007c5a:
+    local_228[lVar6] = '\0';
+    numAppend(local_228,&local_22c,proofFails);
+    if (iVar4 == 2) {
+      lVar6 = (longlong)local_22c;
+      bVar2 = false;
+      cVar7 = ' ';
+      lVar5 = lVar6;
+      do {
+        iVar4 = (int)lVar5;
+        if (0x1e9 < iVar4) {
+          if (bVar2) {
+            lVar6 = (longlong)iVar4;
+            local_22c = iVar4;
+          }
+          goto LAB_180008031;
+        }
+        local_228[lVar5] = cVar7;
+        cVar7 = " unmodified_draws="[lVar5 + (1 - lVar6)];
+        lVar5 = lVar5 + 1;
+        bVar2 = true;
+      } while (cVar7 != '\0');
+      local_22c = iVar4 + 1;
+      lVar6 = (longlong)local_22c;
+LAB_180008031:
+      local_228[lVar6] = '\0';
+      numAppend(local_228,&local_22c,clothIdle);
+      field(local_228,&local_22c," max_level_x1000=",(longlong)(int)(DAT_18001a048 * clothMaxLevel))
+      ;
+      field(local_228,&local_22c," max_displacement_um=",
+            (longlong)(int)(DAT_18001b000 * _clothMaxMove));
+      lVar6 = (longlong)local_22c;
+      bVar2 = false;
+      cVar7 = ' ';
+      lVar5 = lVar6;
+      do {
+        iVar4 = (int)lVar5;
+        if (0x1e9 < iVar4) {
+          if (bVar2) {
+            lVar6 = (longlong)iVar4;
+            local_22c = iVar4;
+          }
+          goto LAB_1800080f1;
+        }
+        local_228[lVar5] = cVar7;
+        cVar7 = " companions="[lVar5 + (1 - lVar6)];
+        lVar5 = lVar5 + 1;
+        bVar2 = true;
+      } while (cVar7 != '\0');
+      local_22c = iVar4 + 1;
+      lVar6 = (longlong)local_22c;
+LAB_1800080f1:
+      local_228[lVar6] = '\0';
+      numAppend(local_228,&local_22c,proofCompanions);
+      lVar6 = (longlong)local_22c;
+      bVar2 = false;
+      cVar7 = ' ';
+      lVar5 = lVar6;
+      do {
+        iVar4 = (int)lVar5;
+        if (0x1e9 < iVar4) {
+          if (bVar2) {
+            lVar6 = (longlong)iVar4;
+            local_22c = iVar4;
+          }
+          goto LAB_180008171;
+        }
+        local_228[lVar5] = cVar7;
+        cVar7 = " subsets="[lVar5 + (1 - lVar6)];
+        lVar5 = lVar5 + 1;
+        bVar2 = true;
+      } while (cVar7 != '\0');
+      local_22c = iVar4 + 1;
+      lVar6 = (longlong)local_22c;
+LAB_180008171:
+      local_228[lVar6] = '\0';
+      numAppend(local_228,&local_22c,proofSubsets);
+      lVar6 = (longlong)local_22c;
+      bVar2 = false;
+      cVar7 = ' ';
+      lVar5 = lVar6;
+      do {
+        iVar4 = (int)lVar5;
+        if (0x1e9 < iVar4) {
+          if (bVar2) {
+            lVar6 = (longlong)iVar4;
+            local_22c = iVar4;
+          }
+          goto LAB_1800081f1;
+        }
+        local_228[lVar5] = cVar7;
+        cVar7 = " reused="[lVar5 + (1 - lVar6)];
+        lVar5 = lVar5 + 1;
+        bVar2 = true;
+      } while (cVar7 != '\0');
+      local_22c = iVar4 + 1;
+      lVar6 = (longlong)local_22c;
+LAB_1800081f1:
+      local_228[lVar6] = '\0';
+      numAppend(local_228,&local_22c,proofReuses);
+      lVar6 = (longlong)local_22c;
+      bVar2 = false;
+      cVar7 = ' ';
+      lVar5 = lVar6;
+      do {
+        iVar4 = (int)lVar5;
+        if (0x1e9 < iVar4) {
+          if (bVar2) {
+            lVar6 = (longlong)iVar4;
+            local_22c = iVar4;
+          }
+          goto LAB_180008271;
+        }
+        local_228[lVar5] = cVar7;
+        cVar7 = " solves="[lVar5 + (1 - lVar6)];
+        lVar5 = lVar5 + 1;
+        bVar2 = true;
+      } while (cVar7 != '\0');
+      local_22c = iVar4 + 1;
+      lVar6 = (longlong)local_22c;
+LAB_180008271:
+      local_228[lVar6] = '\0';
+      numAppend(local_228,&local_22c,proofComputes);
+      lVar6 = (longlong)local_22c;
+      bVar2 = false;
+      cVar7 = ' ';
+      lVar5 = lVar6;
+      do {
+        iVar4 = (int)lVar5;
+        if (0x1e9 < iVar4) {
+          if (bVar2) {
+            lVar6 = (longlong)iVar4;
+            local_22c = iVar4;
+          }
+          goto LAB_1800082f1;
+        }
+        local_228[lVar5] = cVar7;
+        cVar7 = " generic="[lVar5 + (1 - lVar6)];
+        lVar5 = lVar5 + 1;
+        bVar2 = true;
+      } while (cVar7 != '\0');
+      local_22c = iVar4 + 1;
+      lVar6 = (longlong)local_22c;
+LAB_1800082f1:
+      local_228[lVar6] = '\0';
+      numAppend(local_228,&local_22c,proofGeneric);
+      lVar6 = (longlong)local_22c;
+      bVar2 = false;
+      cVar7 = ' ';
+      lVar5 = lVar6;
+      do {
+        iVar4 = (int)lVar5;
+        if (0x1e9 < iVar4) {
+          if (bVar2) {
+            lVar6 = (longlong)iVar4;
+            local_22c = iVar4;
+          }
+          goto LAB_18000836d;
+        }
+        local_228[lVar5] = cVar7;
+        cVar7 = " pose_changes="[lVar5 + (1 - lVar6)];
+        lVar5 = lVar5 + 1;
+        bVar2 = true;
+      } while (cVar7 != '\0');
+      local_22c = iVar4 + 1;
+      lVar6 = (longlong)local_22c;
+LAB_18000836d:
+      local_228[lVar6] = '\0';
+      numAppend(local_228,&local_22c,proofPoseChanges);
+    }
+    else if ((iVar4 == 1) && (previewColorHits != 0)) {
+      if (param_2 != 0) {
+        logLine(local_228);
+        shortPos = 0xffffffff;
+        cacheState = 0;
+        syncKind = 0;
+        visualUntil = 0;
+        previewConfirmed = 0;
+        visualMode = 0;
+        selectionValid = 0;
+        shortCount = 0;
+        return;
+      }
+      previewConfirmed = 1;
+      logLine(local_228);
+      cacheState = 0;
+      syncKind = 0;
+      visualUntil = 0;
+      visualMode = 0;
+      return;
+    }
+    logLine(local_228);
+  }
+  if (param_2 != 0) {
+    shortCount = 0;
+    selectionValid = 0;
+    previewConfirmed = 0;
+    shortPos = 0xffffffff;
+    visualMode = 0;
+    visualUntil = 0;
+    syncKind = 0;
+    cacheState = 0;
+    return;
+  }
+  cacheState = 0;
+  syncKind = 0;
+  visualUntil = 0;
+  visualMode = 0;
+  return;
+}
+
+
+// ==== matchesSelected @ 180002440
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+undefined8 matchesSelected(longlong *param_1)
+
+{
+  undefined8 uVar1;
+  
+  if ((((((int)param_1[2] == 0) && (*param_1 == _selected)) && ((int)param_1[1] == DAT_18064b808))
+      && ((*(int *)((longlong)param_1 + 0x24) == DAT_18064b824 &&
+          (*(int *)((longlong)param_1 + 0x34) == DAT_18064b834)))) &&
+     ((*(int *)((longlong)param_1 + 0x2c) == DAT_18064b82c &&
+      (((int)param_1[6] == DAT_18064b830 && (param_1[9] == DAT_18064b848)))))) {
+    uVar1 = containedRange_constprop_0
+                      ((int)param_1[3],*(undefined4 *)((longlong)param_1 + 0x1c),(int)param_1[4],
+                       param_1[10],param_1[8]);
+    return uVar1;
+  }
+  return 0;
+}
+
+
+(exit 0)

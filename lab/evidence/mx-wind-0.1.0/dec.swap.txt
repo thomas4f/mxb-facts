@@ -1,0 +1,154 @@
+$ for f in addHook swapSlot Shutdown; do awk -v n="$f" '/^\/\/ ==== /{p=($3==n)} p' $W/dec.c; done
+// ==== addHook @ 180004620
+
+int addHook(longlong *param_1,longlong param_2,longlong param_3)
+
+{
+  int iVar1;
+  int iVar2;
+  undefined8 *puVar3;
+  longlong lVar4;
+  
+  if ((((param_2 != 0) && (param_3 != 0)) && (hookCount < 0x40)) &&
+     ((iVar1 = peDataSlot(), iVar1 != 0 && (*param_1 == param_2)))) {
+    if (0 < hookCount) {
+      iVar2 = 0;
+      puVar3 = &hooks;
+      do {
+        if ((longlong *)*puVar3 == param_1) {
+          if ((&DAT_1806f4b48)[(longlong)iVar2 * 3] != param_2) {
+            return 0;
+          }
+          if ((&DAT_1806f4b50)[(longlong)iVar2 * 3] != param_3) {
+            return 0;
+          }
+          iVar2 = swapSlot(param_1,param_2,param_3);
+          if (iVar2 == 0) {
+            return 0;
+          }
+          logLine("Reinstalled owned slot restored to original GL address");
+          return iVar1;
+        }
+        iVar2 = iVar2 + 1;
+        puVar3 = puVar3 + 3;
+      } while (hookCount != iVar2);
+    }
+    iVar2 = swapSlot(param_1,param_2,param_3);
+    if (iVar2 != 0) {
+      lVar4 = (longlong)hookCount;
+      (&hooks)[lVar4 * 3] = param_1;
+      (&DAT_1806f4b48)[lVar4 * 3] = param_2;
+      (&DAT_1806f4b50)[lVar4 * 3] = param_3;
+      hookCount = hookCount + 1;
+      return iVar1;
+    }
+  }
+  return 0;
+}
+
+
+// ==== swapSlot @ 180004510
+
+bool swapSlot(longlong *param_1,longlong param_2,longlong param_3)
+
+{
+  int iVar1;
+  BOOL BVar2;
+  SIZE_T SVar3;
+  DWORD flNewProtect;
+  bool bVar4;
+  DWORD local_50 [2];
+  _MEMORY_BASIC_INFORMATION local_48;
+  
+  local_50[0] = 0;
+  local_50[1] = 0;
+  iVar1 = peDataSlot();
+  if (((iVar1 != 0) && (SVar3 = VirtualQuery(param_1,&local_48,0x30), SVar3 != 0)) &&
+     ((CONCAT44(local_48.Protect,local_48.State) & 0x100ffffffff) == 0x1000)) {
+    if ((((local_48.Protect & 0xff) - 0x20 & 0xffffffdf) == 0) ||
+       ((local_48.Protect & 0xff) == 0x80)) {
+      flNewProtect = 0x40;
+    }
+    else {
+      if ((((local_48.Protect & 0xff) - 2 & 0xfffffffd) != 0) && ((local_48.Protect & 0xff) != 8)) {
+        return false;
+      }
+      flNewProtect = 4;
+    }
+    BVar2 = VirtualProtect(param_1,8,flNewProtect,local_50);
+    if (BVar2 != 0) {
+      LOCK();
+      bVar4 = param_2 == *param_1;
+      if (bVar4) {
+        *param_1 = param_3;
+      }
+      UNLOCK();
+      BVar2 = VirtualProtect(param_1,8,local_50[0],local_50 + 1);
+      if (BVar2 == 0) {
+        logLine("WARNING: dispatch page protection restoration refused.");
+        return bVar4;
+      }
+      return bVar4;
+    }
+    logLine("Dispatch pointer protection change refused.");
+  }
+  return false;
+}
+
+
+// ==== Shutdown @ 180012080
+
+void Shutdown(void)
+
+{
+  int iVar1;
+  longlong lVar2;
+  HGLRC pHVar3;
+  uint uVar4;
+  undefined8 *puVar5;
+  undefined8 *puVar6;
+  int iVar7;
+  
+                    /* 0x12080  11  Shutdown */
+  running = 0;
+  if (capturing != 0) {
+    captureFinish_part_0("shutdown");
+  }
+  cancelVisual("shutdown",1);
+  if (scratchVbo != 0) {
+    pHVar3 = wglGetCurrentContext();
+    if ((scratchContext == pHVar3) && (deleteBuffers != (code *)0x0)) {
+      (*deleteBuffers)(1,&scratchVbo);
+      scratchVbo = 0;
+    }
+  }
+  if (hookCount < 1) {
+    lVar2 = 0;
+  }
+  else {
+    lVar2 = (longlong)hookCount;
+    uVar4 = hookCount - 1;
+    iVar7 = 0;
+    puVar5 = &hooks + lVar2 * 3;
+    do {
+      puVar6 = puVar5 + -3;
+      iVar1 = swapSlot(puVar5[-3],puVar5[-1],puVar5[-2]);
+      iVar7 = iVar7 + iVar1;
+      puVar5 = puVar6;
+    } while (puVar6 != (undefined8 *)(&renderLock + (lVar2 - (ulonglong)uVar4) * 6));
+    lVar2 = (longlong)iVar7;
+  }
+  logNum("Shutdown: hook slots restored=",lVar2);
+  logNum("Shutdown: registered slots=",(longlong)hookCount);
+  logNum("Draw calls total=",drawTotal);
+  logNum("Draw callbacks total=",frameTotal);
+  hookCount = 0;
+  if ((longlong)logFile - 1U < 0xfffffffffffffffe) {
+    CloseHandle(logFile);
+  }
+  logFile = (HANDLE)0x0;
+  return;
+}
+
+
+(exit 0)

@@ -1,0 +1,554 @@
+tool: MX Wind
+version: 0.1.0
+asked: v10
+summary: >-
+  A closed-source MX Bikes plugin that makes your rider's clothing flutter with the bike's speed, or with a wind you
+  set. It routes the game's OpenGL draw and frame calls through itself, by swapping pointers in the game only where they
+  hold the address it expects, and once you pick the clothing and arm it, draws it from a moved copy for 30 seconds at a
+  time. It makes no internet connection.
+header:
+  What it is: >-
+    A plugin for MX Bikes, `plugins\MXWind64.dlo`, with its settings file `MXWind.ini` and its menu pictures, and a
+    script, `Install MX Wind.cmd`, that asks, then copies them into the game's `plugins` folder. On track it looks
+    through what the game draws for meshes that could be clothing. F6 opens its menu: Preview Next hides one of them
+    briefly so you can tell which it is, and Arm Wind makes it flutter with the airflow.
+  In one line: >-
+    Plugin that makes your rider's clothing flutter with speed or a wind you set
+  Category: Gameplay and visuals
+  Author: >-
+    jcm.jay14 (the name on its mxb-mods.com page); its README says MXB New Wave
+  Game: MX Bikes
+  mxb-mods.com: '[MX Wind](https://mxb-mods.com/mx-wind/), published 22 Dec 2026'
+  Homepage: None found
+  GitHub: None found
+  Version analysed: >-
+    0.1.0: `1797976113-mx-wind-0.1.0.zip`, the file its mxb-mods.com page offers, downloaded on 23 Dec 2026; its README,
+    installer and log name it 0.1 ("Customer Preview").
+  Source commit: None. No source is public.
+  Analysed on: 23 Dec 2026
+  Tested in: 'MX Bikes beta21g (demo), installer SHA-256 `757d0c5ebfcbfe0d1a82784df93d93760d86a7f5ab6181662e698a81b20c4972`'
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-6`, low effort, from the published prompt
+    (prompts/analyse-tool.md), in a Claude Code cloud session rather than the "Analyse a tool" workflow. No licence for
+    the tool was found (none in the zip, its files or its page), so nothing forbids the analysis; closed source, so the
+    release files were examined. The plugin is native 64-bit code that keeps its function names: its headers, imports
+    and text were listed (`objdump -p`, `strings`), and it was decompiled with Ghidra 11.4.2
+    (`lab/evidence/DecompileAll.java`); the functions behind its hooks, files, keys, menu and plugin calls were read
+    step by step. The installer is a plain-text script, read in full, not run. Every command is in
+    `lab/evidence/mx-wind-0.1.0/run.sh`. Under Wine 11.23 in a bubblewrap sandbox with no network (`lab/sandbox.sh`),
+    with Mesa's software OpenGL, not Windows on a real GPU: the bare MX Bikes demo (beta21g) as baseline, a ride with
+    the plugin as installed, and a second with its custom wind at 100 km/h and the demo clothing's size as its hint,
+    pressing its keys to capture, preview and arm (`lab/real-game/`). VirusTotal: hash lookups by the
+    "VirusTotal lookup" workflow on 23 Dec 2026 (P1).
+files:
+  - name: 1797976113-mx-wind-0.1.0.zip
+    sha256: 36c66cfe80ab0a1a95f139a1903388cca596f105fd6e56d75fd18137d811233b
+    note: The release download, the file its mxb-mods.com page offers, holding the folder `MX Wind 0.1 Customer`.
+  - name: MX Wind 0.1 Customer/plugins/MXWind64.dlo
+    inside: 1797976113-mx-wind-0.1.0.zip
+    sha256: c8226f9b050d470b99d4d4e1951b0f75d43fda5d90a0a29dcd214d10a2ce4a74
+    note: The plugin the game loads (64-bit native DLL, not code-signed).
+  - name: MX Wind 0.1 Customer/plugins/MXWind.ini
+    inside: 1797976113-mx-wind-0.1.0.zip
+    sha256: 3251b84f0a0b3cb2caf43feaefd76659b5ebaf76ba24573d34decf4c92e86b52
+    note: Its settings, as installed (`AutoCapture=1`, `TestSeconds=30`, `Mode=2`).
+  - name: MX Wind 0.1 Customer/Install MX Wind.cmd
+    inside: 1797976113-mx-wind-0.1.0.zip
+    sha256: 539019b5840a6682147bfd5687d47815a77437c8ba9ff93d704ee80debd8a25d
+    note: The installer, a Windows batch script (`lab/evidence/mx-wind-0.1.0/installer.txt`).
+files_note: >-
+  The zip also holds `README.txt`, `TUTORIAL.txt`, `CHANGELOG.txt`, `Menu Preview.png` and the 26 menu pictures in
+  `plugins/MXWind_data`. Every file and its SHA-256 is in `lab/evidence/mx-wind-0.1.0/files.txt`.
+key:
+  K1: >-
+    No malware found; its decompiled code was read where it hooks, writes and reads keys. VirusTotal has no
+    record of its files (P1).
+  K2: >-
+    No. It has no updater and makes no internet connection.
+  K3: >-
+    No. It writes only its own files; its installer asks first and backs up an earlier MX Wind it replaces.
+  K4: >-
+    No. It sends nothing.
+  K5: >-
+    Yes. It points the game's OpenGL draw and frame calls at its own functions, only where a pointer holds the address
+    it expects. What you see changes only when you preview or arm it, also on a server; nothing it changes reaches
+    physics or what the game sends.
+  K6: >-
+    No. It reads the shape of what the game draws to find the clothing, and saves or shares none of it.
+  K7: >-
+    No. Only the compiled plugin is published, with no licence.
+  K8: >-
+    Yes, as far as checked. Its README lists a checksum file that isn't in the zip.
+  K9: >-
+    No. Not code-signed, and there is no public source to trace it to.
+  K10: >-
+    No. It makes no internet connection.
+areas:
+  Your PC and files: >-
+    Its installer asks, then copies the plugin, its settings and its menu pictures into the game's `plugins` folder; the
+    plugin writes a log at each game start; no uninstaller; not code-signed.
+  Your data: >-
+    Makes no connection and reads no other program's data.
+  Your game: >-
+    A plugin that swaps OpenGL pointers in the game, each checked first; it moves the clothing only after you preview
+    and arm it, on your screen only, and does so on servers too.
+  Creators' content: >-
+    Reads the shape of what the game draws, rider gear included, to find the clothing; saves or shares none of it.
+  Transparency: >-
+    Closed source with no licence and no public history.
+  Money: >-
+    Free; no shop or donation link.
+sections:
+  - title: Your PC and files
+    blocks: []
+  - title: Your data
+    blocks: []
+  - title: Your game
+    blocks: []
+  - title: Creators' content
+    blocks: []
+  - title: Transparency
+    blocks:
+      - text: >-
+          Also found: the README lists `SHA256SUMS.txt` ("Runtime file checksums") among the package's files; the zip
+          doesn't hold it (`lab/evidence/mx-wind-0.1.0/docs.txt`, `lab/evidence/mx-wind-0.1.0/files.txt`).
+        mark: note
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: >-
+              "It adds airflow-responsive motion to rider gear without changing bike physics, controls, rider handling
+              or original game assets." (README)
+            Verdict: Matches
+            answers: [G2, G3]
+            Evidence: >-
+              It reads the bike's telemetry only and moves the clothing in a copy in a buffer of its own that the armed
+              draw reads (`lab/evidence/mx-wind-0.1.0/dec.plugin-api.txt`, `lab/evidence/mx-wind-0.1.0/dec.cloth.txt`);
+              its only files are its own (`lab/evidence/mx-wind-0.1.0/callers.txt`).
+          - Claim: >-
+              "It does not start deforming gear automatically." (TUTORIAL)
+            Verdict: Matches
+            answers: [G3]
+            Evidence: >-
+              Only Arm Wind or Ctrl+Shift+F12 starts it, and only after a preview has matched
+              (`lab/evidence/mx-wind-0.1.0/dec.proof.txt`, `lab/evidence/mx-wind-0.1.0/dec.menu.txt`); in the first
+              ride, where no preview matched, it refused to arm (`lab/results/mx-wind-0.1.0/ride/MXWind_0.1.log`).
+          - Claim: >-
+              "MX Wind emulates cloth physics that react to acceleration and wind." (its mxb-mods.com page)
+            Verdict: Partly
+            Evidence: >-
+              The flutter follows the bike's speed through the air, and the wind you set. The bike's acceleration is
+              only written to the log (`lab/evidence/mx-wind-0.1.0/dec.plugin-api.txt`, sampleBike).
+          - Claim: >-
+              "The menu does not block game controls." (TUTORIAL)
+            Verdict: Matches
+            Evidence: >-
+              `lab/evidence/mx-wind-0.1.0/imports-absent.txt`, `lab/evidence/mx-wind-0.1.0/dec.plugin-api.txt`.
+          - Claim: >-
+              "The installer preserves an existing MXWind.ini." (README)
+            Verdict: Matches
+            Evidence: >-
+              `lab/evidence/mx-wind-0.1.0/installer.txt`.
+          - Claim: >-
+              "SHA256SUMS.txt: Runtime file checksums (optional verification)" (README, package contents)
+            Verdict: Doesn't match
+            Evidence: >-
+              The zip holds no such file (`lab/evidence/mx-wind-0.1.0/files.txt`).
+          - Claim: >-
+              "passed 38 synthetic Win32/OpenGL scenarios" (CHANGELOG)
+            Verdict: Not checked
+            Evidence: >-
+              The tests aren't published.
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              In both rides the bike lay on its side after a fall. As installed the wind follows the bike's speed, so
+              the second ride used its custom wind of 100 km/h: its log shows the demo rider's clothing drawn up to 14
+              mm moved, but the still pictures don't show it clearly. The speed-driven flutter, first person, the Rider+
+              model its page names and gear mods weren't tried.
+            questions: [G11, C5]
+          - text: >-
+              Under Wine it swapped four pointers in the import table; the two fixed slots are only tried on another
+              game build (the demo's time stamp differs) and its search by name validated none. That comes from its
+              code.
+            questions: [G2]
+          - text: >-
+              The demo has no online play, so what it does on a server comes from its code: it doesn't read the session
+              type, and its hooks are made at start-up.
+            questions: [G3]
+          - text: >-
+              The runs ended by stopping the game from outside, so Shutdown putting the pointers back comes from its
+              code.
+            questions: [G2]
+          - text: >-
+              The installer script was read, not run. What it copies, backs up and asks comes from the script.
+            questions: [P4, P7, P8]
+          - text: >-
+              It ran under Wine 11.23 with software OpenGL (Mesa llvmpipe), offline, not Windows on a real GPU: there
+              the game's OpenGL calls go to Wine's `opengl32.dll`, and on Windows to the graphics driver's, which can
+              change which pointers it finds and swaps.
+            questions: [G2]
+answers:
+  P1:
+    verdict: 'No'
+    mark: note
+    text: >-
+      No engine flags a file, as none is on VirusTotal: not `1797976113-mx-wind-0.1.0.zip`, nor `MXWind64.dlo`, `MXWind.ini`
+      and `Install MX Wind.cmd` inside it. Hash lookups on 23 Dec 2026.
+    evidence: >-
+      [1797976113-mx-wind-0.1.0.zip](https://www.virustotal.com/gui/file/36c66cfe80ab0a1a95f139a1903388cca596f105fd6e56d75fd18137d811233b),
+      [MXWind64.dlo](https://www.virustotal.com/gui/file/c8226f9b050d470b99d4d4e1951b0f75d43fda5d90a0a29dcd214d10a2ce4a74),
+      [MXWind.ini](https://www.virustotal.com/gui/file/3251b84f0a0b3cb2caf43feaefd76659b5ebaf76ba24573d34decf4c92e86b52),
+      [Install MX
+      Wind.cmd](https://www.virustotal.com/gui/file/539019b5840a6682147bfd5687d47815a77437c8ba9ff93d704ee80debd8a25d).
+  P2:
+    verdict: 'No'
+    mark: good
+    text: It has no updater and no network code.
+    evidence: '`lab/evidence/mx-wind-0.1.0/MXWind64.dlo.iat.txt`, `lab/evidence/mx-wind-0.1.0/imports-absent.txt`.'
+  P3:
+    verdict: Doesn't apply
+    text: There is no updater (P2).
+    evidence: '`lab/evidence/mx-wind-0.1.0/imports-absent.txt`.'
+  P4:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The installer writes only MX Wind's own files in `plugins`: `MXWind64.dlo`, the 26 menu pictures in `MXWind_data`
+      and, when none is there yet, `MXWind.ini`. A different `MXWind64.dlo` already there is replaced only after it asks
+      and copies it to a backup it names. The plugin writes only its log, and six values in `MXWind.ini` when you pick
+      Save Settings.
+    evidence: >-
+      `lab/evidence/mx-wind-0.1.0/installer.txt`, `lab/evidence/mx-wind-0.1.0/callers.txt`,
+      `lab/evidence/mx-wind-0.1.0/dec.menu.txt`
+  P5:
+    verdict: 'No'
+    mark: concern
+    text: The plugin isn't code-signed, and there is no public source to trace it to.
+    evidence: 'Empty Security Directory (`lab/evidence/mx-wind-0.1.0/signature.txt`).'
+  P6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The plugin imports no registry or Windows-settings function, and the installer uses none.
+    evidence: >-
+      `lab/evidence/mx-wind-0.1.0/imports-absent.txt`, `lab/evidence/mx-wind-0.1.0/installer.txt`
+  P7:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      In `plugins` the plugin writes `MXWind_0.1.log`, started anew each time the game starts (in the temporary folder
+      if it can't write there). When the installer replaces a different `MXWind64.dlo`, it keeps the old one beside
+      `mxbikes.exe` as `MXWind64-before-0.1-<random numbers>.bak`. Nothing else is added.
+    evidence: >-
+      `lab/evidence/mx-wind-0.1.0/installer.txt`, `lab/evidence/mx-wind-0.1.0/dec.startup.txt`,
+      `lab/evidence/mx-wind-0.1.0/strings-files.txt`; of its own files the ride added only the log
+      (`lab/results/mx-wind-0.1.0/ride/files.diff` against `lab/results/mx-wind-0.1.0/baseline/files.diff`).
+  P8:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      There is no uninstaller: the README says to remove `MXWind64.dlo`, `MXWind_data` and, if you like, `MXWind.ini`.
+      Its log and any backup stay unless you delete them; they are its own files, and nothing in Windows is changed.
+    evidence: >-
+      `lab/evidence/mx-wind-0.1.0/docs.txt`, `lab/evidence/mx-wind-0.1.0/installer.txt`
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. The plugin keeps its function names, and its decompiled code does what its README describes:
+      find the clothing among what the game draws, draw it moved, show its menu, write its log. It has no network code,
+      starts no program and opens no other process; its only memory writes outside itself are the pointer swaps (G2),
+      which Shutdown puts back.
+    evidence: >-
+      `lab/evidence/mx-wind-0.1.0/symbols.txt`, `lab/evidence/mx-wind-0.1.0/MXWind64.dlo.iat.txt`,
+      `lab/evidence/mx-wind-0.1.0/callers.txt`, `lab/evidence/mx-wind-0.1.0/imports-absent.txt`,
+      `lab/evidence/mx-wind-0.1.0/dec.swap.txt`
+  P10:
+    verdict: 'No'
+    mark: good
+    text: Nothing asks for administrator rights; the installer is a script that runs with your own, and nothing installs a service or driver.
+    evidence: '`lab/evidence/mx-wind-0.1.0/privileges.txt`, `lab/evidence/mx-wind-0.1.0/installer.txt`.'
+  P11:
+    verdict: Doesn't apply
+    text: It downloads nothing.
+    evidence: '`lab/evidence/mx-wind-0.1.0/imports-absent.txt`.'
+  D1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It makes no internet connection: the plugin imports no network function and can load no other library. In the ride,
+      the only connection attempts were the demo's own DNS lookups, the same as in the bare demo.
+    evidence: '`lab/evidence/mx-wind-0.1.0/imports-absent.txt`, `lab/evidence/mx-wind-0.1.0/MXWind64.dlo.iat.txt`; `lab/results/mx-wind-0.1.0/ride/network.txt`, `lab/results/mx-wind-0.1.0/baseline/network.txt`.'
+  D2:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sent.
+    evidence: '`lab/evidence/mx-wind-0.1.0/imports-absent.txt`.'
+  D3:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sent.
+    evidence: '`lab/evidence/mx-wind-0.1.0/imports-absent.txt`.'
+  D4:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sent; it reads only your own bike's telemetry.
+    evidence: '`lab/evidence/mx-wind-0.1.0/imports-absent.txt`, `lab/evidence/mx-wind-0.1.0/dec.plugin-api.txt`.'
+  D5:
+    verdict: 'No'
+    mark: good
+    text: It opens no port.
+    evidence: '`lab/evidence/mx-wind-0.1.0/imports-absent.txt`.'
+  D6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The plugin reads only the game and its own settings. The installer only checks whether `mxbikes.exe` is in Steam's
+      two standard folders or the folder you give it, and whether the game is running.
+    evidence: >-
+      `lab/evidence/mx-wind-0.1.0/callers.txt`, `lab/evidence/mx-wind-0.1.0/installer.txt`
+  D7:
+    verdict: 'No'
+    mark: good
+    text: It publishes nothing.
+    evidence: '`lab/evidence/mx-wind-0.1.0/imports-absent.txt`.'
+  D8:
+    verdict: 'Yes'
+    mark: good
+    text: It makes no connection, so there is nothing to switch off.
+    evidence: '`lab/evidence/mx-wind-0.1.0/imports-absent.txt`.'
+  D9:
+    verdict: 'No'
+    mark: good
+    text: No account.
+    evidence: '`lab/evidence/mx-wind-0.1.0/imports-absent.txt`.'
+  D10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It shares nothing with other programs: no shared memory, no port and no file for others to read or write, besides
+      its log.
+    evidence: >-
+      `lab/evidence/mx-wind-0.1.0/imports-absent.txt`, `lab/evidence/mx-wind-0.1.0/callers.txt`
+  D11:
+    verdict: 'No'
+    mark: good
+    text: It shows no web page at all.
+    evidence: '`lab/evidence/mx-wind-0.1.0/imports-absent.txt`.'
+  G1:
+    verdict: 'No'
+    mark: good
+    text: It doesn't open or write into the game's process from outside; the game loads it.
+    evidence: '`lab/evidence/mx-wind-0.1.0/imports-absent.txt`.'
+  G2:
+    verdict: 'Partly'
+    mark: concern
+    text: >-
+      At start-up, when the game's OpenGL context appears or changes, at each new run and capture, it looks in
+      `mxbikes.exe` only: its import table for `opengl32.dll`, `gdi32.dll` and `gdi32full.dll`, and its readable
+      sections without code, for pointers to `glDrawElements`, the three `glDrawRangeElements` calls, `SwapBuffers`,
+      `wglSwapBuffers` and `wglSwapLayerBuffers`, and points them at its own functions. It swaps a slot only when it
+      holds exactly the address the system's OpenGL gives for that function (`probeSlot`), and leaves one that points
+      into another plugin (`externalProc`); on the one game build it knows (by the time stamp and size of `mxbikes.exe`)
+      it also tries two fixed slots, and it can take slots found next to code that names a draw function only when they
+      hold an address inside the system's OpenGL or a known graphics driver (`hookNamed`, `driverAddress`). Each write
+      is a compare-and-swap that changes the slot only if it still holds that value (`swapSlot`), and Shutdown puts back
+      every slot it still owns. Every draw is passed on, except the one mesh a preview hides for 1.2 seconds; armed, the
+      clothing is drawn from a moved copy in a buffer of its own, and the game's buffer is pointed back after it.
+    evidence: >-
+      `lab/evidence/mx-wind-0.1.0/dec.hooks.txt` (install, scanGame, probeSlot, hookNamed, driverAddress, externalProc),
+      `lab/evidence/mx-wind-0.1.0/dec.swap.txt` (addHook, swapSlot, Shutdown), `lab/evidence/mx-wind-0.1.0/swap-asm.txt`
+      (`lock cmpxchg`), `lab/evidence/mx-wind-0.1.0/callers.txt` (VirtualProtect only in swapSlot),
+      `lab/evidence/mx-wind-0.1.0/hooked-draw.txt`, `lab/evidence/mx-wind-0.1.0/observe-modes.txt`,
+      `lab/evidence/mx-wind-0.1.0/dec.cloth.txt`; in the ride its log lists the four slots it swapped (`SwapBuffers`,
+      `glDrawElements`, `glDrawRangeElementsEXT`, `glDrawRangeElementsBaseVertex`) and none found by name
+      (`lab/results/mx-wind-0.1.0/ride/MXWind_0.1.log`).
+  G3:
+    verdict: 'Yes, on request'
+    mark: concern
+    text: >-
+      Nothing in it tells offline from online, and its hooks are in place on a server too, but until you preview or arm
+      it every draw goes through unchanged. Preview Next hides one mesh for 1.2 seconds, and Arm Wind moves the clothing
+      for 30 seconds as installed (5 to 45), on your screen only: it reads the bike's speed, and no write into physics,
+      timing or what the game sends was found. Not seen online (see Limits).
+    evidence: >-
+      `lab/evidence/mx-wind-0.1.0/dec.proof.txt`, `lab/evidence/mx-wind-0.1.0/observe-modes.txt`,
+      `lab/evidence/mx-wind-0.1.0/dec.plugin-api.txt`, `lab/evidence/mx-wind-0.1.0/dec.startup.txt`,
+      `lab/evidence/mx-wind-0.1.0/strings-online.txt`
+  G4:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      To find the pointers it swaps, it reads `mxbikes.exe`'s headers, import table and sections, and the names and code
+      that load them (G2). As installed, 3 seconds into each run it captures for 6 seconds: it notes what the game draws
+      and reads back the vertices and indices of some meshes from the game's OpenGL buffers, to find the clothing. The
+      bike's motion comes from the plugin interface's telemetry.
+    evidence: >-
+      `lab/evidence/mx-wind-0.1.0/dec.hooks.txt`, `lab/evidence/mx-wind-0.1.0/dec.tick.txt`,
+      `lab/evidence/mx-wind-0.1.0/dec.cloth.txt`, `lab/evidence/mx-wind-0.1.0/dec.plugin-api.txt`; the ride's capture
+      read back 45 times (`lab/results/mx-wind-0.1.0/ride/MXWind_0.1.log`).
+  G5:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It doesn't touch the game's input and sends no keys. Its F6 menu takes keys and the mouse without holding them
+      back, so the game gets them too.
+    evidence: >-
+      `lab/evidence/mx-wind-0.1.0/imports-absent.txt`, `lab/evidence/mx-wind-0.1.0/dec.plugin-api.txt`,
+      `lab/evidence/mx-wind-0.1.0/menu-keys.txt`
+  G6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It changes no other plugin's files or memory: it looks only in `mxbikes.exe`, and leaves a slot that another
+      plugin has already pointed at itself. It only logs whether Graphics Overhaul (`overhaul64.dlo`) and MX Flex
+      (`MXFlex64.dlo`) are loaded.
+    evidence: >-
+      `lab/evidence/mx-wind-0.1.0/dec.hooks.txt`, `lab/evidence/mx-wind-0.1.0/dec.startup.txt`
+  G7:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Its Ctrl+Shift keys (F8 to F12) are read only while the window in front belongs to the game. Its nine menu keys
+      (F6, Esc, the arrows, Enter, Tab and the left mouse button) are read with GetAsyncKeyState on each frame, but it
+      acts on them only while the game's window is in front.
+    evidence: >-
+      `lab/evidence/mx-wind-0.1.0/dec.tick.txt`, `lab/evidence/mx-wind-0.1.0/dec.plugin-api.txt`,
+      `lab/evidence/mx-wind-0.1.0/menu-keys.txt`, `lab/evidence/mx-wind-0.1.0/callers.txt`
+  G8:
+    verdict: 'No'
+    mark: good
+    text: It sets no crash handler.
+    evidence: '`lab/evidence/mx-wind-0.1.0/imports-absent.txt`.'
+  G9:
+    verdict: 'No'
+    mark: good
+    text: Nothing is added to Windows start-up.
+    evidence: '`lab/evidence/mx-wind-0.1.0/imports-absent.txt`, `lab/evidence/mx-wind-0.1.0/installer.txt`.'
+  G10:
+    verdict: 'No'
+    mark: good
+    text: Nothing runs beside the game; the installer script is used once to copy it.
+    evidence: '`lab/evidence/mx-wind-0.1.0/imports-absent.txt`, `lab/evidence/mx-wind-0.1.0/installer.txt`.'
+  G11:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      `MXWind64.dlo` is a game plugin, loaded by the game from `plugins`. In the rides the game loaded it; it captured
+      what the game drew, showed its F6 menu and wrote its log, and in the second its preview matched the clothing and
+      Arm Wind drew it moved for 30 seconds.
+    evidence: >-
+      `lab/evidence/mx-wind-0.1.0/MXWind64.dlo.objdump-p.txt`; `lab/results/mx-wind-0.1.0/ride/loaded.txt`,
+      `lab/results/mx-wind-0.1.0/ride/shot_key-F6.png`, `lab/results/mx-wind-0.1.0/wind-on/shot_key-F6.png`,
+      `lab/results/mx-wind-0.1.0/wind-on/MXWind_0.1.log` ("PROOF END reason=elapsed matched=178").
+  G12:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No integrity, version, licence or anti-cheat check of the game is got around; it reads the game's build stamp only to
+      decide whether to try its two fixed slots.
+    evidence: '`lab/evidence/mx-wind-0.1.0/dec.hooks.txt`, `lab/evidence/mx-wind-0.1.0/imports-absent.txt`.'
+  C1:
+    verdict: 'No'
+    mark: good
+    text: It decrypts nothing; it never opens mod files.
+    evidence: '`lab/evidence/mx-wind-0.1.0/callers.txt`, `lab/evidence/mx-wind-0.1.0/strings-files.txt`.'
+  C2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It saves no model or texture. The vertices it reads stay in memory; its log holds only each mesh's counts, sizes
+      and identifiers.
+    evidence: >-
+      `lab/evidence/mx-wind-0.1.0/strings-files.txt`, `lab/evidence/mx-wind-0.1.0/callers.txt`,
+      `lab/evidence/mx-wind-0.1.0/dec.cloth.txt`, `lab/results/mx-wind-0.1.0/wind-on/MXWind_0.1.log`.
+  C3:
+    verdict: 'No'
+    mark: good
+    text: It shares nothing.
+    evidence: '`lab/evidence/mx-wind-0.1.0/imports-absent.txt`.'
+  C4:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      It ships no third-party code: the plugin imports no C runtime, and no library's name was found in it. Its 27
+      pictures, the menu's and a preview of it, name no maker, and nothing in the zip credits anyone else.
+    evidence: >-
+      `lab/evidence/mx-wind-0.1.0/strings-thirdparty.txt`, `lab/evidence/mx-wind-0.1.0/MXWind64.dlo.iat.txt`,
+      `lab/evidence/mx-wind-0.1.0/assets.txt`, `lab/evidence/mx-wind-0.1.0/docs.txt`
+  C5:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      To find and move the clothing, it reads back the vertices and indices of meshes the game draws, the rider's gear
+      included, from the game's OpenGL buffers. Gear and bikes can be other creators' mods. It opens no mod file.
+    evidence: >-
+      `lab/evidence/mx-wind-0.1.0/dec.cloth.txt`, `lab/evidence/mx-wind-0.1.0/dec.tick.txt`,
+      `lab/evidence/mx-wind-0.1.0/callers.txt`
+  C6:
+    verdict: 'No'
+    mark: good
+    text: It uploads nothing.
+    evidence: '`lab/evidence/mx-wind-0.1.0/imports-absent.txt`.'
+  T1:
+    verdict: 'No'
+    mark: concern
+    text: "The source isn't public. Prebuilt program files: `MXWind64.dlo`, its own, with no public source."
+    evidence: '`lab/evidence/mx-wind-0.1.0/file.txt`.'
+  T2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      What its README says on these questions matches the plugin and the installer. It lists a checksum file that isn't
+      in the zip, which none of these questions rests on. See "What it says vs what it does".
+    evidence: >-
+      `lab/evidence/mx-wind-0.1.0/docs.txt`, `lab/evidence/mx-wind-0.1.0/files.txt`,
+      `lab/evidence/mx-wind-0.1.0/mxb-mods.txt`
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: The release is a zip on its mxb-mods.com page; there is no public source or build.
+    evidence: '`lab/evidence/mx-wind-0.1.0/mxb-mods.txt`.'
+  T4:
+    verdict: 'No'
+    mark: concern
+    text: There is no public source to rebuild from.
+    evidence: '`lab/evidence/mx-wind-0.1.0/file.txt`.'
+  T5:
+    verdict: 'No'
+    mark: note
+    text: No development history is public; its page offers only this zip.
+    evidence: '`lab/evidence/mx-wind-0.1.0/mxb-mods.txt`.'
+  T6:
+    verdict: Not checked
+    text: No source or build files are public, so how its dependencies are pinned can't be read; it links no library.
+    evidence: '`lab/evidence/mx-wind-0.1.0/MXWind64.dlo.iat.txt`.'
+  T7:
+    verdict: 'No'
+    mark: concern
+    text: No licence for the tool was found in the zip, its files or its page.
+    evidence: '`lab/evidence/mx-wind-0.1.0/files.txt`, `lab/evidence/mx-wind-0.1.0/strings-thirdparty.txt`, `lab/evidence/mx-wind-0.1.0/mxb-mods.txt`.'
+  M1:
+    verdict: 'No'
+    mark: good
+    text: Free to download and use; no payment or key is asked for.
+    evidence: '`lab/evidence/mx-wind-0.1.0/strings-money.txt`, `lab/evidence/mx-wind-0.1.0/mxb-mods.txt`.'
+  M2:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sold or unlocked.
+    evidence: '`lab/evidence/mx-wind-0.1.0/strings-money.txt`.'
+  M3:
+    verdict: 'No'
+    mark: good
+    text: It asks for no donations; its page has no donation link either.
+    evidence: '`lab/evidence/mx-wind-0.1.0/strings-money.txt`, `lab/evidence/mx-wind-0.1.0/mxb-mods.txt`.'
+corrections: []
+history:
+  - date: 23 Dec 2026
+    change: First card, for 0.1.0.
