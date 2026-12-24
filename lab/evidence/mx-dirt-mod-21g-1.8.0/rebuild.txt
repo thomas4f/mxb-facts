@@ -1,0 +1,14 @@
+$ H=$PWD && cd $W && curl -sSfL -A mxb-facts-fetch/1.0 -O https://ziglang.org/download/0.17.1/zig-x86_64-linux-0.17.1.tar.xz && echo '3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a  zig-x86_64-linux-0.17.1.tar.xz' | sha256sum -c && tar xf zig-x86_64-linux-0.17.1.tar.xz && Z=$W/zig-x86_64-linux-0.17.1/zig && $Z version && export ZIG_GLOBAL_CACHE_DIR=$W/gc ZIG_LOCAL_CACHE_DIR=$W/lc && F='-shared -target x86_64-windows-gnu -std=c11 -O2 -msse2 -Wall -Wextra -Werror -ffp-contract=off -fno-fast-math -fms-extensions -s' && (cd "$P" && grep -nE "'-shared'|-luser32|-lopengl32" build.ps1 build_render.ps1 && $Z cc $F -I src/core -I src/shared src/core/mx_dirt.c src/core/mxdirt_session.c src/core/mxdirt_contact.c src/core/mxdirt_wheel_sample.c src/core/mxdirt_frame_snapshot.c src/core/mxdirt_height_field.c src/core/mxdirt_height_publication.c src/core/mxdirt_publication_hooks.c src/core/mxdirt_transport.c src/core/mxdirt_native_height.c src/core/mxdirt_patches.c -luser32 -ladvapi32 -o $W/mx_dirt.dlo && $Z cc $F -I src/shared -I src/render src/render/mxdirt_render_host.c src/render/mxdirt_render_content.c src/render/mxdirt_terrain_scope.c src/render/mxdirt_dirt.c src/render/mxdirt_dirt_gl.c -lopengl32 -lgdi32 -luser32 -lbcrypt -o $W/mx_dirt_render.dlo) && cd "$H" && sha256sum $W/mx_dirt.dlo $W/mx_dirt_render.dlo plugins/mx_dirt.dlo plugins/mx_dirt_render.dlo && for p in mx_dirt mx_dirt_render; do cmp $W/$p.dlo plugins/$p.dlo && echo "$p.dlo: identical, byte for byte"; done
+zig-x86_64-linux-0.17.1.tar.xz: OK
+0.17.1
+build.ps1:45:$flags = @('cc', '-shared', '-target', 'x86_64-windows-gnu', '-std=c11', '-O2', '-msse2',
+build.ps1:48:$libs = @('-luser32', '-ladvapi32')
+build_render.ps1:28:$cc=@('cc','-shared','-target','x86_64-windows-gnu','-std=c11','-O2','-msse2',
+build_render.ps1:30:    '-I',(Join-Path $R 'src\shared'),'-I',$S) + $units + @('-lopengl32','-lgdi32','-luser32','-lbcrypt','-o',$out)
+89fc82311007a326c5575ffa21bd4b7404909ae106de3db64c410988c8e0ae3c  /tmp/tmp.npsdvqnwlU/mx_dirt.dlo
+d52da97951efb4b7a1a7344e08aaa1c3556e7dabcb48ac299ea4b700e4f9c258  /tmp/tmp.npsdvqnwlU/mx_dirt_render.dlo
+89fc82311007a326c5575ffa21bd4b7404909ae106de3db64c410988c8e0ae3c  plugins/mx_dirt.dlo
+d52da97951efb4b7a1a7344e08aaa1c3556e7dabcb48ac299ea4b700e4f9c258  plugins/mx_dirt_render.dlo
+mx_dirt.dlo: identical, byte for byte
+mx_dirt_render.dlo: identical, byte for byte
+(exit 0)
