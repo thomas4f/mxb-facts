@@ -1,0 +1,212 @@
+$ for f in FUN_1800ec310 FUN_1800ec1d0 FUN_1800ec350; do awk -v n="$f" '/^\/\/ ==== /{p=($3==n)} p' $W/dll.c; done
+// ==== FUN_1800ec310 @ 1800ec310
+
+void FUN_1800ec310(void)
+
+{
+  LPTOP_LEVEL_EXCEPTION_FILTER pPVar1;
+  
+  pPVar1 = SetUnhandledExceptionFilter(FUN_1800ec1d0);
+  if (pPVar1 != FUN_1800ec1d0) {
+    DAT_1803c1d80 = pPVar1;
+  }
+  return;
+}
+
+
+// ==== FUN_1800ec1d0 @ 1800ec1d0
+
+void FUN_1800ec1d0(longlong *param_1)
+
+{
+  int *piVar1;
+  char cVar2;
+  char *pcVar3;
+  undefined1 auStack_128 [32];
+  undefined8 local_108;
+  undefined1 local_f8 [224];
+  ulonglong local_18;
+  
+  cVar2 = DAT_1803c1d88;
+  local_18 = DAT_1803be058 ^ (ulonglong)auStack_128;
+  if ((param_1 != (longlong *)0x0) && (*param_1 != 0)) {
+    LOCK();
+    DAT_1803c1d88 = '\x01';
+    UNLOCK();
+    if (cVar2 == '\0') {
+      piVar1 = (int *)*param_1;
+      FUN_1800ec030(*(undefined8 *)(piVar1 + 4),local_f8,0xe0);
+      if ((*piVar1 == -0x3ffffffb) && (1 < (uint)piVar1[6])) {
+        local_108 = *(undefined8 *)(piVar1 + 10);
+        if (*(longlong *)(piVar1 + 8) == 1) {
+          pcVar3 = "writing";
+        }
+        else {
+          pcVar3 = "reading";
+          if (*(longlong *)(piVar1 + 8) == 8) {
+            pcVar3 = "running";
+          }
+        }
+        FUN_18013edf0("CRASH: the game stopped with error 0x%08lX at %s, %s address 0x%llx",
+                      0xc0000005,local_f8,pcVar3);
+      }
+      else {
+        FUN_18013edf0("CRASH: the game stopped with error 0x%08lX at %s",*piVar1,local_f8);
+      }
+      if ((*piVar1 != -0x3fffff03) && (param_1[1] != 0)) {
+        FUN_1800ec700();
+      }
+      FUN_1800ec350("at the crash");
+      FUN_18013edf0("CRASH: send this file with a bug report");
+    }
+  }
+  if (DAT_1803c1d80 != 0) {
+    (*(code *)PTR__guard_dispatch_icall_1802f96b0)(param_1);
+  }
+  FUN_1802a9f70(local_18 ^ (ulonglong)auStack_128);
+  return;
+}
+
+
+// ==== FUN_1800ec350 @ 1800ec350
+
+/* WARNING: Function: __chkstk replaced with injection: alloca_probe */
+
+void FUN_1800ec350(undefined8 param_1)
+
+{
+  WCHAR *pWVar1;
+  WCHAR WVar2;
+  HMODULE hModule;
+  code *pcVar3;
+  int iVar4;
+  UINT UVar5;
+  DWORD DVar6;
+  HANDLE pvVar7;
+  HMODULE pHVar8;
+  WCHAR *pWVar9;
+  int iVar10;
+  ulonglong uVar11;
+  longlong *plVar12;
+  WCHAR *pWVar13;
+  size_t _MaxCount;
+  LPCWSTR lpWideCharStr;
+  undefined1 *puVar14;
+  uint uVar15;
+  ulonglong uVar16;
+  uint uVar17;
+  undefined1 auStackY_2658 [32];
+  uint local_2608 [4];
+  longlong local_25f8 [768];
+  CHAR local_df8 [127];
+  undefined1 local_d79;
+  WCHAR local_d78;
+  WCHAR local_d76 [258];
+  undefined2 local_b72;
+  WCHAR local_b68;
+  WCHAR local_b66 [258];
+  undefined2 local_962;
+  WCHAR local_958 [264];
+  undefined1 local_748 [1808];
+  ulonglong local_38;
+  ulonglong uVar18;
+  
+  local_38 = DAT_1803be058 ^ (ulonglong)auStackY_2658;
+  uVar11 = 0;
+  iVar10 = 0;
+  local_2608[0] = 0;
+  pvVar7 = GetCurrentProcess();
+  iVar4 = K32EnumProcessModules(pvVar7,local_25f8,0x1800,local_2608);
+  if (iVar4 != 0) {
+    uVar15 = 0x300;
+    if (local_2608[0] >> 3 < 0x300) {
+      uVar15 = local_2608[0] >> 3;
+    }
+    FUN_1802ac730(local_958,0,0x208);
+    FUN_1802ac730(&local_d78,0,0x208);
+    UVar5 = GetWindowsDirectoryW(local_958,0x104);
+    GetModuleFileNameW((HMODULE)0x0,&local_d78,0x104);
+    pWVar13 = &local_d78;
+    local_b72 = 0;
+    pWVar9 = &local_d78;
+    while (local_d78 != L'\0') {
+      if ((local_d78 == L'\\') || (local_d78 == L'/')) {
+        pWVar13 = pWVar9 + 1;
+      }
+      pWVar1 = pWVar9 + 1;
+      pWVar9 = pWVar9 + 1;
+      local_d78 = *pWVar1;
+    }
+    local_748[0] = 0;
+    _MaxCount = (longlong)pWVar13 - (longlong)&local_d78 >> 1;
+    if (uVar15 != 0) {
+      plVar12 = local_25f8;
+      uVar16 = uVar11;
+      uVar18 = uVar11;
+      do {
+        iVar10 = (int)uVar11;
+        FUN_1802ac730(&local_b68,0,0x208);
+        if (*plVar12 != DAT_1803c1d78) {
+          hModule = (HMODULE)*plVar12;
+          pHVar8 = GetModuleHandleW((LPCWSTR)0x0);
+          if (((hModule != pHVar8) &&
+              (DVar6 = GetModuleFileNameW(hModule,&local_b68,0x104), DVar6 != 0)) &&
+             ((local_962 = 0, 0x102 < UVar5 - 1 ||
+              (iVar4 = _wcsnicmp(&local_b68,local_958,(ulonglong)UVar5), iVar4 != 0)))) {
+            lpWideCharStr = &local_b68;
+            pWVar13 = &local_b68;
+            WVar2 = local_b68;
+            while (WVar2 != L'\0') {
+              if ((WVar2 == L'\\') || (WVar2 == L'/')) {
+                lpWideCharStr = pWVar13 + 1;
+              }
+              pWVar9 = pWVar13 + 1;
+              pWVar13 = pWVar13 + 1;
+              WVar2 = *pWVar9;
+            }
+            local_df8[0] = '\0';
+            iVar4 = WideCharToMultiByte(0xfde9,0,lpWideCharStr,-1,local_df8,0x80,(LPCSTR)0x0,
+                                        (LPBOOL)0x0);
+            if (iVar4 == 0) {
+              local_d79 = 0;
+            }
+            if (_MaxCount != 0) {
+              _wcsnicmp(&local_b68,&local_d78,_MaxCount);
+            }
+            puVar14 = &DAT_1802fb3a8;
+            if (iVar10 != 0) {
+              puVar14 = &DAT_1802fe92c;
+            }
+            iVar4 = FUN_180022a50(local_748 + uVar16,0x708 - uVar16,"%s%s%s",puVar14);
+            if ((iVar4 < 0) || (0x708 - uVar16 <= (ulonglong)(longlong)iVar4)) {
+              if (0x707 < uVar16) {
+                __report_rangecheckfailure();
+                pcVar3 = (code *)swi(3);
+                (*pcVar3)();
+                return;
+              }
+              local_748[uVar16] = 0;
+              break;
+            }
+            uVar16 = uVar16 + (longlong)iVar4;
+            uVar11 = (ulonglong)(iVar10 + 1);
+          }
+        }
+        iVar10 = (int)uVar11;
+        uVar17 = (int)uVar18 + 1;
+        uVar18 = (ulonglong)uVar17;
+        plVar12 = plVar12 + 1;
+      } while (uVar17 < uVar15);
+    }
+    puVar14 = local_748;
+    if (iVar10 == 0) {
+      puVar14 = &DAT_180311794;
+    }
+    FUN_18013edf0("other files loaded in the game (%s): %s",param_1,puVar14);
+  }
+  FUN_1802a9f70(local_38 ^ (ulonglong)auStackY_2658);
+  return;
+}
+
+
+(exit 0)

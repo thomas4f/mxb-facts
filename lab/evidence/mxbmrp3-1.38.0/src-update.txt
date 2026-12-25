@@ -1,0 +1,40 @@
+$ cd "$SRC" && grep -nE 'enum class UpdateMode|OFF|NOTIFY' mxbmrp3/core/update_checker.h | head -6; grep -nE 'm_mode\(UpdateMode::NOTIFY\)|GITHUB_API_HOST|/releases\?per_page|browser_download_url|"digest"|sha256:' mxbmrp3/core/update_checker.cpp mxbmrp3/core/update_checker.h; grep -nE 'Trigger update check on startup|isEnabled\(\)\) \{|checkForUpdates\(\);|return;$|No settings file found' mxbmrp3/core/settings_manager.cpp | sed -n '1,12p'; grep -nE 'checksumError|m_expectedSize|https://github.com' mxbmrp3/core/update_downloader.cpp | head -8; grep -nE 'backupDir \+ GAME_DLO_NAME|MXB_DATA_DIR_NAME;|find\("\.\."\)|shouldSkipFile\(const' mxbmrp3/core/update_downloader_install.cpp; grep -rn 'mxbmrp3_update_backup' mxbmrp3/core/plugin_constants.h mxbmrp3/core/update_downloader*.h | head -3
+28:    enum class UpdateMode {
+29:        OFF,      // Don't check for updates
+30:        NOTIFY    // Check and notify user (manual install via Install button)
+48:    // Legacy compatibility - maps to mode != OFF
+49:    bool isEnabled() const { return m_mode != UpdateMode::OFF; }
+50:    void setEnabled(bool enabled) { m_mode = enabled ? UpdateMode::NOTIFY : UpdateMode::OFF; }
+mxbmrp3/core/update_checker.cpp:29:    , m_mode(UpdateMode::NOTIFY)  // Notify by default (stable channel); notify-only, never auto-installs
+mxbmrp3/core/update_checker.cpp:298:    apiPath += "/releases?per_page=15";
+mxbmrp3/core/update_checker.cpp:301:    std::wstring wHost(GITHUB_API_HOST, GITHUB_API_HOST + strlen(GITHUB_API_HOST));
+mxbmrp3/core/update_checker.cpp:494:                if (asset.contains("browser_download_url") && asset["browser_download_url"].is_string()) {
+mxbmrp3/core/update_checker.cpp:495:                    downloadUrl = asset["browser_download_url"].get<std::string>();
+mxbmrp3/core/update_checker.cpp:500:                // Extract SHA256 from digest field (format: "sha256:abc123...")
+mxbmrp3/core/update_checker.cpp:501:                if (asset.contains("digest") && asset["digest"].is_string()) {
+mxbmrp3/core/update_checker.cpp:502:                    std::string digest = asset["digest"].get<std::string>();
+mxbmrp3/core/update_checker.cpp:503:                    if (digest.substr(0, 7) == "sha256:") {
+mxbmrp3/core/update_checker.h:257:    std::string m_downloadUrl MXB_GUARDED_BY(m_mutex);    // Asset browser_download_url
+mxbmrp3/core/update_checker.h:284:    static constexpr const char* GITHUB_API_HOST = "api.github.com";
+215:            DEBUG_INFO_F("No settings file found at: %s (using defaults)", filePath.c_str());
+221:        return;
+294:                return;
+315:                return;
+321:                return;
+340:        return;
+461:    if (UpdateChecker::getInstance().isEnabled()) {
+472:        UpdateChecker::getInstance().checkForUpdates();
+515:    if (!m_prestigeDefaultPending) return;
+519:    if (stats.getPrestige() > 0) return;
+525:        return;
+530:        if (it == section.end() || it->second != "1") return;
+43:    , m_expectedSize(0)
+134:        m_expectedSize = expectedSize;
+428:        if (m_expectedSize > 0 && zipData.size() != m_expectedSize) {
+429:            std::string errorMsg = "Size mismatch: expected " + std::to_string(m_expectedSize) +
+454:        // Nothing reaches extractAndInstall() without passing checksumError():
+456:        if (const char* verifyError = checksumError(zipData, expectedHash)) {
+589:    // URL format: https://github.com/...
+238:    std::string dloDst = backupDir + GAME_DLO_NAME;
+289:    std::string dloSrc = backupDir + GAME_DLO_NAME;
+(exit 0)
