@@ -1,0 +1,64 @@
+$ grep -nE '^[[:space:]]public (bool|int|float) [A-Za-z]+( = |;)' $W/dec/dll/Assists.cs $W/dec/dll/SideBalance.cs $W/dec/dll/Balance.cs | sed 's#^.*/##'; sed -n '/list.Add(Bool(0, "auto/,/})/p' $W/dec/dll/Plugin.cs
+Assists.cs:5:	public bool Stoppie = true;
+Assists.cs:7:	public bool JumpLevel;
+Assists.cs:9:	public bool LaunchControl;
+Assists.cs:11:	public bool LoopSaver = true;
+Assists.cs:13:	public float StoppieAngle = 25f;
+Assists.cs:15:	public float Throttle;
+Assists.cs:17:	public float FrontBrake;
+Assists.cs:19:	public float Lean;
+Assists.cs:21:	public bool RearBrake;
+Assists.cs:23:	public int Clutch;
+SideBalance.cs:7:	public bool On = true;
+SideBalance.cs:9:	public float Strength = 1f;
+SideBalance.cs:11:	public bool Active;
+SideBalance.cs:13:	public float Steer;
+SideBalance.cs:15:	public float Lean;
+SideBalance.cs:17:	public float Rate;
+SideBalance.cs:19:	public float DropFront;
+SideBalance.cs:21:	public int Direction = 1;
+Balance.cs:5:	public float Target = 40f;
+Balance.cs:7:	public float Strength = 1f;
+Balance.cs:9:	public bool AutoWheelie = true;
+Balance.cs:11:	public bool AutoBalance = true;
+Balance.cs:13:	public bool ClutchKick = true;
+Balance.cs:15:	public bool UseBrake = true;
+Balance.cs:17:	public bool UseLean = true;
+Balance.cs:19:	public bool AutoShift = true;
+Balance.cs:21:	public bool Gentle = true;
+Balance.cs:23:	public bool Bob;
+Balance.cs:25:	public int GasStyle = 1;
+Balance.cs:27:	public float SpamSpeed = 4f;
+Balance.cs:29:	public float Throttle;
+Balance.cs:31:	public float Lean;
+Balance.cs:33:	public bool Brake;
+Balance.cs:35:	public bool Clutch;
+Balance.cs:37:	public bool ShiftUp;
+Balance.cs:41:	public bool FromButton;
+Balance.cs:45:	public float DropFront;
+Balance.cs:47:	public float Aim;
+Balance.cs:49:	public float Rate;
+Balance.cs:75:	public bool Armed;
+Balance.cs:77:	public bool Calibrating;
+Balance.cs:79:	public bool Found;
+		list.Add(Bool(0, "auto_wheelie", "Auto wheelie", () => bal.AutoWheelie, delegate(bool v)
+		{
+			bal.AutoWheelie = v;
+			if (!v && bal.FromButton)
+			{
+				bal.Stop("");
+			}
+		}));
+		list.Add(Bool(0, "auto_balance", "Auto balance", () => bal.AutoBalance, delegate(bool v)
+		{
+			bal.AutoBalance = v;
+			if (!v && !bal.FromButton)
+			{
+				bal.Stop("");
+			}
+		}));
+		list.Add(Bool(0, "auto_shift", "Shift up by itself", () => bal.AutoShift, delegate(bool v)
+		{
+			bal.AutoShift = v;
+		}));
+(exit 0)

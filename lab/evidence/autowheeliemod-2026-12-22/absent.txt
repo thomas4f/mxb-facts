@@ -1,0 +1,14 @@
+$ grep -rnE 'System\.Net|Socket|WebClient|HttpClient|WebRequest|https?://|SetValue|CreateSubKey|DeleteValue|Process\.Start|OpenProcess|WriteProcessMemory|ReadProcessMemory|VirtualProtect|SetWindowsHookEx|SendInput|keybd_event|mouse_event|CurrentVersion|schtasks|UnhandledException|SetUnhandledExceptionFilter|AddVectoredExceptionHandler|MemoryMappedFile' --include=*.cs $W/dec | sed 's#^.*/dec/##' | cut -c1-200; echo '(end of list)'; grep -rhE 'DllImport' -A1 --include=*.cs $W/dec | grep -vE '^--' | sort | uniq -c
+(end of list)
+      1 	[DllImport("kernel32", CharSet = CharSet.Ansi)]
+      1 	[DllImport("kernel32", CharSet = CharSet.Unicode)]
+      6 	[DllImport("user32")]
+      1 	private static extern IntPtr GetForegroundWindow();
+      1 	private static extern IntPtr GetProcAddress(IntPtr m, string name);
+      1 	private static extern IntPtr LoadLibraryW(string path);
+      1 	private static extern bool GetClientRect(IntPtr w, out RECT r);
+      1 	private static extern bool GetCursorPos(out POINT p);
+      1 	private static extern bool ScreenToClient(IntPtr w, ref POINT p);
+      1 	private static extern short GetAsyncKeyState(int vk);
+      1 	private static extern uint GetWindowThreadProcessId(IntPtr w, out uint pid);
+(exit 0)

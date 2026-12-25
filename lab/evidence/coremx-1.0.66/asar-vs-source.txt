@@ -1,0 +1,8 @@
+$ cd asar && find . -type f -not -path './node_modules/*' | sort | while read -r f; do cmp -s <(tr -d '\r' < "$f") <(tr -d '\r' < "$SRC/$f") && echo "same $f" || echo "DIFFERS $f"; done | sort | uniq -c -w4 | sed -n '1,3p'; find . -type f -not -path './node_modules/*' | sort | while read -r f; do cmp -s <(tr -d '\r' < "$f") <(tr -d '\r' < "$SRC/$f") || echo "differs: $f"; done; echo '== libraries: version in app.asar vs package-lock.json'; for p in node_modules/*/package.json node_modules/@*/*/package.json; do [ -f "$p" ] || continue; n=${p#node_modules/}; n=${n%/package.json}; v=$(python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1]))["version"])' "$p"); l=$(python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1]))["packages"].get("node_modules/"+sys.argv[2],{}).get("version","?"))' "$SRC/package-lock.json" "$n"); [ "$v" = "$l" ] && echo "same $n $v" || echo "DIFFERS $n $v lockfile $l"; done | sort | awk '{print} /^same/{s++} /^DIFFERS/{d++} END{print s" same, "d+0" differ"}' | grep -vE '^same '
+      1 DIFFERS ./package.json
+    105 same ./THIRD_PARTY_NOTICES.md
+differs: ./package.json
+== libraries: version in app.asar vs package-lock.json
+DIFFERS semver 7.7.4 lockfile 7.8.6
+39 same, 1 differ
+(exit 0)

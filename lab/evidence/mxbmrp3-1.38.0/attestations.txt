@@ -1,0 +1,26 @@
+$ sha256sum mxbmrp3-Setup.msi zip/*.dlo mxbmrp3.zip; for b in mxbmrp3-build mxbmrp3-installer; do echo "== $b.sigstore.json"; python3 -I -c 'import json,sys,base64; d=json.load(open(sys.argv[1])); a=d["dsseEnvelope"]; p=json.loads(base64.b64decode(a["payload"])); b=p["predicate"]["buildDefinition"]; [print(s["name"], s["digest"]["sha256"]) for s in p["subject"]]; print(b["externalParameters"]["workflow"], b["resolvedDependencies"][0]["digest"], p["predicate"]["runDetails"]["metadata"]["invocationId"]); open(sys.argv[2],"wb").write(base64.b64decode(d["verificationMaterial"]["certificate"]["rawBytes"]))' $b.sigstore.json $W/c.der; openssl x509 -inform der -in $W/c.der -noout -issuer -dates -ext subjectAltName; done
+c4ddd007d137de323dd561467c3947cfb6be79af6e3b7f4ee5c3fa48214e2bfb  mxbmrp3-Setup.msi
+2577e88455e25487f64ecb3b1f5b731c2d57d7886275cf1689c78ceade98c0a1  zip/mxbmrp3.dlo
+1d1240c94878fcf853a912fffec24f91abdfb9b23e678e7a53255c3f4f64f403  zip/mxbmrp3_gpb.dlo
+2f7a2c484a3ce953ef9eb25982c00a9570a1439624c14199aac1ee2762f1cf40  zip/mxbmrp3_krp.dlo
+24134ab05697015be99b976a6728974a74d0a56d9dfd45b2b5fe74c199321be1  mxbmrp3.zip
+== mxbmrp3-build.sigstore.json
+mxbmrp3.dlo 2577e88455e25487f64ecb3b1f5b731c2d57d7886275cf1689c78ceade98c0a1
+mxbmrp3_gpb.dlo 1d1240c94878fcf853a912fffec24f91abdfb9b23e678e7a53255c3f4f64f403
+mxbmrp3_krp.dlo 2f7a2c484a3ce953ef9eb25982c00a9570a1439624c14199aac1ee2762f1cf40
+mxbmrp3.zip 24134ab05697015be99b976a6728974a74d0a56d9dfd45b2b5fe74c199321be1
+{'ref': 'refs/heads/main', 'repository': 'https://github.com/thomas4f/mxbmrp3', 'path': '.github/workflows/release.yml'} {'gitCommit': '1de9581959b891214ffd93aa07aa6650f162c84a'} https://github.com/thomas4f/mxbmrp3/actions/runs/51055440099/attempts/1
+issuer=O = sigstore.dev, CN = sigstore-intermediate
+notBefore=Dec 22 13:40:40 2026 GMT
+notAfter=Dec 22 13:50:40 2026 GMT
+X509v3 Subject Alternative Name: critical
+    URI:https://github.com/thomas4f/mxbmrp3/.github/workflows/release.yml@refs/heads/main
+== mxbmrp3-installer.sigstore.json
+mxbmrp3-Setup.msi c4ddd007d137de323dd561467c3947cfb6be79af6e3b7f4ee5c3fa48214e2bfb
+{'ref': 'refs/heads/main', 'repository': 'https://github.com/thomas4f/mxbmrp3', 'path': '.github/workflows/release.yml'} {'gitCommit': '1de9581959b891214ffd93aa07aa6650f162c84a'} https://github.com/thomas4f/mxbmrp3/actions/runs/51055440099/attempts/1
+issuer=O = sigstore.dev, CN = sigstore-intermediate
+notBefore=Dec 22 13:43:31 2026 GMT
+notAfter=Dec 22 13:53:31 2026 GMT
+X509v3 Subject Alternative Name: critical
+    URI:https://github.com/thomas4f/mxbmrp3/.github/workflows/release.yml@refs/heads/main
+(exit 0)

@@ -1,0 +1,35 @@
+$ cd "$SRC" && grep -nE 'RemoveFolderEx|RemoveFile ' packaging/msi/game.wxi; grep -rnE 'DeleteFileA|RemoveDirectoryA|MoveFileExA' mxbmrp3 --include=*.cpp | grep -v test_; grep -n 'mxbmrp3_update_backup' docs/uninstall.md docs/what-it-does.md | cut -c1-120
+122:  <!-- Paths the util:RemoveFolderEx entries below delete. Each is set ONLY when
+123:       that removal was asked for, and each RemoveFolderEx row is conditioned on its
+126:       the RemoveFolderEx action (which runs before CostInitialize). -->
+167:      <RemoveFile Id="$(var.G)OldPrefs" Directory="$(var.G)DATA" Name="install_prefs.ini" On="install" />
+168:      <RemoveFile Id="$(var.G)Prefs" Directory="$(var.G)PLUGINS" Name="mxbmrp3_install.ini" On="both" />
+175:      <RemoveFile Id="$(var.G)NsisUninst" Name="mxbmrp3_uninstall.exe" On="install" />
+186:      <util:RemoveFolderEx Id="$(var.G)PayloadWipe" Property="$(var.G)_PAYLOAD" Condition="$(var.G)_PAYLOAD" On="uninstall" />
+190:      <util:RemoveFolderEx Id="$(var.G)BackupWipe" Property="$(var.G)_BACKUP" Condition="$(var.G)_BACKUP" On="uninstall" />
+193:      <util:RemoveFolderEx Id="$(var.G)DataWipeUn" Property="$(var.G)_WIPE_UN" Condition="$(var.G)_WIPE_UN" On="uninstall" />
+194:      <util:RemoveFolderEx Id="$(var.G)DataWipeFresh" Property="$(var.G)_WIPE_FRESH" Condition="$(var.G)_WIPE_FRESH" On="install" />
+mxbmrp3/hud/benchmark_widget_report.cpp:453:    // file + MoveFileExA replace) — the same path every persisted file uses. snprintf per line
+mxbmrp3/core/update_downloader_install.cpp:149:                RemoveDirectoryA(self.c_str());
+mxbmrp3/core/update_downloader_install.cpp:171:            RemoveDirectoryA(path.c_str());   // the link, not what it points to
+mxbmrp3/core/update_downloader_install.cpp:175:            DeleteFileA(path.c_str());
+mxbmrp3/core/update_downloader_install.cpp:180:    RemoveDirectoryA(dir.c_str());
+mxbmrp3/core/update_downloader_install.cpp:282:        DeleteFileA(filePath.c_str());
+mxbmrp3/core/update_downloader_install.cpp:294:        DeleteFileA(dloDst.c_str());
+mxbmrp3/core/update_downloader_install.cpp:308:        DeleteFileA(packDst.c_str());
+mxbmrp3/core/update_downloader_install.cpp:329:        DeleteFileA(filePath.c_str());
+mxbmrp3/core/update_downloader.cpp:293:    if (DeleteFileA(oldFile.c_str())) {
+mxbmrp3/core/update_downloader.cpp:310:        DeleteFileA((std::string(savePath) + "\\" MXB_USER_DIR_NAME "\\donation_nudge_pending").c_str());
+mxbmrp3/core/update_downloader.cpp:323:        DeleteFileA(nudgePath.c_str());
+mxbmrp3/core/stats_manager_persistence.cpp:834:            DeleteFileA(pbPath.c_str());
+mxbmrp3/core/stats_manager_persistence.cpp:835:            DeleteFileA(odomPath.c_str());
+mxbmrp3/core/atomic_file_writer.cpp:373:    if (!MoveFileExA(temp.c_str(), path.c_str(),
+mxbmrp3/core/data_pack.cpp:325:    return DeleteFileA(path.c_str()) != 0;
+mxbmrp3/core/data_pack.cpp:334:    return RemoveDirectoryA(path.c_str()) != 0;   // fails unless empty: never removes content
+mxbmrp3/core/data_pack.cpp:343:    return MoveFileExA(from.c_str(), to.c_str(), MOVEFILE_REPLACE_EXISTING) != 0;
+mxbmrp3/core/data_pack.cpp:364:    return MoveFileExA(from.c_str(), to.c_str(), 0) != 0;
+mxbmrp3/core/analytics_manager.cpp:688:    DeleteFileA(m_pendingCrashPath.c_str());
+docs/uninstall.md:5:If you used the installer, remove the plugin like any other Windows app: open **Settings > Apps > In
+docs/uninstall.md:17:- the `mxbmrp3_update_backup\` folder, if you've ever updated from inside the plugin
+docs/what-it-does.md:53:**Will it delete anything, and how do I remove it?** It deletes only its own files: on its first
+(exit 0)

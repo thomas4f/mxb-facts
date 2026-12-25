@@ -1,0 +1,22 @@
+$ cd "$SRC" && grep -rnE 'Reg(OpenKeyEx|GetValue|QueryValueEx|SetValueEx|CreateKeyEx)' mxbmrp3 --include=*.cpp | grep -v test_; grep -nE 'RegistryValue|RemoveRegistry' packaging/msi/mxbmrp3.wxs packaging/msi/game.wxi; grep -nE 'enumerateTtsVoicesViaSapi|SPCAT_VOICES,' mxbmrp3/core/spotter_manager_audio.cpp
+mxbmrp3/diagnostics/system_info.cpp:116:    if (RegOpenKeyExA(HKEY_LOCAL_MACHINE,
+mxbmrp3/diagnostics/system_info.cpp:122:            if (RegQueryValueExA(hKey, name, nullptr, &type,
+mxbmrp3/diagnostics/system_info.cpp:129:        if (RegQueryValueExA(hKey, "CurrentMajorVersionNumber", nullptr, &type,
+mxbmrp3/diagnostics/system_info.cpp:154:    if (RegGetValueA(HKEY_LOCAL_MACHINE, "HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0",
+packaging/msi/mxbmrp3.wxs:130:        <RegistryValue Root="HKLM" Key="Software\MXBMRP3" Name="Version" Type="string" Value="$(var.Version)" KeyPath="yes" />
+packaging/msi/mxbmrp3.wxs:131:        <RemoveRegistryKey Root="HKLM" Key="Software\Microsoft\Windows\CurrentVersion\Uninstall\MXBMRP3" Action="removeOnInstall" />
+packaging/msi/mxbmrp3.wxs:132:        <RemoveRegistryKey Root="HKCU" Key="Software\Microsoft\Windows\CurrentVersion\Uninstall\MXBMRP3" Action="removeOnInstall" />
+packaging/msi/mxbmrp3.wxs:158:        <RegistryValue Root="HKLM" Key="Software\Microsoft\Windows\CurrentVersion\Uninstall\MXBMRP3" Name="InstallLocation" Type="string" Value="[NSIS_KEEP_LM]" KeyPath="yes" />
+packaging/msi/mxbmrp3.wxs:159:        <RegistryValue Root="HKLM" Key="Software\Microsoft\Windows\CurrentVersion\Uninstall\MXBMRP3" Name="UninstallString" Type="string" Value="[NSIS_KEEP_LM]\mxbmrp3_uninstall.exe" />
+packaging/msi/mxbmrp3.wxs:163:        <RegistryValue Root="HKCU" Key="Software\Microsoft\Windows\CurrentVersion\Uninstall\MXBMRP3" Name="InstallLocation" Type="string" Value="[NSIS_KEEP_CU]" KeyPath="yes" />
+packaging/msi/mxbmrp3.wxs:164:        <RegistryValue Root="HKCU" Key="Software\Microsoft\Windows\CurrentVersion\Uninstall\MXBMRP3" Name="UninstallString" Type="string" Value="[NSIS_KEEP_CU]\mxbmrp3_uninstall.exe" />
+packaging/msi/game.wxi:150:      <RegistryValue Root="HKLM" Key="Software\MXBMRP3" Name="$(var.G)Plugins" Type="string" Value="[$(var.G)PLUGINS]" KeyPath="yes" />
+packaging/msi/game.wxi:156:      <RemoveRegistryValue Root="HKLM" Key="Software\Microsoft\Windows\CurrentVersion\Uninstall\MXBMRP3" Name="$(var.NsisValue)" />
+packaging/msi/game.wxi:157:      <RemoveRegistryValue Root="HKCU" Key="Software\Microsoft\Windows\CurrentVersion\Uninstall\MXBMRP3" Name="$(var.NsisValue)" />
+packaging/msi/game.wxi:202:      <RegistryValue Root="HKLM" Key="Software\MXBMRP3" Name="$(var.G)OptOut" Type="integer" Value="1" KeyPath="yes" />
+62:// enumerateTtsVoicesViaSapi.
+96:std::vector<std::pair<std::string, std::string>> enumerateTtsVoicesViaSapi() {
+103:    for (const wchar_t* category : { SPCAT_VOICES,
+294:    for (const wchar_t* category : { SPCAT_VOICES,
+338:    auto viaSapi = enumerateTtsVoicesViaSapi();
+(exit 0)

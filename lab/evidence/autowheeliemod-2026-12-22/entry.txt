@@ -1,0 +1,54 @@
+$ cat $W/dec/dlo/Boot.cs $W/dec/dli/Boot.cs
+using System;
+using System.IO;
+using System.Reflection;
+
+internal static class Boot
+{
+	private static bool done;
+
+	static Assembly Resolve(object s, ResolveEventArgs e)
+	{
+		if (!e.Name.StartsWith("WheelieCore,", StringComparison.Ordinal))
+		{
+			return null;
+		}
+		return Assembly.LoadFrom(Path.Combine(Path.GetDirectoryName(typeof(Boot).Assembly.Location), "wheelie_data\\WheelieCore.dll"));
+	}
+
+	static void Init()
+	{
+		if (!done)
+		{
+			done = true;
+			AppDomain.CurrentDomain.AssemblyResolve += Boot.Resolve;
+		}
+	}
+}
+using System;
+using System.IO;
+using System.Reflection;
+
+internal static class Boot
+{
+	private static bool done;
+
+	static Assembly Resolve(object s, ResolveEventArgs e)
+	{
+		if (!e.Name.StartsWith("WheelieCore,", StringComparison.Ordinal))
+		{
+			return null;
+		}
+		return Assembly.LoadFrom(Path.Combine(Path.GetDirectoryName(typeof(Boot).Assembly.Location), "wheelie_data\\WheelieCore.dll"));
+	}
+
+	static void Init()
+	{
+		if (!done)
+		{
+			done = true;
+			AppDomain.CurrentDomain.AssemblyResolve += Boot.Resolve;
+		}
+	}
+}
+(exit 0)
