@@ -1,0 +1,166 @@
+$ O=1798029138-mx-dirt-mod-1.8.0-21g.zip; mkdir -p "$W/old" "$W/oldsrc" && sha256sum $O && unzip -qo $O -d "$W/old" && (cd "$W/old" && find . -type f | sort) | while IFS= read -r f; do cmp -s "$W/old/$f" "$f" && echo "same: $f" || echo "changed: $f"; done; (cd "$SRC" && git archive c8ba0206fa919a555d042016e1026c95a4bdc6de) | tar x -C "$W/oldsrc" && (cd "$W/oldsrc" && git apply "$W/old/port-21g.patch") && (cd "$W" && diff -ruN oldsrc ported | sed -E '/^diff /d; s/^((---|\+\+\+) [^[:space:]]+).*/\1/')
+1f15747268a973b42190278546ec5d0c06bd592c67ade4f61cf4c0761d04f112  1798029138-mx-dirt-mod-1.8.0-21g.zip
+same: ./Install.cmd
+same: ./LICENSE
+same: ./README.txt
+same: ./SUPPORTED_EXE.txt
+same: ./Uninstall.cmd
+same: ./install/Install.ps1
+same: ./install/Uninstall.ps1
+same: ./launcher/MX Dirt Mod.cmd
+same: ./launcher/MXDirtLauncher.ps1
+changed: ./plugins/mx_dirt.dlo
+same: ./plugins/mx_dirt.ini
+same: ./plugins/mx_dirt_render.dlo
+same: ./plugins/mx_dirt_render.ini
+changed: ./port-21g.patch
+--- oldsrc/src/core/mx_dirt.c
++++ ported/src/core/mx_dirt.c
+@@ -480,6 +480,7 @@
+  }
+  mxdirt_session_destroy(ra_session);ra_session=NULL;ra_ghost_free(); /* laps were borrowed by that session */
+ }
++#include "mxdirt_centerline.inc"
+ #include "mxdirt_laps.inc"
+ /* Each surface keeps its own wear: plugins\mx_dirt_soft\<track>\s<N>\ holds that surface's top layer
+    (layer.msl), soil (soil.mss) and, while another surface is ridden, its track heights (wear.dfm).
+--- oldsrc/src/core/mxb_soil_prewear.h
++++ ported/src/core/mxb_soil_prewear.h
+@@ -73,7 +73,7 @@
+        over the gap): half the cost, the same wear */
+     const float depth0=m->p.depth_scale,nm=m->native_m,glo0=m->p.gain_lo,ghi0=m->p.gain_hi;m->p.depth_scale=depth0*depth_k;
+     m->p.gain_lo=.45f;m->p.gain_hi=1.65f; /* a whole gate builds rows a single pass cannot: wider modulation */
+-    const float roost0=m->p.roost_gain;m->p.roost_gain=roost0*3.f; /* 80 riders spinning wherever you spun dug holes Pro exits do not have */
++    const float roost0=m->p.roost_gain;m->p.roost_gain=roost0*.4f; /* 80 riders spinning wherever you spun dug holes Pro exits do not have */
+     uint32_t st=seed?seed:0x2545f491u;uint64_t n=0;size_t tn=(size_t)m->tiles_x*m->tiles_y;
+     box[0]=box[1]=INT32_MAX;box[2]=box[3]=-1;
+     MxbDirtGhostLap fl[8];unsigned nf=count>8?8:count;
+@@ -135,7 +135,7 @@
+                 /* v8.9: riders landing short / rolling a jump pack and wear the gap but build no bump rows
+                    there (their rows made sharp-edged mogul blocks under jumps; Pro is clean there) */
+                 if(p->pad[0]){gain=1.f;bias=0.f;}
+-                q.gain=gain;q.dt=dt;q.valid=1;q.material=p->material;q.floor_bias=bias;q.bias_floor=tb;q.print_fade=.65f;q.turn=3.f*mxb_bump_turn(&b[w].sit); /* pre-wear passes are shallow (.10): corners need more to reach v7.5's ruts */q.brake=p->pad[0]?0.f:pbrk;q.impact=b[w].sit.since<.5f?1.f-b[w].sit.since/.5f:0.f;
++                gain=1.f+.2f*(gain-1.f);bias*=.2f;tb*=.2f;pbrk*=.2f;q.gain=gain;q.dt=dt;q.valid=1;q.material=p->material;q.floor_bias=bias;q.bias_floor=tb;q.print_fade=.65f;q.turn=3.f*mxb_bump_turn(&b[w].sit); /* pre-wear passes are shallow (.10): corners need more to reach v7.5's ruts */q.brake=p->pad[0]?0.f:pbrk;q.impact=b[w].sit.since<.5f?1.f-b[w].sit.since/.5f:0.f;
+                 mxb_soil_sim_wheel(m,w,&q);n++;
+             }
+             mxb_soil_sim_end(m);
+@@ -150,6 +150,16 @@
+             size_t k=(size_t)r*S+q;float ex=mxb_ss_m(m,k)-.25f*(mxb_ss_m(m,k-1)+mxb_ss_m(m,k+1)+mxb_ss_m(m,k-S)+mxb_ss_m(m,k+S))-.05f;
+             if(ex>0.f){float mv=.8f*ex;mxb_ss_add(m,q,r,-mv,0);mxb_ss_add(m,q-1,r,.25f*mv,1);mxb_ss_add(m,q+1,r,.25f*mv,1);mxb_ss_add(m,q,r-1,.25f*mv,1);mxb_ss_add(m,q,r+1,.25f*mv,1);}}
+         mxb_soil_sim_end(m);if(uni)for(size_t t=0;t<tn;t++)uni[t]|=m->tiles[t];}
++    /* smooth the finished wear so it rides: mass-keeping blur, about 25 cm */
++    if(box[2]>=0){const int S=(int)m->size,x0=box[0]>2?box[0]-1:1,z0=box[1]>2?box[1]-1:1,x1=box[2]<S-3?box[2]+1:S-2,z1=box[3]<S-3?box[3]+1:S-2;
++        const int W=x1-x0+1,Ht=z1-z0+1;float *d=W>0&&Ht>0?malloc((size_t)W*Ht*sizeof(float)):NULL;
++        for(int it=0;d&&it<3;it++){
++            for(int r=z0;r<=z1;r++)for(int q=x0;q<=x1;q++){size_t k=(size_t)r*S+q;float c=mxb_ss_m(m,k);
++                d[(size_t)(r-z0)*W+(q-x0)]=.2f*((q>x0?mxb_ss_m(m,k-1)-c:0.f)+(q<x1?mxb_ss_m(m,k+1)-c:0.f)+(r>z0?mxb_ss_m(m,k-S)-c:0.f)+(r<z1?mxb_ss_m(m,k+S)-c:0.f));}
++            mxb_soil_sim_begin(m);
++            for(int r=z0;r<=z1;r++)for(int q=x0;q<=x1;q++){float v=d[(size_t)(r-z0)*W+(q-x0)];if(fabsf(v)>1.e-5f)mxb_ss_add(m,q,r,v,v>0.f);}
++            mxb_soil_sim_end(m);if(uni)for(size_t n2=0;n2<tn;n2++)uni[n2]|=m->tiles[n2];}
++        free(d);}
+     for(unsigned c=0;c<nf;c++)if(fl[c].s!=laps[c].s)free(fl[c].s);
+     m->p.depth_scale=depth0;m->p.gain_lo=glo0;m->p.gain_hi=ghi0;m->p.roost_gain=roost0;m->has_last[0]=m->has_last[1]=0;return n;
+ }
+--- oldsrc/src/core/mxdirt_centerline.inc
++++ ported/src/core/mxdirt_centerline.inc
+@@ -0,0 +1,32 @@
++/* Fallback pre-wear line: with no recorded laps on a track, make one lap along the game's
++   centreline. Coordinates: world = terrain origin + span/2 + sample * native_metres. */
++typedef struct {int type;float length,radius,angle,start[2],height;} RaSeg; /* radius 0 = straight */
++#define RA_SEGS 2048
++static RaSeg ra_segs[RA_SEGS];static int ra_seg_n;
++API void TrackCenterline(int count,void *segs,float *race,void *data){
++ (void)race;(void)data;ra_seg_n=0;if(!segs||count<1||count>RA_SEGS)return;
++ memcpy(ra_segs,segs,(size_t)count*sizeof(RaSeg));ra_seg_n=count;
++}
++static int ra_centerline_lap(MxbDirtGhostLap *g,const RaSeg *seg,int segs,float mid_x,float mid_z,float nm,int material,float lane,float phase){
++ memset(g,0,sizeof(*g));if(segs<1||!(nm>0.f))return 0;
++ MxbDirtGhostSample *s=malloc(MXB_DIRT_GHOST_MAX_SAMPLES*sizeof(*s));if(!s)return 0;
++ const float step=.25f,rad=.017453293f;uint32_t n=0;float t=0.f,speed=11.f,dist=0.f;
++ for(int i=0;i<segs;i++){const RaSeg *q=seg+i;
++  if(!isfinite(q->length)||!isfinite(q->radius)||!isfinite(q->angle)||!isfinite(q->start[0])||!isfinite(q->start[1])||!(q->length>=0.f)||q->length>5000.f)continue;
++  float a=q->angle*rad,x=q->start[0],z=q->start[1];int turn=fabsf(q->radius)>.5f&&fabsf(q->radius)<80.f;
++  for(float d=0.f;d<q->length&&n+2<=MXB_DIRT_GHOST_MAX_SAMPLES;d+=step){
++   const RaSeg *next=seg+(i+1)%segs;int braking=!turn&&q->length-d<10.f&&fabsf(next->radius)>.5f&&fabsf(next->radius)<40.f;
++   float want=turn?fminf(12.f,fmaxf(6.f,sqrtf(7.f*fabsf(q->radius)))):braking?8.f:15.f;
++   float drive=want>speed+.5f?2.5f:want<speed-.5f?-3.f:.5f;speed+=(want-speed)*.04f;
++   float dt=step/speed,fx=sinf(a),fz=cosf(a);t+=dt;
++   float side=lane+.35f*sinf(dist*.045f+phase),cx=x+fz*side,cz=z-fx*side; /* a wandering lane beside the centre */
++   for(int w=0;w<2;w++){MxbDirtGhostSample *p=s+n;memset(p,0,sizeof(*p));float back=w?.74f:-.74f;
++    p->t=t;p->x=(cx-fx*back-mid_x)/nm;p->z=(cz-fz*back-mid_z)/nm;p->fwd[0]=fx;p->fwd[1]=fz;p->lat[0]=fz;p->lat[1]=-fx;
++    p->speed=speed;p->slip_long=w||drive<0.f?drive:0.f;p->slip_lat=turn?(q->radius>0.f?.6f:-.6f):0.f;
++    p->load=w?900.f:700.f;p->width=w?.15f:.11f;p->radius=w?.33f:.35f;p->gain=1.f;p->dt=dt;p->wheel=(uint8_t)w;p->material=(uint8_t)material;
++    if(mxb_dirt_ghost_sample_ok(p))n++;}
++   x+=fx*step;z+=fz*step;dist+=step;if(fabsf(q->radius)>.5f)a+=step/q->radius;}
++ }
++ if(n<200||dist<50.f){free(s);return 0;}
++ g->s=s;g->h.samples=n;g->h.lap_ms=(int)(t*1000.f);return 1;
++}
+--- oldsrc/src/core/mxdirt_laps.inc
++++ ported/src/core/mxdirt_laps.inc
+@@ -11,7 +11,8 @@
+ static unsigned ra_ghost_riders=0,ra_record_ghosts=1;
+ static MxbDirtGhostLap ra_ghosts[MXDIRT_SESSION_MAX_GHOSTS];static unsigned ra_ghost_n;
+ static char ra_ghost_bike[64];
+-static void ra_ghost_free(void){for(unsigned i=0;i<ra_ghost_n;i++)mxb_dirt_ghost_free(ra_ghosts+i);ra_ghost_n=0;}
++static int ra_center; /* the laps held are made from the centreline */
++static void ra_ghost_free(void){ra_center=0;for(unsigned i=0;i<ra_ghost_n;i++)mxb_dirt_ghost_free(ra_ghosts+i);ra_ghost_n=0;}
+ static void ra_ghost_recording_reset(void){ra_rec_n=0;ra_rec_t=0.f;ra_rec_overflow=0;}
+ /* plugins\<root>\<track> under the game folder; created on demand when create. */
+ static int ra_lap_dir(const char *root,char *out,size_t cap,int create){
+@@ -81,6 +82,12 @@
+  return count;
+ }
+ static char ra_lap_names[64][MAX_PATH];
++static void ra_centerline_load(void){
++ if(!ra_geom_valid)return;const float lane[4]={-2.4f,-.8f,.8f,2.4f},phase[4]={0.f,1.6f,3.1f,4.7f};if(ra_ghost_n>4)ra_ghost_n=4; /* laps still held in slots past 4 are replaced */
++ for(int i=0;i<4;i++)if(ra_centerline_lap(ra_ghosts+ra_ghost_n,ra_segs,ra_seg_n,ra_geom.origin[0]+.5f*ra_geom.span_x,ra_geom.origin[2]+.5f*ra_geom.span_z,(float)ra_config.height.native_metres,ra_sim_material(7),lane[i],phase[i]))ra_ghost_n++;
++ ra_center=ra_ghost_n>0;
++ if(ra_log){fprintf(ra_log,"{\"kind\":\"centerline_lap\",\"segments\":%d,\"lanes\":%u}\n",ra_seg_n,ra_ghost_n);fflush(ra_log);}
++}
+ /* After the game reset the track mid-event (ra_game_reset_check): the pre-wear gate rides the fastest laps
+    again on the fresh track. Laps already held (live ghosts) are used as they are; otherwise they are loaded
+    for this and released. */
+@@ -92,8 +99,9 @@
+   if(!count&&ra_lap_dir(RA_OLD_LAPS_DIR,dir,sizeof(dir),0))count=ra_lap_list(dir,ra_lap_names);
+   for(unsigned i=0;i<count&&ra_ghost_n<4;i++){char path[MAX_PATH];
+    if(snprintf(path,sizeof(path),"%s\\%s",dir,ra_lap_names[i])<(int)sizeof(path)&&mxb_dirt_ghost_load(path,ra_event_track,ra_ghosts+ra_ghost_n))ra_ghost_n++;}}
+- int pw=ra_ghost_n&&mxdirt_session_prewear(ra_session,ra_ghosts,ra_ghost_n<4?ra_ghost_n:4,ra_prewear_riders,
+-    (float)ra_prewear_spread_cm/100.f,(float)ra_prewear_clip_cm/100.f,0x9e3779b9u,passes);
++ if(ra_prewear_riders)ra_centerline_load();
++ int pw=ra_ghost_n&&mxdirt_session_prewear(ra_session,ra_ghosts,ra_ghost_n<8?ra_ghost_n:8,ra_prewear_riders,
++    .14f,.35f,0x9e3779b9u,passes);
+  if(own)ra_ghost_free();
+  return pw;
+ }
+@@ -109,13 +117,14 @@
+  if(ra_prewear_riders&&want<4)want=4; /* pre-wear rides up to the 4 fastest laps */
+  for(unsigned i=0;i<count&&ra_ghost_n<want;i++){char path[MAX_PATH];
+   if(snprintf(path,sizeof(path),"%s\\%s",dir,ra_lap_names[i])<(int)sizeof(path)&&mxb_dirt_ghost_load(path,ra_event_track,ra_ghosts+ra_ghost_n))ra_ghost_n++;}
++ if(ra_prewear_riders)ra_centerline_load();
+  /* A track saved after a ride already holds its pre-wear; wear it again only when fresh
+     (more than ~300 m2 moved over 1.5 cm = a ridden track; prewear_fresh_only=0 restores stacking) */
+  uint64_t saved=ra_prewear_riders?mxdirt_session_saved_wear(ra_session,.015):0;int skip=ra_prewear_fresh_only&&saved>4000;
+  if(ra_prewear_riders&&skip&&ra_log){fprintf(ra_log,"{\"kind\":\"prewear\",\"ok\":0,\"skipped\":\"saved_wear\",\"texels\":%llu}\n",(unsigned long long)saved);fflush(ra_log);}
+  if(ra_prewear_riders&&!skip){LARGE_INTEGER a,b,f;QueryPerformanceCounter(&a);uint64_t passes=0;
+-  int pw=ra_ghost_n&&mxdirt_session_prewear(ra_session,ra_ghosts,ra_ghost_n<4?ra_ghost_n:4,ra_prewear_riders,
+-     (float)ra_prewear_spread_cm/100.f,(float)ra_prewear_clip_cm/100.f,0x9e3779b9u,&passes);
++  int pw=ra_ghost_n&&mxdirt_session_prewear(ra_session,ra_ghosts,ra_ghost_n<8?ra_ghost_n:8,ra_prewear_riders,
++     .14f,.35f,0x9e3779b9u,&passes);
+   QueryPerformanceCounter(&b);QueryPerformanceFrequency(&f);
+   if(ra_log){fprintf(ra_log,"{\"kind\":\"prewear\",\"ok\":%d,\"riders\":%u,\"laps\":%u,\"passes\":%llu,\"ms\":%.0f}\n",pw,ra_prewear_riders,ra_ghost_n<4?ra_ghost_n:4,(unsigned long long)passes,(double)(b.QuadPart-a.QuadPart)*1000./(double)f.QuadPart);fflush(ra_log);}}
+  unsigned live=ra_ghost_n<ra_ghost_riders?ra_ghost_n:ra_ghost_riders;
+--- oldsrc/src/core/mxdirt_session.c
++++ ported/src/core/mxdirt_session.c
+@@ -437,7 +437,9 @@
+     for(unsigned i=0;i<count;i++)if(!laps[i].s||!laps[i].h.samples)return 0;
+     unsigned char *uni=calloc((size_t)s->sim->tiles_x*s->sim->tiles_y,1);if(!uni)return 0;
+     if(s->soft){s->soft->defer_relax=1;s->soft->has_last[0]=s->soft->has_last[1]=0;} /* soft layer settles once at the end */
+-    int box[4];uint64_t n=mxb_soil_prewear(s->sim,laps,count,riders,spread,clip,.13f,seed,uni,box); /* .13 of a live pass */
++    /* two riders per line keeps loading short and lines apart; the wear level sets how deep each cuts */
++    const unsigned gate=riders<count*2u?riders:count*2u>10u?10u:count*2u;const float depth_k=.24f*sqrtf((float)riders/50.f);
++    int box[4];uint64_t n=mxb_soil_prewear(s->sim,laps,count,gate,spread,clip,depth_k,seed,uni,box);
+     if(s->soft){s->soft->defer_relax=0;s->soft->has_last[0]=s->soft->has_last[1]=0;mxd_soft_relax_all(s->soft,s->sim->p.moisture,2);}
+     free(s->prewear_tiles);s->prewear_tiles=uni;s->soil_touched=1;
+     if(s->soil&&box[2]>=0)sim_to_soil_rect(s,box[0]-6,box[2]+6,box[1]-6,box[3]+6); /* work history follows the worn area */
+(exit 0)
