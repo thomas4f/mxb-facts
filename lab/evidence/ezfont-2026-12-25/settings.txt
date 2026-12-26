@@ -1,0 +1,75 @@
+$ cd "$W/dec"; grep -n "settings = " Main_.cs; grep -v "//IL_" Main_.cs | sed -n "/string auto = settings/,/this.num).TextChanged/p"
+43:	private string settings = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "EzFont.txt");
+		string auto = settings + ".autosave.mxbfont";
+		((Form)this).Shown += delegate
+		{
+			List<string> list = new List<string>();
+			if (File.Exists(auto))
+			{
+				list.Add(auto);
+			}
+			string[] commandLineArgs = Environment.GetCommandLineArgs();
+			for (int i = 1; i < commandLineArgs.Length; i++)
+			{
+				list.Add(commandLineArgs[i]);
+			}
+			main_.Add(list.ToArray());
+		};
+		((Form)this).FormClosing += (FormClosingEventHandler)delegate
+		{
+			try
+			{
+				Save(auto, (IEnumerable)main_.list.Items);
+			}
+			catch (Exception ex3)
+			{
+				MessageBox.Show("Could not auto-save: " + ex3.Message);
+			}
+		};
+		string path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Steam\\steamapps\\common\\MX Bikes");
+		((Control)bike).Text = Path.Combine(path, "misc\\fonts");
+		((Control)rider).Text = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Personal), "PiBoSo\\MX Bikes\\mods\\rider\\fonts");
+		string text = Path.Combine(Path.GetDirectoryName(settings), "MXBFontMaker.txt");
+		string[] array = new string[2]
+		{
+			string.Empty,
+			".autosave.mxbfont"
+		};
+		foreach (string text2 in array)
+		{
+			try
+			{
+				if (!File.Exists(settings + text2) && File.Exists(text + text2))
+				{
+					File.Copy(text + text2, settings + text2);
+				}
+			}
+			catch (IOException)
+			{
+			}
+		}
+		if (File.Exists(settings))
+		{
+			string[] array2 = File.ReadAllLines(settings);
+			if (array2.Length > 1)
+			{
+				((Control)bike).Text = array2[0];
+				((Control)rider).Text = array2[1];
+			}
+		}
+		((Form)this).FormClosing += (FormClosingEventHandler)delegate
+		{
+			try
+			{
+				File.WriteAllLines(main_.settings, new string[2]
+				{
+					((Control)main_.bike).Text,
+					((Control)main_.rider).Text
+				});
+			}
+			catch (IOException)
+			{
+			}
+		};
+		((Control)this.num).TextChanged += delegate
+(exit 0)
