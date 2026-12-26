@@ -1,0 +1,119 @@
+$ cd "$W/dec"; grep -v "//IL_" Main_.cs | sed -n "/private void Open(string/,/private void Link/p"; grep -v "//IL_" Main_.cs | sed -n "/private void Share/,/^\t}/p"
+	private void Open(string file)
+	{
+		using ZipArchive zipArchive = ZipFile.OpenRead(file);
+		foreach (ZipArchiveEntry entry2 in zipArchive.Entries)
+		{
+			if (!entry2.Name.EndsWith(".png"))
+			{
+				continue;
+			}
+			ZipArchiveEntry entry = zipArchive.GetEntry(Path.GetFileNameWithoutExtension(entry2.Name) + ".txt");
+			if (entry == null)
+			{
+				continue;
+			}
+			List<string> list = new List<string>();
+			using (StreamReader streamReader = new StreamReader(entry.Open()))
+			{
+				string item;
+				while ((item = streamReader.ReadLine()) != null)
+				{
+					list.Add(item);
+				}
+			}
+			string tempFileName = Path.GetTempFileName();
+			using (Stream stream = entry2.Open())
+			{
+				using FileStream destination = File.Create(tempFileName);
+				stream.CopyTo(destination);
+			}
+			bool flag = list.Count > 15 && list[15] == "True";
+			FontItem fontItem = Core.Load(tempFileName, (!flag) ? "x" : "x_0-9");
+			File.Delete(tempFileName);
+			fontItem.Name = Clean(list[0]);
+			fontItem.Fill = Color.FromArgb(int.Parse(list[1]));
+			fontItem.Line = Color.FromArgb(int.Parse(list[2]));
+			fontItem.Outline = Math.Max(0, Math.Min(6, int.Parse(list[3])));
+			if (list.Count > 14)
+			{
+				fontItem.Cell = Math.Max(50, Math.Min(120, int.Parse(list[4])));
+				for (int i = 0; i < 10; i++)
+				{
+					fontItem.Nudge[i] = Math.Max(-30, Math.Min(30, int.Parse(list[5 + i])));
+				}
+			}
+			((ListControl)this.list).SelectedIndex = this.list.Items.Add((object)fontItem);
+		}
+	}
+
+	private static void Save(string file, IEnumerable fonts)
+	{
+		string text = file + ".tmp";
+		using (ZipArchive zipArchive = new ZipArchive(File.Create(text), ZipArchiveMode.Create))
+		{
+			int num = 0;
+			foreach (FontItem font in fonts)
+			{
+				using (Stream stream = zipArchive.CreateEntry(num + ".png").Open())
+				{
+					stream.Write(font.Png, 0, font.Png.Length);
+				}
+				using (StreamWriter streamWriter = new StreamWriter(zipArchive.CreateEntry(num + ".txt").Open()))
+				{
+					object[] array = new object[5]
+					{
+						font.Name,
+						font.Fill.ToArgb(),
+						font.Line.ToArgb(),
+						font.Outline,
+						font.Cell
+					};
+					foreach (object value in array)
+					{
+						streamWriter.WriteLine(value);
+					}
+					int[] array2 = font.Nudge;
+					foreach (int value2 in array2)
+					{
+						streamWriter.WriteLine(value2);
+					}
+					streamWriter.WriteLine(font.ZeroFirst);
+				}
+				num++;
+			}
+		}
+		File.Copy(text, file, overwrite: true);
+		File.Delete(text);
+	}
+
+	private void SaveAs(string start, IEnumerable fonts)
+	{
+		SaveFileDialog val = new SaveFileDialog();
+		((FileDialog)val).Filter = "EzFont project|*.mxbfont";
+		((FileDialog)val).FileName = start + ".mxbfont";
+		SaveFileDialog val2 = val;
+		try
+		{
+			if ((int)((CommonDialog)val2).ShowDialog() == 1)
+			{
+				Save(((FileDialog)val2).FileName, fonts);
+			}
+		}
+		finally
+		{
+			((IDisposable)val2)?.Dispose();
+		}
+	}
+
+	private void Link()
+	private void Share()
+	{
+		FontItem fontItem = Current();
+		if (fontItem == null)
+		{
+			throw new Exception("Pick a font to share.");
+		}
+		SaveAs(fontItem.Name, new FontItem[1] { fontItem });
+	}
+(exit 0)

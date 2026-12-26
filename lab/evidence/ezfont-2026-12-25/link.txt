@@ -1,0 +1,20 @@
+$ cd "$W/dec"; grep -v "//IL_" Main_.cs | sed -n "/private void Link/,/^\t}/p"
+	private void Link()
+	{
+		string text = "\"" + Application.ExecutablePath + "\"";
+		RegistryKey currentUser = Registry.CurrentUser;
+		using (RegistryKey registryKey = currentUser.CreateSubKey("Software\\Classes\\.mxbfont"))
+		{
+			registryKey.SetValue(string.Empty, "EzFont.Project");
+		}
+		using (RegistryKey registryKey2 = currentUser.CreateSubKey("Software\\Classes\\EzFont.Project\\DefaultIcon"))
+		{
+			registryKey2.SetValue(string.Empty, text + ",0");
+		}
+		using (RegistryKey registryKey3 = currentUser.CreateSubKey("Software\\Classes\\EzFont.Project\\shell\\open\\command"))
+		{
+			registryKey3.SetValue(string.Empty, text + " \"%1\"");
+		}
+		MessageBox.Show("Double-clicking a .mxbfont file now opens it here.", "EzFont");
+	}
+(exit 0)

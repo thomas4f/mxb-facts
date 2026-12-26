@@ -1,0 +1,76 @@
+$ cd "$W/dec"; grep -v "//IL_" Main_.cs | sed -n "/private void ExportAll/,/^\t}/p"; grep -v "//IL_" Core.cs | sed -n "/public static void Export/,/^\t}/p"
+	private void ExportAll(string root)
+	{
+		if (list.Items.Count == 0)
+		{
+			throw new Exception("Add a font first.");
+		}
+		root = Path.GetFullPath(root.Trim().Trim(new char[1] { '"' }));
+		if (!Directory.Exists(root) && (int)MessageBox.Show("This folder does not exist yet:\n" + root + "\n\nIf your game is installed somewhere else, click No and use Browse.\n\nCreate it anyway?", "EzFont", (MessageBoxButtons)4) != 6)
+		{
+			return;
+		}
+		foreach (FontItem item in list.Items)
+		{
+			Bitmap val = Core.Render(item, item.Fill, item.Line, item.Outline);
+			try
+			{
+				Core.Export(val, root, item.Name);
+			}
+			finally
+			{
+				((IDisposable)val)?.Dispose();
+			}
+		}
+		foreach (FontItem item2 in list.Items)
+		{
+			if (!File.Exists(Path.Combine(Path.Combine(root, item2.Name), "plate.tga")))
+			{
+				throw new Exception("Windows did not save " + item2.Name + " in\n" + root);
+			}
+		}
+		MessageBox.Show("Exported " + list.Items.Count + " font(s) to\n" + root + "\n\nClick OK to open that folder.", "EzFont");
+		Process.Start("explorer.exe", "\"" + root + "\"");
+	}
+	public static void Export(Bitmap strip, string root, string name)
+	{
+		string text = Path.Combine(root, name);
+		Directory.CreateDirectory(text);
+		byte[] p = Pixels(strip);
+		int width = ((Image)strip).Width;
+		int num = width / 10;
+		using (BinaryWriter binaryWriter = new BinaryWriter(File.Create(Path.Combine(text, "plate.tga"))))
+		{
+			byte[] obj = new byte[18]
+			{
+				0, 0, 10, 0, 0, 0, 0, 0, 0, 0,
+				0, 0, 0, 0, 120, 0, 32, 8
+			};
+			obj[12] = (byte)(width & 0xFF);
+			obj[13] = (byte)(width >> 8);
+			binaryWriter.Write(obj);
+			for (int num2 = 119; num2 >= 0; num2--)
+			{
+				Rle(binaryWriter, p, num2 * width, width);
+			}
+		}
+		string path = Path.Combine(text, "gfx.cfg");
+		if (!File.Exists(path))
+		{
+			string text2 = string.Empty;
+			string[] array = new string[2] { "chassis_number:12:2", "steer_number:15:15" };
+			foreach (string text3 in array)
+			{
+				string[] array2 = text3.Split(new char[1] { ':' });
+				string text4 = text2;
+				text2 = text4 + array2[0] + "\r\n{\r\n\tfont = plate.tga\r\n\tfontstring = 0123456789\r\n\tspacing = " + num + "\r\n\tposx = " + array2[1] + "\r\n\tposy = " + array2[2] + "\r\n}\r\n";
+			}
+			File.WriteAllText(path, text2);
+		}
+		else
+		{
+			File.WriteAllText(path, Regex.Replace(File.ReadAllText(path), "(spacing\\s*=\\s*)\\d+", "${1}" + num));
+		}
+		File.WriteAllText(Path.Combine(text, name + ".ini"), "[info]\r\nname = " + name.Replace('_', ' ') + "\r\n\r\n[data]\r\ncode = 0\r\n");
+	}
+(exit 0)

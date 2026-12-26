@@ -30,6 +30,7 @@ CARDS=[  # (card file, tool in registry/tools.json), alphabetical
     ('dirt-town-heightmap-converter-3.1-beta.yaml', 'dirt-town-heightmap-converter'),
     ('drag-n-drop-creator-4.1.yaml', 'drag-n-drop-creator'),
     ('e10-wheel-fix-2026-11-16.yaml', 'e10-wheel-fix'),
+    ('ezfont-2026-12-25.yaml', 'ezfont'),
     ('fixxers-rumble-1.0.yaml', 'fixxers-rumble'),
     ('frost-converter-0.6.9.yaml', 'frost-converter'),
     ('frost-converter-0.6.10.yaml', 'frost-converter'),
