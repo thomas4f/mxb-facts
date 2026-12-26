@@ -195,6 +195,13 @@ check('a mods-site button to a release page of the tool\'s repository no card ha
       'tool', dict(tool, github='o/tool'), [{'version': '3.0.0', 'files': [{'sha256': 'ab' * 32}]}], linked)] == ['v2.9.0'])
 check('a mods-site button to the release a card has is covered', releases_fetch.newer_than_card(
       'tool', dict(tool, github='o/tool'), [{'version': '2.9.0', 'files': []}], linked) == [])
+# A release tagged with a word instead of its version (MXB Track Finisher 0.1.0's tag is "mxbikes", #235): its files decide.
+worded = {'mxb-mods': dict(linked['mxb-mods'], points_to=['https://github.com/o/tool/releases/tag/tool']),
+          'github': {'version': 'tool', 'url': 'https://github.com/o/tool/releases/tag/tool', 'date': '2026-12-19', 'files': rel_file}}
+check('a mods-site button to a release whose file a card lists is covered, whatever its tag', releases_fetch.newer_than_card(
+      'tool', dict(tool, github='o/tool'), [{'version': '0.1.0', 'files': [{'sha256': 'ab' * 32}]}], worded) == [])
+check('a mods-site button to a release whose files no card lists is uncovered, whatever its tag', len(releases_fetch.newer_than_card(
+      'tool', dict(tool, github='o/tool'), [{'version': '0.1.0', 'files': [{'sha256': 'cd' * 32}]}], worded)) > 0)
 check('a place that fails beside one that was read does not fail the run', releases_fetch.blocking_failures(
       [('a', 'https://a.example/dl', 'a (dl): 403'), ('b', 'github', 'b (github): 404')], {'a'}) == ['b (github): 404'])
 check('a mods-site page that fails always fails the run', releases_fetch.blocking_failures(

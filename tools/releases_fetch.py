@@ -392,6 +392,8 @@ def newer_than_card(slug, e, cards, seen, shared=()):
     known = {str(f.get('sha256', '')).lower() for c in cards for f in c.get('files', [])}
     versions = {str(c.get('version')) for c in cards}
     card = cards[-1]
+    github = seen.get('github') or {}
+    covered = (github.get('url') or '').lower() if known & {(f['sha256'] or '').lower() for f in github.get('files', [])} - {''} else None
     found, counted = [], {}
     for place, rel in seen.items():
         hashes = {(f['sha256'] or '').lower() for f in rel['files']} - {''}
@@ -406,8 +408,9 @@ def newer_than_card(slug, e, cards, seen, shared=()):
             new = [f for f in rel['files'] if f['sha256'] and f['sha256'].lower() not in mine]
         else:
             new = rel['files'] if hashes and not (hashes & known) and str(rel.get('version')) not in versions else []
-        # A mods page's button to one GitHub release page of the tool's own repository names that release's version.
-        tags = [m.group(1) for u in rel.get('points_to', []) if place in SITES and e.get('github')
+        # A mods page's button to one GitHub release page of the tool's own repository names that release's version. When it is
+        # the release the GitHub place read and a card lists one of its files, it is covered whatever its tag says.
+        tags = [m.group(1) for u in rel.get('points_to', []) if place in SITES and e.get('github') and u.lower() != covered
                 for m in [re.match(r'https://github\.com/%s/releases/tag/([^/?#]+)' % re.escape(e['github']), u, re.I)] if m]
         if not new and tags and not any(t in versions or t.lstrip('vV') in {v.lstrip('vV') for v in versions} for t in tags):
             new = [{'name': tags[0]}]
