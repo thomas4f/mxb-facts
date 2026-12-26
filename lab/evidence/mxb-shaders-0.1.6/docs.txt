@@ -1,0 +1,154 @@
+$ tr -d '\r' < README.txt
+﻿MXB SHADERS
+===========
+Version 0.1.6
+by snca
+
+Shader packs for MX Bikes. Loads Minecraft shader packs (OptiFine / Iris format) and the mod's
+own native MXB packs, with an in-game settings window (F6).
+
+
+WHAT'S IN THIS ZIP
+------------------
+
+  game folder\         goes into your MX Bikes install folder
+    opengl32.dll
+    plugins\mxbshaders.dlo
+
+  mods\                goes into Documents\PiBoSo\MX Bikes
+    shaderpacks\
+      mxb_example\     a complete pack to play with and learn from: HDR light, sky, fog,
+                       bloom, rain, lens effects, air time (its README.md walks through it)
+
+  tools\
+    packcheck.exe      for pack makers: checks a pack outside the game (see below)
+
+  README.txt           this file
+  documentation.md     how to make your own packs (any text editor opens it)
+
+
+INSTALL
+-------
+
+1. Find the MX Bikes install folder. In Steam: right-click MX Bikes > Manage > Browse local
+   files. It is the folder with mxbikes.exe in it.
+
+2. Copy everything inside "game folder" into it: opengl32.dll next to mxbikes.exe, and
+   mxbshaders.dlo into its plugins folder. Say yes if Windows asks to merge the plugins folder.
+
+3. Copy the "mods" folder into Documents\PiBoSo\MX Bikes. If a mods folder is there already,
+   let Windows merge them: only the shaderpacks folder inside is added.
+   (If you set a different mods folder in mxbikes.ini under [mods] folder=, use that one.)
+
+4. Start the game and press F6.
+
+Close MX Bikes before copying: the DLL can't be replaced while the game is running.
+
+Updating: do the same, but first delete the old shaderpacks\mxb_example folder (merging the new
+one over it would leave the old version's files in it). Your settings for it, in
+mxb_example.txt beside it, are kept.
+
+
+KART RACING PRO
+---------------
+
+The mod is made for MX Bikes, and also runs in Kart Racing Pro. What is different there:
+
+  - Copy only opengl32.dll, next to kart.exe. Leave out the plugins folder: that plugin is for
+    MX Bikes only.
+  - The "mods" folder goes into Documents\PiBoSo\Kart Racing Pro (or the folder set in kart.ini
+    under [mods] folder=). Packs, settings and logs are in its shaderpacks folder.
+  - Without the plugin, the weather doesn't follow the race (set it in F6), packs can't draw
+    their own HUD with speed and lap times, and map presets work on tracks you added as mods,
+    not on the game's own.
+
+
+SHADER PACKS
+------------
+
+Put packs in Documents\PiBoSo\MX Bikes\mods\shaderpacks, as .zip files or unzipped folders,
+the same way as Minecraft's shaderpacks folder. You can also get them in the game: F6 >
+Download packs searches Modrinth and saves the pack's zip into that folder. It is off until
+you have read its warning and pressed Proceed (downloads_accepted = 1 under [ui] in
+mxbshaders.ini afterwards): nothing is sent to Modrinth from that tab before then. Packs are
+made by other people: never download files you don't trust.
+
+
+KEYS
+----
+
+  F6         settings window: packs, download packs, pack settings, mod settings, debug (with the report)
+  Ctrl+F6    shaders on / off
+  Ctrl+F9    reload the pack and its settings
+  Ctrl+F8    next pack (after the last: no pack)
+  Ctrl+F7    split the screen: the pack on one side, the game's own picture on the other
+             (drag the line; F6 > Debug > Compare with the game sets the side)
+  Ctrl+C     free camera
+
+To change them: F6 > Mod settings > Keybinds.
+
+While the window is open the game gets no mouse or keyboard input. Wheels and gamepads still
+work.
+
+
+SETTINGS AND LOGS
+-----------------
+
+All of these are in the shaderpacks folder:
+
+  mxbshaders.ini    the mod's settings and which pack is loaded (made on first run)
+  mxbshaders_maps.ini  map presets: per-track settings, saved from F6 > Mod settings > Map presets
+  <pack>.txt        a pack's own settings, as saved from F6 > Pack settings
+  mxbshaders.log    what happened, compile errors included. Send it along with a bug report.
+  mxbshaders.prev.log  the same for the last time the game ran (after a crash: that one)
+
+F6 > Debug lists what went wrong with the loaded pack, worst first.
+
+If the game won't start or closes by itself with the mod installed: take opengl32.dll out of the
+game's folder to play without it, and send mxbshaders.log and mxbshaders.prev.log. They say which
+graphics card and driver the game ran on, which other programs were loaded into the game
+(overlays, recorders, other mods) and, after a crash, where it happened.
+
+ReShade for MX Bikes is an opengl32.dll too, so only one of the two can be in the game's folder.
+
+To help get broken packs fixed, tick F6 > Debug > Send reports to the developer. Each time a
+pack loads (or fails to), its report is then sent: the report, the end of mxbshaders.log and of
+the last game's log (mxbshaders.prev.log), the pack's name, your GPU and driver version, the
+mod's version and a random id of your install. Your Windows user name is taken out of it. The
+server also keeps the IP address it came from. At most one is sent a minute and 20 a day. It is
+off unless you tick it, and unticking it stops it.
+
+Pack versions: to show each zip's version and whether a newer one is out, the mod works out the
+SHA-1 hash of each .zip in the shaderpacks folder and sends those hashes to Modrinth
+(api.modrinth.com), once a game session per zip. Only the hashes go: no file names, no files,
+nothing about you or your computer beyond the mod's version and what any web request carries
+(the IP address). A hash only matches a file Modrinth already has, so a pack of your own tells
+it nothing. The hashes are kept in shaderpacks\.mxbcache\packhashes.txt so each zip is read
+once. To turn it off: F6 > Mod settings > Window and tools > Look up pack versions on Modrinth,
+or check_updates = 0 under [ui] in mxbshaders.ini. The Download packs tab talks to Modrinth only
+while you use it, and only after you pressed Proceed on its warning.
+
+
+MAKING YOUR OWN PACK
+--------------------
+
+F6 > Packs > New pack makes a small pack to start from, loads it and opens its folder. Edit its
+files while the game runs: the mod loads the pack again each time you save a file. A mistake
+shows at the top of the screen with its file and line, and the pass's last working version
+keeps running until it is fixed. documentation.md explains everything a pack can use.
+
+  - Open the pack's folder in VS Code: every input and the mod's include library (tone curves,
+    noise, blurs, fog, smoothing over frames) complete as you type.
+  - F6 > Debug times each pass and shows any buffer, depth, normals or mask in place of the
+    picture, with the values of the pixel under the mouse.
+  - tools\packcheck.exe checks a pack without the game, from a command prompt:
+        packcheck --pack C:\path\to\my_pack
+    It lists the mistakes and each pass's cost, and draws a test scene through the pack.
+
+
+UNINSTALL
+---------
+
+Delete opengl32.dll from the MX Bikes folder and plugins\mxbshaders.dlo. The shaderpacks folder
+holds only packs and settings, so you can keep it or delete it.
+(exit 0)

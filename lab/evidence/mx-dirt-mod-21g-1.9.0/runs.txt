@@ -1,0 +1,27 @@
+$ head -n 1 "$RES/ride/host.log"; cat "$RES/ride/exe.sha256"; grep -E 'plugins/(mx_dirt|mx_dirt_render)\.dlo' "$RES/ride/plugins.sha256"; cat "$RES/ride/plugin-logs.txt"; echo '== files the ride added beyond the bare demo (texture cache names made alike)'; diff <(sed -E 's/textures\/[a-z0-9]{8}/textures\/<random>/' "$RES/baseline/files.diff" | sort -u) <(sed -E 's/textures\/[a-z0-9]{8}/textures\/<random>/' "$RES/ride/files.diff" | sort -u); echo '== network calls, ride against the bare demo'; diff <(sed -E 's/^[0-9]+ +//' "$RES/baseline/network.txt" | sort -u) <(sed -E 's/^[0-9]+ +//' "$RES/ride/network.txt" | sort -u) && echo 'the same calls'; echo '== programs started in the ride (powershell, cmd)'; zcat "$RES/ride/raw/strace.log.gz" | grep -ciE 'execve\(.*(powershell|cmd\.exe)' || true; echo '== registry: the ride against the bare demo'; cat "$RES/ride/registry.txt"
+game: MX Bikes beta21g (demo), mxbikes.exe, installer SHA-256 757d0c5ebfcbfe0d1a82784df93d93760d86a7f5ab6181662e698a81b20c4972
+71eb7081b2155740b530504fa244da60749489761d3eb68310a3a36b0e1c6153  mxbikes.exe
+7a34f20ac42fedffacf79a62be311753664c2cccb12d806ed3ffcc6099673a08  plugins/mx_dirt.dlo
+d52da97951efb4b7a1a7344e08aaa1c3556e7dabcb48ac299ea4b700e4f9c258  plugins/mx_dirt_render.dlo
+== plugins\mx_dirt_render.log
+702489 content_ready dirt_material=1 strength=135 loose=55 fade=75..100 soft_layer=1
+702505 audit exe_hash_mismatch code=2 thread=220 tick=702501 a=0x7ff7595f0000 b=0x10c2000 slot=4294967295 reason=0
+702505 audit gate_fail code=3 thread=220 tick=702505 a=0x0 b=0x1 slot=4294967295 reason=0
+702505 lifecycle event=7 generation=0
+702505 scene_retired
+== plugins\mx_dirt.jsonl: not written
+== files the ride added beyond the bare demo (texture cache names made alike)
+1a2
+> > ./plugins/mx_dirt_render.log
+9a11,12
+> > users/root/Documents/PiBoSo/MX Bikes/hrsshots/screen000.tga
+> > users/root/Documents/PiBoSo/MX Bikes/hrsshots/screen001.tga
+== network calls, ride against the bare demo
+the same calls
+== programs started in the ride (powershell, cmd)
+0
+== registry: the ride against the bare demo
+# registry values the run added or changed, against baseline (diff of the Wine prefix's user.reg and system.reg after each run; timestamps and the DriverDateData time stamp Wine writes for its devices left out)
+== user.reg
+== system.reg
+(exit 0)

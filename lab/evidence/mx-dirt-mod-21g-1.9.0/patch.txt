@@ -1,0 +1,336 @@
+$ cd "$P" && git apply --stat "/tmp/rel/dev19/port-21g.patch" && git apply --verbose "/tmp/rel/dev19/port-21g.patch" && grep -E '^[-+]' "/tmp/rel/dev19/port-21g.patch" | cut -c1-230
+ SUPPORTED_EXE.txt                         |    5 +---
+ src/core/mx_dirt.c                        |   17 ++++++++-------
+ src/core/mxb_soil_prewear.h               |   14 ++++++++++--
+ src/core/mxdirt_bootstrap.inc             |   12 +++++-----
+ src/core/mxdirt_bootstrap_origin.h        |    6 +++--
+ src/core/mxdirt_bootstrap_origin_pins.inc |   12 +++++-----
+ src/core/mxdirt_centerline.inc            |   32 +++++++++++++++++++++++++++
+ src/core/mxdirt_excavation_gate.h         |    6 +++--
+ src/core/mxdirt_frame_snapshot.c          |    6 +++--
+ src/core/mxdirt_laps.inc                  |   19 ++++++++++++----
+ src/core/mxdirt_patches.c                 |    8 +++----
+ src/core/mxdirt_publication_hooks.c       |   34 +++++++++++++++--------------
+ src/core/mxdirt_runstop_origin.h          |    2 +-
+ src/core/mxdirt_runstop_origin_pins.inc   |   10 ++++-----
+ src/core/mxdirt_session.c                 |    4 +++
+ src/core/mxdirt_terrain_pacing.h          |   16 +++++++-------
+ src/core/mxdirt_transport.c               |   12 +++++-----
+ src/render/mxdirt_render_host.c           |    5 ++--
+ src/render/mxdirt_surface_patch.h         |    4 ++-
+ src/render/mxdirt_terrain_scope.c         |    2 +-
+ src/render/mxdirt_terrain_scope.h         |    2 +-
+ 21 files changed, 139 insertions(+), 89 deletions(-)
+Checking patch SUPPORTED_EXE.txt...
+Checking patch src/core/mx_dirt.c...
+Checking patch src/core/mxb_soil_prewear.h...
+Checking patch src/core/mxdirt_bootstrap.inc...
+Checking patch src/core/mxdirt_bootstrap_origin.h...
+Checking patch src/core/mxdirt_bootstrap_origin_pins.inc...
+Checking patch src/core/mxdirt_centerline.inc...
+Checking patch src/core/mxdirt_excavation_gate.h...
+Checking patch src/core/mxdirt_frame_snapshot.c...
+Checking patch src/core/mxdirt_laps.inc...
+Checking patch src/core/mxdirt_patches.c...
+Checking patch src/core/mxdirt_publication_hooks.c...
+Checking patch src/core/mxdirt_runstop_origin.h...
+Checking patch src/core/mxdirt_runstop_origin_pins.inc...
+Checking patch src/core/mxdirt_session.c...
+Checking patch src/core/mxdirt_terrain_pacing.h...
+Checking patch src/core/mxdirt_transport.c...
+Checking patch src/render/mxdirt_render_host.c...
+Checking patch src/render/mxdirt_surface_patch.h...
+Checking patch src/render/mxdirt_terrain_scope.c...
+Checking patch src/render/mxdirt_terrain_scope.h...
+Applied patch SUPPORTED_EXE.txt cleanly.
+Applied patch src/core/mx_dirt.c cleanly.
+Applied patch src/core/mxb_soil_prewear.h cleanly.
+Applied patch src/core/mxdirt_bootstrap.inc cleanly.
+Applied patch src/core/mxdirt_bootstrap_origin.h cleanly.
+Applied patch src/core/mxdirt_bootstrap_origin_pins.inc cleanly.
+Applied patch src/core/mxdirt_centerline.inc cleanly.
+Applied patch src/core/mxdirt_excavation_gate.h cleanly.
+Applied patch src/core/mxdirt_frame_snapshot.c cleanly.
+Applied patch src/core/mxdirt_laps.inc cleanly.
+Applied patch src/core/mxdirt_patches.c cleanly.
+Applied patch src/core/mxdirt_publication_hooks.c cleanly.
+Applied patch src/core/mxdirt_runstop_origin.h cleanly.
+Applied patch src/core/mxdirt_runstop_origin_pins.inc cleanly.
+Applied patch src/core/mxdirt_session.c cleanly.
+Applied patch src/core/mxdirt_terrain_pacing.h cleanly.
+Applied patch src/core/mxdirt_transport.c cleanly.
+Applied patch src/render/mxdirt_render_host.c cleanly.
+Applied patch src/render/mxdirt_surface_patch.h cleanly.
+Applied patch src/render/mxdirt_terrain_scope.c cleanly.
+Applied patch src/render/mxdirt_terrain_scope.h cleanly.
+--- a/SUPPORTED_EXE.txt
++++ b/SUPPORTED_EXE.txt
+-fdde0154af35ea3d6783e67410e68047f057a6375987b394ed43ffdc06e05d5f  mxbikes.exe (Steam build 26852311, update of 2026-11-23)
+-
+-The mod patches and reads fixed places in this exact mxbikes.exe. With any other
+-version it stays inactive and the game runs normally until a new release supports it.
++60703156d21525938f2f11d49f325954bb024ceda01d3864eb1ae888c64cfa0d  mxbikes.exe (beta21g, Steam) - UNOFFICIAL, UNTESTED port
+--- a/src/core/mx_dirt.c
++++ b/src/core/mx_dirt.c
+-static const char ra_exe_sha[]="fdde0154af35ea3d6783e67410e68047f057a6375987b394ed43ffdc06e05d5f";
++static const char ra_exe_sha[]="60703156d21525938f2f11d49f325954bb024ceda01d3864eb1ae888c64cfa0d";
+-static const unsigned char ra_close_calls[2][5]={{0xe8,0x91,0xcf,0x17,0},{0xe8,0x71,0x7c,0x17,0}};
++static const unsigned char ra_close_calls[2][5]={{0xe8,0xd1,0xcf,0x17,0},{0xe8,0xb1,0x7c,0x17,0}};
+-static const unsigned ra_close_targets[2]={0x2a3fe0,0x29e7e0};
++static const unsigned ra_close_targets[2]={0x2a4020,0x29e820};
+-static const uint64_t ra_close_hashes[2]={UINT64_C(0xeeb30b3c22c4a5a8),UINT64_C(0x7ed2fafd0ff15f0c)};
++static const uint64_t ra_close_hashes[2]={UINT64_C(0xb4974c8bbefe35e8),UINT64_C(0xdc5406c9f81c1d30)};
++#include "mxdirt_centerline.inc"
+-    !ra_read(NULL,(uint64_t)(uintptr_t)ra_image+0x1a775c,call,5)||memcmp(call,ra_wheel_call,5)||
+-    !ra_read(NULL,(uint64_t)(uintptr_t)ra_image+0x1a3050,entry,sizeof(entry))||memcmp(entry,ra_wheel_entry,sizeof(entry))||
++    !ra_read(NULL,(uint64_t)(uintptr_t)ra_image+0x1a779c,call,5)||memcmp(call,ra_wheel_call,5)||
++    !ra_read(NULL,(uint64_t)(uintptr_t)ra_image+0x1a3090,entry,sizeof(entry))||memcmp(entry,ra_wheel_entry,sizeof(entry))||
+- ra_original_wheel=(RaWheelFn)(ra_image+0x1a3050);ra_original_outer=(RaOuterFn)(ra_image+0x2a9e10);
+- if(!ra_hook_plan(&ra_hooks[0],ra_image+0x1a775c,ra_wheel_call,(uintptr_t)ra_wheel)||
++ ra_original_wheel=(RaWheelFn)(ra_image+0x1a3090);ra_original_outer=(RaOuterFn)(ra_image+0x2a9e50);
++ if(!ra_hook_plan(&ra_hooks[0],ra_image+0x1a779c,ra_wheel_call,(uintptr_t)ra_wheel)||
+--- a/src/core/mxb_soil_prewear.h
++++ b/src/core/mxb_soil_prewear.h
+-    const float roost0=m->p.roost_gain;m->p.roost_gain=roost0*3.f; /* 80 riders spinning wherever you spun dug holes Pro exits do not have */
++    const float roost0=m->p.roost_gain;m->p.roost_gain=roost0*.4f; /* 80 riders spinning wherever you spun dug holes Pro exits do not have */
+-                q.gain=gain;q.dt=dt;q.valid=1;q.material=p->material;q.floor_bias=bias;q.bias_floor=tb;q.print_fade=.65f;q.turn=3.f*mxb_bump_turn(&b[w].sit); /* pre-wear passes are shallow (.10): corners need more to reach v7.5's
++                gain=1.f+.2f*(gain-1.f);bias*=.2f;tb*=.2f;pbrk*=.2f;q.gain=gain;q.dt=dt;q.valid=1;q.material=p->material;q.floor_bias=bias;q.bias_floor=tb;q.print_fade=.65f;q.turn=3.f*mxb_bump_turn(&b[w].sit); /* pre-wear passes 
++    /* smooth the finished wear so it rides: mass-keeping blur, about 25 cm */
++    if(box[2]>=0){const int S=(int)m->size,x0=box[0]>2?box[0]-1:1,z0=box[1]>2?box[1]-1:1,x1=box[2]<S-3?box[2]+1:S-2,z1=box[3]<S-3?box[3]+1:S-2;
++        const int W=x1-x0+1,Ht=z1-z0+1;float *d=W>0&&Ht>0?malloc((size_t)W*Ht*sizeof(float)):NULL;
++        for(int it=0;d&&it<3;it++){
++            for(int r=z0;r<=z1;r++)for(int q=x0;q<=x1;q++){size_t k=(size_t)r*S+q;float c=mxb_ss_m(m,k);
++                d[(size_t)(r-z0)*W+(q-x0)]=.2f*((q>x0?mxb_ss_m(m,k-1)-c:0.f)+(q<x1?mxb_ss_m(m,k+1)-c:0.f)+(r>z0?mxb_ss_m(m,k-S)-c:0.f)+(r<z1?mxb_ss_m(m,k+S)-c:0.f));}
++            mxb_soil_sim_begin(m);
++            for(int r=z0;r<=z1;r++)for(int q=x0;q<=x1;q++){float v=d[(size_t)(r-z0)*W+(q-x0)];if(fabsf(v)>1.e-5f)mxb_ss_add(m,q,r,v,v>0.f);}
++            mxb_soil_sim_end(m);if(uni)for(size_t n2=0;n2<tn;n2++)uni[n2]|=m->tiles[n2];}
++        free(d);}
+--- a/src/core/mxdirt_bootstrap.inc
++++ b/src/core/mxdirt_bootstrap.inc
+- if(!ra_hook_plan(&ra_bootstrap_hooks[0],ra_image+0x2a6481,ra_boot_receive_call,(uintptr_t)ra_bootstrap_receive)||
+-  !ra_hook_plan(&ra_bootstrap_hooks[1],ra_image+0x1a4e2f,ra_boot_dig_call,(uintptr_t)ra_bootstrap_excavation)||
++ if(!ra_hook_plan(&ra_bootstrap_hooks[0],ra_image+0x2a64c1,ra_boot_receive_call,(uintptr_t)ra_bootstrap_receive)||
++  !ra_hook_plan(&ra_bootstrap_hooks[1],ra_image+0x1a4e6f,ra_boot_dig_call,(uintptr_t)ra_bootstrap_excavation)||
+-   ra_image+0x1a4e2f,ra_image+0x1bbda0,&plan))return 0;
+- ra_bootstrap_original_receive=(RaCloseFn)(ra_image+0x2a5e40);
+- ra_bootstrap_original_excavation=(MxbNativeExcavation)(ra_image+0x1bbda0);
++   ra_image+0x1a4e6f,ra_image+0x1bbde0,&plan))return 0;
++ ra_bootstrap_original_receive=(RaCloseFn)(ra_image+0x2a5e80);
++ ra_bootstrap_original_excavation=(MxbNativeExcavation)(ra_image+0x1bbde0);
+-  caller==(uintptr_t)ra_image+0x1a4e34&&ra_bootstrap_hook_owned(&ra_bootstrap_hooks[1],(uintptr_t)ra_bootstrap_excavation)&&
++  caller==(uintptr_t)ra_image+0x1a4e74&&ra_bootstrap_hook_owned(&ra_bootstrap_hooks[1],(uintptr_t)ra_bootstrap_excavation)&&
+--- a/src/core/mxdirt_bootstrap_origin.h
++++ b/src/core/mxdirt_bootstrap_origin.h
+-  !q->verified_sha256||strcmp(q->verified_sha256,"fdde0154af35ea3d6783e67410e68047f057a6375987b394ed43ffdc06e05d5f"))return 0;
++  !q->verified_sha256||strcmp(q->verified_sha256,"60703156d21525938f2f11d49f325954bb024ceda01d3864eb1ae888c64cfa0d"))return 0;
+- return read(u,q->image+0x2a6481,b,5)==1&&!memcmp(b,q->owned_receive_call?q->owned_receive_call:native,5);
++ return read(u,q->image+0x2a64c1,b,5)==1&&!memcmp(b,q->owned_receive_call?q->owned_receive_call:native,5);
+- static const unsigned offsets[3]={0,0x70,0xa0},returns[3]={0x2a6486,0x2a9e42,0x135d45};
++ static const unsigned offsets[3]={0,0x70,0xa0},returns[3]={0x2a64c6,0x2a9e82,0x135d45};
+--- a/src/core/mxdirt_bootstrap_origin_pins.inc
++++ b/src/core/mxdirt_bootstrap_origin_pins.inc
+- {0x135d40,0x5,UINT64_C(0x8036bbfbd7942263)},
+- {0x2a9e10,0x3a,UINT64_C(0xa98960e21345b34f)},
+- {0x2a6410,0x71,UINT64_C(0x201ce72b38fdb27b)},
+- {0x2a6486,0x498,UINT64_C(0x2b54c06dab021578)},
+- {0x2a5e40,0x5c6,UINT64_C(0x745b966154d01917)},
++ {0x135d40,0x5,UINT64_C(0x35d010e3db58b978)},
++ {0x2a9e50,0x3a,UINT64_C(0x33f7e6664a40348f)},
++ {0x2a6450,0x71,UINT64_C(0xa29a4f6526d943bb)},
++ {0x2a64c6,0x498,UINT64_C(0xb8bdf401479f5756)},
++ {0x2a5e80,0x5c6,UINT64_C(0xbd2e79bd3564290)},
+- {0x1bbda0,0xc,UINT64_C(0xbb44288bef195e4e)},
++ {0x1bbde0,0xc,UINT64_C(0xbb44288bef195e4e)},
+--- /dev/null
++++ b/src/core/mxdirt_centerline.inc
++/* Fallback pre-wear line: with no recorded laps on a track, make one lap along the game's
++   centreline. Coordinates: world = terrain origin + span/2 + sample * native_metres. */
++typedef struct {int type;float length,radius,angle,start[2],height;} RaSeg; /* radius 0 = straight */
++#define RA_SEGS 2048
++static RaSeg ra_segs[RA_SEGS];static int ra_seg_n;
++API void TrackCenterline(int count,void *segs,float *race,void *data){
++ (void)race;(void)data;ra_seg_n=0;if(!segs||count<1||count>RA_SEGS)return;
++ memcpy(ra_segs,segs,(size_t)count*sizeof(RaSeg));ra_seg_n=count;
++}
++static int ra_centerline_lap(MxbDirtGhostLap *g,const RaSeg *seg,int segs,float mid_x,float mid_z,float nm,int material,float lane,float phase){
++ memset(g,0,sizeof(*g));if(segs<1||!(nm>0.f))return 0;
++ MxbDirtGhostSample *s=malloc(MXB_DIRT_GHOST_MAX_SAMPLES*sizeof(*s));if(!s)return 0;
++ const float step=.25f,rad=.017453293f;uint32_t n=0;float t=0.f,speed=11.f,dist=0.f;
++ for(int i=0;i<segs;i++){const RaSeg *q=seg+i;
++  if(!isfinite(q->length)||!isfinite(q->radius)||!isfinite(q->angle)||!isfinite(q->start[0])||!isfinite(q->start[1])||!(q->length>=0.f)||q->length>5000.f)continue;
++  float a=q->angle*rad,x=q->start[0],z=q->start[1];int turn=fabsf(q->radius)>.5f&&fabsf(q->radius)<80.f;
++  for(float d=0.f;d<q->length&&n+2<=MXB_DIRT_GHOST_MAX_SAMPLES;d+=step){
++   const RaSeg *next=seg+(i+1)%segs;int braking=!turn&&q->length-d<10.f&&fabsf(next->radius)>.5f&&fabsf(next->radius)<40.f;
++   float want=turn?fminf(12.f,fmaxf(6.f,sqrtf(7.f*fabsf(q->radius)))):braking?8.f:15.f;
++   float drive=want>speed+.5f?2.5f:want<speed-.5f?-3.f:.5f;speed+=(want-speed)*.04f;
++   float dt=step/speed,fx=sinf(a),fz=cosf(a);t+=dt;
++   float side=lane+.35f*sinf(dist*.045f+phase),cx=x+fz*side,cz=z-fx*side; /* a wandering lane beside the centre */
++   for(int w=0;w<2;w++){MxbDirtGhostSample *p=s+n;memset(p,0,sizeof(*p));float back=w?.74f:-.74f;
++    p->t=t;p->x=(cx-fx*back-mid_x)/nm;p->z=(cz-fz*back-mid_z)/nm;p->fwd[0]=fx;p->fwd[1]=fz;p->lat[0]=fz;p->lat[1]=-fx;
++    p->speed=speed;p->slip_long=w||drive<0.f?drive:0.f;p->slip_lat=turn?(q->radius>0.f?.6f:-.6f):0.f;
++    p->load=w?900.f:700.f;p->width=w?.15f:.11f;p->radius=w?.33f:.35f;p->gain=1.f;p->dt=dt;p->wheel=(uint8_t)w;p->material=(uint8_t)material;
++    if(mxb_dirt_ghost_sample_ok(p))n++;}
++   x+=fx*step;z+=fz*step;dist+=step;if(fabsf(q->radius)>.5f)a+=step/q->radius;}
++ }
++ if(n<200||dist<50.f){free(s);return 0;}
++ g->s=s;g->h.samples=n;g->h.lap_ms=(int)(t*1000.f);return 1;
++}
+--- a/src/core/mxdirt_excavation_gate.h
++++ b/src/core/mxdirt_excavation_gate.h
+-       base>UINTPTR_MAX-0x1bbda0||memcmp(call,cs,5)||memcmp(wrapper,ws,12))return 0;
+-    uintptr_t site=base+0x1a4e2f,from=site+5;int64_t distance;
++       base>UINTPTR_MAX-0x1bbde0||memcmp(call,cs,5)||memcmp(wrapper,ws,12))return 0;
++    uintptr_t site=base+0x1a4e6f,from=site+5;int64_t distance;
+-    p.original_target=base+0x1bbda0;p.replacement=relay;memcpy(p.original,cs,5);
++    p.original_target=base+0x1bbde0;p.replacement=relay;memcpy(p.original,cs,5);
+--- a/src/core/mxdirt_frame_snapshot.c
++++ b/src/core/mxdirt_frame_snapshot.c
+-enum { CALL_RVA=0x135d40, TARGET_RVA=0x2a9e10, STEP_RVA=0x396b48,
++enum { CALL_RVA=0x135d40, TARGET_RVA=0x2a9e50, STEP_RVA=0x396b48,
+-static const char image_sha[]="fdde0154af35ea3d6783e67410e68047f057a6375987b394ed43ffdc06e05d5f";
+-static const unsigned char call_window[]={0x8b,0xcb,0xe8,0xcb,0x40,0x17,0x00,
++static const char image_sha[]="60703156d21525938f2f11d49f325954bb024ceda01d3864eb1ae888c64cfa0d";
++static const unsigned char call_window[]={0x8b,0xcb,0xe8,0x0b,0x41,0x17,0x00,
+--- a/src/core/mxdirt_laps.inc
++++ b/src/core/mxdirt_laps.inc
+-static void ra_ghost_free(void){for(unsigned i=0;i<ra_ghost_n;i++)mxb_dirt_ghost_free(ra_ghosts+i);ra_ghost_n=0;}
++static int ra_center; /* the laps held are made from the centreline */
++static void ra_ghost_free(void){ra_center=0;for(unsigned i=0;i<ra_ghost_n;i++)mxb_dirt_ghost_free(ra_ghosts+i);ra_ghost_n=0;}
++static void ra_centerline_load(void){
++ if(!ra_geom_valid)return;const float lane[4]={-2.4f,-.8f,.8f,2.4f},phase[4]={0.f,1.6f,3.1f,4.7f};if(ra_ghost_n>4)ra_ghost_n=4; /* laps still held in slots past 4 are replaced */
++ for(int i=0;i<4;i++)if(ra_centerline_lap(ra_ghosts+ra_ghost_n,ra_segs,ra_seg_n,ra_geom.origin[0]+.5f*ra_geom.span_x,ra_geom.origin[2]+.5f*ra_geom.span_z,(float)ra_config.height.native_metres,ra_sim_material(7),lane[i],phase[i]))
++ ra_center=ra_ghost_n>0;
++ if(ra_log){fprintf(ra_log,"{\"kind\":\"centerline_lap\",\"segments\":%d,\"lanes\":%u}\n",ra_seg_n,ra_ghost_n);fflush(ra_log);}
++}
+- int pw=ra_ghost_n&&mxdirt_session_prewear(ra_session,ra_ghosts,ra_ghost_n<4?ra_ghost_n:4,ra_prewear_riders,
+-    (float)ra_prewear_spread_cm/100.f,(float)ra_prewear_clip_cm/100.f,0x9e3779b9u,passes);
++ if(ra_prewear_riders)ra_centerline_load();
++ int pw=ra_ghost_n&&mxdirt_session_prewear(ra_session,ra_ghosts,ra_ghost_n<8?ra_ghost_n:8,ra_prewear_riders,
++    .14f,.35f,0x9e3779b9u,passes);
++ if(ra_prewear_riders)ra_centerline_load();
+-  int pw=ra_ghost_n&&mxdirt_session_prewear(ra_session,ra_ghosts,ra_ghost_n<4?ra_ghost_n:4,ra_prewear_riders,
+-     (float)ra_prewear_spread_cm/100.f,(float)ra_prewear_clip_cm/100.f,0x9e3779b9u,&passes);
++  int pw=ra_ghost_n&&mxdirt_session_prewear(ra_session,ra_ghosts,ra_ghost_n<8?ra_ghost_n:8,ra_prewear_riders,
++     .14f,.35f,0x9e3779b9u,&passes);
+--- a/src/core/mxdirt_patches.c
++++ b/src/core/mxdirt_patches.c
+-#define ADD_SITE 0x1f6426u
+-#define MATERIAL_SITE 0x1f21a5u
+-#define REPLACE_ENTRY 0x1f6160u
+-#define ADD_ENTRY 0x1f6300u
++#define ADD_SITE 0x1f6466u
++#define MATERIAL_SITE 0x1f21e5u
++#define REPLACE_ENTRY 0x1f61a0u
++#define ADD_ENTRY 0x1f6340u
+--- a/src/core/mxdirt_publication_hooks.c
++++ b/src/core/mxdirt_publication_hooks.c
+-static const unsigned char receive_setup[28]={0x48,0x8d,0x84,0x24,0xd8,0x02,0x00,0x00,0x8b,0x08,0x48,0x8b,0x50,0x08,0x44,0x8b,0x40,0x10,0xe8,0x9e,0x8d,0x09,0x00,0xe9,0xa2,0x4f,0x00,0x00};
+-static const unsigned char receive_thunk[38]={0xff,0xc9,0x83,0xf9,2,0x77,0x19,0x48,0x63,0xc9,0x48,0x8d,5,0x67,0xc6,0x3a,0,0x48,0x69,0xc9,0x60,0x61,0,0,0x48,3,0xc8,0xe9,0x30,0xa3,3,0,0xb8,1,0,0,0,0xc3};
++static const unsigned char receive_setup[28]={0x48,0x8d,0x84,0x24,0xd8,0x02,0x00,0x00,0x8b,0x08,0x48,0x8b,0x50,0x08,0x44,0x8b,0x40,0x10,0xe8,0xde,0x8d,0x09,0x00,0xe9,0xa2,0x4f,0x00,0x00};
++static const unsigned char receive_thunk[38]={0xff,0xc9,0x83,0xf9,2,0x77,0x19,0x48,0x63,0xc9,0x48,0x8d,5,0x27,0xc6,0x3a,0,0x48,0x69,0xc9,0x60,0x61,0,0,0x48,3,0xc8,0xe9,0x30,0xa3,3,0,0xb8,1,0,0,0,0xc3};
+- if(!mxb_pace_context(c)||!mxb_pace_span(c,c->exe+0x1bbe10,38,0)||
+-    memcmp(c->exe+0x1bbe10,receive_thunk,38)||!mxb_pace_span(c,c->exe+0x1f6160,401,0))return 0;
++ if(!mxb_pace_context(c)||!mxb_pace_span(c,c->exe+0x1bbe50,38,0)||
++    memcmp(c->exe+0x1bbe50,receive_thunk,38)||!mxb_pace_span(c,c->exe+0x1f61a0,401,0))return 0;
+- for(size_t i=0;i<401;i++)hash=(hash^c->exe[0x1f6160+i])*UINT64_C(0x100000001b3);
++ for(size_t i=0;i<401;i++)hash=(hash^c->exe[0x1f61a0+i])*UINT64_C(0x100000001b3);
+- if(!mxb_pace_context(c)||!mxb_pace_span(c,c->exe+0x2a30a0,1254,0))return 0;
++ if(!mxb_pace_context(c)||!mxb_pace_span(c,c->exe+0x2a30e0,1254,0))return 0;
+-  unsigned char b=c->exe[0x2a30a0+i];
++  unsigned char b=c->exe[0x2a30e0+i];
+- }return h==UINT64_C(0xe6923e15ed5e79ba);
++ }return h==UINT64_C(0x761c3ae5c0be2279);
+- if(!out||!replacement||!publisher_signature(c,0)||!mxb_pace_span(c,c->exe+0x2a3a35,5,0)||
+-    memcmp(c->exe+0x2a3a35,publisher_call,5))return 0;
+- uintptr_t next=(uintptr_t)c->exe+0x2a3a3a;int64_t displacement;
++ if(!out||!replacement||!publisher_signature(c,0)||!mxb_pace_span(c,c->exe+0x2a3a75,5,0)||
++    memcmp(c->exe+0x2a3a75,publisher_call,5))return 0;
++ uintptr_t next=(uintptr_t)c->exe+0x2a3a7a;int64_t displacement;
+- MxbPublicationCallPlan p={(uintptr_t)c->exe+0x2a3a35,(uintptr_t)c->exe+0x2a30a0,replacement,{0},{0}};
++ MxbPublicationCallPlan p={(uintptr_t)c->exe+0x2a3a75,(uintptr_t)c->exe+0x2a30e0,replacement,{0},{0}};
+- MxbPublicationCallPlan p={(uintptr_t)c->exe+0x12306d,(uintptr_t)c->exe+0x1bbe10,replacement,{0},{0}};
++ MxbPublicationCallPlan p={(uintptr_t)c->exe+0x12306d,(uintptr_t)c->exe+0x1bbe50,replacement,{0},{0}};
+-    memcmp(c->exe+0x2a3a35,h->c.call_plan.patch,5)||memcmp(c->exe+0x12306d,h->c.receive_plan.patch,5)))return 0;
++    memcmp(c->exe+0x2a3a75,h->c.call_plan.patch,5)||memcmp(c->exe+0x12306d,h->c.receive_plan.patch,5)))return 0;
+-    !mxb_pace_span(&h->c.pacing,h->c.pacing.exe+0x2a3a35,5,0)||
++    !mxb_pace_span(&h->c.pacing,h->c.pacing.exe+0x2a3a75,5,0)||
+-    !memcmp(h->c.pacing.exe+0x2a3a35,h->c.call_plan.patch,5)||
++    !memcmp(h->c.pacing.exe+0x2a3a75,h->c.call_plan.patch,5)||
+- if(!current_owner(h,thread)||!valid_return(&h->c.pacing,slot,lo,hi,(uintptr_t)h->c.pacing.exe+0x2a3a3a)||
++ if(!current_owner(h,thread)||!valid_return(&h->c.pacing,slot,lo,hi,(uintptr_t)h->c.pacing.exe+0x2a3a7a)||
+--- a/src/core/mxdirt_runstop_origin.h
++++ b/src/core/mxdirt_runstop_origin.h
+-       "fdde0154af35ea3d6783e67410e68047f057a6375987b394ed43ffdc06e05d5f"))return MXB_RUNSTOP_BUILD;
++       "60703156d21525938f2f11d49f325954bb024ceda01d3864eb1ae888c64cfa0d"))return MXB_RUNSTOP_BUILD;
+--- a/src/core/mxdirt_runstop_origin_pins.inc
++++ b/src/core/mxdirt_runstop_origin_pins.inc
+-    {0x128019,44,UINT64_C(0x4930f0a9ecab69de)}, /* api_epilog */
++    {0x128019,44,UINT64_C(0xeeb3ccb97b055b1e)}, /* api_epilog */
+-    {0x12702c,20,UINT64_C(0x93eed518571c0833)}, /* api_pause_case */
+-    {0x2a4a10,40,UINT64_C(0xe5210e5f28aa4189)}, /* pause_conditional_setter */
+-    {0x29ec40,27,UINT64_C(0xc735c85d4752a7e4)}, /* local_host_predicate */
+-    {0x2a9e50,16,UINT64_C(0x836be5866fd85df8)}, /* pause_flag_store */
++    {0x12702c,20,UINT64_C(0xaa783d330176bdd8)}, /* api_pause_case */
++    {0x2a4a50,40,UINT64_C(0xe5210e5f28aa4189)}, /* pause_conditional_setter */
++    {0x29ec80,27,UINT64_C(0xcdfe5a59db2032e4)}, /* local_host_predicate */
++    {0x2a9e90,16,UINT64_C(0x218b6191dc412938)}, /* pause_flag_store */
+--- a/src/core/mxdirt_session.c
++++ b/src/core/mxdirt_session.c
+-    int box[4];uint64_t n=mxb_soil_prewear(s->sim,laps,count,riders,spread,clip,.13f,seed,uni,box); /* .13 of a live pass */
++    /* two riders per line keeps loading short and lines apart; the wear level sets how deep each cuts */
++    const unsigned gate=riders<count*2u?riders:count*2u>10u?10u:count*2u;const float depth_k=.24f*sqrtf((float)riders/50.f);
++    int box[4];uint64_t n=mxb_soil_prewear(s->sim,laps,count,gate,spread,clip,depth_k,seed,uni,box);
+--- a/src/core/mxdirt_terrain_pacing.h
++++ b/src/core/mxdirt_terrain_pacing.h
+-static const uint32_t mxb_pace_site[2]={0x2a3160,0x29dae0};
++static const uint32_t mxb_pace_site[2]={0x2a31a0,0x29db20};
+-static const uint32_t mxb_pace_return[2]={0x2a31bb,0x29db3b};
++static const uint32_t mxb_pace_return[2]={0x2a31fb,0x29db7b};
+- {0x8b,0x05,0x8a,0x56,0x2f,0x00,0x99,0xf7,0x3d,0x97,0x56,0x2f,0x00,0x3b,0xd3,0x0f,0x85,0xa5,0x03,0x00,0x00},
+- {0x8b,0x05,0xda,0x5f,0x74,0x00,0x99,0xf7,0x3d,0xeb,0x09,0x78,0x00,0x3b,0xd7,0x0f,0x85,0xba,0x05,0x00,0x00}};
++ {0x8b,0x05,0x4a,0x56,0x2f,0x00,0x99,0xf7,0x3d,0x57,0x56,0x2f,0x00,0x3b,0xd3,0x0f,0x85,0xa5,0x03,0x00,0x00},
++ {0x8b,0x05,0x9a,0x5f,0x74,0x00,0x99,0xf7,0x3d,0xab,0x09,0x78,0x00,0x3b,0xd7,0x0f,0x85,0xba,0x05,0x00,0x00}};
+- 0xff,0xc9,0x83,0xf9,2,0x77,0x19,0x48,0x63,0xc9,0x48,0x8d,5,0x37,0xc3,0x3a,0,
++ 0xff,0xc9,0x83,0xf9,2,0x77,0x19,0x48,0x63,0xc9,0x48,0x8d,5,0xf7,0xc2,0x3a,0,
+-    !mxb_pace_span(c,c->exe+0x1bc140,38,0)||
+-    memcmp(c->exe+0x1bc140,mxb_pace_dirty_sig,38)||
++    !mxb_pace_span(c,c->exe+0x1bc180,38,0)||
++    memcmp(c->exe+0x1bc180,mxb_pace_dirty_sig,38)||
+-    !fn||(fn!=(uintptr_t)(c->exe+0x1bc140)&&fn!=(uintptr_t)c->wrapper[side])||
++    !fn||(fn!=(uintptr_t)(c->exe+0x1bc180)&&fn!=(uintptr_t)c->wrapper[side])||
+--- a/src/core/mxdirt_transport.c
++++ b/src/core/mxdirt_transport.c
+-static const char transport_sha[]="fdde0154af35ea3d6783e67410e68047f057a6375987b394ed43ffdc06e05d5f";
++static const char transport_sha[]="60703156d21525938f2f11d49f325954bb024ceda01d3864eb1ae888c64cfa0d";
+-  if(fn!=(uintptr_t)(t->installed?(void*)t->context.wrapper[side]:(void*)(t->c.exe+0x1bc140)))return create_reject(r,"dirty_callback",side);
++  if(fn!=(uintptr_t)(t->installed?(void*)t->context.wrapper[side]:(void*)(t->c.exe+0x1bc180)))return create_reject(r,"dirty_callback",side);
+- if(!mxb_pace_span(&t->context,c->exe+0x1a4e2f,5,0)||!mxb_pace_span(&t->context,c->exe+0x1bbda0,12,0)||
+-  !mxb_excavation_call_plan((uintptr_t)c->exe,(uintptr_t)c->near_code+256,1,c->exe+0x1a4e2f,c->exe+0x1bbda0,&t->excavation_plan))goto bad;
++ if(!mxb_pace_span(&t->context,c->exe+0x1a4e6f,5,0)||!mxb_pace_span(&t->context,c->exe+0x1bbde0,12,0)||
++  !mxb_excavation_call_plan((uintptr_t)c->exe,(uintptr_t)c->near_code+256,1,c->exe+0x1a4e6f,c->exe+0x1bbde0,&t->excavation_plan))goto bad;
+- t->original_dirty=c->fixture_dirty?c->fixture_dirty:(MxbPacingDirty)(c->exe+0x1bc140);
++ t->original_dirty=c->fixture_dirty?c->fixture_dirty:(MxbPacingDirty)(c->exe+0x1bc180);
+- for(int side=0;side<2;side++){void *original=c->exe+0x1bc140,*next=(void*)t->context.wrapper[side];
++ for(int side=0;side<2;side++){void *original=c->exe+0x1bc180,*next=(void*)t->context.wrapper[side];
+--- a/src/render/mxdirt_render_host.c
++++ b/src/render/mxdirt_render_host.c
+-static const uint32_t draw_returns[3][2]={{0x2321f5,0x232221},{0x232294,0x2322c0},{0x23230a,0x232323}};
++static const uint32_t draw_returns[3][2]={{0x232235,0x232261},{0x2322d4,0x232300},{0x23234a,0x232363}};
+- static const unsigned char expected[32]={0xfd,0xde,0x01,0x54,0xaf,0x35,0xea,0x3d,0x67,0x83,0xe6,0x74,0x10,0xe6,0x80,0x47,
+-  0xf0,0x57,0xa6,0x37,0x59,0x87,0xb3,0x94,0xed,0x43,0xff,0xdc,0x06,0xe0,0x5d,0x5f};
++ static const unsigned char expected[32]={0x60,0x70,0x31,0x56,0xd2,0x15,0x25,0x93,0x8f,0x2f,0x11,0xd4,0x9f,0x32,0x59,0x54,0xbb,0x02,0x4c,0xed,0xa0,0x1d,0x38,0x64,0xeb,0x1a,0xe8,0x88,0xc6,0x4c,0xfa,0x0d};
+--- a/src/render/mxdirt_surface_patch.h
++++ b/src/render/mxdirt_surface_patch.h
+-#define MXDIRT_SURFACE_SITE 0x260595u
+-#define MXDIRT_SURFACE_RETURN 0x26059bu
++#define MXDIRT_SURFACE_SITE 0x2605d5u
++#define MXDIRT_SURFACE_RETURN 0x2605dbu
+--- a/src/render/mxdirt_terrain_scope.c
++++ b/src/render/mxdirt_terrain_scope.c
+-enum { OUTER_GUARD=0x24f821u, TERRAIN_FUNCTION=0x261460u };
++enum { OUTER_GUARD=0x24f861u, TERRAIN_FUNCTION=0x2614a0u };
+--- a/src/render/mxdirt_terrain_scope.h
++++ b/src/render/mxdirt_terrain_scope.h
+-#define MXDIRT_TS_TERRAIN_CALL 0x24f853u
++#define MXDIRT_TS_TERRAIN_CALL 0x24f893u
+(exit 0)

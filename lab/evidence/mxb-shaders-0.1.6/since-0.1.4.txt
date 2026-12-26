@@ -1,0 +1,232 @@
+$ sha256sum 1798144688-mxb-shaders-0.1.4.zip; diff -rq old rel; echo '== README.txt'; diff --strip-trailing-cr old/README.txt rel/README.txt; echo '== documentation.md'; diff --strip-trailing-cr old/documentation.md rel/documentation.md; echo '== imports of opengl32.dll'; diff <(iat.py 'old/game folder/opengl32.dll' | cut -d' ' -f2- | sort) <(iat.py 'rel/game folder/opengl32.dll' | cut -d' ' -f2- | sort) && echo same; for e in s l; do echo "== text of opengl32.dll (strings -e$e)"; diff <(strings -e$e -n 8 'old/game folder/opengl32.dll' | grep ' \|\.\|_' | sort -u) <(strings -e$e -n 8 'rel/game folder/opengl32.dll' | grep ' \|\.\|_' | sort -u) | cut -c1-200; done
+4ff9363a65379a0754061f5052f4b54aecd4c2d65ebb687023a56f29ed03d9b3  1798144688-mxb-shaders-0.1.4.zip
+Files old/README.txt and rel/README.txt differ
+Files old/documentation.md and rel/documentation.md differ
+Files old/game folder/opengl32.dll and rel/game folder/opengl32.dll differ
+Files old/tools/packcheck.exe and rel/tools/packcheck.exe differ
+== README.txt
+3c3
+< Version 0.1.4
+---
+> Version 0.1.6
+48a49,62
+> 
+> 
+> KART RACING PRO
+> ---------------
+> 
+> The mod is made for MX Bikes, and also runs in Kart Racing Pro. What is different there:
+> 
+>   - Copy only opengl32.dll, next to kart.exe. Leave out the plugins folder: that plugin is for
+>     MX Bikes only.
+>   - The "mods" folder goes into Documents\PiBoSo\Kart Racing Pro (or the folder set in kart.ini
+>     under [mods] folder=). Packs, settings and logs are in its shaderpacks folder.
+>   - Without the plugin, the weather doesn't follow the race (set it in F6), packs can't draw
+>     their own HUD with speed and lap times, and map presets work on tracks you added as mods,
+>     not on the game's own.
+== documentation.md
+785a786,789
+> In Kart Racing Pro, where the mod runs too, there is no such plugin: `bikeData` is `false`, the
+> values below are 0 and `hide_game_hud` hides nothing. A pack that asks `bikeData` before it uses
+> them works in both games.
+> 
+1161a1166,1167
+> On the ground, `normal`, `surfaceNormalMapAt` and `surfaceHeightAt` follow the player's Ground bumpiness setting (F6 > Mod settings > General > World; `ground_bumps` in `mxbshaders.ini`): slopes that many times as steep and relief that many times as deep, flat at 0. A pack needs to do nothing for it.
+> 
+1231a1238,1240
+> | `plantRoot` | `vec3` | a plant: where it stands on the ground, as `position` (anything else: `position` itself). Swell or twist a plant round this and it stays in its place |
+> 
+> A track draws many plants at once; the mod tells them apart, so height, size and root are each plant's own. (Grass the game turns to the camera: the root is straight below the point.)
+== imports of opengl32.dll
+same
+== text of opengl32.dll (strings -es)
+270a271
+>             if (bumpMore != 0.0) { vec2 e = m * (1.0 + bumpMore); m = e * inversesqrt(dot(e, e) + max(1.0 - dot(m, m), 0.0025)); }
+299a301,304
+>             v.plantHeight = min(fract(root.w) / 0.99, 1.0);
+>             v.plantRoot = (viewMatrixInverse * (toEye * vec4(root.xyz, 1.0))).xyz;
+>             v.plantRoot.y -= v.plantHeight * v.plantSize;
+>             v.plantSize = floor(root.w) / 32.0;
+390c395
+<         float s = mBumpRep.w * (mBumpRep.z > 0.5 ? texture2D(mBump, vUV * mBumpRep.xy).a : 1.0);
+---
+>         float s = mBumpRep.w * (mBumpRep.z > 0.1 ? texture2D(mBump, vUV * mBumpRep.xy).a : 1.0);
+456a462
+>         if (mxbw_bumpMore != 0.0) { vec2 e = m * (1.0 + mxbw_bumpMore); m = e * inversesqrt(dot(e, e) + max(1.0 - dot(m, m), 0.0025)); }
+465a472
+>         if (root.w >= 1.0) {
+505a513
+>         n = mxb_be * inversesqrt(dot(mxb_be, mxb_be) + max(1.0 - dot(mxb_bd, mxb_bd), 0.0025)) * 0.5 + 0.5;
+541a550
+>         vec2 mxb_bd = n * 2.0 - 1.0, mxb_be = mxb_bd * (1.0 + mxb_matRefScale.w);
+577a587
+>         vec4 root = mxbw_rootLo >= 0 ? texelFetch(mxbw_roots, gl_VertexID - mxbw_rootLo) : vec4(0.0);
+585a596
+>         } else
+776a788
+>     float h = mxbw_genLayers(mxbw_genAt(tc), tc).a;
+954a967,968
+>     if (bumpMore != 0.0) h = clamp(a - (a - h) * (1.0 + bumpMore), 0.0, a);  // (its relief as deep)
+>     if (bumpMore != 0.0) { vec2 e = mm * (1.0 + bumpMore); mm = e * inversesqrt(dot(e, e) + max(1.0 - dot(mm, mm), 0.0025)); }
+1019c1033
+<     if (mxb_gameFog.w > 0.0) {
+---
+>     if (mxb_gameFog.w > 0.0 && mxb_gameLight.w < 1.5) {
+1029a1044
+>     if (mxb_matRefScale.w != 0.0) {
+1041a1057
+>     if (mxbw_bumpMore != 0.0) { vec2 e = d * (1.0 + mxbw_bumpMore); d = e * inversesqrt(dot(e, e) + max(1.0 - dot(d, d), 0.0025)); }
+1086a1103
+>     if (v.isPlant) {
+1161c1178,1179
+<     mxbw_describe(v, p, gl_Vertex, gl_MultiTexCoord0.xy);
+---
+>     mxbw_describe(v, p, gl_Vertex, gl_MultiTexCoord0.xy, gl_ModelViewMatrix);
+>     mxbw_describe(v, p, gl_Vertex, gl_MultiTexCoord0.xy, mxbp_eye * gl_ModelViewMatrix);
+1270,1271c1288,1289
+<     return mxbw_bumpRep.w * (mxbw_bumpRep.z > 0.5 ? mxbw_read(mxbw_bump, tc, mxbw_bumpRep.xy).a : 1.0);
+<     return mxbw_genLayers(mxbw_genAt(tc), tc).a;
+---
+>     return mxbw_bumpMore != 0.0 ? clamp(1.0 - (1.0 - h) * (1.0 + mxbw_bumpMore), 0.0, 1.0) : h;
+>     return mxbw_bumpRep.w * (mxbw_bumpRep.z > 0.1 ? mxbw_read(mxbw_bump, tc, mxbw_bumpRep.xy).a : 1.0);
+1308,1309c1326,1327
+<     return vec4(n, 1.0, 1.0 - (1.0 - g.a) * mxb_matScale2.z);
+<     return vec4(n, sqrt(max(1.0 - dot(mxb_nd, mxb_nd), 0.0)) * 0.5 + 0.5, 1.0 - (1.0 - g.a) * mxb_matScale2.z);
+---
+>     return vec4(n, 1.0, 1.0 - min((1.0 - g.a) * mxb_matScale2.z * (1.0 + mxb_matRefScale.w), 1.0));
+>     return vec4(n, sqrt(max(1.0 - dot(mxb_nd, mxb_nd), 0.0)) * 0.5 + 0.5, 1.0 - min((1.0 - g.a) * mxb_matScale2.z * (1.0 + mxb_matRefScale.w), 1.0));
+1352c1370
+<     s.smoothness = mxbw_bumpRep.w * (s.hasNormalMap ? texture(mxbw_bump, mxbw_uv * mxbw_bumpRep.xy).a : 1.0);
+---
+>     s.smoothness = mxbw_bumpRep.w * (mxbw_bumpRep.z > 0.1 ? texture(mxbw_bump, mxbw_uv * mxbw_bumpRep.xy).a : 1.0);
+1393a1412
+>     v.plantRoot = (viewMatrixInverse * p).xyz;
+1546a1566
+>     vec3 plantRoot;     // a plant: where it stands on the ground (as position; anything else: position itself)
+1800a1821
+>   "body": "plantRoot",
+2126a2148
+>   "description": "vec3: a plant: where it stands on the ground, as position (anything else: position itself). Swell or twist a plant round this and it stays in its place",
+2285a2308
+>   "prefix": "plantRoot",
+2725a2749
+>  "plantRoot": {
+5038d5061
+< #version 430
+5331d5353
+< .,2f4n6u
+5655a5678
+> // -1 = flat; 0 on everything else. A slope is made that many times as steep, never past upright.
+5683a5707
+> // The draw's plants one by one (hooks.cpp BuildRoots), a texel a vertex from mxbw_rootLo on (-1:
+5713a5738
+> // a plant: where it stands on the ground, as position (anything else: position itself). Swell or twist a plant round this and it stays in its place
+5754a5780
+> // far up it the vertex is
+5809a5836
+> // mesh's space into the camera's
+5837a5865
+> // none): xyz where the vertex's plant stands, in the mesh's space; w 32 x its height (whole) + how
+5918a5947
+> // the ground's bumps as the player set them (ground_bumps): the strength - 1, so 0 = as made and
+5999c6028
+< // what the vertex is: p in the camera's space, vtx and tc as the mesh gives them
+---
+> // what the vertex is: p in the camera's space, vtx and tc as the mesh gives them, toEye: from the
+6594a6624
+> ; 0 = flat, 1 = as made, up to 3 (F6 > Mod settings > General > World)
+6669a6700
+> ; how bumpy the ground looks: its normal maps' slopes and its relief's depth times this.
+6767a6799
+> >#version 430
+7364a7397
+> Ground bumpiness
+7386a7420
+> How bumpy the ground looks: how strongly its dirt, ruts and stones catch the light, and how deep packs with parallax show them. 0 is flat, 1 is as made. The track's shape stays as it is.
+7433a7468
+> L$ SUVWAVAWH
+7493c7528
+< MXB Shaders 0.1.4 starting. game: %s
+---
+> MXB Shaders 0.1.6 starting. game: %s (%s)
+8387a8423
+> camera: the sun's matrix has %d draws, another has %d (at %.2f %.2f %.2f, the sun's at %.2f %.2f %.2f): the sun's is taken
+8917a8954,8955
+> ground_bumps
+> ground_bumps=1
+9376a9415
+> mxbw_bumpMore
+9410a9450,9451
+> mxbw_rooH9
+> mxbw_rootLo
+9683c9724
+< plant draw (texture %u, %zu vertices, mode %u): %.0f%% facing up, %.1f x %.1f x %.1f m, v/height correlation %.2f (whole draw %.2f) (%.1f m)%s: %s, %s, tree sway %.2f m
+---
+> plant draw (texture %u, %zu vertices, mode %u): %.0f%% facing up, %.1f x %.1f x %.1f m, v/height correlation %.2f (whole draw %.2f) (%.1f m)%s: %s, %s, tree sway %.2f m; %d plants told apart
+10022a10064
+> stay (the pack reads no specular maps)
+10116c10158
+< t.@8p@t(
+---
+> t.@8x@t(
+10118a10161
+> t@D8=w *
+10170a10214
+> the game's own light: its sun, ambient light and fog taken out of the world shader's colour; its highlights and reflections %s, its bumps %s
+10226a10271
+> too (the pack makes its own)
+10262d10306
+< u5D8=?[.
+10283a10328,10329
+> uniform float bumpMore;
+> uniform float bumpMore; // the ground's bumps as the player set them: the strength - 1 (kSurfaceFsh)
+10314a10361
+> uniform float mxbw_bumpMore;   // the ground's bumps as the player set them: the strength - 1 (0 on everything else)
+10336a10384
+> uniform int mxbw_rootLo;
+10416a10465
+> uniform samplerBuffer mxbw_roots;
+10457c10506
+< uniform vec4 mBumpRep; // xy: the normal map's tiling, z: 1 = it has one (gloss in its alpha), w: smoothness
+---
+> uniform vec4 mBumpRep; // xy: the normal map's tiling, z: 1 = it has one (gloss in its alpha), 0.25 = a gloss map alone, w: smoothness
+10475c10524
+< uniform vec4 mxb_gameLight;   // the draw's La * Ma, w 1: take the game's lighting out
+---
+> uniform vec4 mxb_gameLight;   // the draw's La * Ma, w 1: take the game's lighting and fog out, 2: its lighting alone
+10482c10531
+< uniform vec4 mxb_matRefScale;   // xy: the reflection mask's tiling, z: how polished it is where the mask is 1
+---
+> uniform vec4 mxb_matRefScale;   // xy: the reflection mask's tiling, z: how polished it is where the mask is 1, w: the ground's bumps (strength - 1)
+10491c10540
+< uniform vec4 mxbw_bumpRep;     // xy: the normal map's tiling, z: 1 = it has one, w: smoothness
+---
+> uniform vec4 mxbw_bumpRep;     // xy: the normal map's tiling, z: 1 = it has one (gloss in its alpha), 0.25 = a gloss map alone, w: smoothness
+10626a10676
+> vec3 plantRoot;
+10805c10855
+< void mxbw_describe(inout SurfaceVertex v, vec4 p, vec4 vtx, vec2 tc) {
+---
+> void mxbw_describe(inout SurfaceVertex v, vec4 p, vec4 vtx, vec2 tc, mat4 toEye) {
+10921c10971
+< z.:0$2J4D2
+---
+> z.<0"2H4F2
+== text of opengl32.dll (strings -el)
+17a18
+> Kart Racing Pro
+21a23
+> MX Bikes
+24,25d25
+< PiBoSo\MX Bikes
+< PiBoSo\MX Bikes\mods
+60a61,62
+> kart.exe
+> kart.ini
+64c66
+< mxb-shaders/0.1.4 (MX Bikes shader loader)
+---
+> mxb-shaders/0.1.6 (MX Bikes shader loader)
+66a69
+> mxbikes.exe
+(exit 0)
