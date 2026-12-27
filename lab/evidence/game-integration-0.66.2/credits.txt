@@ -1,0 +1,18 @@
+$ mkdir -p $W/x && unzip -q -o GameIntegration.zip -d $W/x && echo '== names in the zip'"'"'s text files'; for n in MinHook ImGui stb_ 'Roboto'; do printf '%s: ' "$n"; grep -il "$n" $W/x/*.txt | xargs -rn1 basename | tr '\n' ' '; echo; done; echo '== names in gi.dlo'; strings -n 5 $W/x/gi.dlo | grep -E 'Dear ImGui [0-9]|^RobotoMono|ProggyClean' | sort -u | head; echo '== NOTICE and THIRD-PARTY-LICENSES.txt at the commit'; cd $SRC; for f in NOTICE THIRD-PARTY-LICENSES.txt; do for n in MinHook ImGui Roboto; do printf '%s, %s: ' $f $n; git show 151cf004ad573ec6ffa998d9e8e785aa02d2954e:$f | grep -ic "$n"; done; done
+== names in the zip's text files
+MinHook: THIRD-PARTY-LICENSES.txt 
+ImGui: 
+stb_: 
+Roboto: 
+== names in gi.dlo
+5by Tristan GrimmerRegularTTX ProggyCleanTT2004/
+Dear ImGui 1.91.9b (19191)
+ProggyClean.ttf, %dpx
+== NOTICE and THIRD-PARTY-LICENSES.txt at the commit
+NOTICE, MinHook: 0
+NOTICE, ImGui: 2
+NOTICE, Roboto: 3
+THIRD-PARTY-LICENSES.txt, MinHook: 3
+THIRD-PARTY-LICENSES.txt, ImGui: 0
+THIRD-PARTY-LICENSES.txt, Roboto: 0
+(exit 1)

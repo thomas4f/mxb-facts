@@ -1,0 +1,35 @@
+$ mkdir -p $W/src && git -C $SRC archive 151cf004ad573ec6ffa998d9e8e785aa02d2954e | tar -x -C $W/src && cd $W/src/src && grep -n 'g_standalone' frostmod.cpp && echo '== shared memory' && grep -nE 'CreateFileMappingA|OpenFileMappingA|Local\\\\' frostmod.cpp guards.cpp hookutil.cpp serverfilter.cpp crashreport.cpp nantrap.cpp
+131:static bool g_standalone = false;
+375:        } else if (g_standalone) {
+387:                       : g_standalone ? frostmod::standalone::kLogFileName : "frostmod.log");
+2158:    if (g_standalone || g_mlPass.empty() || g_mlPass == g_mlLast || !g_logPath[0]) return;
+4822:    return frostmod::standalone::Settings(g_standalone, plugin, base);
+9391:    if (!g_suCfg.on) { Log("[shaders] off (shaders=1 in %s, or F8 > S, turns it on)", g_standalone ? "gi.ini" : "frostmod_radar.cfg"); return; }
+11563:    if (g_standalone || now - lastPoll < 200) return;
+11728:    if (g_standalone || !ProtPath(path, sizeof(path))) return;
+12115:        if (g_standalone)
+12142:    if (!g_standalone) {
+12423:            strcat_s(g_inactivePath, g_standalone ? "\\GI Inactive Tracks" : "\\FrostMod Inactive Tracks");
+12435:        const char* rules = g_standalone ? frostmod::standalone::kFilterFileName : "frostmod_serverfilter.yaml";
+12444:        if (g_standalone) {
+12489:        else if (g_standalone ? g_filterOn : fflag[0] && GetFileAttributesA(fflag) != INVALID_FILE_ATTRIBUTES)
+12491:        else if (g_standalone)
+12717:                g_standalone = mode == frostmod::standalone::Mode::Standalone;
+12793:    if (!g_standalone && !g_standDown.load())
+12830:    const char* sub = g_standalone ? frostmod::standalone::kFolderName : "frostmod_data";
+12833:    sprintf_s(g_fontName, "%s\\%s", sub, g_standalone ? "gi.fnt" : "frostmod.fnt");
+== shared memory
+frostmod.cpp:168:    HANDLE h = CreateFileMappingA(INVALID_HANDLE_VALUE, UserOnly(), PAGE_READWRITE, 0,
+frostmod.cpp:193:    HANDLE h = CreateFileMappingA(INVALID_HANDLE_VALUE, UserOnly(), PAGE_READWRITE, 0,
+frostmod.cpp:202:    HANDLE th = CreateFileMappingA(INVALID_HANDLE_VALUE, UserOnly(), PAGE_READWRITE, 0,
+frostmod.cpp:5614:        ftMap = OpenFileMappingA(FILE_MAP_READ, FALSE, "FT_SharedMem");
+frostmod.cpp:8017:    g_dfMap = OpenFileMappingA(FILE_MAP_READ | FILE_MAP_WRITE, FALSE, displayfeed::kMappingName);
+frostmod.cpp:8283:    HANDLE map = CreateFileMappingA(INVALID_HANDLE_VALUE, UserOnly(), PAGE_READWRITE, 0, (DWORD)displayinput::kBytes,
+frostmod.cpp:8530:            sprintf_s(name, "Local\\FrostModAnimate-%lu", GetCurrentProcessId());
+frostmod.cpp:9462:        HANDLE h = OpenFileMappingA(FILE_MAP_READ, FALSE, frostmod::session::kPluginMappingName);
+frostmod.cpp:12143:        g_cmdEvent = CreateEventA(nullptr, FALSE /*auto-reset*/, FALSE, "Local\\FrostModCommand");
+frostmod.cpp:12151:    g_reloadEvent = CreateEventA(nullptr, FALSE /*auto-reset*/, FALSE, "Local\\FrostModReload");
+frostmod.cpp:12152:    g_dumpEvent   = CreateEventA(nullptr, FALSE /*auto-reset*/, FALSE, "Local\\FrostModDumpNow");
+frostmod.cpp:12584:    sprintf_s(name, "Local\\FrostModActive-%lu", GetCurrentProcessId());
+frostmod.cpp:12685:        Log("[init] another FrostMod is already running in this game (Local\\FrostModActive-%lu is "
+(exit 0)
