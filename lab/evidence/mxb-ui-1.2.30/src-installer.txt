@@ -1,0 +1,70 @@
+$ cd "$SRC" && grep -nE 'RequestExecutionLevel|^Section|SectionIn|Elevate|WriteRegStr|DeleteRegKey|RMDir|MUI_PAGE_COMPONENTS' package/MXB-UI.nsi | cut -c1-200
+23:RequestExecutionLevel user    ; no administrator prompt; asked for only when the plugins folder is not writable (see CanWrite / Elevate)
+96:!define MUI_PAGE_CUSTOMFUNCTION_PRE SkipIfElevated
+98:!define MUI_PAGE_CUSTOMFUNCTION_PRE SkipIfElevated
+100:!define MUI_PAGE_CUSTOMFUNCTION_PRE SkipIfElevated
+101:!insertmacro MUI_PAGE_COMPONENTS
+104:!define MUI_PAGE_CUSTOMFUNCTION_PRE SkipIfElevated
+129:Var Elevated      ; 1 = this is the copy started again through the administrator prompt (/ELEVATED): the wizard pages were answered already
+140:Function SkipIfElevated
+141:  ${If} $Elevated == 1
+226:  StrCpy $Elevated 0
+229:    StrCpy $Elevated 1
+239:    Call ElevateIfNeeded   ; (a protected folder: the same silent install again through the administrator prompt)
+245:Section "MXB-UI" SEC_UI
+246:  SectionIn RO
+248:Section /o "MXB-UI" SEC_UI
+262:SectionEnd
+267:Section "MXB TrackTalk" SEC_TT
+268:  SectionIn RO
+270:Section /o "MXB TrackTalk" SEC_TT
+276:    RMDir /r "$GameDir\plugins\mxb_tracktalk_data"
+282:SectionEnd
+285:Section "MXB Runtime Fixes" SEC_FX
+286:  SectionIn RO
+288:Section /o "MXB Runtime Fixes" SEC_FX
+298:SectionEnd
+300:Section "-Finish"
+328:  WriteRegStr HKCU "${UNINST_KEY}" "DisplayName" "MXB TrackTalk (MX Bikes proximity voice chat)"
+330:  WriteRegStr HKCU "${UNINST_KEY}" "DisplayName" "MXB Runtime Fixes (MX Bikes)"
+332:  WriteRegStr HKCU "${UNINST_KEY}" "DisplayName" "MXB-UI (MX Bikes interface)"
+334:  WriteRegStr HKCU "${UNINST_KEY}" "DisplayVersion" "${VERSION}"
+335:  WriteRegStr HKCU "${UNINST_KEY}" "Publisher" "${PUBLISHER}"
+336:  WriteRegStr HKCU "${UNINST_KEY}" "URLInfoAbout" "${URL}"
+337:  WriteRegStr HKCU "${UNINST_KEY}" "InstallLocation" "$GameDir"
+338:  WriteRegStr HKCU "${UNINST_KEY}" "UninstallString" '"$GameDir\plugins\${UNINST_EXE}"'
+339:  WriteRegStr HKCU "${UNINST_KEY}" "DisplayIcon" "$GameDir\mxbikes.exe"
+342:SectionEnd
+380:Function ElevateIfNeeded
+388:  ${OrIf} $Elevated == 1
+445:  Call ElevateIfNeeded
+463:Section "un.MXB-UI" UNSEC_UI
+464:  SectionIn RO
+466:Section /o "un.MXB-UI" UNSEC_UI
+504:    RMDir /r "$UnGame\plugins\mxb_htmlui_data"
+507:    RMDir /r "$UnGame\plugins\mxb-ui_data"
+510:    RMDir /r "$UnGame\plugins\htmlui"
+513:  RMDir /r "$LOCALAPPDATA\MXBikesHtmlUI"
+516:  DeleteRegKey HKCU "${KEY_UI}"
+517:  DeleteRegKey HKLM "${KEY_UI}"   ; (the entry of test builds before 1.0.101, which wrote it for all users - only goes when elevated)
+519:SectionEnd
+522:Section "un.MXB TrackTalk" UNSEC_TT
+523:  SectionIn RO
+525:Section /o "un.MXB TrackTalk" UNSEC_TT
+528:  DeleteRegKey HKCU "${KEY_TT}"
+532:    RMDir /r "$UnGame\plugins\mxb_tracktalk_data"
+535:    RMDir /r "$UnGame\plugins\tracktalk_data"
+537:  RMDir /r "$LOCALAPPDATA\MXBTrackTalk"
+538:SectionEnd
+541:Section "un.MXB Runtime Fixes" UNSEC_FX
+542:  SectionIn RO
+544:Section /o "un.MXB Runtime Fixes" UNSEC_FX
+547:  DeleteRegKey HKCU "${KEY_FX}"
+550:  RMDir /r "$LOCALAPPDATA\MXBRuntimeFixes"
+554:    RMDir /r "$UnGame\plugins\mxb_fixes"
+556:SectionEnd
+558:Section "un.My settings and data" UNSEC_DATA
+564:    RMDir /r "$UnSave\mxb-ui"
+570:    RMDir /r "$UnSave\tracktalk"
+572:SectionEnd
+(exit 0)

@@ -1,0 +1,61 @@
+$ cd "$SRC" && sed -n '543,550p;898,925p' src/tracktalk.cpp | cut -c1-240; sed -n '18,40p' tracktalk_api.h | cut -c1-200
+    CloseHandle(h);
+}
+// the game server's address as found by srvaddr.h, for other plugins (TrackTalk_State "server": FPV Drone takes it
+// instead of watching the game's packets itself)
+static std::mutex g_srvMx; static std::string g_srvAddr; static int g_srvLanPort = 0;
+// the room for the page: our own token from the API (TrackTalk leads the voice chat on its own, with or without MXB-UI)
+static std::string RoomInfo(const Cfg& c) {
+    static ULONGLONG since = 0; static std::string sinceKey;   // (when this server / number was first seen: the wait for its address)
+// "TrackTalk should have an API: connected / disconnected, talking, muted, range per user" - e.g. MXBMRP3's map
+// can draw each rider's talk radius. Read-only, any thread, no MXB-UI needed: GetProcAddress(GetModuleHandleA("mxb_tracktalk.dlo"),
+// "TrackTalk_State"). Writes JSON (UTF-8, 0-terminated) into buf; returns its length, or -(bytes needed) when buf is too small.
+extern "C" __declspec(dllexport) int TrackTalk_State(char* buf, int size) {
+    Cfg c; { std::lock_guard<std::mutex> g(g_cfgMx); c = g_cfg; }
+    std::vector<ApiRider> rs; { std::lock_guard<std::mutex> g(g_roomMx); rs = g_apiRiders; }
+    std::map<int, std::string> names; { std::lock_guard<std::mutex> g(g_meMx); names = g_names; }
+    const int conn = c.enabled && g_inEvent ? (int)g_apiConn : 0;
+    static const char* kConn[] = { "off", "connecting", "connected" };
+    std::string j = std::string("{\"api\":1,\"version\":\"" PV_VERSION "\",\"enabled\":") + (c.enabled ? "true" : "false") +
+        ",\"conn\":\"" + kConn[std::clamp(conn, 0, 2)] + "\",\"me\":{\"num\":" + std::to_string(g_ownNum > 0 ? (int)g_ownNum : 0) +
+        ",\"talking\":" + (conn == 2 && g_apiTalking ? "true" : "false") + ",\"micOff\":" + (!c.enabled || c.mode == 3 || c.micMuted ? "true" : "false") +
+        ",\"muteAll\":" + (c.muteAll ? "true" : "false") + ",\"range\":" + std::to_string(c.range) + "}";
+    {   // the game server's address (only while TrackTalk is on and in an event: srvaddr.h watches only then)
+        std::string a; int lp = 0; { std::lock_guard<std::mutex> g(g_srvMx); a = g_srvAddr; lp = g_srvLanPort; }
+        const bool on = c.enabled && g_inEvent;
+        j += std::string(",\"server\":{\"watching\":") + (on ? "true" : "false") + ",\"addr\":" + (on && !a.empty() ? JsonEsc(a) : std::string("null")) +
+             ",\"lan_port\":" + std::to_string(on ? lp : 0) + "}";
+    }
+    j += ",\"riders\":[";
+    static const char* kStatus[] = { "none", "voice", "micOff", "noLink" };
+    bool first = true;
+    if (conn == 2) for (const ApiRider& r : rs) {
+        auto n = names.find(r.num);
+        j += std::string(first ? "" : ",") + "{\"num\":" + std::to_string(r.num) + ",\"name\":" + JsonEsc(n != names.end() ? n->second : "") +
+             ",\"status\":\"" + kStatus[std::clamp(r.status, 0, 3)] + "\",\"talking\":" + (r.speaking ? "true" : "false") + ",\"range\":" + std::to_string(r.range) + "}";
+        first = false;
+    }
+ *     "api": 1,                       // this format; new fields may be added, existing ones keep their meaning
+ *     "version": "1.0.0",             // TrackTalk's version
+ *     "enabled": true,                // voice chat switched on in TrackTalk's settings
+ *     "conn": "connected",            // "off" (disabled / not on a server) | "connecting" | "connected" (in the server's voice room)
+ *     "me": {
+ *       "num": 12,                    // your race number (0 = unknown yet)
+ *       "talking": false,             // you are sending right now (push to talk held / voice activation open / always on)
+ *       "micOff": false,              // your microphone is off ("Listen only", muted with Ctrl+M, or voice chat disabled)
+ *       "muteAll": false,             // you muted everybody
+ *       "range": 50                   // your range in metres: how far your voice goes - riders further away do not hear you
+ *     },
+ *     "server": {                     // the game server (since 1.0.30; missing in older versions)
+ *       "watching": true,             // TrackTalk is on and in an event: it watches the game's packets for the address
+ *       "addr": "1.2.3.4:54210",      // the server's public address (null = not known (yet), e.g. the first ~5 s)
+ *       "lan_port": 0 },              // > 0: a server in the own network on this port (no public address will come)
+ *     "riders": [                     // everybody else in the voice room of this server (empty unless conn is "connected")
+ *       { "num": 7,                   // race number - match it with the game's rider data (RaceAddEntry / RaceClassification)
+ *         "name": "Rider",            // the name TrackTalk knows ("" if none)
+ *         "status": "voice",          // "voice" (connected, microphone on) | "micOff" | "noLink" (in the room, no connection yet)
+ *         "talking": true,            // you hear this rider right now (in range and not muted by you)
+ *         "range": 50 }               // this rider's range in metres: how far HIS voice goes (0 = not known yet - older TrackTalk on his side)
+ *     ]
+ *   }
+(exit 0)

@@ -1,0 +1,29 @@
+$ cd "$SRC" && grep -n -A26 '^static void toggle(bool on)' drone.h | cut -c1-230
+90:static void toggle(bool on){
+91-    tune::set("pan",0.f,false);resetCams(body.yaw);inp.resetToggles();
+92-    menu.closeMenu();menuHold=false;menuBtn=decltype(menuBtn){};menuPick=menuPref=-1;menuHand=0;   // (a toggled Boost does not survive a switch off / on)
+93-    if(on&&tune::infoSeen<131)infoPending=true;   // shown (8 s) and marked as seen when the HUD really draws it
+94-    // Replay / spectate overlay: the game toggles it with Space. Until the loader's
+95-    // UI hiding catches the overlay, press Space for it (as before).
+96-    auto replayUi=[&](bool on_){
+97-        if(on_&&(*H->stage==1||menuReplay())&&GetForegroundWindow()){tapSpace();hidReplayUi=true;fx::note("drone in replay/spectate: Space for the replay UI\n");}
+98-        else if(!on_&&hidReplayUi){tapSpace();hidReplayUi=false;}};
+99-    // Stage 0 is the menu - but a replay opened from the main menu also runs without
+100-    // an event (no EventInit): riders in the race feed tell it apart.
+101-    if(on&&*H->stage==0&&!menuReplay()){fx::note("drone: no event loaded (menu) - not started\n");return;}
+102-    if(on&&menuReplay())fx::note("drone: replay from the main menu\n");
+103-    int polls=H->padRoute(on);
+104-    if(on && polls<0){fx::note("drone disabled: XInput routing unavailable\n");return;}
+105-    // Camera mode exe+0x3df798: 0 static onboard, 1 helmet, 2 external.
+106-    // Onboard modes skip body, helmet, swingarm, chain and rear wheel, so force external.
+107-    {int& savedMode=H->persist->savedMode;auto mode=(int*)((BYTE*)GetModuleHandleW(nullptr)+0x3df798);
+108-     if(on&&savedMode<0&&*mode>=0&&*mode<=2){savedMode=*mode;*mode=2;fx::note("drone camera mode %d -> 2\n",savedMode);}
+109-     else if(!on&&savedMode>=0){*mode=savedMode;fx::note("drone camera mode restored %d\n",savedMode);savedMode=-1;}}
+110-    if(on){replaycam::reset();replaycam::start(*H->stage==1||menuReplay());}   // before Space hides the replay UI
+111-    if(!on){replaycam::restore();fovmem::restore();spatial::restore();H->camera->override_=false;}
+112-    else if(!H->camInstall()){H->padRoute(0);fx::note("drone disabled: camera hook unavailable\n");return;}
+113-    chase::reset();chase::autoStart=on;chase::autoWait=0;acro::active=false;enabled=on;if(tune::uiSwitch())tune::hideUi(on);else replayUi(on);init=false;bank=0;memset(velocity,0,sizeof velocity);memset(accel,0,sizeof accel);
+114-    fx::note("drone on=%d suppressed=%d\n",int(on),polls);
+115-}
+116-static void shutdown(){
+(exit 0)

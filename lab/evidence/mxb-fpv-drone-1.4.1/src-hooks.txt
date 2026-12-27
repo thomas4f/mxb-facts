@@ -1,0 +1,167 @@
+$ cd "$SRC" && grep -n -A8 'static Import imports' loader.cpp; grep -n -A11 '^static bool replace' loader.cpp; sed -n '1,13p;34,61p' camhook.h; grep -n -B1 -A1 'camInstall()' drone.h | cut -c1-220; sed -n '1,8p;31,61p' pad_route.cpp; cat netwatch.h | cut -c1-220
+186:static Import imports[]={
+187-    {"gdi32.dll","SwapBuffers",(void*)onSwap,(void**)&present},
+188-    {"opengl32.dll","glLoadMatrixf",(void*)onLoadMatrix,(void**)&loadMatrix},
+189-    {"opengl32.dll","glMatrixMode",(void*)onMatrixMode,(void**)&matrixMode},
+190-    {"opengl32.dll","glOrtho",(void*)onOrtho,(void**)&ortho},
+191-    {"opengl32.dll","glFrustum",(void*)onFrustum,(void**)&frustum},
+192-    {"opengl32.dll","glLightfv",(void*)onLightfv,(void**)&lightfv},
+193-};
+194-static bool replace(void** slot,void* expected,void* value){
+194:static bool replace(void** slot,void* expected,void* value){
+195-    DWORD old,tmp;
+196-    if(!VirtualProtect(slot,sizeof(void*),PAGE_READWRITE,&old))return false;
+197-    bool ok=InterlockedCompareExchangePointer(slot,value,expected)==expected;
+198-    VirtualProtect(slot,sizeof(void*),old,&tmp);
+199-    return ok;
+200-}
+201-// Only exchange the game's own import slots (chains with other plugins doing the same).
+202-static bool attach(){
+203-    auto base=(BYTE*)GetModuleHandleW(nullptr);
+204-    auto nt=(IMAGE_NT_HEADERS*)(base+((IMAGE_DOS_HEADER*)base)->e_lfanew);
+205-    auto dir=nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT];
+#pragma once
+// Code hook on the game's per-pass view setup (exe+0x249790, "setupView(ctx)").
+// ctx+0x30 -> camera; camera+0x60 = camera world matrix (row-major 4x4: rotation
+// rows = GL view columns, column 3 = eye). The function derives view, projection
+// and the culling frustum from it, so replacing the world matrix here makes the
+// game itself render, cull and LOD from the drone. Lives in the resident loader.
+namespace camhook {
+static constexpr uintptr_t RVA=0x249790;
+static const BYTE prologue[16]={0x48,0x8b,0xc4,0x41,0x55,0x48,0x81,0xec,0xa0,0x00,0x00,0x00,0x83,0x79,0x10,0x00};
+static constexpr uintptr_t mainGap=0xE8;   // ctx - camera of the main pass (rider/shadow passes: 0xF0)
+using Fn=uintptr_t(*)(uintptr_t,uintptr_t,uintptr_t,uintptr_t);
+static Fn tramp;
+static BYTE* site;
+    BYTE j[14]={0xFF,0x25,0,0,0,0};memcpy(j+6,&to,8);memcpy(at,j,14);
+}
+static bool install(){
+    if(cam.installed)return true;
+    site=(BYTE*)GetModuleHandleW(nullptr)+RVA;
+    if(memcmp(site,prologue,16)){fx::note("camhook: prologue mismatch, not installed\n");return false;}
+    if(!tramp){
+        auto t=(BYTE*)VirtualAlloc(nullptr,64,MEM_COMMIT|MEM_RESERVE,PAGE_EXECUTE_READWRITE);
+        if(!t)return false;
+        memcpy(t,prologue,16);writeJump(t+16,site+16);
+        tramp=(Fn)t;
+    }
+    cam.override_=false;cam.gameValid=false;
+    DWORD old;VirtualProtect(site,16,PAGE_EXECUTE_READWRITE,&old);
+    BYTE patch[16];writeJump(patch,(void*)hookFn);patch[14]=patch[15]=0x90;
+    memcpy(site,patch,16);
+    VirtualProtect(site,16,old,&old);FlushInstructionCache(GetCurrentProcess(),site,16);
+    cam.installed=true;fx::note("camhook installed\n");return true;
+}
+static void remove(){
+    if(!cam.installed)return;
+    DWORD old;VirtualProtect(site,16,PAGE_EXECUTE_READWRITE,&old);
+    memcpy(site,prologue,16);
+    VirtualProtect(site,16,old,&old);FlushInstructionCache(GetCurrentProcess(),site,16);
+    // Trampoline stays allocated: a pass may still be returning through it.
+    cam.installed=false;cam.override_=false;fx::note("camhook removed\n");
+}
+}
+111-    if(!on){replaycam::restore();fovmem::restore();spatial::restore();H->camera->override_=false;}
+112:    else if(!H->camInstall()){H->padRoute(0);fx::note("drone disabled: camera hook unavailable\n");return;}
+113-    chase::reset();chase::autoStart=on;chase::autoWait=0;acro::active=false;enabled=on;if(tune::uiSwitch())tune::hideUi(on);else replayUi(on);init=false;bank=0;memset(velocity,0,sizeof velocity);memset(accel,0,sizeof
+--
+756-    // The camera hook stays installed (observe only while off): each main pass sets gameValid.
+757:    if(!H->camera->installed)H->camInstall();
+758-    if(enabled||H->camera->gameValid){scene=now;if(!enabled)H->camera->gameValid=false;}
+#include <windows.h>
+#include <Xinput.h>
+#include <atomic>
+#include <cstring>
+#include <cstdlib>
+// Keep this module resident: the input thread may be polling during GL reload.
+// Only the MX Bikes XInput adapter gets neutral controls, never the system or UI.
+namespace {
+bool attach(){
+    auto base=(BYTE*)GetModuleHandleW(L"xinput64.dli");
+    auto lib=GetModuleHandleW(L"xinput9_1_0.dll");
+    if(!base||!lib)return false;
+    auto nt=(IMAGE_NT_HEADERS*)(base+((IMAGE_DOS_HEADER*)base)->e_lfanew);
+    auto dir=nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT];
+    if(!dir.VirtualAddress)return false;
+    for(auto d=(IMAGE_IMPORT_DESCRIPTOR*)(base+dir.VirtualAddress);d->Name;++d){
+        if(!d->OriginalFirstThunk||_stricmp((char*)base+d->Name,"xinput9_1_0.dll"))continue;
+        auto t=(IMAGE_THUNK_DATA*)(base+d->OriginalFirstThunk);
+        auto slot=(void**)(base+d->FirstThunk);
+        for(;t->u1.AddressOfData;++t,++slot){
+            if(IMAGE_SNAP_BY_ORDINAL(t->u1.Ordinal))continue;
+            auto n=(IMAGE_IMPORT_BY_NAME*)(base+t->u1.AddressOfData);
+            if(strcmp((char*)n->Name,"XInputGetState"))continue;
+            // Preserve the adapter's existing input chain, including Steam Input.
+            auto expected=(Read)*slot;
+            if(!expected||expected==bikeRead)return false;
+            HMODULE keep;
+            if(!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS|GET_MODULE_HANDLE_EX_FLAG_PIN,(LPCWSTR)&bikeRead,&keep))return false;
+            DWORD before,tmp;
+            if(!VirtualProtect(slot,sizeof(void*),PAGE_READWRITE,&before))return false;
+            original=expected;
+            bool ok=InterlockedCompareExchangePointer(slot,(void*)bikeRead,(void*)expected)==(void*)expected;
+            VirtualProtect(slot,sizeof(void*),before,&tmp);
+            return ok;
+        }
+    }
+    return false;
+}
+}
+#pragma once
+// The game server's address for the online room (several servers can share a name), as TrackTalk does it
+// (srvaddr.h there): the slot of WS2_32 ordinal 20 (sendto) in mxbikes.exe's import table points to a counter that
+// notes each destination and calls on to what was there before. Only the slot is exchanged, never ws2_32 itself
+// (MXB-UI hooks that function inline). Whatever already sits in the slot (the real sendto, or TrackTalk's counter)
+// is called as before. Plugin order MXB-UI > TrackTalk > FPV Drone: with TrackTalk in the game the drone never
+// touches the slot (TrackTalk watches it itself and its API hands the address over), so TrackTalk can never lose
+// it - also when it is switched on later. Started only when the core asks (Online on, no TrackTalk, or TrackTalk without an address after 8 s: it only looks inside an event);
+// Shutdown puts the slot back if it is still ours. Nothing is sent from here. Resident loader only.
+namespace netwatch {
+typedef int (__stdcall* FnSendTo)(UINT_PTR,const char*,int,int,const void*,int);
+static FnSendTo orig;
+static FnSendTo* slot;
+static race::NetWatch data;
+static void count(unsigned ip,unsigned short port){
+    long n=data.count<32?data.count:32;
+    for(int i=0;i<n;i++)if(data.d[i].ip==ip&&data.d[i].port==port){InterlockedIncrement(&data.d[i].n);return;}
+    if(n<32){long k=InterlockedIncrement(&data.count)-1;if(k<32){data.d[k].port=port;data.d[k].n=1;data.d[k].ip=ip;}}
+}
+static int __stdcall mySendTo(UINT_PTR s,const char* buf,int len,int flags,const void* to,int tolen){
+    if(to&&tolen>=16){
+        auto a=(const unsigned char*)to;unsigned short fam=*(const unsigned short*)a;
+        unsigned short port=(unsigned short)((a[2]<<8)|a[3]);unsigned ip=0;
+        if(fam==2)memcpy(&ip,a+4,4);
+        else if(fam==23&&tolen>=28){auto b=a+8;bool mapped=b[10]==0xff&&b[11]==0xff;for(int k=0;k<10;k++)if(b[k])mapped=false;if(mapped)memcpy(&ip,b+12,4);}
+        if(ip)count(ip,port);
+    }
+    return orig(s,buf,len,flags,to,tolen);
+}
+static FnSendTo* findSlot(){
+    auto base=(unsigned char*)GetModuleHandleW(nullptr);if(!base)return nullptr;
+    auto dos=(const IMAGE_DOS_HEADER*)base;if(dos->e_magic!=IMAGE_DOS_SIGNATURE)return nullptr;
+    auto nt=(const IMAGE_NT_HEADERS*)(base+dos->e_lfanew);if(nt->Signature!=IMAGE_NT_SIGNATURE)return nullptr;
+    auto& dir=nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT];if(!dir.VirtualAddress)return nullptr;
+    for(auto d=(const IMAGE_IMPORT_DESCRIPTOR*)(base+dir.VirtualAddress);d->Name;d++){
+        if(_stricmp((const char*)(base+d->Name),"ws2_32.dll")||!d->OriginalFirstThunk)continue;
+        auto ilt=(const IMAGE_THUNK_DATA*)(base+d->OriginalFirstThunk);auto iat=(IMAGE_THUNK_DATA*)(base+d->FirstThunk);
+        for(int i=0;ilt[i].u1.AddressOfData&&i<512;i++){
+            bool byOrd=IMAGE_SNAP_BY_ORDINAL(ilt[i].u1.Ordinal);
+            if((byOrd&&IMAGE_ORDINAL(ilt[i].u1.Ordinal)==20)||(!byOrd&&!strcmp((const char*)((const IMAGE_IMPORT_BY_NAME*)(base+ilt[i].u1.AddressOfData))->Name,"sendto")))
+                return iat[i].u1.Function?(FnSendTo*)&iat[i].u1.Function:nullptr;
+        }
+    }
+    return nullptr;
+}
+static bool writeSlot(FnSendTo* s,FnSendTo v){DWORD old=0;if(!VirtualProtect(s,sizeof(void*),PAGE_READWRITE,&old))return false;*s=v;VirtualProtect(s,sizeof(void*),old,&old);return true;}
+static void start(){   // game thread (core frame)
+    if(data.state)return;
+    auto s=findSlot();
+    if(!s){data.state=-1;fx::note("net: the game's sendto import was not found - the online room only by the server name\n");return;}
+    orig=*s;
+    if(writeSlot(s,&mySendTo)){slot=s;data.state=1;fx::note("net: watching the game's UDP destinations (server address for the online room)\n");}
+    else data.state=-1;
+}
+static void stop(){if(slot&&*slot==&mySendTo)writeSlot(slot,orig);slot=nullptr;}   // (replaced after us: left alone, the loader stays loaded)
+static void reset(){data.count=0;InterlockedExchange(&data.reset,1);}
+}
+(exit 0)

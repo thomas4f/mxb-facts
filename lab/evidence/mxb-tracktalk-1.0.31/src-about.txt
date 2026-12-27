@@ -1,0 +1,29 @@
+$ cd "$SRC" && sed -n '1,15p' src/tracktalk.cpp; sed -n '1,12p' src/srvaddr.h
+// MXB TrackTalk (proximity voice; formerly "MXB-ProxChat") - the core: plugins\mxb_tracktalk_data\tracktalk_core.dll, run by the loader
+// plugins\mxb_tracktalk.dlo (voice/src/ttloader.cpp - MX Bikes plugin interface 9), which can replace it while the game runs
+// (hot-swappable). Its Shutdown must undo everything it started.
+// Talk to the riders near you on the same multiplayer server: the closer, the louder, from the direction they are in.
+//   - Positions: the game gives every plugin the positions of all riders (RaceTrackPosition) - nothing is sent for that.
+//   - Room: the server you ride on, as a signed room token. TrackTalk leads the voice chat on its own, with or without
+//     MXB-UI: it asks servers.mxb-mods.com itself (POST /api/voice/join) with what the game gives
+//     every plugin: server name, track, rider name, GUID (EventInit) and the own race number (RaceAddEntry + positions).
+//     The API finds the server's address by its name in its server list; to tell servers of the same name apart (and LAN
+//     servers) srvaddr.h watches where the game sends its UDP packets: the sendto entry of the game's import table points to a
+//     function that only counts destinations and passes every packet on unchanged (put back at the end).
+//   - Sound: a hidden WebView2 (own browser data folder) runs voice.html: microphone, WebRTC from rider to rider (end-to-end
+//     encrypted; through a relay (TURN) unless the rider allows direct connections), 3D sound with Web Audio. The signalling service only
+//     introduces the players to each other.
+//   - Settings: Documents\PiBoSo\MX Bikes\tracktalk\settings.ini (written with all keys on the first start, read again
+// The address of the server the game is on - for the room without MXB-UI ("ambiguous must be prevented
+// without MXB-UI"; the plugin interface gives only the server's name, and several servers can share a name).
+// Like MXB-UI's Online Services (src/online.h) it is the public destination the game's own UDP packets go to most - but taken
+// from mxbikes.exe's import table (sendto = WS2_32 ordinal 20), not an inline hook: MXB-UI hooks ws2_32!sendto itself, and
+// two inline hooks on one function could break each other when one is removed. The import slot is ours alone: the original
+// pointer (or MXB-UI's hook behind it) is called as before; Shutdown puts it back if it is still ours.
+// Included by tracktalk.cpp. Nothing is sent from here; the address goes only into the own /api/voice/join request.
+#pragma once
+
+namespace srvaddr {
+
+typedef int (__stdcall* FnSendTo)(UINT_PTR, const char*, int, int, const void*, int);
+(exit 0)

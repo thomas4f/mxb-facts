@@ -1,0 +1,93 @@
+$ cd "$SRC" && sed -n '1,26p' online.h; grep -n 'onlineOn' tune.h | cut -c1-200; grep -n 'What is sent while it is on' tune.h | cut -c1-900; grep -n -A17 '^static void steamAsk' online.h | cut -c1-220; grep -n -A12 '^static void tick' online.h | cut -c1-240; grep -n -A13 '^static void haveModel' online.h | cut -c1-240; grep -n 'api/voice/join\|api/voice/leave\|relay/ws\|relay/model\|install.id\|fpvdrone_install' online.h | cut -c1-220
+#pragma once
+// Online: see the drones of other players on the same game server, and let them see yours.
+// Off until the player agrees (F8 > Online). Everything goes to our own relay at fpv.mxb-mods.com:
+//   1. Room token: POST https://servers.mxb-mods.com/api/voice/join with "scope":"fpv" (like TrackTalk: server name,
+//      track, rider name, Steam GUID and race number from the game). The token names the room (the game server),
+//      the race number and the GUID; the relay checks it, so nobody can send as someone else or into a foreign room.
+//   2. Own Studio drone (rtmodel): PUT https://fpv.mxb-mods.com/relay/model (Bearer token) -> its id (content hash).
+//   3. WebSocket wss://fpv.mxb-mods.com/relay/ws: hello (token, name, model id), then 20 poses a second while the
+//      own drone flies (28 bytes: position, heading, pitch, bank). The relay forwards them to the others in the room.
+//   4. Other players' drones: their model id comes with join / model messages; the file is fetched once
+//      (GET /relay/model/<id>, Bearer token, only for models in use in the same room), checked like an import
+//      (rtmodel::parse) and kept in mxb_fpvdrone\cache\<id>.json. Cached drones are only ever drawn at the player
+//      who flies them: they never show up in Load drone and are not used as the own drone.
+// Threads: one network thread (join, upload, connect, receive) and one sender (poses, refresh, downloads). The
+// game thread only copies data in and out under a lock (tick / draw). stop() ends both before a core reload.
+// relay/PROTOCOL.md describes the protocol.
+#include <winhttp.h>
+#include <map>
+#include <memory>
+#include <mutex>
+#include <ctime>
+#include <algorithm>
+namespace online {
+static const wchar_t* API_HOST=L"servers.mxb-mods.com";
+static const wchar_t* RELAY_HOST=L"fpv.mxb-mods.com";
+#define FPV_UA L"MXB-FPVDrone/" FPV_VERSION_W
+138:static bool onlineOn=false;static std::string onlineMsg="Off.";static std::string published="Off.";   // Online (online.h): the player's consent, status line
+199:    P("online=%d\ninfo_seen=%d\n",int(onlineOn),infoSeen);
+266:        {if(!strcmp(k,"preset"))preset=int(v);else if(!strcmp(k,"online"))onlineOn=v!=0;else if(!strcmp(k,"info_seen"))infoSeen=int(v);else if(!strcmp(k,"sound_on"))soundOn=v!=0;else if(!strcmp(k,
+476:    else if(!strcmp(pg,"online"))onlineOn=false;
+623:        "{\"type\":\"toggle\",\"id\":\"online\",\"label\":\"Yes: other players see my drone and I see theirs\",\"value\":"+std::string(onlineOn?"true":"false")+"},"
+663:            if(!strcmp(id,"online")){onlineOn=strstr(e,"\"value\":true")!=nullptr;changed=true;}
+776:    else if(!strcmp(id,"online"))onlineOn=v>.5f;   // alpha.6.1c (Settings > Online): the same consent as the F8 toggle
+625:        "{\"type\":\"note\",\"text\":\"What is sent while it is on: to servers.mxb-mods.com your rider name, Steam ID, race number, server, its address and track (for a room ticket, like TrackTalk); to fpv.mxb-mods.com the ticket, your rider name, your drone's position about 20 times a second while it flies, and your Studio drone (if you loaded one). Only players on the same server get it. Nothing is stored except the drone files (deleted after 7 days without use); no IP addresses are passed on. Other players' drones are kept in the drone folder (cache) and only ever shown at that player - you cannot use them yourself.\"}"
+322:static void steamAsk(){
+323-    static ULONGLONG next;static int tries;auto now=GetTickCount64();
+324-    if(!steamGuid.empty()||now<next||tries>=12)return;next=now+5000;tries++;
+325-    HMODULE sa=GetModuleHandleW(L"steam_api64.dll");if(!sa){fx::note("online: no steam_api64.dll (standalone game)\n");tries=12;return;}
+326-    typedef void*(__cdecl* FnCreate)(const char*);typedef int(__cdecl* FnHandle)();typedef void*(__cdecl* FnGet)(void*,int,int,const char*);
+327-    typedef unsigned long long(__cdecl* FnSid)(void*);typedef const char*(__cdecl* FnPersona)(void*);
+328-    auto create=(FnCreate)(void*)GetProcAddress(sa,"SteamInternal_CreateInterface");auto hu=(FnHandle)(void*)GetProcAddress(sa,"SteamAPI_GetHSteamUser");auto hp=(FnHandle)(void*)GetProcAddress(sa,"SteamAPI_GetHSteamP
+329-    auto getUser=(FnGet)(void*)GetProcAddress(sa,"SteamAPI_ISteamClient_GetISteamUser");auto getFr=(FnGet)(void*)GetProcAddress(sa,"SteamAPI_ISteamClient_GetISteamFriends");
+330-    auto sid=(FnSid)(void*)GetProcAddress(sa,"SteamAPI_ISteamUser_GetSteamID");auto pers=(FnPersona)(void*)GetProcAddress(sa,"SteamAPI_ISteamFriends_GetPersonaName");
+331-    if(!create||!hu||!hp||!getUser||!sid){fx::note("online: steam_api64.dll lacks the flat API\n");tries=12;return;}
+332-    void* client=create("SteamClient017");if(!client)return;
+333-    void* u=nullptr;for(const char* v:{"SteamUser020","SteamUser019","SteamUser018","SteamUser017"})if(!u)u=getUser(client,hu(),hp(),v);
+334-    if(!u)return;
+335-    unsigned long long id=sid(u);if(!id)return;
+336-    char b[24];snprintf(b,sizeof b,"FF%016llX",id);steamGuid=b;
+337-    if(getFr&&pers)if(void* f=getFr(client,hu(),hp(),"SteamFriends015"))if(const char* n=pers(f))steamName=n;
+338-    fx::note("online: own Steam ID from Steam (%s...)\n",steamGuid.substr(0,6).c_str());
+339-}
+364:static void tick(){
+365-    bool on=tune::onlineOn&&H->abi>=7&&H->event;
+366-    if(running&&(!on||quit)&&!stop(0)){setStatus("Disconnecting...");return;}
+367-    if(!on){std::lock_guard<std::mutex> g(mx);want.on=false;status=H->abi>=7?"Off.":"Needs a game restart after the update (new loader).";srvAddr.clear();srvLan=0;}
+368-    else{if(!running)start();if(H->abi>=8&&H->netStart&&H->net&&!H->net->state&&(!GetModuleHandleW(L"mxb_tracktalk.dlo")||ttFallback))H->netStart();steamAsk();}
+369-    // own Studio drone: a new version number when it changes
+370-    if(rtmodel::active!=lastActive||rtmodel::curStamp!=lastStamp){lastActive=rtmodel::active;lastStamp=rtmodel::curStamp;modelVer++;}
+371-    std::lock_guard<std::mutex> g(mx);
+372-    want.on=on;
+373-    if(on){auto& e=*H->event;
+374-        // in a session: the game told an event (stage), or a race feed runs (joining as a spectator from the server list gives no EventInit at all)
+375-        const bool inSession=(H->stage&&*H->stage>=1)||chase::frame.count>0;
+376-        watchAddr(inSession);
+107:static void haveModel(const std::string& id){   // queue a download if it is neither in memory nor on disk
+108-    if(!validId(id))return;
+109-    {std::lock_guard<std::mutex> g(mx);if(models.count(id))return;}
+110-    std::string text;
+111-    if(auto f=_wfopen((cacheDir+L"\\"+std::wstring(id.begin(),id.end())+L".json").c_str(),L"rb")){char b[4096];size_t n;while(text.size()<=rtmodel::MAX_BYTES&&(n=fread(b,1,sizeof b,f))>0)text.append(b,n);fclose(f);}
+112-    if(!text.empty()){auto m=std::make_shared<rtmodel::Model>();if(rtmodel::parse(text,*m).ok){std::lock_guard<std::mutex> g(mx);models[id]=m;return;}}
+113-    std::lock_guard<std::mutex> g(mx);
+114-    if(std::find(fetchQueue.begin(),fetchQueue.end(),id)==fetchQueue.end()&&fetchQueue.size()<32)fetchQueue.push_back(id);
+115-}
+116-static void fetchOne(const std::string& id,const std::string& tok){
+117-    std::string a;int st=https(RELAY_HOST,L"GET",L"/relay/model/"+std::wstring(id.begin(),id.end()),"",tok,a,rtmodel::MAX_BYTES+1);
+118-    auto m=std::make_shared<rtmodel::Model>();
+119-    if(st!=200||!rtmodel::parse(a,*m).ok){m.reset();}   // a bad file stays unused (that player shows as the built-in quad)
+120-    else{CreateDirectoryW(cacheDir.c_str(),nullptr);
+4://   1. Room token: POST https://servers.mxb-mods.com/api/voice/join with "scope":"fpv" (like TrackTalk: server name,
+7://   2. Own Studio drone (rtmodel): PUT https://fpv.mxb-mods.com/relay/model (Bearer token) -> its id (content hash).
+8://   3. WebSocket wss://fpv.mxb-mods.com/relay/ws: hello (token, name, model id), then 20 poses a second while the
+11://      (GET /relay/model/<id>, Bearer token, only for models in use in the same room), checked like an import
+42:static std::string iid;                 // install id (random, only for the API's rate limit)
+81:    std::string body="{\"format\":1,\"install_id\":\""+iid+"\",\"client\":\"fpvdrone/" FPV_VERSION "\",\"scope\":\"fpv\",\"guid\":"+jesc(w.guid)+
+84:    std::string a;int st=https(API_HOST,L"POST",L"/api/voice/join",body,"",a,8192);
+96:    if(iid.empty())return;std::string a;https(API_HOST,L"POST",L"/api/voice/leave","{\"install_id\":\""+iid+"\"}","",a,1024);}
+100:    std::string a;int st=https(RELAY_HOST,L"PUT",L"/relay/model",text,tok,a,4096);
+117:    std::string a;int st=https(RELAY_HOST,L"GET",L"/relay/model/"+std::wstring(id.begin(),id.end()),"",tok,a,rtmodel::MAX_BYTES+1);
+133:    HINTERNET r=c?WinHttpOpenRequest(c,L"GET",L"/relay/ws",nullptr,WINHTTP_NO_REFERER,WINHTTP_DEFAULT_ACCEPT_TYPES,WINHTTP_FLAG_SECURE):nullptr;
+250:    std::wstring f=dir+L"\\fpvdrone_install.id";char b[40]={};
+(exit 0)

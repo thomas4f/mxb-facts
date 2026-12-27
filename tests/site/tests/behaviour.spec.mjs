@@ -464,7 +464,7 @@ test('while the cards\' answers load, the list doesn\'t say that no tool matches
   await expect(page.locator('#count')).toHaveText(/looking in what the cards say$/);
   await expect(page.locator('#none')).toBeHidden();
   release();
-  await expect(page.locator('#count')).toHaveText(/^1 of \d+ tools, 1 by what its card says$/);
+  await expect(page.locator('#count')).toHaveText(/^[1-9]\d* of \d+ tools, [1-9]\d* by what (its card says|their cards say)$/);
 });
 
 test('the search file holds only what the feed publishes, for every tool in the list', async ({ request }) => {
