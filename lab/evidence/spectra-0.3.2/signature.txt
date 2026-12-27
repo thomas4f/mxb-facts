@@ -1,0 +1,38 @@
+$ curl -sSL -A mxb-facts-fetch/1.0 -o $W/root.crt 'http://www.microsoft.com/pkiops/certs/Microsoft%20Identity%20Verification%20Root%20Certificate%20Authority%202020.crt' && openssl x509 -inform DER -in $W/root.crt -out $W/root.pem; cd $W/p; for f in *; do echo "== $f"; osslsigncode verify -CAfile $W/root.pem -TSA-CAfile $W/root.pem -in $f 2>&1 | grep -E 'Subject: .*CN=Creste|Issuer : .*CS (AOC|EOC)|Timestamp time|^Signature verification: |^Succeeded|^Failed' | sed -E 's/^\s+//; s#^Subject: .*(CN=Creste[^/]*).*#Subject: \1#' | sort -u; done
+== animate.dlo
+Issuer : /C=US/O=Microsoft Corporation/CN=Microsoft ID Verified CS EOC CA 04
+Signature verification: ok
+Subject: CN=Creste LLC
+Succeeded
+Timestamp time: Dec  7 06:26:06 2026 GMT
+== rtx.dlo
+Issuer : /C=US/O=Microsoft Corporation/CN=Microsoft ID Verified CS AOC CA 04
+Signature verification: ok
+Subject: CN=Creste LLC
+Succeeded
+Timestamp time: Dec 15 05:39:22 2026 GMT
+== spectra-setup.exe
+Issuer : /C=US/O=Microsoft Corporation/CN=Microsoft ID Verified CS EOC CA 03
+Signature verification: ok
+Subject: CN=Creste LLC
+Succeeded
+Timestamp time: Dec 11 06:57:14 2026 GMT
+== spectra.dlo
+Issuer : /C=US/O=Microsoft Corporation/CN=Microsoft ID Verified CS AOC CA 04
+Signature verification: ok
+Subject: CN=Creste LLC
+Succeeded
+Timestamp time: Dec 16 22:34:57 2026 GMT
+== spectra_menu.dlo
+Issuer : /C=US/O=Microsoft Corporation/CN=Microsoft ID Verified CS AOC CA 03
+Signature verification: ok
+Subject: CN=Creste LLC
+Succeeded
+Timestamp time: Dec 23 13:13:03 2026 GMT
+== tellus.dlo
+Issuer : /C=US/O=Microsoft Corporation/CN=Microsoft ID Verified CS AOC CA 04
+Signature verification: ok
+Subject: CN=Creste LLC
+Succeeded
+Timestamp time: Dec 24 00:08:56 2026 GMT
+(exit 0)

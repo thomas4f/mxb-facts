@@ -145,6 +145,7 @@ CARDS=[  # (card file, tool in registry/tools.json), alphabetical
     ('rotating-loading-screens-2026-06-09.yaml', 'rotating-loading-screens'),
     ('rutlight-1.yaml', 'rutlight'),
     ('setup-duper-0.1.8674.29660.yaml', 'setup-duper'),
+    ('spectra-0.3.2.yaml', 'spectra'),
     ('studio-bw-skin-packer-1.0.yaml', 'studio-bw-skin-packer'),
     ('suspension-tuner-1.4.1.yaml', 'suspension-tuner'),
     ('suspension-tuner-2.0.0.yaml', 'suspension-tuner'),
