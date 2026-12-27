@@ -1,0 +1,144 @@
+$ awk '/^\/\/ ==== /{p=($3=="FUN_180044680")} p' $W/d.c | sed -n '/DAT_1802d8288 == /,/installed on %d slot/p'
+        if (DAT_1802d8288 == '\0') {
+          return;
+        }
+      }
+      else if (DAT_1802d8288 == '\0') {
+        FUN_18004a9e0();
+        plVar8 = (longlong *)FUN_1800609f0();
+        if (*plVar8 == plVar8[1]) {
+          FUN_18006a640(
+                       "hooks: no game pointer slot for glDrawRangeElementsEXT - 3D effects cannot run"
+                       );
+          return;
+        }
+        iVar11 = 0;
+        puVar9 = (undefined8 *)FUN_1800609f0();
+        puVar1 = (undefined8 *)puVar9[1];
+        for (puVar9 = (undefined8 *)*puVar9; puVar9 != puVar1; puVar9 = puVar9 + 1) {
+          pcVar2 = *(code **)*puVar9;
+          if (pcVar2 == FUN_180046160) {
+            iVar11 = iVar11 + 1;
+          }
+          else if (pcVar2 != (code *)0x0) {
+            lpAddress = (undefined8 *)*puVar9;
+            DAT_1802d8280 = pcVar2;
+            BVar6 = VirtualProtect(lpAddress,8,4,local_res10);
+            if (BVar6 != 0) {
+              LOCK();
+              *lpAddress = FUN_180046160;
+              UNLOCK();
+              VirtualProtect(lpAddress,8,local_res10[0],local_res8);
+              iVar11 = iVar11 + 1;
+              if (pcVar2 != DAT_1802d8278) {
+                FUN_18006a640("hooks: slot %p already redirected by another plugin (%p) - chaining to it"
+                              ,*puVar9,pcVar2);
+              }
+            }
+          }
+        }
+        DAT_1802d8288 = 0 < iVar11;
+        FUN_18006a640("hooks: installed on %d slot(s)",iVar11);
+        if (DAT_1802d8288 == '\0') {
+          return;
+        }
+        FUN_18005b2c0(&DAT_180172780);
+        FUN_18001a210(&DAT_180172780);
+        return;
+      }
+      if (DAT_1801729b0 != '\0') {
+        FUN_180045480();
+      }
+      FUN_180049490(&DAT_180172780);
+      if ((DAT_180172780 == '\0') || (0.0 <= DAT_1800d1720)) {
+        uVar12 = SUB84(DAT_1800b3118,0);
+        uVar16 = (undefined4)((ulonglong)DAT_1800b3118 >> 0x20);
+      }
+      else {
+        DAT_1800d1720 = DAT_1802ab4a0;
+        dVar13 = (double)FUN_1800511d0();
+        cVar4 = FUN_18003ae40(&DAT_1800d11f0);
+        if ((cVar4 == '\0') || (cVar4 = FUN_18003bb30(&DAT_1800d11f0), cVar4 == '\0')) {
+          bVar3 = false;
+        }
+        else {
+          bVar3 = true;
+        }
+        dVar14 = (double)FUN_1800511d0();
+        uVar12 = SUB84(DAT_1800b3118,0);
+        uVar16 = (undefined4)((ulonglong)DAT_1800b3118 >> 0x20);
+        pcVar10 = "unavailable";
+        if (bVar3) {
+          pcVar10 = "ok";
+        }
+        FUN_18006a640("sky: programs prepared at the first frame on track (%s, %.1f ms)",pcVar10,
+                      SUB84((dVar14 - dVar13) * DAT_1800b3118,0));
+      }
+      if (DAT_180172780 != '\0') {
+        if (DAT_1801729b4 == 0) {
+          DAT_1801729c4 = DAT_1801729c4 + 1;
+          FUN_18006a4e0("scene: frame %llu had no terrain in the main view (%d draws, %d terrain draws in other targets)"
+                        ,DAT_1802ab578,DAT_1801729c0,DAT_1801729bc);
+          if ((0x1d < DAT_1801729c4) && (0 < DAT_1801729bc)) {
+            FUN_18006a990(
+                         "scene: terrain left the learned main framebuffer for 30 frames - learning again"
+                         );
+            FUN_18005b2c0(&DAT_180172780);
+          }
+        }
+        else {
+          DAT_1801729c4 = 0;
+        }
+        if (((char)DAT_180172af0 != '\0') && (0 < DAT_1801729b4)) {
+          if ((DAT_1802d97bc != '\0') &&
+             (cVar4 = FUN_180026060(&DAT_1802d9770,&DAT_1802d97b0,&DAT_180172a40,&DAT_180172ae0),
+             cVar4 != '\0')) {
+            fVar15 = (DAT_180172ae0._4_4_ - DAT_1802d97b0._4_4_) *
+                     (DAT_180172ae0._4_4_ - DAT_1802d97b0._4_4_) +
+                     ((float)DAT_180172ae0 - (float)DAT_1802d97b0) *
+                     ((float)DAT_180172ae0 - (float)DAT_1802d97b0) +
+                     (DAT_180172ae8 - DAT_1802d97b8) * (DAT_180172ae8 - DAT_1802d97b8);
+            if (fVar15 < 0.0) {
+              fVar15 = (float)FUN_1800855e0();
+            }
+            else {
+              fVar15 = SQRT(fVar15);
+            }
+            FUN_18006a4e0("camera: cut (fov term %.3f -> %.3f, moved %.2f m in one frame)",
+                          (double)DAT_1802d9784,(double)DAT_180172a54,(double)fVar15);
+          }
+          _DAT_1802d9770 = _DAT_180172a40;
+          uRam00000001802d9778 = uRam0000000180172a48;
+          _DAT_1802d9780 = CONCAT44(DAT_180172a54,_DAT_180172a50);
+          uRam00000001802d9788 = uRam0000000180172a58;
+          _DAT_1802d9790 = _DAT_180172a60;
+          uRam00000001802d9798 = uRam0000000180172a68;
+          _DAT_1802d97a0 = _DAT_180172a70;
+          uRam00000001802d97a8 = uRam0000000180172a78;
+          DAT_1802d97b0 = CONCAT44(DAT_180172ae0._4_4_,(float)DAT_180172ae0);
+          DAT_1802d97b8 = DAT_180172ae8;
+          DAT_1802d97bc = '\x01';
+        }
+      }
+      if (0.0 <= DAT_1800d1720) {
+        dVar13 = DAT_1802ab4a0 - DAT_1800d1720;
+        FUN_180062e80(DAT_1802ab4b0 * (double)CONCAT44(uVar16,uVar12));
+        FUN_1800425c0(&DAT_180170380,&DAT_180172780,SUB84(dVar13,0),SUB84(DAT_1802ab4b0,0),
+                      DAT_180212aac,DAT_1801c2fc0);
+      }
+      DAT_180212aac = 0;
+      if ((0 < DAT_1802ab598) && (DAT_1802ab598 != DAT_1801542b4)) {
+        FUN_18006a4e0("scene: terrain blocks per frame %d -> %d (frame %llu)",DAT_1801542b4,
+                      DAT_1802ab598,DAT_1802ab578);
+        DAT_1801542b4 = DAT_1802ab598;
+      }
+      DAT_1802ab598 = 0;
+      DAT_1801d32a0 = 0;
+      FUN_18001a210(&DAT_180172780);
+    }
+  }
+  return;
+}
+
+
+(exit 0)
