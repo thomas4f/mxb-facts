@@ -1,0 +1,263 @@
+$ for f in FUN_180067280 FUN_180067390 FUN_180067610 FUN_180066360 FUN_180066370 EventDeinit; do awk -v n="$f" '/^\/\/ ==== /{p=($3==n)} p' $W/dec-spectra.dlo.c; done
+// ==== FUN_180067280 @ 180067280
+
+void FUN_180067280(void)
+
+{
+  code *pcVar1;
+  int iVar2;
+  HMODULE hModule;
+  FARPROC pFVar3;
+  undefined8 *puVar4;
+  longlong lVar5;
+  int local_20 [2];
+  longlong local_18 [2];
+  
+  hModule = LoadLibraryA("ws2_32.dll");
+  if (hModule != (HMODULE)0x0) {
+    pFVar3 = GetProcAddress(hModule,"sendto");
+    if (pFVar3 != (FARPROC)0x0) {
+      iVar2 = FUN_1800955d0(pFVar3,FUN_180067610,&DAT_18016f570);
+      if (iVar2 == 0) {
+        iVar2 = FUN_180095820(pFVar3);
+        if (iVar2 == 0) {
+          puVar4 = (undefined8 *)FUN_18009c880(8);
+          if (puVar4 != (undefined8 *)0x0) {
+            *puVar4 = FUN_180067390;
+          }
+          lVar5 = FUN_1800ab0d8(0,0,FUN_180065fb0,puVar4,0,local_20);
+          if (lVar5 == 0) {
+            local_20[0] = 0;
+            FUN_18009b410(6);
+          }
+          else if (local_20[0] != 0) {
+            local_18[0] = lVar5;
+            iVar2 = FUN_18009acd0(local_18);
+            if (iVar2 == 0) {
+              return;
+            }
+          }
+          FUN_18009b410(1);
+          pcVar1 = (code *)swi(3);
+          (*pcVar1)();
+          return;
+        }
+      }
+    }
+  }
+  FUN_18000ae60("[sync] no sendto hook: server settings off");
+  return;
+}
+
+
+// ==== FUN_180067390 @ 180067390
+
+void FUN_180067390(void)
+
+{
+  bool bVar1;
+  ulonglong uVar2;
+  longlong lVar3;
+  int iVar4;
+  undefined8 uVar5;
+  ULONGLONG UVar6;
+  char *pcVar7;
+  undefined8 uVar8;
+  int iVar9;
+  ulonglong uVar10;
+  ulonglong uVar11;
+  ulonglong uVar12;
+  undefined1 auStack_478 [32];
+  undefined8 *local_458;
+  undefined4 *local_450;
+  undefined4 local_448;
+  undefined4 local_444;
+  longlong local_440 [3];
+  undefined1 local_428 [16];
+  undefined2 local_418;
+  short local_416;
+  int local_414;
+  undefined8 local_410;
+  undefined8 local_408;
+  undefined8 uStack_400;
+  undefined1 local_3f8 [416];
+  undefined8 local_258;
+  char local_250;
+  longlong local_158;
+  short local_150;
+  ulonglong local_58;
+  
+  local_58 = DAT_18011ae80 ^ (ulonglong)auStack_478;
+  Ordinal_115(0x202,local_3f8);
+  uVar5 = Ordinal_23(2,2,0x11);
+  local_448 = 500;
+  local_458 = (undefined8 *)CONCAT44(local_458._4_4_,4);
+  Ordinal_21(uVar5,0xffff,0x1006,&local_448);
+  FUN_1800c7c50(&local_258,0,0x100);
+  uVar11 = 0;
+  bVar1 = false;
+  uVar10 = uVar11;
+  uVar12 = uVar11;
+LAB_180067430:
+  do {
+    iVar9 = (int)uVar10;
+    Sleep(1000);
+    lVar3 = DAT_18016f588;
+    uVar2 = DAT_18016f580;
+    if ((DAT_18016f578 != '\0') && (DAT_18016f580 != 0)) {
+      UVar6 = GetTickCount64();
+      if (UVar6 - lVar3 < 15000) {
+        if (uVar2 == uVar12) {
+          if (2 < iVar9) goto LAB_180067430;
+        }
+        else {
+          bVar1 = false;
+          uVar12 = uVar2;
+          iVar9 = 0;
+        }
+        local_410 = 0;
+        local_416 = (short)uVar2;
+        local_450 = (undefined4 *)CONCAT44(local_450._4_4_,0x10);
+        local_418 = 2;
+        local_414 = (int)(uVar2 >> 0x10);
+        pcVar7 = "SPECTRA?1";
+        if (bVar1) {
+          pcVar7 = "FROSTFX?1";
+        }
+        local_258 = *(undefined8 *)pcVar7;
+        local_250 = pcVar7[8];
+        local_458 = (undefined8 *)&local_418;
+        (*DAT_18016f570)(uVar5,&local_258,0x100,0);
+        local_450 = &local_444;
+        local_444 = 0x10;
+        local_458 = &local_408;
+        local_408 = 0;
+        uStack_400 = 0;
+        iVar4 = Ordinal_17(uVar5,&local_158,0x100);
+        if (((9 < iVar4) && (local_408._4_4_ == local_414)) && (local_408._2_2_ == local_416)) {
+          pcVar7 = "SPECTRA!1\n";
+          if (bVar1) {
+            pcVar7 = "FROSTFX!1\n";
+          }
+          if ((local_158 == *(longlong *)pcVar7) &&
+             (local_150 == (short)*(longlong *)((longlong)pcVar7 + 8))) {
+            uVar8 = FUN_1800663c0(local_428,&local_158);
+            FUN_180066d00(uVar8);
+            uVar10 = uVar11;
+            goto LAB_180067430;
+          }
+        }
+        bVar1 = !bVar1;
+        uVar10 = (ulonglong)(iVar9 + 1);
+        if (iVar9 == 2) {
+          FUN_18000ae60("[sync] the server does not share Spectra settings");
+        }
+        goto LAB_180067430;
+      }
+    }
+    local_440[0] = 0;
+    local_440[1] = 0;
+    local_440[0] = FUN_18009c880(0x60);
+    *(longlong *)local_440[0] = local_440[0];
+    *(longlong *)(local_440[0] + 8) = local_440[0];
+    *(longlong *)(local_440[0] + 0x10) = local_440[0];
+    *(undefined2 *)(local_440[0] + 0x18) = 0x101;
+    FUN_180066d00(local_440);
+  } while( true );
+}
+
+
+// ==== FUN_180067610 @ 180067610
+
+int FUN_180067610(void)
+
+{
+  int iVar1;
+  int iVar2;
+  short *in_stack_00000028;
+  
+  iVar1 = (*DAT_18016f570)();
+  if (((-1 < iVar1) && (in_stack_00000028 != (short *)0x0)) && (DAT_18016f578 != '\0')) {
+    if (*in_stack_00000028 == 2) {
+      iVar2 = *(int *)(in_stack_00000028 + 2);
+    }
+    else {
+      if (*in_stack_00000028 != 0x17) {
+        return iVar1;
+      }
+      if (in_stack_00000028[4] != 0) {
+        return iVar1;
+      }
+      if (in_stack_00000028[5] != 0) {
+        return iVar1;
+      }
+      if (in_stack_00000028[6] != 0) {
+        return iVar1;
+      }
+      if (in_stack_00000028[7] != 0) {
+        return iVar1;
+      }
+      if (in_stack_00000028[8] != 0) {
+        return iVar1;
+      }
+      if (in_stack_00000028[9] != -1) {
+        return iVar1;
+      }
+      iVar2 = *(int *)(in_stack_00000028 + 10);
+    }
+    if ((iVar2 != 0) && (in_stack_00000028[1] != 0)) {
+      DAT_18016f580 = (ulonglong)CONCAT42(iVar2,in_stack_00000028[1]);
+      DAT_18016f588 = GetTickCount64();
+    }
+  }
+  return iVar1;
+}
+
+
+// ==== FUN_180066360 @ 180066360
+
+void FUN_180066360(undefined1 param_1)
+
+{
+  LOCK();
+  DAT_18016f578 = param_1;
+  UNLOCK();
+  return;
+}
+
+
+// ==== FUN_180066370 @ 180066370
+
+ulonglong FUN_180066370(void)
+
+{
+  longlong lVar1;
+  ULONGLONG UVar2;
+  ulonglong uVar3;
+  
+  lVar1 = DAT_18016f588;
+  uVar3 = 0;
+  if ((DAT_18016f578 != '\0') && (uVar3 = DAT_18016f580, DAT_18016f580 != 0)) {
+    UVar2 = GetTickCount64();
+    uVar3 = UVar2 - lVar1;
+    if (uVar3 < 15000) {
+      return CONCAT71((int7)(uVar3 >> 8),1);
+    }
+  }
+  return uVar3 & 0xffffffffffffff00;
+}
+
+
+// ==== EventDeinit @ 180013a20
+
+void EventDeinit(void)
+
+{
+                    /* 0x13a20  1  EventDeinit */
+  FUN_180066360(0);
+  FUN_1800843a0();
+  return;
+}
+
+
+(exit 0)
