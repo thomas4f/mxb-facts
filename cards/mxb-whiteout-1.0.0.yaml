@@ -1,0 +1,479 @@
+tool: MXB Whiteout
+version: 1.0.0
+asked: v10
+summary: >-
+  A closed-source MX Bikes plugin that covers any track in snow, with falling snow, snow on your bike and winter skies,
+  set in a menu on W. It draws it by redirecting the game's OpenGL draw call to its own code. It changes only your own picture
+  and makes no connection.
+header:
+  What it is: >-
+    A plugin, `whiteout64.dlo`, and a `whiteout` folder with its settings, copied by hand into the game's `plugins` folder.
+    As installed, snow covers the ground at 10 cm, light snow falls and snow gathers on your bike; the winter skies are
+    off. The menu opens by itself the first time you go on track.
+  In one line: Covers any track in snow, with snowfall, snow on your bike and winter skies
+  Category: Gameplay and visuals
+  Author: '[FroxyMXB](https://github.com/FroxyMXB), who also makes MXB Damage'
+  Game: MX Bikes
+  mxb-mods.com: '[MXB Whiteout](https://mxb-mods.com/mxb-whiteout/), published 26 Dec 2026'
+  Homepage: None found
+  GitHub: None found
+  Version analysed: >-
+    1.0.0 (its README and log): the files in the Google Drive folder its mxb-mods.com page links to, downloaded on 27 Dec
+    2026.
+  Source commit: None. No source is public.
+  Analysed on: 27 Dec 2026
+  Tested in: >-
+    MX Bikes beta21g (demo), installer SHA-256 `757d0c5ebfcbfe0d1a82784df93d93760d86a7f5ab6181662e698a81b20c4972`
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-6`, low effort, from the published prompt (prompts/analyse-tool.md),
+    in a Claude Code cloud session rather than the "Analyse a tool" workflow. No licence for the tool was found, so nothing
+    forbids the analysis; closed source, so the release files were examined: imports and text, and the plugin was decompiled
+    with Ghidra 11.4.2, reading the functions this card names, not the whole code. Every command is in `lab/evidence/mxb-whiteout-1.0.0/run.sh`.
+    Under Wine 11.23 in a bubblewrap sandbox with no network (`lab/sandbox.sh`), with Mesa's software OpenGL, not Windows
+    on a real GPU: the bare MX Bikes demo (beta21g) as baseline, and a ride with the plugin and its folder copied in, where
+    the snow and its menu were seen (`lab/real-game/`). VirusTotal gave this session no answer on 27 Dec 2026 (P1).
+files:
+  - name: whiteout64.dlo
+    sha256: c10437deb7ff54636f6605d4a1df218a7c9164c06822c47a056c69f6b92aa025
+    note: The plugin the game loads (not code-signed).
+  - name: whiteout/settings.ini
+    sha256: 29096a2fb5c2338bc77d4cab9f315aa1e847ff199489f83698991a833acbcf86
+    note: Its settings, as installed.
+  - name: README.txt
+    sha256: e7fc8238d7a4ddb052298ebee836235ab8311e935808a92d08e3b8e0c716c75a
+    note: How to install and remove it.
+key:
+  K1: No malware found. VirusTotal's result is still open (P1).
+  K2: No. It has no updater and makes no internet connection.
+  K3: No. It writes only in its own folder.
+  K4: No. It sends nothing.
+  K5: >-
+    Yes, on your screen. It redirects the game's draw call to its own code to add the snow; online too, it changes only
+    your own picture.
+  K6: >-
+    No. It reads the shapes the game draws to lay snow on them, and saves or shares none of them.
+  K7: No. Only the compiled plugin is published, with no licence.
+  K8: Yes, as far as checked. How the game's anti-cheat takes it could not be tested.
+  K9: No. Not code-signed, and there is no public source to trace it to.
+  K10: No. It makes no internet connection.
+areas:
+  Your PC and files: >-
+    Copied in by hand and removed by deleting its two parts; writes only in its own folder; not code-signed.
+  Your data: >-
+    Makes no connection. It notes the file names of your other plugins for its own recordings' report.
+  Your game: >-
+    Redirects the game's draw call to its own code while you are in an event, whatever the pointer held before; online too
+    it changes only your picture.
+  Creators' content: >-
+    Lays snow on whatever the game draws, other creators' tracks and bikes included; saves or shares none of it.
+  Transparency: >-
+    Closed source with no licence and no public history; what it says matches its code where it could be checked.
+  Money: Free; no shop or donation link.
+sections:
+  - title: Your PC and files
+    blocks: []
+  - title: Your data
+    blocks: []
+  - title: Your game
+    blocks: []
+  - title: Creators' content
+    blocks: []
+  - title: Transparency
+    blocks: []
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table:
+          - Claim
+          - Verdict
+          - Evidence
+        rows:
+          - Claim: >-
+              "The snow is only on your screen: other riders, the server, physics, grip and track files are not changed."
+              (README.txt)
+            Verdict: Matches
+            answers:
+              - G3
+            Evidence: >-
+              Its code changes only what is drawn: `lab/evidence/mxb-whiteout-1.0.0/dec.hook-swap.txt`, `lab/evidence/mxb-whiteout-1.0.0/dec.hook-draw.txt`,
+              `lab/evidence/mxb-whiteout-1.0.0/imports-absent.txt`. Not seen on a server.
+          - Claim: '"Does not engage the Anti Cheat" (its mxb-mods.com page)'
+            Verdict: Not checked
+            Evidence: The demo has no online play, so how the game's anti-cheat takes it wasn't seen.
+          - Claim: '"To uninstall: delete whiteout64.dlo and the whiteout folder from plugins." (README.txt)'
+            Verdict: Matches
+            Evidence: >-
+              The ride left nothing of it anywhere else: `lab/results/mxb-whiteout-1.0.0/ride-w/files.diff`.
+          - Claim: '"no automatic updates (removed in 0.10.0)" (its log)'
+            Verdict: Matches
+            Evidence: >-
+              `lab/evidence/mxb-whiteout-1.0.0/imports-absent.txt`, `lab/results/mxb-whiteout-1.0.0/ride-w/whiteout.log`.
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: VirusTotal gave this session no answer, so whether any engine flags its files is open.
+            questions:
+              - P1
+          - text: >-
+              The run was under Wine with software OpenGL, not Windows on a real GPU; the files a run on Windows writes
+              could differ.
+            questions:
+              - P7
+              - P8
+          - text: >-
+              The demo has no online play. That it works the same on a server rests on its README and on its code, which
+              has no check for one.
+            questions:
+              - G3
+          - text: >-
+              The keys pressed in the ride had no visible effect: the menu had opened by itself and stayed open, and Ctrl+F7
+              made no recording. What its keys and recordings do rests on the decompiled code.
+            questions:
+              - G5
+              - G7
+              - C2
+              - P4
+          - text: >-
+              Its code has no function names, and only the functions the evidence names were read, not all of them.
+            questions:
+              - P9
+              - G2
+              - G4
+answers:
+  P1:
+    verdict: Not checked
+    text: >-
+      The hash lookup from this session got no answer from VirusTotal on 27 Dec 2026, so whether any engine flags its files
+      is open; the "VirusTotal lookup" workflow answers it.
+    evidence: '`lab/evidence/mxb-whiteout-1.0.0/files.txt`.'
+  P2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It has no updater and makes no connection; its log says automatic updates were removed in 0.10.0. You copy newer files
+      in.
+    evidence: >-
+      `lab/evidence/mxb-whiteout-1.0.0/strings-online.txt`, `lab/evidence/mxb-whiteout-1.0.0/imports-absent.txt`, `lab/results/mxb-whiteout-1.0.0/ride-w/whiteout.log`.
+  P3:
+    verdict: Doesn't apply
+    text: There is no updater.
+    evidence: >-
+      `lab/evidence/mxb-whiteout-1.0.0/strings-online.txt`, `lab/evidence/mxb-whiteout-1.0.0/imports-absent.txt`.
+  P4:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It writes only in its own `whiteout` folder: its settings, its logs and the pictures its menu is drawn with, and its
+      recordings when you turn those on. It deletes only its own older logs and recordings there.
+    evidence: >-
+      `lab/evidence/mxb-whiteout-1.0.0/dec.delete.txt`, `lab/evidence/mxb-whiteout-1.0.0/strings-files.txt`, `lab/results/mxb-whiteout-1.0.0/ride-w/files.diff`.
+  P5:
+    verdict: 'No'
+    mark: concern
+    text: '`whiteout64.dlo` is not code-signed, and there is no public source to trace it to.'
+    evidence: >-
+      `lab/evidence/mxb-whiteout-1.0.0/signature.txt`, `lab/evidence/mxb-whiteout-1.0.0/mxb-mods.txt`.
+  P6:
+    verdict: 'No'
+    mark: good
+    text: It has no installer, and it imports no function that writes to the registry.
+    evidence: >-
+      `lab/evidence/mxb-whiteout-1.0.0/imports-absent.txt`, `lab/evidence/mxb-whiteout-1.0.0/docs.txt`.
+  P7:
+    verdict: 'No'
+    mark: good
+    text: Everything it writes stays in `plugins\whiteout`, its own folder.
+    evidence: >-
+      `lab/results/mxb-whiteout-1.0.0/ride-w/files.diff`, `lab/evidence/mxb-whiteout-1.0.0/strings-files.txt`.
+  P8:
+    verdict: 'No'
+    mark: good
+    text: >-
+      You uninstall it by deleting `whiteout64.dlo` and the `whiteout` folder, as its README says; it wrote nothing outside
+      that folder.
+    evidence: >-
+      `lab/evidence/mxb-whiteout-1.0.0/docs.txt`, `lab/results/mxb-whiteout-1.0.0/ride-w/files.diff`, `lab/evidence/mxb-whiteout-1.0.0/imports-absent.txt`.
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. The plugin isn't packed: Ghidra decompiles it, and what its code changes in the game, reads, writes
+      and deletes is what this card lists. It has no functions for going online, opening other processes, writing to the
+      registry or sending key presses.
+    evidence: >-
+      `lab/evidence/mxb-whiteout-1.0.0/decompile.txt`, `lab/evidence/mxb-whiteout-1.0.0/callers.txt`, `lab/evidence/mxb-whiteout-1.0.0/imports-absent.txt`,
+      `lab/evidence/mxb-whiteout-1.0.0/strings-dlls.txt`.
+  P10:
+    verdict: 'No'
+    mark: good
+    text: It has no installer, service or driver, and the plugin asks for no administrator rights.
+    evidence: >-
+      `lab/evidence/mxb-whiteout-1.0.0/privileges.txt`, `lab/evidence/mxb-whiteout-1.0.0/imports-absent.txt`.
+  P11:
+    verdict: Doesn't apply
+    text: It downloads nothing.
+    evidence: >-
+      `lab/evidence/mxb-whiteout-1.0.0/imports-absent.txt`, `lab/evidence/mxb-whiteout-1.0.0/strings-online.txt`.
+  D1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It imports no network function and names no address. In the ride, the only connection attempts were the game's own,
+      the same as without it.
+    evidence: >-
+      `lab/evidence/mxb-whiteout-1.0.0/imports-absent.txt`, `lab/evidence/mxb-whiteout-1.0.0/strings-online.txt`, `lab/evidence/mxb-whiteout-1.0.0/strings-dlls.txt`,
+      `lab/results/mxb-whiteout-1.0.0/ride-w/network.txt`, `lab/results/mxb-whiteout-1.0.0/baseline/network.txt`.
+  D2:
+    verdict: 'No'
+    mark: good
+    text: It sends nothing.
+    evidence: >-
+      `lab/evidence/mxb-whiteout-1.0.0/imports-absent.txt`, `lab/results/mxb-whiteout-1.0.0/ride-w/network.txt`.
+  D3:
+    verdict: 'No'
+    mark: good
+    text: It sends nothing, so no identifier either.
+    evidence: >-
+      `lab/evidence/mxb-whiteout-1.0.0/imports-absent.txt`, `lab/results/mxb-whiteout-1.0.0/ride-w/network.txt`.
+  D4:
+    verdict: 'No'
+    mark: good
+    text: It sends nothing.
+    evidence: >-
+      `lab/evidence/mxb-whiteout-1.0.0/imports-absent.txt`, `lab/results/mxb-whiteout-1.0.0/ride-w/network.txt`.
+  D5:
+    verdict: 'No'
+    mark: good
+    text: It opens no port; it imports no socket function.
+    evidence: >-
+      `lab/evidence/mxb-whiteout-1.0.0/imports-absent.txt`, `lab/results/mxb-whiteout-1.0.0/ride-w/network.txt`.
+  D6:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      Each time an event starts, it lists the names of the plugin files (`*.dl*`) in the game's `plugins` folder, for its
+      recordings' report. It opens none of them, and otherwise reads only its own settings and what the game draws and hands
+      it. No other people's data.
+    evidence: >-
+      `lab/evidence/mxb-whiteout-1.0.0/dec.recorder.txt`, `lab/evidence/mxb-whiteout-1.0.0/callers.txt`, `lab/evidence/mxb-whiteout-1.0.0/strings-files.txt`.
+  D7:
+    verdict: 'No'
+    mark: good
+    text: It publishes nothing and makes no connection.
+    evidence: >-
+      `lab/evidence/mxb-whiteout-1.0.0/imports-absent.txt`, `lab/evidence/mxb-whiteout-1.0.0/mxb-mods.txt`.
+  D8:
+    verdict: 'Yes'
+    mark: good
+    text: It makes no connection, so there is nothing to switch off.
+    evidence: >-
+      `lab/evidence/mxb-whiteout-1.0.0/imports-absent.txt`, `lab/results/mxb-whiteout-1.0.0/ride-w/network.txt`.
+  D9:
+    verdict: 'No'
+    mark: good
+    text: It needs no account.
+    evidence: >-
+      `lab/evidence/mxb-whiteout-1.0.0/docs.txt`, `lab/evidence/mxb-whiteout-1.0.0/strings-online.txt`.
+  D10:
+    verdict: 'No'
+    mark: good
+    text: It has no shared memory, pipe or port that other programs could read.
+    evidence: '`lab/evidence/mxb-whiteout-1.0.0/imports-absent.txt`.'
+  D11:
+    verdict: 'No'
+    mark: good
+    text: It shows no web page, sign-in or payment.
+    evidence: >-
+      `lab/evidence/mxb-whiteout-1.0.0/imports-absent.txt`, `lab/evidence/mxb-whiteout-1.0.0/strings-online.txt`, `lab/evidence/mxb-whiteout-1.0.0/strings-money.txt`.
+  G1:
+    verdict: 'No'
+    mark: good
+    text: The game loads `whiteout64.dlo` itself, as a plugin.
+    evidence: >-
+      `lab/results/mxb-whiteout-1.0.0/ride-w/loaded.txt`, `lab/evidence/mxb-whiteout-1.0.0/imports-absent.txt`.
+  G2:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      At start it searches the game's memory for the pointer behind its OpenGL draw call `glDrawRangeElementsEXT`. When
+      you go on track it puts its own function there; every draw still goes through, with snow drawn on top. At that swap
+      it checks only that the pointer isn't empty: where another plugin has already changed it, it takes its place and calls
+      that plugin's function. When the event ends it puts the graphics driver's pointer back. It checks no game version.
+    evidence: >-
+      `lab/evidence/mxb-whiteout-1.0.0/dec.hook-find.txt`, `lab/evidence/mxb-whiteout-1.0.0/dec.hook-swap.txt`, `lab/evidence/mxb-whiteout-1.0.0/dec.hook-remove.txt`,
+      `lab/evidence/mxb-whiteout-1.0.0/dec.hook-draw.txt`, `lab/results/mxb-whiteout-1.0.0/ride-w/whiteout.log`.
+  G3:
+    verdict: Partly
+    mark: concern
+    text: >-
+      It works the same online: nothing in its code asks whether you are on a server, and its README says it was tested
+      in multiplayer. It changes only your own picture (snow, sky). Nothing found changes physics, timing or what the game
+      sends. Not seen online (Limits).
+    evidence: >-
+      `lab/evidence/mxb-whiteout-1.0.0/dec.events.txt`, `lab/evidence/mxb-whiteout-1.0.0/strings-online.txt`, `lab/evidence/mxb-whiteout-1.0.0/docs.txt`,
+      `lab/evidence/mxb-whiteout-1.0.0/mxb-mods.txt`.
+  G4:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It searches the game's memory for that one pointer, and reads back from the graphics card the shapes the game draws
+      (ground, bike, banners) and its light and shadows, to lay snow on them. Positions of the bikes come from the plugin
+      interface.
+    evidence: >-
+      `lab/evidence/mxb-whiteout-1.0.0/dec.hook-find.txt`, `lab/evidence/mxb-whiteout-1.0.0/dec.read-back.txt`, `lab/results/mxb-whiteout-1.0.0/ride-w/whiteout.log`.
+  G5:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It reads its keys and the mouse, but presses none and keeps none from the game. The menu key, W as installed, still
+      reaches the game too.
+    evidence: >-
+      `lab/evidence/mxb-whiteout-1.0.0/dec.keys.txt`, `lab/evidence/mxb-whiteout-1.0.0/callers.txt`, `lab/evidence/mxb-whiteout-1.0.0/imports-absent.txt`,
+      `lab/evidence/mxb-whiteout-1.0.0/docs.txt`.
+  G6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It changes no other plugin's files or memory. If another plugin has redirected the same draw call in the game, it
+      passes the call on to that plugin's function (G2).
+    evidence: >-
+      `lab/evidence/mxb-whiteout-1.0.0/dec.hook-swap.txt`, `lab/evidence/mxb-whiteout-1.0.0/dec.hook-remove.txt`, `lab/evidence/mxb-whiteout-1.0.0/callers.txt`.
+  G7:
+    verdict: 'No'
+    mark: good
+    text: It reads its keys only while the window in front belongs to the game.
+    evidence: >-
+      `lab/evidence/mxb-whiteout-1.0.0/dec.keys.txt`, `lab/evidence/mxb-whiteout-1.0.0/callers.txt`.
+  G8:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It sets no crash handler of its own; the calls in it are the C runtime's, made as it ends the game on a fatal error.
+    evidence: >-
+      `lab/evidence/mxb-whiteout-1.0.0/callers.txt`, `lab/evidence/mxb-whiteout-1.0.0/imports-absent.txt`.
+  G9:
+    verdict: 'No'
+    mark: good
+    text: Nothing in it starts with Windows.
+    evidence: >-
+      `lab/evidence/mxb-whiteout-1.0.0/imports-absent.txt`, `lab/evidence/mxb-whiteout-1.0.0/docs.txt`.
+  G10:
+    verdict: 'No'
+    mark: good
+    text: It starts no other program.
+    evidence: '`lab/evidence/mxb-whiteout-1.0.0/imports-absent.txt`.'
+  G11:
+    verdict: 'Yes'
+    mark: note
+    text: It is a plugin the game loads from `plugins`.
+    evidence: >-
+      `lab/evidence/mxb-whiteout-1.0.0/whiteout64.dlo.objdump-p.txt`, `lab/results/mxb-whiteout-1.0.0/ride-w/loaded.txt`.
+  G12:
+    verdict: 'No'
+    mark: good
+    text: Nothing in its code gets around a check of the game.
+    evidence: >-
+      `lab/evidence/mxb-whiteout-1.0.0/strings-online.txt`, `lab/evidence/mxb-whiteout-1.0.0/imports-absent.txt`, `lab/evidence/mxb-whiteout-1.0.0/callers.txt`.
+  C1:
+    verdict: 'No'
+    mark: good
+    text: It opens no mod or game file; it works on what the game itself draws.
+    evidence: >-
+      `lab/evidence/mxb-whiteout-1.0.0/strings-files.txt`, `lab/evidence/mxb-whiteout-1.0.0/dec.read-back.txt`.
+  C2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It saves no model or texture. The shapes it reads stay in memory. Its recordings, off as installed, hold screenshots,
+      lists of draw calls and the game's own shader programs.
+    evidence: >-
+      `lab/evidence/mxb-whiteout-1.0.0/strings-files.txt`, `lab/evidence/mxb-whiteout-1.0.0/dec.recorder.txt`, `lab/results/mxb-whiteout-1.0.0/ride-w/files.diff`.
+  C3:
+    verdict: 'No'
+    mark: good
+    text: It shares nothing; it makes no connection.
+    evidence: '`lab/evidence/mxb-whiteout-1.0.0/imports-absent.txt`.'
+  C4:
+    verdict: 'No'
+    mark: note
+    text: >-
+      The release credits no third-party code. Microsoft's C/C++ runtime is built in, and no other library's name was found.
+      It ships no font, picture or model as a file; its menu's letters are drawn on your PC from Windows' own Segoe UI.
+    evidence: >-
+      `lab/evidence/mxb-whiteout-1.0.0/strings-thirdparty.txt`, `lab/evidence/mxb-whiteout-1.0.0/assets.txt`, `lab/evidence/mxb-whiteout-1.0.0/docs.txt`,
+      `lab/results/mxb-whiteout-1.0.0/ride-w/menu-font.txt`, `lab/results/mxb-whiteout-1.0.0/ride-w/files.diff`.
+  C5:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It lays snow on whatever the game draws, so on other creators' tracks and bikes too: it reads their shapes as they
+      are drawn, and opens none of their files.
+    evidence: >-
+      `lab/evidence/mxb-whiteout-1.0.0/dec.read-back.txt`, `lab/evidence/mxb-whiteout-1.0.0/strings-files.txt`.
+  C6:
+    verdict: 'No'
+    mark: good
+    text: It uploads nothing.
+    evidence: '`lab/evidence/mxb-whiteout-1.0.0/imports-absent.txt`.'
+  T1:
+    verdict: 'No'
+    mark: concern
+    text: No source is public; the release is a compiled plugin, its settings and a README.
+    evidence: >-
+      `lab/evidence/mxb-whiteout-1.0.0/mxb-mods.txt`, `lab/evidence/mxb-whiteout-1.0.0/files.txt`.
+  T2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The lines on these questions that could be checked match its code; see "What it says vs what it does".
+    evidence: >-
+      `lab/evidence/mxb-whiteout-1.0.0/docs.txt`, `lab/evidence/mxb-whiteout-1.0.0/mxb-mods.txt`.
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      The release is a Google Drive folder its mxb-mods.com page links; there is no public source or build.
+    evidence: '`lab/evidence/mxb-whiteout-1.0.0/mxb-mods.txt`.'
+  T4:
+    verdict: 'No'
+    mark: concern
+    text: There is no public source to rebuild from.
+    evidence: '`lab/evidence/mxb-whiteout-1.0.0/mxb-mods.txt`.'
+  T5:
+    verdict: 'No'
+    mark: note
+    text: No development history is public.
+    evidence: '`lab/evidence/mxb-whiteout-1.0.0/mxb-mods.txt`.'
+  T6:
+    verdict: Not checked
+    text: No source or build files are public, so how its dependencies are pinned can't be read.
+    evidence: '`lab/evidence/mxb-whiteout-1.0.0/strings-thirdparty.txt`.'
+  T7:
+    verdict: 'No'
+    mark: concern
+    text: No licence was found in the download or on its page.
+    evidence: >-
+      `lab/evidence/mxb-whiteout-1.0.0/strings-thirdparty.txt`, `lab/evidence/mxb-whiteout-1.0.0/mxb-mods.txt`.
+  M1:
+    verdict: 'No'
+    mark: good
+    text: It is free.
+    evidence: >-
+      `lab/evidence/mxb-whiteout-1.0.0/mxb-mods.txt`, `lab/evidence/mxb-whiteout-1.0.0/strings-money.txt`.
+  M2:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sold or unlocked.
+    evidence: >-
+      `lab/evidence/mxb-whiteout-1.0.0/strings-money.txt`, `lab/evidence/mxb-whiteout-1.0.0/mxb-mods.txt`.
+  M3:
+    verdict: 'No'
+    mark: good
+    text: It asks for no donations.
+    evidence: >-
+      `lab/evidence/mxb-whiteout-1.0.0/strings-money.txt`, `lab/evidence/mxb-whiteout-1.0.0/docs.txt`, `lab/evidence/mxb-whiteout-1.0.0/mxb-mods.txt`.
+corrections: []
+history:
+  - date: 27 Dec 2026
+    change: First card, for 1.0.0.

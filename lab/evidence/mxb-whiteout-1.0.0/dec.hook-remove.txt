@@ -1,0 +1,143 @@
+$ for f in FUN_18005ad90 FUN_18003e520; do awk -v n="$f" '/^\/\/ ==== /{p=($3==n)} p' $W/d.c; done
+// ==== FUN_18005ad90 @ 18005ad90
+
+/* WARNING: Removing unreachable block (ram,0x00018005ae3c) */
+
+void FUN_18005ad90(longlong param_1)
+
+{
+  undefined8 *puVar1;
+  longlong *lpAddress;
+  longlong lVar2;
+  BOOL BVar3;
+  undefined8 *puVar4;
+  int iVar5;
+  int iVar6;
+  DWORD local_res10 [2];
+  DWORD local_res18 [2];
+  
+  if (DAT_1802d8288 != '\0') {
+    iVar6 = 0;
+    iVar5 = 0;
+    puVar4 = (undefined8 *)FUN_1800609f0();
+    puVar1 = (undefined8 *)puVar4[1];
+    lVar2 = DAT_1802d8278;
+    for (puVar4 = (undefined8 *)*puVar4; DAT_1802d8278 = lVar2, puVar4 != puVar1;
+        puVar4 = puVar4 + 1) {
+      lpAddress = (longlong *)*puVar4;
+      if (*lpAddress == param_1) {
+        BVar3 = VirtualProtect(lpAddress,8,4,local_res10);
+        if (BVar3 != 0) {
+          LOCK();
+          *lpAddress = lVar2;
+          UNLOCK();
+          VirtualProtect(lpAddress,8,local_res10[0],local_res18);
+          iVar6 = iVar6 + 1;
+        }
+      }
+      else {
+        iVar5 = iVar5 + 1;
+      }
+      lVar2 = DAT_1802d8278;
+    }
+    DAT_1802d8288 = '\0';
+    FUN_18006a640("hooks: removed (%d slot(s) restored to the driver entry, %d left to another plugin)"
+                  ,iVar6,iVar5);
+  }
+  return;
+}
+
+
+// ==== FUN_18003e520 @ 18003e520
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+void FUN_18003e520(undefined8 param_1)
+
+{
+  double dVar1;
+  HGLRC pHVar2;
+  undefined8 *puVar3;
+  double dVar4;
+  
+  dVar1 = DAT_1800b3290;
+  if ((DAT_1801d32bf != '\0') || (DAT_1802d8288 != '\0')) {
+    if (DAT_180172780 == '\0') {
+      FUN_180050f70(&DAT_180170380,"scene: terrain was NOT recognised in this event");
+    }
+    else {
+      dVar4 = DAT_1800b3290;
+      if (DAT_1801724a8 != 0) {
+        dVar4 = DAT_1801724a0 / (double)DAT_1801724a8;
+      }
+      FUN_180050f70(&DAT_180170380,
+                    "scene: terrain index buffer %d, main framebuffer %d, last frame %zu chunks; ground method %s; game lighting: sun %d shadow %d colours %d; ground pass CPU %.3f ms, GPU avg %.3f ms"
+                    ,DAT_180172788,DAT_18017278c,(DAT_180172808 - _DAT_180172800) / 0x58,
+                    DAT_1801c2fd0,DAT_180172af0._4_1_,DAT_180172af0._5_1_,DAT_180172af0._6_1_,
+                    DAT_1801c2fc0,dVar4);
+    }
+    FUN_1800640b0(&DAT_18010df30);
+    if (DAT_1801703b8 != 0) {
+      FUN_180056570(&DAT_180170380);
+      puVar3 = &DAT_1801703a8;
+      if (0xf < DAT_1801703c0) {
+        puVar3 = DAT_1801703a8;
+      }
+      FUN_18006a640("recorder: recording finished in %s",puVar3);
+    }
+    DAT_1801703b8 = 0;
+    puVar3 = &DAT_1801703a8;
+    if (0xf < DAT_1801703c0) {
+      puVar3 = DAT_1801703a8;
+    }
+    *(undefined1 *)puVar3 = 0;
+    DAT_180170428 = 0;
+    _DAT_180170430 = 0xffffffff;
+    DAT_1801703e8 = 0;
+    if (DAT_1801703f0 != DAT_1801703f8) {
+      DAT_1801703f8 = DAT_1801703f0;
+    }
+    if (DAT_1801724b0 != DAT_1801724b8) {
+      DAT_1801724b8 = DAT_1801724b0;
+    }
+    _DAT_1801724c8 = 0;
+    _DAT_180172438 = 0;
+    DAT_1801d32bf = '\0';
+    FUN_18005ad90(FUN_180046160);
+    pHVar2 = wglGetCurrentContext();
+    if (pHVar2 != (HGLRC)0x0) {
+      if (DAT_1800d1239 != '\0') {
+        glFogfv(0xb66,&DAT_1800d123c);
+        DAT_1800d1239 = '\0';
+      }
+      DAT_1800d1209 = 0;
+      DAT_1800d12e4 = 0;
+    }
+    FUN_18005b2c0(&DAT_180172780);
+    AcquireSRWLockExclusive((PSRWLOCK)&DAT_1802ab588);
+    DAT_1800d1780 = 0;
+    _DAT_1800d1798 = _DAT_1800b3530;
+    uRam00000001800d17a0 = _UNK_1800b3538;
+    DAT_1800d1782 = 0;
+    _DAT_1800d17c0 = _DAT_1800b3530;
+    uRam00000001800d17c8 = _UNK_1800b3538;
+    _DAT_1800d17a8 = dVar1;
+    uRam00000001800d17b0 = 0;
+    uRam00000001800d17b4 = 0;
+    DAT_1800d1810 = 0;
+    _DAT_1800d17b8 = 0;
+    DAT_1800d17f0 = dVar1;
+    _DAT_1800d17d0 = dVar1;
+    uRam00000001800d17d8 = 0;
+    _DAT_1800d17e0 = 0;
+    DAT_1800d1778 = DAT_1800b3018;
+    DAT_1800d1800 = dVar1;
+    DAT_1800d178c = 0;
+    ReleaseSRWLockExclusive((PSRWLOCK)&DAT_1802ab588);
+    FUN_18006a640("%s: event closed",param_1);
+  }
+  return;
+}
+
+
+(exit 0)

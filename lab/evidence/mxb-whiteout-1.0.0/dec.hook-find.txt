@@ -1,0 +1,141 @@
+$ for f in FUN_1800402c0 FUN_18004a9e0; do awk -v n="$f" '/^\/\/ ==== /{p=($3==n)} p' $W/d.c; done
+// ==== FUN_1800402c0 @ 1800402c0
+
+undefined8 * FUN_1800402c0(undefined8 *param_1,short *param_2,longlong param_3)
+
+{
+  undefined8 *puVar1;
+  longlong *plVar2;
+  SIZE_T SVar3;
+  uint uVar4;
+  longlong *plVar5;
+  longlong *plVar6;
+  longlong lVar7;
+  longlong *plVar8;
+  uint *puVar9;
+  longlong *lpAddress;
+  longlong *local_80;
+  longlong local_78;
+  _MEMORY_BASIC_INFORMATION local_70;
+  
+  uVar4 = 0;
+  *param_1 = 0;
+  param_1[1] = 0;
+  param_1[2] = 0;
+  if (((param_2 != (short *)0x0) && (param_3 != 0)) && (*param_2 == 0x5a4d)) {
+    lVar7 = (longlong)*(int *)(param_2 + 0x1e) + (longlong)param_2;
+    if (*(short *)(lVar7 + 6) != 0) {
+      puVar9 = (uint *)((ulonglong)*(ushort *)(lVar7 + 0x14) + 0x24 + lVar7);
+      local_78 = lVar7;
+      do {
+        if (((int)puVar9[6] < 0) && ((puVar9[6] >> 0x1d & 1) == 0)) {
+          lpAddress = (longlong *)((ulonglong)*puVar9 + (longlong)param_2);
+          plVar8 = (longlong *)((ulonglong)puVar9[-1] + (longlong)lpAddress);
+          if (lpAddress < plVar8) {
+            while (SVar3 = VirtualQuery(lpAddress,&local_70,0x30), lVar7 = local_78, SVar3 != 0) {
+              plVar6 = plVar8;
+              if ((longlong *)(local_70.RegionSize + (longlong)local_70.BaseAddress) < plVar8) {
+                plVar6 = (longlong *)(local_70.RegionSize + (longlong)local_70.BaseAddress);
+              }
+              if (((local_70.State == 0x1000) && ((local_70.Protect & 0xe) != 0)) &&
+                 ((local_70.Protect >> 8 & 1) == 0)) {
+                plVar5 = (longlong *)((longlong)lpAddress + 7U & 0xfffffffffffffff8);
+                plVar2 = plVar5;
+                while (plVar2 = plVar2 + 1, plVar2 <= plVar6) {
+                  if (*plVar5 == param_3) {
+                    puVar1 = (undefined8 *)param_1[1];
+                    local_80 = plVar5;
+                    if (puVar1 == (undefined8 *)param_1[2]) {
+                      FUN_1800038f0(param_1,puVar1,&local_80);
+                    }
+                    else {
+                      *puVar1 = plVar5;
+                      param_1[1] = param_1[1] + 8;
+                    }
+                  }
+                  plVar5 = plVar5 + 1;
+                }
+              }
+              lVar7 = local_78;
+              if ((plVar6 <= lpAddress) || (lpAddress = plVar6, plVar8 <= plVar6)) break;
+            }
+          }
+        }
+        uVar4 = uVar4 + 1;
+        puVar9 = puVar9 + 10;
+      } while (uVar4 < *(ushort *)(lVar7 + 6));
+    }
+  }
+  return param_1;
+}
+
+
+// ==== FUN_18004a9e0 @ 18004a9e0
+
+void FUN_18004a9e0(void)
+
+{
+  longlong lVar1;
+  undefined8 uVar2;
+  PROC pPVar3;
+  longlong *plVar4;
+  HMODULE pHVar5;
+  undefined8 *puVar6;
+  undefined8 local_res8;
+  undefined8 *local_38;
+  undefined8 *local_30;
+  longlong local_28;
+  
+  if ((DAT_1802d8278 == (PROC)0x0) &&
+     (DAT_1802d8278 = wglGetProcAddress("glDrawRangeElementsEXT"),
+     (code *)0xfffffffffffffffa < DAT_1802d8278 + -4)) {
+    DAT_1802d8278 = (PROC)0x0;
+    FUN_18006a6b0("hooks: glDrawRangeElementsEXT is not available from the driver");
+  }
+  else {
+    plVar4 = (longlong *)FUN_1800609f0();
+    pPVar3 = DAT_1802d8278;
+    if (*plVar4 == plVar4[1]) {
+      pHVar5 = GetModuleHandleA((LPCSTR)0x0);
+      FUN_1800402c0(&local_38,pHVar5,pPVar3);
+      if (local_38 != local_30) {
+        lVar1 = *(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8);
+        puVar6 = local_38;
+        do {
+          uVar2 = *puVar6;
+          if ((*(int *)(lVar1 + 4) < DAT_1802d8270) &&
+             (FUN_180072098(&DAT_1802d8270), DAT_1802d8270 == -1)) {
+            DAT_1802d8258 = 0;
+            DAT_1802d8260 = (undefined8 *)0x0;
+            DAT_1802d8268 = (undefined8 *)0x0;
+            atexit(FUN_180099e90);
+            _Init_thread_footer(&DAT_1802d8270);
+          }
+          local_res8 = uVar2;
+          if (DAT_1802d8260 == DAT_1802d8268) {
+            FUN_1800038f0(&DAT_1802d8258,DAT_1802d8260,&local_res8);
+          }
+          else {
+            *DAT_1802d8260 = uVar2;
+            DAT_1802d8260 = DAT_1802d8260 + 1;
+          }
+          puVar6 = puVar6 + 1;
+        } while (puVar6 != local_30);
+      }
+      FUN_18006a640("hooks: glDrawRangeElementsEXT = %p, %zu game pointer slot(s) located",
+                    DAT_1802d8278);
+      if (local_38 != (undefined8 *)0x0) {
+        if ((0xfff < (local_28 - (longlong)local_38 & 0xfffffffffffffff8U)) &&
+           (0x1f < (ulonglong)((longlong)local_38 + (-8 - local_38[-1])))) {
+                    /* WARNING: Subroutine does not return */
+          _invoke_watson((wchar_t *)0x0,(wchar_t *)0x0,(wchar_t *)0x0,0,0);
+        }
+        thunk_FUN_180087f50();
+      }
+    }
+  }
+  return;
+}
+
+
+(exit 0)
