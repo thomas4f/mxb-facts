@@ -37,7 +37,7 @@ header:
     `lab/evidence/mxb-ui-1.2.30/run.sh`. Under Wine 11.23 in a bubblewrap sandbox with no network (`lab/sandbox.sh`), with
     Mesa's software OpenGL and no WebView2 runtime, not Windows on a real GPU: the bare MX Bikes demo (beta21g) as baseline,
     then a 60 s ride with the loader and its data folder from the zip in `plugins`, pressing F8 twice (`lab/real-game/`).
-    VirusTotal: not looked up yet (P1).
+    VirusTotal: hash lookups on 27 Dec 2026 in the lookup workflow (P1), which uploaded the downloads it had no record of.
 files:
   - name: MXB-UI-Setup.exe
     sha256: 912e69bd12d0f5f72ad9887dae829cc91fc042f9d7ebd9b5fbbfb500011e63bf
@@ -84,7 +84,7 @@ files_note: >-
   Microsoft's `WebView2Loader.dll` and the licences; every file and its SHA-256 is in `lab/evidence/mxb-ui-1.2.30/files.txt` and
   `lab/evidence/mxb-ui-1.2.30/setup.txt`.
 key:
-  K1: 'No malware found. Its source was read and the release rebuilt from it.'
+  K1: 'No malware found. Its source was read and the release rebuilt from it. 2 of 70 engines flagged the installer, 1 of 70 its core and 1 of 70 the Runtime Fixes plugin it carries.'
   K2: 'No. It checks for a signed update at start and installs one only when you click Install.'
   K3: 'No. It deletes only its own old files; its installer adds TrackTalk and Runtime Fixes to `plugins` only when you tick them.'
   K4: 'Yes, once you agree. After its first-start window your Steam ID, rider name and the riders of your server with their lap times go to servers.mxb-mods.com, which shows you with "Public" (preselected); nothing goes before.'
@@ -168,9 +168,26 @@ sections:
             questions: [G2, G11]
 answers:
   P1:
-    verdict: Not checked
-    text: The VirusTotal lookup hasn't run for this card yet.
-    evidence: '`lab/evidence/mxb-ui-1.2.30/files.txt`.'
+    verdict: Partly
+    mark: note
+    text: >-
+      2 of 70 engines flagged `MXB-UI-Setup.exe` (APEX, Bkav), 1 of 70 `mxbui_core.dll` (Skyhigh) and 1 of 70
+      `mxb_fixes.dlo` (Bkav); 0 flagged `mxb-htmlui-latest.zip` (of 67), `mxb-ui-sdk.zip` (68), `mxb-ui-update-1.2.30.zip`
+      (68), `update.json` (60), `update.json.sig` (53), `mxb_htmlui.dlo` (70), `mxb_tracktalk.dlo` (63) or
+      `tracktalk_core.dll` (70), on the hash lookup of 27 Dec 2026. `update.json` and `update.json.sig` weren't on
+      VirusTotal and were uploaded that day.
+    evidence: >-
+      [MXB-UI-Setup.exe](https://www.virustotal.com/gui/file/912e69bd12d0f5f72ad9887dae829cc91fc042f9d7ebd9b5fbbfb500011e63bf),
+      [mxbui_core.dll](https://www.virustotal.com/gui/file/1424dab2db74a99f072f164a99d70c80b8591b9177119ade29bab99e366e785e),
+      [mxb_fixes.dlo](https://www.virustotal.com/gui/file/c17faf202026eec579a18330e14d85caad2ef6a2c69049945c4d40a3792df53c),
+      [mxb-htmlui-latest.zip](https://www.virustotal.com/gui/file/43054aee2201e21a1d440e4834badf7abe8693d7f60b8d1b66b4163359fa7067),
+      [mxb-ui-sdk.zip](https://www.virustotal.com/gui/file/99d1b62f6209880047837ee96b907104cf649603be73399105bf7887e3f9d2c5),
+      [mxb-ui-update-1.2.30.zip](https://www.virustotal.com/gui/file/880f44742acf8690b04db39ef2788e13f2ab07712f5d365dd5314fa5eb82d7f9),
+      [update.json](https://www.virustotal.com/gui/file/b84d8adfc0958da818c4853cfe1504aa92efe7442fc9552a6f7151ed43317c75),
+      [update.json.sig](https://www.virustotal.com/gui/file/3568b8f19f949a318a31fb89ea8ce46ff98d332ec363802a6cc194579faa3284),
+      [mxb_htmlui.dlo](https://www.virustotal.com/gui/file/7501d8f92e6e82e0edf8d7b6f5f3daffff169afa5b00d66e6f79246ad1986590),
+      [mxb_tracktalk.dlo](https://www.virustotal.com/gui/file/d05d255ce02c522b8120692c91fcd49bd3978f6af152d17b38da09373a0c605e),
+      [tracktalk_core.dll](https://www.virustotal.com/gui/file/71d27c37bfebfe75fd37c20d48b12ab54aaf2846edbf02d1c832e861fcb091e6)
   P2:
     verdict: 'No'
     mark: good
