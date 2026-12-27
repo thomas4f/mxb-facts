@@ -1,0 +1,13 @@
+$ for f in nsis/baffle.exe $B; do echo "== $f"; strings -n 8 "$f" | grep -oE '(C:.Users.[a-z]+|/home/[a-z]+)[/\\]\.cargo' | sort | uniq -c; done; echo '== compiler'; readelf -p .comment $B
+== nsis/baffle.exe
+    783 C:\Users\runneradmin\.cargo
+== app/usr/bin/baffle
+    724 /home/runner/.cargo
+== compiler
+
+String dump of section '.comment':
+  [     0]  Linker: LLD 23.1.8 (/checkout/src/llvm-project/llvm 92e03afdfa564c44fe05fac9cc43180df9a9859d)
+  [    5f]  GCC: (Ubuntu 11.4.0-1ubuntu1~22.04.4) 11.4.0
+  [    8c]  rustc version 1.101.0 (4fe83d837 2026-12-22)
+
+(exit 0)
