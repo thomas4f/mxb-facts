@@ -1,0 +1,48 @@
+$ cat fpvdrone-update.json; echo; python3 -I "/home/user/mxb-facts/lab/evidence/mxb-fpv-drone-1.4.1/verify_sig.py" "$SRC/version.h" fpvdrone-update.json fpvdrone-update.json.sig; echo '-- the 1.4.1 update zip is the release zip:'; sha256sum fpvdrone-update-1.4.1.zip mxb_fpvdrone-1.4.1.zip; cat "$SRC/version.h"; grep -rn 'WinHttp\|InternetOpen\|URLDownload\|socket(\|https://' "$SRC" --include=*.h --include=*.cpp | grep -v 'example.com' || echo 'no network call in the plugin source'
+{"version":"1.4.1","file":"fpvdrone-update-1.4.1.zip","sha256":"408f8fa29c428769adfa3df8297021f0241a72b54f1d64ffe7e06247cce46344","size":823398,"notes":"Stable 1.4.1 - massive rework since 1.3.2: new Modern and Classic controls with Quick Menu, new camera rig and Follow / Broadcast modes, FPV Studio models, OSD layout engine, relay for casters and spectators, menu drone with preview at the F8 window (MXB-UI 1.2.30)\nNeeds a game restart once (loader changed)","restart":true}
+key from /tmp/dmk/src/mxb-fpvdrone/version.h 81b38b4aa9b05ab9...
+signature: valid for fpvdrone-update.json
+-- the 1.4.1 update zip is the release zip:
+408f8fa29c428769adfa3df8297021f0241a72b54f1d64ffe7e06247cce46344  fpvdrone-update-1.4.1.zip
+408f8fa29c428769adfa3df8297021f0241a72b54f1d64ffe7e06247cce46344  mxb_fpvdrone-1.4.1.zip
+#pragma once
+// Raise for every release (release.ps1 reads it).
+#define FPV_VERSION "1.4.1"
+// Name of a development build (log, test package). Not read by MXB-UI: its version check accepts only x.y.z, no suffix like -alpha.2.
+#define FPV_BUILD_LABEL "1.4.1"
+// MXB-UI plugin updates (MXBUI_UPDATE_INFO, mxbui_plugin_api.h section "Updates through MXB-UI").
+// Exported by the loader and by the core: MXB-UI takes the highest version per id, so a
+// core-only update (hot-reloaded) reports its new version without a restart.
+#define FPV_UPDATE_INFO "{\"id\":\"fpvdrone\",\"name\":\"MXB FPV Drone\",\"version\":\"" FPV_VERSION "\"," \
+    "\"stable\":\"https://github.com/dmkrtz/mxb-fpvdrone/releases/download/updates/fpvdrone-update.json\"," \
+    "\"preview\":\"https://github.com/dmkrtz/mxb-fpvdrone/releases/download/updates/fpvdrone-update-preview.json\"," \
+    "\"key\":\"81b38b4aa9b05ab9a51117d35035c60a54be9614e269d8e34606e03c9d7195c57fbd04947c1d6e3af77275d0c07751421eedc887e2c85fde3c45e3a4ec64a9e9\"," \
+    "\"files\":[\"mxb_fpvdrone.dlo\",\"mxb_fpvdrone\"]}"
+/tmp/dmk/src/mxb-fpvdrone/version.h:10:    "\"stable\":\"https://github.com/dmkrtz/mxb-fpvdrone/releases/download/updates/fpvdrone-update.json\"," \
+/tmp/dmk/src/mxb-fpvdrone/version.h:11:    "\"preview\":\"https://github.com/dmkrtz/mxb-fpvdrone/releases/download/updates/fpvdrone-update-preview.json\"," \
+/tmp/dmk/src/mxb-fpvdrone/online.h:4://   1. Room token: POST https://servers.mxb-mods.com/api/voice/join with "scope":"fpv" (like TrackTalk: server name,
+/tmp/dmk/src/mxb-fpvdrone/online.h:7://   2. Own Studio drone (rtmodel): PUT https://fpv.mxb-mods.com/relay/model (Bearer token) -> its id (content hash).
+/tmp/dmk/src/mxb-fpvdrone/online.h:59:    HINTERNET s=WinHttpOpen(FPV_UA,WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,WINHTTP_NO_PROXY_NAME,WINHTTP_NO_PROXY_BYPASS,0);
+/tmp/dmk/src/mxb-fpvdrone/online.h:60:    HINTERNET c=s?WinHttpConnect(s,host,INTERNET_DEFAULT_HTTPS_PORT,0):nullptr;
+/tmp/dmk/src/mxb-fpvdrone/online.h:61:    HINTERNET r=c?WinHttpOpenRequest(c,verb,path.c_str(),nullptr,WINHTTP_NO_REFERER,WINHTTP_DEFAULT_ACCEPT_TYPES,WINHTTP_FLAG_SECURE):nullptr;
+/tmp/dmk/src/mxb-fpvdrone/online.h:63:        WinHttpSetTimeouts(r,3000,3000,4000,4000);
+/tmp/dmk/src/mxb-fpvdrone/online.h:66:        if(WinHttpSendRequest(r,hdr.c_str(),DWORD(-1),body.empty()?WINHTTP_NO_REQUEST_DATA:(LPVOID)body.data(),DWORD(body.size()),DWORD(body.size()),0)&&WinHttpReceiveResponse(r,nullptr)){
+/tmp/dmk/src/mxb-fpvdrone/online.h:68:            WinHttpQueryHeaders(r,WINHTTP_QUERY_STATUS_CODE|WINHTTP_QUERY_FLAG_NUMBER,WINHTTP_HEADER_NAME_BY_INDEX,&code,&sz,WINHTTP_NO_HEADER_INDEX);
+/tmp/dmk/src/mxb-fpvdrone/online.h:70:            while(answer.size()<cap&&WinHttpReadData(r,buf,sizeof buf,&got)&&got)answer.append(buf,got);
+/tmp/dmk/src/mxb-fpvdrone/online.h:73:    if(r)WinHttpCloseHandle(r);if(c)WinHttpCloseHandle(c);if(s)WinHttpCloseHandle(s);
+/tmp/dmk/src/mxb-fpvdrone/online.h:128:    return WinHttpWebSocketSend(ws,text?WINHTTP_WEB_SOCKET_UTF8_MESSAGE_BUFFER_TYPE:WINHTTP_WEB_SOCKET_BINARY_MESSAGE_BUFFER_TYPE,(PVOID)p,n)==NO_ERROR;}
+/tmp/dmk/src/mxb-fpvdrone/online.h:131:    HINTERNET s=WinHttpOpen(FPV_UA,WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,WINHTTP_NO_PROXY_NAME,WINHTTP_NO_PROXY_BYPASS,0);
+/tmp/dmk/src/mxb-fpvdrone/online.h:132:    HINTERNET c=s?WinHttpConnect(s,RELAY_HOST,INTERNET_DEFAULT_HTTPS_PORT,0):nullptr;
+/tmp/dmk/src/mxb-fpvdrone/online.h:133:    HINTERNET r=c?WinHttpOpenRequest(c,L"GET",L"/relay/ws",nullptr,WINHTTP_NO_REFERER,WINHTTP_DEFAULT_ACCEPT_TYPES,WINHTTP_FLAG_SECURE):nullptr;
+/tmp/dmk/src/mxb-fpvdrone/online.h:135:    if(r){WinHttpSetTimeouts(r,3000,3000,4000,4000); // bound the HTTP upgrade even if shutdown races it
+/tmp/dmk/src/mxb-fpvdrone/online.h:136:        if(WinHttpSetOption(r,WINHTTP_OPTION_UPGRADE_TO_WEB_SOCKET,nullptr,0)&&WinHttpSendRequest(r,WINHTTP_NO_ADDITIONAL_HEADERS,0,nullptr,0,0,0)&&WinHttpReceiveResponse(r,nullptr)){
+/tmp/dmk/src/mxb-fpvdrone/online.h:137:            DWORD code=0,sz=sizeof code;WinHttpQueryHeaders(r,WINHTTP_QUERY_STATUS_CODE|WINHTTP_QUERY_FLAG_NUMBER,WINHTTP_HEADER_NAME_BY_INDEX,&code,&sz,WINHTTP_NO_HEADER_INDEX);
+/tmp/dmk/src/mxb-fpvdrone/online.h:140:                WinHttpSetTimeouts(r,3000,3000,4000,0);
+/tmp/dmk/src/mxb-fpvdrone/online.h:141:                w=WinHttpWebSocketCompleteUpgrade(r,0);
+/tmp/dmk/src/mxb-fpvdrone/online.h:143:        WinHttpCloseHandle(r);}
+/tmp/dmk/src/mxb-fpvdrone/online.h:144:    if(c)WinHttpCloseHandle(c);
+/tmp/dmk/src/mxb-fpvdrone/online.h:145:    if(!w){if(s)WinHttpCloseHandle(s);return nullptr;}
+/tmp/dmk/src/mxb-fpvdrone/online.h:148:static void wsClose(){std::lock_guard<std::mutex> g(sendMx);if(ws){WinHttpCloseHandle(ws);ws=nullptr;}if(wsSession){WinHttpCloseHandle(wsSession);wsSession=nullptr;}}
+/tmp/dmk/src/mxb-fpvdrone/online.h:227:            if(WinHttpWebSocketReceive(h,buf.data(),DWORD(buf.size()),&got,&type)!=NO_ERROR)break;
+/tmp/dmk/src/mxb-fpvdrone/mxbui_plugin_api.h:265:   The tool in the browser (https://dmkrtz.github.io/mxb-ui/update-tool.html) writes that file and the description for you.
+(exit 0)

@@ -1,0 +1,71 @@
+$ cd "$SRC" && cat CMakeLists.txt; grep -nE 'runs-on|uses:|vswhere|cmake' .github/workflows/release.yml build.ps1 release.ps1; grep -rn '#include <' --include=*.h --include=*.cpp . | sed 's/.*#include //' | sort | uniq -c | sort -rn
+cmake_minimum_required(VERSION 3.21)
+project(MXBFpvDrone LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded)
+add_compile_definitions(NOMINMAX WIN32_LEAN_AND_MEAN _CRT_SECURE_NO_WARNINGS)
+add_compile_options(/utf-8)
+# Resident loader: plugin interface, hooks, race data, controller routing.
+add_library(mxb_fpvdrone SHARED loader.cpp pad_route.cpp)
+set_target_properties(mxb_fpvdrone PROPERTIES SUFFIX ".dlo")
+target_link_libraries(mxb_fpvdrone PRIVATE opengl32 gdi32 user32)
+# Hot-reloadable drone core.
+add_library(fpvdrone_core SHARED core.cpp)
+set_target_properties(fpvdrone_core PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/core")
+target_link_libraries(fpvdrone_core PRIVATE opengl32 gdi32 user32 psapi ole32 windowscodecs comdlg32 winhttp)
+add_executable(route_test pad_route.cpp)
+target_compile_definitions(route_test PRIVATE ROUTE_TEST)
+
+# Model loader and geometry regression test (no Windows/OpenGL dependencies).
+add_executable(parametric_test tests/parametric_test.cpp)
+add_executable(parametric_draw_test tests/parametric_draw_test.cpp)
+add_executable(windows_smoke tests/windows_smoke.cpp)
+add_executable(lighting_test tests/lighting_test.cpp)
+.github/workflows/release.yml:33:    runs-on: windows-2025   # Visual Studio 2022 with C++ tools and CMake are installed
+.github/workflows/release.yml:35:      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+build.ps1:6:$vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+build.ps1:7:$cmake = Join-Path $vs 'Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe'
+build.ps1:10: & $cmake -S . -B build -A x64
+build.ps1:12: & $cmake --build build --config Release
+     41 <cmath>
+     38 <algorithm>
+     32 <string>
+     30 <vector>
+     30 <cstdio>
+     29 <cstring>
+     18 <cstdlib>
+     13 <windows.h>
+     10 <cstdint>
+      8 <functional>
+      7 <sstream>
+      7 <fstream>
+      5 <unordered_map>
+      5 <memory>
+      5 <map>
+      5 <iostream>
+      5 <filesystem>
+      4 <set>
+      3 <mutex>
+      3 <cwchar>
+      3 <atomic>
+      2 <iomanip>
+      2 <gl/GL.h>
+      2 <cstdarg>
+      2 <Xinput.h>
+      2 <GL/gl.h>
+      1 <xaudio2.h>
+      1 <winhttp.h>
+      1 <wincodec.h>
+      1 <tlhelp32.h>
+      1 <system_error>
+      1 <string.h>
+      1 <stdexcept>
+      1 <regex>
+      1 <psapi.h>
+      1 <initializer_list>
+      1 <ctime>
+      1 <commdlg.h>
+      1 <cctype>
+      1 <cassert>
+      1 <array>
+(exit 0)

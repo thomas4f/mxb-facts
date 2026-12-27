@@ -1,0 +1,60 @@
+$ cd "$SRC" && grep -n 'GetModuleHandleW(nullptr)' *.h *.cpp | cut -c1-200; grep -n -A6 '^static void holdExternalCamera' drone.h; sed -n '90,99p' spatial.h; sed -n '1,8p' fovmem.h; sed -n '12,26p' hud.h; sed -n '1,4p' hwwatch.h; grep -n 'hwwatch.flag' hwwatch.h | head -3
+camhook.h:38:    site=(BYTE*)GetModuleHandleW(nullptr)+RVA;
+drone.h:107:    {int& savedMode=H->persist->savedMode;auto mode=(int*)((BYTE*)GetModuleHandleW(nullptr)+0x3df798);
+drone.h:703:    auto mode=(int*)((BYTE*)GetModuleHandleW(nullptr)+0x3df798);
+drone.h:717:    const int cam=*(const int*)((const BYTE*)GetModuleHandleW(nullptr)+0x3df798);
+hud.h:16:    const char* base=(const char*)GetModuleHandleW(nullptr)+0x599044;
+hwwatch.h:60:        auto exe=uintptr_t(GetModuleHandleW(nullptr));
+hwwatch.h:72:        auto exe=uintptr_t(GetModuleHandleW(nullptr));
+netwatch.h:31:    auto base=(unsigned char*)GetModuleHandleW(nullptr);if(!base)return nullptr;
+replaycam.h:25:    uintptr_t base=(uintptr_t)GetModuleHandleW(nullptr);
+spatial.h:96:    {float* lp=(float*)((char*)GetModuleHandleW(nullptr)+0x399608);DWORD o;
+loader.cpp:203:    auto base=(BYTE*)GetModuleHandleW(nullptr);
+701:static void holdExternalCamera(){
+702-    auto& saved=H->persist->savedMode;if(!enabled||saved<0)return;
+703-    auto mode=(int*)((BYTE*)GetModuleHandleW(nullptr)+0x3df798);
+704-    if(*mode!=2){static ULONGLONG nextNote;const ULONGLONG now=GetTickCount64();
+705-        if(now>=nextNote){nextNote=now+2000;fx::note("camera mode: the game switched it to %d (rider selected?) - set back to external (2)\n",*mode);}
+706-        *mode=2;}
+707-}
+        last[6+i]=sign*camera[i*4+1];last[9+i]=0; // no artificial Doppler while changing camera speeds
+    }
+    apply(last);
+    // The game picks its 32 voices by distance to its own listener position
+    // (exe+0x399608, game coordinates); point it at the drone so the followed
+    // rider keeps his voice. Plain data write, no hook.
+    {float* lp=(float*)((char*)GetModuleHandleW(nullptr)+0x399608);DWORD o;
+     if(VirtualProtect(lp,12,PAGE_READWRITE,&o)){lp[0]=eye[0];lp[1]=eye[1];lp[2]=eye[2];}}
+    focus(true);
+    // Between frames hold the game's listener writes until replaced with
+#pragma once
+// Drone FOV through the game's own camera (loader ABI 5).
+// Scaling glFrustum in the loader (fovScale) widened only the picture: the game fits
+// its sun shadow maps and culls / picks LOD with its own, narrower view, so a wider
+// drone FOV showed cut-off shadows and grey, unrendered ground at the edges.
+// The loader copies the main-pass camera object (the one setupView derives view,
+// projection and culling from) into Camera::raw. Here the field holding the field of
+// view is found in it (degrees / radians / half angle / tangent, vertical or
+struct Hint{const wchar_t* key;std::wstring label;COLORREF col=0;};   // col 0 = default text colour
+// Ping of a player from the game's own client table (read only): 50 entries of
+// 0x2E0 bytes at exe+0x599044 - state, client id, ping (ms), name at +0x14.
+static int pingScan(const char* want){   // no C++ objects here: SEH guard around the raw reads
+    const char* base=(const char*)GetModuleHandleW(nullptr)+0x599044;
+    __try{
+        for(int i=0;i<50;i++){const char* e=base+i*0x2E0;
+            if(*(const int*)e<1)continue;
+            char nm[33]={};memcpy(nm,e+0x14,32);
+            int n=(int)strlen(nm);while(n>0&&nm[n-1]==' ')nm[--n]=0;
+            const char* s=nm;while(*s==' ')s++;
+            if(!strcmp(s,want))return *(const int*)(e+8);}
+    }__except(1){}
+    return -1;
+}
+#pragma once
+// Developer tool: hwwatch.flag in plugins/mxb_fpvdrone ("exe+<hex>") logs the code that
+// reads/writes that address for 3 s (debug registers on all threads), then removes itself.
+// Developer: hardware watchpoint (hwwatch.flag) on the race camera position.
+2:// Developer tool: hwwatch.flag in plugins/mxb_fpvdrone ("exe+<hex>") logs the code that
+4:// Developer: hardware watchpoint (hwwatch.flag) on the race camera position.
+55:    bool flag=GetFileAttributesW((root/L"hwwatch.flag").c_str())!=INVALID_FILE_ATTRIBUTES;
+(exit 0)

@@ -1,0 +1,62 @@
+$ cd "$SRC" && sed -n '1,40p' .github/workflows/release.yml; sed -n '1,12p' release.ps1; sed -n '1,8p' docs/RELEASE-CI.md
+# Builds and publishes an update for MXB-UI's plugin updater (release "updates"), signed with the update key.
+# Started by hand only: Actions tab -> Release -> Run workflow. Same result as ./release.ps1 on a developer PC.
+# The signing key is the repository secret FPV_UPDATE_KEY (see docs/RELEASE-CI.md).
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      notes:
+        description: 'Release notes, points separated by |'
+        required: true
+        type: string
+      channel:
+        description: 'stable or preview (preview: own manifest, Stable users do not get it; always with loader)'
+        required: true
+        type: choice
+        options: [preview, stable]
+        default: preview
+      loader:
+        description: 'Loader (.dlo) changed too: needs a game restart'
+        type: boolean
+        default: false
+      full:
+        description: 'Also a normal GitHub release (latest) with the full package mxb_fpvdrone-<version>.zip'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write   # upload to the release "updates"
+
+jobs:
+  release:
+    runs-on: windows-2025   # Visual Studio 2022 with C++ tools and CMake are installed
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+      - name: Build, sign and upload
+        shell: powershell   # Windows PowerShell 5.1, like the development machine
+        env:
+          FPV_UPDATE_KEY: ${{ secrets.FPV_UPDATE_KEY }}
+          GH_TOKEN: ${{ github.token }}
+# Publish an update for MXB-UI's plugin updater (channel Stable or Preview).
+#   ./release.ps1 -Channel preview -Notes "..."            Preview: fpvdrone-preview-<v>.zip (loader + core, restart), manifest
+#                                                          fpvdrone-update-preview.json; Stable users never see it. Also a GitHub
+#                                                          pre-release v<v>-preview (not "latest") with the same ZIP for manual install.
+#   ./release.ps1 -Notes "Point one|Point two"            core only: hot-reloaded, no restart
+#   ./release.ps1 -Loader -Notes "..."                     also the loader (.dlo): game restart
+# Runs on a developer PC (key from DPAPI file) or in the GitHub workflow release.yml (key from FPV_UPDATE_KEY).
+#   -Full: also a normal GitHub release v<version> ("latest") with the full package mxb_fpvdrone-<version>.zip
+#          (loader + core + icons, manual install) - the download the README points to.
+# Version: FPV_VERSION in version.h (raise it first). Builds, packs fpvdrone-update-<v>.zip
+# (top-level entries = names in "files"), writes fpvdrone-update.json, signs it with the key
+# from tools/UpdateKey.ps1 and uploads all three to the GitHub release "updates".
+# Releasing from GitHub (any machine)
+
+`.github/workflows/release.yml` builds on a GitHub Windows runner (VS 2022), signs with the update key and
+uploads to the release `updates` - exactly what `./release.ps1` does locally. Started by hand only
+(Actions -> Release -> Run workflow; notes, optional "loader"). Raise `FPV_VERSION` in `version.h` and push first.
+
+## Channel
+
+(exit 0)

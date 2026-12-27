@@ -1,0 +1,32 @@
+$ cd "$SRC" && sed -n '1,26p' rtmodel.h; grep -n -A3 '^static Result parse' rtmodel.h | cut -c1-200
+#pragma once
+// Runtime drone model: a parts list made in MXB FPV Studio (format "mxbfpv1", JSON) that the
+// plugin loads and draws instead of the built-in quad. Pure standard C++ (no Windows, no GL):
+// it is parsed and checked here, drawn by model.h. Nothing in the file is executed; it only
+// holds numbers and a few fixed names, and everything is range checked, so a broken or
+// hostile file can at worst give an ugly drone (or is rejected with a message).
+// (needs <string> <vector> <cmath> <cstring> <cstdlib> <algorithm> <memory> before it)
+//
+//  {"fmt":"mxbfpv1","name":"...","S":1.2,
+//   "props":{"R":63,"y":25.5,"hubs":[[x,z,dir],...],"color":[r,g,b]},
+//   "parts":[{"s":"box|cyl|arm","m":"carbon","c":[r,g,b],"a":[...],"r":[y,z,deg]},...]}
+// Units: millimetres. Body axes x = right, y = up, z = forward. "a" per shape (mm):
+//   box  cx,cy,cz, halfW,halfH,halfL      cyl  cx,cy,cz(base), r0,r1,h[,segments]
+//   arm  x0,z0,x1,z1, w0,w1, y, thickness
+// "pk":1 / 2 (with "r"): FPV / action camera part (the action camera is locked to the body: tilt only, no pan) - turns with the live camera tilt (uptilt / atilt, "r" deg = offset) and the pan.
+// "pn":1 (with "r"): older files: the part only turns with the pan.
+// "r": the part is tilted about the x axis through (0,y,z) by deg (camera / antenna mounts).
+#include <memory>
+#include "parametric_geometry.h"
+namespace rtmodel {
+struct Part{char kind;float col[3];float spec,shin;float a[8];int n;bool tilt,pan;int pk;float ty,tz,deg;bool lit,tip;};   // lit: a light (material "light", box), drawn with a glow; pk: 1 FPV camera, 2 action camera (deg is then an offset to the live tilt)
+struct Hub{float x,z,dir;float tip[3]{},tipAt=0;};   // tip / tipAt: colour of the blade tips and their distance from the middle (0: none)
+struct Model{std::shared_ptr<parametric::Model> param;std::string name;std::vector<Part> parts;std::vector<Hub> hubs;float R=63,py=24.5f,pc[3]={.05f,.05f,.05f};};
+static const size_t MAX_BYTES=262144;
+static const size_t MAX_PARTS=3000;
+// ---- a small JSON reader (objects, arrays, strings, numbers, true/false/null) ----
+63:static Result parse(const std::string& text,Model& out){
+64-    if(text.size()>MAX_BYTES)return{false,i18n::tr("The file is too big (more than 256 KB).")};
+65-    Rd r{text};V root=r.val();r.ws();
+66-    if(r.bad||root.t!='o'||r.i!=text.size())return{false,i18n::tr("Not a valid drone file (JSON could not be read).")};
+(exit 0)
