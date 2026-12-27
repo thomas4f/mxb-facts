@@ -31,7 +31,7 @@ header:
     with Ghidra 11.4.2, reading the functions this card names, not the whole code. Every command is in `lab/evidence/mxb-whiteout-1.0.0/run.sh`.
     Under Wine 11.23 in a bubblewrap sandbox with no network (`lab/sandbox.sh`), with Mesa's software OpenGL, not Windows
     on a real GPU: the bare MX Bikes demo (beta21g) as baseline, and a ride with the plugin and its folder copied in, where
-    the snow and its menu were seen (`lab/real-game/`). VirusTotal gave this session no answer on 27 Dec 2026 (P1).
+    the snow and its menu were seen (`lab/real-game/`). VirusTotal: hash lookups on 27 Dec 2026 (P1).
 files:
   - name: whiteout64.dlo
     sha256: c10437deb7ff54636f6605d4a1df218a7c9164c06822c47a056c69f6b92aa025
@@ -43,7 +43,7 @@ files:
     sha256: e7fc8238d7a4ddb052298ebee836235ab8311e935808a92d08e3b8e0c716c75a
     note: How to install and remove it.
 key:
-  K1: No malware found. VirusTotal's result is still open (P1).
+  K1: No malware found. 1 of 70 antivirus engines, Microsoft's, flags the plugin (P1).
   K2: No. It has no updater and makes no internet connection.
   K3: No. It writes only in its own folder.
   K4: No. It sends nothing.
@@ -112,9 +112,6 @@ sections:
   - title: Limits of this analysis
     blocks:
       - limits:
-          - text: VirusTotal gave this session no answer, so whether any engine flags its files is open.
-            questions:
-              - P1
           - text: >-
               The run was under Wine with software OpenGL, not Windows on a real GPU; the files a run on Windows writes
               could differ.
@@ -142,11 +139,16 @@ sections:
               - G4
 answers:
   P1:
-    verdict: Not checked
+    verdict: Partly
+    mark: note
     text: >-
-      The hash lookup from this session got no answer from VirusTotal on 27 Dec 2026, so whether any engine flags its files
-      is open; the "VirusTotal lookup" workflow answers it.
-    evidence: '`lab/evidence/mxb-whiteout-1.0.0/files.txt`.'
+      1 of 70 engines flagged `whiteout64.dlo` (Microsoft), fewer than 1 in 10; none of 61 flagged `README.txt`. Both were
+      last scanned on 27 Dec 2026. `whiteout/settings.ini`, a text file, is not on VirusTotal. Hash lookups on 27 Dec 2026;
+      the "VirusTotal lookup" workflow uploaded the plugin and the README that day, as VirusTotal had no record of them.
+    evidence: >-
+      [whiteout64.dlo](https://www.virustotal.com/gui/file/c10437deb7ff54636f6605d4a1df218a7c9164c06822c47a056c69f6b92aa025),
+      [README.txt](https://www.virustotal.com/gui/file/e7fc8238d7a4ddb052298ebee836235ab8311e935808a92d08e3b8e0c716c75a),
+      [settings.ini](https://www.virustotal.com/gui/file/29096a2fb5c2338bc77d4cab9f315aa1e847ff199489f83698991a833acbcf86).
   P2:
     verdict: 'No'
     mark: good
