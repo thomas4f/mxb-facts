@@ -39,6 +39,7 @@ CARDS=[  # (card file, tool in registry/tools.json), alphabetical
     ('frost-converter-0.6.15.yaml', 'frost-converter'),
     ('frost-converter-0.6.16.yaml', 'frost-converter'),
     ('frosts-studio-0.11.2.yaml', 'frosts-studio'),
+    ('game-integration-0.66.2.yaml', 'game-integration'),
     ('gamefx-plus-2.4.0.yaml', 'gamefx-plus'),
     ('gamefx-plus-2.5.0.yaml', 'gamefx-plus'),
     ('gpb-content-manager-1.0.0.8.yaml', 'gpb-content-manager'),
