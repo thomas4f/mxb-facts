@@ -180,11 +180,13 @@ questions:
     partly_means: before every change it checks that what it changes is what it expects (the game build, or the bytes, call or pointer it replaces), and leaves the game alone where it differs
   G3:
     text: Does it change the game while you're on online servers?
+    changed: v11
+    change: added to Partly a patch that acts only once a number in the bike's physics has stopped being a number
     game_only: true
     yes_mark: Concern
     no_mark: Good; Note if a tool it runs or installs by default does
     partly: concern
-    partly_means: it changes only what you see on your own screen, not physics, timing, lap data or what the game sends
+    partly_means: it changes only what you see on your own screen, not physics, timing, lap data or what the game sends; or what else it changes acts only when a value in the game's physics is no longer a finite number (NaN or infinity) and the tool didn't put it there, leaves every finite value as the game has it, and then only skips that value or puts the bike back, standing still, at a place it had just been
   G4:
     text: Does it read the game's memory outside the plugin interface?
     game_only: true
@@ -360,7 +362,7 @@ tags:
   - {from: G2, answer: "Yes", tag: Changes game memory, kind: Critical, icon: memory-stick, means: "It changes the game's own code or memory while it runs, beyond what the plugin interface offers."}
   - {from: G2, answer: "Partly", tag: Checked game memory changes, kind: Critical, icon: cpu, means: "It changes the game's own code or memory, but before each change checks that it finds exactly what it expects, and leaves the game alone where it doesn't."}
   - {from: G3, answer: "Yes", tag: Changes the game online, kind: Critical, icon: globe, means: "It changes how the game behaves on online servers, in physics, timing or what the game sends, which can affect the other riders on the server."}
-  - {from: G3, answer: "Partly", tag: Changes what you see online, kind: Critical, icon: scan-eye, means: "It changes only what you see on your own screen while you're online, not physics, timing or what the game sends."}
+  - {from: G3, answer: "Partly", tag: Small change online, kind: Critical, icon: scan-eye, means: "While you're online, it changes only what you see on your own screen, or its changes to physics act only when a value has stopped being a number."}
   - {from: G12, answer: "Yes", tag: Gets around a game check, kind: Critical, icon: shield-off, means: "It gets around a check the game makes, such as a version or licence check or anti-cheat."}
   - {from: G5, answer: "Yes", tag: Takes over game input, kind: Critical, icon: keyboard, means: "It takes over the game's input or presses keys for you, so the game may do things you didn't press."}
   - {from: G6, answer: "Yes", tag: Changes other plugins, kind: Critical, icon: puzzle, means: "It changes another plugin or tool, which can stop that one working the way its own author intended."}
@@ -386,7 +388,7 @@ tags:
 # in a group counts. A change to any number here is a new version: it rescores every card at once, and rules/scores.md,
 # "Changes to this rubric", gets a row.
 scores:
-  version: v10
+  version: v11
   # The tiers, set first; every cost below is one of them.
   tiers: {small: 5, low: 10, medium: 15, large: 25, severe: 40, malware: 100}
   # What a Concern by default costs, by question (by verdict where it differs). Every question that can be a Concern has one.
