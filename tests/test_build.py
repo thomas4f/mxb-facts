@@ -218,6 +218,27 @@ check('a 403 is not taken as gone', not mods_changes.post_gone(_http(403), _lst,
 check('a post the listing still has is not gone', not mods_changes.post_gone(_http(401), _lst, 7))
 check('a network error is not taken as gone', not mods_changes.post_gone(OSError('reset'), _lst, 5))
 
+
+# A listing whose last page is full (exactly 100 items) stops there: WordPress answers 400 to a page past the last one.
+def _listing_of(n):
+    def get_page(site, path, params):
+        pages = -(-n // params['per_page'])
+        if params['page'] > max(pages, 1):
+            raise _http(400)
+        return list(range(n))[(params['page'] - 1) * params['per_page']:params['page'] * params['per_page']], pages
+    return get_page
+
+
+_real_get_page = mods_changes.get_page
+for _n in (0, 99, 100, 101, 200):
+    mods_changes.get_page = _listing_of(_n)
+    try:
+        _got = len(mods_changes.paged('https://mxb-mods.com', '/x', {}))
+    except urllib.error.HTTPError as x:
+        _got = 'HTTP %d' % x.code
+    check('a listing of %d items is read whole, without asking past its last page' % _n, _got == _n)
+mods_changes.get_page = _real_get_page
+
 # A re-check issue the inventory opened is closed once its release no longer needs a card (issue #61), also while a
 # newer release of the same tool is still behind (issue #145); a person's request never is.
 import recheck_issues

@@ -36,13 +36,14 @@ WEEK = 7
 POST_FIELDS = 'id,link,title,date_gmt,modified_gmt,categories'
 
 
-def get_json(site, path, params):
+def get_page(site, path, params):
+    """One page of a listing and how many pages the site says it has (WordPress's X-WP-TotalPages header)."""
     req = urllib.request.Request(site + path + '?' + urllib.parse.urlencode(params),
                                  headers={'User-Agent': UA, 'Accept': 'application/json'})
     with urllib.request.urlopen(req, timeout=60) as r:
-        data = json.load(r)
+        data, pages = json.load(r), int(r.headers['X-WP-TotalPages'])
     time.sleep(1)
-    return data
+    return data, pages
 
 
 def robots_allow(site):
@@ -57,13 +58,14 @@ def robots_allow(site):
 
 
 def paged(site, path, params):
-    out, page = [], 1
-    while True:
-        got = get_json(site, path, dict(params, per_page=100, page=page))
+    """Every item of a listing. Asking for a page after the last one is answered with an error (400), so the last page
+    is told by the site's own count, not by a page being short: the last page can be full (100 files, 29 Dec 2026)."""
+    out, page, pages = [], 1, 1
+    while page <= pages:
+        got, pages = get_page(site, path, dict(params, per_page=100, page=page))
         out += got
-        if len(got) < 100:
-            return out
         page += 1
+    return out
 
 
 def tied_posts(key, reg):
