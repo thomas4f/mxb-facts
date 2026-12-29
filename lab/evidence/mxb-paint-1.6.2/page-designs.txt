@@ -1,0 +1,20 @@
+$ python3 -I -c "
+import re, json, base64, hashlib; t = open('paint.html').read(); m = re.search(r'window[.]__PRESETS = (\[.*?\]);?\s*</script>', t, re.S)
+for p in json.loads(m.group(1)):
+    for k, v in p.items():
+        if str(v).startswith('data:'): h, d = v.split(',', 1); b = base64.b64decode(d); print(p['name'], k, h, len(b), 'bytes', hashlib.sha256(b).hexdigest())
+"; grep -noE 'Gear design|designGrid' paint.html | head -4
+Liquid Marble pattern data:image/webp;base64 246424 bytes f72ecc1e69bd48d2c3b148c8bc4ffa419d2d9a13bce6af1854bedbc22e7b3eb3
+Fluid pattern data:image/webp;base64 184196 bytes d1e87794c3c6cd1d1b379bed73088c0af9f94e9ae2315c15b3c9c79bf38e5f19
+Camo pattern data:image/webp;base64 102396 bytes 865b3bb66278ab4a08692fc98cbd331659d5f5e8e5b499f62dcdb3858c960dd9
+Flow Fade pattern data:image/webp;base64 84364 bytes 1d266bfaf2c888f697155be7ead18a899a5ed087695c83df3e360d48964f16c5
+Splatter pattern data:image/webp;base64 133798 bytes 433d4ffb694ba2d9eb402f19386a9e6dec0dbed4c2612f3ed5550f3ac6447a7f
+Prism pattern data:image/webp;base64 83016 bytes 8e823812103f239e33761bafefd311fe9d6b761f35e391d916b6abd6a5e62c9e
+Carbon pattern data:image/webp;base64 370624 bytes fd3220686b4774e3057e2a6c82b0cfeb7829fa4aa622dc46483329431f700989
+Shred pattern data:image/webp;base64 117352 bytes 39aa98e3643c977f9e6e2029391f828c01ff397e77e904be9566e2d02fb7dba7
+Checkers pattern data:image/webp;base64 83586 bytes 2a2102d2ed06d4df636169e6cfb32b85393d0471c38f120e18420b48120462dc
+130:Gear design
+131:designGrid
+233:designGrid
+2059:designGrid
+(exit 0)

@@ -1,0 +1,120 @@
+$ objdump -p 'paint.exe' | awk '/^The Function Table|^PE File Base Relocations/{exit} 1'
+
+paint.exe:     file format pei-x86-64
+
+Characteristics 0x22
+	executable
+	large address aware
+
+Time/Date		Thu Jan  1 00:00:00 1970
+Magic			020b	(PE32+)
+MajorLinkerVersion	3
+MinorLinkerVersion	0
+SizeOfCode		00000000000a8200
+SizeOfInitializedData	00000000011b8400
+SizeOfUninitializedData	0000000000000000
+AddressOfEntryPoint	00000000000712e0
+BaseOfCode		0000000000001000
+ImageBase		0000000000400000
+SectionAlignment	00001000
+FileAlignment		00000200
+MajorOSystemVersion	6
+MinorOSystemVersion	1
+MajorImageVersion	1
+MinorImageVersion	0
+MajorSubsystemVersion	6
+MinorSubsystemVersion	1
+Win32Version		00000000
+SizeOfImage		0139f000
+SizeOfHeaders		00000600
+CheckSum		00000000
+Subsystem		00000002	(Windows GUI)
+DllCharacteristics	00008160
+					HIGH_ENTROPY_VA
+					DYNAMIC_BASE
+					NX_COMPAT
+					TERMINAL_SERVICE_AWARE
+SizeOfStackReserve	0000000000200000
+SizeOfStackCommit	0000000000001000
+SizeOfHeapReserve	0000000000100000
+SizeOfHeapCommit	0000000000001000
+LoaderFlags		00000000
+NumberOfRvaAndSizes	00000010
+
+The Data Directory
+Entry 0 0000000000000000 00000000 Export Directory [.edata (or where ever we found it)]
+Entry 1 0000000001387000 0000053e Import Directory [parts of .idata]
+Entry 2 000000000138d000 000112ac Resource Directory [.rsrc]
+Entry 3 0000000001381000 00004ec0 Exception Directory [.pdata]
+Entry 4 0000000000000000 00000000 Security Directory
+Entry 5 0000000001388000 00003d60 Base Relocation Directory [.reloc]
+Entry 6 0000000000000000 00000000 Debug Directory
+Entry 7 0000000000000000 00000000 Description Directory
+Entry 8 0000000000000000 00000000 Special Directory
+Entry 9 0000000000000000 00000000 Thread Storage Directory [.tls]
+Entry a 0000000000000000 00000000 Load Configuration Directory
+Entry b 0000000000000000 00000000 Bound Import Directory
+Entry c 000000000017f1a0 00000178 Import Address Table Directory
+Entry d 0000000000000000 00000000 Delay Import Directory
+Entry e 0000000000000000 00000000 CLR Runtime Header
+Entry f 0000000000000000 00000000 Reserved
+
+There is an import table in .idata at 0x1787000
+
+The Import Tables (interpreted .idata section contents)
+ vma:            Hint    Time      Forward  DLL       First
+                 Table   Stamp     Chain    Name      Thunk
+ 01387000	013873c6 00000000 00000000 01387028 0017f1a0
+
+	DLL Name: kernel32.dll
+	vma:  Hint/Ord Member-Name Bound-To
+	1387036	    0  WriteFile
+	1387042	    0  WriteConsoleW
+	1387052	    0  WerSetFlags
+	1387060	    0  WerGetFlags
+	138706e	    0  WaitForMultipleObjects
+	1387088	    0  WaitForSingleObject
+	138709e	    0  VirtualQuery
+	13870ae	    0  VirtualFree
+	13870bc	    0  VirtualAlloc
+	13870cc	    0  TlsAlloc
+	13870d8	    0  SwitchToThread
+	13870ea	    0  SuspendThread
+	13870fa	    0  SetWaitableTimer
+	138710e	    0  SetProcessPriorityBoost
+	1387128	    0  SetEvent
+	1387134	    0  SetErrorMode
+	1387144	    0  SetConsoleCtrlHandler
+	138715c	    0  RtlVirtualUnwind
+	1387170	    0  RtlLookupFunctionEntry
+	138718a	    0  ResumeThread
+	138719a	    0  RaiseFailFastException
+	13871b4	    0  PostQueuedCompletionStatus
+	13871d2	    0  LoadLibraryW
+	13871e2	    0  LoadLibraryExW
+	13871f4	    0  SetThreadContext
+	1387208	    0  GetThreadContext
+	138721c	    0  GetSystemInfo
+	138722c	    0  GetSystemDirectoryA
+	1387242	    0  GetStdHandle
+	1387252	    0  GetQueuedCompletionStatusEx
+	1387270	    0  GetProcessAffinityMask
+	138728a	    0  GetProcAddress
+	138729c	    0  GetErrorMode
+	13872ac	    0  GetEnvironmentStringsW
+	13872c6	    0  GetCurrentThreadId
+	13872dc	    0  GetConsoleMode
+	13872ee	    0  FreeEnvironmentStringsW
+	1387308	    0  ExitProcess
+	1387316	    0  DuplicateHandle
+	1387328	    0  CreateWaitableTimerExW
+	1387342	    0  CreateThread
+	1387352	    0  CreateIoCompletionPort
+	138736c	    0  CreateEventA
+	138737c	    0  CloseHandle
+	138738a	    0  AddVectoredExceptionHandler
+	13873a8	    0  AddVectoredContinueHandler
+
+ 01387014	00000000 00000000 00000000 00000000 00000000
+
+(exit 0)

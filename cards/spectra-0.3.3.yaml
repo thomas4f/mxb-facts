@@ -1,0 +1,541 @@
+tool: Spectra
+version: 0.3.3
+asked: v11
+summary: >-
+  A closed-source set of MX Bikes plugins by the author of Game Integration: it redraws the game's lighting, ground, trees and
+  weather through hooks in the game's graphics calls, with an F11 menu. Its setup program starts at each game start and
+  installs newer versions without asking, after checking their signature. On a server that asks for it, its Tellus part can
+  change how your bike steers and grips; offline that part is off until you turn it on.
+header:
+  What it is: >-
+    A setup program and up to five parts it puts in the game's `plugins` folder. As installed with its defaults: Spectra core
+    (`spectra.dlo`, the picture, and `spectra_menu.dlo`, the F11 menu), Weather (settings and presets) and Tellus
+    (`tellus.dlo`, how the bike rides). Animate (`animate.dlo`, live screens on bikes) and Ray tracing (`rtx.dlo`) are
+    installed only if you say yes to them.
+  In one line: New lighting, ground, trees and weather for MX Bikes, with an in-game menu
+  Category: Gameplay and visuals
+  Author: Frost (GitHub user [Frostn1](https://github.com/Frostn1)); its code signature names Creste LLC.
+  Game: MX Bikes
+  mxb-mods.com: '[Spectra (Alpha)](https://mxb-mods.com/spectra/), published 27 Dec 2026'
+  Homepage: '[mxbsecure.com/spectra](https://mxbsecure.com/spectra)'
+  GitHub: None found
+  Version analysed: >-
+    0.3.3 Alpha: `Spectra-alpha-0.3.3.zip`, downloaded on 29 Dec 2026 from its homepage and from its mxb-mods.com page (the same
+    file). It holds core 0.3.3, Weather 0.4.0, Tellus 0.2.3, Animate 0.65.0 and Ray tracing 0.2.1.
+  Source commit: None. No source is public.
+  Analysed on: 29 Dec 2026
+  Earlier reports: '[0.3.2](https://thomas4f.github.io/mxb-facts/spectra/0.3.2/) (27 Dec 2026)'
+  Tested in: 'MX Bikes beta21g (demo), installer SHA-256 `757d0c5ebfcbfe0d1a82784df93d93760d86a7f5ab6181662e698a81b20c4972`'
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-6`, low effort, from the published prompt (prompts/analyse-tool.md), in a
+    Claude Code cloud session rather than the "Analyse a tool" workflow. No licence was found in the zip, its programs or its
+    pages, so nothing forbids the analysis; closed source, so the release files were examined: hashes, code signatures
+    (`osslsigncode`), imports, text and settings, and the setup program and five plugins decompiled with Ghidra 11.4.2
+    (`lab/evidence/DecompileAll.java`), of which the parts the answers name were read. Of the six programs only `spectra.dlo` changed since 0.3.2, so its
+    functions were compared with that release's: the differences are in how it draws, and the parts the answers name are
+    the same. Every command is in
+    `lab/evidence/spectra-0.3.3/run.sh`. Under Wine 11.23 (not Windows), offline, in a bubblewrap sandbox: the setup program
+    installed into a stand-in game folder, and its updater was given changed files from a server inside the sandbox
+    (`lab/results/spectra-0.3.3/setup-test.sh`). Then the MX Bikes demo (beta21g) with software OpenGL (Mesa llvmpipe, no GPU):
+    the bare demo as baseline, a run with what the setup installs by default, a run with every part, and a 150 s ride with the
+    default parts in which F7 turned Spectra on once on the track (`lab/results/spectra-0.3.3/runs.sh`). VirusTotal: hash lookups on 29 Dec 2026 in the lookup workflow (P1).
+files:
+  - name: Spectra-alpha-0.3.3.zip
+    sha256: 96b451125f4051322fbadefa693b40ce586d81507eb58e937ea13938c8abcf4e
+    note: The release download; its mxb-mods.com page offers it as `1798492186-spectra-alpha-0.3.3.zip`.
+  - name: spectra-setup.exe
+    inside: Spectra-alpha-0.3.3.zip
+    sha256: e24b9a7a6c1d702842b3225343574c982b98763ed2bab2c66d67b1e18d8c5656
+    note: The setup program and updater, code-signed; a copy of it goes into `plugins`.
+  - name: modules/core/0.3.3/spectra.dlo
+    inside: Spectra-alpha-0.3.3.zip
+    sha256: 3e2d304cb56d2aac342c9cd6a54e74e438fda3e8ca8eee4cace18883c30deece
+    note: The picture (its log calls it Spectra 0.3.3), code-signed.
+  - name: modules/core/0.3.3/spectra_menu.dlo
+    inside: Spectra-alpha-0.3.3.zip
+    sha256: d56304b12d3a319ce77baabbdf07dfa98c2cff1e74883ca103f615d5ca612a9f
+    note: The F11 menu, which starts the updater, code-signed.
+  - name: modules/tellus/0.2.3/tellus.dlo
+    inside: Spectra-alpha-0.3.3.zip
+    sha256: c1aa98eafc9e5ab7cfadf106520e1e3763e5c07dc32988ef5de96a2d116d3ca4
+    note: Tellus, installed by default, code-signed.
+  - name: modules/rtx/0.2.1/rtx.dlo
+    inside: Spectra-alpha-0.3.3.zip
+    sha256: f8eecf6275ccf0dc1d9087c4e7037f8842e95cda5291ac7b4aeb3f8287747a32
+    note: Ray tracing, not installed by default, code-signed.
+  - name: modules/animate/0.65.0/animate.dlo
+    inside: Spectra-alpha-0.3.3.zip
+    sha256: 9a38ea6855f9327073ea98594277c2dc7d7b04cacd54a28d0689168125036802
+    note: Animate, not installed by default, code-signed.
+files_note: >-
+  The zip also holds `README.txt`, the list `modules.tsv`, settings files and presets. Every file and its SHA-256 is in
+  `lab/evidence/spectra-0.3.3/files.txt`; each matches the list the release carries.
+key:
+  K1: 'No. No malware found, and no VirusTotal engine flagged the download.'
+  K2: 'Yes. It installs newer versions at each game start without asking; programs must carry the author''s signature.'
+  K3: 'No, by default. On request its menu changes a setting in the NVIDIA driver and in FrostMod''s settings file.'
+  K4: 'No, by default. With song lyrics turned on, it sends the name of the song you play to lrclib.net.'
+  K5: >-
+    Yes. It hooks the game's graphics and network calls and changes the picture, also online; on a server that asks for it, it
+    can change how your bike rides.
+  K6: 'In part. It opens protected track files in memory to draw their ground; it saves and shares none.'
+  K7: 'No. No source is public and no licence was found.'
+  K8: 'Yes, as far as checked.'
+  K9: 'Yes. Its programs are code-signed.'
+  K10: 'Yes. It checks for updates at each game start, and asks the game server you''re on for shared settings.'
+areas:
+  Your PC and files: >-
+    Code-signed; its setup asks part by part; at each game start it looks for and installs newer signed versions without asking,
+    which a line in a settings file turns off; no uninstaller.
+  Your data: >-
+    Nothing about you is sent by default; the song you play is shown in the game, and its name is sent only with song lyrics
+    turned on.
+  Your game: >-
+    Hooks the game's graphics calls, file opening and network sending without checking them first; the picture changes online
+    too, and a server can turn on Tellus, which changes steering and grip.
+  Creators' content: >-
+    Reads the track you ride, a protected one too, in memory only; saves and shares none; the libraries it holds aren't
+    credited.
+  Transparency: Closed source with no licence and no public history.
+  Money: Free; no payments or donation links.
+sections:
+  - title: Your PC and files
+    blocks: []
+  - title: Your data
+    blocks: []
+  - title: Your game
+    blocks: []
+  - title: Creators' content
+    blocks: []
+  - title: Transparency
+    blocks: []
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: '"Spectra updates itself, so you only have to install it once." (its mxb-mods.com page)'
+            Verdict: Matches
+            answers: [P2]
+            Evidence: >-
+              `lab/evidence/spectra-0.3.3/dec.menu-updater.txt`, `lab/results/spectra-0.3.3/setup-test.txt`,
+              `lab/results/spectra-0.3.3/ride/spectra_update.log`
+          - Claim: >-
+              "They send nothing to the server except a small hello that servers without Spectra ignore, and they don't touch bike
+              files, setups or physics." (README, on Spectra and Ray tracing)
+            Verdict: Matches
+            Evidence: >-
+              The hello is a fixed word padded to 256 bytes (D1). Tellus, which its README names apart, does change how the bike
+              rides (G3). `lab/evidence/spectra-0.3.3/dec.server-hello.txt`
+          - Claim: >-
+              "Tellus does change how the bike rides, so on a server it switches itself off unless the server says otherwise (no
+              server does yet)." (README)
+            Verdict: Matches, as far as checked
+            answers: [G3]
+            Evidence: >-
+              The code does this. Whether any server asks for it yet can't be seen here.
+              `lab/evidence/spectra-0.3.3/dec.tellus.txt`
+          - Claim: '"With Tellus off the bike rides exactly like stock." (README)'
+            Verdict: Matches, as far as checked
+            Evidence: >-
+              Its three settings are 0 as installed, and off a server it then leaves the game's steering value and grip as they
+              are. In the demo its hooks didn't go in, so this rests on the code.
+              `lab/evidence/spectra-0.3.3/settings.txt`, `lab/evidence/spectra-0.3.3/dec.tellus.txt`
+          - Claim: '"Ray tracing: turn it on if your GPU can take it. It''s off by default." (its mxb-mods.com page)'
+            Verdict: Matches
+            Evidence: >-
+              `enabled=0`, and the setup installs it only when you say yes. `lab/evidence/spectra-0.3.3/settings.txt`,
+              `lab/results/spectra-0.3.3/setup-test.txt`
+          - Claim: '"Updates: add this to MX Bikes\plugins\spectra_modules.ini [update] auto=0" (README)'
+            Verdict: Matches
+            Evidence: '`lab/evidence/spectra-0.3.3/dec.setup-text.txt`, `lab/evidence/spectra-0.3.3/dec.menu-updater.txt`'
+          - Claim: '"Close the game and delete from MX Bikes\plugins: ..." (README, how to remove it)'
+            Verdict: Partly
+            Evidence: >-
+              The list covers what the default install and the ride left. It leaves out `animate.log` and `animate_pb.ini`, which
+              Animate writes, and the NVIDIA driver setting, if you changed it in the menu (P8).
+              `lab/evidence/spectra-0.3.3/readme.txt`, `lab/results/spectra-0.3.3/all-modules/files.diff`
+          - Claim: '"Frame generation: twice the frames under race load ... Off by default." (its homepage)'
+            Verdict: Doesn't match
+            Evidence: >-
+              No setting, text or preset for frame generation was found in any file of this release; its README doesn't name it
+              either. `lab/evidence/spectra-0.3.3/strings-framegen.txt`
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              It ran under Wine with software OpenGL in the MX Bikes beta21g demo, not on Windows with a real GPU, offline and
+              alone: a Windows run could change what the runs show for G2, G5 and G11. The picture took over half a second to draw
+              there, so the run as installed and the run with every part never left the pits; only the ride that turned Spectra on
+              with F7 was on the track. Its speed and look weren't judged.
+            questions: [G2, G5, G11]
+          - text: >-
+              No online server was joined. What it asks a server, and what a server can turn on, comes from the decompiled code.
+            questions: [D1, D2, G3]
+          - text: >-
+              Tellus found other code than it expects in the demo and stayed off there, so what it does to steering and grip comes
+              from its code and README.
+            questions: [G2, G3]
+          - text: >-
+              No track locked to one player's account was tried; it opens only the track the game itself has opened or is in.
+            questions: [C1]
+          - text: How it opens protected track files is withheld (rule 9).
+            questions: []
+          - text: >-
+              There is no NVIDIA driver here, so the menu's driver setting wasn't seen being changed.
+            questions: [P6, P8]
+          - text: >-
+              The programs were decompiled without names; the parts the answers name were read, not every function.
+            questions: [P9]
+answers:
+  P1:
+    verdict: 'No'
+    mark: note
+    text: >-
+      0 engines flagged the download `Spectra-alpha-0.3.3.zip` (of 68), `spectra-setup.exe` (70), `spectra_menu.dlo` (69), `tellus.dlo` (70), `rtx.dlo` (69) or `animate.dlo` (70), on the hash lookup of 29 Dec 2026. The "VirusTotal lookup" workflow uploaded the zip that day, as VirusTotal had no record of it. `spectra.dlo` isn't on VirusTotal by its own hash.
+    evidence: >-
+      [Spectra-alpha-0.3.3.zip](https://www.virustotal.com/gui/file/96b451125f4051322fbadefa693b40ce586d81507eb58e937ea13938c8abcf4e),
+      [spectra-setup.exe](https://www.virustotal.com/gui/file/e24b9a7a6c1d702842b3225343574c982b98763ed2bab2c66d67b1e18d8c5656),
+      [spectra.dlo](https://www.virustotal.com/gui/file/3e2d304cb56d2aac342c9cd6a54e74e438fda3e8ca8eee4cace18883c30deece),
+      [spectra_menu.dlo](https://www.virustotal.com/gui/file/d56304b12d3a319ce77baabbdf07dfa98c2cff1e74883ca103f615d5ca612a9f),
+      [tellus.dlo](https://www.virustotal.com/gui/file/c1aa98eafc9e5ab7cfadf106520e1e3763e5c07dc32988ef5de96a2d116d3ca4),
+      [rtx.dlo](https://www.virustotal.com/gui/file/f8eecf6275ccf0dc1d9087c4e7037f8842e95cda5291ac7b4aeb3f8287747a32),
+      [animate.dlo](https://www.virustotal.com/gui/file/9a38ea6855f9327073ea98594277c2dc7d7b04cacd54a28d0689168125036802).
+  P2:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      At each game start the menu runs the setup program without a window (`--update --quiet`). It reads the list of versions at
+      `get.mxbsecure.com`, downloads each part you have that is newer there, and installs it without asking; the game uses it
+      from its next start. `auto=0` under `[update]` in `spectra_modules.ini` turns this off; as installed it is on.
+    evidence: >-
+      `lab/evidence/spectra-0.3.3/dec.menu-updater.txt`, `lab/evidence/spectra-0.3.3/dec.setup-text.txt`; run with a newer
+      version offered: `lab/results/spectra-0.3.3/setup-test.txt` (`same`); in the ride, offline, it tried:
+      `lab/results/spectra-0.3.3/ride/spectra_update.log`.
+  P3:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      Each program it downloads must match the SHA-256 in the version list and carry a valid code signature by "Creste LLC".
+      Given a changed and an unsigned `spectra.dlo`, each with its hash put in the list, the updater refused both and kept the old
+      version. Settings and preset files are checked only against that list, which comes from the same place; they hold numbers
+      and names, no code. It takes updates over HTTPS from `get.mxbsecure.com` only (or a server on your own PC).
+    evidence: >-
+      `lab/results/spectra-0.3.3/setup-test.txt`, `lab/evidence/spectra-0.3.3/dec.setup-check.txt`,
+      `lab/evidence/spectra-0.3.3/dec.setup-fetch.txt`, `lab/evidence/spectra-0.3.3/strings-urls.txt`.
+  P4:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The setup writes only its own files in `plugins`, keeps your settings files, and puts the old files back when a part fails.
+      It and the plugins move or delete only files of their own earlier names (`frostfx`, `fxmenu`).
+    evidence: >-
+      `lab/results/spectra-0.3.3/setup-test.txt`, `lab/evidence/spectra-0.3.3/dec.setup-text.txt`,
+      `lab/results/spectra-0.3.3/ride/files.diff`.
+  P5:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      The setup program and all five plugins have a valid signature by "Creste LLC", issued through Microsoft's ID Verified
+      code signing (checked with `osslsigncode verify` against Microsoft's Identity Verification Root 2020, not by Windows
+      itself).
+    evidence: '`lab/evidence/spectra-0.3.3/signature.txt`.'
+  P6:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      When you change "Threaded optimization" in the menu, it changes that setting for `mxbikes.exe` in the NVIDIA driver,
+      through NVIDIA's own interface. It writes no registry value; the setup only reads where Steam is installed.
+    evidence: >-
+      `lab/evidence/spectra-0.3.3/dec.menu-nvidia.txt`, `lab/evidence/spectra-0.3.3/imports.txt`.
+  P7:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It writes only in `plugins`: its programs, its settings and logs, and the `spectra_menu` folder with its presets.
+    evidence: >-
+      `lab/results/spectra-0.3.3/setup-test.txt`, `lab/results/spectra-0.3.3/ride/files.diff`.
+  P8:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      There is no uninstaller; the README lists what to delete. With Animate, its log and lap bests aren't in that list. If you
+      changed the NVIDIA setting in the menu (P6), it stays as you left it; by default nothing in Windows is changed.
+    evidence: >-
+      `lab/evidence/spectra-0.3.3/readme.txt`, `lab/evidence/spectra-0.3.3/dec.animate.txt`,
+      `lab/evidence/spectra-0.3.3/dec.menu-nvidia.txt`.
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. The programs aren't packed, their web addresses are the update server and lrclib.net, and what the parts
+      read do is what its README, menu and logs name, apart from what C1 describes. Not every function was read.
+    evidence: >-
+      `lab/evidence/spectra-0.3.3/strings-urls.txt`, `lab/evidence/spectra-0.3.3/imports.txt`,
+      `lab/evidence/spectra-0.3.3/decompile.txt`.
+  P10:
+    verdict: 'No'
+    mark: good
+    text: The setup program runs with your own rights, and nothing installs a service or driver.
+    evidence: '`lab/evidence/spectra-0.3.3/privileges.txt`, `lab/evidence/spectra-0.3.3/imports.txt`.'
+  P11:
+    verdict: Doesn't apply
+    text: It downloads only its own updates (P3) and, with lyrics on, the text of song lyrics.
+    evidence: '`lab/evidence/spectra-0.3.3/strings-urls.txt`.'
+  D1:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      At each game start it asks `get.mxbsecure.com` for the version list. On a server, it asks that game server for Spectra
+      settings: a 256-byte message holding only `SPECTRA?1` (or its earlier name, `FROSTFX?1`), once a second, stopping after
+      three without an answer. With song lyrics turned on, it connects to `lrclib.net`.
+    evidence: >-
+      `lab/evidence/spectra-0.3.3/dec.server-hello.txt`, `lab/evidence/spectra-0.3.3/dec.menu-lyrics.txt`,
+      `lab/evidence/spectra-0.3.3/strings-urls.txt`; in the ride: `lab/results/spectra-0.3.3/ride/spectra_update.log`,
+      `lab/results/spectra-0.3.3/ride/network.txt` against `lab/results/spectra-0.3.3/baseline/network.txt`.
+  D2:
+    verdict: Yes, not by default
+    mark: concern
+    text: >-
+      With "Song lyrics" on in its menu, which says so, it sends the artist and title of the song your PC is playing to
+      lrclib.net. By default neither the update check nor the message to the game server says anything about you.
+    evidence: >-
+      `lab/evidence/spectra-0.3.3/dec.menu-lyrics.txt`, `lab/evidence/spectra-0.3.3/settings.txt`,
+      `lab/evidence/spectra-0.3.3/dec.server-hello.txt`.
+  D3:
+    verdict: 'No'
+    mark: good
+    text: No identifier was found in what it sends.
+    evidence: >-
+      `lab/evidence/spectra-0.3.3/dec.server-hello.txt`, `lab/evidence/spectra-0.3.3/dec.setup-fetch.txt`,
+      `lab/evidence/spectra-0.3.3/dec.menu-lyrics.txt`.
+  D4:
+    verdict: 'No'
+    mark: good
+    text: It sends nothing about other riders.
+    evidence: '`lab/evidence/spectra-0.3.3/dec.server-hello.txt`, `lab/evidence/spectra-0.3.3/strings-urls.txt`.'
+  D5:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It listens for no one: it only reads the answer to its own question, and only when it comes from the game server it asked.
+    evidence: '`lab/evidence/spectra-0.3.3/dec.server-hello.txt`, `lab/evidence/spectra-0.3.3/imports.txt`.'
+  D6:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      By default it asks Windows which song is playing on your PC, to show it in the game ("Now playing"). It also reads the
+      settings of Graphics Overhaul and ReShade when they are there, so as not to draw the same effect twice, and the setup reads
+      Steam's folders to find the game.
+    evidence: >-
+      `lab/evidence/spectra-0.3.3/settings.txt`, `lab/evidence/spectra-0.3.3/dec.reads-others.txt`,
+      `lab/evidence/spectra-0.3.3/imports.txt`.
+  D7:
+    verdict: 'No'
+    mark: good
+    text: Nothing about its users is sent by default, and nothing is published.
+    evidence: '`lab/evidence/spectra-0.3.3/strings-urls.txt`.'
+  D8:
+    verdict: 'No'
+    mark: note
+    text: >-
+      The update check (`auto=0` in `spectra_modules.ini`) and the lyrics have a switch. The question to the game server has none,
+      and F7 doesn't stop it; it carries nothing about you (D1).
+    evidence: >-
+      `lab/evidence/spectra-0.3.3/dec.server-hello.txt`, `lab/evidence/spectra-0.3.3/readme.txt`,
+      `lab/evidence/spectra-0.3.3/settings.txt`.
+  D9:
+    verdict: 'No'
+    mark: good
+    text: No account.
+    evidence: '`lab/evidence/spectra-0.3.3/strings-urls.txt`.'
+  D10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It shares no game data with other programs. Animate, if you install it, only sets a named mark that it is running and reads
+      pictures MXB App shares.
+    evidence: '`lab/evidence/spectra-0.3.3/imports.txt`, `lab/evidence/spectra-0.3.3/dec.animate.txt`.'
+  D11:
+    verdict: 'No'
+    mark: good
+    text: It shows no website.
+    evidence: '`lab/evidence/spectra-0.3.3/strings-urls.txt`, `lab/results/spectra-0.3.3/ride/loaded.txt`.'
+  G1:
+    verdict: 'No'
+    mark: good
+    text: The game loads its plugins itself.
+    evidence: '`lab/results/spectra-0.3.3/ride/loaded.txt`.'
+  G2:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      By default it hooks, in the game's process, the OpenGL and frame calls, Windows' `CreateFile` and `sendto`, and
+      DirectInput's keyboard and mouse reads, each found by its name with nothing checked first, and replaces the game's shaders
+      with its own. Tellus also changes the game's steering and tyre code, but only where it finds exactly the bytes it knows;
+      in the demo it found others and changed nothing.
+    evidence: >-
+      `lab/evidence/spectra-0.3.3/dec.hooks.txt`, `lab/evidence/spectra-0.3.3/dec.menu-input.txt`,
+      `lab/evidence/spectra-0.3.3/dec.tellus-startup.txt`; in the runs: `lab/results/spectra-0.3.3/on-track/spectra.log`,
+      `lab/results/spectra-0.3.3/ride/tellus.log`.
+  G3:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      By default the new picture stays on online: only what you see. Tellus, installed by default, can also change how your bike
+      rides there: when the server's answer (D1) asks for it, it changes steering below walking pace and the grip of wet ground,
+      without you turning it on. When the server doesn't ask, it changes neither online, whatever you set. Its README says no
+      server asks yet.
+    evidence: >-
+      `lab/evidence/spectra-0.3.3/dec.tellus.txt`, `lab/evidence/spectra-0.3.3/dec.server-hello.txt`,
+      `lab/evidence/spectra-0.3.3/readme.txt`, `lab/evidence/spectra-0.3.3/settings.txt`.
+  G4:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      Through its hooks it reads the models, textures and shaders the game hands to OpenGL, which files the game opens and which
+      server it sends to. Tellus reads the game's code at the places it changes.
+    evidence: >-
+      `lab/evidence/spectra-0.3.3/dec.hooks.txt`, `lab/evidence/spectra-0.3.3/dec.server-hello.txt`,
+      `lab/evidence/spectra-0.3.3/dec.tellus-startup.txt`.
+  G5:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      While its menu is open it keeps the keyboard and mouse from the game and uses them for the menu. It presses no keys.
+    evidence: >-
+      `lab/evidence/spectra-0.3.3/dec.menu-input.txt`, `lab/evidence/spectra-0.3.3/imports.txt`; the menu on the track:
+      `lab/results/spectra-0.3.3/on-track/spectra_menu.log`.
+  G6:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      Its menu has settings for the roost and camera of FrostMod (`frostmod.dlo`, by the same author): with that plugin there,
+      changing them, or picking a quality preset, writes to its settings file, `frostmod_radar.cfg`. It changes no other tool.
+    evidence: '`lab/evidence/spectra-0.3.3/settings-roost.txt`.'
+  G7:
+    verdict: Yes, not by default
+    mark: note
+    text: >-
+      By default it reads its keys (F7, F11 and those you set) on each frame, but acts only while the game's window is in front.
+      With Ray tracing installed, that part reads Ctrl+Shift+F10 without that check.
+    evidence: '`lab/evidence/spectra-0.3.3/dec.keys.txt`.'
+  G8:
+    verdict: 'No'
+    mark: good
+    text: No crash handler of its own was found, only the one each program's C runtime uses to end itself.
+    evidence: '`lab/evidence/spectra-0.3.3/dec.crash.txt`.'
+  G9:
+    verdict: 'No'
+    mark: good
+    text: It runs only inside the game, and its updater when the game starts.
+    evidence: '`lab/evidence/spectra-0.3.3/imports.txt`.'
+  G10:
+    verdict: 'Yes'
+    mark: note
+    text: At each game start it runs its setup program, without a window, to look for updates (P2); it ends when it is done.
+    evidence: '`lab/evidence/spectra-0.3.3/dec.menu-updater.txt`, `lab/results/spectra-0.3.3/ride/loaded.txt`.'
+  G11:
+    verdict: 'Yes'
+    mark: note
+    text: It is a set of game plugins.
+    evidence: '`lab/results/spectra-0.3.3/ride/loaded.txt`.'
+  G12:
+    verdict: 'No'
+    mark: good
+    text: Nothing that gets around a check of the game was found in the parts read.
+    evidence: >-
+      `lab/evidence/spectra-0.3.3/dec.hooks.txt`, `lab/evidence/spectra-0.3.3/dec.tellus-startup.txt`.
+  C1:
+    verdict: Partly
+    mark: note
+    text: >-
+      By default it opens track files that the game has opened, protected ones too, in memory only, to draw the ground's relief
+      and rocks on your own screen. No unlocked copy is written or sent. Details withheld (rule 9).
+    evidence: Withheld (rule 9).
+  C2:
+    verdict: 'No'
+    mark: good
+    text: It saves no model, texture or track; it writes only its settings, presets and logs.
+    evidence: '`lab/results/spectra-0.3.3/ride/files.diff`, `lab/results/spectra-0.3.3/all-modules/files.diff`.'
+  C3:
+    verdict: 'No'
+    mark: good
+    text: It shares no content.
+    evidence: '`lab/evidence/spectra-0.3.3/strings-urls.txt`.'
+  C4:
+    verdict: 'No'
+    mark: note
+    text: >-
+      The plugins hold MinHook, Dear ImGui 1.91.9b with the ProggyClean font, and ThorVG; the release credits none of them.
+    evidence: '`lab/evidence/spectra-0.3.3/strings-thirdparty.txt`, `lab/evidence/spectra-0.3.3/assets.txt`.'
+  C5:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It opens the track's file to read the shape of its ground (C1), and through OpenGL it reads the models and textures the
+      game draws, other creators' included. Animate, if you install it, reads the files a bike or paint carries for its screens.
+    evidence: >-
+      `lab/evidence/spectra-0.3.3/dec.hooks.txt`, `lab/evidence/spectra-0.3.3/dec.animate.txt`; on the track:
+      `lab/results/spectra-0.3.3/on-track/spectra.log`.
+  C6:
+    verdict: 'No'
+    mark: good
+    text: It uploads no files.
+    evidence: '`lab/evidence/spectra-0.3.3/strings-urls.txt`.'
+  T1:
+    verdict: 'No'
+    mark: concern
+    text: No source was found, on its pages or in the zip.
+    evidence: '`lab/evidence/spectra-0.3.3/mxb-mods.txt`, `lab/evidence/spectra-0.3.3/readme.txt`.'
+  T2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No claim on a point these questions ask about reads "Doesn't match". Its homepage offers frame generation, which this
+      release doesn't hold ("What it says vs what it does").
+    evidence: '`lab/evidence/spectra-0.3.3/readme.txt`, `lab/evidence/spectra-0.3.3/mxb-mods.txt`.'
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: There is no public source or build.
+    evidence: '`lab/evidence/spectra-0.3.3/mxb-mods.txt`.'
+  T4:
+    verdict: 'No'
+    mark: concern
+    text: There is no public source to rebuild from.
+    evidence: '`lab/evidence/spectra-0.3.3/readme.txt`.'
+  T5:
+    verdict: 'No'
+    mark: note
+    text: No development history is public; the README lists what is new in 0.3.3 and in earlier versions.
+    evidence: '`lab/evidence/spectra-0.3.3/readme.txt`.'
+  T6:
+    verdict: Not checked
+    text: No source or build files are public, so how its dependencies are pinned can't be read.
+    evidence: '`lab/evidence/spectra-0.3.3/strings-thirdparty.txt`.'
+  T7:
+    verdict: 'No'
+    mark: concern
+    text: No licence was found in the zip, its programs or its pages.
+    evidence: '`lab/evidence/spectra-0.3.3/files.txt`, `lab/evidence/spectra-0.3.3/mxb-mods.txt`.'
+  M1:
+    verdict: 'No'
+    mark: good
+    text: Free.
+    evidence: '`lab/evidence/spectra-0.3.3/mxb-mods.txt`, `lab/evidence/spectra-0.3.3/strings-money.txt`.'
+  M2:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sold.
+    evidence: '`lab/evidence/spectra-0.3.3/strings-money.txt`.'
+  M3:
+    verdict: 'No'
+    mark: good
+    text: No donation links in the release or on its mxb-mods.com page.
+    evidence: '`lab/evidence/spectra-0.3.3/strings-money.txt`, `lab/evidence/spectra-0.3.3/mxb-mods.txt`.'
+corrections: []
+history:
+  - date: 29 Dec 2026
+    change: First card, for 0.3.3.
