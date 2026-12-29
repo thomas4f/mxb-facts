@@ -1,0 +1,15 @@
+$ python3 -I -c "
+import re; b = open('app.exe', 'rb').read()
+for p in [rb'https://drive[.]usercontent[.]google[.]com/download[?]id=[A-Za-z0-9_-]+&export=download&confirm=t', rb'MXB_UPDATE_URL', rb'not configured', rb'MXBVER:[^0-9]{0,4}[(][^ ]{0,40}', rb'/api/update', rb'lastcheck', rb'<!--MXBVER:[0-9.]+-->']:
+    for m in list(re.finditer(p, b))[:2]: print(m.start(), repr(b[m.start():m.end()].decode('latin1')))
+"
+3927374 'https://drive.usercontent.google.com/download?id=1qTjn0UKZfVZg59fbIwWXXX6uph4HGXhO&export=download&confirm=t'
+3828814 'MXB_UPDATE_URL'
+3828828 'not configured'
+8628492 'not configured'
+3878969 'MXBVER:([0-9]+)\\.([0-9]+)\\.([0-9]+)http:'
+3822268 '/api/update'
+8627803 '/api/update'
+3817593 'lastcheck'
+6649885 '<!--MXBVER:1.6.2-->'
+(exit 0)

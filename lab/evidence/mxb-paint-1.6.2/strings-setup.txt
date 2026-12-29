@@ -1,0 +1,33 @@
+$ python3 -I -c "
+import re; b = open('paint.exe', 'rb').read()
+for p in [rb'Shortcuts will be added[^?]*[?]', rb'MXB Paint has been installed[^?]*[?]', rb'Remove MXB Paint and its shortcuts[?]', rb'MXB Paint has been removed[.]',
+          rb'[$]ErrorActionPreference[^\x00]*?[}](?=[$]|[\x00])', rb'powershell-NoProfile', rb'-NonInteractive', rb'-ExecutionPolicy', rb'Bypass', rb'-File',
+          rb'Software.{1,3}Microsoft.{1,3}Windows.{1,3}CurrentVersion.{1,3}Uninstall', rb'InstallLocation', rb'UninstallString', rb'QuietUninstallString', rb'DisplayVersion', rb'NoModify', rb'NoRepair',
+          rb'Uninstall MXB Paint[.]exe', rb'/uninstall', rb'Programs', rb'-n 3 >nul & rmdir /s /q ']:
+    for m in list(re.finditer(p, b))[:2]: print(m.start(), repr(b[m.start():m.end()][:900].decode('latin1')))
+"
+886937 'Shortcuts will be added to the Start Menu and Desktop. No administrator rights are needed.\n\nContinue?'
+887038 'MXB Paint has been installed.\n\nA shortcut is on your Desktop and in the Start Menu. You can remove it any time from Settings > Apps.\n\nOpen MXB Paint now?'
+873103 'Remove MXB Paint and its shortcuts?'
+864985 'MXB Paint has been removed.'
+887191 "$ErrorActionPreference='SilentlyContinue'\nforeach ($dir in @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs'))) {\n  Remove-Item (Join-Path $dir 'MXB Paint.lnk') -Force -ErrorAction SilentlyContinue\n}"
+846300 'powershell-NoProfile'
+850987 '-NonInteractive'
+851887 '-ExecutionPolicy'
+844205 'Bypass'
+843875 '-File'
+885814 'Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall'
+851002 'InstallLocation'
+851017 'UninstallString'
+856331 'UninstallString'
+856326 'QuietUninstallString'
+850020 'DisplayVersion'
+845014 'NoModify'
+845022 'NoRepair'
+859981 'Uninstall MXB Paint.exe'
+846280 '/uninstall'
+848116 '/uninstall'
+844998 'Programs'
+887323 'Programs'
+876362 '-n 3 >nul & rmdir /s /q '
+(exit 0)
