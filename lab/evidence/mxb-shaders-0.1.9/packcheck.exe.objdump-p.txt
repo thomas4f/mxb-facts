@@ -1,0 +1,314 @@
+$ objdump -p 'packcheck.exe' | awk '/^The Function Table|^PE File Base Relocations/{exit} 1'
+
+packcheck.exe:     file format pei-x86-64
+
+Characteristics 0x22
+	executable
+	large address aware
+
+Time/Date		Mon Dec 28 00:56:10 2026
+Magic			020b	(PE32+)
+MajorLinkerVersion	14
+MinorLinkerVersion	29
+SizeOfCode		00000000002ca200
+SizeOfInitializedData	0000000000570400
+SizeOfUninitializedData	0000000000000000
+AddressOfEntryPoint	0000000000279ec0
+BaseOfCode		0000000000001000
+ImageBase		0000000140000000
+SectionAlignment	00001000
+FileAlignment		00000200
+MajorOSystemVersion	6
+MinorOSystemVersion	0
+MajorImageVersion	0
+MinorImageVersion	0
+MajorSubsystemVersion	6
+MinorSubsystemVersion	0
+Win32Version		00000000
+SizeOfImage		00847000
+SizeOfHeaders		00000400
+CheckSum		008416f2
+Subsystem		00000003	(Windows CUI)
+DllCharacteristics	0000c160
+					HIGH_ENTROPY_VA
+					DYNAMIC_BASE
+					NX_COMPAT
+					GUARD_CF
+					TERMINAL_SERVICE_AWARE
+SizeOfStackReserve	0000000000100000
+SizeOfStackCommit	0000000000001000
+SizeOfHeapReserve	0000000000100000
+SizeOfHeapCommit	0000000000001000
+LoaderFlags		00000000
+NumberOfRvaAndSizes	00000010
+
+The Data Directory
+Entry 0 0000000000000000 00000000 Export Directory [.edata (or where ever we found it)]
+Entry 1 000000000038b1e4 000000c8 Import Directory [parts of .idata]
+Entry 2 00000000003af000 00495c84 Resource Directory [.rsrc]
+Entry 3 0000000000399000 00014940 Exception Directory [.pdata]
+Entry 4 0000000000000000 00000000 Security Directory
+Entry 5 0000000000845000 00001800 Base Relocation Directory [.reloc]
+Entry 6 0000000000356a68 0000001c Debug Directory
+Entry 7 0000000000000000 00000000 Description Directory
+Entry 8 0000000000000000 00000000 Special Directory
+Entry 9 0000000000356c00 00000028 Thread Storage Directory [.tls]
+Entry a 0000000000356a90 00000138 Load Configuration Directory
+Entry b 0000000000000000 00000000 Bound Import Directory
+Entry c 00000000002cc000 00000680 Import Address Table Directory
+Entry d 0000000000000000 00000000 Delay Import Directory
+Entry e 0000000000000000 00000000 CLR Runtime Header
+Entry f 0000000000000000 00000000 Reserved
+
+There is an import table in .rdata at 0x14038b1e4
+
+The Import Tables (interpreted .rdata section contents)
+ vma:            Hint    Time      Forward  DLL       First
+                 Table   Stamp     Chain    Name      Thunk
+ 0038b1e4	0038b790 00000000 00000000 0038b970 002cc4e0
+
+	DLL Name: SHELL32.dll
+	vma:  Hint/Ord Member-Name Bound-To
+	38b948	  346  SHGetKnownFolderPath
+	38b960	  431  ShellExecuteW
+	38b930	  157  SHCreateDirectoryExW
+
+ 0038b1f8	0038b838 00000000 00000000 0038ba72 002cc588
+
+	DLL Name: WINHTTP.dll
+	vma:  Hint/Ord Member-Name Bound-To
+	38b9d6	   45  WinHttpQueryOption
+	38b9ec	   55  WinHttpSetOption
+	38ba00	   59  WinHttpSetTimeouts
+	38ba16	   39  WinHttpOpenRequest
+	38b97c	   21  WinHttpCrackUrl
+	38b98e	   38  WinHttpOpen
+	38b99c	    8  WinHttpCloseHandle
+	38b9b2	    9  WinHttpConnect
+	38b9c4	   46  WinHttpReadData
+	38ba2c	   52  WinHttpSendRequest
+	38ba42	   49  WinHttpReceiveResponse
+	38ba5c	   44  WinHttpQueryHeaders
+
+ 0038b20c	0038b8a0 00000000 00000000 0038bb0a 002cc5f0
+
+	DLL Name: bcrypt.dll
+	vma:  Hint/Ord Member-Name Bound-To
+	38ba9c	    2  BCryptCloseAlgorithmProvider
+	38ba7e	   39  BCryptOpenAlgorithmProvider
+	38baf6	   13  BCryptDestroyHash
+	38babc	    6  BCryptCreateHash
+	38bad0	   35  BCryptHashData
+	38bae2	   27  BCryptFinishHash
+
+ 0038b220	0038b908 00000000 00000000 0038bb5e 002cc658
+
+	DLL Name: ole32.dll
+	vma:  Hint/Ord Member-Name Bound-To
+	38bb4e	  140  CoTaskMemFree
+	38bb3a	   43  CoCreateInstance
+	38bb28	   97  CoInitializeEx
+	38bb16	  144  CoUninitialize
+
+ 0038b234	0038b8d8 00000000 00000000 0038bbc2 002cc628
+
+	DLL Name: dbghelp.dll
+	vma:  Hint/Ord Member-Name Bound-To
+	38bb78	  108  SymGetLineFromAddr64
+	38bb90	  163  SymInitialize
+	38bb68	  192  SymSetOptions
+	38bbb4	   89  SymFromAddr
+	38bba0	  168  SymLoadModuleExW
+
+ 0038b248	0038b2f0 00000000 00000000 0038c17a 002cc040
+
+	DLL Name: KERNEL32.dll
+	vma:  Hint/Ord Member-Name Bound-To
+	38c882	  702  GetProcessHeap
+	38c868	  435  FreeEnvironmentStringsW
+	38c84e	  577  GetEnvironmentStringsW
+	38c842	  673  GetOEMCP
+	38c838	  443  GetACP
+	38c826	  914  IsValidCodePage
+	38c80c	  792  GetTimeZoneInformation
+	38c7fe	  856  HeapReAlloc
+	38c7e8	  521  GetConsoleOutputCP
+	38c7d4	  424  FlushFileBuffers
+	38c7c4	 1143  ReadConsoleW
+	38c7b2	  517  GetConsoleMode
+	38c79c	  348  EnumSystemLocalesW
+	38c786	  798  GetUserDefaultLCID
+	38c776	  916  IsValidLocale
+	38c764	  622  GetLocaleInfoW
+	38c754	  952  LCMapStringW
+	38c742	  158  CompareStringW
+	38c736	  853  HeapFree
+	38c72a	  849  HeapAlloc
+	38c718	  480  GetCommandLineW
+	38c706	  479  GetCommandLineA
+	38c6f6	  732  GetStdHandle
+	38c6e8	  359  ExitProcess
+	38c6cc	  437  FreeLibraryAndExitThread
+	38bbce	 1239  RtlCaptureStackBackTrace
+	38bbea	 1317  SetEnvironmentVariableW
+	38bc04	  198  CreateFileA
+	38bc12	  611  GetFullPathNameW
+	38bc26	  137  CloseHandle
+	38bc34	  618  GetLastError
+	38bc44	 1424  Sleep
+	38bc4c	  544  GetCurrentProcess
+	38bc60	  545  GetCurrentProcessId
+	38bc76	  746  GetSystemDirectoryW
+	38bc8c	  997  MapViewOfFile
+	38bc9c	  641  GetModuleHandleW
+	38bcb0	  696  GetProcAddress
+	38bcc2	  971  LoadLibraryW
+	38bcd2	  199  CreateFileMappingA
+	38bce8	  579  GetEnvironmentVariableW
+	38bd02	  206  CreateFileW
+	38bd10	  591  GetFileAttributesW
+	38bd26	  598  GetFileSizeEx
+	38bd36	 1146  ReadFile
+	38bd42	 1332  SetFilePointerEx
+	38bd56	 1053  OutputDebugStringA
+	38bd6c	 1209  ReleaseSRWLockExclusive
+	38bd86	    0  AcquireSRWLockExclusive
+	38bda0	  619  GetLocalTime
+	38bdb0	 1007  MoveFileExW
+	38bdbe	  578  GetEnvironmentVariableA
+	38bdd8	 1106  QueryPerformanceCounter
+	38bdf2	  281  DeleteFileW
+	38be00	  382  FindClose
+	38be0c	  393  FindFirstFileW
+	38be1e	  405  FindNextFileW
+	38be2e	  588  GetFileAttributesExW
+	38be46	  593  GetFileInformationByHandle
+	38be64	  600  GetFileType
+	38be72	 1216  RemoveDirectoryW
+	38be86	 1326  SetFileAttributesW
+	38be9c	 1574  WriteFile
+	38bea8	 1515  WaitForSingleObject
+	38bed2	  582  GetExitCodeProcess
+	38bee8	  232  CreateProcessW
+	38befa	  785  GetTickCount
+	38bf0a	  637  GetModuleFileNameW
+	38bf20	 1014  MultiByteToWideChar
+	38bf36	 1554  WideCharToMultiByte
+	38bf4c	  189  CreateDirectoryW
+	38bf60	 1335  SetFileTime
+	38bf6e	 1107  QueryPerformanceFrequency
+	38bf8a	  755  GetSystemTimeAsFileTime
+	38bfa4	 1476  UnmapViewOfFile
+	38bfb6	 1033  OpenFileMappingA
+	38bfca	 1319  SetEvent
+	38bfd6	  194  CreateEventW
+	38bfe6	  245  CreateThread
+	38bff6	  640  GetModuleHandleExW
+	38c00c	  970  LoadLibraryExW
+	38c01e	  974  LoadResource
+	38c02e	  994  LockResource
+	38c03e	 1423  SizeofResource
+	38c050	  415  FindResourceW
+	38c060	  334  EnumResourceNamesW
+	38c076	  786  GetTickCount64
+	38c088	  388  FindFirstFileExW
+	38c09c	  586  GetFileAttributesA
+	38c0b2	  817  GetWindowsDirectoryA
+	38c0ca	  800  GetUserDefaultLocaleName
+	38c0e6	  370  FileTimeToLocalFileTime
+	38c100	  548  GetCurrentThread
+	38c114	 1392  SetThreadPriority
+	38c128	  371  FileTimeToSystemTime
+	38c140	  825  GlobalAlloc
+	38c14e	  843  GlobalUnlock
+	38c15e	  836  GlobalLock
+	38c16c	  832  GlobalFree
+	38c6be	  360  ExitThread
+	38c6b0	  436  FreeLibrary
+	38c6a6	 1458  TlsFree
+	38c698	 1460  TlsSetValue
+	38c68a	 1459  TlsGetValue
+	38c67e	 1457  TlsAlloc
+	38c66e	 1346  SetLastError
+	38c660	 1251  RtlUnwindEx
+	38c64e	 1129  RaiseException
+	38c63a	 1247  RtlPcToFileHeader
+	38c624	  879  InitializeSListHead
+	38c612	  730  GetStartupInfoW
+	38c5fe	  901  IsDebuggerPresent
+	38c5e2	  908  IsProcessorFeaturePresent
+	38c5c4	 1408  SetUnhandledExceptionFilter
+	38c5a8	 1473  UnhandledExceptionFilter
+	38c594	 1252  RtlVirtualUnwind
+	38c57a	 1245  RtlLookupFunctionEntry
+	38c566	 1238  RtlCaptureContext
+	38c558	 1229  ResetEvent
+	38c530	  875  InitializeCriticalSectionAndSpinCount
+	38c51e	  737  GetStringTypeW
+	38c50e	  951  LCMapStringEx
+	38c502	  458  GetCPInfo
+	38c4f0	  156  CompareStringEx
+	38c894	 1372  SetStdHandle
+	38c8a4	  858  HeapSize
+	38c8b0	 1313  SetEndOfFile
+	38c8c0	 1573  WriteConsoleW
+	38c4d0	  308  EncodePointer
+	38bebe	 1439  TerminateProcess
+	38c342	 1516  WaitForSingleObjectEx
+	38c35a	  549  GetCurrentThreadId
+	38c370	  583  GetExitCodeThread
+	38c384	  880  InitializeSRWLock
+	38c398	  312  EnterCriticalSection
+	38c3b0	  964  LeaveCriticalSection
+	38c3c8	  876  InitializeCriticalSectionEx
+	38c3e6	 1466  TryEnterCriticalSection
+	38c400	  276  DeleteCriticalSection
+	38c418	  871  InitializeConditionVariable
+	38c436	 1524  WakeConditionVariable
+	38c44e	 1523  WakeAllConditionVariable
+	38c46a	 1425  SleepConditionVariableCS
+	38c486	 1426  SleepConditionVariableSRW
+	38c4a2	  867  InitOnceBeginInitialize
+	38c4bc	  868  InitOnceComplete
+	38c4e0	  269  DecodePointer
+
+ 0038b25c	0038b7b0 00000000 00000000 0038c2a6 002cc500
+
+	DLL Name: USER32.dll
+	vma:  Hint/Ord Member-Name Bound-To
+	38c294	  232  EmptyClipboard
+	38c280	  310  GetClipboardData
+	38c26c	  804  SetClipboardData
+	38c25a	   79  CloseClipboard
+	38c24a	  669  OpenClipboard
+	38c21a	  504  GetWindowThreadProcessId
+	38c204	  344  GetForegroundWindow
+	38c1f6	  644  MessageBeep
+	38c1e6	  683  PeekMessageW
+	38c1de	  322  GetDC
+	38c1d0	  909  ShowWindow
+	38c1be	  118  CreateWindowExW
+	38c1ac	  735  RegisterClassW
+	38c19a	  167  DefWindowProcW
+	38c188	  564  IsHungAppWindow
+	38c236	  289  GetAsyncKeyState
+
+ 0038b270	0038b2b0 00000000 00000000 0038c2d8 002cc000
+
+	DLL Name: GDI32.dll
+	vma:  Hint/Ord Member-Name Bound-To
+	38c2c6	  908  SetPixelFormat
+	38c2b2	   25  ChoosePixelFormat
+
+ 0038b284	0038b2c8 00000000 00000000 0038c338 002cc018
+
+	DLL Name: IMM32.dll
+	vma:  Hint/Ord Member-Name Bound-To
+	38c2e2	   59  ImmGetContext
+	38c2f2	  107  ImmReleaseContext
+	38c306	  119  ImmSetCompositionWindow
+	38c320	  114  ImmSetCandidateWindow
+
+ 0038b298	00000000 00000000 00000000 00000000 00000000
+
+(exit 0)

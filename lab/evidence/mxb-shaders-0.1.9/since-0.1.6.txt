@@ -1,0 +1,1109 @@
+$ sha256sum 1798238681-mxb-shaders-0.1.6.zip; diff -rq old rel; echo '== README.txt'; diff --strip-trailing-cr old/README.txt rel/README.txt; echo '== documentation.md'; diff --strip-trailing-cr old/documentation.md rel/documentation.md; echo '== imports of opengl32.dll'; diff <(iat.py 'old/game folder/opengl32.dll' | cut -d' ' -f2- | sort) <(iat.py 'rel/game folder/opengl32.dll' | cut -d' ' -f2- | sort) && echo same; for e in s l; do echo "== text of opengl32.dll (strings -e$e)"; diff <(strings -e$e -n 8 'old/game folder/opengl32.dll' | grep ' \|\.\|_' | sort -u) <(strings -e$e -n 8 'rel/game folder/opengl32.dll' | grep ' \|\.\|_' | sort -u) | cut -c1-200; done
+9aed47030e0c077de074406df9d4d15bc2bf3ac6a47b6b89b311fb608c9f894b  1798238681-mxb-shaders-0.1.6.zip
+Files old/README.txt and rel/README.txt differ
+Files old/documentation.md and rel/documentation.md differ
+Files old/game folder/opengl32.dll and rel/game folder/opengl32.dll differ
+Files old/mods/shaderpacks/mxb_example/README.md and rel/mods/shaderpacks/mxb_example/README.md differ
+Files old/mods/shaderpacks/mxb_example/mxb/atmosphere/air.glsl and rel/mods/shaderpacks/mxb_example/mxb/atmosphere/air.glsl differ
+Only in rel/mods/shaderpacks/mxb_example/mxb/atmosphere: clouds.glsl
+Files old/mods/shaderpacks/mxb_example/mxb/atmosphere/fog.glsl and rel/mods/shaderpacks/mxb_example/mxb/atmosphere/fog.glsl differ
+Files old/mods/shaderpacks/mxb_example/mxb/hdr/sunsettle.glsl and rel/mods/shaderpacks/mxb_example/mxb/hdr/sunsettle.glsl differ
+Only in rel/mods/shaderpacks/mxb_example/mxb/lib: clouds.glsl
+Files old/mods/shaderpacks/mxb_example/mxb/lib/sky.glsl and rel/mods/shaderpacks/mxb_example/mxb/lib/sky.glsl differ
+Files old/mods/shaderpacks/mxb_example/mxb/lighting/light.glsl and rel/mods/shaderpacks/mxb_example/mxb/lighting/light.glsl differ
+Files old/mods/shaderpacks/mxb_example/mxb/lighting/sky.glsl and rel/mods/shaderpacks/mxb_example/mxb/lighting/sky.glsl differ
+Files old/mods/shaderpacks/mxb_example/mxb/pack.ini and rel/mods/shaderpacks/mxb_example/mxb/pack.ini differ
+Files old/mods/shaderpacks/mxb_example/mxb/post/finish.glsl and rel/mods/shaderpacks/mxb_example/mxb/post/finish.glsl differ
+Only in rel/mods/shaderpacks/mxb_example/mxb: textures
+Files old/mods/shaderpacks/mxb_example/mxb/world/world.glsl and rel/mods/shaderpacks/mxb_example/mxb/world/world.glsl differ
+Only in rel: mxb-shaders-0.1.9-setup.exe
+Files old/tools/packcheck.exe and rel/tools/packcheck.exe differ
+== README.txt
+3c3
+< Version 0.1.6
+---
+> Version 0.1.9
+12a13,15
+>   mxb-shaders-0.1.9-setup.exe
+>                        the installer: the easy way, it does all of the below for you
+> 
+31a35,37
+> The easy way is the installer in this zip, mxb-shaders-0.1.9-setup.exe: run it and press Install. It finds the
+> game and puts everything in place. To copy the files yourself instead:
+> 
+51,52c57,58
+< KART RACING PRO
+< ---------------
+---
+> KART RACING PRO AND GP BIKES
+> ----------------------------
+54c60,61
+< The mod is made for MX Bikes, and also runs in Kart Racing Pro. What is different there:
+---
+> The mod is made for MX Bikes, and also runs in Kart Racing Pro. GP Bikes is set up the same way, but
+> is new and untested: please say how it goes. What is different in both:
+56c63
+<   - Copy only opengl32.dll, next to kart.exe. Leave out the plugins folder: that plugin is for
+---
+>   - Copy only opengl32.dll, next to kart.exe or gpbikes.exe. Leave out the plugins folder: that plugin is for
+58,59c65,66
+<   - The "mods" folder goes into Documents\PiBoSo\Kart Racing Pro (or the folder set in kart.ini
+<     under [mods] folder=). Packs, settings and logs are in its shaderpacks folder.
+---
+>   - The "mods" folder goes into Documents\PiBoSo\Kart Racing Pro or Documents\PiBoSo\GP Bikes (or the
+>     folder set in kart.ini or gpbikes.ini under [mods] folder=). Packs, settings and logs are in its shaderpacks folder.
+88a96,98
+> THEME in the window's top bar changes its look: snca (rounded, black and white) or MXB
+> Brutalist (square, orange).
+> 
+151c161
+< Delete opengl32.dll from the MX Bikes folder and plugins\mxbshaders.dlo. The shaderpacks folder
+---
+> Run the installer again and press Uninstall, or delete opengl32.dll from the MX Bikes folder and plugins\mxbshaders.dlo. The shaderpacks folder
+== documentation.md
+145a146
+> snow = snowOnGround     ; snow on the ground and the tracks in it (see "Snow on the ground")
+369c370
+< | `groundWetness` | `float` | 0..1, the race's wet ground (0.2 to 0.5 when rainy, drawn per session), or the mod's Wet ground setting |
+---
+> | `groundWetness` | `float` | 0..1, the race's wet ground (0.2 to 0.5 when rainy, drawn per session), or the mod's Wet ground setting; 0 in a pack that draws [snow on the ground](#snow-on-the-ground) while there is some |
+431c432
+< | `sunShadowAt(uv)` | `float` | how much of the sun reaches the surface: 1 all, 0 none (in shadow, or facing away). 1 everywhere when there is no sun. |
+---
+> | `sunShadowAt(uv)` | `float` | how much of the sun reaches the surface: 1 all, 0 none (in shadow, or facing away). 1 everywhere when there is no sun. With the surface pass on it goes by each surface's own slope; without it, by the depth picture's, which flickers on grass, leaves and wire where the sun skims them. |
+620a622,657
+> ### Snow on the ground
+> 
+> While snow is what falls (F6 > Mod settings > Weather, *Falls as: Snow*, or a cold biome), the
+> ground can lie under snow as deep as the *Snow depth* setting, also with Rain at 0. Two lines in a
+> [world shader](#the-world-shader) do it:
+> 
+> ```glsl
+> #include "mxb/snow.glsl"
+> 
+> void surface(inout Surface s) {
+>     // ... your own changes to the surface first
+>     applySnow(s);
+> }
+> ```
+> 
+> The snow has real depth: it stands up over the ground, with drifts, walls beside each track and what
+> the tyres pushed up. Every bike's wheels press tracks into it, yours and the other riders', down to
+> the ground as it was; a bike lying down flattens a patch; wheels in the air leave nothing. Where the
+> ground itself is dug up (a rut getting deeper) it goes too. The tracks stay for as long as the track
+> is loaded, off the screen as well, so the racing line is ridden bare over the laps. None lies under
+> a roof. For a look of your own, the parts of it:
+> 
+> | Name | Returns | What it is |
+> |---|---|---|
+> | `snowDepth` | `float` | how deep the snow lies on level ground, in metres (the setting); 0 while there is none |
+> | `snowDepthAt(p)` | `float` | metres of snow at `p` (a point from the camera, as a world shader's `s.position`), with drifts, tracks, ruts and roofs |
+> | `snowTrackAt(p)` | `float` | how much a tyre pressed it there: 0 untouched .. 1 the middle of a track |
+> | `snowDirtAt(p)` | `float` | how much dirt the tyres threw onto the snow beside a track there, 0..1 |
+> | `snowOpenAt(p)` | `float` | 1 under the open sky .. 0 under a roof |
+> 
+> - Naming any of them turns the tracks, the ground map and the map of roofs on while there is snow, and
+>   only then. `[inputs] snow = <condition>` ties them to a switch. `snowDepth` can stand in a
+>   condition: `when snowDepth`.
+> - The tracks come from the game's plugin (`mxbshaders.dlo`). It tells of no bikes in a replay: there
+>   the snow lies untouched but for the ruts.
+> 
+689c726
+< | `mxb/shadows.glsl` | `softShadowAt(uv, size, taps)`: the sun's shadows, softer the farther what casts them is; `contactShadowAt(uv, reach, steps)` for small ones the maps miss |
+---
+> | `mxb/shadows.glsl` | `softShadowAt(uv, size, taps)`: the sun's shadows, softer the farther what casts them is; `contactShadowAt(uv, reach, steps)` for small ones the maps miss, faded out where the sun only skims the surface (they would flicker there) |
+692a730
+> | `mxb/snow.glsl` | `applySnow(s)`, the last line of a world shader: [snow on the ground](#snow-on-the-ground) with depth, which tyres and ruts break through; `snowSurface(s, amount)`: only its look |
+786c824
+< In Kart Racing Pro, where the mod runs too, there is no such plugin: `bikeData` is `false`, the
+---
+> In Kart Racing Pro and GP Bikes, where the mod runs too, there is no such plugin: `bikeData` is `false`, the
+788c826
+< them works in both games.
+---
+> them works in all of them.
+1166c1204
+< On the ground, `normal`, `surfaceNormalMapAt` and `surfaceHeightAt` follow the player's Ground bumpiness setting (F6 > Mod settings > General > World; `ground_bumps` in `mxbshaders.ini`): slopes that many times as steep and relief that many times as deep, flat at 0. A pack needs to do nothing for it.
+---
+> On the ground, `normal`, `surfaceNormalMapAt` and `surfaceHeightAt` follow the player's Ground bumpiness setting (F6 > Mod settings > General > World; `ground_bumps` in `mxbshaders.ini`): slopes that many times as steep and relief that many times as deep, flat at 0 (2 unless the player changes it). A pack needs to do nothing for it.
+1332,1333c1370,1372
+< hard it rains, F6 > Mod settings > *Falling rain and snow*, and the biome (rain, snow in a cold
+< one, nothing in a dry one).
+---
+> hard it rains, F6 > Mod settings > *Falling rain and snow*, and *Falls as*: rain, snow, or by the
+> biome (rain, snow in a cold one, nothing in a dry one). Snow on the ground is the pack's to draw:
+> see [Snow on the ground](#snow-on-the-ground).
+1431c1470
+<   `rainAmount` count too: true while they are above 0, so a wet-weather pass costs nothing in the
+---
+>   `rainAmount` (and `snowDepth`) count too: true while they are above 0, so a wet-weather pass costs nothing in the
+1562c1601,1602
+< | Falling rain and snow, Biome | the drops and flakes in the picture (see [Falling rain and snow](#falling-rain-and-snow)), `precipitation` |
+---
+> | Falling rain and snow, Falls as, Biome | the drops and flakes in the picture (see [Falling rain and snow](#falling-rain-and-snow)), `precipitation` |
+> | Snow depth | `snowDepth`, `snowDepthAt` (see [Snow on the ground](#snow-on-the-ground)) |
+1719c1759
+< in HDR under a sky of its own (sun, moon, stars, drifting clouds and their shadows, by the time
+---
+> in HDR under a sky of its own (sun, moon, stars, volumetric clouds and their shadows, by the time
+== imports of opengl32.dll
+186a187
+>  USER32.dll!MessageBeep
+== text of opengl32.dll (strings -es)
+212a213,215
+>                       mKind.w > 2.5 ? texture2D(mLayMask2, vUV).a : 0.0, mKind.w > 3.5 ? texture2D(mLayMask3, vUV).a : 0.0);
+>                       snowDepthAt(at + vec3(0.0, 0.0, e), footprint) - snowDepthAt(at - vec3(0.0, 0.0, e), footprint)) * lies / (2.0 * e);
+>                   mLayBumpRep.z < 2.5 ? k.y * (1.0 - k.z) * (1.0 - k.w) : mLayBumpRep.z < 3.5 ? k.z * (1.0 - k.w) : k.w;
+214a218
+>                 break;
+224a229
+>                 if (i > 0) t = mix(t, over, clamp(-gap / max(gapOver - gap, 1e-5), 0.0, 1.0));
+254a260
+>             float gap = facing * t - snowDepthAt(s.position + v * t, footprint) * lies;
+265a272
+>             gapOver = gap;
+273a281
+>             if (gap <= 0.0) {  // between the last two looks: where they cross
+274a283
+>             if (layBump > 0.0) m = mix(m, layM, layBump);
+275a285
+>             if (mxbw_farAt(gl_FragCoord.xy / resolution, vPos.z, st, farN)) a = a * (1.0 - st.a) + st.rgb;
+289a300
+>             over = t;
+296a308
+>             t = reach * (1.0 - float(i) / float(steps));
+309c321
+<             vec2 m = texture2D(mBump, buv).xy * 2.0 - 1.0;
+---
+>             vec2 m = mBumpRep.z > 0.5 ? texture2D(mBump, buv).xy * 2.0 - 1.0 : vec2(0.0);
+328a341
+>         // (blades shade each other: a little lighter, they come out nearly as bright as the snow around)
+333a347
+>         // a far blade is thinner than a pixel. Half green, half white, it would blink against the
+339a354,355
+>         // snow behind it: far grass is snowed under evenly, as it looks from there anyway
+>         // where the ground itself was dug up or thrown, while the snow lay
+367a384
+>         float d = clamp((log2(max(abs(vPos.z), 0.5)) + 1.0) / 15.0, 0.0, 1.0) * 65535.0;
+375a393
+>         float even = s.isPlant ? smoothstep(12.0, 38.0, away) * (s.isLeaves ? 0.7 : 1.0) : 0.0;
+387a406
+>         float lying = top * (0.35 + 0.65 * patches);
+389a409
+>         float mxb_lw = dot(mxb_layW, mxb_layNL0);
+390a411,412
+>         float over = reach, gapOver = facing * reach;  // the last place still above the snow
+>         float patches = smoothstep(0.35, 0.65, mxblib_snowSoft(w * 3.0 + s.position.y + cameraPosition.y));
+403a426
+>         float top = s.isPlant ? 0.25 + 0.6 * s.plantHeight : smoothstep(0.35, 0.8, s.normal.y);
+409a433
+>         for (int i = 0; i <= steps; ++i) {
+423,424c447
+<         gl_FragData[0] = vec4(col, a);
+<         gl_FragData[1] = vec4(sn * a, a);
+---
+>         gl_FragColor.rgb = mix(texture2D(blurred, p / size).rgb, panel.rgb, panel.a);
+425a449
+>         gl_FragData[2] = vec4(floor(d / 256.0) / 255.0, floor(mod(d, 256.0)) / 255.0, 1.0, 1.0);
+431a456,457
+>         if (!s.isLeaves) s.albedo *= 1.0 + 0.3 * even;
+>         if (abs(g.g - mxbi_rutCamY - position.y) < 0.6) keep *= 1.0 - tyre * smoothstep(0.012, 0.05, abs(g.r - g.g));
+435a462
+>         if (c.w > 1e-6 && mxbw_farAt(c.xy / c.w * 0.5 + 0.5, (c.w - P[3][3]) / P[2][3], fc, fn)) a = a * (1.0 - fc.a) + fc.rgb;
+438a466
+>         if (dot(b, b) > 1e-8) sn = normalize(b);
+441a470
+>         if (dot(n, p) > 0.0) n = -n;
+443c472
+<         if (gap > 0.004 * s.z + 0.01 && gap < reach * 0.7 + 0.02 * s.z) return clamp(far / 40.0, 0.0, 1.0);
+---
+>         if (gap > 0.004 * s.z + 0.01 && gap < reach * 0.7 + 0.02 * s.z) return mix(1.0, clamp(far / 40.0, 0.0, 1.0), amount);
+445a475
+>         if (layBump > 0.0) m = mix(m, mxbw_read(mxbw_layBump, mxbw_uv, mxbw_layBumpRep.xy).xy * 2.0 - 1.0, layBump);
+458a489
+>         if (mxb_layNF.y > 0.5) mxb_la.y = -mxb_la.y;
+459a491,492
+>         if (mxb_lw > 0.02) mxb_la += mxb_lw * (mxb_matSample(mxb_layNrm0, uv, dx, dy, mxb_layNS.xy).rg * 2.0 - 1.0);
+>         if (mxb_lw > 0.02) mxb_la += mxb_lw * (mxb_matSample(mxb_layNrm1, uv, dx, dy, mxb_layNS.zw).rg * 2.0 - 1.0);
+477d509
+<         if (st.a > 0.5) { a = st.rgb / st.a; stacked = true; }
+479a512
+>         if (texelFetch(mxbw_stackHeight, ivec2(gl_FragCoord.xy), 0).b > 0.5) {  // past its range: over its own
+483,486c516,519
+<         if (w.w > 0.02) { acc += w.w * mxb_layRead(mxb_layGen3, uv, dx, dy, mxb_layS23.zw, mxb_layD.w); ws += w.w; }
+<         if (w.x > 0.02) { acc += w.x * mxb_layRead(mxb_layGen0, uv, dx, dy, mxb_layS01.xy, mxb_layD.x); ws += w.x; }
+<         if (w.y > 0.02) { acc += w.y * mxb_layRead(mxb_layGen1, uv, dx, dy, mxb_layS01.zw, mxb_layD.y); ws += w.y; }
+<         if (w.z > 0.02) { acc += w.z * mxb_layRead(mxb_layGen2, uv, dx, dy, mxb_layS23.xy, mxb_layD.z); ws += w.z; }
+---
+>         if (w.w > 0.02) { acc += w.w * mxb_layRead(mxb_layGen3, uv, dx, dy, mxb_layS23.zw, mxb_layD.w, mxb_layKeep.w); ws += w.w; }
+>         if (w.x > 0.02) { acc += w.x * mxb_layRead(mxb_layGen0, uv, dx, dy, mxb_layS01.xy, mxb_layD.x, mxb_layKeep.x); ws += w.x; }
+>         if (w.y > 0.02) { acc += w.y * mxb_layRead(mxb_layGen1, uv, dx, dy, mxb_layS01.zw, mxb_layD.y, mxb_layKeep.y); ws += w.y; }
+>         if (w.z > 0.02) { acc += w.z * mxb_layRead(mxb_layGen2, uv, dx, dy, mxb_layS23.xy, mxb_layD.z, mxb_layKeep.z); ws += w.z; }
+490a524
+>         int steps = away < 12.0 ? 18 : 10;
+493a528
+>         layBump = mLayBumpRep.z < 1.5 ? k.x * (1.0 - k.y) * (1.0 - k.z) * (1.0 - k.w) :
+495a531
+>         lying = mix(lying, s.isLeaves ? 0.40 : 0.94, even);
+497a534
+>         mat4 P = gl_ProjectionMatrix;
+499a537
+>         mxb_la += n * 2.0 - 1.0;
+503a542
+>         mxb_lw = mxb_layNF.x > 1.5 ? dot(mxb_layW, mxb_layNL1) : 0.0;
+513a553
+>         n = mxb_la * min(1.0, 0.97 / max(length(mxb_la), 1e-4)) * 0.5 + 0.5;
+514a555,556
+>         n = normalize(cross(abs(dx1.z) < abs(dx2.z) ? dx1 : dx2, abs(dy1.z) < abs(dy2.z) ? dy1 : dy2));
+>         n = normalize(g.xyz);
+516a559,560
+>         o[i] = c.r > q.y + 1.5 && c.r + c.g > 1.5 && q.y > -1.0 - c.g ? 0.0 : 1.0;
+>         p *= g.w / d;
+528a573
+>         snowSurface(s, clamp(lying, 0.0, 1.0) * min(snowDepth / 0.05, 1.0) * snowOpenAt(s.position));
+541c586,587
+<         vec2 buv = vUV * mBumpRep.xy;
+---
+>         vec2 buv = vUV * (mBumpRep.z > 0.5 ? mBumpRep.xy : vec2(1.0));
+>         vec2 c = texelFetch(mxb_coverMap, b + ivec2(i & 1, i >> 1), 0).rg;
+543a590
+>         vec2 d = tc - mxbw_tc0;
+548c595
+<         vec2 m = texture(mxbw_bump, mxbw_uv * mxbw_bumpRep.xy).xy * 2.0 - 1.0;
+---
+>         vec2 m = mxbw_bumpRep.z > 0.5 ? texture(mxbw_bump, mxbw_uv * mxbw_bumpRep.xy).xy * 2.0 - 1.0 : vec2(0.0);
+551a599
+>         vec2 mxb_la = vec2(0.0);
+557a606
+>         vec2 px = 1.0 / vec2(textureSize(mxb_sceneDepth, 0));
+560a610
+>         vec3 b = sn * (1.0 - farN.a) + farN.xyz * 2.0 - farN.a;
+564a615,616
+>         vec3 dx1 = mxb_eyeAt(uv + vec2(px.x, 0.0)) - p, dx2 = p - mxb_eyeAt(uv - vec2(px.x, 0.0));
+>         vec3 dy1 = mxb_eyeAt(uv + vec2(0.0, px.y)) - p, dy2 = p - mxb_eyeAt(uv - vec2(0.0, px.y));
+579a632
+>         vec4 c = mxbw_sc0 + mxbw_scu * d.x + mxbw_scv * d.y, fc, fn;
+581a635,636
+>         vec4 g = textureLod(mxbi_rutState, mxbi_rutUV(position), 0.0);
+>         vec4 k = vec4(texture2D(mLayMask0, vUV).a, mKind.w > 1.5 ? texture2D(mLayMask1, vUV).a : 0.0,
+597a653
+>         } else if (st.a > 0.5) { a = st.rgb / st.a; stacked = true; }
+604a661
+>     // (crumbled at its edges)
+608a666
+>     // (only where a tyre went: the ground also changes its height when the game draws a far jump
+611a670
+>     // Where the line of sight meets the snow. The surface is what is under it; the snow stands up
+614a674,675
+>     // and by a track it is dirty with what the tyres threw out
+>     // and far things lie on different ones, and where the sun skims them they flickered.
+617a679
+>     // crumbs, and here and there a crystal that catches the light
+618a681
+>     // down in a track less of the sky gets in, and what light does is a little blue
+619a683
+>     // frame to frame (flicker): none there, all of it from 20 degrees up
+620a685
+>     // has this pixel. From the depth picture otherwise: neighbouring pixels of grass, leaves, wire
+623a689
+>     // in a finer shape as the camera comes closer, and nobody dug there)
+627a694
+>     // its own shape: the snow's slope over the ground's
+630a698
+>     // on a steep side it thins out over a good stretch, in soft tongues: a sharp edge would crawl
+631a700,701
+>     // plants, fences, leaves: white on top, thicker toward the tips
+>     // pushed out beside it, in heaps; and clods that landed further off
+641a712,713
+>     // the edge: closer in or further out by a few centimetres, most of all in small bites
+>     // the floor of a tyre's track: snow left between the knobs' prints, less each time it is ridden
+651a724
+>     // the wall: from nearly upright (3 cm) to a slope 17 cm long
+652a726
+>     // to `most` over that: from there the line is followed down until it is below the snow's top.
+653a728
+>     // two cards back to back: only the one the game shows from here (in the shadow map both)
+655a731,733
+>     // what is ridden bare still has some of it ground in
+>     // where a bike lay: pressed unevenly, scraped along the way it slid
+>     // where the sun only skims the surface the ray runs along it, and hits it or misses it from
+656a735
+>     // which way the surface faces, and exactly where it is: from the surface pass, where it ran and
+709a789,790
+>     col = nrm = vec4(0.0);
+>     col = texelFetch(mxbw_stackColor, px, 0);
+714a796
+>     cover *= smoothstep(0.0, 0.42, lies - 0.22 * tongues);
+716a799
+>     deep = snowDepthAt(at, footprint) * lies;
+739a823
+>     float a = 6.2831853 * (vAt.x + vH.y) / 0.14;
+743a828
+>     float a = mxblib_snowSoft(p * 14.0);
+749a835
+>     float amount = smoothstep(0.1, 0.35, facing);
+750a837
+>     float away = length(s.position);
+755a843
+>     float body = smoothstep(0.6, 0.9, mark.a);  // a bike that lay here: rougher still
+756a845,847
+>     float clods = smoothstep(0.60, 0.80, mid.y * 0.45 + small.w * 0.55) * smoothstep(0.09, 0.16, d) * (1.0 - smoothstep(0.16, 0.48, d)) * 0.45;
+>     float close = 1.0 - smoothstep(0.012, 0.045, footprint);
+>     float cover = smoothstep(0.002, mix(0.030, 0.018, fine), deep + crumbs * 0.012 - 0.004);
+757a849,850
+>     float crumbs = mix(0.5, mxblib_snowSoft(w * 23.0), fine);
+>     float crystal = step(0.985, mxblib_snowRand(floor(w * 220.0))) * (1.0 - smoothstep(0.0015, 0.004, pixel));
+759a853
+>     float d = -p.z;
+763a858
+>     float d = exp2(dot(h.rg, vec2(65280.0, 255.0)) / 65535.0 * 15.0 - 1.0);
+767a863,864
+>     float d = length(vec2(vAt.x - clamp(vAt.x, 0.0, vAt.z), vAt.y)) - vAt.w;
+>     float d = mxbi_snowNearest(position);
+772a870
+>     float deep = snowDepth * (0.75 + 0.5 * mxbi_snowNoise(w * 0.55));
+773a872
+>     float dirt = away < 30.0 && footprint < 0.3 ? snowDirtAt(at, footprint) * (1.0 - smoothstep(0.1, 0.3, footprint)) : 0.0;
+777a877,878
+>     float e = clamp(footprint, 0.025, 0.4);
+>     float e = d + rough * mix(1.0, 1.9, body) * smoothstep(0.01, 0.07, d + body * 0.05);
+781a883,885
+>     float facing = max(abs(dot(s.position, s.vertexNormal)) / max(away, 1e-3), 0.04);
+>     float facing = max(dot(v, n), 0.04);
+>     float facing = min(dot(n, lightDirectionView), dot(faceNormalAt(uv), lightDirection));
+782a887,889
+>     float fine = 1.0 - smoothstep(0.010, 0.030, footprint);
+>     float foot = 0.055, lean = 0.03 + 0.14 * smoothstep(0.35, 0.8, big.y * 0.65 + mid.y * 0.35);
+>     float footprint = away * 2.0 / (projectionMatrix[1][1] * resolution.y) / facing;  // ground a pixel covers (m)
+784a892,893
+>     float grain = mxblib_snowSoft(w * 45.0) * 0.6 + mxblib_snowSoft(w * 110.0) * 0.4;
+>     float ground = mix(tyre, lay, body);
+789a899
+>     float heap = exp(-rim * rim) * (0.05 + 0.85 * smoothstep(0.3, 0.8, big.w * 0.5 + mid.w * 0.5)) * mix(0.55, 0.9, body);
+797a908,909
+>     float keep = 1.0, d = mxbi_snowNearest(position), ridden = 0.0;
+>     float knobs = mix(mix(mark.r, 1.0 - mark.r, smoothstep(0.02, 0.035, d + (small.y - 0.5) * 0.01)), 0.5, smoothstep(0.02, 0.06, footprint));
+798a911,913
+>     float lay = 0.04 + 0.42 * mark.b * (0.4 + mid.z) * (0.5 + big.z) + 0.10 * small.z;
+>     float layBump = 0.0;  // how much of the layer with a normal map of its own shows (the track's ruts)
+>     float layBump = mxbw_layBumpAt(mxbw_uv);  // (the ground: ruts and berms are in a layer's normal map)
+802a918
+>     float lies = smoothstep(0.36, 0.72, n.y);  // (it slides off what is steep)
+806a923
+>     float low = 1.0 - clamp(deep / max(snowDepth * 0.7, 1e-3), 0.0, 1.0);
+815a933,935
+>     float most = snowDepth * 1.7 * lies;
+>     float mxb_seenFrom = -dot(mxb_normal, (mxb_model * gl_Vertex).xyz);  // > 0: the camera is where it points
+>     float mxb_sprite = mod(mxb_card.w, 2.0), mxb_twin = mxb_fol2.w > 0.5 && mxb_fol2.w < 1.5 ? mxb_card.w - mxb_sprite : 0.0;
+823a944
+>     float near = 1.0 - smoothstep(0.06, 0.46, d);
+830a952
+>     float pixel = mxblib_snowPixel(s), near = 1.0 - smoothstep(0.004, 0.012, pixel);
+839a962
+>     float reach = min(most / facing, 1.6) * (1.0 - smoothstep(25.0, 40.0, away));
+842a966,968
+>     float ridden = mxbi_snowRidden(position);
+>     float rim = (e - foot - lean - 0.03) / 0.05;
+>     float rough = (big.x - 0.5) * 0.05 + (mid.x - 0.5) * 0.085 + (small.x - 0.5) * 0.045;
+846a973
+>     float scrape = mix(r(k), r(k + 1.0), smoothstep(0.0, 1.0, y - k));
+851a979
+>     float specks = mxbi_snowSoft(w * 31.0).x * 0.6 + mxbi_snowSoft(w * 11.0 + 3.0).y * 0.4;
+857a986
+>     float t = 0.0, deep;
+863a993
+>     float tongues = mix(0.5, mxblib_snowSoft(w * 1.6) * 0.65 + mxblib_snowSoft(w * 5.0) * 0.35, 1.0 - smoothstep(0.06, 0.25, footprint));
+868a999,1000
+>     float tyre = (0.03 + 0.17 * smoothstep(0.42, 0.75, knobs)) * (0.35 + 1.1 * mid.z) * (1.0 - 0.95 * smoothstep(0.35, 0.8, ridden));
+>     float tyre = max(1.0 - smoothstep(0.3, 0.5, d), ridden);
+875a1008
+>     float w = m.w;
+876a1010
+>     float wall = clamp((e - foot) / lean, 0.0, 1.0);
+879a1014,1015
+>     float wide = smoothstep(0.15, 0.6, max(footprint, 0.6 * smoothstep(38.0, 46.0, max(abs(position.x), abs(position.z)))));
+>     float y = vAt.y * 14.0 + 40.0, k = floor(y);
+885a1022
+>     for (int i = 0; i < 4; ++i) {
+901c1038
+<     g = mix(g, mxbw_read(mxbw_layGen0, tc, mxbw_layRep0.xy), m.x);
+---
+>     g = mix(g, mxbw_layGenAt(mxbw_layGen0, tc, mxbw_layRep0.xy, 1.0), m.x);
+903c1040
+<     gl_ClipDistance[0] = range > 0.0 ? (farSide > 0.5 ? (kind.x > 2.5 ? 1.0 : abs(p.z) - range) : range - abs(p.z)) : 1.0;
+---
+>     gl_ClipDistance[0] = range > 0.0 ? (farSide > 0.5 ? (kind.x > 3.5 ? 1.0 : abs(p.z) - range) : range - abs(p.z)) : 1.0;
+904a1042
+>     gl_FragColor = gl_Color * texture2D(tex, gl_TexCoord[0].xy);
+907a1046,1047
+>     gl_FragColor = vec4(clamp(d, 0.0, 0.5), vH.x + 8.0 * clamp(d, 0.0, 0.5), 0.0, 1.0);
+>     gl_FragColor = vec4(cos(a) * 0.5 + 0.5, sin(a) * 0.5 + 0.5, scrape, vAt.w > 0.05 ? 1.0 : 0.5);
+933a1074
+>     gl_FrontColor = gl_Color;
+940a1082
+>     gl_Position = vec4(gl_Vertex.xy, 0.0, 1.0);
+953a1096,1097
+>     if ((mxb_fol.w > 0.0 || mxb_twin > 1.0) && mxb_fol2.w > 0.5 && mxb_seenFrom < 0.0) {
+>     if ((mxbw_bumpRep.z > 0.5 || layBump > 0.0) && len > 1e-20) {
+956a1101,1102
+>     if (abs(d - abs(z)) > 0.02 * abs(z) + 0.03) return false;
+>     if (abs(mxbw_layBumpRep.z - i) < 0.5) g.rg = mxbw_read(mxbw_layBump, tc, mxbw_layBumpRep.xy).rg;
+960a1107,1108
+>     if (amount <= 0.0) return 1.0;
+>     if (amount > 0.5) s.material = MATERIAL_SNOW;
+964a1113
+>     if (any(lessThan(t, vec2(1.0))) || any(greaterThan(t, vec2(n) - 2.0))) return 1.0;
+974a1124
+>     if (cover <= 0.0) return;
+975a1126,1127
+>     if (d > (vAt.w > 0.05 ? 0.06 : 0.13)) discard;
+>     if (d >= 0.5) return 0.0;
+991a1144
+>     if (farN.a > 0.0) {
+993c1146
+<     if (farSide > 0.5) {  // past the range: over the surface pass's colour, and its normal (camera space)
+---
+>     if (farSide > 0.5) {  // past the range: only what the ground's material lacks, and how far it lies (mxbw_farAt)
+997a1151
+>     if (g.w > 0.0 && dot(g.xyz, g.xyz) > 0.25 && abs(g.w - d) < 0.02 * d + 0.03) {
+1000a1155
+>     if (h.b < 0.5) return false;
+1003a1159
+>     if (isHole > 0.5 && all(greaterThan(p, area.xy)) && all(lessThan(p, area.zw)))
+1006a1163
+>     if (keep > 0.0 && tyre > 0.0 && groundMapped(position)) {
+1007a1165
+>     if (kind.x > 2.5 && kind.x < 3.5) { gl_FragData[0] = vec4(0.0); return; }
+1009a1168
+>     if (lies <= 0.0) return;
+1014c1173,1174
+<     if (mKind.x > 0.5 && mBumpRep.z > 0.5) {
+---
+>     if (mKind.x > 0.5 && (mBumpRep.z > 0.5 || layBump > 0.0)) {
+>     if (mKind.x > 0.5 && mLayBumpRep.z > 0.5) {
+1018a1179,1180
+>     if (max(abs(position.x), abs(position.z)) > 47.0) return 1.0;
+>     if (max(abs(position.x), abs(position.z)) > 470.0) return 0.0;
+1020a1183
+>     if (mxb_cardSides > 0.5 && mxb_twin > 1.0 && (mxb_twin < 3.0) != (mxb_seenFrom > 0.0)) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+1026d1188
+<     if (mxb_fol.w > 0.0 && mxb_fol2.w > 0.5 && dot(mxb_normal, mxb_vertex.xyz) > 0.0) {
+1029c1191
+<     if (mxb_fol2.w > 2.5 || (mxb_fol.w > 0.0 && mxb_fol2.w > 0.5 && !(mxb_fol2.w < 1.5 && mxb_card.w < 0.5))) mxb_midOut = mxb_midTC;
+---
+>     if (mxb_fol2.w > 2.5 || (mxb_fol.w > 0.0 && mxb_fol2.w > 0.5 && !(mxb_fol2.w < 1.5 && mxb_sprite < 0.5))) mxb_midOut = mxb_midTC;
+1039a1202
+>     if (mxb_layNF.x > 0.5 && mxb_layInfo.x > 0.5 && mxb_matFlags.z > 0.5) {
+1040a1204
+>     if (mxb_matFlags.x > 1.5) n.y = 1.0 - n.y;
+1058d1221
+<     if (mxbw_bumpRep.z > 0.5 && len > 1e-20) {
+1066c1229
+<     if (mxbw_kind.w > 1.5) g = mix(g, mxbw_read(mxbw_layGen1, tc, mxbw_layRep0.zw), m.y);
+---
+>     if (mxbw_kind.w > 1.5) g = mix(g, mxbw_layGenAt(mxbw_layGen1, tc, mxbw_layRep0.zw, 2.0), m.y);
+1068c1231
+<     if (mxbw_kind.w > 2.5) g = mix(g, mxbw_read(mxbw_layGen2, tc, mxbw_layRep1.xy), m.z);
+---
+>     if (mxbw_kind.w > 2.5) g = mix(g, mxbw_layGenAt(mxbw_layGen2, tc, mxbw_layRep1.xy, 3.0), m.z);
+1070c1233
+<     if (mxbw_kind.w > 3.5) g = mix(g, mxbw_read(mxbw_layGen3, tc, mxbw_layRep1.zw), m.w);
+---
+>     if (mxbw_kind.w > 3.5) g = mix(g, mxbw_layGenAt(mxbw_layGen3, tc, mxbw_layRep1.zw, 4.0), m.w);
+1078a1242,1245
+>     if (mxbw_layBumpRep.z < 0.5) return 0.0;
+>     if (mxbw_layBumpRep.z < 1.5) w = m.x * (1.0 - m.y) * (1.0 - m.z) * (1.0 - m.w);
+>     if (mxbw_layBumpRep.z < 2.5) w = m.y * (1.0 - m.z) * (1.0 - m.w);
+>     if (mxbw_layBumpRep.z < 3.5) w = m.z * (1.0 - m.w);
+1080a1248
+>     if (mxbw_stack < 0.5 || any(lessThan(su, vec2(0.0))) || any(greaterThan(su, vec2(1.0)))) return false;
+1081a1250
+>     if (mxbw_stack > 0.5) {
+1091a1261
+>     if (reach > 0.005) {
+1095a1266,1268
+>     if (s.isPlant || s.isCutout) {
+>     if (snowDepth <= 0.0 || s.isMoving || s.isWater || s.isGlass) return;
+>     if (snowDepth <= 0.0) return 0.0;
+1097a1271,1272
+>     if (t.r > 0.499) return 1.0;
+>     if (textureLod(mxbw_stackHeight, su, 0.0).b > 0.002) return false;
+1104a1280,1281
+>     if (wide < 1.0 && d < 1.0) keep = mxbi_snowTrack(position, d, w, footprint);
+>     if (wide > 0.0) keep = mix(keep, 1.0 - 0.95 * (ridden = mxbi_snowRidden(position)), wide);
+1121a1299
+>     isHole = all(lessThan(abs(gl_Color.rgb - hole), vec3(0.4 / 255.0))) ? 1.0 : 0.0;
+1129a1308
+>     ivec2 sz = textureSize(mxbw_stackHeight, 0);
+1133a1313,1314
+>     lay *= 1.0 - 0.9 * smoothstep(0.6, 0.95, ridden);  // (ridden over since)
+>     lies *= snowOpenAt(s.position);
+1143a1325
+>     mid = mix(mid, vec4(0.5), smoothstep(0.035, 0.11, footprint));
+1199a1382
+>     nrm = texelFetch(mxbw_stackNormal, px, 0);
+1207c1390
+<     p += viewNormalAt(uv) * (0.01 + far * 0.0015);
+---
+>     p += n * (0.01 + far * 0.0015);
+1225a1409
+>     return 1.0 - exp(-2.6 * textureLod(mxbi_snowFar, (position.xz + mxbi_snowInfo.xy) / 1024.0, 0.0).r);
+1233a1418
+>     return away * 2.0 / (projectionMatrix[1][1] * resolution.y) / facing;
+1255a1441
+>     return deep * keep;
+1276a1463
+>     return min(mix(ground, 1.0, wall) + heap + clods, 1.35);
+1282a1470
+>     return mix(mix(mxbi_snowRand(i), mxbi_snowRand(i + vec2(1.0, 0.0)), f.x), mix(mxbi_snowRand(i + vec2(0.0, 1.0)), mxbi_snowRand(i + vec2(1.0, 1.0)), f.x), f.y);
+1283a1472,1473
+>     return mix(mix(mxblib_snowRand(i), mxblib_snowRand(i + vec2(1.0, 0.0)), f.x), mix(mxblib_snowRand(i + vec2(0.0, 1.0)), mxblib_snowRand(i + vec2(1.0, 1.0)), f.x), f.y);
+>     return mix(mix(o.x, o.y, f.x), mix(o.z, o.w, f.x), f.y);
+1300a1491
+>     return smoothstep(0.78, 0.45, specks + 0.25 * (1.0 - near)) * near * (0.25 + 0.75 * mxbi_snowRidden(position));
+1305a1497
+>     return t.g - 8.0 * t.r + mxbi_snowInfo.w - position.y < 0.9 ? t.r : 1.0;
+1308a1501
+>     return textureLod(noisetex, (i + f + 0.5) / vec2(textureSize(noisetex, 0)), 0.0);
+1332a1526
+>     return w;
+1334a1529,1532
+>     s.albedo *= mix(vec3(1.0), vec3(0.70, 0.76, 0.84), low * cover);
+>     s.albedo = mix(s.albedo, under * 1.3 + 0.03, 0.65 * dirt * cover);
+>     s.albedo = mix(s.albedo, vec3(0.62, 0.65, 0.70), 0.10 * lies * (0.4 + crumbs));
+>     s.albedo = mix(s.albedo, white, amount);
+1361a1560
+>     s.normal = normalize(mix(s.normal, shape, cover));
+1367a1567
+>     s.reflectance = mix(s.reflectance, 0.02, amount);
+1369a1570
+>     s.smoothness = mix(s.smoothness, 0.22 + 0.5 * crystal, amount);
+1378a1580
+>     slope += vec2(mxblib_snowSoft(p * 14.0 + vec2(0.3, 0.0)) - a, mxblib_snowSoft(p * 14.0 + vec2(0.0, 0.3)) - a) * 0.35 * close;
+1379a1582,1583
+>     small = mix(small, vec4(0.5), smoothstep(0.012, 0.04, footprint));
+>     snowSurface(s, cover);
+1381a1586
+>     specks = mix(specks, 0.5, smoothstep(0.01, 0.04, footprint));
+1385c1590
+<     t.rg = mxb_genSlope(t.rg, mxb_matScale2.z * d);
+---
+>     t.rg = (mxb_genSlope(t.rg, mxb_matScale2.z * d) - 0.5) * keep + 0.5;
+1417a1623
+>     vAt = gl_MultiTexCoord0;
+1418a1625
+>     vH = gl_Vertex.zw;
+1446a1654
+>     vec2 i = floor(p), f = p - i;
+1447a1656
+>     vec2 layM = texture2D(mLayBump, vUV * mLayBumpRep.xy).xy * 2.0 - 1.0;
+1453a1663
+>     vec2 p = (at + cameraPosition).xz;
+1454a1665
+>     vec2 p = gl_FragCoord.xy;
+1463d1673
+<     vec2 px = 1.0 / vec2(textureSize(mxb_sceneDepth, 0));
+1472a1683
+>     vec2 slope = vec2(snowDepthAt(at + vec3(e, 0.0, 0.0), footprint) - snowDepthAt(at - vec3(e, 0.0, 0.0), footprint),
+1476a1688
+>     vec2 t = textureLod(mxbi_snowNear, (position.xz + mxbi_snowInfo.xy) / 102.4, 0.0).rg;
+1488a1701,1702
+>     vec2 w = (s.position + cameraPosition).xz;
+>     vec2 w = position.xz + cameraPosition.xz;
+1502a1717
+>     vec3 at = s.position + v * t;
+1521d1735
+<     vec3 dx1 = mxb_eyeAt(uv + vec2(px.x, 0.0)) - p, dx2 = p - mxb_eyeAt(uv - vec2(px.x, 0.0));
+1523d1736
+<     vec3 dy1 = mxb_eyeAt(uv + vec2(0.0, px.y)) - p, dy2 = p - mxb_eyeAt(uv - vec2(0.0, px.y));
+1552a1766
+>     vec3 n = s.vertexNormal, under = s.albedo;
+1553a1768
+>     vec3 n = viewNormalAt(uv);
+1561a1777
+>     vec3 p = mxb_eyeAt(uv), n;
+1575a1792
+>     vec3 shape = normalize(n - vec3(slope.x, 0.0, slope.y));
+1588a1806
+>     vec3 v = -s.position / max(away, 1e-3);
+1599a1818
+>     vec3 white = vec3(0.80, 0.83, 0.88) * (1.0 - 0.10 * near * (1.0 - grain));
+1603a1823
+>     vec4 big = mxbi_snowSoft(w * 2.7 + 7.0), mid = mxbi_snowSoft(mat2(0.8, 0.6, -0.6, 0.8) * w * 8.5), small = mxbi_snowSoft(mat2(0.6, -0.8, 0.8, 0.6) * w * 23.0);
+1618a1839
+>     vec4 farN = vec4(0.0);
+1622a1844,1846
+>     vec4 g = mxbw_read(s, tc, k);
+>     vec4 g = texelFetch(mxb_surfaceGeo, ivec2(clamp(uv, 0.0, 0.9999) * vec2(textureSize(mxb_surfaceGeo, 0))), 0);
+>     vec4 h = texelFetch(mxbw_stackHeight, px, 0);
+1627a1852
+>     vec4 mark = textureLod(mxbi_snowMark, (position.xz + mxbi_snowInfo.xy) / 102.4, 0.0);
+1629a1855
+>     vec4 o;
+1660a1887
+>     wall = mix(wall, wall * wall * (3.0 - 2.0 * wall), 0.6);
+1871a2099,2103
+>   "body": "snowDepth",
+>   "body": "snowDepthAt(${1:p})",
+>   "body": "snowDirtAt(${1:p})",
+>   "body": "snowOpenAt(${1:p})",
+>   "body": "snowTrackAt(${1:p})",
+2018a2251,2254
+>   "description": "float snowDepthAt(vec3 position, float footprint)\nfloat: metres of snow at p (a point from the camera, as a world shader's s.position), with drifts, tracks, ruts and roofs",
+>   "description": "float snowDirtAt(vec3 position, float footprint)\nfloat: how much dirt the tyres threw onto the snow beside a track there, 0..1",
+>   "description": "float snowOpenAt(vec3 position)\nfloat: 1 under the open sky .. 0 under a roof",
+>   "description": "float snowTrackAt(vec3 position)\nfloat: how much a tyre pressed it there: 0 untouched .. 1 the middle of a track",
+2024c2260
+<   "description": "float sunShadowAt(vec2 uv)\nfloat: how much of the sun reaches the surface: 1 all, 0 none (in shadow, or facing away). 1 everywhere when there is no sun.",
+---
+>   "description": "float sunShadowAt(vec2 uv)\nfloat: how much of the sun reaches the surface: 1 all, 0 none (in shadow, or facing away). 1 everywhere when there is no sun. With the surface pass on i
+2036c2272
+<   "description": "float: 0..1, the race's wet ground (0.2 to 0.5 when rainy, drawn per session), or the mod's Wet ground setting",
+---
+>   "description": "float: 0..1, the race's wet ground (0.2 to 0.5 when rainy, drawn per session), or the mod's Wet ground setting; 0 in a pack that draws snow on the ground while there is some",
+2043a2280
+>   "description": "float: how deep the snow lies on level ground, in metres (the setting); 0 while there is none",
+2358a2596,2600
+>   "prefix": "snowDepth",
+>   "prefix": "snowDepthAt",
+>   "prefix": "snowDirtAt",
+>   "prefix": "snowOpenAt",
+>   "prefix": "snowTrackAt",
+2804a3047,3051
+>  "snowDepth": {
+>  "snowDepthAt": {
+>  "snowDirtAt": {
+>  "snowOpenAt": {
+>  "snowTrackAt": {
+3023c3270,3271
+<  * (1.0 - smoothstep(%.2f, %.2f, length(viewPos)))
+---
+>  * (1.0 - smoothstep(%.2f, %.2f, length(%s)))
+>  * smoothstep(%.3f, %.3f, %s)
+4331a4580
+>  cut finer
+4431a4681
+>  out of view
+4901a5152
+> #define MXBLIB_SNOW
+4907a5159,5160
+> #define MXB_LAY_NRM 
+> #define MXB_LAY_NRM 2
+4909a5163
+> #define MXB_SURFACE_GEO
+4985a5240
+> #define snowDepth mxbi_snowInfo.z
+5034a5290,5291
+> #if MXB_LAY_NRM > 0
+> #if MXB_LAY_NRM > 1
+5048a5306
+> #ifndef MXBLIB_SNOW
+5051a5310
+> #ifndef MXB_SURFACE_GEO
+5061a5321
+> #version 430
+5107c5367
+< $:(X*,,d.
+---
+> $:(X*,,^.",
+5126c5386
+< %.0f draws/frame in the world pass: %.0f with a game shader read, %.0f with the game's normal map, %.0f with maps made from the colour texture (%.0f terrain blends); tangents: %.0f the game's, %.0f 
+---
+> %.0f draws/frame in the world pass: %.0f with a game shader read, %.0f with the game's normal map, %.0f with maps made from the colour texture (%.0f terrain blends); tangents: %.0f the game's, %.0f 
+5147a5408
+> %s did not link: again with %c of the ground layers' normal maps
+5161a5423
+> %s: %d textures read (a shader may read %d)
+5176d5437
+< &h(|*`,z.T08,
+5177a5439
+> &z(|*`,z.T08,
+5287d5548
+< )@#version 130
+5364c5625
+< .?AV<lambda_49dacdf2e511c96f0bf4600314c48f9c>@@
+---
+> .?AV<lambda_4ecbb20438ac74dea55862aa68b95f31>@@
+5376d5636
+< .?AV<lambda_b76a4d3446f35fd21ef74ce86cd99fd5>@@
+5377a5638
+> .?AV<lambda_d7d4967cb635bb398dd45e745824e2c3>@@
+5388c5649
+< .?AV?$_Func_impl_no_alloc@V<lambda_49dacdf2e511c96f0bf4600314c48f9c>@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEBV23@@std@@
+---
+> .?AV?$_Func_impl_no_alloc@V<lambda_4ecbb20438ac74dea55862aa68b95f31>@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEBV23@@std@@
+5400d5660
+< .?AV?$_Func_impl_no_alloc@V<lambda_b76a4d3446f35fd21ef74ce86cd99fd5>@@X$$V@std@@
+5401a5662
+> .?AV?$_Func_impl_no_alloc@V<lambda_d7d4967cb635bb398dd45e745824e2c3>@@X$$V@std@@
+5528a5790
+> //       They fade out where the sun only skims the surface (they would flicker)
+5530a5793
+> //       call it last in surface(inout Surface s): while it snows (Mod settings: Falls as), the
+5534a5798
+> //       ground, and what faces up on everything that stands still, lies under snow. Tyre tracks
+5542a5807
+> //       of every bike and the ruts they dig go through it, down to what the surface was before.
+5543a5809
+> //       only the look of snow, 0..1 of it: for a shader that decides itself where it lies
+5547c5813
+< //       small shadows the maps are too coarse for, found on the screen: tyres on dirt, grass
+---
+> //       small shadows the maps are too coarse for, found on the screen: tyres on dirt, grass.
+5559a5826
+> //   applySnow(s)
+5598a5866
+> //   snowSurface(s, amount)
+5650a5919
+> // (footprint: what a pixel covers, m. Lumps smaller than that would only flicker: they fade out)
+5651a5921
+> // (layer i, 1..4: its own normal map in place of the one from its colour, where it has one)
+5676a5947
+> // ---- include "mxb/snow.glsl" ----
+5687c5958
+< // 0..1, the race's wet ground (0.2 to 0.5 when rainy, drawn per session), or the mod's Wet ground setting
+---
+> // 0..1, the race's wet ground (0.2 to 0.5 when rainy, drawn per session), or the mod's Wet ground setting; 0 in a pack that draws snow on the ground while there is some
+5690a5962,5963
+> // 1 under the open sky .. 0 under a roof
+> // 1 under the open sky .. 0 under a roof, where no snow lies
+5702a5976
+> // It costs nothing while there is no snow (snowDepth is 0). How deep the snow is: Mod settings.
+5706a5981
+> // Past the stack's range it holds only the layers the ground's own material lacks (there are more
+5720a5996
+> // What is left of the snow d metres from the middle of a track, as a part of its depth. A track is
+5751a6028
+> // as the camera moves: everything here fades out before it gets there.
+5777a6055
+> // eye depth z; false where there are none, or they lie on ground elsewhere along the line of sight.
+5786a6065
+> // footprint: how much ground the pixel covers (m); single tracks thinner than that are averaged
+5787a6067
+> // four soft random values, from the noise texture: one read (p: a new value each 1)
+5798a6079,6080
+> // ground, past its range)
+> // has slumped in, what the tyre pushed out lies beside it in heaps, and clods are thrown further.
+5803a6086
+> // how deep the snow lies on level ground, in metres (the setting); 0 while there is none
+5810a6094,6095
+> // how much a tyre has pressed the snow at position: 0 untouched .. 1 the middle of a track
+> // how much a tyre pressed it there: 0 untouched .. 1 the middle of a track
+5811a6097,6098
+> // how much dirt lies on the snow beside a track: thrown out by the tyres, more the more it is ridden
+> // how much dirt the tyres threw onto the snow beside a track there, 0..1
+5812a6100,6101
+> // how much of the ground about position is ridden bare, for where a single track is too thin to see
+> // how much of the layer with a normal map of its own shows at tc
+5814c6103
+< // how much of the sun reaches the surface: 1 all, 0 none (in shadow, or facing away). 1 everywhere when there is no sun.
+---
+> // how much of the sun reaches the surface: 1 all, 0 none (in shadow, or facing away). 1 everywhere when there is no sun. With the surface pass on it goes by each surface's own slope; without it, by
+5815a6105
+> // how much of the surface a pixel covers (m). Detail smaller than that can't be drawn, only flicker
+5818a6109
+> // how open the sky is over position, 0..1: none falls under a roof
+5826a6118
+> // it): drifts, less in tyre tracks with what they push up beside them, none in fresh ruts.
+5837a6130
+> // metres from position to the middle of the nearest tyre track, 1 when it is over 0.5 (a wheel over it in the air doesn't count)
+5838a6132,6133
+> // metres of snow at p (a point from the camera, as a world shader's s.position), with drifts, tracks, ruts and roofs
+> // metres of snow on level ground at position (a point from the camera, as viewMatrixInverse gives
+5854a6150
+> // mxb/snow.glsl: snow on the ground with real depth, for world shaders.
+5863a6160
+> // never cut clean: its edge wanders and breaks off in lumps, one wall stands steep where the next
+5919a6217
+> // than four): their colour and normal (premultiplied) at the screen position su, for ground at
+5983c6281
+< // the stack there, divided by how much it covers; false where it has nothing (off the screen, not ground)
+---
+> // the stack there, divided by how much it covers; false where it has nothing (off the screen, not
+6535c6833
+< 6P80: 8e
+---
+> 6R80: 8m
+6624c6922
+< ; 0 = flat, 1 = as made, up to 3 (F6 > Mod settings > General > World)
+---
+> ; 0 = flat, 1 = as made, 2 = the default, up to 3 (F6 > Mod settings > General > World)
+6690a6989
+> ; fall: what falls: biome = as the biome has it; rain or snow = that, in any biome
+6698a6998
+> ; ground_snow: metres of snow on the ground while snow is what falls (0 none .. 0.3), in native
+6720a7021
+> ; packs that draw it (the example does). Tyres and ruts press through it.
+6759a7061
+> ; the settings window's look: snca (rounded, greys) or brutalist (square, orange); also THEME in
+6763a7066
+> ; the window's top bar
+6797a7101
+> =MXB_SNOW_RIDE
+6799c7103
+< >#version 430
+---
+> >#version 130
+6897d7200
+< A]A\_^[]
+6963d7265
+< B(L.N P.R T
+7040a7343
+> By biome
+7185a7489
+> Changed options are slanted
+7240a7545
+> D(N.P&R(T V
+7371a7677,7679
+> Falls as: By biome
+> Falls as: Rain
+> Falls as: Snow
+7420c7728
+< How bumpy the ground looks: how strongly its dirt, ruts and stones catch the light, and how deep packs with parallax show them. 0 is flat, 1 is as made. The track's shape stays as it is.
+---
+> How bumpy the ground looks: how strongly its dirt, ruts and stones catch the light, and how deep packs with parallax show them. 0 is flat, 1 is as made, 2 is the default. The track's shape stays as 
+7424c7732
+< How hard it rains: the pack's overcast sky, rain fog and rain effects. Snow in a cold biome.
+---
+> How hard it rains: the pack's overcast sky, rain fog and rain effects. Falls as snow with "Falls as" below.
+7528c7836,7837
+< MXB Shaders 0.1.6 starting. game: %s (%s)
+---
+> MXB Brutalist
+> MXB Shaders 0.1.9 starting. game: %s (%s)
+7542a7852
+> MXB_FLICKER_FRAME
+7549a7860
+> MXB_NO_LAYER_BUMPS
+7566a7878,7879
+> MXB_TREE_ACNE
+> MXB_TREE_NOHEIGHT
+7579a7893
+> Metres of snow on the ground, while snow is what falls (also with Rain at 0: a clear day after snow). Every bike's tyres press tracks into it and ruts break through. For MXB packs that draw it, as t
+7623a7938
+> MxE;A }BK
+7773a8089
+> Rain or snow, on any track and with any pack. By biome: a cold biome has snow, a dry one nothing. The Rain slider says how much falls.
+7871a8188
+> Snow depth
+7914a8232
+> The look of this window: 
+8162c8480
+< ` `"Z$`&`(`*^,".V02220
+---
+> ` Z"`$`&`(`*`,d.(0V22422
+8374a8693
+> bool mxbw_farAt(vec2 su, float z, out vec4 col, out vec4 nrm) {
+8395a8715
+> buffer %u count %d texture %u%s%s plant %d cards %d cut %d block %d fol %.3f %.3f %.3f %.3f %.3f %.0f at %.1f %.1f %.1f r %.1f
+8443a8764
+> clock stopped
+8593a8915
+> dot(viewNormal, lightDirView)
+8595a8918
+> draws %d, new %d, gone %d
+8651a8975,8976
+> flicker check: recording
+> flicker_check
+8746a9072,9077
+> float mxbi_snowNearest(vec3 position) {
+> float mxbi_snowNoise(vec2 p) {
+> float mxbi_snowOpen(vec3 position) {
+> float mxbi_snowRand(vec2 p) {
+> float mxbi_snowRidden(vec3 position) {
+> float mxbi_snowTrack(vec3 position, float d, vec2 w, float footprint) {
+8750a9082,9084
+> float mxblib_snowPixel(Surface s) {
+> float mxblib_snowRand(vec2 p) {
+> float mxblib_snowSoft(vec2 p) {
+8752a9087
+> float mxbw_layBumpAt(vec2 tc) {
+8759a9095
+> float r(float n) { return fract(sin(n * 12.9898) * 43758.547); }
+8787a9124,9134
+> float snowDepth;
+> float snowDepthAt(vec3 position) { return snowDepthAt(position, 0.0) * mxbi_snowOpen(position); }
+> float snowDepthAt(vec3 position, float footprint) {
+> float snowDepthAt(vec3 position, float footprint);
+> float snowDirtAt(vec3 position) { return snowDirtAt(position, 0.0); }
+> float snowDirtAt(vec3 position, float footprint) {
+> float snowDirtAt(vec3 position, float footprint);
+> float snowOpenAt(vec3 position) { return mxbi_snowOpen(position); }
+> float snowOpenAt(vec3 position);
+> float snowTrackAt(vec3 position) { return 1.0 - smoothstep(0.06, 0.13, mxbi_snowNearest(position)); }
+> float snowTrackAt(vec3 position);
+8835a9183,9184
+> frame %d/%d '%s' clock %.4f sun %.7f %.7f %.7f camera %.5f %.5f %.5f
+> frame counter stopped
+8858c9207,9208
+< game shadow texture fb=%u left out on frame %lld: its parts would land %.1f m from the camera (found by %d, %d pairs)
+---
+> game shadow texture fb=%u left out on frame %lld: its parts would land %.1f m from the camera
+> game shadow texture fb=%u on frame %lld: another rider's bike by the camera, cast from the picture (%d pairs, %.1f m, turned %.5f)
+8955c9305
+< ground_bumps=1
+---
+> ground_bumps=2
+8960a9311,9312
+> ground_snow
+> ground_snow=0.12
+8980c9332
+< hidden parts' shadows: %.1f of the game's shadow draws/frame into the pack's shadow map (sun camera not found %d times, placed from the rider's texture or an earlier frame %d times); the picture's o
+---
+> hidden parts' shadows: %.1f of the game's shadow draws/frame into the pack's shadow map (sun camera not found %d times, placed from the rider's texture or an earlier frame %d times, another rider's 
+9123a9476
+> large triangles not cut
+9147a9501
+> lib/mxb/snow.glsl
+9177a9532
+> map %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.5f %.5f %.5f
+9274a9630
+> mxb_cardSides
+9318a9675
+> mxb_layKeep
+9319a9677,9681
+> mxb_layNF
+> mxb_layNL0
+> mxb_layNL1
+> mxb_layNS
+> mxb_layNrm
+9403a9766,9768
+> mxbi_snowFar
+> mxbi_snowMark
+> mxbi_snowNear
+9430a9796,9797
+> mxbw_layBump
+> mxbw_layBumpRep
+9468a9836
+> native MXB pack %s: it draws snow on the ground%s
+9524a9893
+> no out-of-view shadows
+9544a9914
+> normal again
+9574a9945
+> nothing casts
+9714a10086
+> picture %d
+9722c10094
+< plant cards (texture %u, %.2f ms): %d cards, %.1f vertices each, centres u %.3f..%.3f v %.3f..%.3f; facing: %.0f%% upright, horizontal directions aligned %.2f (0 = all ways, 1 = one way)%s; the game
+---
+> plant cards (texture %u, %.2f ms): %d cards, %.1f vertices each, centres u %.3f..%.3f v %.3f..%.3f; facing: %.0f%% upright, horizontal directions aligned %.2f (0 = all ways, 1 = one way)%s; the game
+9731a10104
+> plants: buffer %u count %d texture %u cards %d paired %d, %s, %.1f x %.1f x %.1f m, height %.1f of %.1f, v %.2f..%.2f corr %.2f, %s, middle %.1f %.1f %.1f
+9878c10251
+< run: only the zips' SHA-1 checksums are sent (no names, no files). A newer version shows orange; a click opens it in the Download tab.
+---
+> run: only the zips' SHA-1 checksums are sent (no names, no files). A newer version's number stands out; a click opens it in the Download tab.
+9919a10293
+> screenspace_contact_shadow(m, view_position, position[0], sp.light_vector_view, noise.x)
+9930a10305
+> settings window: its shader failed, the text on white is black
+9950a10326
+> shadow map kept
+9983a10360
+> size %d %d pictures %d
+10009d10385
+< smoothstep(%.3f, %.3f, dot(viewNormal, lightDirView))
+10020a10397,10399
+> snow on the ground: %.2f m deep, tyre tracks from every bike
+> snow on the ground: its maps could not be made, off
+> snow.vsh
+10021a10401,10403
+> snowfar.fsh
+> snowmark.fsh
+> snownear.fsh
+10161d10542
+< t@D8=w *
+10295a10677
+> trees cast nothing
+10307,10308c10689,10691
+< u:;{ }5H
+< u>;{ }9H
+---
+> u5;{ }0H
+> u5D8=_20
+> u=;{ }8H
+10332c10715
+< uniform float farSide; // 1: past the range, colour and normal only; 2: a print, its colour only
+---
+> uniform float farSide; // 1: past the range, colour, normal and distance; 2: a print, its colour only
+10339a10723
+> uniform float mxb_cardSides;  // world pass: 1
+10408a10793
+> uniform sampler2D blurred;
+10416c10801
+< uniform sampler2D mAlbedo, mBase, mMask, mBump, mLay0, mLayMask0, mLay1, mLayMask1, mLay2, mLayMask2, mLay3, mLayMask3;
+---
+> uniform sampler2D mAlbedo, mBase, mMask, mBump, mLay0, mLayMask0, mLay1, mLayMask1, mLay2, mLayMask2, mLay3, mLayMask3, mLayBump;
+10427a10813,10814
+> uniform sampler2D mxb_layNrm0;
+> uniform sampler2D mxb_layNrm1;
+10445a10833,10835
+> uniform sampler2D mxbi_snowFar;   // 1024 m across: r how much of the ground tyres have gone over
+> uniform sampler2D mxbi_snowMark;  // the same place: rg a tyre's knobs along it, b scrapes, a 0.5 a tyre, 1 a bike lying down
+> uniform sampler2D mxbi_snowNear;  // 102 m across: r how far from the nearest wheel's middle (m, 0.5 at most), g its height + 8 x that
+10449a10840
+> uniform sampler2D mxbw_layBump; // a layer's own normal map: the track's ruts, on many one map over all of it
+10479a10871
+> uniform vec2 size;   // of blurred, in screen pixels
+10487a10880
+> uniform vec3 hole;
+10499a10893
+> uniform vec4 area;   // where it holds this frame's picture
+10502c10896
+< uniform vec4 kind;     // x: 0 the ground, 1 more of its layers only, 2 a decal on it, 4 a print (its colour only);
+---
+> uniform vec4 kind;     // x: 0 the ground, 1 more of its layers only, 2 a decal on it, 3 only its depth, 4 a print (its colour only);
+10507a10902
+> uniform vec4 mLayBumpRep;  // a layer's own normal map (mLayBump): xy its tiling, z: which layer's (1..4; 0: none)
+10528a10924,10927
+> uniform vec4 mxb_layKeep;             // per layer, 0: its normal map in place of the bumps from its colour
+> uniform vec4 mxb_layNF;               // x: how many of them, y: 1 = in the game's own tangents
+> uniform vec4 mxb_layNL0, mxb_layNL1;  // which layer each belongs to (1 there)
+> uniform vec4 mxb_layNS;               // their texture coordinates per the pack's
+10539a10939
+> uniform vec4 mxbi_snowInfo;       // xy: the camera in the maps' terms (m), z: how deep the snow is (0: none), w: from the camera's height to the tracks'
+10541a10942
+> uniform vec4 mxbw_layBumpRep;   // xy: its tiling, z: which layer's (1..4; 0: none has one)
+10546a10948
+> uniform vec4 panel;  // the window's background colour
+10569a10972
+> varying float isHole;
+10574a10978,10979
+> varying vec2 vH;
+> varying vec2 vH;     // its height, and how far the wheel had rolled at its start (m)
+10579a10985,10986
+> varying vec4 vAt;
+> varying vec4 vAt;    // along and across the piece (m), its length, how much wider than a tyre
+10757c11164
+< vec4 mxb_layRead(sampler2D s, vec2 uv, vec2 dx, vec2 dy, vec2 k, float d) {
+---
+> vec4 mxb_layRead(sampler2D s, vec2 uv, vec2 dx, vec2 dy, vec2 k, float d, float keep) {
+10782a11190
+> vec4 mxbi_snowSoft(vec2 p) {
+10786a11195
+> vec4 mxbw_layGenAt(sampler2D s, vec2 tc, vec2 k, float i) {
+10826a11236
+> view %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f
+10833a11244
+> void applySnow(inout Surface s) {
+10835a11247
+> void main() { gl_FragColor = vec4(0.07 + vAt.w, 0.0, 0.0, 1.0); }
+10857a11270
+> void snowSurface(inout Surface s, float amount) {
+== text of opengl32.dll (strings -el)
+16a17
+> GP Bikes
+40a42,43
+> \frames.bin
+> \frames.txt
+53a57
+> c\flicker_check
+59a64,65
+> gpbikes.exe
+> gpbikes.ini
+66c72
+< mxb-shaders/0.1.6 (MX Bikes shader loader)
+---
+> mxb-shaders/0.1.9 (MX Bikes shader loader)
+(exit 0)

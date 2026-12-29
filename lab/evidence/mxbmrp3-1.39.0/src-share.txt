@@ -1,0 +1,48 @@
+$ cd "$SRC" && sed -n 14,31p mxbmrp3/core/settings_share.cpp; grep -nE 'DeleteFileA|CreateDirectoryA|imported' mxbmrp3/core/settings_share.cpp | head -40; grep -nE 'OpenClipboard|EmptyClipboard|[GS]etClipboardData' mxbmrp3/core/share_clipboard.cpp; grep -rn 'WinHttp' mxbmrp3/core/settings_share.cpp mxbmrp3/core/share_clipboard.cpp mxbmrp3/core/share_text.h mxbmrp3/hud/settings/settings_tab_share.cpp || echo 'no web request in the share code'
+// WHY AN ALLOW-LIST. A share comes from a stranger. A whole settings file can
+// open the web server to the network or switch the recorder on (security
+// review, 2 Nov), and a tune must not change the player's own choices: which
+// controller, whether rumble or the spotter is on at all, the voice, its
+// volume and language, hotkeys, accounts. So only the keys listed here travel,
+// and each value is checked or clamped to the slider that edits it before it
+// is applied (share_test.cpp walks the tabs' sliders against these ranges).
+//
+// THE PLAYER'S OWN IS KEPT, per part, exactly as the layout's is: before a pick
+// replaces a tune the player made, it is written to mxbmrp3_my_<part>.ini and
+// the dropdown offers it back as "My ...".
+//
+// IMPORTED PRESETS are ordinary packs: Import writes <part folder>\<id>\<stem>.ini
+// in the player's Documents tree (so it survives updates) and its copy under
+// plugins\mxbmrp3_data (so it lists now), with [pack] imported=1. Remove deletes
+// only a pack carrying that marker: it is how the plugin knows it wrote the file
+// (never delete player files).
+//
+28:// plugins\mxbmrp3_data (so it lists now), with [pack] imported=1. Remove deletes
+313:        CreateDirectoryA(dir.substr(0, at).c_str(), nullptr);
+315:    CreateDirectoryA(dir.c_str(), nullptr);
+320:// A pack file's [pack] imported=1: what Share > Import writes, and nothing else.
+324:    bool imported = false;
+327:            if (section == PackIni::kSection && key == "imported" && value == "1") imported = true;
+329:    return imported;
+343:// A pack's [pack] name= and imported=.
+344:void readPackHeader(const std::string& text, std::string& name, bool& imported) {
+351:            else if (key == "imported") imported = (value == "1");
+396:        readPackHeader(text, info.name, info.imported);
+626:// Removing an imported preset
+630:    bool imported = false;
+632:        if (p.id == id) imported = p.imported;
+634:    if (!imported) return false;   // a shipped pack or one the player made: never deleted here
+650:        DeleteFileA((dir + file).c_str());
+732:    CreateDirectoryA(dir.c_str(), nullptr);
+734:    CreateDirectoryA(dir.c_str(), nullptr);
+846:        file << "[" << PackIni::kSection << "]\nname=" << in.name << "\nimported=1\n\n";
+862:        // A FREE id: the same name imported again replaces its own earlier
+875:            if ((!clash && !userFolder) || (clash && clash->imported)) id = candidate;
+897:    DEBUG_INFO_F("Share: imported parts 0x%x from '%s'%s", done, in.name.c_str(), in.newer ? " (newer plugin)" : "");
+34:    if (!OpenClipboard(nullptr)) return false;
+36:    if (HANDLE data = GetClipboardData(CF_UNICODETEXT)) {
+88:    if (!OpenClipboard(nullptr)) {
+92:    EmptyClipboard();
+93:    const bool ok = SetClipboardData(CF_UNICODETEXT, mem) != nullptr;
+no web request in the share code
+(exit 0)

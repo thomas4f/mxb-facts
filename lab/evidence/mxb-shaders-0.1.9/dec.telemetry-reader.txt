@@ -1,0 +1,53 @@
+$ for f in FUN_1801ed460; do awk -v n="$f" '/^\/\/ ==== /{p=($3==n)} p' $W/dll.c; done
+// ==== FUN_1801ed460 @ 1801ed460
+
+void FUN_1801ed460(longlong param_1)
+
+{
+  int iVar1;
+  int *lpBaseAddress;
+  DWORD DVar2;
+  HANDLE hFileMappingObject;
+  LPVOID pvVar3;
+  undefined1 auStackY_88 [32];
+  CHAR local_58 [64];
+  ulonglong local_18;
+  
+  local_18 = DAT_1803de118 ^ (ulonglong)auStackY_88;
+  if ((*(longlong *)(param_1 + 0x60f0) != 0) ||
+     (iVar1 = *(int *)(param_1 + 0x60f8), *(int *)(param_1 + 0x60f8) = iVar1 + -1, 0 < iVar1))
+  goto LAB_1801ed547;
+  *(undefined4 *)(param_1 + 0x60f8) = 0xf0;
+  DVar2 = GetCurrentProcessId();
+  FUN_180022d30(local_58,0x40,"Local\\mxbshaders_bike_%lu",DVar2);
+  hFileMappingObject = *(HANDLE *)(param_1 + 0x60e8);
+  if (hFileMappingObject == (HANDLE)0x0) {
+    hFileMappingObject = OpenFileMappingA(4,0,local_58);
+    *(HANDLE *)(param_1 + 0x60e8) = hFileMappingObject;
+    if (hFileMappingObject != (HANDLE)0x0) goto LAB_1801ed4f6;
+  }
+  else {
+LAB_1801ed4f6:
+    pvVar3 = MapViewOfFile(hFileMappingObject,4,0,0,0xbc8);
+    *(LPVOID *)(param_1 + 0x60f0) = pvVar3;
+  }
+  lpBaseAddress = *(int **)(param_1 + 0x60f0);
+  if (lpBaseAddress != (int *)0x0) {
+    if (*lpBaseAddress == 5) {
+      if (lpBaseAddress != (int *)0x0) {
+        FUN_18014be70("bike data: the game\'s plugin (mxbshaders.dlo) is connected");
+      }
+    }
+    else {
+      UnmapViewOfFile(lpBaseAddress);
+      *(undefined8 *)(param_1 + 0x60f0) = 0;
+      *(undefined4 *)(param_1 + 0x60f8) = 0x40000000;
+    }
+  }
+LAB_1801ed547:
+  FUN_1802bff50(local_18 ^ (ulonglong)auStackY_88);
+  return;
+}
+
+
+(exit 0)

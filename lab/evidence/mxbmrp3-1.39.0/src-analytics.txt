@@ -1,0 +1,132 @@
+$ cd "$SRC" && grep -nE 'm_enabled\(true\)' mxbmrp3/core/analytics_manager.cpp; grep -nE 'optOutWithoutSetup|setEnabled\(false\)' mxbmrp3/core/settings_manager.cpp; grep -nE 'Property Id="ANALYTICS"|PrefOptOut|OptOut" Directory|Property="ANALYTICS"' packaging/msi/mxbmrp3.wxs packaging/msi/game.wxi packaging/msi/ui.wxs | cut -c1-260; grep -nE 'define GAME_HAS_ANALYTICS' -B2 mxbmrp3/game/game_config.h; grep -nE 'sys\["|props\["|hit\["' mxbmrp3/core/analytics_manager.cpp | head -70; grep -nE 'generateUuidV4|BCryptGenRandom' mxbmrp3/core/analytics_manager_identity.cpp mxbmrp3/core/analytics_identity.h | head -4; grep -nE 'aptabase.com|goatcounter.com|ANALYTICS_CONFIG_HOST|GOATCOUNTER_CODE =' mxbmrp3/core/analytics_endpoint.h mxbmrp3/core/analytics_manager.cpp mxbmrp3/core/plugin_constants.h; grep -n 'return' mxbmrp3/core/analytics_remote_config.h; cat analytics_config.json; grep -n 'analytics_disabled' mxbmrp3/hud/settings/settings_tab_general.cpp; echo '--- the crash summary: memory, what the game was doing, the other plugins loaded'; grep -nE '"(mem_[a-z_]+_mb|ctx_[a-z_]+|addons)"' mxbmrp3/core/analytics_manager.cpp; grep -nE 'ctx_|addons|endsWithDlo\(path|K32EnumProcessModules' mxbmrp3/core/crash_context.h mxbmrp3/core/crash_context.cpp; grep -nE '_HASOPTOUT|_KEEPOPTOUT OR' packaging/msi/game.wxi
+233:    : m_enabled(true)   // opt-out: on by default
+618:            if (InstallPrefs::optOutWithoutSetup(f.is_open(), freshInstall)) {
+619:                AnalyticsManager::getInstance().setEnabled(false);
+649:    AnalyticsManager::getInstance().setEnabled(false);
+packaging/msi/mxbmrp3.wxs:59:    <Property Id="ANALYTICS" Value="1" Secure="yes" />
+packaging/msi/game.wxi:222:    <Component Id="$(var.G)OptOut" Directory="$(var.G)PLUGINS" Bitness="always64"
+packaging/msi/game.wxi:225:      <IniFile Id="$(var.G)PrefOptOut" Action="addLine" Directory="$(var.G)PLUGINS" Name="mxbmrp3_install.ini" Section="Install" Key="analyticsOptOut" Value="1" />
+packaging/msi/ui.wxs:106:        <Control Id="Check" Type="CheckBox" X="20" Y="158" Width="330" Height="14" Property="ANALYTICS" CheckBoxValue="1" Text="!(loc.MXB_PRIV_CHECK)" />
+266-// Aptabase). Game-agnostic; enabled for the shipping targets. WRS is stubbed.
+267-#if (defined(GAME_MXBIKES) || defined(GAME_GPBIKES) || defined(GAME_KRP)) && !defined(MXBMRP3_TEST_BUILD)
+268:    #define GAME_HAS_ANALYTICS 1
+269-#else
+270:    #define GAME_HAS_ANALYTICS 0
+274:    hit["path"] = std::string("/launch/") + GAME_SHORT_NAME + "/" + PluginConstants::PLUGIN_VERSION;
+275:    hit["title"] = std::string("Launch (") + GAME_NAME + " " + PluginConstants::PLUGIN_VERSION + ")";
+283:        hit["session"] = m_installId;
+297:    sys["locale"] = SystemInfo::userLocale();
+298:    sys["osName"] = osName();
+299:    if (!m_osVersion.empty()) sys["osVersion"] = m_osVersion;  // shim-proof, incl. Wine
+301:    sys["isDebug"] = true;
+303:    sys["isDebug"] = s_testCaptureMode;   // capture mode → debug bucket (belt-and-suspenders)
+305:    sys["isDebug"] = false;
+307:    sys["appVersion"] = PluginConstants::PLUGIN_VERSION;  // version distribution
+308:    sys["sdkVersion"] = ANALYTICS_SDK_VERSION;
+311:    props["install_id"] = m_installId;
+312:    props["game"] = GAME_NAME;  // dimension for per-game charts (MXB/GPB/KRP)
+316:    props["version_status"] = m_versionStatus;
+317:    props["prev_version"] = m_prevVersion;
+319:    props["update_channel"] = UpdateChecker::getInstance().isPrereleaseChannel() ? "prerelease" : "stable";
+323:    props["launch_count"] = static_cast<long long>(m_launchCount);
+329:        props["identity_repair"] = m_identityRepair == IdentityRepair::RECOVERED ? 1 : 2;
+334:        props["install_age_days"] = static_cast<long long>(ageSec / 86400ULL);
+339:    props["steam_runtime"] = SteamFriendsManager::isSteamRuntimeAvailable() ? 1 : 0;
+366:        props["hud_stream_chat"] = shown ? 1 : 0;
+369:    props["hud_count"] = hudCount;
+370:    props["widget_count"] = widgetCount;
+371:    props["deck_count"] = deckCount;
+375:    props["feat_discord"] = DiscordManager::getInstance().isEnabled() ? 1 : 0;
+378:    props["feat_steam"] = SteamFriendsManager::getInstance().isEnabled() ? 1 : 0;
+384:    props["feat_overlay"] = HttpServer::getInstance().isEnabled() ? 1 : 0;
+386:    props["feat_rumble"] = XInputReader::getInstance().getRumbleConfig().enabled ? 1 : 0;
+387:    props["feat_helmet"] = HudManager::getInstance().getHelmetOverlayHud().isVisible() ? 1 : 0;
+389:    props["feat_director"] = DirectorManager::getInstance().isEnabled() ? 1 : 0;
+392:    props["feat_twitch"] = (TwitchChatManager::getInstance().isEnabled() &&
+395:    props["feat_youtube"] = (YouTubeChatManager::getInstance().isEnabled() &&
+398:    props["feat_autoswitch"] = ProfileManager::getInstance().isAutoSwitchEnabled() ? 1 : 0;
+399:    props["feat_updates"] = UpdateChecker::getInstance().isEnabled() ? 1 : 0;
+408:    props["feat_achievements"] = AchievementManager::getInstance().isToastsEnabled() ? 1 : 0;
+421:        props["ach_pct"] = static_cast<long long>(tiers > 0 ? (ach.earnedUnits() * 100) / tiers : 0);
+422:        props["ach_unlocked"] = static_cast<long long>(ach.earnedAchievements());
+423:        props["ach_bonus"] = static_cast<long long>(ach.bonusAchievements());
+433:    props["feat_companion"] = (UiConfig::getInstance().getDisplayTarget() != DisplayTarget::IN_GAME) ? 1 : 0;
+435:    props["feat_thread"] = UiConfig::getInstance().getPluginThread() ? 1 : 0;
+440:    props["feat_hwaccel"] = CompanionWindow::getInstance().getHwAccel() ? 1 : 0;
+444:    props["feat_glingame"] = UiConfig::getInstance().getGlInGame() ? 1 : 0;
+447:    props["feat_devmode"] = SettingsManager::getInstance().isDeveloperMode() ? 1 : 0;
+461:        props["panel_theme"] = AnalyticsTheme::label(themeName, installed);
+477:        props["spotter"] =
+485:    props["language"] = AnalyticsLanguage::label(I18n::activeFolder());
+486:    props["language_system"] = (I18n::languageFolder() == I18n::kSystemLanguage) ? 1 : 0;
+505:    sys["osName"] = osName();
+506:    if (!m_osVersion.empty()) sys["osVersion"] = m_osVersion;
+508:    sys["isDebug"] = true;
+510:    sys["isDebug"] = false;
+512:    sys["appVersion"] = PluginConstants::PLUGIN_VERSION;
+513:    sys["sdkVersion"] = ANALYTICS_SDK_VERSION;
+538:    sys["osName"] = osName();
+539:    if (!m_osVersion.empty()) sys["osVersion"] = m_osVersion;
+541:    sys["isDebug"] = true;
+543:    sys["isDebug"] = false;
+545:    sys["appVersion"] = PluginConstants::PLUGIN_VERSION;   // reporting-launch version
+546:    sys["sdkVersion"] = ANALYTICS_SDK_VERSION;
+719:            if (!ctxView.empty()) props["ctx_view"] = ctxView;
+720:            if (!ctxTrack.empty()) props["ctx_track"] = ctxTrack;
+721:            if (!addons.empty()) props["addons"] = addons;
+mxbmrp3/core/analytics_manager_identity.cpp:100:        m_installId = generateUuidV4();   // may be "" on RNG failure; caller handles it
+mxbmrp3/core/analytics_manager_identity.cpp:123:        id = generateUuidV4();  // first run, or well-formed file missing the key
+mxbmrp3/core/analytics_endpoint.h:18:    if (key.find("-EU-") != std::string::npos) return L"eu.aptabase.com";
+mxbmrp3/core/analytics_endpoint.h:19:    if (key.find("-US-") != std::string::npos) return L"us.aptabase.com";
+mxbmrp3/core/analytics_manager.cpp:881:        m_gcHost += L".goatcounter.com";
+mxbmrp3/core/plugin_constants.h:58:    // cap is reached. The code is the goatcounter.com site subdomain
+mxbmrp3/core/plugin_constants.h:59:    // (mxbmrp3 -> mxbmrp3.goatcounter.com). Unlike the token this is PUBLIC — it
+mxbmrp3/core/plugin_constants.h:66:    constexpr const char* GOATCOUNTER_CODE = MXBMRP3_STRINGIFY(MXBMRP3_GOATCOUNTER_CODE);
+mxbmrp3/core/plugin_constants.h:68:    constexpr const char* GOATCOUNTER_CODE = "mxbmrp3";  // name-literal: GoatCounter site code, external id
+mxbmrp3/core/plugin_constants.h:94:    constexpr const char* ANALYTICS_CONFIG_HOST = "raw.githubusercontent.com";
+33:// Parse the remote config body and return the full-event sample fraction in [0,1].
+38:        if (!j.is_object()) return 1.0;
+40:        if (it == j.end() || !it->is_number()) return 1.0;
+42:        if (!(v == v)) return 1.0;   // NaN -> full
+43:        if (v < 0.0) return 0.0;     // clamp
+44:        if (v > 1.0) return 1.0;     // clamp (also catches +Inf)
+45:        return v;
+47:        return 1.0;   // malformed JSON -> full
+56:    if (sample >= 1.0) return true;
+57:    if (sample <= 0.0) return false;
+58:    return roll01 < sample;
+{ "aptabase_full_sample": 1.0 }
+433:            if (!on && analytics.isEnabled()) analytics.trackEvent("analytics_disabled");
+--- the crash summary: memory, what the game was doing, the other plugins loaded
+672:            for (const char* key : {"mem_game_mb", "mem_game_peak_mb", "mem_plugin_mb", "mem_pc_commit_mb",
+673:                                    "mem_pc_commit_limit_mb", "mem_pc_ram_free_mb"}) {
+682:            for (const char* key : {"ctx_event", "ctx_server_type", "ctx_event_type", "ctx_session",
+683:                                    "ctx_session_state", "ctx_riders", "ctx_change_s"}) {
+693:            ctxView = cleanText("ctx_view", false);
+694:            ctxTrack = cleanText("ctx_track", false);
+695:            addons = cleanText("addons", true);
+719:            if (!ctxView.empty()) props["ctx_view"] = ctxView;
+720:            if (!ctxTrack.empty()) props["ctx_track"] = ctxTrack;
+721:            if (!addons.empty()) props["addons"] = addons;
+mxbmrp3/core/crash_context.h:24:// the real callbacks. analytics_wiring_test.cpp pins that the marker's ctx_*
+mxbmrp3/core/crash_context.h:89:// ,"ctx_event":0 with no event loaded; else the view, track and the raw
+mxbmrp3/core/crash_context.h:96:        w = snprintf(out, outSize, ",\"ctx_event\":0");
+mxbmrp3/core/crash_context.h:101:            ",\"ctx_event\":1,\"ctx_view\":\"%s\",\"ctx_track\":\"%s\",\"ctx_server_type\":%d,"
+mxbmrp3/core/crash_context.h:102:            "\"ctx_event_type\":%d,\"ctx_session\":%d,\"ctx_session_state\":%d,\"ctx_riders\":%d",
+mxbmrp3/core/crash_context.h:112:// ,"addons":"a.dlo b.dlo" from module basenames, in the order given; whole
+mxbmrp3/core/crash_context.h:130:    const int w = snprintf(out, outSize, ",\"addons\":\"%s\"", value);
+mxbmrp3/core/crash_context.h:148:// Appends ,"ctx_change_s":N - whole seconds since the session last changed -
+mxbmrp3/core/crash_context.cpp:23:char s_addonsSlots[2][CrashContext::ADDONS_FRAG_SIZE] = {};
+mxbmrp3/core/crash_context.cpp:24:std::atomic<int> s_addonsSlot{0};
+mxbmrp3/core/crash_context.cpp:114:    if (!K32EnumProcessModules(GetCurrentProcess(), mods, sizeof(mods), &needed)) return;
+mxbmrp3/core/crash_context.cpp:125:        if (len == 0 || len >= sizeof(path) || !endsWithDlo(path)) continue;
+mxbmrp3/core/crash_context.cpp:147:    const int next = 1 - s_addonsSlot.load(std::memory_order_relaxed);
+mxbmrp3/core/crash_context.cpp:148:    formatAddons(s_addonsSlots[next], sizeof(s_addonsSlots[next]), ptrs, n);
+mxbmrp3/core/crash_context.cpp:149:    s_addonsSlot.store(next, std::memory_order_release);
+mxbmrp3/core/crash_context.cpp:160:        const int w = snprintf(secs, sizeof(secs), ",\"ctx_change_s\":%llu", (GetTickCount64() - tick) / 1000ULL);
+mxbmrp3/core/crash_context.cpp:163:    appendWhole(out, outSize, used, s_addonsSlots[s_addonsSlot.load(std::memory_order_acquire)]);
+23:    G_HASOPTOUT  this MSI's opt-out line is installed for this game (the
+79:  <Property Id="$(var.G)_HASOPTOUT">
+213:         upgrade, and G_HASOPTOUT limits it to a game that has the line.
+223:               Condition="ANALYTICS&lt;&gt;&quot;1&quot; OR $(var.G)_KEEPOPTOUT OR (Installed AND $(var.G)_HASOPTOUT)">
+(exit 0)
