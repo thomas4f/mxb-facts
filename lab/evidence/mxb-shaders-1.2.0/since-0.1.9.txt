@@ -1,0 +1,2425 @@
+$ sha256sum 1798420067-mxb-shaders-0.1.9.zip; diff -rq old rel; echo '== README.txt'; diff --strip-trailing-cr old/README.txt rel/README.txt; echo '== documentation.md'; diff --strip-trailing-cr old/documentation.md rel/documentation.md; echo '== imports of opengl32.dll'; diff <(iat.py 'old/game folder/opengl32.dll' | cut -d' ' -f2- | sort) <(iat.py 'rel/game folder/opengl32.dll' | cut -d' ' -f2- | sort) && echo same; for e in s l; do echo "== text of opengl32.dll (strings -e$e)"; diff <(strings -e$e -n 8 'old/game folder/opengl32.dll' | grep ' \|\.\|_' | sort -u) <(strings -e$e -n 8 'rel/game folder/opengl32.dll' | grep ' \|\.\|_' | sort -u) | cut -c1-200; done
+785f8132082c29c8a1f810d064a647d7da22902785c31e304a25a7033f4ac578  1798420067-mxb-shaders-0.1.9.zip
+Files old/README.txt and rel/README.txt differ
+Files old/documentation.md and rel/documentation.md differ
+Files old/game folder/opengl32.dll and rel/game folder/opengl32.dll differ
+Files old/game folder/plugins/mxbshaders.dlo and rel/game folder/plugins/mxbshaders.dlo differ
+Only in rel: game folder (Kart Racing Pro)
+Files old/mods/shaderpacks/mxb_example/README.md and rel/mods/shaderpacks/mxb_example/README.md differ
+Files old/mods/shaderpacks/mxb_example/mxb/atmosphere/air.glsl and rel/mods/shaderpacks/mxb_example/mxb/atmosphere/air.glsl differ
+Files old/mods/shaderpacks/mxb_example/mxb/atmosphere/fog.glsl and rel/mods/shaderpacks/mxb_example/mxb/atmosphere/fog.glsl differ
+Only in rel/mods/shaderpacks/mxb_example/mxb/lib: headlight.glsl
+Files old/mods/shaderpacks/mxb_example/mxb/lib/puddles.glsl and rel/mods/shaderpacks/mxb_example/mxb/lib/puddles.glsl differ
+Files old/mods/shaderpacks/mxb_example/mxb/lighting/light.glsl and rel/mods/shaderpacks/mxb_example/mxb/lighting/light.glsl differ
+Files old/mods/shaderpacks/mxb_example/mxb/lighting/reflect.glsl and rel/mods/shaderpacks/mxb_example/mxb/lighting/reflect.glsl differ
+Files old/mods/shaderpacks/mxb_example/mxb/pack.ini and rel/mods/shaderpacks/mxb_example/mxb/pack.ini differ
+Files old/mods/shaderpacks/mxb_example/mxb/world/world.glsl and rel/mods/shaderpacks/mxb_example/mxb/world/world.glsl differ
+Only in old: mxb-shaders-0.1.9-setup.exe
+Only in rel: mxb-shaders-1.2.0-setup.exe
+Files old/tools/packcheck.exe and rel/tools/packcheck.exe differ
+== README.txt
+3c3
+< Version 0.1.9
+---
+> Version 1.2.0
+13c13
+<   mxb-shaders-0.1.9-setup.exe
+---
+>   mxb-shaders-1.2.0-setup.exe
+19a20,22
+>   game folder (Kart Racing Pro)\
+>                        the same for Kart Racing Pro, with that game's own plugin
+> 
+35c38
+< The easy way is the installer in this zip, mxb-shaders-0.1.9-setup.exe: run it and press Install. It finds the
+---
+> The easy way is the installer in this zip, mxb-shaders-1.2.0-setup.exe: run it and press Install. It finds the
+63,64c66,67
+<   - Copy only opengl32.dll, next to kart.exe or gpbikes.exe. Leave out the plugins folder: that plugin is for
+<     MX Bikes only.
+---
+>   - Kart Racing Pro: copy what is inside "game folder (Kart Racing Pro)" into the folder with kart.exe.
+>   - GP Bikes: copy only opengl32.dll, next to gpbikes.exe. There is no plugin for it.
+67,68c70,71
+<   - Without the plugin, the weather doesn't follow the race (set it in F6), packs can't draw
+<     their own HUD with speed and lap times, and map presets work on tracks you added as mods,
+---
+>   - Packs can't draw their own HUD with speed and lap times. In GP Bikes the weather doesn't
+>     follow the race either (set it in F6), and map presets work on tracks you added as mods,
+86c89
+<   F6         settings window: packs, download packs, pack settings, mod settings, debug (with the report)
+---
+>   F6         settings window: packs, download packs, pack settings, mod settings, help
+96,97c99,105
+< THEME in the window's top bar changes its look: snca (rounded, black and white) or MXB
+< Brutalist (square, orange).
+---
+> The window starts with the choices most people need. Tick ADVANCED in its top bar for every
+> setting, for New pack and for the Debug tab, which takes Help's place. Where this file says
+> F6 > Debug, tick it first.
+> 
+> THEME in the window's top bar changes its look: MXB Brutalist (the default: square,
+> orange), snca (rounded, black and white), Shock Blue, Frutiger Aero (glossy sky blue and
+> lime), Windows 95 Dark, Brutalist 2 or Glass.
+136c144
+< once. To turn it off: F6 > Mod settings > Window and tools > Look up pack versions on Modrinth,
+---
+> once. To turn it off: tick Advanced, then F6 > Mod settings > Advanced > Window and tools > Look up pack versions on Modrinth,
+144c152
+< F6 > Packs > New pack makes a small pack to start from, loads it and opens its folder. Edit its
+---
+> With Advanced ticked, F6 > Packs > New pack makes a small pack to start from, loads it and opens its folder. Edit its
+== documentation.md
+98c98
+< 5. **F6 > Debug** shows what your passes made: any buffer, depth, the normals, the masks, the
+---
+> 5. **F6 > Debug** (tick ADVANCED in the window's top bar first) shows what your passes made: any buffer, depth, the normals, the masks, the
+146a147,149
+> tracks = mud            ; the tyre tracks without snow (see "Mud and loose dirt")
+> ground_relief = mud     ; the ground's normal maps as heights (see "Mud and loose dirt")
+> bike_dirt = dirtyBikes  ; dirt on the bikes and riders for addBikeDirt (see "Dirt on the bikes")
+184a188,193
+> - A shader can read 32 textures at most, and AMD's driver counts every one its code mentions. In the
+>   world shader the mod's own maps of the surface take up to 31 (with relief, mud and snow), so read your
+>   own textures there sparingly: past the limit, the maps of the ground's last layers are left out.
+> - What works on an NVIDIA card can fail on others. Give every variable and `out` parameter a value
+>   before reading it, keep the first edge of `smoothstep` the smaller one, and no negative number in
+>   `pow`: elsewhere these give garbage or black.
+211c220
+<   1.4.0 would be 10400): for using something new and still working on an older mod.
+---
+>   1.2.0 is 10200): for using something new and still working on an older mod.
+657a667,738
+> ### Mud and loose dirt
+> 
+> A track's ruts, ridges and clods are for the most part only in its normal maps. The mod can turn
+> those into heights, and keeps every bike's tyre tracks without snow too. Together they make a layer
+> of mud or loose dirt with real depth, in a world shader:
+> 
+> ```glsl
+> #include "mxb/mud.glsl"
+> 
+> void surface(inout Surface s) {
+>     float water = applyMud(s, 0.09, groundWetness > 0.0 || rainAmount > 0.0 ? 1.0 : 0.0, 0.0);
+> }
+> ```
+> 
+> `applyMud(s, depth, wet, puddle)` lays `depth` metres on bare soil, as `mxb/snow.glsl` lays snow: it stands
+> up over the ground, and tyres cut through it down to the hard ground. It is made of the ground under
+> it: its colour and its normal map. The ruts and ridges the track has only in its normal maps are cut
+> into it, about a third as thick in a rut and twice on a ridge. Tyre tracks keep about half a metre
+> apart: a pass close beside a rut wears down the ridge, and doesn't make the rut wider. A bike lying
+> down leaves no mark in it. With `wet` 0 it is loose dirt, towards 1 dark, shining mud. `puddle` is how deep your own rain water stands there; the mud hides it until it is ridden away.
+> It returns how deep water stands on what is seen (0: none), for you to draw. Call it before what wets
+> the ground, and leave it out while `snowDepth` is above 0. Its parts, for a look of your own (`p`: a
+> point from the camera, as a world shader's `s.position`):
+> 
+> | Name | Returns | What it is |
+> |---|---|---|
+> | `groundReliefAt(p)`, `groundReliefAt(p, footprint)` | `float` | how much higher (above 0) or lower than the ground about it the ground is there by its normal maps, in metres; 0 past 61 m. `footprint`: how much ground the pixel covers, in metres: thinner shapes are averaged |
+> | `groundLooseAt(p)` | `float` | how much of the ground there is bare soil, 0..1: 0 on grass, below 0 where that isn't known (past 61 m) |
+> | `trackLeftAt(p)`, `trackLeftAt(p, footprint)` | `float` | what tyres left there of something loose, as a part of its depth: 1 untouched, near 0 in a track, over 1 where they pushed it up. `footprint`: the ground a pixel covers, in metres; finer lumps are left out |
+> | `soilLeftAt(p, footprint, wet)` | `float` | the same for soil, as `mxb/mud.glsl` uses it: `wet` 0 is dirt (sloped, crumbly sides that run back into the track), 1 is mud (smooth, rounded sides, the tyre's knobs printed in the floor). `trackLeftAt` has the sharper cut of snow |
+> | `groundTrackAt(p)` | `float` | how much a tyre pressed the ground there: 0 untouched .. 1 the middle of a track |
+> | `trackDistanceAt(p)` | `float` | metres to the middle of the nearest tyre track, 1 when none is within half a metre |
+> | `raceMode` | `bool` | the player has race mode on, and it isn't snow that lies there (below) |
+> | `groundShapeAt(p)` | `vec4` | race mode: the shape the bikes really gave the ground. `x` how much lower (above 0) or higher it lies than the ground about it, in metres (slopes and jumps cancel out: only ruts and ridges are left); `y` how much of the sky the sides hide, 0..1; `zw` how much steeper it is there, along the world's x and z. All 0 out of race mode and past 60 m |
+> 
+> - Naming any of them turns the maps they need on. `[inputs] tracks = <condition>` and
+>   `[inputs] ground_relief = <condition>` tie them to a switch.
+> - Tracks without snow stay until you leave the track, or until snow starts or thaws. In a replay
+>   there are none (the game's plugin tells of no bikes there): `bikeData` is false then.
+> - Minecraft packs get the same layer from the mod itself: F6 > Mod settings > General > World > *Mud and
+>   loose dirt* (`mud` in `mxbshaders.ini`). That setting leaves native packs alone.
+> - **Race mode** (F6 > Mod settings > General > World, `race_mode`; off at first) is for riders who need
+>   to see the game's own ruts, the ones the bike feels. The mod then keeps no tyre tracks:
+>   `soilLeftAt` and `trackLeftAt` give 1, `groundTrackAt` 0 and `trackDistanceAt` 1.
+>   `mxb/mud.glsl` keeps the normal maps' depth, puts the layer's untouched top where the ground really
+>   is, and sets the real ruts and ridges off by colour and shade with `groundShapeAt`. A pack that uses
+>   the parts above by itself gets the first half for nothing and can do the second as it likes.
+> - **Pre-rutted track** (the same place, `pre_ruts`; off at first): ruts along the track before anyone
+>   has ridden it, most of them in the corners. The functions above give them like any other track. They
+>   are only looks, so race mode leaves them out.
+> - The example pack has it in MX Bikes only: karts and road bikes don't ride on soil. The word
+>   `mxBikes` in a condition is true in MX Bikes and false in the other games.
+> 
+> 
+> ### Dirt on the bikes
+> 
+> MX Bikes. `addBikeDirt(s, amount)` in a world shader puts what the wheels throw up on the surface `s`,
+> if it is a bike or a rider:
+> 
+> ```glsl
+> void surface(inout Surface s) {
+>     addBikeDirt(s, 0.8);   // 0 none .. 1 as dirty as it gets
+> }
+> ```
+> 
+> It gathers while a bike rides: dust on dry ground, mud on wet, snow in snow, in the colour of the soil
+> the bikes are on. Tyres get the most, then what is low and behind the wheels. The pattern belongs to
+> the part it is on: it turns with a wheel, steers with the fork and leans with the bike. Rain washes
+> dust off. `[inputs] bike_dirt = <condition>` ties it to a switch (naming the function is enough
+> without one). Minecraft packs get it from the mod: *Dirt on bikes* in Mod settings (`bike_dirt`,
+> `bike_dirt_amount` in `mxbshaders.ini`), which leaves native packs alone.
+> 
+730a812
+> | `mxb/mud.glsl` | `applyMud(s, depth, wet, puddle)` in a world shader: [mud or loose dirt](#mud-and-loose-dirt) with depth, shaped by the ground's normal maps, which tyres press through; returns the depth of water seen |
+824c906
+< In Kart Racing Pro and GP Bikes, where the mod runs too, there is no such plugin: `bikeData` is `false`, the
+---
+> In Kart Racing Pro and GP Bikes, where the mod runs too, no plugin gives these: `bikeData` is `false`, the
+848a931
+> | `bikeUp`, `bikeForward` | `vec3` | your own bike's directions, its up and its front, in the world as `viewMatrixInverse` turns directions; all 0 when the game doesn't say |
+1204,1205d1286
+< On the ground, `normal`, `surfaceNormalMapAt` and `surfaceHeightAt` follow the player's Ground bumpiness setting (F6 > Mod settings > General > World; `ground_bumps` in `mxbshaders.ini`): slopes that many times as steep and relief that many times as deep, flat at 0 (2 unless the player changes it). A pack needs to do nothing for it.
+< 
+1471c1552,1553
+<   dry.
+---
+>   dry. The word `mxBikes` works everywhere, settings too: true in MX Bikes, false in Kart Racing Pro
+>   and GP Bikes.
+1593c1675,1677
+< In the F6 window's Mod settings, what a native pack has no use for is greyed out. These work.
+---
+> In the F6 window's Mod settings, with ADVANCED on in the top bar, what a native pack has no use for is
+> greyed out. These work. (Without ADVANCED the page has plain choices, such as *Weather: Heavy rain*,
+> that set several of them at once.)
+1761c1845
+< puddles in the dips and ruts (a compute pass over the ground map), a world shader with swaying plants and parallax relief, its own water with
+---
+> puddles in the dips and ruts (a compute pass over the ground map), a world shader with swaying plants, mud and loose dirt, its own water with
+== imports of opengl32.dll
+112a113
+>  KERNEL32.dll!LocalFree
+== text of opengl32.dll (strings -es)
+212a213,214
+>                        mxb_mudSoft((k + vec2(0.0, e)) * 9.0) + 0.5 * mxb_mudSoft((k + vec2(0.0, e)) * 21.0 + 5.0)) - a) * mxb_mdDeep * mxb_mdLumps / e * min(left, 1.0);
+>                        mxblib_mudSoft((p + vec2(0.0, e)) * 9.0) + 0.5 * mxblib_mudSoft((p + vec2(0.0, e)) * 21.0 + 5.0)) - a) * m.deep * m.lumps / e * min(left, 1.0);
+214a217
+>                   + at(uv - vec2(0.0, d), float(l)).y - at(uv + vec2(0.0, d), float(l)).y;
+220c223
+<                 d += smoothstep(r, r * 0.6, length(f - at)) * (0.25 + 0.75 * mxb_hash(c + 5.5)) / float(o + 1);
+---
+>                 d += (1.0 - smoothstep(r * 0.6, r, length(f - at))) * (0.25 + 0.75 * mxb_hash(c + 5.5)) / float(o + 1);
+243a247
+>                ((m.footprint > 0.14 || away > 36.0) && soilLeftAt(s.position, 1.0, m.wet) < 0.9884);
+248a253
+>             // (it lies nearer: at the foot of the picture there is ever less of it to take)
+251a257
+>             c = vec4(mix(c.rgb, b, window ? 1.0 : there), 1.0);
+255a262,266
+>             dig = (1.0 - mix(0.42, 0.50, wet) * dip) * (1.0 - 0.40 * g.y) * (1.0 + mix(0.30, 0.18, wet) * ridge);
+>             else c = edges(c, lo - vec2(0.0, 2.0), hi - 2.0, 0.0, bright, none, faint, shade, fade);
+>             else c = min(hi.x, hi.y) < 1.0 ? over(lit(0.40), dark(0.5)) : dark(0.5);
+>             else if (hi.x < 2.0) c = over(shade, c);
+>             else if (min(lo.x, lo.y) < 1.0) c = over(lit(0.50), c);
+257a269,270
+>             float d = 0.035 * float(i * i);
+>             float d = 0.035 * float(i * i);  // 3, 14, 31 cm toward the sun
+258a272
+>             float dip = smoothstep(0.004, 0.05, g.x), ridge = smoothstep(0.004, 0.05, -g.x);
+259a274
+>             float g = facing * mid + base - max(top, water);
+264a280
+>             float mid = mix(t, over, clamp(-gap / max(gapOver - gap, 1e-5), 0.1, 0.9));
+265a282,285
+>             float o = mxb_mudTop(at + vec3(sun.x, 0.0, sun.z) / across * d, one) - top - d * rise;
+>             float over = mxblib_mudTop(at + vec3(sun.x, 0.0, sun.z) / across * d, m, one) - top - d * rise;
+>             float r = t * t * (3.0 - 2.0 * t);  // (clearer at the edge, where no text is)
+>             float room = max(guv.y, 0.0), down = max(-s.y, 0.0);
+266a287,288
+>             float there = clamp(min(in_.x, in_.y) / (16.0 * unit), 0.0, 1.0);
+>             float turn = dot(cross(dp1, dp2), n) < 0.0 ? -1.0 : 1.0;
+267a290
+>             float w = step(0.99, texture2D(seen, uv).a) * (1.0 - smoothstep(0.05, 0.28, (c.g - c.r) / max(c.g, 0.002)));
+271a295
+>             gap = facing * t + base - max(top, water);
+272a297
+>             grain = mix(grain, -(s.tangent * g.x + s.bitangent * g.y) * k.z, close);
+278d302
+<             if (bumpMore != 0.0) { vec2 e = m * (1.0 + bumpMore); m = e * inversesqrt(dot(e, e) + max(1.0 - dot(m, m), 0.0025)); }
+280a305,306
+>             if (g > 0.0) { over = mid; gapOver = g; } else { t = mid; gap = g; }
+>             if (gap <= 0.0) break;
+281a308,309
+>             if (hi.x < 1.0) c = over(faint, c);
+>             if (i == 1) t = mid;
+283a312,313
+>             if (lo.y < 2.0) c = dark(lo.y < 1.0 ? 0.85 : 0.75);
+>             if (min(lo.y, min(hi.x, hi.y)) < 1.0) c = over(lit((min(hi.x, hi.y) < 1.0 ? bright.a : faint.a) * fade), c);
+285a316
+>             if (room < 2.0 * down) s *= (room - room * room / (4.0 * down)) / down;
+292a324
+>             mxb_mudPick = clamp(guv + s, vec2(0.001), vec2(0.999));
+305a338,341
+>             shade = max(shade, smoothstep(0.08 * m.deep, 0.45 * m.deep, over));
+>             shade = max(shade, smoothstep(0.08 * mxb_mdDeep, 0.45 * mxb_mdDeep, o));
+>             slope += g.zw * 0.6;
+>             sn = normalize((T * mm.x + B * mm.y) * inv * turn + n * sqrt(max(1.0 - dot(mm, mm), 0.05)));
+306a343
+>             sum += vec4(c, 1.0) * w;
+310a348,351
+>             top = mxb_mudTop(p0 + v * mid, left);
+>             top = mxb_mudTop(p0 + v * t, left);
+>             top = mxblib_mudTop(from + v * mid, m, left);
+>             top = mxblib_mudTop(from + v * t, m, left);
+311a353
+>             turn = length(g.xyz) * 2.0 - 3.0;  // rounded over the edges between triangles (renderer_surface.cpp kSurfaceFsh)
+320a363,364
+>             vec2 g = mxbw_grainAt(tc, s.texcoordSize, max(across_, 0.001));
+>             vec2 in_ = min(p - area.xy, area.zw - p);
+324a369,370
+>             vec2 s = (q.xy / q.w - q0.xy / q0.w) * 0.5;
+>             vec2 uv = 0.5 + (vec2(float(x), float(y)) - 5.5) / 5.5 * 0.09;
+326a373
+>             vec3 b = window ? smoke(through(p, off * 96.0), 0.42 + 0.44 * r, 0.080 + 0.20 * r) : smoke(through(p, off * 60.0), 0.24 + 0.22 * r, 0.042 + 0.06 * r);
+327a375
+>             vec3 c = pow(texture2D(ground, uv).rgb, vec3(2.2));
+333a382
+>             vec4 g = MXB_LOD(mxb_mudNear, q, 0.0) * (there * (1.0 - smoothstep(0.40, 0.48, rim)) * (1.0 - smoothstep(0.3, 0.8, mxb_mdFoot)));
+335a385
+>             water = level * mix(1.0, 1.0 - smoothstep(0.55, 0.90, left), under);
+342a393
+>         // (its fine grain, which isn't in the normal map: read there too close by, further off the
+343a395,396
+>         // (the corners' steps are longer: 3 and 6 texels there are about 4 and 8 along the sides)
+>         // (the two sides together: a slope cancels out)
+344a398
+>         // ... its pattern by the place on it, not its texture's: that has a seam somewhere around.
+346a401
+>         // The tread goes on where the side ends: as if it were folded out flat.
+348a404
+>         // bare soil or grass, by the colour: soil is never greener than it is red
+349a406
+>         // closer to where it crossed: the line between the two last points, then the same again
+351a409
+>         // how much steeper the normal maps say it is than its triangles (metres a metre, -2..2)
+353a412
+>         // pixel's own is as good)
+362c421,422
+<         bool own = lInfo[i].x > 0.5; \
+---
+>         b += bubble(p, vec2(1.0 - 0.95 * r.x * r.x, 0.06 + 0.62 * r.y * r.y) * window.zw, (5.0 + 30.0 * r.z * r.z) * unit);
+>         bool window = kind < 4.5;
+364a425
+>         c += g;
+366a428
+>         c = mix(c, s, (1.0 - smoothstep(0.15, 0.35, dot(hs, hs))) * smoothstep(0.25, 0.4, (ls + 0.02) / (lc + 0.02)) * (1.0 - smoothstep(2.5, 4.0, (ls + 0.02) / (lc + 0.02))));
+367a430,434
+>         c = over(e, c);
+>         c = over(vec4(1.0, 1.0, 1.0, (window ? 0.95 : 0.65) * light), c);
+>         c = over(vec4(1.0, 1.0, 1.0, 0.75 * light * c.a), c);
+>         c = over(vec4(1.0, 1.0, 1.0, 0.80 * light * fade), c);
+>         c = over(vec4(1.0, 1.0, 1.0, min(1.25 * light, 1.0) * a), c);
+369a437
+>         c = vec4(1.0, 1.0, 1.0, a * (0.13 + 0.34 * t * t * t));
+370a439,440
+>         c.rgb += 0.035 * exp(-at.y * box.y / (70.0 * unit));
+>         c.rgb = c.rgb * (1.08 - 0.16 * at.y) + vec3(0.09, 0.08, 0.02) * exp(-(1.0 - at.y) * box.y / (5.0 * unit));
+371a442
+>         c.rgb = vec3(1.0);
+373a445
+>         dark *= 1.0 + (1.0 - smoothstep(0.10, 0.42, mxb_mudNearest(at))) * (1.0 - smoothstep(0.010, 0.030, mxb_mdFoot)) * (1.0 - wet) * there * 0.34 * (mxb_mudSoft((at.xz + mxb_mudCam.xz) * 38.0) - 
+375a448,449
+>         e.a *= (see ? 1.0 : smoothstep(0.0, 0.35, abs(side))) * (1.0 - smoothstep(1.6, 2.6, rim)) * fade * min(rim, 1.0);
+>         else c = edges(c, lo - 1.0, hi - 1.0, 0.0, lit(0.62), upIn, dark(0.95), lowIn, fade);
+376a451,452
+>         else if (hi.x < 2.0) c = over(lowIn, c);
+>         else if (min(lo.x, lo.y) < 1.0 || (hard < 0.5 && lo.x + lo.y < 3.0)) c = over(lit(up), c);
+378a455
+>         float a = c.a;
+380a458,460
+>         float a = mxb_mudSoft(k * 9.0) + 0.5 * mxb_mudSoft(k * 21.0 + 5.0);
+>         float a = mxblib_mudSoft(p * 9.0) + 0.5 * mxblib_mudSoft(p * 21.0 + 5.0);
+>         float across = max(length(sun.xz), 1e-3), rise = sun.y / across, one;
+381a462
+>         float close = 1.0 - smoothstep(0.016, 0.032, m.footprint);
+386a468
+>         float da = dot(Pu, a), db = dot(Pv, b);
+387a470
+>         float dip = smoothstep(0.004, 0.05, dug.x), ridge = smoothstep(0.004, 0.05, -dug.x);
+389a473
+>         float e = max(0.004, wide * 1.5);
+395a480
+>         float fade = min(c.a / 0.07, 1.0);  // (what can't be used is fainter)
+399a485
+>         float in_ = at(uv - vec2(d, 0.0), float(l)).x - at(uv + vec2(d, 0.0), float(l)).x
+401a488
+>         float l = min(min(lo.x, lo.y), min(hi.x, hi.y));
+402a490
+>         float len = length(g.xyz);
+405a494
+>         float ls = dot(s, vec3(0.2126, 0.7152, 0.0722)), lc = dot(c, vec3(0.2126, 0.7152, 0.0722));
+410a500,502
+>         float n = float(i);
+>         float nu = dot(n, up), su = dot(sn, up);
+>         float over = reach, gapOver = facing * reach, gap = 0.0;
+411a504,505
+>         float p1 = (at(t + way[i], h) + at(t - way[i], h)) * 0.5 - h, p2 = (at(t + way[i] * 2, h) + at(t - way[i] * 2, h)) * 0.5 - h;
+>         float p4 = (at(t + way[i] * a, h) + at(t - way[i] * a, h)) * 0.5 - h, p8 = (at(t + way[i] * b, h) + at(t - way[i] * b, h)) * 0.5 - h;
+414a509,511
+>         float r1 = i < 2 ? 0.125 : 0.177;
+>         float rim = max(abs(q.x - 0.5), abs(q.y - 0.5));
+>         float rim = min(size.x, size.y) * 0.5 / px - length(p), side = dot(p, vec2(0.7071)) / max(length(p), 0.001);
+416a514
+>         float s = float(1 << l), d = s / 3072.0;
+420a519,521
+>         float soil = 1.0 - smoothstep(-0.02, 0.10, (c.g - c.r) / max(c.g, 0.04));
+>         float some = smoothstep(0.25, 0.60, mxb_mudSoft(w * 0.45) * 0.6 + mxb_mudSoft(w * 1.5 + 9.0) * 0.4);
+>         float some = smoothstep(0.25, 0.60, mxblib_mudSoft(w * 0.45) * 0.6 + mxblib_mudSoft(w * 1.5 + 9.0) * 0.4);
+426a528,529
+>         float turned = (1.0 - smoothstep(0.10, 0.42, trackDistanceAt(at))) * (1.0 - smoothstep(0.010, 0.030, m.footprint)) * (1.0 - wet) * there;
+>         float up = kind < 6.5 ? 0.45 : 0.70;
+431a535
+>         for (int i = 0; i < 2 && over > t; ++i) {
+433a538
+>         for (int i = 1; i <= 3; ++i) {
+439a545
+>         for (int x = 0; x < 12; ++x) {
+440a547
+>         front = up = under = 0.0;
+446a554
+>         gl_FragColor = gl_Color * texture2D(tex, gl_TexCoord[0].xy);
+447a556
+>         gl_FragData[0] = vec4((clamp(more * 0.5, -1.0, 1.0) * 0.5 + 0.5) * a, soil * a, a);
+454a564
+>         h += 0.52 * 0.5 * s / 24.0 * in_;
+455a566
+>         hidden += 0.25 * clamp(max(p1 / r1, max(p2 / (2.0 * r1), p4 / (float(a) * r1))), 0.0, 1.0);
+456a568
+>         if (abs(da) > 1e-20 && abs(db) > 1e-20) mxb_mudMove = vec2(dot(d, a) / da, dot(d, b) / db);
+460a573
+>         if (b.w > 90.0) break;
+463a577
+>         if (close > 0.0) {
+464a579
+>         if (dot(Pu, Pu) > 1e-12) mxb_T = Pu;
+467c582,583
+<         if (dot(bn, vPos) < 0.0) sn = bn;
+---
+>         if (dot(d, d) < best && abs(p.y - b.y - 0.8) < 2.0) { best = dot(d, d); bike = b; upOf = mxb_dirtUps[i]; much = mxb_dirtMuch[i].xyz; }
+>         if (dot(mxb_B, Pv) < 0.0) mxb_B = -mxb_B;
+470a587
+>         if (farSide > 2.5) {  // (seen from above the triangles may be wound the other way)
+472a590
+>         if (hard < 0.5 && min(lo.x, hi.x) + lo.y < 2.0) discard;
+474a593
+>         if (l >= 1.0 && l < 2.0 && mod(g.x + g.y, 2.0) < 0.5) c = over(dots, c);
+483a603
+>         if (min(min(lo.x, lo.y), min(hi.x, hi.y)) < 1.0) c = over(dark(1.0), c);
+495d614
+<         if (mxbw_bumpMore != 0.0) { vec2 e = m * (1.0 + mxbw_bumpMore); m = e * inversesqrt(dot(e, e) + max(1.0 - dot(m, m), 0.0025)); }
+504a624,625
+>         if (q.w > 0.01 && q0.w > 0.01) {
+>         if (rim < 0.49) {
+509a631,634
+>         if (see) {
+>         if (seen && (window || c.a > 0.95)) {
+>         if (seen) c = over(c, vec4(smoke(through(p, off * 44.0), 0.50 + 0.22 * t * t, 0.10 + 0.14 * t * t), fade));
+>         if (split_) g = vec3(texture2D(game, inside(s + off * 0.04)).r, g.g, texture2D(game, inside(s - off * 0.04)).b);
+512c637
+<         if (texelFetch(mxbw_stackHeight, ivec2(gl_FragCoord.xy), 0).b > 0.5) {  // past its range: over its own
+---
+>         if (texelFetch(mxbw_stackTex, ivec3(gl_FragCoord.xy, 2), 0).b > 0.5) {  // past its range: over its own
+521a647
+>         int a = i < 2 ? 4 : 3, b = i < 2 ? 8 : 6;
+523a650
+>         int steps = away < 10.0 ? 14 : 9;
+526a654,655
+>         keep = mxb_soilTrack(d, MXB_LOD(mxb_mudMark, (p.xz + mxb_mudAt.xy) / 102.4, 0.0), ridden, p.xz + mxb_mudCam.xz, fp, mxb_mudInfo.y);
+>         keep = mxb_soilTrack(d, textureLod(mxbi_snowMark, (position.xz + mxbi_snowInfo.xy) / 102.4, 0.0), ridden, position.xz + cameraPosition.xz, footprint, wet);
+529a659,660
+>         level = 0.38 * m.deep * wet * some * smoothstep(0.984, 0.997, n.y);
+>         level = 0.38 * mxb_mdDeep * wet * some * smoothstep(0.984, 0.997, n.y);
+530a662
+>         low = 0.55 + 0.55 * smoothstep(0.35, 0.95, distance(p, mxb_dirtOn.xyz) / (mxb_dirtOn.w - 1.0));
+534a667
+>         more *= smoothstep(0.35, 0.6, nu);
+535a669,671
+>         mxb_B = cross(mxb_T, n);
+>         mxb_T = normalize(mxb_T - n * dot(mxb_T, n) + vec3(1e-6, 0.0, 0.0));
+>         mxb_T = normalize(mxb_T - n * dot(mxb_T, n));
+550a687
+>         n = g.xyz / len;
+552d688
+<         n = mxb_be * inversesqrt(dot(mxb_be, mxb_be) + max(1.0 - dot(mxb_bd, mxb_bd), 0.0025)) * 0.5 + 0.5;
+556c692
+<         n = normalize(g.xyz);
+---
+>         near += p4 * 0.25;
+566a703,707
+>         s.albedo *= (1.0 - mix(0.42, 0.50, wet) * dip) * (1.0 - 0.40 * dug.y) * (1.0 + mix(0.30, 0.18, wet) * ridge);
+>         s.albedo *= 1.0 + turned * 0.34 * (mxblib_mudSoft((at + cameraPosition).xz * 38.0) - 0.5);
+>         s.albedo = surfaceColorAt(tc).rgb;
+>         s.normal = normalize(s.normal + (s.tangent * up.x + s.bitangent * up.y) * lump * (1.0 - smoothstep(0.004, 0.010, wide)));
+>         s.normal = normalize(s.tangent * k.x + s.bitangent * k.y + n * k.z + grain);
+570a712,713
+>         slope += (vec2(mxb_mudSoft((k + vec2(e, 0.0)) * 9.0) + 0.5 * mxb_mudSoft((k + vec2(e, 0.0)) * 21.0 + 5.0),
+>         slope += (vec2(mxblib_mudSoft((p + vec2(e, 0.0)) * 9.0) + 0.5 * mxblib_mudSoft((p + vec2(e, 0.0)) * 21.0 + 5.0),
+571a715,716
+>         slope = (vec2(mxb_mudLeft(at + vec3(e, 0.0, 0.0), mxb_mdFoot), mxb_mudLeft(at + vec3(0.0, 0.0, e), mxb_mdFoot)) - left) * mxb_mdDeep / e;
+>         slope = (vec2(soilLeftAt(at + vec3(e, 0.0, 0.0), m.footprint, wet), soilLeftAt(at + vec3(0.0, 0.0, e), m.footprint, wet)) - left) * m.deep / e;
+576a722
+>         t -= back;
+577a724,725
+>         top = mxb_mudTop(p, left);
+>         top = mxblib_mudTop(s.position, m, left);
+578a727,728
+>         turn = len * 2.0 - 3.0;  // (rounded over the edges between triangles: renderer_surface.cpp kSurfaceFsh)
+>         turn = vec2(turn.x * -0.7374 - turn.y * 0.6755, turn.x * 0.6755 + turn.y * -0.7374);  // (the golden angle)
+581c731,733
+<         under(la, at(L, lRep[i].xy).rgb, (own ? lb.rg : lg.rg) * 2.0 - 1.0, lg.a, lInfo[i].y * (own ? lb.a : 1.0)); } }
+---
+>         up = clamp(up * 0.012 / (e * max(s.texcoordSize, vec2(0.05))), vec2(-0.7), vec2(0.7));
+>         up.y = mxb_dirtBlots(s.texcoord + vec2(0.0, e), wide) - mxb_dirtBlots(s.texcoord, wide);
+>         uv = disc * (1.0 + dot(q, cross(mxb_dirtUp.xyz, mxb_dirtAhead.xyz)) / max(length(disc), 0.02)) * 2.2 + 7.0;
+589a742
+>         vec2 d = p.xz - b.xz;
+591a745
+>         vec2 disc = vec2(dot(q, mxb_dirtUp.xyz), dot(q, mxb_dirtAhead.xyz));
+593a748
+>         vec2 g = floor(gl_FragCoord.xy / px);
+594a750
+>         vec2 k = at.xz + mxb_mudCam.xz;
+595a752
+>         vec2 more = vec2(dot(n, east), dot(n, south)) / max(nu, 0.2) - vec2(dot(sn, east), dot(sn, south)) / max(su, 0.2);
+597d753
+<         vec2 mxb_bd = n * 2.0 - 1.0, mxb_be = mxb_bd * (1.0 + mxb_matRefScale.w);
+602a759,760
+>         vec2 p = (at + cameraPosition).xz;
+>         vec2 p = (at - 0.5) * size / px;
+606a765,769
+>         vec2 q = (at.xz - mxb_mudRace.zw) / max(mxb_mudRace.y, 1.0);
+>         vec2 s = p + off + turn * sqrt((float(i) + 0.5) / 20.0) * 5.5 * unit;
+>         vec2 tc = s.texcoord + vec2(dot(d, s.tangent), dot(d, s.bitangent)) / max(s.texcoordSize, vec2(1e-3));
+>         vec2 up = mxb_dirtBlots(s.texcoord + vec2(e, 0.0), wide) - vec2(mxb_dirtBlots(s.texcoord, wide), 0.0);
+>         vec3 Pu = (P1 * U2.y - P2 * U1.y) / det, Pv = (P2 * U1.x - P1 * U2.x) / det, g = cross(P1, P2);
+607a771
+>         vec3 a = cross(Pv, g), b = cross(Pu, g), d = v * t;
+612a777,778
+>         vec3 c = col / a;
+>         vec3 d = at - s.position;
+616a783
+>         vec3 g = texture2D(game, inside(s)).rgb;
+617a785,787
+>         vec3 grain = s.normal - normalize(s.tangent * was.x + s.bitangent * was.y + n * was.z);
+>         vec3 hs = s / (ls + 0.02) - c / (lc + 0.02);
+>         vec3 k = surfaceNormalMapAt(tc), was = surfaceNormalMapAt(s.texcoord);
+624a795
+>         vec3 q = p - mxb_dirtOn.xyz;
+625a797
+>         vec3 s = mxb_scenePick(mxb_mudPick);
+628a801
+>         vec4 b = mxb_dirtBikes[i];
+632a806
+>         vec4 e = see ? lit(mix(0.18, 0.60, smoothstep(-0.5, 0.5, side))) : side < 0.0 ? dark(0.90) : lit(0.50);
+637,638d810
+<         vec4 lb = own ? at(B, lRep[i].zw) : vec4(0.0); \
+<         vec4 lg = at(G, lRep[i].xy); \
+641a814,815
+>         vec4 q = mxb_mudView * vec4(p + v * t - n * (facing * t), 1.0), q0 = mxb_mudView * vec4(p, 1.0);
+>         vec4 r = fract(sin(vec4(n, n + 31.0, n + 67.0, n + 113.0) * vec4(12.9898, 78.233, 37.719, 9.151)) * 43758.5453);
+644c818
+<         vec4 st = texelFetch(mxbw_stackColor, ivec2(gl_FragCoord.xy), 0);
+---
+>         vec4 st = texelFetch(mxbw_stackTex, ivec3(gl_FragCoord.xy, 0), 0);
+647a822
+>         water = level * mix(1.0, 1.0 - smoothstep(0.55, 0.90, left), under);
+648a824,825
+>         wide += p8 * 0.25;
+>         wide = max(across.x, max(across.y, across.z)) * 2.2;
+651a829,832
+>         } else c = edges(c, lo - vec2(0.0, 2.0), hi - 2.0, 0.0, lit(0.62), upIn, dark(0.95), lowIn, fade);
+>         } else if (dot(bn, vPos) < 0.0) sn = bn;
+>         } else if (hi.x < 1.0) c = over(dark(0.95), c);
+>         } else if (min(lo.y, min(hi.x, hi.y)) < 2.0) {
+655a837
+>       s.r = mix(s.r, 0.12 + 0.2 * mxb_dc.y, mxb_da); m *= 1.0 - mxb_da; }
+658a841,842
+>     // (a triangle that leans further from the sun than the round shape it stands for lies in its
+>     // (across the line of sight, and between that and along it, where it is far longer)
+659a844
+>     // (asked for every pixel: how they change from one pixel to the next)
+661a847
+>     // (eased, so that a deep one has a floor and a shallow one still shows)
+662a849,852
+>     // (how far in the edge bends it; a rounder shape than its own, for no crease from the corners inwards)
+>     // (in a replay the mod isn't told where bikes rode: there the puddles show wherever they are deeper)
+>     // (never across a hard edge, never on the cards of plants): in the face normal's length, 1..2
+>     // (never all the way: tyres still have something to cut a rut into there)
+666a857
+>     // (race mode: its top where the ground really is, not over it: see mxb/mud.glsl)
+667a859
+>     // In race mode its untouched top lies where the ground really is, not over it: what it is cut
+668a861
+>     // Loose dirt keeps the ground's own colour: its ruts are only a little darker, as less of the
+669a863
+>     // Water: in the tracks up to a third of the mud's height, more in some places than in others,
+673a868
+>     // a triangle that leans further from the sun than the round shape it stands for lies in the
+676a872
+>     // bubbles, more of them to the right and low
+677a874
+>     // colour of the ground itself further off
+680a878
+>     // dirt beside a fresh track is turned up: crumbs, some lighter and some darker than the crust
+682a881
+>     // far from any track the search is quick: only the ground's own shape counts
+683a883
+>     // from above, for the heights mud and dirt lie by: twice as steep (never past upright), as a map shows its ruts shallow
+685a886
+>     // highest it can be (a ridge with its lumps), down to the ground
+688a890
+>     // how squarely the sun meets the rounded surface the triangles stand for, not each triangle
+692a895,896
+>     // it is made of the ground right under it: that spot's colour and normal map
+>     // it is never raked flat either: lumps about a hand wide
+694a899,900
+>     // its own slopes over the normal map's (which has the shape below already): walls and lumps
+>     // its own slopes: the ruts' sides and the lumps (the normal map has the shape below already)
+695a902,905
+>     // light: the sky's at the top, and the bands of an aurora
+>     // matt over what was polished; wet mud keeps a dull shine
+>     // mud: the same ground, wet through
+>     // none where the ground slopes (it runs off); and the puddle under it all, once the mud is gone.
+698a909,910
+>     // out of starts as far below. So a rut shows exactly where the bike feels it.
+>     // own neighbours' shadow: asked that much nearer the sun)
+701a914,916
+>     // race mode: the bottom of a rut is darker, as damp soil comes up there, and gets less of the
+>     // race mode: the real ruts and ridges, set off (as mxb/mud.glsl)
+>     // race mode: the ruts and ridges the bikes have dug, steeper to the eye than they are
+702a918
+>     // ridges and banks keep the sun off the floor, and less of the sky gets down there
+704a921,924
+>     // shadow of its own neighbours: asked that much nearer the sun
+>     // sky reaches them. In mud what lies deep is soaked.
+>     // sky; what stands between the ruts is dry and light
+>     // soil: from the map near the camera, by the colour of the ground itself further off
+712a933
+>     // the floor of a track is pressed smooth, and mud's small bumps have run together
+714a936
+>     // the ground right under it, in the game's picture
+716a939
+>     // the normal map's frame, from how place and coordinate change together
+719a943
+>     // the ruts and ridges of the normal maps, cut into it: thin in a rut, thick on a ridge
+728a953
+>     // two hills of grass
+730a956,957
+>     // walls and ridges keep the sun off the floor, and less of the sky gets down there
+>     // water: in the ruts and tracks, more in some places than in others, none on a slope
+732a960,962
+>     // where soil lies: from the map near the camera (it says -1 where it doesn't know), by the
+>     // where the line of sight meets the top of it
+>     // where the line of sight meets the top of the mud or the water, whichever is higher: from the
+735a966
+>     // whole lines from the left and the top, and from the right and the bottom
+744a976,977
+>     MXB_MUD_BAKE
+>     MXB_MUD_TURN
+749a983,984
+>     albedo = mix(albedo, dust, c.x);
+>     albedo = mix(albedo, soil * (0.42 + 0.42 * tone), c.y);
+751a987,988
+>     at = kind < 0.5 ? vec2(0.0) : vec2(gl_MultiTexCoord0.x - 8.0 * kind, gl_MultiTexCoord0.y - 2.0 * k);
+>     at = kind < 0.5 ? vec2(0.0) : vec2(gl_MultiTexCoord0.x - 8.0 * kind, gl_MultiTexCoord0.y);
+753a991
+>     b += mix(0.5, mxb_dirtSoft(mat2(0.8, 0.6, -0.6, 0.8) * uv * 31.0), 1.0 - smoothstep(0.010, 0.030, wide)) * 0.30;
+765a1004,1008
+>     bool race = mxb_mudRace.x > 0.5;
+>     bool ridden;      // a track may be near
+>     bool see = hard > 0.5 && c.a < 0.5;
+>     bool seen = area.z > area.x;
+>     bool split_ = dot(off, off) > 1.0;
+768a1012
+>     c *= c;
+776a1021,1025
+>     c += vec3(0.00, 0.20, 0.30) * exp(-q.y * 6.0);
+>     c += vec3(0.02, 0.13, 0.15) * ribbon(q, 0.66, 0.10, 3.1, 0.4, 0.16);
+>     c += vec3(0.05, 0.13, 0.07) * ribbon(q, 0.78, 0.07, 4.0, 2.6, 0.12);
+>     c += vec3(0.05, 0.22, 0.26) * exp(-length((q - vec2(0.97, 0.0)) * vec2(window.z / window.w, 1.0)) * 3.2);
+>     c += vec3(0.24, 0.32, 0.34) * b;
+778a1028,1030
+>     c = max(mix(vec3(dot(c, vec3(0.30, 0.59, 0.11))), c, 1.35), 0.0);
+>     c = mix(c, grass * (1.0 - 2.5 * clamp(far_, 0.0, 0.15)), 0.62 * smoothstep(0.0, 1.5 / window.w, far_));
+>     c = mix(c, grass * vec3(0.75, 0.95, 0.8), 0.75 * smoothstep(0.0, 1.5 / window.w, near_));
+785a1038,1041
+>     c.x = min(there.x * (0.45 + 1.1 * blots), 0.92);                 // a film, thicker here and there
+>     c.y = max(c.y, smoothstep(0.0, 0.05, drops - mix(0.92, 0.55, clamp(there.y, 0.0, 1.0))) * 0.9 * (1.0 - smoothstep(0.002, 0.006, wide)) * step(0.02, there.y));
+>     c.y = smoothstep(blots, blots + 0.09, there.y * 0.92);           // blots that grow into each other,
+>     c.z = smoothstep(blots, blots + 0.13, there.z * 0.92);
+790c1046
+<     col = texelFetch(mxbw_stackColor, px, 0);
+---
+>     col = texelFetch(mxbw_stackTex, ivec3(px, 0), 0);
+795a1052
+>     corner = k * 0.25;
+798a1056,1058
+>     dark *= (1.0 - 0.20 * wet * max(bare, 0.6 * rut)) * dig;
+>     dark *= 1.0 - 0.35 * pool;
+>     dark *= mix(1.0, 0.74, there * wet);  // (the pack darkens wet ground itself, and makes it shine: less of both than mud.glsl)
+804a1065
+>     e.a *= fade;
+806a1068
+>     else c.rgb = hold(c.rgb * (1.12 - 0.24 * q.y) + 0.10 * exp(-q.y * h / (16.0 * unit)), 0.13);
+810c1072,1083
+<     else if (la > 0.002) { \
+---
+>     else if (hard > 0.5 && kind > 3.5 && kind < 4.5) c = edges(c, lo, hi, 0.0, lit(0.30), none, faint, none, 1.0);
+>     else if (kind < 1.5) c = edges(c, lo, hi, 0.0, lit(0.62), upIn, dark(0.95), lowIn, fade);        // raised
+>     else if (kind < 10.5) {  // a list's arrow: the end of the list's frame, a button in it
+>     else if (kind < 2.5) c = edges(c, lo, hi, 0.0, dark(mix(0.70, 1.0, hard)), dark(mix(0.55, 0.9, hard)), lit(0.40), lit(mix(0.10, 0.0, hard)), fade);   // sunken
+>     else if (kind < 2.5) c.a = min(c.a * glass(q.y, h), 1.0);
+>     else if (kind < 3.5) c = edges(c, lo, hi, 0.0, dark(0.95), dark(0.45), lit(0.45), lit(0.05), 1.0);    // held down
+>     else if (kind < 3.5) c = vec4(settingsWindow(gl_FragCoord.xy - window.xy, q), min(c.a * 1.1, 1.0));
+>     else if (kind < 4.5) c = edges(c, lo, hi, 0.0, lit(0.22), lit(0.60), dark(1.0), dark(0.50), 1.0);     // a window
+>     else if (kind < 5.5) {  // a round one, sunken
+>     else if (kind < 9.5) c = at.y < 0.5 ? vec4(0.0, 0.0, 0.0, 0.70 * c.a) : vec4(1.0, 1.0, 1.0, 0.30 * c.a);  // a groove
+>     else if (l < 1.0 && r >= 0.0) e = ul;
+>     else if (l < 2.0 && r >= 1.0) e = ulIn;
+811a1085
+>     else if (r < 2.0 && l >= 1.0) e = lrIn;
+812a1087,1088
+>     else if (see && kind < 3.5) c = edges(c, lo, hi, 0.0, faint, shade, bright, none, fade);
+>     else soil = mix(soil, mxblib_mudSoil(s.albedo), smoothstep(52.0, 60.0, max(abs(s.position.x), abs(s.position.z))));
+824a1101
+>     float a = e.a + c.a * (1.0 - e.a);
+829a1107
+>     float across_ = away * 2.0 / (projectionMatrix[1][1] * resolution.y);
+830a1109
+>     float all = 1.0 - (1.0 - c.x) * (1.0 - c.y) * (1.0 - c.z);
+836a1116
+>     float away = length(p), wet = mxb_mudInfo.y;
+837a1118
+>     float b = 0.0;
+839a1121
+>     float b = mxb_dirtSoft(uv * 9.0 + 3.0) * 0.50;
+840a1123,1126
+>     float back = race ? min(mxb_mdDeep / facing, reach * 0.6) : 0.0, base = race ? mxb_mdDeep - facing * back : 0.0;
+>     float back = raceMode ? min(m.deep / facing, reach * 0.6) : 0.0, base = raceMode ? m.deep - facing * back : 0.0;
+>     float bank = exp(-rim * rim) * mix(0.16 + 0.34 * big.w + 0.30 * (small.z - 0.4) * mid.w, 0.26 + 0.30 * big.w, wet);
+>     float bare = there * (1.0 - smoothstep(0.12, 0.45, left));
+841a1128
+>     float best = 2.4 * 2.4;
+842a1130,1131
+>     float blots = mxb_dirtBlots(uv, wide), fine = mxb_dirtSoft(uv * 57.0 + 11.0);
+>     float body = smoothstep(0.6, 0.9, mark.a);  // a bike that lay here
+843a1133
+>     float byColour = 1.0 - smoothstep(0.05, 0.28, (c.g - c.r) / max(c.g, 0.002)), soil = mxb_mudReliefAt(p, 0.0).g;
+846a1137
+>     float cover = corner > 0.0 ? clamp(e.x, 0.0, 1.0) : 1.0, d = max(e.x - 0.5, 0.0), light = shine(d, e.yz);
+848a1140
+>     float crumbs = (1.0 - wet) * smoothstep(0.62, 0.86, small.w * 0.7 + mid.y * 0.3) * smoothstep(0.05, 0.14, d) * (1.0 - smoothstep(0.20, 0.48, d)) * 0.26;
+853c1145
+<     float d = -p.z;
+---
+>     float d = -p.z, turn = -2.0;
+865a1158
+>     float d = q.y - (y + bend * sin(q.x * turn + at));
+867a1161
+>     float dark = 1.0 - max(mix(0.20, 0.45, wet) * shade * there, mix(0.22, 0.30, wet) * low);
+870c1164,1166
+<     float deep = snowDepth * (0.75 + 0.5 * mxbi_snowNoise(w * 0.55));
+---
+>     float deep = min((kind > 3.5 && kind < 4.5 ? 46.0 : kind > 4.5 ? 26.0 : 15.0) * unit, min(box.x, box.y) * 0.5);
+>     float deep;       // how thick it lies here (m)
+>     float det = U1.x * U2.y - U1.y * U2.x;
+871a1168
+>     float dig = 1.0;
+874a1172,1173
+>     float drops = mxb_dirtSoft(uv * 150.0 + 5.0) * 0.6 + mxb_dirtSoft(uv * 71.0 + 23.0) * 0.4;  // and drops between them
+>     float dry = 0.05 + 0.10 * mid.z + 0.12 * (small.y - 0.3) + 0.12 * (knobs - 0.5) * (1.0 - ridden);
+877a1177,1179
+>     float e = clamp(m.footprint, 0.015, 0.3);
+>     float e = clamp(mxb_mdFoot, 0.015, 0.3);
+>     float e = d + ((big.x - 0.5) * 0.040 + (mid.x - 0.5) * mix(0.022, 0.012, wet) + (small.x - 0.5) * mix(0.008, 0.002, wet)) * smoothstep(0.02, 0.10, d + body * 0.05);
+881a1184,1185
+>     float edge = max(abs(p.x), abs(p.z)), wide = smoothstep(0.15, 0.6, max(fp, 0.6 * smoothstep(38.0, 46.0, edge)));
+>     float edge = max(abs(uv.x - 0.5), abs(uv.y - 0.5));
+884a1189,1190
+>     float facing = max(dot(v, n), 0.05), across_ = away * mxb_mudInfo.z;
+>     float facing = max(dot(v, n), 0.05);
+886a1193,1194
+>     float fade = min(c.a / 0.42, 1.0);  // (what can't be used is fainter, its edges too)
+>     float far_ = q.y - (0.925 - 0.050 * sin(q.x * 3.4 + 0.3)), near_ = q.y - (0.965 - 0.055 * sin(q.x * 2.6 + 3.6));
+887a1196
+>     float floor_ = there * (1.0 - smoothstep(0.12, 0.45, left));  // the hard ground a tyre left bare
+889a1199
+>     float footprint;  // the ground a pixel covers (m)
+894a1205,1206
+>     float h = 0.0;
+>     float h = 1.0 / max(abs(dFdy(q.y)), 0.0001);
+897c1209
+<     float h = mxbw_genLayers(mxbw_genAt(tc), tc).a;
+---
+>     float h = dot(pow(surfaceColorAt(tc).rgb, g), y);
+898a1211
+>     float h = texelFetch(ground, t, 0).r;
+904a1218
+>     float k = 0.17 + 0.70 * pow(max(l, 0.0), 1.6) + 0.36 * pow(max(-l, 0.0), 2.0);
+906a1221
+>     float k = kind < 0.5 ? 0.0 : floor(gl_MultiTexCoord0.y / 2.0 + 0.01);
+907a1223
+>     float keep = 1.0, d = mxb_mudNearest(p), ridden = 0.0;
+908a1225,1226
+>     float keep = 1.0, d = mxbi_snowNearest(position), ridden = d < 1.0 || wide > 0.0 ? mxbi_snowRidden(position) : 0.0;
+>     float knobs = mix(mix(mark.r, 1.0 - mark.r, smoothstep(0.018, 0.040, d)), 0.5, smoothstep(0.02, 0.06, footprint));
+910c1228,1232
+<     float la = at(M, vec2(1.0)).a; \
+---
+>     float l = dot(n, vec2(-0.447, -0.894)), w = max(d - 0.35 * unit, 0.0) / (0.75 * unit);
+>     float l = dot(pow(max(c, 0.0), vec3(2.2)), vec3(0.2126, 0.7152, 0.0722)) / most;
+>     float l = length(d), in_ = 1.0 - smoothstep(1.0 - 1.2 / r, 1.0, l);
+>     float l = light(c) / most;
+>     float l = min(lo.x, lo.y) - d, r = min(hi.x, hi.y) - d;
+914a1237,1238
+>     float lean = mix(0.12 + 0.04 * big.y, 0.10 + 0.03 * big.y, wet), k = clamp(e / lean, 0.0, 1.0);
+>     float left = 1.0, top = 0.0, water = 0.0, t = 0.0;
+916a1241
+>     float level = 0.0;
+919,920c1244,1247
+<     float lit = smoothstep(0.0, 0.3, NoL) * clamp(dot(L, up) * 10.0, 0.0, 1.0) * smoothstep(0.02, 0.12, gNoL);
+<     float lit = smoothstep(0.02, 0.25, NoL);
+---
+>     float lies = soil * smoothstep(0.45, 0.72, n.y) * smoothstep(0.45, 0.85, mxb_mudOpen);
+>     float lies = soil * smoothstep(0.45, 0.72, n.y);
+>     float lit = smoothstep(0.0, 0.3, NoL) * clamp(dot(L, up) * 10.0, 0.0, 1.0) * smoothstep(0.02, 0.12, turn < -1.5 ? gNoL : turn);
+>     float lit = smoothstep(0.02, 0.25, turn < -1.5 ? NoL : turn);
+922a1250
+>     float low = 0.25 * (1.0 - smoothstep(0.0, 0.5, length(d - vec2(0.30, -0.45))));
+923a1252,1255
+>     float low = 1.0 - smoothstep(0.10, 1.05, dot(p, upOf.xyz) - upOf.w), front = max(dot(n, ahead), 0.0), up = dot(n, upOf.xyz), under = max(-up, 0.0);
+>     float low = clamp(t * 2.0 - 1.0, 0.0, 1.0);
+>     float low = there * smoothstep(0.25, 0.95, 1.0 - top / max(m.deep, 1e-4)) * smoothstep(0.0, 0.01, m.deep);
+>     float low = there * smoothstep(0.25, 0.95, 1.0 - top / max(mxb_mdDeep, 1e-4)) * smoothstep(0.0, 0.01, mxb_mdDeep), rut = low * smoothstep(0.3, 0.7, left);
+924a1257,1258
+>     float lump = max(c.y, c.z);
+>     float lumps;      // how high its lumps are (0 where they are too small to see)
+933a1268
+>     float mud = 0.03 + 0.16 * smoothstep(0.25, 0.75, knobs) * (0.4 + 0.8 * mid.z);
+943a1279
+>     float near = 0.0, wide = 0.0, hidden = 0.0;
+954a1291,1292
+>     float pool = smoothstep(0.0, 0.005, water - top) * there;
+>     float px = max(1.0, floor(unit + 0.5));
+956a1295,1296
+>     float r = groundReliefAt(p, m.footprint) * 1.5;
+>     float r = mxb_mudReliefAt(p, clamp(log2(max(mxb_mdFoot, 1e-4) * 24.0), 0.0, 4.0)).r * 1.5;
+961a1302
+>     float reach = min(m.deep * 2.2 / facing, mix(1.6, 4.0, smoothstep(8.0, 30.0, away)));
+962a1304
+>     float reach = min(mxb_mdDeep * 2.2 / facing, mix(1.6, 4.0, smoothstep(8.0, 30.0, away)));
+967a1310,1311
+>     float rim = (e - lean * 1.05) / mix(0.075, 0.042, wet);
+>     float rim = pow(min(l, 1.0), 5.0) * (0.55 + 0.45 * dot(d, vec2(-0.5, 0.8)));
+969a1314
+>     float rut = low * smoothstep(0.3, 0.7, left);  // the floor of the ground's own ruts
+973a1319,1325
+>     float shade = 0.0;
+>     float shape = m.shape * m.deep * r / sqrt(r * r + max(m.deep * m.deep, 0.0064)) * (r < 0.0 ? 0.7 : 1.0);
+>     float shape = mxb_mdShape * mxb_mdDeep * r / sqrt(r * r + max(mxb_mdDeep * mxb_mdDeep, 0.0064)) * (r < 0.0 ? 0.7 : 1.0);
+>     float shape;      // how much of the normal maps' shape is cut into it
+>     float sheen = 0.30 + 0.24 * mxblib_mudSoft(w * 1.1 + 31.0) + 0.14 * floor_;
+>     float sheen = there * wet * (0.14 + 0.16 * mxb_mudSoft(w * 1.1 + 31.0) + 0.12 * bare) * (1.0 - 0.6 * smoothstep(0.02, 0.12, mxb_mdFoot));
+>     float shine = 1.0 - smoothstep(0.10, 0.24, length((d - vec2(-0.36, 0.44)) * vec2(1.0, 1.5)));
+974a1327
+>     float side = (1.0 - sqrt(1.0 - 0.94 * k * k)) / 0.656, over = max(0.15 - abs(side - 1.0), 0.0);
+977a1331
+>     float soil = groundLooseAt(s.position);
+987a1342
+>     float t = clamp(1.0 - max(l.x, 0.0) / deep, 0.0, 1.0);
+991a1347,1349
+>     float there = smoothstep(0.001, 0.02, m.deep) * (1.0 - smoothstep(90.0, 150.0, away));  // (its colour)
+>     float there = smoothstep(0.001, 0.02, mxb_mdDeep) * (1.0 - smoothstep(90.0, 150.0, away));
+>     float thick;
+994a1353,1355
+>     float turn = -2.0;
+>     float turn = dot(!cut && mxbw_smoothSun.w > 0.5 && dot(n, faceN) > 0.5 ? n : faceN, mxbw_smoothSun.xyz);
+>     float turn = dot(!cut && smoothSun.w > 0.5 && dot(n, faceN) > 0.5 ? n : faceN, smoothSun.xyz);
+1000a1362,1364
+>     float under = bikeData && !raceMode ? 1.0 : 0.0;
+>     float under = max(mix(dry, mud, wet), 0.0) * (1.0 - 0.6 * smoothstep(0.4, 0.9, ridden)) + body * (0.10 + 0.35 * mark.b * mid.y);
+>     float under = race ? 0.0 : mxb_mudInfo.w, left = 1.0, top = 0.0, water = 0.0, t = 0.0;
+1012a1377
+>     float wet;        // 0 loose dirt .. 1 mud
+1013a1379
+>     float wide = max(length(mxbw_dx), length(mxbw_dy)), thick, tone;
+1019a1386,1387
+>     for (int i = 0; i < 16; ++i) {
+>     for (int i = 0; i < 20; ++i) {
+1031a1400
+>     for (int l = 0; l < 6; ++l) {
+1036a1406
+>     for (int y = 0; y < 12; ++y)
+1038c1408
+<     g = mix(g, mxbw_layGenAt(mxbw_layGen0, tc, mxbw_layRep0.xy, 1.0), m.x);
+---
+>     g = mix(g, l, w);
+1041a1412
+>     gl_FragColor = c;
+1043a1415,1416
+>     gl_FragColor = sum / 144.0;
+>     gl_FragColor = vH.y < -0.5 ? vec4(1.0, 30000.0, d < 0.5 ? max(d, 0.0) : 1.0, 1.0) : vec4(clamp(d, 0.0, 0.5), vH.x + 8.0 * clamp(d, 0.0, 0.5), 1.0, 1.0);
+1046c1419
+<     gl_FragColor = vec4(clamp(d, 0.0, 0.5), vH.x + 8.0 * clamp(d, 0.0, 0.5), 0.0, 1.0);
+---
+>     gl_FragColor = vec4(c.rgb, c.a * cover);
+1048a1422
+>     gl_FragColor = vec4(h, s.a > 0.3 ? s.b / s.a : -1.0, 0.0, 1.0);  // (-1: no ground was drawn there)
+1054a1429
+>     gl_FragData[0] = vec4(0.0);
+1057a1433
+>     gl_FragData[0] = vec4(clamp(near - 0.25 * wide, -0.5, 0.5), hidden, clamp(slope - about, -1.0, 1.0));
+1063a1440
+>     gl_FragData[1] = vec4((h < -1e29 || s.a >= 0.5 ? s.a : 1.0) > 0.5 ? to.g : -1e30);  // (race mode's: the height now, or nothing seen yet)
+1066c1443
+<     gl_FragData[1] = vec4(faceN, -vPos.z);  // exact: the depth buffer is coarse far away
+---
+>     gl_FragData[1] = vec4(faceN * (1.5 + 0.5 * turn), -vPos.z);  // exact: the depth buffer is coarse far away
+1079a1457
+>     gl_Position = gl_ProjectionMatrix * p;  // (seen from above: Renderer::ReliefUpdate's view)
+1092a1471
+>     if (!raceMode || edge > 0.49) return vec4(0.0);
+1093a1473
+>     if (!s.isMoving || amount <= 0.0) return;
+1100a1481
+>     if (a.x > 0.0 && a.y > 0.0) return vec3(r - length(a), a / max(length(a), 0.0001) * s);
+1102c1483,1487
+<     if (abs(mxbw_layBumpRep.z - i) < 0.5) g.rg = mxbw_read(mxbw_layBump, tc, mxbw_layBumpRep.xy).rg;
+---
+>     if (abs(det) > 1e-16) {
+>     if (abs(mxbw_layBumpRep.z - i) < 0.5) l.rg = mxbw_read(mxbw_layBump, tc, mxbw_layBumpRep.xy).rg;
+>     if (abs(t) > 0.002) {
+>     if (all <= 0.0) return;
+>     if (all(greaterThan(s, area.xy)) && all(lessThan(s, area.zw))) c = mix(texture2D(blurred, s / size).rgb, c, 0.82);
+1112a1498
+>     if (any(lessThan(t, ivec2(0))) || any(greaterThanEqual(t, textureSize(ground, 0)))) return other;
+1116,1117c1502,1503
+<     if (bumpMore != 0.0) h = clamp(a - (a - h) * (1.0 + bumpMore), 0.0, a);  // (its relief as deep)
+<     if (bumpMore != 0.0) { vec2 e = mm * (1.0 + bumpMore); mm = e * inversesqrt(dot(e, e) + max(1.0 - dot(mm, mm), 0.0025)); }
+---
+>     if (away > 150.0) return puddle;
+>     if (away > 150.0) return;
+1126d1511
+<     if (d > (vAt.w > 0.05 ? 0.06 : 0.13)) discard;
+1129a1515
+>     if (d.x + d.y + d.z <= 0.0) return c;
+1130a1517
+>     if (depth <= 0.0 || !s.isTerrain || !s.hasTexture) return puddle;
+1136a1524
+>     if (dot(mxb_dirtUp.xyz, mxb_dirtUp.xyz) > 0.5) { upOf = mxb_dirtUp; ahead = mxb_dirtAhead.xyz; }
+1138d1525
+<     if (dot(n, vPos) > 0.0) n = -n;
+1147c1534,1537
+<     if (farSide > 1.5) { gl_FragData[0] = vec4(col, a); return; }
+---
+>     if (farSide > 1.5 && farSide < 2.5) { gl_FragData[0] = vec4(col, a); return; }
+>     if (farSide > 2.5 ? dot(n, up) < 0.0 : dot(n, vPos) > 0.0) n = -n;
+>     if (farSide > 2.5) {
+>     if (farSide > 2.5) { vec2 e = mm * 2.0; mm = e * inversesqrt(dot(e, e) + max(1.0 - dot(mm, mm), 0.0025)); }
+1154a1545
+>     if (h < -1e29) return;
+1163a1555,1557
+>     if (kind < 0.5) {
+>     if (kind < 1.5) c.rgb = gel(c.rgb, q.y, h);
+>     if (kind < 1.5) {  // a control
+1166c1560
+<     if (la > 0.002 && farSide > 1.5) under(la, at(L, lRep[i].xy).rgb, vec2(0.0), 0.0, 0.0); \
+---
+>     if (l < 0.0 || r < 0.0) return c;
+1168a1563
+>     if (lies > 0.01) lies *= snowOpenAt(s.position);
+1170a1566
+>     if (lump > 0.02 && wide < 0.01 && mxb_dirtOn.w < 1.01 && min(s.texcoordSize.x, s.texcoordSize.y) > 0.02) {  // what has some thickness has edges and lumps
+1172a1569,1572
+>     if (m.lumps > 0.0) shape += m.deep * m.lumps * (mxblib_mudSoft(w * 9.0) + 0.5 * mxblib_mudSoft(w * 21.0 + 5.0) - 0.75);
+>     if (m.lumps > 0.0) {
+>     if (m.ridden && m.footprint < 0.8)
+>     if (m.ridden && wet < 1.0 && m.footprint < 0.03) {
+1179,1180d1578
+<     if (max(abs(position.x), abs(position.z)) > 47.0) return 1.0;
+<     if (max(abs(position.x), abs(position.z)) > 470.0) return 0.0;
+1182a1581
+>     if (much.x + much.y + much.z < 0.004) return vec3(0.0);
+1186a1586,1588
+>     if (mxb_dirtHave.x < 0.0) mxb_dirtHave = mxb_dirtCover(mxb_dirtPos, normalize(mxb_dirtN), mxb_uvTrue, max(w.x, w.y), mxb_dirtSoil.w, thick, mxb_dirtTone);
+>     if (mxb_dirtOn.w < 0.5) return vec3(0.0);
+>     if (mxb_dirtOn.w > 1.01) {  // a wheel: by how far out it is, and nothing that would not turn with it
+1206c1608
+<     if (mxb_matFlags.z < 0.5 && mxb_matFlags.x < 0.5) return vec4(0.5, 0.5, 1.0, 1.0);
+---
+>     if (mxb_matFlags.z < 0.5 && mxb_matFlags.x < 0.5) return vec4(
+1208c1610,1621
+<     if (mxb_matRefScale.w != 0.0) {
+---
+>     if (mxb_mdLumps > 0.0) shape += mxb_mdDeep * mxb_mdLumps * (mxb_mudSoft(w * 9.0) + 0.5 * mxb_mudSoft(w * 21.0 + 5.0) - 0.75);
+>     if (mxb_mdLumps > 0.0) {
+>     if (mxb_mdRidden > 0.5 && mxb_mdFoot < 0.8)
+>     if (mxb_mdRidden > 0.5 && wet < 1.0 && mxb_mdFoot < 0.03)  // turned-up crumbs by a fresh track
+>     if (mxb_mudOn.x < 0.5 || mxb_mudInfo.x <= 0.0) return;
+>     if (mxb_mudPick.x >= 0.0) {
+>     if (mxb_mudRace.x < 0.5 && (d < 1.0 || wide > 0.0) && edge < 470.0) ridden = 1.0 - exp(-2.6 * MXB_LOD(mxb_mudFar, (p.xz + mxb_mudAt.xy) / 1024.0, 0.0).r);
+>     if (mxb_mudRace.x > 0.5 || max(abs(p.x), abs(p.z)) > 47.0) return 1.0;
+>     if (mxb_mudSun.w < 1.5 || max(abs(p.x), abs(p.z)) > 61.0) return vec2(0.0, -1.0);
+>     if (mxb_mudThere <= 0.0) return n;
+>     if (mxb_mudThere > 0.0) { n = mxb_mudBump(n); g.a = mix(g.a, 1.0, mxb_mudThere); }
+>     if (mxb_mudThere > 0.0) { s.r = mix(max(s.r, mxb_mudGloss), 0.95, mxb_mudPool); m *= 1.0 - mxb_mudThere; }
+1218a1632
+>     if (mxbi_reliefInfo.z < 1.5 || max(abs(p.x), abs(p.z)) > 61.0) return vec2(0.0, mxbi_reliefInfo.z < 0.5 ? 0.0 : -1.0);
+1221d1634
+<     if (mxbw_bumpMore != 0.0) { vec2 e = d * (1.0 + mxbw_bumpMore); d = e * inversesqrt(dot(e, e) + max(1.0 - dot(d, d), 0.0025)); }
+1229d1641
+<     if (mxbw_kind.w > 1.5) g = mix(g, mxbw_layGenAt(mxbw_layGen1, tc, mxbw_layRep0.zw, 2.0), m.y);
+1231c1643
+<     if (mxbw_kind.w > 2.5) g = mix(g, mxbw_layGenAt(mxbw_layGen2, tc, mxbw_layRep1.xy, 3.0), m.z);
+---
+>     if (mxbw_kind.w > 1.5) {
+1233c1645
+<     if (mxbw_kind.w > 3.5) g = mix(g, mxbw_layGenAt(mxbw_layGen3, tc, mxbw_layRep1.zw, 4.0), m.w);
+---
+>     if (mxbw_kind.w > 2.5) {
+1234a1647
+>     if (mxbw_kind.w > 3.5) {
+1245a1659
+>     if (mxbw_rep2.y <= 0.0 || mxbw_bumpRep.z > 0.5 || mxbw_kind.y < 0.5) return vec2(0.0);
+1252,1255c1666,1669
+<     if (mxbw_stackAt(mxbw_stackColor, tc, st)) return vec4(pow(st.rgb, vec3(displayGamma)), alpha);
+<     if (mxbw_stackAt(mxbw_stackHeight, tc, st)) return st.g;
+<     if (mxbw_stackAt(mxbw_stackHeight, tc, st)) return st.r;
+<     if (mxbw_stackAt(mxbw_stackNormal, tc, st)) {
+---
+>     if (mxbw_stackAt(0.0, tc, st)) return vec4(pow(st.rgb, vec3(displayGamma)), alpha);
+>     if (mxbw_stackAt(1.0, tc, st)) {
+>     if (mxbw_stackAt(2.0, tc, st)) return st.g;
+>     if (mxbw_stackAt(2.0, tc, st)) return st.r;
+1259a1674,1678
+>     if (r < 1.0 && l >= 0.0) e = lr;
+>     if (race) {
+>     if (raceMode || max(abs(position.x), abs(position.z)) > 47.0) return 1.0;
+>     if (raceMode || max(abs(position.x), abs(position.z)) > 470.0) return 0.0;
+>     if (raceMode) {
+1260a1680
+>     if (reach > 0.004) {
+1266a1687,1688
+>     if (see && kind < 1.5) c = edges(c, lo, hi, 0.0, bright, none, faint, shade, fade);
+>     if (see) fade = min(c.a / 0.033, 1.0);
+1269a1692,1694
+>     if (soil < 0.0) soil = mxblib_mudSoil(s.albedo);
+>     if (sun.y > 0.03 && m.deep > 0.002 && m.footprint < 0.35) {
+>     if (sun.y > 0.03 && mxb_mdDeep > 0.002 && mxb_mdFoot < 0.35) {
+1271,1272c1696,1701
+<     if (t.r > 0.499) return 1.0;
+<     if (textureLod(mxbw_stackHeight, su, 0.0).b > 0.002) return false;
+---
+>     if (t.b > 0.499) t.b = 1.0;  // (the ruts that were there from the start: they have no height)
+>     if (t.r > 0.499) return t.b;
+>     if (textureLod(mxbw_stackTex, vec3(su, 2.0), 0.0).b > 0.002) return false;
+>     if (there <= 0.0) return puddle;
+>     if (there <= 0.0) return;
+>     if (there > 0.5) s.material = MATERIAL_DIRT;
+1278a1708
+>     if (vH.y < -0.5 || d > (vAt.w > 0.05 ? 0.06 : 0.13)) discard;  // (an old rut's prints are gone)
+1279a1710,1711
+>     if (wet > 0.0) {
+>     if (wide < 1.0 && d < 1.0)
+1280a1713
+>     if (wide > 0.0) keep = mix(keep, 1.0 - 0.55 * ridden, wide);  // (ridges stay between the ruts)
+1308c1741
+<     ivec2 sz = textureSize(mxbw_stackHeight, 0);
+---
+>     ivec2 sz = textureSize(mxbw_stackTex, 0).xy;
+1309a1743,1744
+>     ivec2 t = ivec2(gl_FragCoord.xy);
+>     ivec2 way[4] = ivec2[4](ivec2(1, 0), ivec2(0, 1), ivec2(1, 1), ivec2(1, -1));
+1312a1748
+>     kind = floor(gl_MultiTexCoord0.x / 8.0 + 0.01);
+1313a1750,1752
+>     left = m.ridden ? soilLeftAt(p, m.footprint, m.wet) : 1.0;
+>     left = mxb_mdRidden > 0.5 ? mxb_mudLeft(p, mxb_mdFoot) : 1.0;
+>     level = max(level, puddle);
+1317a1757,1763
+>     m.deep *= 1.0 - smoothstep(46.0, 60.0, away);  // (its shape: as far as the map of the ground's ruts goes)
+>     m.deep = depth * lies * (raceMode ? 1.0 : 0.80 + 0.40 * mxblib_mudSoft(w * 0.55));
+>     m.footprint = across_ / sqrt(facing);
+>     m.lumps = raceMode ? 0.0 : mix(0.16, 0.08, wet) * (1.0 - smoothstep(0.012, 0.045, m.footprint));
+>     m.ridden = trackDistanceAt(s.position) < 1.0 || trackDistanceAt(s.position + v * reach) < 1.0 ||
+>     m.shape = 1.0 - smoothstep(0.45, 1.0, m.footprint);
+>     m.wet = wet;
+1325a1772,1775
+>     mid = mix(mid, vec4(0.5), smoothstep(0.04, 0.13, footprint));
+>     much *= amount;
+>     mxb_dirtN = mxb_normalMat * gl_Normal + vec3(0.0, 1e-6, 0.0);
+>     mxb_dirtPos = (mxb_model * gl_Vertex).xyz;
+1330a1781,1786
+>     mxb_mdDeep *= 1.0 - smoothstep(46.0, 60.0, away);
+>     mxb_mdDeep = mxb_mudInfo.x * lies * (race ? 1.0 : 0.80 + 0.40 * mxb_mudSoft(w * 0.55));
+>     mxb_mdFoot = across_ / sqrt(facing);
+>     mxb_mdLumps = race ? 0.0 : mix(0.16, 0.08, wet) * (1.0 - smoothstep(0.012, 0.045, mxb_mdFoot));
+>     mxb_mdRidden = mxb_mudNearest(p) < 1.0 || mxb_mudNearest(p + v * reach) < 1.0 || ((mxb_mdFoot > 0.14 || away > 36.0) && mxb_mudLeft(p, 1.0) < 0.98) ? 1.0 : 0.0;
+>     mxb_mdShape = 1.0 - smoothstep(0.45, 1.0, mxb_mdFoot);
+1331a1788,1798
+>     mxb_mudDark = pow(max(dark, 0.0), 0.4545);  // (the picture's own scale)
+>     mxb_mudFlat = mix(there * wet * 0.15 + bare * mix(0.15, 0.45, wet), 0.97, pool);
+>     mxb_mudGloss = sheen;
+>     mxb_mudLean = vec3(slope.x * mxb_T.x + slope.y * mxb_T.z, slope.x * mxb_B.x + slope.y * mxb_B.z, slope.x * n.x + slope.y * n.z);
+>     mxb_mudN = mxb_normalMat * gl_Normal + vec3(0.0, 1e-6, 0.0);
+>     mxb_mudOpen = 1.0;
+>     mxb_mudOpen = mxb_lmCoord(vec4(0.0, 1.0, 0.0, 1.0), mxb_model * gl_Vertex, vec3(0.0, 1.0, 0.0)).y;
+>     mxb_mudPool = pool;
+>     mxb_mudPos = (mxb_model * gl_Vertex).xyz;
+>     mxb_mudThere = there;
+>     mxb_mudWork();
+1349a1817
+>     mxblib_Mud m;
+1363a1832,1835
+>     mxbw_genOver(g, mxbw_read(mxbw_layGen0, tc, mxbw_layRep0.xy), tc, 1.0, m.x);
+>     mxbw_genOver(g, mxbw_read(mxbw_layGen1, tc, mxbw_layRep0.zw), tc, 2.0, m.y);
+>     mxbw_genOver(g, mxbw_read(mxbw_layGen2, tc, mxbw_layRep1.xy), tc, 3.0, m.z);
+>     mxbw_genOver(g, mxbw_read(mxbw_layGen3, tc, mxbw_layRep1.zw), tc, 4.0, m.w);
+1382c1854
+<     nrm = texelFetch(mxbw_stackNormal, px, 0);
+---
+>     nrm = texelFetch(mxbw_stackTex, ivec3(px, 1), 0);
+1388a1861
+>     p += L * min(max(turn - gNoL, 0.0) * 1.5, 0.4) * (1.0 - smoothstep(0.2, 0.45, gNoL));
+1389a1863
+>     p += mxb_sunEye * min(max(turn - NoL, 0.0) * 1.5, 0.4) * (1.0 - smoothstep(0.2, 0.45, NoL));
+1394a1869
+>     q += dot(q, q.wzxy + 33.33);
+1397a1873
+>     r.z = max(r.z, 0.06);
+1398a1875
+>     return (1.0 - smoothstep(0.45, 0.78, specks + 0.25 * (1.0 - near))) * near * (0.25 + 0.75 * mxbi_snowRidden(position));
+1403a1881
+>     return (vec2(dot(pow(surfaceColorAt(tc + vec2(e.x, 0.0)).rgb, g), y), dot(pow(surfaceColorAt(tc + vec2(0.0, e.y)).rgb, g), y)) - h) / step_;
+1413a1892,1893
+>     return MXB_LOD(mxb_mudRelief, (p.xz + mxb_mudAt.zw) / 128.0, lod).rg;
+>     return a.x > a.y ? vec3(r - a.x, s.x, 0.0) : vec3(r - a.y, 0.0, s.y);
+1415a1896
+>     return amount * (1.0 - smoothstep(0.0, 0.32, d)) * (r - 0.985) / 0.015 * smoothstep(0.0, 0.15, dir.y);
+1417d1897
+<     return amount * smoothstep(0.32, 0.0, d) * (r - 0.985) / 0.015 * smoothstep(0.0, 0.15, dir.y);
+1418a1899
+>     return b + mix(0.5, mxb_dirtSoft(mat2(0.6, -0.8, 0.8, 0.6) * uv * 97.0), 1.0 - smoothstep(0.003, 0.010, wide)) * 0.20;
+1421a1903
+>     return c * pow(1.0 + l * l * l * l, -0.25 / 2.2);
+1423a1906
+>     return c / 20.0;
+1441d1923
+<     return deep * keep;
+1447a1930
+>     return fract((q.xxyz + q.yzzw) * q.zywx);
+1450a1934
+>     return h > -1e29 ? h : other;
+1451a1936,1940
+>     return hold(c * keep + vec3(0.030, 0.034, 0.044), most);
+>     return hold(c, 0.15);
+>     return in_ * (0.05 + 0.75 * rim + 0.9 * shine + low);
+>     return k * (exp(-w * w) + 0.15 * exp(-max(d, 0.0) / (4.0 * unit)));
+>     return keep;
+1459a1949,1951
+>     return mat3(gbufferModelViewInverse) * (g / max(length(g), 1e-6));  // (its length: kSurfaceFsh)
+>     return max(m.deep * left + shape * min(left * 1.4, 1.0), 0.0);
+>     return max(mxb_mdDeep * left + shape * min(left * 1.4, 1.0), 0.0);
+1461a1954
+>     return max(water - top, 0.0);
+1463a1957
+>     return min(mix(under, 1.0, side) + bank + crumbs, 1.6);
+1464a1959
+>     return mix(albedo, vec3(0.80, 0.84, 0.90) * (0.88 + 0.12 * tone), c.z);
+1465a1961
+>     return mix(mix(2.5, 1.2, clamp(t * 2.0, 0.0, 1.0)), 0.35 + 1.1 * low * low, smoothstep(0.5 - 0.7 / h, 0.5 + 0.7 / h, t));
+1469a1966,1968
+>     return mix(mix(mxb_dirtRand(i), mxb_dirtRand(i + vec2(1.0, 0.0)), f.x), mix(mxb_dirtRand(i + vec2(0.0, 1.0)), mxb_dirtRand(i + vec2(1.0, 1.0)), f.x), f.y);
+>     return mix(mix(mxb_mudRand(i), mxb_mudRand(i + vec2(1.0, 0.0)), f.x), mix(mxb_mudRand(i + vec2(0.0, 1.0)), mxb_mudRand(i + vec2(1.0, 1.0)), f.x), f.y);
+>     return mix(mix(mxb_soilRand(i), mxb_soilRand(i + vec2(1.0, 0.0)), f.x), mix(mxb_soilRand(i + vec2(0.0, 1.0)), mxb_soilRand(i + vec2(1.0, 1.0)), f.x), f.y);
+1470a1970
+>     return mix(mix(mxblib_mudRand(i), mxblib_mudRand(i + vec2(1.0, 0.0)), f.x), mix(mxblib_mudRand(i + vec2(0.0, 1.0)), mxblib_mudRand(i + vec2(1.0, 1.0)), f.x), f.y);
+1474a1975
+>     return mix(up, dn, smoothstep(0.5 - 0.7 / h, 0.5 + 0.7 / h, t));
+1475a1977
+>     return mxb_dirtHave;
+1478d1979
+<     return mxbw_bumpMore != 0.0 ? clamp(1.0 - (1.0 - h) * (1.0 + mxbw_bumpMore), 0.0, 1.0) : h;
+1479a1981
+>     return mxbw_genLayers(mxbw_genAt(tc), tc).a;
+1481a1984
+>     return normalize(r).xy * 0.5 + 0.5;
+1483a1987
+>     return over(e, c);
+1485a1990
+>     return pow(mxb_dirtOver(pow(max(c, vec3(0.0)), vec3(2.2)), d, mxb_dirtTone), vec3(0.4545));
+1491c1996,1997
+<     return smoothstep(0.78, 0.45, specks + 0.25 * (1.0 - near)) * near * (0.25 + 0.75 * mxbi_snowRidden(position));
+---
+>     return smoothstep(0.0, 1.5 / window.w, d) * exp(-max(d, 0.0) / width) + 1.3 * exp(-abs(d) * window.w / (1.1 * unit));
+>     return snowDepth * (0.75 + 0.5 * mxbi_snowNoise((position.xz + cameraPosition.xz) * 0.55)) * trackLeftAt(position, footprint);
+1497c2003,2004
+<     return t.g - 8.0 * t.r + mxbi_snowInfo.w - position.y < 0.9 ? t.r : 1.0;
+---
+>     return t.g - 8.0 * t.r + mxb_mudCam.w - p.y < 0.9 ? min(t.r, t.b) : t.b;
+>     return t.g - 8.0 * t.r + mxbi_snowInfo.w - position.y < 0.9 ? min(t.r, t.b) : t.b;
+1500a2008,2009
+>     return textureLod(mxbi_relief, (p.xz + mxbi_reliefInfo.xy) / 128.0, lod).rg;
+>     return textureLod(mxbi_snowNear, uv, 0.0) * (1.0 - smoothstep(0.40, 0.48, edge));
+1513a2023
+>     return vec4((e.rgb * e.a + c.rgb * c.a * (1.0 - e.a)) / max(a, 0.0001), a);
+1514a2025
+>     return vec4(MXB_DIRTY(mxb_unlit(c)), 1.0);
+1516a2028
+>     return vec4(clamp(MXB_DIRTY(mxb_unlit(c)) * mxb_mudDark, 0.0, 1.0), 1.0);
+1518,1520c2030,2031
+<     return vec4(mxb_unlit(c), 1.0);
+<     return vec4(n, 1.0, 1.0 - min((1.0 - g.a) * mxb_matScale2.z * (1.0 + mxb_matRefScale.w), 1.0));
+<     return vec4(n, sqrt(max(1.0 - dot(mxb_nd, mxb_nd), 0.0)) * 0.5 + 0.5, 1.0 - min((1.0 - g.a) * mxb_matScale2.z * (1.0 + mxb_matRefScale.w), 1.0));
+---
+>     return vec4(n, 1.0, 1.0 - min((1.0 - g.a) * mxb_matScale2.z, 1.0));
+>     return vec4(n, sqrt(max(1.0 - dot(mxb_nd, mxb_nd), 0.0)) * 0.5 + 0.5, 1.0 - min((1.0 - g.a) * mxb_matScale2.z, 1.0));
+1528a2040,2042
+>     s.albedo *= 1.0 - 0.20 * wet * max(floor_, 0.6 * rut);
+>     s.albedo *= 1.0 - max(mix(0.20, 0.45, wet) * shade * there, mix(0.22, 0.30, wet) * low);
+>     s.albedo *= mix(1.0, 0.62, there * wet);
+1532a2047
+>     s.albedo = mxb_dirtOver(s.albedo, c, tone);
+1559a2075
+>     s.normal = normalize(mix(s.normal, n, there * wet * 0.15 + floor_ * mix(0.15, 0.45, wet)));
+1560a2077
+>     s.normal = normalize(s.normal - vec3(slope.x, 0.0, slope.y));
+1567a2085
+>     s.reflectance = mix(s.reflectance, 0.04, all);
+1569a2088
+>     s.smoothness = max(s.smoothness, there * wet * sheen * (1.0 - 0.6 * smoothstep(0.02, 0.12, m.footprint)));
+1570a2090
+>     s.smoothness = mix(s.smoothness, mix(0.12, 0.42 * groundWetness + 0.12, c.y * (1.0 - c.z)), all);
+1578a2099,2100
+>     shade *= 1.0 - smoothstep(0.2, 0.35, m.footprint);
+>     shade *= 1.0 - smoothstep(0.2, 0.35, mxb_mdFoot);
+1579a2102,2106
+>     side = min(side, 1.0) - over * over / 0.6;
+>     slope *= 1.0 - pool;
+>     slope *= 1.0 - smoothstep(0.35, 0.8, m.footprint);
+>     slope *= 1.0 - smoothstep(0.35, 0.8, mxb_mdFoot);
+>     slope += dug.zw * 0.6;
+1581a2109
+>     small = mix(small, vec4(0.5), smoothstep(0.010, 0.030, footprint));
+1583a2112
+>     soil = soil < 0.0 ? byColour : mix(soil, byColour, smoothstep(52.0, 60.0, max(abs(p.x), abs(p.z))));
+1592a2122,2123
+>     thick = 0.0;
+>     thick = clamp((max(there.y, there.z) * 0.92 - blots) * 4.0, 0.0, 1.0) * mix(0.75, 1.0, fine);
+1593a2125,2126
+>     tone = 0.5;
+>     tone = mix(blots, fine, 0.5);
+1598a2132,2133
+>     up = max(up, 0.0);
+>     uv += (vec2(mxb_dirtSoft(uv * 23.0 + 40.0), mxb_dirtSoft(uv * 23.0 + 71.0)) - 0.5) * 0.045;  // (no squares)
+1599a2135
+>     uv = mxb_matUnwrap(uv)
+1603c2139
+<     v = textureLod(s, su, 0.0);
+---
+>     v = textureLod(mxbw_stackTex, vec3(su, which), 0.0);
+1633a2170,2172
+>     vec2 U1 = dFdx(mxb_uvTrue), U2 = dFdy(mxb_uvTrue), guv = mxb_gameUV();
+>     vec2 a = abs(q) - half_ + r, s = vec2(q.x < 0.0 ? -1.0 : 1.0, q.y < 0.0 ? -1.0 : 1.0);
+>     vec2 about = vec2(at(t + ivec2(8, 0), h) - at(t - ivec2(8, 0), h), at(t + ivec2(0, 8), h) - at(t - ivec2(0, 8), h)) / 2.0;
+1637a2177,2178
+>     vec2 b = (n * 2.0 - 1.0) * (1.0 - mxb_mudFlat);
+>     vec2 box = 1.0 / max(vec2(abs(dFdx(at.x)), abs(dFdy(at.y))), vec2(0.00001));
+1639a2181
+>     vec2 d = (p - at) / r;
+1646a2189
+>     vec2 e = step_ / max(size, vec2(1e-3));
+1647a2191
+>     vec2 far = vec2(0.0);
+1656a2201
+>     vec2 lo = floor(at * size / px), hi = floor((1.0 - at) * size / px);
+1662a2208
+>     vec2 off = -vec2(l.y, -l.z) * t * t * unit;
+1676a2223,2224
+>     vec2 q = (at - 0.5) * box, p = gl_FragCoord.xy;
+>     vec2 q = vec2(gl_TexCoord[0].x - 8.0 * kind, gl_TexCoord[0].y);
+1677a2226
+>     vec2 s = gl_FragCoord.xy;
+1680a2230
+>     vec2 size = 1.0 / max(vec2(abs(dFdx(at.x)), abs(dFdy(at.y))), vec2(0.00001));
+1682a2233
+>     vec2 slope = vec2(at(t + ivec2(1, 0), h) - at(t - ivec2(1, 0), h), at(t + ivec2(0, 1), h) - at(t - ivec2(0, 1), h)) / 0.25;
+1688d2238
+<     vec2 t = textureLod(mxbi_snowNear, (position.xz + mxbi_snowInfo.xy) / 102.4, 0.0).rg;
+1695a2246
+>     vec2 turn = vec2(1.0, 0.0);
+1698a2250,2251
+>     vec2 uv = (position.xz - mxbi_race.zw) / max(mxbi_race.y, 1.0);
+>     vec2 uv = gl_FragCoord.xy / 3072.0;
+1701a2255,2257
+>     vec2 w = fwidth(mxb_uvTrue);
+>     vec2 w = p.xz + cameraPosition.xz;
+>     vec2 w = p.xz + mxb_mudCam.xz;
+1713a2270,2271
+>     vec3 across = fwidth(p);
+>     vec3 ahead = vec3(sin(bike.w), 0.0, cos(bike.w));
+1716a2275
+>     vec3 at = p + v * t;
+1723a2283,2285
+>     vec3 c = mix(vec3(0.03, 0.29, 0.57), vec3(0.01, 0.30, 0.47), smoothstep(0.0, 0.9, q.y));
+>     vec3 c = mxb_dirtCover(s.position, s.normal, s.texcoord, wide, amount, thick, tone);
+>     vec3 c = mxb_unlit(MXB_LOD(mxb_worldScene, guv, 0.0).rgb);
+1731a2294
+>     vec3 d = mxb_dirtHere();
+1733a2297
+>     vec3 dn = mix(base * 0.95, mix(base, vec3(1.0), 0.38), low * low);
+1736a2301
+>     vec3 e = edge(q, box * 0.5, min(corner, min(box.x, box.y) * 0.5));
+1743a2309,2311
+>     vec3 from = s.position - v * back;
+>     vec3 g = texelFetch(mxb_surfaceGeo, ivec2(clamp(uv, 0.0, 0.9999) * vec2(textureSize(mxb_surfaceGeo, 0))), 0).rgb;
+>     vec3 g = vec3(1.0 / displayGamma), y = vec3(0.299, 0.587, 0.114) * mxbw_rep2.y;
+1744a2313
+>     vec3 grass = vec3(0.20, 0.47, 0.06);
+1750a2320
+>     vec3 l = edge(q, box * 0.5, max(min(corner, min(box.x, box.y) * 0.5), deep));
+1758a2329,2330
+>     vec3 much = vec3(0.0);
+>     vec3 mxb_T = vec3(1.0, 0.0, 0.0), mxb_B = vec3(0.0, 0.0, 1.0);
+1764a2337
+>     vec3 n = normalize(mxb_mudN), v = -p / max(away, 1e-3);
+1766a2340
+>     vec3 n = s.vertexNormal;
+1778a2353
+>     vec3 p = mxb_mudPos, P1 = dFdx(p), P2 = dFdy(p);
+1780a2356
+>     vec3 p0 = p - v * back;
+1789a2366
+>     vec3 r = vec3(b, sqrt(max(1.0 - dot(b, b), 0.01))) - mxb_mudLean;
+1795a2373
+>     vec3 soil = mxb_dirtSoil.rgb, dust = mix(soil, vec3(dot(soil, vec3(0.3, 0.6, 0.1))), 0.15) * (0.95 + 0.35 * tone);
+1798a2377,2380
+>     vec3 sun = mxb_mudSun.xyz;
+>     vec3 sun = sunDirection;
+>     vec3 t = MXB_LOD(mxb_mudNear, (p.xz + mxb_mudAt.xy) / 102.4, 0.0).rgb;
+>     vec3 t = textureLod(mxbi_snowNear, (position.xz + mxbi_snowInfo.xy) / 102.4, 0.0).rgb;
+1800a2383
+>     vec3 there = much * vec3(0.62 + 0.55 * low + 0.20 * up, 0.42 + 0.85 * low + 0.25 * front + 0.20 * under, 0.30 + 0.75 * low + 0.60 * up + 0.20 * front);
+1805a2389
+>     vec3 up = mix(mix(base, vec3(1.0), 0.70), mix(base, vec3(1.0), 0.26), clamp(t * 2.0, 0.0, 1.0));
+1822a2407
+>     vec4 big = mxb_soilSoft(w * 2.1 + 7.0), mid = mxb_soilSoft(mat2(0.8, 0.6, -0.6, 0.8) * w * 7.5), small = mxb_soilSoft(mat2(0.6, -0.8, 0.8, 0.6) * w * 34.0);
+1823a2409
+>     vec4 bright = lit(0.66), faint = lit(0.17), shade = dark(0.70), none = vec4(0.0);
+1825a2412
+>     vec4 c = gl_Color;
+1838a2426,2427
+>     vec4 dug = raceMode ? groundShapeAt(at) * there * (1.0 - smoothstep(0.3, 0.8, m.footprint)) : vec4(0.0);
+>     vec4 e = vec4(0.0);
+1844d2432
+<     vec4 g = mxbw_read(s, tc, k);
+1846c2434
+<     vec4 h = texelFetch(mxbw_stackHeight, px, 0);
+---
+>     vec4 h = texelFetch(mxbw_stackTex, ivec3(px, 2), 0);
+1869a2458
+>     vec4 q = fract(p.xyxy * vec4(0.1031, 0.1030, 0.0973, 0.1099));
+1874a2464
+>     vec4 s = textureLod(slopes, uv, 2.0);
+1877a2468
+>     vec4 sum = vec4(0.0);
+1880a2472,2474
+>     vec4 to = h < -1e29 ? s : s.a < 0.5 ? vec4(h, h, 0.0, 1.0) : abs(h - s.g) > 0.004 ? vec4(h) : s;
+>     vec4 upIn = lit(mix(0.16, 0.0, hard)), lowIn = dark(mix(0.42, 0.95, hard));
+>     vec4 upOf = vec4(0.0), bike = vec4(0.0);
+1887a2482,2483
+>     { vec3 mxb_dc = mxb_dirtHere(); float mxb_da = 1.0 - (1.0 - mxb_dc.x) * (1.0 - mxb_dc.y) * (1.0 - mxb_dc.z);
+>     } else c.rgb = vec3(1.0 - 0.09 * at.y);  // a switch's knob
+1888a2485,2492
+>     } else if (kind < 11.5) {  // the button Enter would press: black around it
+>     } else if (kind < 2.5) {  // filled with the accent
+>     } else if (kind < 3.5) {  // a droplet: clear, brightest where its edge turns away
+>     } else if (kind < 5.5) {  // the window (4), and a list, a tip or a notice over it or the game (5)
+>     } else if (kind < 7.5) {  // a tab, and the one shown: no line at the bottom, its corners cut
+>     } else if (kind < 8.5) {  // chosen: a dotted line around it, a pixel in
+>     } else if (kind < 9.5 && hard > 0.5) c = at.y < 0.5 ? dark(0.35 * c.a) : lit(0.22 * c.a);
+>     } else if (min(min(lo.x, lo.y), min(hi.x, hi.y)) < 1.0) c = tip;  // a tooltip
+1944a2549
+>   "body": "bikeForward",
+1947a2553
+>   "body": "bikeUp",
+1994a2601
+>   "body": "groundLooseAt(${1:p})",
+1995a2603,2605
+>   "body": "groundReliefAt(${1:p})",
+>   "body": "groundShapeAt(${1:p})",
+>   "body": "groundTrackAt(${1:p})",
+2057a2668
+>   "body": "raceMode",
+2103a2715
+>   "body": "soilLeftAt(${1:p}, ${2:footprint}, ${3:wet})",
+2146a2759,2760
+>   "body": "trackDistanceAt(${1:p})",
+>   "body": "trackLeftAt(${1:p})",
+2224a2839
+>   "description": "bool: the player has race mode on, and it isn't snow that lies there (below)",
+2235a2851,2853
+>   "description": "float groundLooseAt(vec3 position)\nfloat: how much of the ground there is bare soil, 0..1: 0 on grass, below 0 where that isn't known (past 61 m)",
+>   "description": "float groundReliefAt(vec3 position, float footprint)\nfloat: how much higher (above 0) or lower than the ground about it the ground is there by its normal maps, in metres; 0 past 6
+>   "description": "float groundTrackAt(vec3 position)\nfloat: how much a tyre pressed the ground there: 0 untouched .. 1 the middle of a track",
+2254c2872
+<   "description": "float snowTrackAt(vec3 position)\nfloat: how much a tyre pressed it there: 0 untouched .. 1 the middle of a track",
+---
+>   "description": "float soilLeftAt(vec3 position, float footprint, float wet)\nfloat: the same for soil, as mxb/mud.glsl uses it: wet 0 is dirt (sloped, crumbly sides that run back into the track), 
+2262a2881,2882
+>   "description": "float trackDistanceAt(vec3 position)\nfloat: metres to the middle of the nearest tyre track, 1 when none is within half a metre",
+>   "description": "float trackLeftAt(vec3 position, float footprint)\nfloat: what tyres left there of something loose, as a part of its depth: 1 untouched, near 0 in a track, over 1 where they pushed
+2281a2902
+>   "description": "float: how much a tyre pressed it there: 0 untouched .. 1 the middle of a track",
+2398a3020
+>   "description": "vec3: your own bike's directions, its up and its front, in the world as viewMatrixInverse turns directions; all 0 when the game doesn't say",
+2402a3025
+>   "description": "vec4 groundShapeAt(vec3 position)\nvec4: race mode: the shape the bikes really gave the ground. x how much lower (above 0) or higher it lies than the ground about it, in metres (sl
+2441a3065
+>   "prefix": "bikeForward",
+2444a3069
+>   "prefix": "bikeUp",
+2491a3117
+>   "prefix": "groundLooseAt",
+2492a3119,3121
+>   "prefix": "groundReliefAt",
+>   "prefix": "groundShapeAt",
+>   "prefix": "groundTrackAt",
+2554a3184
+>   "prefix": "raceMode",
+2600a3231
+>   "prefix": "soilLeftAt",
+2643a3275,3276
+>   "prefix": "trackDistanceAt",
+>   "prefix": "trackLeftAt",
+2883a3517
+>  "bikeForward": {
+2886a3521
+>  "bikeUp": {
+2935a3571
+>  "groundLooseAt": {
+2936a3573,3575
+>  "groundReliefAt": {
+>  "groundShapeAt": {
+>  "groundTrackAt": {
+3001a3641
+>  "raceMode": {
+3051a3692
+>  "soilLeftAt": {
+3095a3737,3738
+>  "trackDistanceAt": {
+>  "trackLeftAt": {
+3247a3891
+>  (not a loop)
+3261a3906
+>  (the pack's light doesn't follow the ground's bumps: theirs in the colour)
+3270a3916
+>  * mxb_mudDark
+3272a3919
+>  + mxb_mudMove
+4350a4998
+>  T"v$N&>$
+4497a5146
+>  You changed them: save them to keep them.
+4620a5270,5271
+>  float mxb_mudOpen;
+>  folder holds this world's programs, and it has none of this name
+4644a5296
+>  has settings of its own.
+4651a5304
+>  is in place
+4656a5310
+>  is not loaded.
+4676a5331
+>  of the ground layers' maps left out
+4739a5395
+>  to see the game without shaders. If it looks wrong there too, it isn't the pack.
+4748a5405,5408
+>  vec3 mxb_dirtN;
+>  vec3 mxb_dirtPos;
+>  vec3 mxb_mudN;
+>  vec3 mxb_mudPos;
+5077a5738
+> ##[ \t]*\(
+5127c5788
+< #define LAYER(i, L, M, G, B) if (layers > float(i) + 0.5 && a < 0.998) { \
+---
+> #define LAYER(i, L, M, G, B) if (layers > float(i) + 0.5 && a < 0.998) { float la = at(M, vec2(1.0)).a; if (la > 0.002 && farSide > 1.5 && farSide < 2.5) under(la, at(L, lRep[i].xy).rgb, vec2(0.0), 
+5148a5810
+> #define MXBLIB_MUD
+5157a5820,5821
+> #define MXB_DIRTY(c) (c)
+> #define MXB_DIRTY(c) mxb_dirty(c)
+5161a5826,5827
+> #define MXB_MUD 0
+> #define MXB_MUD 1
+5171a5838
+> #define bikeForward mxb_bike17.xyz
+5174a5842
+> #define bikeUp mxb_bike16.xyz
+5212a5881
+> #define mxb_soilSoft mxbi_snowSoft
+5223a5893
+> #define raceMode (mxbi_race.x > 0.5)
+5240a5911
+> #define snowTrackAt groundTrackAt
+5286a5958
+> #extension GL_ARB_shader_texture_lod : enable
+5289a5962
+> #if MXB_LAY_NRM > 
+5291a5965
+> #if MXB_MUD > 0
+5302a5977
+> #ifndef MXBLIB_MUD
+5321d5995
+< #version 430
+5408d6081
+< %s did not link: again with %c of the ground layers' normal maps
+5409a6083
+> %s has a problem, so parts of it may look wrong. %s
+5423a6098
+> %s: %lld bytes, too big to read
+5426a6102,6105
+> %s: linked again without restrict/readonly on its storage buffers (its stages name them differently)
+> %s: mentions %d textures, a shader may read %d: %d now (code nothing calls dropped%s)
+> %s: mud and loose dirt on the ground%s
+> %s: no mud or loose dirt here (%s)
+5429a6109
+> %s: writes to %d images, this card has places for %d: some of them stay empty
+5439a6120
+> &~*~.~2~6~:~>
+5458a6140
+> '#extension' : must
+5459a6142,6144
+> '(\w+)' : undeclared identifier
+> '(gl_ClipDistance|gl_CullDistance|gl_PointSize|gl_Position)' : member of nameless block was not redeclared
+> '(gl_\w+)' : identifiers starting with "gl_" are reserved
+5468a6154,6155
+> 'texel offset' : argument must be compile-time constant
+> 'texelFetch' : no matching overloaded function found
+5526a6214
+> (mxb_matFlags.x > 1.5 || mxb_layNF.y > 0.5 ? -1.0 : 1.0)
+5529c6217
+< (mxb_worldScene, mxb_gameUV()).rgb), 1.0); }
+---
+> (mxb_worldScene, mxb_gameUV()).rgb))
+5538a6227,6228
+> ) + vec2(
+> ) / vec2(textureSize(
+5560d6249
+< *Unknown item*
+5582a6272,6273
+> , 1.0); }
+> , 1.0, 1.0);
+5583a6275
+> , asked again
+5621a6314,6315
+> .?AV<lambda_13c2569ffe7ed6906224a482b9d3b80f>@@
+> .?AV<lambda_3a9a843a9769acf44124c0d5dd798984>@@
+5625d6318
+< .?AV<lambda_4ecbb20438ac74dea55862aa68b95f31>@@
+5626a6320
+> .?AV<lambda_6703911ed4cdc94068edb3e442f1f634>@@
+5632,5633d6325
+< .?AV<lambda_98d89c93030280219a30840c45e08503>@@
+< .?AV<lambda_99932598e6bc2cdac7e00eb170f6c05b>@@
+5635c6327
+< .?AV<lambda_a7fc96306fd8b7149634b94d28dde81c>@@
+---
+> .?AV<lambda_a42bcc4f37babc953154ffbb56e752cb>@@
+5638,5639c6330,6331
+< .?AV<lambda_d7d4967cb635bb398dd45e745824e2c3>@@
+< .?AV<lambda_f36fbb236047fcb54b82fb1f275f0063>@@
+---
+> .?AV<lambda_dcc3899948226ced948115150d41b9c2>@@
+> .?AV<lambda_dec99360bf63c6b1a16643a0310695bd>@@
+5645a6338,6339
+> .?AV?$_Func_impl_no_alloc@V<lambda_13c2569ffe7ed6906224a482b9d3b80f>@@X$$V@std@@
+> .?AV?$_Func_impl_no_alloc@V<lambda_3a9a843a9769acf44124c0d5dd798984>@@X$$V@std@@
+5649d6342
+< .?AV?$_Func_impl_no_alloc@V<lambda_4ecbb20438ac74dea55862aa68b95f31>@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEBV23@@std@@
+5650a6344
+> .?AV?$_Func_impl_no_alloc@V<lambda_6703911ed4cdc94068edb3e442f1f634>@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEBV23@@std@@
+5656,5657d6349
+< .?AV?$_Func_impl_no_alloc@V<lambda_98d89c93030280219a30840c45e08503>@@X$$V@std@@
+< .?AV?$_Func_impl_no_alloc@V<lambda_99932598e6bc2cdac7e00eb170f6c05b>@@X$$V@std@@
+5659c6351
+< .?AV?$_Func_impl_no_alloc@V<lambda_a7fc96306fd8b7149634b94d28dde81c>@@X$$V@std@@
+---
+> .?AV?$_Func_impl_no_alloc@V<lambda_a42bcc4f37babc953154ffbb56e752cb>@@X$$V@std@@
+5662,5663c6354,6355
+< .?AV?$_Func_impl_no_alloc@V<lambda_d7d4967cb635bb398dd45e745824e2c3>@@X$$V@std@@
+< .?AV?$_Func_impl_no_alloc@V<lambda_f36fbb236047fcb54b82fb1f275f0063>@@X$$V@std@@
+---
+> .?AV?$_Func_impl_no_alloc@V<lambda_dcc3899948226ced948115150d41b9c2>@@X$$V@std@@
+> .?AV?$_Func_impl_no_alloc@V<lambda_dec99360bf63c6b1a16643a0310695bd>@@X$$V@std@@
+5787a6480,6482
+> //               draw your puddles.
+> //               lies over it until it is ridden away.
+> //               tyres cut it away and in the ruts.
+5792a6488
+> //       call it in surface(inout Surface s), before anything that makes the ground wet. Bare soil
+5797a6494,6495
+> //       gets a layer `depth` metres thick that stands up over the ground, and every bike's tyres
+> //       gives   how deep water stands on what is seen now, in metres (0: none). Draw it as you
+5803a6502
+> //       its normal maps are cut into it for real: a third as thick in a rut, twice on a
+5810a6510,6513
+> //       press ruts into it: slumped and crumbly in dirt, smooth with a round lip and the knobs'
+> //       prints in mud. It is made of the ground under it: its colour and its bumps. The ruts and ridges that the track has only in
+> //       puddle  how deep rain water stands on the bare ground there, in metres (0: none). The mud
+> //       ridge.
+5818a6522
+> //       wet     0: loose dirt. Up to 1: mud, darker, smooth and shining, and water stands where
+5840a6545
+> //   float water = applyMud(s, depth, wet, puddle)
+5918a6624
+> // (footprint: how much ground the pixel covers, m: shapes thinner than that are averaged)
+5922a6629,6630
+> // (one layer a line, here and wherever they are read: a shader the driver finds too many textures
+> // (the layer at this pixel, for mxb_mudTop: as mxb/mud.glsl's mxblib_Mud)
+5946a6655
+> // ---- include "mxb/mud.glsl" ----
+5949d6657
+< // -1 = flat; 0 on everything else. A slope is made that many times as steep, never past upright.
+5975a6684
+> // In race mode (Mod settings) no tyre leaves a track of the mod's in it: it follows the ground as
+5979a6689
+> // None on grass, objects or bikes, none under a roof. Under snow leave it out.
+5981a6692
+> // Race mode (Renderer::RaceShape): no tracks of the mod's, the ground's real shape in their map's
+5982a6694
+> // The fine relief the mod adds from the colour where the game's draw has no normal map (main,
+5990a6703
+> // The top of it over the bare ground at p, in metres. left: what tyres left of it, a part of 1.
+5995a6709
+> // What is left at position of something loose that lay evenly on the ground, as a part of its
+6001a6716
+> // a band of light under a curve, brightest at its edge
+6003a6719
+> // a bright upper half with a hard edge in the middle, and light from below
+6007a6724
+> // a normal map's x and y (0..1) with the layer over it
+6023a6741
+> // along the world's x and z. All 0 outside race mode and past 60 m.
+6032a6751,6752
+> // below), where the texture coordinate is tc: slopes along the tangent and the bitangent, read
+> // blots and splashes: 0..1, wide: the texture coordinate's change over a pixel
+6037a6758,6759
+> // c with its edges: upper left and lower right, outer and inner; from the d-th line on
+> // c, no lighter than most: white text can be read on it, whatever is behind the window
+6045a6768
+> // d: metres from the middle of the track, mark: the knobs' print there, ridden: 0..1 how often, wet: 0 dirt .. 1 mud
+6049a6773
+> // depth: 1 untouched, near 0 where tyres went and in fresh ruts, over 1 where they pushed it up.
+6050a6775
+> // dirt, mud and snow over a bike or its rider, as much as it has gathered by now (amount: 1 as it is)
+6078a6804
+> // ground about it (m), y how much of the sky the sides hide (0..1), zw how much steeper it is,
+6086a6813
+> // how far q (from the middle of a rounded rectangle) is inside of it, and which way its edge is
+6094c6821
+< // how much a tyre has pressed the snow at position: 0 untouched .. 1 the middle of a track
+---
+> // how much a tyre has pressed the ground at position: 0 untouched .. 1 the middle of a track
+6095a6823
+> // how much a tyre pressed the ground there: 0 untouched .. 1 the middle of a track
+6099a6828,6829
+> // how much higher (> 0) or lower than the ground about it the ground is at position by its normal
+> // how much higher (above 0) or lower than the ground about it the ground is there by its normal maps, in metres; 0 past 61 m. footprint: how much ground the pixel covers, in metres: thinner shapes 
+6100a6831,6833
+> // how much of the ground at position is bare soil that can lie loose, 0..1 (0 on grass), or below 0 where that isn't known: past the map's 61 m
+> // how much of the ground is soil by its colour: grass is greener than it is red
+> // how much of the ground there is bare soil, 0..1: 0 on grass, below 0 where that isn't known (past 61 m)
+6114a6848
+> // in loses the last ones' lines, FewerTextures in renderer.cpp)
+6125a6860
+> // light on the edge: from above and the left, and what comes through on the other side
+6127a6863
+> // maps, in metres: ruts, ridges, clods that the ground's triangles don't have
+6130a6867
+> // metres from position to the middle of the nearest tyre track, 1 when none is within half a metre
+6136a6874
+> // metres to the middle of the nearest tyre track, 1 when none is within half a metre
+6146a6885
+> // mxb/mud.glsl: a layer of mud or loose dirt with real depth on the track, for world shaders.
+6176a6916,6917
+> // over step (metres; size: Surface.texcoordSize). For what moves the texture coordinate.
+> // place. x: 1 = on, y: how wide that map is (m), zw: its corner from the camera
+6178a6920
+> // race mode: the shape the bikes really gave the ground. x how much lower (above 0) or higher it lies than the ground about it, in metres (slopes and jumps cancel out: only ruts and ridges are left
+6202a6945
+> // smooth, with a round lip and the prints of the knobs
+6220a6964
+> // the bikes have really dug it, at its true height, and sets the ruts off by colour and shade.
+6228a6973
+> // the colour under it all (linear) with them over it
+6242a6988
+> // the game's picture a little soft, bent by off (in pixels) and there split into its colours
+6245d6990
+< // the ground's bumps as the player set them (ground_bumps): the strength - 1, so 0 = as made and
+6260a7006
+> // the player has race mode on, and it isn't snow that lies there (below)
+6271a7018
+> // the same for soil, as mxb/mud.glsl uses it: wet 0 is dirt (sloped, crumbly sides that run back into the track), 1 is mud (smooth, rounded sides, the tyre's knobs printed in the floor). trackLeftA
+6277a7025
+> // the shape the bikes gave the ground at position: x how much lower (> 0) or higher it lies than the
+6306a7055
+> // trackLeftAt for soil: wet 0 loose dirt, whose ruts have slumped, crumbly sides, .. 1 mud, pressed
+6326a7076
+> // what tyres left there of something loose, as a part of its depth: 1 untouched, near 0 in a track, over 1 where they pushed it up. footprint: the ground a pixel covers, in metres; finer lumps are 
+6342a7093
+> // which way is up and ahead on the bike, in the world
+6348a7100
+> // your own bike's directions, its up and its front, in the world as viewMatrixInverse turns directions; all 0 when the game doesn't say
+6372a7125,7126
+> 0.5, 0.5
+> 0123456789 -
+6385a7140,7141
+> 0A_A]A\_^
+> 0A_A^A\^]
+6391a7148
+> 0A_A^A]_[
+6457a7215
+> 1. Load another pack. Not every Minecraft pack fits the game.
+6537a7296,7297
+> 2. Press 
+> 2. Untick Shaders in the Packs tab. If the game looks wrong then too, it isn't the pack.
+6657a7418
+> 3. Asking for help? Send mxbshaders.log along. It is in the shaderpacks folder.
+6874a7636
+> : it isn't this track's, off
+6888a7651
+> : taken as where the game does
+6903d7665
+< :vec4t H
+6913a7676,7677
+> ; (F6 > Mod settings > General > World)
+> ; (blue), aero (glossy sky blue and lime), win95 (Windows 95 in the dark), brutalist2 (its shapes in
+6922d7685
+< ; 0 = flat, 1 = as made, 2 = the default, up to 3 (F6 > Mod settings > General > World)
+6930a7694
+> ; 1 = the settings window shows every setting, the map presets and the tools for making packs, 0 =
+6932a7697
+> ; 1 = the sun's light runs evenly over the edges between triangles, on ground, rocks and other
+6948a7714,7717
+> ; MX Bikes with a Minecraft pack: 1 = a layer of loose dirt, or mud while it rains or the ground
+> ; MX Bikes with a Minecraft pack: 1 = dirt, mud and snow gather on the bikes and riders as they
+> ; MX Bikes: 1 = race mode, for mud and loose dirt: the mod draws no tyre tracks of its own, which
+> ; MX Bikes: 1 = the track is ridden in already: ruts run along it before anyone has been over it,
+6954a7724
+> ; Rain washes the dust off. bike_dirt_amount: how much, 0..1. (MXB packs have a setting of their
+6961a7732
+> ; Theme in the window's top bar
+6963a7735
+> ; World. MXB packs have settings of their own for it, as the example pack does)
+6969a7742
+> ; and in MXB packs that have their own, as the example pack does
+6972a7746
+> ; are only looks. What shows are the ruts the game itself has dug, the ones the bike feels, at
+6976a7751
+> ; clear glass and orange) or glass (clear capsules that bend the game behind them, orange); also
+6979d7753
+< ; cut-outs). Off: measured on Timberline MX, the world pass shades only 1.24 fragments per
+7000d7773
+< ; how bumpy the ground looks: its normal maps' slopes and its relief's depth times this.
+7003a7777
+> ; is wet, with real depth on the track's bare soil. Tyres press ruts into it, and it takes the
+7009a7784
+> ; measured on Timberline MX, the world pass shades only 1.24 fragments per pixel either way and
+7010a7786
+> ; most of them in the corners. Shows where mud or loose dirt lies: with mud=1 in Minecraft packs,
+7011a7788
+> ; mud_dry: how deep the dry dirt is, as a part of that (0 = none). (F6 > Mod settings > General >
+7013a7791
+> ; no pack got faster. It may pay on tracks with more overlap.
+7016a7795
+> ; only what most people need. Also ADVANCED in the window's top bar
+7018a7798
+> ; own for it, as the example pack does)
+7024c7804
+< ; pixel either way and no pack got faster. They may pay on tracks with more overlap.
+---
+> ; place of the pack's parallax on that ground. mud_depth: how deep the mud is, in metres;
+7031a7812,7813
+> ; ride, in the soil's own colour: dust on dry ground, mud while it is wet, snow while it snows.
+> ; round shapes, as if they were smooth (hard edges stay hard). 0 = each triangle on its own
+7053d7834
+< ; the back faces of what the game itself draws one-sided (never plants, fences or other
+7059c7840
+< ; the pack's world shader can draw near things first (as Minecraft draws its chunks) and skip
+---
+> ; the pack's world shader can draw near things first (as Minecraft draws its chunks). Off:
+7061c7842
+< ; the settings window's look: snca (rounded, greys) or brutalist (square, orange); also THEME in
+---
+> ; the settings window's look: brutalist (square, orange), snca (rounded, black and white), shock
+7066d7846
+< ; the window's top bar
+7067a7848
+> ; their true place, set off by colour and shade. Leaves pre_ruts out
+7091a7873
+> <$L;|$ u
+7103c7885
+< >#version 130
+---
+> >#version 430
+7140a7923
+> @HB*D(F HPJTL
+7152a7936
+> A layer with real depth on the track's bare soil, in the ground's own colour: loose dirt while it is dry, mud while it rains or the ground is wet. Tyres press ruts into it, and water stands in them.
+7219a8004
+> A_A^A]A\_[
+7228a8014
+> A_A^A]_^[]
+7240a8027
+> As the pack has them
+7338a8126
+> Bikes and riders get dirty as they ride, in the soil's own colour: dust on dry ground, mud while it is wet, snow while it snows. Rain washes the dust off, and every run starts on a clean bike. Needs
+7340a8129
+> Brutalist 2
+7487a8277
+> Changed options are blue
+7489a8280
+> Changed options are teal
+7491a8283,8284
+> Changes apply at once. For every setting, tick ADVANCED at the top.
+> Changes apply at once. For every setting, tick Advanced at the top.
+7500,7505d8292
+< Clipper: Begin(%d,%.2f) in '%s'
+< Clipper: End() in '%s'
+< Clipper: Step(): End.
+< Clipper: Step(): computed ItemsHeight: %.2f.
+< Clipper: Step(): display %d to %d.
+< Clipper: Step(): inside frozen table row.
+7619a8407
+> Day and night pass
+7627a8416
+> Dirt on bikes
+7653a8443
+> ERROR: \d+:(\d+): '(\w+)' : undeclared identifier
+7668a8459
+> F,,.f0J2e
+7684a8476
+> For Minecraft packs. MXB packs bring their own: the example pack has it under its own settings.
+7686a8479
+> For racing: only the track's real ruts, the ones the bike feels. The mod draws no tyre tracks of its own into the mud or loose dirt. The ground keeps its depth, and the ruts the bikes have dug stand
+7695a8489
+> Frutiger Aero
+7705d8498
+< Ground bumpiness
+7707a8501
+> H USVWATAUAVAWH
+7710a8505
+> H f"p$h&x(h*x,h.x0h2j4N6f8T:><X>F@!
+7721a8517
+> Heavy rain
+7728d8523
+< How bumpy the ground looks: how strongly its dirt, ruts and stones catch the light, and how deep packs with parallax show them. 0 is flat, 1 is as made, 2 is the default. The track's shape stays as 
+7729a8525,8527
+> How deep the loose dirt on dry ground is, as a part of the mud's depth. 0: none.
+> How deep the mud is while the ground is wet.
+> How dirty
+7734a8533
+> How much dirt, mud and snow there can be on a bike.
+7752c8551
+< ImGuiListClipper: Failed to calculate item height! First item hasn't been submitted by user code, or has not moved the cursor vertically!
+---
+> If something looks wrong
+7753a8553
+> In MX Bikes only.
+7754a8555
+> In the top left corner while you ride.
+7785a8587
+> Light rain
+7787a8590
+> Loads the pack again.
+7792c8595,8597
+< Looking packs up on Modrinth is off (Mod settings > Window and tools)
+---
+> Looking packs up on Modrinth is off (Mod settings > Advanced > Window and tools)
+> Loose dirt when dry
+> Lower runs faster, higher is sharper.
+7837c8642,8643
+< MXB Shaders 0.1.9 starting. game: %s (%s)
+---
+> MXB Shaders
+> MXB Shaders 1.2.0 starting. game: %s (%s)
+7838a8645
+> MXB_BIKE_DIRT
+7848a8656
+> MXB_DEPTH_WRONG
+7851a8660
+> MXB_FAKE_MAP
+7858a8668,8671
+> MXB_LOD(
+> MXB_MUD_BAKE
+> MXB_MUD_SIDE
+> MXB_MUD_TURN
+7868a8682
+> MXB_RELIEF_LOG
+7874a8689
+> MXB_TEX_LIMIT
+7886a8702
+> MXB_ZERO_UNSET
+7892a8709
+> Memory (restrict|readonly|writeonly|coherent|volatile) qualifier must match
+7935a8753,8754
+> Mud and loose dirt
+> Mud depth (m)
+7938d8756
+< MxE;A }BK
+7940d8757
+< N*,,n.L0}
+7941a8759
+> Needs Mud and loose dirt, above.
+7947a8766
+> No pack is loaded. Pick one in Packs.
+7957a8777
+> Not in race mode: these ruts are only looks.
+7967a8788
+> On: every setting, the map presets and the tools for making packs. Off: only what most people need.
+7972a8794
+> Open the shaderpacks folder
+8010a8833
+> Picture and sound
+8013a8837
+> Pre-rutted track
+8020a8845
+> Puts the settings you have on all other tracks in place, until this track loads again.
+8086a8912
+> Race mode
+8088a8915,8916
+> Race weather: the main menu is sunny, a race brings its own. Untick to set them yourself.
+> Rain and thunder sounds
+8150a8979,8981
+> Same as the game
+> Same as the race
+> Same as the race: it rains when the race has rain. The others only change how it looks and sounds, not the grip. The bike rides the same.
+8169a9001
+> Shader pack
+8173a9006
+> Shock Blue
+8176a9010
+> Show the frame rate
+8187a9022
+> Smooth shading
+8193a9029
+> Switching it changes none of your settings. Pack settings always shows everything.
+8227a9064
+> The game's
+8237a9075
+> The shader pack's
+8238a9077,9078
+> The sun's light runs evenly over the edges between triangles, on ground, rocks and other round shapes, so you don't see the triangles. Hard edges stay hard. Works with every pack.
+> The time of day the shader pack lights the track for.
+8239a9080
+> The track is ridden in already: ruts run along it before anyone has been over it, most of them in the corners. They show where mud or loose dirt lies. Your own tyres and the other riders' add to the
+8243a9085,9086
+> This track
+> This track gets the settings as they are now each time it loads.
+8245a9089
+> Time and weather
+8279a9124
+> Use my normal settings
+8284a9130
+> Very high
+8299a9146
+> Wet ground, no rain
+8302a9150
+> Whose sky you see: the shader pack's sun, stars and sunsets, or MX Bikes' own.
+8303a9152
+> Windows 95 Dark
+8320a9170
+> Y?d;_?fff?
+8321a9172
+> You hear the rain and the thunder.
+8435a9287
+> \bout\s+gl_PerVertex\s*\{
+8453d9304
+< _HI;_Pt(
+8467d9317
+< _hI;_pt(
+8480d9329
+< ` Z"`$`&`(`*`,d.(0V22422
+8530a9380
+> a cut-out: the pack gets what stands with it as solid
+8567a9418
+> an entry with a second name hidden in it
+8570c9421
+< and %d more in %s > Debug
+---
+> and %d more in %s > %s
+8584a9436
+> arialbd.ttf
+8627a9480,9483
+> bike_dirt
+> bike_dirt=0
+> bike_dirt_amount
+> bike_dirt_amount=0.8
+8632c9488
+< binds 2 upfront 1
+---
+> binds 2 upfront 4
+8643a9500
+> blended texture '%s' (%dx%d): %.0f%% clear, %.0f%% solid: %s
+8694c9551
+< bool mxbw_stackAt(sampler2D s, vec2 tc, out vec4 v) {
+---
+> bool mxbw_stackAt(float which, vec2 tc, out vec4 v) {
+8696a9554
+> bool raceMode;
+8714a9573
+> buffer %d: this card can't draw into its format (0x%04X), it gets the one with an alpha (0x%04X)
+8809c9668,9669
+< copying the game's color/depth failed (GL error 0x%04X); depth effects will be wrong
+---
+> copying the game's %s failed (GL error 0x%04X); %s
+> copying the game's depth failed (GL error 0x%04X, format 0x%04X): trying another format
+8836,8837d9695
+< cull_faces
+< cull_faces=0
+8892a9751
+> depth effects will be wrong
+8912a9772,9774
+> dirt on the bikes: %d wheels found by their shape (%.2f m and %.2f m), %d parts
+> dirt on the bikes: the soil here is %.2f %.2f %.2f
+> dirt on the bikes: the soil's colour can't be read; a plain brown
+8919a9782
+> dropped ## before a bracket in macros
+8998a9862,9863
+> float applyMud(inout Surface s, float depth, float wet, float puddle) {
+> float at(ivec2 t, float other) {
+9002a9868
+> float bubble(vec2 p, vec2 at, float r) {
+9030a9897,9898
+> float gl_PointSize;
+> float glass(float t, float h) {
+9038a9907,9913
+> float groundLooseAt(vec3 position) { return mxbi_reliefAt(position, 0.0).g; }
+> float groundLooseAt(vec3 position);
+> float groundReliefAt(vec3 position) { return mxbi_reliefAt(position, 0.0).r; }
+> float groundReliefAt(vec3 position, float footprint) { return mxbi_reliefAt(position, clamp(log2(max(footprint, 1e-4) * 24.0), 0.0, 4.0)).r; }
+> float groundReliefAt(vec3 position, float footprint);
+> float groundTrackAt(vec3 position) { return 1.0 - smoothstep(0.06, 0.13, mxbi_snowNearest(position)); }
+> float groundTrackAt(vec3 position);
+9050a9926
+> float light(vec3 c) { return dot(pow(max(c, 0.0), vec3(2.2)), vec3(0.2126, 0.7152, 0.0722)); }
+9058a9935,9938
+> float mxb_dirtBlots(vec2 uv, float wide) {
+> float mxb_dirtRand(vec2 p) {
+> float mxb_dirtSoft(vec2 p) {
+> float mxb_dirtTone = 0.5;
+9067a9948,9954
+> float mxb_mdDeep = 0.0, mxb_mdFoot = 0.0, mxb_mdLumps = 0.0, mxb_mdShape = 0.0, mxb_mdRidden = 0.0;
+> float mxb_mudLeft(vec3 p, float fp) {
+> float mxb_mudNearest(vec3 p) {
+> float mxb_mudRand(vec2 p) {
+> float mxb_mudSoft(vec2 p) {
+> float mxb_mudThere = 0.0, mxb_mudGloss = 0.0, mxb_mudDark = 1.0, mxb_mudFlat = 0.0, mxb_mudPool = 0.0;
+> float mxb_mudTop(vec3 p, out float left) {
+9070a9958
+> float mxb_soilTrack(float d, vec4 mark, float ridden, vec2 w, float footprint, float wet) {
+9080a9969,9972
+> float mxblib_mudRand(vec2 p) {
+> float mxblib_mudSoft(vec2 p) {
+> float mxblib_mudSoil(vec3 c) { return 1.0 - smoothstep(0.05, 0.28, (c.g - c.r) / max(c.g, 0.002)); }
+> float mxblib_mudTop(vec3 p, mxblib_Mud m, out float left) {
+9101a9994
+> float ribbon(vec2 q, float y, float bend, float turn, float at, float width) {
+9112a10006
+> float shine(float d, vec2 n) {
+9133,9134c10027
+< float snowTrackAt(vec3 position) { return 1.0 - smoothstep(0.06, 0.13, mxbi_snowNearest(position)); }
+< float snowTrackAt(vec3 position);
+---
+> float snowTrackAt;
+9136a10030,10031
+> float soilLeftAt(vec3 position, float footprint, float wet) {
+> float soilLeftAt(vec3 position, float footprint, float wet);
+9164a10060,10064
+> float trackDistanceAt(vec3 position) { return mxbi_snowNearest(position); }
+> float trackDistanceAt(vec3 position);
+> float trackLeftAt(vec3 position) { return trackLeftAt(position, 0.0); }
+> float trackLeftAt(vec3 position, float footprint) {
+> float trackLeftAt(vec3 position, float footprint);
+9273a10174
+> gl_PointSize
+9299a10201,10204
+> ground relief (groundReliefAt): its maps could not be made, off
+> ground relief: %.0f%% of the 128 m around the camera is ground, %.0f%% of that bare soil; heights by the camera %.1f to %.1f cm (%.1f cm typical); %zu pieces of tyre track
+> ground relief: camera at %.1f %.1f %.1f; %d ground draws (%d textured, %d with a normal map), the nearest one's origin %.0f m away; GL error 0x%X
+> ground relief: on (groundReliefAt, groundLooseAt): the ground's normal maps as heights, %.0f m around the camera
+9304,9305d10208
+< ground_bumps
+< ground_bumps=2
+9310a10214
+> ground_relief
+9360a10265
+> image unit
+9451a10357
+> its stages
+9452a10359
+> ivec2 mxb_gameSize(int lod) { return ivec2(max(int(512.0 / exp2(float(lod))), 1)); }
+9458a10366
+> jR\.d(lQ
+9461a10370
+> k VWAUAVAWH
+9475d10383
+< l8nRp\r.tVv
+9497a10406
+> lib/mxb/mud.glsl
+9514d10422
+< line at %.0f%%
+9524a10433
+> loose ground: tyre tracks from every bike
+9528a10438
+> made offset lookups with an offset that isn't constant plain ones
+9529a10440
+> main menu: what stands around the bike casts no shadow on it (%d draws)
+9578a10490
+> micross.ttf
+9603a10516
+> mud and loose dirt left out: the pack's shader has no texture units left for it
+9606a10520,10522
+> mud_depth
+> mud_depth=0.06
+> mud_dry=0.5
+9619a10536,10537
+> mxb_bike16
+> mxb_bike17
+9640a10559,10565
+> mxb_dirtAhead
+> mxb_dirtBikes
+> mxb_dirtMuch
+> mxb_dirtOn
+> mxb_dirtSoil
+> mxb_dirtUp
+> mxb_dirtUps
+9695a10621,10633
+> mxb_mudAt
+> mxb_mudBump(vec2(0.5))
+> mxb_mudCam
+> mxb_mudFar
+> mxb_mudInfo
+> mxb_mudLean.y *= 
+> mxb_mudMark
+> mxb_mudNear
+> mxb_mudOn
+> mxb_mudRace
+> mxb_mudRelief
+> mxb_mudSun
+> mxb_mudView
+9763a10702
+> mxbi_relief
+9780d10718
+< mxbw_bumpMore
+9791a10730
+> mxbw_lay
+9797a10737
+> mxbw_layGen
+9801a10742
+> mxbw_layMask
+9814a10756
+> mxbw_read(
+9818a10761
+> mxbw_smoothSun
+9820,9822c10763
+< mxbw_stackColor
+< mxbw_stackHeight
+< mxbw_stackNormal
+---
+> mxbw_stackTex
+9827a10769,10770
+> named the missing parts of gl_PerVertex
+> names beginning with "GL_" can't be \(un\)defined: (GL_\w+)
+9836a10780
+> native MXB pack %s: it reads %s%s%s of the ground
+9865a10810
+> no answer
+9896a10842
+> no projection
+9918a10865
+> not a picture in the screen's corner
+9935a10883
+> not numbers
+9942a10891
+> not used: the pack's 
+9949a10899
+> number of sampler
+10135a11086
+> power of 1 written as the value itself
+10136a11088,11095
+> powers of 1 written as the value itself
+> pre-rutted track: %.0f m of track in %d pieces%s, they meet within %.2f m (way %d); %zu pieces of rut
+> pre-rutted track: no centre line to follow (%d pieces, %.0f m), off
+> pre-rutted track: the bike rides %.1f m from the centre line (half of the time nearer)%s
+> pre-rutted track: the centre line's pieces don't meet (%.1f m apart at best), off
+> pre-rutted track: the game's centre line can't be read (piece %d of %d), off
+> pre_ruts
+> pre_ruts=0
+10147a11107,11108
+> programs: a saved one that this PC didn't make was left out
+> programs: no key to sign them with, so none are kept
+10176a11138,11143
+> race mode: its map could not be made, off
+> race mode: on: the track's own ruts, none of the mod's
+> race.fsh
+> race.vsh
+> race_mode
+> race_mode=0
+10214a11182
+> relief.vsh
+10216a11185,11186
+> reliefhalf.fsh
+> reliefheight.fsh
+10220a11191
+> renamed macros called GL_...
+10221a11193
+> renamed parameters called gl_...
+10229a11202
+> required extension not requested
+10237a11211
+> resource to bind
+10303a11278,11279
+> settings window: a shader doesn't compile:
+> settings window: a shader doesn't link:
+10306a11283,11285
+> settings window: the aero theme's shader failed, it is drawn flat
+> settings window: the bevelled themes' shader failed, it is drawn flat
+> settings window: the glass theme's shader failed, it is drawn flat
+10383a11363,11364
+> smooth_shading
+> smooth_shading=1
+10398d11378
+< snow on the ground: its maps could not be made, off
+10408a11389,11390
+> soil.fsh
+> soil.vsh
+10475a11458
+> struct mxblib_Mud {
+10542a11526,11527
+> t>A;] }8H
+> tC;_ }>H
+10568a11554
+> texture image units
+10572a11559
+> texture_image_units
+10583a11571
+> the driver's own positions are off
+10594a11583
+> the game's materials are off
+10614a11604,11605
+> the picture may be wrong
+> the points don't agree
+10615a11607
+> the relief
+10634a11627
+> the tyre tracks
+10652a11646
+> too many
+10689,10691c11683
+< u5;{ }0H
+< u5D8=_20
+< u=;{ }8H
+---
+> tyre tracks in snow and loose ground: their maps could not be made, off
+10692a11685
+> uCH;Q r=A
+10711,10712d11703
+< uniform float bumpMore;
+< uniform float bumpMore; // the ground's bumps as the player set them: the strength - 1 (kSurfaceFsh)
+10715c11706
+< uniform float farSide; // 1: past the range, colour, normal and distance; 2: a print, its colour only
+---
+> uniform float farSide; // 1: past the range, colour, normal and distance; 2: a print, its colour only; 3: from above (kAbove)
+10716a11708
+> uniform float hard;
+10745d11736
+< uniform float mxbw_bumpMore;   // the ground's bumps as the player set them: the strength - 1 (0 on everything else)
+10756a11748
+> uniform float size;  // this level's, in texels
+10760a11753
+> uniform float unit;   // a pixel at 1080p
+10779a11773
+> uniform mat4 mxb_mudView;         // camera-relative world to the game's picture
+10799a11794,11796
+> uniform sampler2D game;  // the picture behind the window, as it is
+> uniform sampler2D ground, seen;
+> uniform sampler2D ground;
+10817a11815,11818
+> uniform sampler2D mxb_mudFar;     // 1024 m: how much of the ground was ridden
+> uniform sampler2D mxb_mudMark;    // the same place: the knobs' prints
+> uniform sampler2D mxb_mudNear;    // 102 m: r distance to the nearest wheel's middle, g its height + 8 x that
+> uniform sampler2D mxb_mudRelief;  // 128 m: the normal maps as heights, how much is bare soil
+10830a11832
+> uniform sampler2D mxbi_relief;   // r: metres over the ground's own shape, g: how much of it is bare soil
+10835c11837
+< uniform sampler2D mxbi_snowNear;  // 102 m across: r how far from the nearest wheel's middle (m, 0.5 at most), g its height + 8 x that
+---
+> uniform sampler2D mxbi_snowNear;  // 102 m across: r how far from the nearest wheel's middle (m, 0.5 at most), g its height + 8 x that, b: from a rut that was there before anyone rode
+10838,10839c11840,11844
+< uniform sampler2D mxbw_gen, mxbw_genBase, mxbw_layGen0, mxbw_layGen1, mxbw_layGen2, mxbw_layGen3;
+< uniform sampler2D mxbw_lay0, mxbw_layMask0, mxbw_lay1, mxbw_layMask1, mxbw_lay2, mxbw_layMask2, mxbw_lay3, mxbw_layMask3;
+---
+> uniform sampler2D mxbw_gen, mxbw_genBase;
+> uniform sampler2D mxbw_lay0, mxbw_layMask0;
+> uniform sampler2D mxbw_lay1, mxbw_layMask1;
+> uniform sampler2D mxbw_lay2, mxbw_layMask2;
+> uniform sampler2D mxbw_lay3, mxbw_layMask3;
+10841c11846,11849
+< uniform sampler2D mxbw_stackColor, mxbw_stackNormal, mxbw_stackHeight;
+---
+> uniform sampler2D mxbw_layGen0;
+> uniform sampler2D mxbw_layGen1;
+> uniform sampler2D mxbw_layGen2;
+> uniform sampler2D mxbw_layGen3;
+10848a11857
+> uniform sampler2D slopes;
+10851a11861
+> uniform sampler2DArray mxbw_stackTex;  // 0 colour, 1 normal, 2 height
+10870a11881,11882
+> uniform vec2 size;    // of blurred, in screen pixels
+> uniform vec2 size;    // of it, in screen pixels
+10877a11890
+> uniform vec3 east, south; // the world's x and z in the camera's space (from above)
+10892a11906
+> uniform vec4 area;    // where it holds this frame's picture (nowhere: none was made)
+10893a11908
+> uniform vec4 dots;    // the dotted line's colour
+10907c11922
+< uniform vec4 mxb_bike0, mxb_bike1, mxb_bike2, mxb_bike3, mxb_bike4, mxb_bike5, mxb_bike6, mxb_bike7, mxb_bike8, mxb_bike9, mxb_bike10, mxb_bike11, mxb_bike12, mxb_bike13, mxb_bike14, mxb_bike15;
+---
+> uniform vec4 mxb_bike0, mxb_bike1, mxb_bike2, mxb_bike3, mxb_bike4, mxb_bike5, mxb_bike6, mxb_bike7, mxb_bike8, mxb_bike9, mxb_bike10, mxb_bike11, mxb_bike12, mxb_bike13, mxb_bike14, mxb_bike15, mxb
+10913a11929,11935
+> uniform vec4 mxb_dirtAhead;  // per draw: which way is ahead on it; a wheel: across it the other way
+> uniform vec4 mxb_dirtBikes[24];  // xyz: where a bike stands, from the camera, w: which way it heads; w over 90: no more
+> uniform vec4 mxb_dirtMuch[24];   // how much dirt (x), mud (y) and snow (z) it has gathered
+> uniform vec4 mxb_dirtOn;     // per draw, w: 0 no bike or rider, 1 one, more: a wheel, 1 + its radius; xyz: its middle
+> uniform vec4 mxb_dirtSoil;                  // the soil's colour (linear); w: [scene] bike_dirt_amount
+> uniform vec4 mxb_dirtUp;     // per draw: as mxb_dirtUps, for this part (0: a rider, as their bike); a wheel: across it, turning with it
+> uniform vec4 mxb_dirtUps[24];    // which way is up on it, and how far up it stands on the ground
+10930c11952
+< uniform vec4 mxb_matRefScale;   // xy: the reflection mask's tiling, z: how polished it is where the mask is 1, w: the ground's bumps (strength - 1)
+---
+> uniform vec4 mxb_matRefScale;   // xy: the reflection mask's tiling, z: how polished it is where the mask is 1
+10934a11957,11962
+> uniform vec4 mxb_mudAt;           // the camera in the maps' terms: xy tracks, zw relief
+> uniform vec4 mxb_mudCam;          // xyz: the camera in the world, w: from its height to the tracks'
+> uniform vec4 mxb_mudInfo;         // x: how deep (m), y: 0 dirt .. 1 mud, z: a pixel's width a metre away, w: 1 = the bikes' tracks are known
+> uniform vec4 mxb_mudOn;           // per draw, x: the track's ground
+> uniform vec4 mxb_mudRace;         // race mode (mxbi_race): x on, y how wide the ground's shape map is (in mxb_mudNear), zw its corner
+> uniform vec4 mxb_mudSun;          // xyz: the way to the sun, w: the relief map 0 off, 1 not made yet, 2 there
+10937a11966,11967
+> uniform vec4 mxbi_race;
+> uniform vec4 mxbi_reliefInfo;    // xy: the camera in the map's terms (m), z: 0 = off, 1 = no map yet, 2 = there is a map
+10947a11978
+> uniform vec4 mxbw_smoothSun;   // xyz: the way to the sun (eye space), w: 1 = smooth shading (renderer_surface.cpp kSurfaceFsh)
+10950a11982
+> uniform vec4 smoothSun;   // xyz: the way to the sun (eye space), w: 1 = smooth shading (smooth_shading)
+10951a11984,11985
+> uniform vec4 tip;     // the line around a tooltip
+> uniform vec4 window;  // the settings window: its lower left corner and size, in pixels
+10958a11993
+> us;w }nH
+10964a12000
+> value nobody had set made 0, as NVIDIA has it
+10965a12002
+> values nobody had set made 0, as NVIDIA has them
+10970a12008
+> varying float corner;
+10972a12011
+> varying float kind;
+10974a12014,12015
+> varying vec2 at;
+> varying vec2 at;     // 0..1 in the shape, right and down
+10987a12029
+> vec2 at(vec2 uv, float l) { return textureLod(slopes, uv, l).rg * 4.0 - 2.0; }
+10993a12036
+> vec2 inside(vec2 p) { return clamp(p, area.xy + 4.0, area.zw - 4.0) / size; }
+11001a12045
+> vec2 mxb_mb = mxb_normalsAt(mxb_uvTrue, U1, U2).xy * 2.0 - 1.0; vec3 mxb_mn = normalize(mxb_T * mxb_mb.x + mxb_B * mxb_mb.y * MXB_MUD_SIDE + n * sqrt(max(1.0 - dot(mxb_mb, mxb_mb), 0.0025))); dark *
+11002a12047,12050
+> vec2 mxb_mudBump(vec2 n) {
+> vec2 mxb_mudMove = vec2(0.0), mxb_mudPick = vec2(-1.0);  // to the ground seen now: texture coordinate, place in the game's picture
+> vec2 mxb_mudReliefAt(vec3 p, float lod) {
+> vec2 mxbi_reliefAt(vec3 p, float lod) {
+11006a12055
+> vec2 mxbw_grainAt(vec2 tc, vec2 size, float step_) {
+11030a12080,12081
+> vec3 bikeForward;
+> vec3 bikeUp;
+11040c12091,12092
+< vec3 faceNormalAt(vec2 uv) { return mat3(gbufferModelViewInverse) * texelFetch(mxb_surfaceGeo, ivec2(clamp(uv, 0.0, 0.9999) * vec2(textureSize(mxb_surfaceGeo, 0))), 0).rgb; }
+---
+> vec3 edge(vec2 q, vec2 half_, float r) {
+> vec3 faceNormalAt(vec2 uv) {
+11049a12102
+> vec3 gel(vec3 base, float t, float h) {
+11053a12107
+> vec3 hold(vec3 c, float most) {
+11069a12124,12128
+> vec3 mxb_dirtCover(vec3 p, vec3 n, vec2 uv, float wide, float amount, out float thick, out float tone) {
+> vec3 mxb_dirtHave = vec3(-1.0);
+> vec3 mxb_dirtHere() {
+> vec3 mxb_dirtOver(vec3 albedo, vec3 c, float tone) {
+> vec3 mxb_dirty(vec3 c) {
+11070a12130
+> vec3 mxb_mudLean = vec3(0.0);                            // the layer's slopes, in the normal map's frame
+11092a12153
+> vec3 settingsWindow(vec2 p, vec2 q) {  // p: pixels from the lower left corner; q: 0..1, down
+11097a12159
+> vec3 smoke(vec3 c, float keep, float most) {
+11113a12176
+> vec3 through(vec2 p, vec2 off) {
+11160c12223,12229
+< vec4 mxb_gameFetch(ivec2 p, int lod) { return vec4(mxb_unlit(
+---
+> vec4 dark(float a) { return vec4(0.0, 0.0, 0.0, a); }
+> vec4 edges(vec4 c, vec2 lo, vec2 hi, float d, vec4 ul, vec4 ulIn, vec4 lr, vec4 lrIn, float fade) {
+> vec4 gl_Position;
+> vec4 groundShapeAt(vec3 position) {
+> vec4 groundShapeAt(vec3 position);
+> vec4 lit(float a) { return vec4(1.0, 1.0, 1.0, a); }
+> vec4 mxb_gameFetch(ivec2 p, int lod) { return vec4(MXB_DIRTY(mxb_unlit(
+11178a12248,12249
+> vec4 mxb_soilRand(vec2 p) {
+> vec4 mxb_soilSoft(vec2 p) {
+11195d12265
+< vec4 mxbw_layGenAt(sampler2D s, vec2 tc, vec2 k, float i) {
+11203a12274
+> vec4 over(vec4 e, vec4 c) {  // e in front of c
+11226a12298
+> vec4(0.5, 0.5, g.ba)
+11243a12316
+> void addBikeDirt(inout Surface s, float amount) {
+11247c12320
+< void main() { gl_FragColor = vec4(0.07 + vAt.w, 0.0, 0.0, 1.0); }
+---
+> void main() { gl_FragColor = textureLod(src, gl_FragCoord.xy / size, 0.0); }
+11252a12326
+> void main() { gl_FragColor = vec4(vH.y < -0.5 ? 0.30 * clamp(1.0 + vAt.w * 8.0, 0.0, 1.0) : 0.07 + max(vAt.w, 0.0), 0.0, 0.0, 1.0); }
+11262a12337
+> void mxb_mudWork() {
+11267a12343
+> void mxbw_genOver(inout vec4 g, vec4 l, vec2 tc, float i, float w) {
+11316a12393
+> weather: sunny in the main menu
+11362a12440
+> world pass: where the pack draws the world can't be told (%s)%s; pack %.3f %.3f %.3f, game %.3f %.3f %.3f
+11385d12462
+< z?%s: %lld bytes, too big to read
+11386a12464
+> | T"~$V&0"
+11397a12476
+> |$pL;} t
+== text of opengl32.dll (strings -el)
+58a59
+> crypt32.dll
+72c73
+< mxb-shaders/0.1.9 (MX Bikes shader loader)
+---
+> mxb-shaders/1.2.0 (MX Bikes shader loader)
+(exit 0)
