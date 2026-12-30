@@ -1,0 +1,28 @@
+$ S=https://open-world-96a36b40.fly.dev; for f in / /api/worlds /net.mjs /shared/protocol.mjs; do echo "==== $f"; curl -sSL -A mxb-facts-fetch/1.0 $S$f | case $f in /) grep -oE '<(title|h1|h2|p|li)[^>]*>[^<]+';; /api/*) cat;; *) grep -nE 'NOBODY_SEES|new WebSocket|str8\(j\.|const look|const readLook|MAX_CHAT';; esac; echo; done
+==== /
+<title>Open World
+<h1 id="world">Open World
+<p id="soon" hidden>The mod will be on mxb-mods.com soon.
+<li>Unzip the mod into the folder of MX Bikes.
+<li id="where">Put the map into Documents\
+<li>Open the map in Testing and press F6.
+<p id="pc">To ride along, open this page on a PC with MX Bikes.
+<p id="hint">Or just watch: click a rider to follow along.
+<h2 id="worldsTitle">Other worlds
+
+==== /api/worlds
+{"title":"Open World","version":"0.5.1","restarts":true,"modUrl":"https://mxb-mods.com/open-world/","publicHost":"","udpPort":47800,"worlds":[{"id":"alaska","name":"Alaska","track":"alaska_p10","description":"Nine riding areas around a mountain lake.","trackUrl":"https://mxb-mods.com/alaska-open-world/","hasPassword":false,"hasMap":true,"maxRiders":40,"riders":0,"bots":10,"watchers":0,"robots":0}]}
+==== /net.mjs
+8:const NOBODY_SEES = { name: 'Watcher', number: 0, bike: '', colours: [0, 0, 0] }
+24:    const ws = this.ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`)
+27:      kind: KIND.WATCHER, world: this.world, look: NOBODY_SEES, password: this.password, ground: this.ground ?? null,
+
+==== /shared/protocol.mjs
+14:export const MAX_CHAT = 120           // letters of one chat line
+209:    .u24(c[0]).u24(c[1]).u24(c[2]).str8(j.world).str8(j.track).str8(j.name).str8(j.bike).str8(j.password)
+210:  return (j.version ? w.str8(j.version) : w).done()
+288:const look = (p, r) => p.u16(r.number).u24(r.colours[0]).u24(r.colours[1]).u24(r.colours[2]).str8(r.name).str8(r.bike)
+289:const readLook = (r) => ({ number: r.u16(), colours: [r.u24(), r.u24(), r.u24()], name: r.str8(), bike: r.str8() })
+385:export const cleanChat = (s) => cleanLine(s, MAX_CHAT)
+
+(exit 0)
