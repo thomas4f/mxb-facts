@@ -17,6 +17,7 @@ CARDS=[  # (card file, tool in registry/tools.json), alphabetical
     ('ak-bikes-wheel-fix-1.0.yaml', 'ak-bikes-wheel-fix'),
     ('akit-studio-1.7.0.yaml', 'akit-studio'),
     ('akit-studio-pro-1.1.6.yaml', 'akit-studio-pro'),
+    ('audio-follow-1.0.yaml', 'audio-follow'),
     ('autowheeliemod-2026-12-21.yaml', 'autowheeliemod'),
     ('autowheeliemod-2026-12-22.yaml', 'autowheeliemod'),
     ('axtron-0.3.0.yaml', 'axtron'),
