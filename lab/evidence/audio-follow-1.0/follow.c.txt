@@ -1,0 +1,96 @@
+$ cat -n follow.c
+     1	#include <wchar.h>
+     2	#include <stdbool.h>
+     3	#include <stdint.h>
+     4	typedef struct {wchar_t id[1024]; int stable; bool pending; uint64_t retry;} Route;
+     5	static bool shouldSwitch(Route *r,const wchar_t *id,bool connected,bool force,uint64_t now){
+     6	 if(!id || !*id || wcslen(id)>=1024){r->stable=0;r->pending=true;return false;}
+     7	 if(wcscmp(id,r->id)){
+     8	   if(*r->id)r->pending=true;
+     9	   wcscpy(r->id,id);r->stable=0;r->retry=0;
+    10	 }
+    11	 if(r->stable<2)r->stable++;
+    12	 if(!connected)r->pending=true;
+    13	 if(force || (r->pending && r->stable>=2 && now>=r->retry)){
+    14	   r->retry=now+3000;return true;
+    15	 }
+    16	 return false;
+    17	}
+    18	#ifndef TEST
+    19	#define COBJMACROS
+    20	#include <windows.h>
+    21	#include <initguid.h>
+    22	#include <mmdeviceapi.h>
+    23	#include <stdio.h>
+    24	#define PLUGIN __declspec(dllexport)
+    25	static HANDLE stop,thread;
+    26	static wchar_t path[MAX_PATH];
+    27	static void note(const char *s){
+    28	 FILE *f=_wfopen(path,L"ab"); if(!f)return;
+    29	 SYSTEMTIME t;GetLocalTime(&t);
+    30	 fprintf(f,"%02d:%02d:%02d  %s\r\n",t.wHour,t.wMinute,t.wSecond,s);fclose(f);
+    31	}
+    32	static DWORD WINAPI watcher(void *unused){
+    33	 if(GetTempPathW(MAX_PATH,path)>0 && wcslen(path)<MAX_PATH-22)wcscat(path,L"MXB-AudioFollow.log");
+    34	 note("AudioFollow 1.0 started");
+    35	 if(FAILED(CoInitializeEx(NULL,COINIT_MULTITHREADED))){note("COM unavailable");return 0;}
+    36	 IMMDeviceEnumerator *e=NULL;
+    37	 if(FAILED(CoCreateInstance(&CLSID_MMDeviceEnumerator,NULL,CLSCTX_ALL,&IID_IMMDeviceEnumerator,(void**)&e))){
+    38	   note("Cannot access Windows audio devices");CoUninitialize();return 0;
+    39	 }
+    40	 HMODULE h=NULL;void *last=NULL;bool held=false;Route r={0};int wait=0;
+    41	 void *(*current)(void)=NULL;void *(*device)(void*)=NULL;
+    42	 void *(*proc)(void*,const char*)=NULL;void (*disable)(int)=NULL;
+    43	 unsigned char (*has)(const char*)=NULL;
+    44	 unsigned char (*reopen)(void*,const char*,const int*)=NULL;
+    45	 void (*get)(void*,int,int,int*)=NULL;
+    46	 while(WaitForSingleObject(stop,250)==WAIT_TIMEOUT){
+    47	  if(wait<40 && ++wait==40)note("Waiting for soft_oal.dll and an active global OpenAL context");
+    48	  if(!h){
+    49	   if(!GetModuleHandleExW(0,L"soft_oal.dll",&h))continue;
+    50	   #define LOAD(v,name) v=(void*)GetProcAddress(h,#name)
+    51	   LOAD(current,alcGetCurrentContext);LOAD(device,alcGetContextsDevice);
+    52	   LOAD(proc,alcGetProcAddress);LOAD(disable,alDisable);LOAD(has,alIsExtensionPresent);LOAD(get,alcGetIntegerv);
+    53	   if(!current||!device||!proc||!get||!disable||!has){note("Missing OpenAL functions");break;}
+    54	  }
+    55	  void *ctx=current();void *d=ctx?device(ctx):NULL;
+    56	  if(!d){last=NULL;continue;}
+    57	  wait=0;
+    58	  if(last!=ctx){
+    59	   reopen=proc(d,"alcReopenDeviceSOFT");
+    60	   if(!reopen){note("No reopen extension");break;}
+    61	   if(has("AL_SOFTX_hold_on_disconnect"))disable(0x19AB);
+    62	   last=ctx;note("Monitoring Windows multimedia output");
+    63	  }
+    64	  IMMDevice *out=NULL;LPWSTR id=NULL;
+    65	  if(SUCCEEDED(IMMDeviceEnumerator_GetDefaultAudioEndpoint(e,eRender,eMultimedia,&out))){
+    66	    IMMDevice_GetId(out,&id);IMMDevice_Release(out);
+    67	  }
+    68	  bool key=(GetAsyncKeyState(VK_CONTROL)&GetAsyncKeyState(VK_SHIFT)&GetAsyncKeyState(VK_F10)&0x8000)!=0;
+    69	  DWORD pid=0;GetWindowThreadProcessId(GetForegroundWindow(),&pid);
+    70	  int connected=1;get(d,0x313,1,&connected);
+    71	  bool change=shouldSwitch(&r,id,connected,key&&!held&&pid==GetCurrentProcessId(),GetTickCount64());
+    72	  held=key;CoTaskMemFree(id);
+    73	  if(change && WaitForSingleObject(stop,0)==WAIT_TIMEOUT && current()==ctx && device(ctx)==d){
+    74	   r.pending=!reopen(d,NULL,NULL);
+    75	   note(r.pending?"Switch failed, retrying":"Output reopened on Windows default");
+    76	  }
+    77	 }
+    78	 if(h)FreeLibrary(h);
+    79	 IMMDeviceEnumerator_Release(e);CoUninitialize();note("Stopped");return 0;
+    80	}
+    81	PLUGIN char *GetModID(void){return "mxbikes";}
+    82	PLUGIN int GetModDataVersion(void){return 8;}
+    83	PLUGIN int GetInterfaceVersion(void){return 9;}
+    84	PLUGIN int Startup(char *save){
+    85	 if(thread)return 3;
+    86	 stop=CreateEventW(NULL,TRUE,FALSE,NULL);if(!stop)return -1;
+    87	 thread=CreateThread(NULL,0,watcher,NULL,0,NULL);
+    88	 if(!thread){CloseHandle(stop);stop=NULL;return -1;}return 3;
+    89	}
+    90	PLUGIN void Shutdown(void){
+    91	 if(thread){SetEvent(stop);WaitForSingleObject(thread,INFINITE);CloseHandle(thread);CloseHandle(stop);thread=stop=NULL;}
+    92	}
+    93	PLUGIN void RunTelemetry(void *data,int size,float time,float pos){}
+    94	#endif
+(exit 0)

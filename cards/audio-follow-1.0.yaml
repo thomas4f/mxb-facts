@@ -1,0 +1,451 @@
+tool: AudioFollow
+version: "1.0"
+asked: v11
+summary: >-
+  An MX Bikes plugin that moves the game's sound to your Windows default audio device when that changes, without a restart. Its
+  installer replaces the game's audio library, `soft_oal.dll`, with a newer build of the same one (OpenAL Soft 1.25.2), keeps the
+  game's file and puts it back when you run it again. It makes no connection. The plugin's source ships with it and matches; the
+  installer's source isn't public.
+header:
+  What it is: >-
+    A plugin for MX Bikes, `plugins\AudioFollow.dlo`, installed by `MXB-AudioFollow-Setup.exe`, which also swaps the game's
+    `soft_oal.dll` for OpenAL Soft 1.25.2. In the game it checks Windows' default audio output four times a second and has OpenAL
+    reopen its output when that device changed or the sound was disconnected, or when you press Ctrl+Shift+F10. It has no window
+    and no settings.
+  In one line: Plugin that moves the game's sound to your new Windows audio device without a restart
+  Category: Fixes and performance
+  Author: Aidyn (the name on its mxb-mods.com page)
+  Game: MX Bikes
+  mxb-mods.com: '[Audio Follow](https://mxb-mods.com/audio-follow/), published 30 Dec 2026'
+  Homepage: None found
+  GitHub: None found
+  Version analysed: >-
+    1.0: `1798592837-mxb-audiofollow-setup.zip`, the file its mxb-mods.com page offers, downloaded on 30 Dec 2026. The page, the
+    installer's windows and the plugin's log all name 1.0.
+  Analysed on: 30 Dec 2026
+  Tested in: 'MX Bikes beta21g (demo), installer SHA-256 `757d0c5ebfcbfe0d1a82784df93d93760d86a7f5ab6181662e698a81b20c4972`'
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-6`, medium effort, from the published prompt (prompts/analyse-tool.md), in a
+    Claude Code cloud session rather than the "Analyse a tool" workflow. No licence for the tool itself was found, so nothing
+    forbids the analysis. The plugin's source, `follow.c`, is inside the installer: it was read in full and rebuilt to the same
+    file (T4). The audio library was compared with OpenAL Soft's own download. The installer has no public source, so its main
+    code was read as disassembly (`objdump -d`). Every command is in `lab/evidence/audio-follow-1.0/run.sh`. Under Wine 11.23 in a
+    bubblewrap sandbox with no network (`lab/sandbox.sh`), not Windows, with Mesa's software OpenGL and no sound device: the bare
+    MX Bikes demo (beta21g) as baseline, then a 40 s ride with the plugin and its audio library, pressing Ctrl+Shift+F10
+    (`lab/real-game/`); and the installer, five runs in a row on a copy of the demo's files
+    (`lab/results/audio-follow-1.0/setup-wine/run.sh`). VirusTotal could not be reached from the session (P1).
+files:
+  - name: 1798592837-mxb-audiofollow-setup.zip
+    sha256: 0b4a52be5fd533d0cd86e80f14ebd8b958f803c50634f65f6da361611aa20c7b
+    note: The download on its mxb-mods.com page; it holds only the installer.
+  - name: MXB-AudioFollow-Setup.exe
+    inside: 1798592837-mxb-audiofollow-setup.zip
+    sha256: 6502266f3c6e478f47b09f8ef8b1d1de9cfe653a53470f37c1b8f02477b7220f
+    note: The installer (64-bit Windows program; not code-signed). It carries the two files below.
+  - name: AudioFollow.dlo
+    inside: 1798592837-mxb-audiofollow-setup.zip
+    sha256: 48f5f90d4c6ced96f55df5a0bcc1a7f9fc79f8ca52a2dd46905a094a038effc7
+    note: Carried in the installer. The plugin the game loads (64-bit DLL, built with Zig 0.13.0; not code-signed).
+  - name: soft_oal.dll
+    inside: 1798592837-mxb-audiofollow-setup.zip
+    sha256: 3963b06e319180700be0bcc0d027336664bb3a4975876b4a5442f10746fab5b4
+    note: Carried in the installer. OpenAL Soft's own 64-bit build of 1.25.2, byte for byte (its version field says 1.25.1, as in that download).
+files_note: >-
+  The installer also carries `follow.c` (the plugin's source), `openal-soft-1.25.2.tar.gz` (OpenAL Soft's source at its tag 1.25.2)
+  and `COPYING.txt` (OpenAL Soft's licence), which it puts in an `AudioFollow` folder in the game's folder. Their SHA-256 are in
+  `lab/evidence/audio-follow-1.0/files.txt`.
+key:
+  K1: No malware found. VirusTotal could not be asked from this session (P1).
+  K2: No. It has no updater.
+  K3: >-
+    Swaps one game file. It replaces the game's own `soft_oal.dll` after you agree, keeps a copy first and puts it back when you run the installer again.
+  K4: No. It sends nothing.
+  K5: >-
+    No. It asks the game's audio library, through the library's own functions, to reopen its output; it changes no game code or
+    memory.
+  K6: No. It touches no mods.
+  K7: No. The plugin's source is in the download, but the installer's isn't public.
+  K8: Yes, as far as checked.
+  K9: >-
+    Partly. The plugin and the audio library match public source and OpenAL Soft's own download; the installer can't be checked, and
+    nothing is code-signed.
+  K10: No. It makes no connection.
+areas:
+  Your PC and files: >-
+    After you agree, the installer replaces the game's `soft_oal.dll` and keeps the old one; run again, it puts it back, and it stops
+    rather than overwrite a file that changed since. Not code-signed.
+  Your data: Makes no connection, opens no port and needs no account; it reads which audio device is Windows' default.
+  Your game: >-
+    Runs as a plugin and calls the audio library's public functions; it hooks and patches nothing, and reads only its own three keys.
+  Creators' content: Opens no mods; names OpenAL Soft and ships its licence and source.
+  Transparency: >-
+    The plugin's source comes with it and rebuilds to the same file, but the installer's source, a licence for the tool and its
+    development history aren't public.
+  Money: Free; no shop or donation link.
+sections:
+  - title: Your PC and files
+    blocks: []
+  - title: Your data
+    blocks: []
+  - title: Your game
+    blocks:
+      - text: >-
+          Also found: Ctrl+Shift+F10 is also the game's own screenshot key (F10): pressing it in the ride saved a picture in
+          `Documents\PiBoSo\MX Bikes\hrsshots` (`lab/results/audio-follow-1.0/ride/files.diff`), as F10 does in the bare demo
+          (`lab/results/mx-inertia-0.0.22/baseline-testing/files.diff`).
+        mark: note
+  - title: Creators' content
+    blocks: []
+  - title: Transparency
+    blocks: []
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: >-
+              "It automatically detects changes to your Windows default audio device and redirects game audio without requiring you to
+              leave your session." (its mxb-mods.com page)
+            Verdict: Matches
+            Evidence: >-
+              By its code: every 250 ms it asks Windows for the default multimedia output, and once a new one has been the same for two
+              checks it has OpenAL reopen its output on it; if that fails it tries again every 3 s (`lab/evidence/audio-follow-1.0/follow.c.txt`). The switch
+              itself wasn't seen in the run (Limits).
+          - Claim: '"Automatic backup of original audio files." (its mxb-mods.com page)'
+            Verdict: Matches
+            Evidence: >-
+              It copies `soft_oal.dll` to `AudioFollow\original.dll.bak` before it replaces it (`lab/evidence/audio-follow-1.0/setup.402a75-402ed9.txt`,
+              `lab/results/audio-follow-1.0/setup-wine/files.txt`).
+          - Claim: >-
+              "Run the installer again and select your MX Bikes executable to restore the original audio files and remove the plugin."
+              (its mxb-mods.com page)
+            Verdict: Matches
+            Evidence: >-
+              Run a second time here, it left the game folder exactly as it was before the first run (`lab/results/audio-follow-1.0/setup-wine/files.txt`,
+              2-restore).
+          - Claim: '"Updated OpenAL Soft to version 1.25.2." (its mxb-mods.com page)'
+            Verdict: Matches
+            Evidence: >-
+              The library it installs is OpenAL Soft's own 1.25.2 build, byte for byte (`lab/evidence/audio-follow-1.0/openal-official.txt`); the demo's own is
+              1.21.1 (`lab/evidence/audio-follow-1.0/game-soft_oal.txt`).
+          - Claim: '"hold CTRL + SHIFT + F10 for one second to manually reconnect it" (its mxb-mods.com page)'
+            Verdict: Matches
+            Evidence: >-
+              It reconnects once each time you hold the keys with the game in front, at its next check, which is at most about a
+              quarter of a second away; holding them for a second makes sure a check sees them (`lab/evidence/audio-follow-1.0/follow.c.txt`).
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              VirusTotal could not be reached from this session (its lookups answered 502), so whether antivirus engines flag the files
+              isn't known yet.
+            questions: [P1]
+          - text: >-
+              The sandbox has no sound device, so the game played no sound: the plugin loaded, wrote "Waiting for soft_oal.dll and an
+              active global OpenAL context" and waited (`lab/results/audio-follow-1.0/ride/MXB-AudioFollow.log`). What it does once there is sound comes from its
+              source, which rebuilds to the released plugin.
+            questions: []
+          - text: >-
+              The demo has no online play, so what it does on a server comes from its source, which reads nothing about the session.
+            questions: [G3]
+          - text: The runs were under Wine 11.23 with software OpenGL (Mesa llvmpipe), offline, not Windows on a real GPU.
+            questions: []
+answers:
+  P1:
+    verdict: Not checked
+    text: VirusTotal could not be reached from this session on 30 Dec 2026 (its lookups answered 502).
+    evidence: >-
+      [the zip](https://www.virustotal.com/gui/file/0b4a52be5fd533d0cd86e80f14ebd8b958f803c50634f65f6da361611aa20c7b),
+      [MXB-AudioFollow-Setup.exe](https://www.virustotal.com/gui/file/6502266f3c6e478f47b09f8ef8b1d1de9cfe653a53470f37c1b8f02477b7220f),
+      [AudioFollow.dlo](https://www.virustotal.com/gui/file/48f5f90d4c6ced96f55df5a0bcc1a7f9fc79f8ca52a2dd46905a094a038effc7),
+      [soft_oal.dll](https://www.virustotal.com/gui/file/3963b06e319180700be0bcc0d027336664bb3a4975876b4a5442f10746fab5b4)
+  P2:
+    verdict: 'No'
+    mark: good
+    text: It has no updater.
+    evidence: '`lab/evidence/audio-follow-1.0/follow.c.txt`, `lab/evidence/audio-follow-1.0/imports-absent.txt`.'
+  P3:
+    verdict: Doesn't apply
+    text: There is no updater (P2).
+    evidence: '`lab/evidence/audio-follow-1.0/imports-absent.txt`.'
+  P4:
+    verdict: Partly
+    mark: note
+    text: >-
+      The installer replaces one such file, the game's `soft_oal.dll` (or another mod's in its place), after a window says so and you
+      click Yes (the preselected button). It first copies the one it finds to `AudioFollow\original.dll.bak` in the game's folder. Run
+      again, it moves that copy back, but only while `soft_oal.dll` and the plugin are still exactly what it installed; if a game
+      update or anything else changed either, it stops and leaves both files. In our runs the copy held the file as edited just
+      before, and an edited `soft_oal.dll` wasn't overwritten.
+    evidence: >-
+      `lab/evidence/audio-follow-1.0/setup.402a75-402ed9.txt`, `lab/evidence/audio-follow-1.0/setup.4027cc-4029c5.txt`, `lab/results/audio-follow-1.0/setup-wine/files.txt`;
+      `lab/results/audio-follow-1.0/setup-wine/shot_1-install-b-ask.png`, `lab/results/audio-follow-1.0/setup-wine/shot_4-changed-c-done.png`.
+  P5:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      None of the three program files is code-signed. The plugin and the audio library match public files (T4), but nothing ties the
+      installer you run to any source.
+    evidence: '`lab/evidence/audio-follow-1.0/signature.txt`.'
+  P6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It writes no registry value or Windows setting: neither program can call the registry. After the installer's runs only Windows'
+      own file window had remembered the folder picked.
+    evidence: '`lab/evidence/audio-follow-1.0/imports-absent.txt`, `lab/evidence/audio-follow-1.0/setup.iat.txt`, `lab/results/audio-follow-1.0/setup-wine/outside.txt`.'
+  P7:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      Beside its plugin it puts an `AudioFollow` folder in the game's folder, with the copy of the game's file, OpenAL Soft's licence and
+      source archive and the plugin's source, and replaces the game's `soft_oal.dll` (P4).
+    evidence: '`lab/results/audio-follow-1.0/setup-wine/files.txt`.'
+  P8:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      Only its log, `MXB-AudioFollow.log` in your Temp folder, stays: running the installer again put the game folder back exactly as it
+      was. If a game update has replaced `soft_oal.dll` since, it removes nothing, and you delete `plugins\AudioFollow.dlo` and the
+      `AudioFollow` folder yourself.
+    evidence: '`lab/results/audio-follow-1.0/setup-wine/files.txt` (2-restore, 4-changed), `lab/evidence/audio-follow-1.0/follow.c.txt`, `lab/results/audio-follow-1.0/ride/files.diff`.'
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. The plugin is exactly its short source, the audio library is OpenAL Soft's own, and the installer's code does
+      what its windows say: check that the game is closed, copy, replace and put back files.
+    evidence: '`lab/evidence/audio-follow-1.0/rebuild.txt`, `lab/evidence/audio-follow-1.0/openal-official.txt`, `lab/evidence/audio-follow-1.0/setup.402a75-402ed9.txt`.'
+  P10:
+    verdict: 'No'
+    mark: good
+    text: The installer doesn't ask for administrator rights and runs with your own; nothing installs a service or driver.
+    evidence: '`lab/evidence/audio-follow-1.0/privileges.txt`, `lab/evidence/audio-follow-1.0/setup.iat.txt`.'
+  P11:
+    verdict: Doesn't apply
+    text: It downloads nothing.
+    evidence: '`lab/evidence/audio-follow-1.0/imports-absent.txt`.'
+  D1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Neither the plugin nor the installer has network code, the audio library uses no Windows network library, and the runs showed no connection attempts beyond the
+      bare demo's own.
+    evidence: >-
+      `lab/evidence/audio-follow-1.0/imports-absent.txt`, `lab/evidence/audio-follow-1.0/soft_oal.imports.txt`; `lab/results/audio-follow-1.0/ride/network.txt`, `lab/results/audio-follow-1.0/baseline/network.txt`,
+      `lab/results/audio-follow-1.0/setup-wine/network.txt`.
+  D2:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sent.
+    evidence: '`lab/evidence/audio-follow-1.0/imports-absent.txt`, `lab/results/audio-follow-1.0/ride/network.txt`.'
+  D3:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sent.
+    evidence: '`lab/evidence/audio-follow-1.0/imports-absent.txt`, `lab/results/audio-follow-1.0/ride/network.txt`.'
+  D4:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sent, and it reads nothing about any rider.
+    evidence: '`lab/evidence/audio-follow-1.0/follow.c.txt`.'
+  D5:
+    verdict: 'No'
+    mark: good
+    text: It opens no port.
+    evidence: '`lab/evidence/audio-follow-1.0/imports-absent.txt`, `lab/results/audio-follow-1.0/ride/network.txt`.'
+  D6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It reads no other program's files. The installer looks through the names of the running programs for `mxbikes.exe`, to make sure the
+      game is closed.
+    evidence: '`lab/evidence/audio-follow-1.0/follow.c.txt`, `lab/evidence/audio-follow-1.0/setup.402a75-402ed9.txt`.'
+  D7:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sent, so nothing is published.
+    evidence: '`lab/evidence/audio-follow-1.0/imports-absent.txt`.'
+  D8:
+    verdict: 'Yes'
+    mark: good
+    text: It makes no connection, so there is nothing to switch off.
+    evidence: '`lab/evidence/audio-follow-1.0/imports-absent.txt`.'
+  D9:
+    verdict: 'No'
+    mark: good
+    text: No account is needed or made.
+    evidence: '`lab/evidence/audio-follow-1.0/follow.c.txt`, `lab/evidence/audio-follow-1.0/setup-texts.txt`.'
+  D10:
+    verdict: 'No'
+    mark: good
+    text: It shares no game data; its log holds only times and what it did about the audio device.
+    evidence: '`lab/evidence/audio-follow-1.0/follow.c.txt`, `lab/results/audio-follow-1.0/ride/MXB-AudioFollow.log`.'
+  D11:
+    verdict: 'No'
+    mark: good
+    text: It shows no web page, sign-in or payment.
+    evidence: '`lab/evidence/audio-follow-1.0/follow.c.txt`, `lab/evidence/audio-follow-1.0/setup-texts.txt`.'
+  G1:
+    verdict: 'No'
+    mark: good
+    text: The game loads it itself, as a plugin; the installer only copies files, with the game closed.
+    evidence: '`lab/evidence/audio-follow-1.0/imports-absent.txt`, `lab/results/audio-follow-1.0/ride/loaded.txt`.'
+  G2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It hooks, patches and writes nothing in the game's memory. It calls the audio library's own public functions, to reopen the output
+      and to let sounds go on through a disconnect. The library file it replaces is counted under P4.
+    evidence: '`lab/evidence/audio-follow-1.0/follow.c.txt`, `lab/evidence/audio-follow-1.0/rebuild.txt`.'
+  G3:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It does the same online as offline, which is to choose the device your sound comes out of; it changes nothing in the game and
+      sends nothing. Not seen online (Limits).
+    evidence: '`lab/evidence/audio-follow-1.0/follow.c.txt`.'
+  G4:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It reads no game memory. It asks the audio library, through its public functions, which output the game has open, and ignores the
+      telemetry the game hands it.
+    evidence: '`lab/evidence/audio-follow-1.0/follow.c.txt`.'
+  G5:
+    verdict: 'No'
+    mark: good
+    text: It only checks whether its keys are down; it takes no input away from the game and presses no key.
+    evidence: '`lab/evidence/audio-follow-1.0/follow.c.txt`, `lab/evidence/audio-follow-1.0/imports-absent.txt`.'
+  G6:
+    verdict: 'No'
+    mark: good
+    text: It changes no other plugin or tool. A `soft_oal.dll` another mod put there would be kept and put back like the game's own (P4).
+    evidence: '`lab/evidence/audio-follow-1.0/follow.c.txt`, `lab/evidence/audio-follow-1.0/setup.402a75-402ed9.txt`.'
+  G7:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It checks Ctrl, Shift and F10, and no other key, with GetAsyncKeyState four times a second while the game has sound, also when
+      another window is in front; it acts on them only while the game is.
+    evidence: '`lab/evidence/audio-follow-1.0/follow.c.txt`.'
+  G8:
+    verdict: 'No'
+    mark: good
+    text: The plugin sets no crash handler.
+    evidence: '`lab/evidence/audio-follow-1.0/follow.c.txt`, `lab/evidence/audio-follow-1.0/dlo.iat.txt`.'
+  G9:
+    verdict: 'No'
+    mark: good
+    text: Nothing is added to Windows start-up.
+    evidence: '`lab/evidence/audio-follow-1.0/setup.iat.txt`, `lab/results/audio-follow-1.0/setup-wine/outside.txt`.'
+  G10:
+    verdict: 'No'
+    mark: good
+    text: Nothing runs beside the game; the installer closes when it is done.
+    evidence: '`lab/evidence/audio-follow-1.0/imports-absent.txt`, `lab/results/audio-follow-1.0/setup-wine/network.txt` (programs started).'
+  G11:
+    verdict: 'Yes'
+    mark: note
+    text: It runs inside the game as a plugin, with a thread of its own; the game also loads the audio library it installs.
+    evidence: '`lab/results/audio-follow-1.0/ride/loaded.txt`, `lab/results/audio-follow-1.0/ride/MXB-AudioFollow.log`.'
+  G12:
+    verdict: 'No'
+    mark: good
+    text: It gets around no check; the demo loaded the replaced audio library without complaint.
+    evidence: '`lab/evidence/audio-follow-1.0/follow.c.txt`, `lab/results/audio-follow-1.0/ride/loaded.txt`.'
+  C1:
+    verdict: 'No'
+    mark: good
+    text: It decrypts nothing and opens no game or mod content.
+    evidence: '`lab/evidence/audio-follow-1.0/follow.c.txt`, `lab/evidence/audio-follow-1.0/setup.402a75-402ed9.txt`.'
+  C2:
+    verdict: 'No'
+    mark: good
+    text: It copies no models or textures.
+    evidence: '`lab/results/audio-follow-1.0/setup-wine/files.txt`, `lab/results/audio-follow-1.0/ride/files.diff`.'
+  C3:
+    verdict: 'No'
+    mark: good
+    text: It shares nothing.
+    evidence: '`lab/evidence/audio-follow-1.0/imports-absent.txt`.'
+  C4:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      The installer's first window and its page name OpenAL Soft 1.25.2, the one library it ships, and it puts that project's licence and
+      full source archive in the `AudioFollow` folder. It ships no fonts, pictures or sounds.
+    evidence: '`lab/evidence/audio-follow-1.0/setup-texts.txt`, `lab/evidence/audio-follow-1.0/openal-official.txt`, `lab/evidence/audio-follow-1.0/mxb-mods.txt`, `lab/evidence/audio-follow-1.0/assets.txt`.'
+  C5:
+    verdict: 'No'
+    mark: good
+    text: It opens no mods, paints, tracks or models.
+    evidence: '`lab/evidence/audio-follow-1.0/follow.c.txt`.'
+  C6:
+    verdict: 'No'
+    mark: good
+    text: It uploads nothing.
+    evidence: '`lab/evidence/audio-follow-1.0/imports-absent.txt`.'
+  T1:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      Not all of it. Of the three program files, the plugin's source (`follow.c`) comes in the installer, and `soft_oal.dll` is OpenAL
+      Soft 1.25.2, whose source comes with it and is public; the source of the installer, `MXB-AudioFollow-Setup.exe`, isn't public.
+    evidence: '`lab/evidence/audio-follow-1.0/files.txt`, `lab/evidence/audio-follow-1.0/follow.c.txt`, `lab/evidence/audio-follow-1.0/openal-official.txt`, `lab/evidence/audio-follow-1.0/mxb-mods.txt`.'
+  T2:
+    verdict: 'No'
+    mark: good
+    text: What its page says matches its code. See "What it says vs what it does".
+    evidence: '`lab/evidence/audio-follow-1.0/mxb-mods.txt`, `lab/evidence/audio-follow-1.0/follow.c.txt`.'
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: The release is a file on its mxb-mods.com page; there is no public repository or build.
+    evidence: '`lab/evidence/audio-follow-1.0/mxb-mods.txt`.'
+  T4:
+    verdict: Partly
+    mark: note
+    text: >-
+      The plugin, built from the `follow.c` it ships with Zig 0.13.0, is the released file but for the time stamp in its header, and
+      `soft_oal.dll` is OpenAL Soft's own 1.25.2 build, byte for byte. The installer has no public source to rebuild from.
+    evidence: '`lab/evidence/audio-follow-1.0/rebuild.txt`, `lab/evidence/audio-follow-1.0/openal-official.txt`.'
+  T5:
+    verdict: 'No'
+    mark: note
+    text: No development history is public.
+    evidence: '`lab/evidence/audio-follow-1.0/mxb-mods.txt`.'
+  T6:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      Its one library, OpenAL Soft, comes in the release itself at one exact version, 1.25.2; the plugin's source uses only Windows' own
+      libraries.
+    evidence: '`lab/evidence/audio-follow-1.0/openal-official.txt`, `lab/evidence/audio-follow-1.0/follow.c.txt`.'
+  T7:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      Nothing states a licence for the plugin or the installer. The `COPYING.txt` it installs is OpenAL Soft's own (LGPL), word for word,
+      and names no other program.
+    evidence: '`lab/evidence/audio-follow-1.0/follow.c.txt`, `lab/evidence/audio-follow-1.0/openal-official.txt`, `lab/evidence/audio-follow-1.0/mxb-mods.txt`.'
+  M1:
+    verdict: 'No'
+    mark: good
+    text: Free to download and use; no payment or key is asked for.
+    evidence: '`lab/evidence/audio-follow-1.0/strings-money.txt`, `lab/evidence/audio-follow-1.0/mxb-mods.txt`.'
+  M2:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sold or unlocked.
+    evidence: '`lab/evidence/audio-follow-1.0/strings-money.txt`, `lab/evidence/audio-follow-1.0/mxb-mods.txt`.'
+  M3:
+    verdict: 'No'
+    mark: good
+    text: It asks for no donations.
+    evidence: '`lab/evidence/audio-follow-1.0/strings-money.txt`, `lab/evidence/audio-follow-1.0/mxb-mods.txt`.'
+corrections: []
+history:
+  - date: 30 Dec 2026
+    change: First card, for 1.0.
