@@ -1,0 +1,696 @@
+tool: MXB Shaders
+version: 1.2.0
+asked: v11
+summary: >-
+  A closed-source mod for MX Bikes and GP Bikes that draws the game through shader packs: Minecraft packs (OptiFine and Iris format) and
+  its own kind, with a settings window on F6, weather, mud that takes tyre tracks and a free camera. It takes the place of the
+  game's OpenGL library.
+  It looks up the versions of your pack zips on Modrinth, a switch you can turn off, and downloads packs from there when
+  you ask.
+header:
+  What it is: >-
+    A zip with an installer, `mxb-shaders-1.2.0-setup.exe`, and the same files to copy in by hand: `opengl32.dll`, which goes
+    next to the game's program and stands in for Windows' own; a game plugin for MX Bikes, `mxbshaders.dlo`, that hands it the
+    bike's and race's data; an example shader pack for the mods folder; a guide to making packs, and `packcheck.exe`, a checking
+    tool for pack makers. No pack is on at first. In GP Bikes, which its README calls "new and untested", only `opengl32.dll`
+    is used. For Kart Racing Pro, not a game these cards cover, it holds a plugin of its own.
+  In one line: >-
+    Draws the game with Minecraft or its own shader packs, with weather and a free camera
+  Category: >-
+    Gameplay and visuals
+  Author: >-
+    snca (the name in its README)
+  Game: >-
+    MX Bikes; GP Bikes
+  mxb-mods.com: '[MXB Shaders](https://mxb-mods.com/mxb-shaders/), published 23 Dec 2026, updated 30 Dec 2026'
+  gpb-mods.com: >-
+    None found (a search of gpb-mods.com for MXB Shaders and its author found no post, 30 Dec 2026)
+  Homepage: >-
+    None found
+  GitHub: >-
+    None found
+  Version analysed: >-
+    1.2.0 (its README): `1798603735-mxb-shaders-1.2.0.zip`, from its mxb-mods.com page, downloaded on 30 Dec 2026.
+  Source commit: >-
+    None. No source is public.
+  Analysed on: >-
+    30 Dec 2026
+  Earlier reports: '[0.1.9](https://thomas4f.github.io/mxb-facts/mxb-shaders/0.1.9/) (28 Dec 2026), [0.1.6](https://thomas4f.github.io/mxb-facts/mxb-shaders/0.1.6/) (26 Dec 2026), [0.1.4](https://thomas4f.github.io/mxb-facts/mxb-shaders/0.1.4/) (25 Dec 2026)'
+  Tested in: 'MX Bikes beta21g (demo), installer SHA-256 `757d0c5ebfcbfe0d1a82784df93d93760d86a7f5ab6181662e698a81b20c4972`; GP Bikes beta22b (demo), installer SHA-256 `82941f66e66e96bdce56b0652e89b973da817915c0f2af5536698ea2467d2ea3`'
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-6`, low effort, from the published prompt (prompts/analyse-tool.md),
+    in a Claude Code cloud session rather than the "Analyse a tool" workflow, starting from the 0.1.9 card. No licence for the
+    tool was found, so nothing forbids the analysis; closed source, so the release files were examined: imports, text and
+    resources, and the files the games load and the installer were decompiled with Ghidra 11.4.2, reading the functions this
+    card names and what changed since 0.1.9 in its text and imports (`lab/evidence/mxb-shaders-1.2.0/since-0.1.9.txt`), not the
+    whole code. Every command is in `lab/evidence/mxb-shaders-1.2.0/run.sh`.
+    Under Wine 11.23 in a bubblewrap sandbox with no network (`lab/sandbox.sh`), with Mesa's software OpenGL, not Windows on a
+    real GPU: the bare MX Bikes demo (beta21g) and GP Bikes demo (beta22b) as baselines, and in each a ride with its game files
+    copied in (not the example pack; in GP Bikes only `opengl32.dll`, as its README says), pressing F6, Ctrl+C and Ctrl+F6
+    (`lab/real-game/`); then the installer in test game folders: a first install, an install over an edited example pack, an
+    uninstall, an install and uninstall where another mod's `opengl32.dll` lies, and both in a Kart Racing Pro folder
+    (`lab/results/mxb-shaders-1.2.0/setup-wine/run.sh`). VirusTotal: hash lookups on 30 Dec 2026 (P1).
+files:
+  - name: 1798603735-mxb-shaders-1.2.0.zip
+    sha256: ea261d72c1ce52dbcaf06ed956630c5a77125a9b6cbb47702eded8eac3f45a3f
+    note: >-
+      The release download, with every other file.
+  - name: mxb-shaders-1.2.0-setup.exe
+    inside: 1798603735-mxb-shaders-1.2.0.zip
+    sha256: a31ab37706b2e0deda1a0f91ff98e3a69921dceafef331de99cbdc2647227069
+    note: >-
+      The installer, which also updates and uninstalls (not code-signed). It holds the same game files and example pack.
+  - name: game folder/opengl32.dll
+    inside: 1798603735-mxb-shaders-1.2.0.zip
+    sha256: 098e165d60adc6df4e11731ba5b29dd8066df07e00253068f7d58ac1a52f945e
+    note: >-
+      Stands in for Windows' OpenGL library in the game (not code-signed).
+  - name: game folder/plugins/mxbshaders.dlo
+    inside: 1798603735-mxb-shaders-1.2.0.zip
+    sha256: 0ae22c38e4e7ed01eca6722794ab5745cfe0a8d98f865b326397a8c9e2bc13b5
+    note: >-
+      The plugin MX Bikes loads (not code-signed).
+  - name: game folder (Kart Racing Pro)/plugins/mxbshaders.dlo
+    inside: 1798603735-mxb-shaders-1.2.0.zip
+    sha256: 3addcb573abaec2d57e07ba5ac22c2c07e3e4f1ab47b47938e20d99986e9547f
+    note: >-
+      The plugin Kart Racing Pro loads (not code-signed).
+  - name: tools/packcheck.exe
+    inside: 1798603735-mxb-shaders-1.2.0.zip
+    sha256: 58b38d9ec6b0c22e510d51012a4d5c58db660d58356765f5858f9c147a747bd7
+    note: >-
+      Checks a shader pack outside the game, for pack makers (not code-signed).
+files_note: >-
+  The zip also holds `README.txt`, `documentation.md`, the example pack `mxb_example` (shader text and its settings, no
+  program file) and, for Kart Racing Pro, the same `opengl32.dll` again (`lab/evidence/mxb-shaders-1.2.0/files.txt`). The
+  installer's copies of the game files have the same SHA-256 (`lab/evidence/mxb-shaders-1.2.0/resources-setup.txt`).
+key:
+  K1: >-
+    No malware found. No antivirus engine flags the download or its installer (P1).
+  K2: 'No. It has no updater of its own; you download a newer version and run its installer.'
+  K3: >-
+    Only if you say so. Another mod's opengl32.dll is renamed and kept when you click Replace it; uninstalling puts it back.
+  K4: 'Yes. Hashes of your pack zips go to Modrinth by default; reports go to the developer only if you tick them.'
+  K5: >-
+    Yes, on your screen. It takes the place of the game's OpenGL library and swaps functions in the game; online too, it changes
+    only your own picture.
+  K6: 'No. It works on what the game draws and copies or shares nothing of it.'
+  K7: 'No. Only the compiled files are published, with no licence.'
+  K8: 'No. Its claims that were checked match the code; one menu path on its page is out of date.'
+  K9: 'No. Not code-signed, and there is no public source to trace it to.'
+  K10: 'Yes. Modrinth, for pack versions by default and for packs you download; the developer''s server only if you tick reports.'
+areas:
+  Your PC and files: >-
+    An installer or a copy by hand puts one file next to the game's program; another mod's file there is kept, and put back on
+    uninstall; otherwise it writes only in its own folder; downloaded packs are checked
+    against a hash from the same service; not code-signed.
+  Your data: >-
+    Sends hashes of your pack zips to Modrinth by default, with a switch; reports with a random id only when ticked; other
+    riders' positions can be read by programs on your PC.
+  Your game: >-
+    Stands in for the game's OpenGL library and swaps functions in the game without checking all of them first; online it
+    changes only your picture, free camera included.
+  Creators' content: >-
+    Works on what the game draws, other creators' mods included, and saves or shares none of it; the libraries, font and
+    sounds it ships aren't credited.
+  Transparency: >-
+    Closed source with no licence and no public history; what it says matches its code.
+  Money: >-
+    Free; no shop or donation link.
+sections:
+  - title: Your PC and files
+    blocks: []
+  - title: Your data
+    blocks: []
+  - title: Your game
+    blocks: []
+  - title: Creators' content
+    blocks: []
+  - title: Transparency
+    blocks: []
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: >-
+              "Only the hashes go: no file names, no files, nothing about you or your computer beyond the mod's version
+              and what any web request carries (the IP address)." (README.txt, on pack versions)
+            Verdict: Matches
+            answers: [D2]
+            Evidence: >-
+              The request holds the hashes, the method and the loaders
+              (`lab/evidence/mxb-shaders-1.2.0/strings-modrinth.txt`, `lab/evidence/mxb-shaders-1.2.0/dec.modrinth.txt`).
+          - Claim: >-
+              "It is off unless you tick it, and unticking it stops it." (README.txt, on reports)
+            Verdict: Matches
+            Evidence: >-
+              `lab/evidence/mxb-shaders-1.2.0/defaults.txt`, `lab/evidence/mxb-shaders-1.2.0/dec.report.txt`.
+          - Claim: >-
+              "Your Windows user name is taken out of it." (README.txt, on reports)
+            Verdict: Matches
+            Evidence: >-
+              Its code looks up your Windows user name and user folder and takes them out of the text
+              (`lab/evidence/mxb-shaders-1.2.0/dec.report.txt`). No report was sent here.
+          - Claim: >-
+              "nothing is sent to Modrinth from that tab before then" (README.txt, on Proceed in Download packs)
+            Verdict: Matches
+            Evidence: >-
+              `lab/evidence/mxb-shaders-1.2.0/defaults.txt`, `lab/evidence/mxb-shaders-1.2.0/dec.modrinth.txt`.
+          - Claim: >-
+              "While the window is open the game gets no mouse or keyboard input. Wheels and gamepads still work."
+              (README.txt)
+            Verdict: Matches
+            Evidence: >-
+              `lab/evidence/mxb-shaders-1.2.0/dec.input-hooks.txt`.
+          - Claim: >-
+              "It only adds the mod's own files and downloads nothing." (its mxb-mods.com page, on the installer)
+            Verdict: Matches
+            Evidence: >-
+              It imports no network function, and under Wine an install added its two game files and the example pack, nothing
+              else (`lab/evidence/mxb-shaders-1.2.0/mxb-shaders-1.2.0-setup.exe.iat.txt`,
+              `lab/results/mxb-shaders-1.2.0/setup-wine/steps.txt`).
+          - Claim: >-
+              "The other one is kept in the folder, and uninstalling MXB Shaders puts it back." (the installer, on another mod's
+              `opengl32.dll`)
+            Verdict: Matches
+            Evidence: >-
+              Seen under Wine (`lab/results/mxb-shaders-1.2.0/setup-wine/steps.txt`, replace and restore);
+              `lab/evidence/mxb-shaders-1.2.0/dec.setup-install.txt`, `lab/evidence/mxb-shaders-1.2.0/dec.setup-uninstall.txt`.
+          - Claim: >-
+              "If you changed the example pack yourself, your old copy goes to the Recycle Bin." (its mxb-mods.com page, on
+              updating)
+            Verdict: Matches
+            Evidence: >-
+              It hands the old pack to Windows' own delete with the Recycle Bin asked for
+              (`lab/evidence/mxb-shaders-1.2.0/dec.setup-example-pack.txt`); Wine, which has none here, asked whether to delete
+              it instead (`lab/results/mxb-shaders-1.2.0/setup-wine/changed.png`).
+          - Claim: >-
+              "It only changes the picture: the game itself, the bike and other riders know nothing of it."
+              (documentation.md, on the free camera)
+            Verdict: Matches
+            answers: [G3]
+            Evidence: >-
+              It moves the view the game hands to OpenGL (`lab/evidence/mxb-shaders-1.2.0/dec.free-camera.txt`); not seen
+              on a server.
+          - Claim: >-
+              "You can turn it off in F6 > Mod settings > Window and tools." (its mxb-mods.com page, on the look-up of pack
+              versions)
+            Verdict: Partly
+            Evidence: >-
+              The switch is still there, but in this release only once you tick Advanced in the window's top bar, as its README
+              says (`lab/evidence/mxb-shaders-1.2.0/docs.txt`, `lab/evidence/mxb-shaders-1.2.0/mxb-mods.txt`).
+          - Claim: >-
+              Race mode shows "the game's own ruts, the ones the bike feels." (documentation.md)
+            Verdict: Matches
+            answers: [G3]
+            Evidence: >-
+              It draws the terrain the game hands OpenGL again from above and colours the ruts by its heights
+              (`lab/evidence/mxb-shaders-1.2.0/dec.race-mode.txt`,
+              `lab/evidence/mxb-shaders-1.2.0/strings-race-mode.txt`); not switched on in the run.
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              The run was under Wine with software OpenGL, not Windows on a real GPU, and no shader pack was loaded and race mode was
+              not switched on; the files a run on Windows writes could differ.
+            questions: [P7, P8]
+          - text: >-
+              What it does in Kart Racing Pro, another game, isn't covered: it wasn't run there, only installed.
+            questions: [G2, G4]
+          - text: >-
+              The installer ran with its own switches rather than clicks, into test folders, so Windows' question for
+              administrator rights wasn't seen, nor the Recycle Bin, which Wine doesn't have here; both rest on the decompiled
+              code.
+            questions: [P4, P10]
+          - text: >-
+              The run had no network, so the look-up on Modrinth, a pack download and a report weren't seen; they rest on
+              the decompiled code.
+            questions: [P11, D1, D2, D3]
+          - text: >-
+              The demo has no online play. That it works the same on a server rests on its guide and on its code, which
+              has no check for one.
+            questions: [G3]
+          - text: >-
+              Its code has no function names, and only the functions the evidence names were read, not all of them.
+            questions: [P9, G2, G4]
+answers:
+  P1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No engine flagged `1798603735-mxb-shaders-1.2.0.zip` (0 of 64, 30 Dec 2026) or `mxb-shaders-1.2.0-setup.exe` (0 of
+      69, 30 Dec 2026); the dates are the last scans. VirusTotal has a record of `opengl32.dll` and the two `mxbshaders.dlo`
+      plugins, but no scan of them by themselves. Not on VirusTotal, and only inside a download: `packcheck.exe`. Hash
+      lookups on 30 Dec 2026; the "VirusTotal lookup" workflow uploaded `1798603735-mxb-shaders-1.2.0.zip` that day, as
+      VirusTotal had no record of it.
+    evidence: >-
+      [1798603735-mxb-shaders-1.2.0.zip](https://www.virustotal.com/gui/file/ea261d72c1ce52dbcaf06ed956630c5a77125a9b6cbb47702eded8eac3f45a3f),
+      [mxb-shaders-1.2.0-setup.exe](https://www.virustotal.com/gui/file/a31ab37706b2e0deda1a0f91ff98e3a69921dceafef331de99cbdc2647227069),
+      [opengl32.dll](https://www.virustotal.com/gui/file/098e165d60adc6df4e11731ba5b29dd8066df07e00253068f7d58ac1a52f945e),
+      [mxbshaders.dlo](https://www.virustotal.com/gui/file/0ae22c38e4e7ed01eca6722794ab5745cfe0a8d98f865b326397a8c9e2bc13b5),
+      [mxbshaders.dlo (Kart Racing Pro)](https://www.virustotal.com/gui/file/3addcb573abaec2d57e07ba5ac22c2c07e3e4f1ab47b47938e20d99986e9547f),
+      [packcheck.exe](https://www.virustotal.com/gui/file/58b38d9ec6b0c22e510d51012a4d5c58db660d58356765f5858f9c147a747bd7).
+  P2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It has no updater of its own: you download a newer version yourself and run its installer. It asks Modrinth whether a
+      shader pack you have has a newer version and shows it; you click to get it.
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/strings-modrinth.txt`, `lab/evidence/mxb-shaders-1.2.0/strings-urls.txt`,
+      `lab/evidence/mxb-shaders-1.2.0/docs.txt`, `lab/evidence/mxb-shaders-1.2.0/mxb-mods.txt`.
+  P3:
+    verdict: Doesn't apply
+    text: >-
+      There is no updater for the tool; you download newer versions yourself. Shader packs are P11.
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/docs.txt`, `lab/evidence/mxb-shaders-1.2.0/strings-urls.txt`.
+  P4:
+    verdict: Partly
+    mark: note
+    text: >-
+      If another mod's `opengl32.dll` lies next to the game's program (ReShade's, for example), the installer leaves it alone
+      until you click "Replace it"; then it renames it to `opengl32.dll.before_mxbshaders` beside its own, and uninstalling
+      puts it back, as seen under Wine. Its other writes and deletes are its own files: its game files, the example pack (one
+      you edited goes to the Recycle Bin when a newer one is installed), and its settings, logs, cache and downloaded packs in
+      the `shaderpacks` folder.
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/dec.setup-install.txt`, `lab/evidence/mxb-shaders-1.2.0/dec.setup-uninstall.txt`,
+      `lab/evidence/mxb-shaders-1.2.0/dec.setup-example-pack.txt`, `lab/evidence/mxb-shaders-1.2.0/strings-setup.txt`,
+      `lab/evidence/mxb-shaders-1.2.0/strings-files.txt`, `lab/evidence/mxb-shaders-1.2.0/callers.txt`,
+      `lab/results/mxb-shaders-1.2.0/setup-wine/steps.txt`, `lab/results/mxb-shaders-1.2.0/ride-f6/files.diff`.
+  P5:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      None of its program files is code-signed, and there is no public source to trace them to.
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/signature.txt`, `lab/evidence/mxb-shaders-1.2.0/mxb-mods.txt`.
+  P6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      None of its program files imports a function that writes to the registry; the installer only reads it, to find Steam and
+      the games. Under Wine, the install and uninstall runs left no registry entry of its own.
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/imports-absent.txt`, `lab/evidence/mxb-shaders-1.2.0/dec.setup-find-games.txt`,
+      `lab/results/mxb-shaders-1.2.0/setup-wine/log.txt`.
+  P7:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      Beside `mxbshaders.dlo` in `plugins` (not in GP Bikes), its own `opengl32.dll` goes next to the game's program, where the game finds it
+      before Windows' own. The rest goes in the `shaderpacks` folder in your mods folder.
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/docs.txt`, `lab/results/mxb-shaders-1.2.0/ride-f6/loaded.txt`,
+      `lab/results/mxb-shaders-1.2.0/ride-f6/files.diff`.
+  P8:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      Uninstall, in the installer, deletes `opengl32.dll` and `mxbshaders.dlo` and puts back another mod's `opengl32.dll` it had
+      renamed. The `shaderpacks` folder stays until you delete it: the example pack, its settings, logs, cache and the packs
+      you downloaded. By hand, you delete the two files yourself.
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/dec.setup-uninstall.txt`, `lab/evidence/mxb-shaders-1.2.0/docs.txt`,
+      `lab/results/mxb-shaders-1.2.0/setup-wine/steps.txt`.
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. Its program files aren't packed: Ghidra decompiles the game files and the installer, and what their code
+      connects to, starts and changes in the game is what this card lists and, for the connections, what its README says.
+      Nothing in the game files opens another process, and the installer only looks whether the game is running; it writes nothing to the registry and sends no key presses.
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/decompile.dll.txt`, `lab/evidence/mxb-shaders-1.2.0/decompile.dlo.txt`,
+      `lab/evidence/mxb-shaders-1.2.0/decompile.kart.txt`,
+      `lab/evidence/mxb-shaders-1.2.0/decompile.setup.txt`,
+      `lab/evidence/mxb-shaders-1.2.0/callers.txt`, `lab/evidence/mxb-shaders-1.2.0/imports-absent.txt`,
+      `lab/evidence/mxb-shaders-1.2.0/dec.startup.txt`, `lab/evidence/mxb-shaders-1.2.0/strings-urls.txt`.
+  P10:
+    verdict: Partly
+    mark: note
+    text: >-
+      Only its installer can ask, and only when Windows doesn't let it write in the game's folder: it then starts itself again
+      with administrator rights for the game's files alone. It starts with your own rights, and copying by hand asks for none.
+      It has no service or driver.
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/privileges.txt`, `lab/evidence/mxb-shaders-1.2.0/dec.setup-admin.txt`,
+      `lab/evidence/mxb-shaders-1.2.0/strings-setup.txt`, `lab/evidence/mxb-shaders-1.2.0/imports-absent.txt`.
+  P11:
+    verdict: Partly
+    mark: concern
+    text: >-
+      The installer downloads nothing. Shader packs you download in its window come from Modrinth. A pack is kept only if it matches the SHA-512 hash that
+      Modrinth's own server gives for it, so the file and its check come from the same service. A pack is shader text and
+      pictures, which run on your graphics card.
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/dec.download.txt`, `lab/evidence/mxb-shaders-1.2.0/strings-modrinth.txt`,
+      `lab/evidence/mxb-shaders-1.2.0/docs.txt`.
+  D1:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      As installed, it asks `api.modrinth.com` about the versions of the pack zips you have. Its Download packs tab
+      connects to `api.modrinth.com` and `cdn.modrinth.com` once you have pressed Proceed on its warning, and reports go
+      to `snca.us` only if you tick them. With no pack zip there, the rides tried no connection beyond the bare demos' own, and
+      neither did the installer, which has no network code of its own.
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/strings-urls.txt`, `lab/evidence/mxb-shaders-1.2.0/dec.modrinth.txt`,
+      `lab/evidence/mxb-shaders-1.2.0/dec.report.txt`, `lab/evidence/mxb-shaders-1.2.0/defaults.txt`,
+      `lab/evidence/mxb-shaders-1.2.0/docs.txt`, `lab/results/mxb-shaders-1.2.0/ride-f6/network.txt`,
+      `lab/results/mxb-shaders-1.2.0/ride-gpb/network.txt`.
+  D2:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      As installed, it sends Modrinth the SHA-1 hash of each `.zip` in your `shaderpacks` folder, once a game session per
+      zip, which tells it which published packs you have; no file names or files. If you tick "Send reports to the
+      developer", each time a pack loads it also sends the pack's name, its report, the end of the tool's logs (with the
+      programs loaded into the game) and your graphics card and driver to `snca.us`.
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/dec.modrinth.txt`, `lab/evidence/mxb-shaders-1.2.0/strings-modrinth.txt`,
+      `lab/evidence/mxb-shaders-1.2.0/defaults.txt`, `lab/evidence/mxb-shaders-1.2.0/dec.report.txt`,
+      `lab/evidence/mxb-shaders-1.2.0/strings-report.txt`, `lab/evidence/mxb-shaders-1.2.0/docs.txt`.
+  D3:
+    verdict: Yes, not by default
+    mark: note
+    text: >-
+      Only the reports, off unless you tick them, carry an identifier: a random install id the tool makes itself.
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/dec.report.txt`, `lab/evidence/mxb-shaders-1.2.0/defaults.txt`,
+      `lab/evidence/mxb-shaders-1.2.0/docs.txt`.
+  D4:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Nothing it sends holds other riders' data; a report holds the pack's messages, the tool's log and your graphics
+      card.
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/strings-report.txt`, `lab/evidence/mxb-shaders-1.2.0/dec.report.txt`,
+      `lab/evidence/mxb-shaders-1.2.0/dec.modrinth.txt`.
+  D5:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It opens no port; its imports have no socket functions.
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/imports-absent.txt`, `lab/results/mxb-shaders-1.2.0/ride-f6/network.txt`.
+  D6:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      For its log it notes the file names of the programs loaded into the game, such as overlays and other mods. Otherwise
+      it reads its own folder and the game's files (a font from the game's `ui.pkz`, the sound volume from its
+      `profile.ini`). The installer reads Steam's folder from the registry and its list of games, and looks whether the game is
+      running. It reads no other people's data.
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/dec.crash.txt`, `lab/evidence/mxb-shaders-1.2.0/strings-files.txt`,
+      `lab/evidence/mxb-shaders-1.2.0/docs.txt`, `lab/results/mxb-shaders-1.2.0/ride-f6/mxbshaders.log`.
+  D7:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Nothing found that publishes data about its users: its page and README name only the reports to the developer.
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/docs.txt`, `lab/evidence/mxb-shaders-1.2.0/mxb-mods.txt`.
+  D8:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      The version look-up has a switch (F6 > Mod settings, with Advanced ticked, or `check_updates = 0`), the reports are off until ticked, and
+      the Download packs tab connects only once you have pressed Proceed.
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/defaults.txt`, `lab/evidence/mxb-shaders-1.2.0/docs.txt`,
+      `lab/evidence/mxb-shaders-1.2.0/dec.modrinth.txt`.
+  D9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It needs no account; Modrinth is read without one.
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/strings-urls.txt`, `lab/evidence/mxb-shaders-1.2.0/docs.txt`.
+  D10:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      In MX Bikes, the plugin hands its data to `opengl32.dll` through a named block of Windows shared memory
+      (`Local\mxbshaders_bike_<process ID>`) with Windows' default access, so any program you run can read it: your bike's
+      telemetry, the track's centre line, and for up to 64 other riders their position, speed, place along the track, whether they are down, and
+      race number. No names. The Kart Racing Pro plugin puts the event, session and weather there, and no
+      rider.
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/dec.plugin.txt`, `lab/evidence/mxb-shaders-1.2.0/dec.plugin-kart.txt`,
+      `lab/evidence/mxb-shaders-1.2.0/dec.telemetry-reader.txt`,
+      `lab/evidence/mxb-shaders-1.2.0/free-camera.txt`.
+  D11:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It shows no web page, sign-in or payment; a pack's Modrinth page opens in your own browser.
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/strings-urls.txt`, `lab/evidence/mxb-shaders-1.2.0/callers.txt`,
+      `lab/evidence/mxb-shaders-1.2.0/imports-absent.txt`.
+  G1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The game loads both files itself: `mxbshaders.dlo` as a plugin (MX Bikes), and `opengl32.dll` because it lies next to
+      the game's program.
+    evidence: >-
+      `lab/results/mxb-shaders-1.2.0/ride-f6/loaded.txt`, `lab/evidence/mxb-shaders-1.2.0/imports-absent.txt`,
+      `lab/results/mxb-shaders-1.2.0/ride-gpb/loaded.txt`.
+  G2:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      Its `opengl32.dll` stands in for Windows' own, so every OpenGL call the game makes goes through it, and it passes
+      them on or draws the pack's picture. It also swaps entries in the import table of the game's program (`SwapBuffers`,
+      `CreateFileA`, `fopen`, `DirectInput8Create`), which it finds by name, and the functions DirectInput gives for
+      reading the keyboard and mouse. Only for `DirectInput8Create` does it check what the entry held before; the others
+      it replaces unseen.
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/dec.startup.txt`, `lab/evidence/mxb-shaders-1.2.0/dec.input-hooks.txt`,
+      `lab/evidence/mxb-shaders-1.2.0/callers.txt`, `lab/results/mxb-shaders-1.2.0/ride-f6/mxbshaders.log`,
+      `lab/results/mxb-shaders-1.2.0/ride-f6/loaded.txt`,
+      `lab/results/mxb-shaders-1.2.0/ride-gpb/mxbshaders.log`.
+  G3:
+    verdict: Partly
+    mark: concern
+    text: >-
+      It works the same online: nothing in its code asks whether you are on a server. It changes only your own picture:
+      the pack's light, sky and weather, snow or mud with tyre tracks, a race mode, off as installed, that darkens the ruts
+      the bikes have dug and lightens their ridges, and a free camera (Ctrl+C) that, as its guide says, "works everywhere, offline
+      and online" and flies away from your bike. It changes nothing in physics, timing or what the game sends. Not seen
+      online (Limits).
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/free-camera.txt`, `lab/evidence/mxb-shaders-1.2.0/dec.free-camera.txt`,
+      `lab/evidence/mxb-shaders-1.2.0/race-mode.txt`, `lab/evidence/mxb-shaders-1.2.0/dec.race-mode.txt`,
+      `lab/evidence/mxb-shaders-1.2.0/strings-race-mode.txt`,
+      `lab/evidence/mxb-shaders-1.2.0/strings-online.txt`, `lab/evidence/mxb-shaders-1.2.0/dec.input-hooks.txt`.
+  G4:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It sees what the game hands OpenGL (models, the ground's shape, textures, camera, shadows) and which files the game opens, to know the
+      track. With `texture_names`, on as installed, it also reads the game's own memory while a texture loads, to learn
+      the texture's name.
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/dec.startup.txt`, `lab/evidence/mxb-shaders-1.2.0/defaults.txt`,
+      `lab/evidence/mxb-shaders-1.2.0/strings-files.txt`, `lab/results/mxb-shaders-1.2.0/ride-f6/mxbshaders.log`.
+  G5:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      While its window (F6) is open or the free camera is on, it keeps the keyboard and mouse from the game and uses them
+      itself; wheels and gamepads still reach the game. It presses no keys.
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/dec.input-hooks.txt`, `lab/evidence/mxb-shaders-1.2.0/docs.txt`,
+      `lab/evidence/mxb-shaders-1.2.0/free-camera.txt`, `lab/evidence/mxb-shaders-1.2.0/imports-absent.txt`.
+  G6:
+    verdict: Partly
+    mark: note
+    text: >-
+      It changes no other plugin's memory. Only one `opengl32.dll` can lie in the game's folder, so it can't be used together
+      with ReShade, as its README says; if you click "Replace it" in the installer, it renames the other mod's file, keeps it
+      beside its own and puts it back when you uninstall (P4).
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/dec.startup.txt`, `lab/evidence/mxb-shaders-1.2.0/callers.txt`,
+      `lab/evidence/mxb-shaders-1.2.0/docs.txt`, `lab/evidence/mxb-shaders-1.2.0/dec.setup-install.txt`,
+      `lab/results/mxb-shaders-1.2.0/setup-wine/steps.txt`.
+  G7:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It reads its keys only while the window in front belongs to the game.
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/frame-focus.txt`.
+  G8:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It sets a crash handler for the whole game that writes where a crash happened to its own log, then hands the crash
+      on to the handler that was there before.
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/dec.crash.txt`, `lab/evidence/mxb-shaders-1.2.0/dec.startup.txt`,
+      `lab/evidence/mxb-shaders-1.2.0/docs.txt`.
+  G9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Nothing in it starts with Windows; the installer adds no start-up entry.
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/imports-absent.txt`, `lab/evidence/mxb-shaders-1.2.0/docs.txt`.
+  G10:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      To unpack a pack's zip it starts Windows' own `tar.exe`, without a window, and waits for it to end. Nothing else
+      runs next to the game; `packcheck.exe` is for pack makers, and you start it yourself.
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/dec.unpack.txt`, `lab/evidence/mxb-shaders-1.2.0/callers.txt`,
+      `lab/evidence/mxb-shaders-1.2.0/docs.txt`.
+  G11:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      `mxbshaders.dlo` is a plugin MX Bikes loads from `plugins`, and `opengl32.dll` is loaded into the game in the place
+      of Windows' own.
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/mxbshaders.dlo.objdump-p.txt`, `lab/results/mxb-shaders-1.2.0/ride-f6/loaded.txt`.
+  G12:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Nothing in its code gets around a check of the game.
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/strings-online.txt`, `lab/evidence/mxb-shaders-1.2.0/imports-absent.txt`,
+      `lab/evidence/mxb-shaders-1.2.0/dec.startup.txt`.
+  C1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It opens no protected file; it works on what the game itself hands OpenGL.
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/strings-files.txt`, `lab/evidence/mxb-shaders-1.2.0/dec.startup.txt`.
+  C2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It saves no model or texture of the game or of mods. What it writes is its settings, logs, cache and the packs you
+      download.
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/strings-files.txt`, `lab/results/mxb-shaders-1.2.0/ride-f6/files.diff`.
+  C3:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It shares nobody's content; it sends only hashes and, if ticked, reports.
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/dec.modrinth.txt`, `lab/evidence/mxb-shaders-1.2.0/dec.report.txt`.
+  C4:
+    verdict: 'No'
+    mark: note
+    text: >-
+      It ships Dear ImGui 1.93.1, stb_truetype, the ProggyClean font and ten rain and thunder sounds. Its README, guide
+      and page name none of them or where the sounds come from.
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/strings-thirdparty.txt`, `lab/evidence/mxb-shaders-1.2.0/resources.txt`,
+      `lab/evidence/mxb-shaders-1.2.0/mxb-mods.txt`.
+  C5:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It works on what the game draws, so on other creators' tracks, bikes and paints too: their models and textures as
+      the game hands them to OpenGL, and their textures' names. It opens no mod file of theirs but the shader packs.
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/dec.startup.txt`, `lab/evidence/mxb-shaders-1.2.0/strings-files.txt`,
+      `lab/evidence/mxb-shaders-1.2.0/docs.txt`.
+  C6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It uploads no files.
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/dec.modrinth.txt`, `lab/evidence/mxb-shaders-1.2.0/dec.report.txt`,
+      `lab/evidence/mxb-shaders-1.2.0/docs.txt`.
+  T1:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      No source is public; the release is compiled files, an example pack and texts.
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/mxb-mods.txt`, `lab/evidence/mxb-shaders-1.2.0/files.txt`.
+  T2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The lines on these questions that could be checked match its code, but for one menu path on its page that is out of
+      date; see "What it says vs what it does".
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/docs.txt`, `lab/evidence/mxb-shaders-1.2.0/mxb-mods.txt`.
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      The release is a file on its mxb-mods.com page; there is no public source or build.
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/mxb-mods.txt`.
+  T4:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      There is no public source to rebuild from.
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/mxb-mods.txt`.
+  T5:
+    verdict: 'No'
+    mark: note
+    text: >-
+      No development history is public.
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/mxb-mods.txt`.
+  T6:
+    verdict: Not checked
+    text: >-
+      No source or build files are public, so how its dependencies are pinned can't be read.
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/strings-thirdparty.txt`.
+  T7:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      No licence was found in the download or on its page.
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/strings-thirdparty.txt`, `lab/evidence/mxb-shaders-1.2.0/mxb-mods.txt`.
+  M1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It is free.
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/mxb-mods.txt`, `lab/evidence/mxb-shaders-1.2.0/strings-money.txt`.
+  M2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Nothing is sold or unlocked.
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/strings-money.txt`, `lab/evidence/mxb-shaders-1.2.0/mxb-mods.txt`.
+  M3:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It asks for no donations.
+    evidence: >-
+      `lab/evidence/mxb-shaders-1.2.0/strings-money.txt`, `lab/evidence/mxb-shaders-1.2.0/docs.txt`,
+      `lab/evidence/mxb-shaders-1.2.0/mxb-mods.txt`.
+corrections: []
+history:
+  - date: 30 Dec 2026
+    change: >-
+      First card for 1.2.0. Since 0.1.9: mud and dirt with tyre tracks, a race mode that shows the track's own ruts (G3, G4), a
+      plugin for Kart Racing Pro (D10), more looks for its window and an Advanced switch (D8); its saved shader programs are now
+      signed with a key Windows protects. Every answer was checked again on the new files.

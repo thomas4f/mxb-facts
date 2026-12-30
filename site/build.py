@@ -112,6 +112,7 @@ CARDS=[  # (card file, tool in registry/tools.json), alphabetical
     ('mxb-shaders-0.1.4.yaml', 'mxb-shaders'),
     ('mxb-shaders-0.1.6.yaml', 'mxb-shaders'),
     ('mxb-shaders-0.1.9.yaml', 'mxb-shaders'),
+    ('mxb-shaders-1.2.0.yaml', 'mxb-shaders'),
     ('mxb-studio-1.0.0.yaml', 'mxb-studio'),
     ('mxb-studio-1.0.1.yaml', 'mxb-studio'),
     ('mxb-studio-1.1.0.yaml', 'mxb-studio'),
