@@ -1,11 +1,14 @@
 #!/bin/bash
-# usage: run.sh <game> <case> <card-slug> [--game-version <version>] [--ride <seconds>] [--key <second> <key>]... [--off <file>]... [--copy <file> <new file>]... [--root <file>]... [--mono] [--relay <dll.function;...>] <plugin file or folder>...
+# usage: run.sh <game> <case> <card-slug> [--game-version <version>] [--ride <seconds>] [--key <second> <key>]... [--click <second> <x> <y>]... [--server <file.py>] [--off <file>]... [--copy <file> <new file>]... [--root <file>]... [--mono] [--relay <dll.function;...>] <plugin file or folder>...
 # Runs the real game (the public demo of mxbikes or gpbikes, games.json: the --game-version named, else the newest) with the plugins under test in its plugins folder:
 # offline, in the sandbox (../sandbox.sh), on a virtual screen (Xvfb), traced by strace and WINEDEBUG=+loaddll. It starts the game in its
 # testing mode (-testing, with the testing.ini games.json gives, which opens on the Testing pit screen with that bike and track) and clicks
 # To Track (a demo without it is clicked through its menus instead; each step waits for the screen to settle), rides for --ride seconds
 # (default 30) holding the throttle, presses each --key (an
-# xdotool key name, such as F8 or ctrl+r) that many seconds after reaching the track, and quits. The evidence goes to
+# xdotool key name, such as F8 or ctrl+r) that many seconds after reaching the track, clicks at each --click place (on the 1280x720
+# screen, for a plugin with a menu of its own) likewise, and quits. --server starts a Python script beside the game, in the same
+# sandbox: a stand-in for a server a plugin talks to, so a run without a network shows what the plugin sends once it is
+# answered; what the script prints is kept as server.log. The evidence goes to
 # lab/results/<card-slug>/<case>/, in the layout of the test host's collect.sh. Each --off names a file of the game's own (a path in
 # its folder, such as plugins/xinput64.dli) to rename to <file>.off before the run, as a tool's README asks for a by-hand install.
 # Each --copy copies a file of the game's own to a new path in its folder (a backup a README asks you to make by hand), before the
@@ -19,12 +22,14 @@
 set -euo pipefail
 H="$(cd "$(dirname "$0")" && pwd)"; ROOT="$(cd "$H/../.." && pwd)"; PT="$ROOT/lab/plugin-test-host"
 game=$1 case=$2 slug=$3; shift 3
-ride=30; keys=(); plugins=(); gver=; off=(); copies=(); roots=(); mono=; relay=
+ride=30; keys=(); server=; plugins=(); gver=; off=(); copies=(); roots=(); mono=; relay=
 while [ $# -gt 0 ]; do
   case $1 in
     --game-version) gver=$2; shift 2;;
     --ride) ride=$2; shift 2;;
     --key) keys+=("$2 $3"); shift 3;;
+    --click) keys+=("$2 @$3,$4"); shift 4;;
+    --server) server="$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"; shift 2;;
     --off) off+=("$2"); shift 2;;
     --copy) copies+=("$2:$3"); shift 3;;
     --root) roots+=("$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"); shift 2;;
@@ -61,6 +66,7 @@ G="$R/game"; mkdir -p "$G"
 for c in "${copies[@]}"; do cp "$G/${c%%:*}" "$G/${c#*:}"; done
 for p in "${plugins[@]}"; do cp -r "$p" "$G/plugins/"; done
 for p in "${roots[@]}"; do cp "$p" "$G/"; done
+[ -z "$server" ] || cp "$server" "$R/server.py"
 for f in "${off[@]}"; do mv "$G/$f" "$G/$f.off"; done
 # The game's testing mode: its testing.ini goes into the game folder before the file list is taken, the same for the baseline and
 # every plugin run, so it is never read as a file the plugin wrote.
@@ -91,6 +97,7 @@ Xvfb :77 -screen 0 1280x720x24 -nolisten tcp >/dev/null 2>&1 & sleep 2
 export WINEPREFIX="$R/wpfx" WINEDEBUG=$wdbg WINEDLLOVERRIDES="$dlls"
 unset ANTHROPIC_API_KEY GH_TOKEN GITHUB_TOKEN VT_API_KEY
 cd "$G"
+${server:+python3 -I "$R/server.py" > "$R/server.log" 2>&1 &}
 strace -f -qq -o "$R/strace.log" -e trace=socket,connect,sendto,bind,openat,unlinkat,renameat,renameat2,mkdirat,execve wine "$exe" $args > "$R/game.log" 2> "$R/wine.log" &
 echo "\$(date +%s) started" >> "$R/steps.log"
 shot() { import -window root "$R/shot_\$1.png"; echo "\$(date +%s) \$1" >> "$R/steps.log"; }
@@ -127,7 +134,8 @@ PY
   t=0
   for k in $(printf '%s\n' "${keys[@]}" | sort -n | tr ' ' ':'); do
     s=${k%%:*}; n=${k#*:}; [ "$s" -gt "$t" ] && echo "sleep $((s - t))" && t=$s
-    echo "xdotool keydown $n; sleep 0.3; xdotool keyup $n; sleep 1.7; shot key-$n"; t=$((t + 2))
+    if [ "${n#@}" != "$n" ]; then echo "xdotool mousemove $(tr , ' ' <<< "${n#@}"); sleep 0.5; xdotool mousedown 1; sleep 0.2; xdotool mouseup 1; sleep 1.3; shot click-$s"
+    else echo "xdotool keydown $n; sleep 0.3; xdotool keyup $n; sleep 1.7; shot key-$n"; fi; t=$((t + 2))
   done
   [ "$ride" -gt "$t" ] && echo "sleep $((ride - t))"
   echo "xdotool keyup Up; shot ride"
@@ -140,7 +148,7 @@ lists > "$R/after.lst"
 
 # 5. The evidence, as the test host's collect.sh lays it out, plus the screenshots after each step. raw/ holds the originals,
 # compressed: the whole trace, everything Wine printed and everything the game printed.
-"$ROOT/lab/copy-out-check.sh" "$R" strace.log wine.log game.log steps.log before.lst after.lst "shot_*.png"
+"$ROOT/lab/copy-out-check.sh" "$R" strace.log wine.log game.log steps.log before.lst after.lst server.log "shot_*.png"
 O="$ROOT/lab/results/$slug/$case"; rm -rf "$O"; mkdir -p "$O"
 { echo "game: $(cfg "['name']"), $exe, installer SHA-256 $sha"
   [ -n "$mono" ] && echo "Wine Mono: $(basename "$msi") installed in the run's prefix (--mono)"
@@ -149,6 +157,7 @@ O="$ROOT/lab/results/$slug/$case"; rm -rf "$O"; mkdir -p "$O"
   echo "steps (unix time, step):"; cat "$R/steps.log"; } > "$O/host.log"
 mkdir -p "$O/raw"; for f in strace.log wine.log game.log; do gzip -9 -n -c "$R/$f" > "$O/raw/$f.gz"; done
 diff "$R/before.lst" "$R/after.lst" | grep '^[<>]' > "$O/files.diff" || true
+[ -z "$server" ] || cp "$R/server.log" "$O/server.log"
 grep -E 'AF_INET6?' "$R/strace.log" > "$O/network.txt" || echo "No internet sockets (AF_INET or AF_INET6) in the trace. The run had no network (the sandbox), so this shows attempts, not traffic." > "$O/network.txt"
 grep -o 'Loaded L"[^"]*"' "$R/wine.log" | sed 's/\\\\/\\/g' | sort -u > "$O/loaded.txt" || true
 (cd "$G" && sha256sum plugins/* 2>/dev/null | grep -v ': Is a directory') > "$O/plugins.sha256" || true
