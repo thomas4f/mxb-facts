@@ -458,6 +458,22 @@ test('Tools by feature: on a desktop each group is a grid with the same tools as
   await expect(grid.locator('thead th.c:visible')).toHaveAttribute('title', await page.locator('#pit-board p').textContent());
 });
 
+test('Tools by feature: a group says how many tools it has, each counted once, and how many are left', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('features/');
+  const note = page.locator('#hud .sumr .muted');
+  const tools = (sel) => page.locator(`#hud ${sel}`).evaluateAll((all) => new Set(all.map((li) => li.dataset.tool)).size);
+  const all = await tools('.feat li'), features = await page.locator('#hud .feat').count();
+  await expect(note).toHaveText(`${all} tools · ${features} features`);
+  await page.locator('#fq').fill('pit board');
+  const left = await tools('.feat:not([hidden]) li:not([hidden])');
+  expect(left).toBeLessThan(all);
+  await expect(note).toHaveText(`${left} of ${all} tools · 1 of ${features} features`);
+  await page.locator('#fclear').click();
+  await page.locator('#ftool').selectOption('pitbox');  // one tool alone: only its features are counted
+  await expect(note).toHaveText(/^\d+ features?$/);
+});
+
 test('Tools by feature: a link to a feature opens its group', async ({ page, isMobile }) => {
   await page.goto('features/#rumble');
   const group = page.locator('details:has(> * #rumble), details:has(> #rumble)').first();

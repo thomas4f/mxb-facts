@@ -259,6 +259,7 @@
   // address, as the tools list's do.
   var feats = $('#features'), F = { q: '', tool: '', game: '', source: '', price: '' };
   function fits(el) { return (!F.tool || el.dataset.tool === F.tool) && (!F.game || el.dataset.game.split('|').indexOf(F.game) >= 0) && (!F.source || el.dataset.source === F.source) && (!F.price || el.dataset.price === F.price); }
+  function some(left, of, word) { return (left < of ? left + ' of ' : '') + of + ' ' + word + (of === 1 ? '' : 's'); }
   function showFeatures() {
     var q = F.q.trim().toLowerCase(), n = 0, all = $$('.feat', feats);
     all.forEach(function (f) {
@@ -281,11 +282,11 @@
       r.hidden = !fits(r) || !$$('td.c:not([hidden]):not(.off) .yes', r).length;
     });
     var opened = !F.q && !F.tool && !F.game && !F.source && !F.price;
-    // A group with nothing left hides, its count says how many are left, and a search or a filter opens the ones that stay.
+    // A group with nothing left hides, its counts say how many tools (each once) and features are left, and a search or a filter opens the ones that stay.
     $$('.fw', feats).forEach(function (g) {
-      var of = $$('.feat', g).length, left = $$('.feat:not([hidden])', g).length;
+      var of = $$('.feat', g).length, left = $$('.feat:not([hidden])', g).length, rows = $$('.fg tbody tr', g), tools = rows.filter(function (r) { return !r.hidden; }).length;
       g.hidden = !left; if (!opened) $('details', g).open = true;
-      $('.sumr .muted', g).textContent = F.tool ? left + (left === 1 ? ' feature' : ' features') : (left < of ? left + ' of ' : '') + of + ' features';
+      $('.sumr .muted', g).textContent = F.tool ? some(left, left, 'feature') : some(tools, rows.length, 'tool') + ' · ' + some(left, of, 'feature');
     });
     // One tool alone: what it offers, group by group, and the way to its facts. Its game, source and price are its own, so
     // those filters hide, and so does the key, as no icon shows.
