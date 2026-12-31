@@ -231,7 +231,6 @@
       });
       f.hidden = !left || !(own || hit); if (!f.hidden) n++;
       $$('[data-f="' + f.id + '"]', feats).forEach(function (c) { c.hidden = f.hidden; });
-      [$('.fnum', f), $('th[data-f="' + f.id + '"] .fnum', feats)].forEach(function (c) { c.textContent = left + (left === 1 ? ' tool' : ' tools'); });
     });
     // The grid of a group follows its list: a tick stays while the tool has the feature for the game picked, a tool's row
     // while the filters leave it and it has a tick in a column that shows.
@@ -267,27 +266,6 @@
       keepFeatures(); showFeatures(); $('#fq').focus();
     });
     showFeatures();
-
-    // What a feature in the grid is: a tip under its heading, for a mouse, the keyboard or a tap. It stays while the pointer is
-    // on it, and Escape closes it. It is drawn over the page, as the grid's own scrolling would cut it off.
-    var tip = document.createElement('div'), tipFor = null, tipEnd;
-    tip.className = 'tip'; tip.hidden = true; tip.setAttribute('aria-hidden', 'true'); document.body.appendChild(tip);
-    var hideTip = function () { clearTimeout(tipEnd); tip.hidden = true; tipFor = null; };
-    var leaveTip = function () { clearTimeout(tipEnd); tipEnd = setTimeout(hideTip, 150); };
-    var showTip = function (b) {
-      clearTimeout(tipEnd); if (tipFor === b) return;
-      tipFor = b; tip.textContent = document.getElementById(b.getAttribute('aria-describedby')).textContent; tip.hidden = false;
-      var r = b.getBoundingClientRect(), w = tip.offsetWidth, edge = document.documentElement.clientWidth - w - 8;
-      tip.style.left = Math.max(8, Math.min(edge, r.left + r.width / 2 - w / 2)) + 'px'; tip.style.top = r.bottom + 4 + 'px';
-    };
-    $$('.tipb', feats).forEach(function (b) {
-      b.removeAttribute('title');
-      ['mouseenter', 'focus', 'click'].forEach(function (n) { b.addEventListener(n, function () { showTip(b); }); });
-      b.addEventListener('mouseleave', leaveTip); b.addEventListener('blur', hideTip);
-    });
-    tip.addEventListener('mouseenter', function () { clearTimeout(tipEnd); }); tip.addEventListener('mouseleave', leaveTip);
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hideTip(); });
-    addEventListener('scroll', hideTip, true); addEventListener('resize', hideTip);
   }
 
   // The phone's menu: the button opens and closes the site's links; Escape closes them and goes back to it.

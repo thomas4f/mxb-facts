@@ -395,7 +395,6 @@ test('Tools by feature: the name of a tool shows its features with the alternati
   await expect(map.locator('li:visible').first()).toContainText('Open source');
   await expect(map.locator('li:visible').filter({ hasText: 'Closed source' })).toHaveCount(0);
   await expect(page).toHaveURL(/source=open/);
-  await expect(map.locator('.fnum')).toHaveText(new RegExp(`^${await map.locator('li:visible').count()} tools?$`));
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   await page.locator('#fq').fill('zzzz');
   await expect(page.locator('#fnone')).toBeVisible();
@@ -404,14 +403,14 @@ test('Tools by feature: the name of a tool shows its features with the alternati
   await expect(page).toHaveURL(/features\/$/);
 });
 
-test('Tools by feature: on a desktop each group is a grid, its counts match its ticks, and the search and the filters narrow it', async ({ page }) => {
+test('Tools by feature: on a desktop each group is a grid with the same tools as its list, and the search and the filters narrow it', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('features/');
   const grid = page.locator('#hud table.fg');
   await expect(grid).toBeVisible();
   await expect(page.locator('.feat:visible')).toHaveCount(0);
   const wrong = () => page.evaluate(() => [...document.querySelectorAll('table.fg thead th.c')].filter((h) => h.getClientRects().length)
-    .filter((h) => [...h.closest('table').querySelectorAll(`td[data-f="${h.dataset.f}"] .yes`)].filter((y) => y.getClientRects().length).length !== parseInt(h.querySelector('.fnum').textContent, 10))
+    .filter((h) => [...h.closest('table').querySelectorAll(`td[data-f="${h.dataset.f}"] .yes`)].filter((y) => y.getClientRects().length).length !== document.getElementById(h.dataset.f).querySelectorAll('li:not([hidden])').length)
     .map((h) => h.textContent));
   expect(await wrong()).toEqual([]);
   const rows = await grid.locator('tbody tr:visible').count();
@@ -422,22 +421,8 @@ test('Tools by feature: on a desktop each group is a grid, its counts match its 
   expect(await grid.locator('tbody tr:visible').count()).toBeLessThan(rows);
   await page.locator('#fclear').click();
   await page.locator('#fq').fill('pit board');
-  await expect(grid.locator('thead th.c:visible .tipb')).toHaveText(['Pit board']);
-});
-
-test('Tools by feature: a heading in the grid says what the feature is, on hover and from the keyboard, and Escape closes it', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto('features/');
-  const tip = page.locator('.tip'), head = page.locator('#hud .tipb');
-  const what = async (i) => page.locator(`[id="${await head.nth(i).getAttribute('aria-describedby')}"]`).textContent();
-  await head.first().hover();
-  await expect(tip).toHaveText(await what(0));
-  await tip.hover();
-  await expect(tip).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(tip).toBeHidden();
-  await head.nth(1).focus();
-  await expect(tip).toHaveText(await what(1));
+  await expect(grid.locator('thead th.c:visible')).toHaveText(['Pit board']);
+  await expect(grid.locator('thead th.c:visible')).toHaveAttribute('title', await page.locator('#pit-board p').textContent());
 });
 
 test('Tools by feature: a link to a feature opens its group', async ({ page, isMobile }) => {
