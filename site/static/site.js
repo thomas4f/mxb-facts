@@ -22,7 +22,7 @@
 
   // Compare: the cards picked, remembered between pages; the tools list and the Compare page share it.
   var picked = store.get('compare', []);
-  var q = new URLSearchParams(location.search).get('c');
+  var q = new URLSearchParams(location.search).get('c'), cmpShow = new URLSearchParams(location.search).get('show') === 'features' ? 'features' : '';
   if (q) { picked = q.split(',').filter(Boolean); store.set('compare', picked); }
   function showPicked() {
     $$('[data-cmp]').forEach(function (b) { b.checked = picked.indexOf(b.dataset.cmp) >= 0; });
@@ -208,9 +208,50 @@
     if (hint) { hint.dataset.none = hint.dataset.none || hint.textContent; hint.textContent = on.length >= 2 ? hint.dataset.some : hint.dataset.none; }
     $$('.cmptools [data-cmp-clear]').forEach(function (b) { b.disabled = !on.length; });
     var lab = $('[data-cmp-n-label]'); if (lab) lab.textContent = on.length ? '· ' + on.length + ' picked' : '';
-    t.hidden = on.length < 2;
+    // One table at a time, the scores and answers or the features, as the switch above them says.
+    var few = on.length < 2, feat = cmpShow === 'features';
+    $$('#show [data-show]').forEach(function (b) { b.disabled = few; b.setAttribute('aria-pressed', b.dataset.show === cmpShow); });
+    t.hidden = t.parentNode.hidden = few || feat; $('#cmp-note').hidden = feat; showOffer(!few && feat ? on : [], diff);
     // With tools already picked (a shared ?c= link, or picks from the tools list), the picker starts folded so the table shows first.
     var pk = $('#picker'); if (pk && !pk.dataset.seen) { pk.dataset.seen = '1'; if (on.length >= 2) pk.open = false; }
+  }
+
+  function keepCompare() {
+    var a = []; if (picked.length) a.push('c=' + picked.join(',')); if (cmpShow) a.push('show=' + cmpShow);
+    history.replaceState(null, '', location.pathname + (a.length ? '?' + a.join('&') : ''));
+  }
+
+  // What the picked tools offer, in a table of its own in place of the answers (compare.html): one column per tool, whichever of its
+  // releases is picked, and a row per feature one of them has.
+  var offer = $('#offer'), offers = offer && JSON.parse($('#offer-data').textContent);
+  function showOffer(on, diff) {
+    if (!offer) return;
+    var cols = [];
+    $$('#cmp thead [data-c]').forEach(function (h) {
+      var t = offers.same[h.dataset.t] || h.dataset.t;
+      if (on.indexOf(h.dataset.c) >= 0 && !cols.some(function (c) { return c.id === t; })) cols.push({ id: t, a: $('a', h) });
+    });
+    offer.hidden = !cols.length;
+    var head = $('thead', offer), body = $('tbody', offer); head.textContent = body.textContent = '';
+    if (offer.hidden) return;
+    var add = function (to, tag, text, cls) { var e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; to.appendChild(e); return e; };
+    var hr = add(head, 'tr'), h0 = add(hr, 'th'); h0.scope = 'col'; add(h0, 'span', 'Feature', 'vh');
+    cols.forEach(function (c) { var h = add(hr, 'th'); h.scope = 'col'; add(h, 'a', c.a.textContent).href = root + 'features/?tool=' + c.id; });
+    offers.groups.forEach(function (g) {
+      var rows = g[1].filter(function (x) { var n = cols.filter(function (c) { return x[2][c.id]; }).length; return n && !(diff && cols.length > 1 && n === cols.length); });
+      if (!rows.length) return;
+      var gr = add(add(body, 'tr', '', 'grp'), 'th'); add(gr, 'span', g[0]); gr.scope = 'colgroup'; gr.colSpan = cols.length + 1;
+      rows.forEach(function (x) {
+        var r = add(body, 'tr'), h = add(r, 'th', x[0]); h.scope = 'row'; h.title = x[1];
+        cols.forEach(function (c) {
+          var d = add(r, 'td'), v = x[2][c.id];
+          if (!v) { add(d, 'span', '\u2013', 'muted').setAttribute('aria-hidden', 'true'); add(d, 'span', 'Not listed', 'vh'); return; }
+          var y = add(d, 'span', '', 'offers'); add(y, 'span', '', 'yes'); add(y, 'span', 'Listed', 'vh');
+          if (v.length) add(y, 'span', v.join(' + ') + ' only', 'muted');
+        });
+      });
+    });
+    if (!body.firstChild) { var none = add(add(body, 'tr'), 'td', 'These tools are listed under the same features.', 'muted'); none.colSpan = cols.length + 1; }
   }
 
   // Tools by feature: a feature shows when its own words or one of its tools hold the search, with every tool the filters leave,
@@ -349,9 +390,11 @@
     }
     if (t.id === 'clear') { clearTools(); return; }
     if (t.id === 'all') { S.all = true; showTools(); var a = $('#tools-grid > .card:nth-of-type(6) h3 a'); if (a) a.focus({ preventScroll: true }); return; }
+    var sh = t.closest('#show [data-show]');
+    if (sh) { cmpShow = sh.dataset.show; keepCompare(); showCompare(); return; }
     if (t.closest('[data-cmp-clear]')) {
       picked = []; store.set('compare', picked); showPicked();
-      if ($('#cmp')) { history.replaceState(null, '', location.pathname); $('#picker').open = true; }  // back to picking
+      if ($('#cmp')) { keepCompare(); $('#picker').open = true; }  // back to picking
       return;
     }
     // A link to a section or an answer: it puts its address in the address bar and copies it, and leaves the page as it is
@@ -395,7 +438,7 @@
     else if (t.dataset.cmp) {
       picked = t.checked ? picked.concat([t.dataset.cmp]).filter(function (x, i, a) { return a.indexOf(x) === i; }) : picked.filter(function (x) { return x !== t.dataset.cmp; });
       store.set('compare', picked); showPicked();
-      if ($('#cmp')) history.replaceState(null, '', '?c=' + picked.join(','));
+      if ($('#cmp')) keepCompare();
     }
   });
   // A table too wide for the screen scrolls sideways; that one becomes a named stop for the keyboard so it can be scrolled

@@ -452,7 +452,11 @@ def write_pages(SITE):
     # Every card image the feed names is on the site.
     missing = [u for t in IX['tools'] for u in [t['card_image']] + [r['card_image'] for r in t['releases']] if not os.path.exists(out + u[len(IX['site']):])]
     assert not missing, 'card images the feed names but the site lacks: ' + ', '.join(missing)
-    page('compare/index.html', 'compare.html', 1, cards=[CARDS[r['card']] for t in IX['tools'] for r in t['releases']])
+    # What each tool offers, for the Compare page's features table: per feature, its tools with the games it holds for, which are
+    # named only where they aren't all of the tool's.
+    own = {t['id']: t['games'] for t in IX['tools']}
+    offer = {'same': IX['features']['versions_of'], 'groups': [[g['name'], [[x['name'], x['what'], {y['id']: [] if y['games'] == own[y['id']] else y['games'] for y in x['tools']}] for x in g['features']]] for g in IX['features']['groups']]}
+    page('compare/index.html', 'compare.html', 1, offer_data=offer, cards=[CARDS[r['card']] for t in IX['tools'] for r in t['releases']])
     page('features/index.html', 'features.html', 1)
     page('how/index.html', 'how.html', 1)
     page('authors/index.html', 'authors.html', 1)

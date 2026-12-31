@@ -19,14 +19,17 @@ def field(body, label):
 def norm(s):
     return re.sub(r'[^a-z0-9]+', '', s.lower())
 
+def short(name):
+    return norm(re.sub(r'\s*\([^)]*\)$', '', name))  # without a short form in brackets at its end, which an issue may leave out
+
 def find(body, reg):
     card, tool = field(body, 'Card'), field(body, 'Tool name')
     kind = 'correction' if card else 'analyse' if tool else '-'
     text = norm(card or tool)
     # A tool matches by its name anywhere in the text, or by its slug at the start ("mxb-damage 1.3.0" for "MXB Damage").
     # The longest match wins, so "MXB App" doesn't take an issue about a tool whose name contains it.
-    best = max(((max(len(norm(t['name'])) if norm(t['name']) in text else 0, len(norm(slug)) if text.startswith(norm(slug)) else 0), slug)
-                for slug, t in reg.items() if norm(t['name'])), default=(0, '-')) if text else (0, '-')
+    best = max(((max(len(short(t['name'])) if short(t['name']) in text else 0, len(norm(slug)) if text.startswith(norm(slug)) else 0), slug)
+                for slug, t in reg.items() if short(t['name'])), default=(0, '-')) if text else (0, '-')
     return kind, best[1] if best[0] else '-'
 
 def main():

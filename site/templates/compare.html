@@ -27,12 +27,14 @@
 </div></div>
 {% endfor %}
 </div></div></details>
-<div class="cmptools"><label class="cmpl"><input type="checkbox" id="diff"> Show only differences</label><button class="btn" type="button" data-cmp-clear disabled>Clear</button></div>
-<p class="count">A mark shows what each tool was given; point at it for the answer, or open it for the full line on the tool's page.</p>
+{# One table at a time: the scores and answers, or what the tools offer (?show=features keeps it in the address). #}
+<div class="cmptools"><div class="chips" id="show" role="group" aria-label="What to compare"><button class="chip" type="button" data-show="" aria-pressed="true" disabled>Scores and answers</button><button class="chip" type="button" data-show="features" aria-pressed="false" disabled>Features</button></div>
+<label class="cmpl"><input type="checkbox" id="diff"> Show only differences</label><button class="btn" type="button" data-cmp-clear disabled>Clear</button></div>
+<p class="count" id="cmp-note">A mark shows what each tool was given; point at it for the answer, or open it for the full line on the tool's page.</p>
 <div class="ctw"><table class="cmp all" id="cmp">
 {# Hidden before the browser lays out every card's column; showCompare in site.js shows it once two or more are picked. #}
 <script>document.currentScript.parentNode.hidden = true</script>
-<thead><tr><th scope="col"><span class="vh">Question</span></th>{% for c in cards %}<th scope="col" data-c="{{ c.card }}"><a href="{{ root }}{{ card_path(c) }}">{{ c.name }}</a> <span class="muted">{{ c.version }}</span></th>{% endfor %}</tr></thead>
+<thead><tr><th scope="col"><span class="vh">Question</span></th>{% for c in cards %}<th scope="col" data-c="{{ c.card }}" data-t="{{ c.tool }}"><a href="{{ root }}{{ card_path(c) }}">{{ c.name }}</a> <span class="muted">{{ c.version }}</span></th>{% endfor %}</tr></thead>
 <tbody>
 <tr class="grp"><th scope="colgroup" colspan="{{ cards | length + 1 }}">Scores</th></tr>
 <tr><th scope="row">Score</th>{% for c in cards %}<td data-c="{{ c.card }}" data-l="{{ c.name }} {{ c.version }}" data-k="{{ c.result.label }}">{% if c.result.kind == 'score' %}<div class="mini"><b class="num">{{ c.result.score }}{{ of100() }}</b>{{ bar(c.result.score) }}</div>{% else %}{{ mark(c.result.kind) }}{% endif %}{% if c.latest and newer_of(c.tool) %}<div class="nwc">{{ newer_chip(newer_of(c.tool)) }}</div>{% endif %}</td>{% endfor %}</tr>
@@ -47,4 +49,11 @@
 {% endfor %}
 {% endfor %}
 </tbody></table></div>
+{# What the picked tools offer, from the feed's "features" (registry/features.yaml), in place of the table above when picked: it isn't a finding
+   and no score comes from it. Only the list is here; site.js draws the rows for the tools picked, since a cell for every tool and
+   feature would make this page, the site's heaviest, half as heavy again. #}
+<section id="offer" class="offer" aria-label="Features" hidden>
+<p class="count measure">From each tool's page, README and release notes, and, where its licence allows analysis, from its newest card's evidence. These aren't findings and don't count in the scores. A dash means we didn't find it, not that the tool can't do it. <a href="{{ root }}features/">Tools by feature</a> has every tool.</p>
+<div class="tw"><table class="t"><thead></thead><tbody></tbody></table></div></section>
+<script type="application/json" id="offer-data">{{ offer_data | tojson }}</script>
 {% endblock %}

@@ -161,6 +161,39 @@ test('Compare shows only the picked tools, and only the differences when asked',
   expect(await page.locator('#cmp tbody tr:visible').count()).toBeLessThan(all);
 });
 
+test('Compare switches between the scores and answers and the features, one column per tool, and only the differences when asked', async ({ page }) => {
+  await page.goto('compare/?c=mxbmrp3-1.39.0,pitbox-3.1.0,pitbox-3.0.4');
+  const rows = page.locator('#offer tbody tr:not(.grp)');
+  await expect(page.locator('#cmp')).toBeVisible();  // the scores and answers first
+  await expect(page.locator('#offer')).toBeHidden();
+  await page.getByRole('button', { name: 'Features', exact: true }).click();
+  await expect(page.locator('#cmp')).toBeHidden();
+  await expect(page).toHaveURL(/show=features$/);  // the choice stays in the address, so it can be shared
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Features', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(rows.first().locator('td')).toHaveCount(2);  // Pitbox once, though two of its releases are picked
+  await expect(rows.filter({ hasText: 'Discord status' })).toContainText('MX Bikes only');
+  expect(await rows.evaluateAll((rs) => rs.every((r) => r.querySelector('.yes')))).toBe(true);  // no row that none of them has
+  const all = await rows.count();
+  await page.locator('#diff').check();
+  expect(await rows.count()).toBeLessThan(all);
+  expect(await rows.evaluateAll((rs) => rs.every((r) => r.querySelectorAll('.yes').length === 1))).toBe(true);
+  await page.getByRole('button', { name: 'Scores and answers' }).click();
+  await expect(page).not.toHaveURL(/show=/);
+  await expect(page.locator('#cmp')).toBeVisible();
+  await expect(page.locator('#offer')).toBeHidden();
+  await page.goto('compare/?c=ak-bikes-wheel-fix-1.0,e10-wheel-fix-2026-11-16&show=features');  // the same features: a line says so
+  await page.locator('#diff').check();
+  await expect(page.locator('#offer tbody')).toHaveText('These tools are listed under the same features.');
+  await page.setViewportSize({ width: 390, height: 800 });  // a phone scrolls the tools sideways, and the features stay on top of their ticks
+  await page.goto('compare/?c=holeshot-0.25.0,maxhud-2.2.7,mxbmrp3-1.39.0,pitbox-3.1.0&show=features');
+  await page.locator('#offer .tw').evaluate((w) => { w.scrollIntoView({ block: 'start' }); w.scrollLeft = 200; });
+  expect(await rows.first().locator('th').evaluate((h) => {
+    const b = h.getBoundingClientRect();
+    return Array.from({ length: Math.floor(b.width) - 2 }, (_, i) => document.elementFromPoint(b.left + 1 + i, b.top + b.height / 2)).every((e) => h.contains(e));
+  })).toBe(true);
+});
+
 test("Compare keeps the hint's line while picking, clears every pick, and keeps the tools' names in view", async ({ page }) => {
   await page.goto('compare/?c=holeshot-0.24.2,pitbox-3.0.4');
   const hint = page.locator('[data-cmp-hint]');
@@ -429,6 +462,15 @@ test('Tools by feature: a link to a feature opens its group', async ({ page, isM
   await page.goto('features/#rumble');
   const group = page.locator('details:has(> * #rumble), details:has(> #rumble)').first();
   await expect(isMobile ? page.locator('#rumble') : group).toBeInViewport();
+});
+
+test("The tools list: a row's Features opens that tool's features alone", async ({ page }) => {
+  await page.goto('./');
+  const row = page.locator('#tools-grid > .card').first();
+  const name = await row.locator('h3').textContent();
+  await row.getByRole('link', { name: `Features of ${name}` }).click();
+  await expect(page).toHaveURL(/features\/\?tool=[a-z0-9-]+$/);
+  await expect(page.locator('#fcount')).toHaveText(new RegExp(`^${name}: \\d+ features?$`));
 });
 
 test("Tools by feature: a tool's page opens its features alone, and picking all tools brings the others back", async ({ page }) => {

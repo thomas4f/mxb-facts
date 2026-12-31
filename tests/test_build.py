@@ -150,6 +150,7 @@ import issue_label
 reg = json.load(open(os.path.join(ROOT, 'registry', 'tools.json')))
 check('correction for "HoleShot 0.24.0" is labelled holeshot', issue_label.find('### Card\n\nHoleShot 0.24.0\n\n### The line\n\nD3', reg) == ('correction', 'holeshot'))
 check('request for "MXB App" is labelled mxb-app', issue_label.find('### Tool name\n\nMXB App\n\n### Version\n\n1', reg) == ('analyse', 'mxb-app'))
+check('a tool named with its short form in brackets is found without it', issue_label.find('### Tool name\n\nGP Bikes Content Manager\n', reg) == ('analyse', 'gpb-content-manager'))
 check('an unknown tool gets no tool label', issue_label.find('### Tool name\n\nSomething New\n', reg) == ('analyse', '-'))
 
 # A web page's release files are the ones on its own site; a runtime it links to elsewhere is not the tool's release (issue #27).
@@ -541,6 +542,28 @@ check("the author's context marks no answer under review, even one it names", B[
 _l = B['correction_link']('HoleShot 0.24.0', 'D3')
 check('the correction link fills in the card and the question', 'template=correction.yml' in _l and 'card=HoleShot+0.24.0' in _l and 'line=D3%3A+' in _l, _l)
 
+# The build's list of cards (cards.card_list): from the registry alone, every card file listed once, under its own tool.
+_reg = {'mod-alt': {'cards': ['mod-alt-1.0.yaml']}, 'mod': {'cards': ['mod-1.9.yaml', 'mod-1.10.yaml']}, 'queued': {'cards': []}}
+_have = ['mod-1.10.yaml', 'mod-1.9.yaml', 'mod-alt-1.0.yaml']
+
+
+def card_list_error(reg, files):
+    try:
+        cards.card_list(reg, files)
+    except AssertionError as e:
+        return str(e)
+    return ''
+
+
+check('cards are listed by tool, each tool\'s in the registry\'s order',
+      cards.card_list(_reg, _have) == [('mod-1.9.yaml', 'mod'), ('mod-1.10.yaml', 'mod'), ('mod-alt-1.0.yaml', 'mod-alt')])
+check('a file in cards/ that is no .yaml (an editor\'s backup) is left alone', not card_list_error(_reg, _have + ['mod-1.9.yaml~', '.DS_Store']))
+check('a card file that isn\'t listed is refused', 'mod-2.0.yaml is in cards/ but not listed' in card_list_error(_reg, _have + ['mod-2.0.yaml']))
+check('a listed card with no file is refused', 'mod-1.9.yaml is listed but not in cards/' in card_list_error(_reg, _have[:1] + _have[2:]))
+check('a card listed twice under one tool is refused', 'listed twice: mod-1.9.yaml' in card_list_error({**_reg, 'mod': {'cards': ['mod-1.9.yaml', 'mod-1.9.yaml', 'mod-1.10.yaml']}}, _have))
+check('a card listed under a tool whose slug its own tool\'s starts with is refused', 'a card of mod-alt' in card_list_error(
+    {'mod': {'cards': _reg['mod']['cards'] + ['mod-alt-1.0.yaml']}, 'mod-alt': {'cards': []}}, _have))
+
 # The corrections check: open correction issues and the cards' open corrections agree.
 import check_corrections
 REG = {'hs': {'cards': ['hs-1.yaml']}}
@@ -861,26 +884,42 @@ check('a rules version newer than the rubric is refused', _rver(_md(('v11.1', 'a
 check('the rules version is compared by number, not as text', rules.rv('v10.12') > rules.rv('v10.7') and rules.rv('v11.0') > rules.rv('v10.12'))
 
 # Tools by feature (registry/features.yaml).
-_ft = {'read': {'all': '2026-12-31', 'a': '2026-01-01'}, 'versions_of': {'b-alt': 'b'}, 'groups': [{'name': 'G', 'features': [{'name': 'Lap times, delta', 'what': 'w', 'tools': ['a', {'b': ['MX Bikes']}]}]}]}
+_ev = 'lab/evidence/holeshot-0.25.0/run.sh'
+_src = 'https://github.com/LeadingTrendTechnologies/HoleshotHUD/blob/f61d82ee1484182534e40d2defa3464f3dd78db1/README.md#L1'
+_new = {'a': ('holeshot-0.25.0.yaml', True), 'b': ('b-1.yaml', False), 'b-alt': ('b-alt-1.yaml', True), 'c': ('c-1.yaml', True)}
+_ft = {'read': {'all': '2026-12-31', 'a': '2026-01-01'}, 'versions_of': {'b-alt': 'b'}, 'groups': [{'name': 'G', 'features': [{'name': 'Lap times, delta', 'what': 'w', 'tools': ['a', {'b': ['MX Bikes']}]}]}],
+       'checked': {'a': {'card': 'holeshot-0.25.0.yaml', 'confirmed': {'Lap times, delta': _ev}}, 'b': {'card': 'b-1.yaml'}}}
 
 
-def _refused(tools, name='Other', carded=('a', 'b', 'b-alt', 'c')):
-    raw = {'read': _ft['read'], 'versions_of': _ft['versions_of'], 'groups': [{'name': 'G', 'features': _ft['groups'][0]['features'] + [{'name': name, 'what': 'w', 'tools': tools}]}]}
+def _refused(tools=None, name='Other', carded=('a', 'b', 'b-alt', 'c'), **checked):
+    # The list above with one more feature and tool c gone through, or with other entries under checked.
+    raw = {**_ft, 'groups': [{'name': 'G', 'features': _ft['groups'][0]['features'] + ([{'name': name, 'what': 'w', 'tools': tools}] if tools is not None else [])}],
+           'checked': {k: v for k, v in {**_ft['checked'], **({'c': {'card': 'c-1.yaml'}} if 'c' in (tools or []) else {}), **checked}.items() if v}}
     try:
-        cards.load_features(raw, set(carded))
+        cards.load_features(raw, {k: _new[k] for k in carded})
     except AssertionError:
         return True
     return False
 
 
-_g, _same, _read = cards.load_features(_ft, {'a', 'b', 'b-alt'})
+_two = ('a', 'b', 'b-alt')
+_g, _same, _read = cards.load_features(_ft, {k: _new[k] for k in _two})
 check('a feature gets its address from its name, and its tools their games', _g[0]['features'][0]['id'] == 'lap-times-delta'
       and _g[0]['features'][0]['tools'] == [{'id': 'a', 'games': None}, {'id': 'b', 'games': ['MX Bikes']}], _g)
 check('a tool with a card in no feature is refused; another build of a listed one is not', _refused(['a'], name='Third') and not _refused(['c'], name='Third'))
 check('a feature with an unknown tool, none, one twice, or another build of a listed one is refused',
-      _refused(['x']) and _refused([]) and _refused(['a', 'a']) and _refused(['b-alt']) and not _refused(['a'], carded=('a', 'b', 'b-alt')))
+      _refused(['x']) and _refused([]) and _refused(['a', 'a']) and _refused(['b-alt']) and not _refused(['a'], carded=_two))
 check('a tool has the day its page was read: its own, or the one for all', _read == {'a': '2026-01-01', 'b': '2026-12-31'}, _read)
 check('two features with one address are refused', _refused(['c'], name='Lap times delta'))
+check('a listed tool must have been gone through for its newest card, and no other tool is under checked',
+      _refused(carded=_two, a={'card': 'holeshot-0.24.2.yaml'}) and _refused(carded=_two, b=None) and _refused(carded=_two, **{'b-alt': {'card': 'b-alt-1.yaml'}}) and not _refused(carded=_two))
+check('a confirmed feature is one the tool is listed in, and shown by its own card\'s evidence or source at a commit it names',
+      all(_refused(carded=_two, a={'card': 'holeshot-0.25.0.yaml', 'confirmed': x}) for x in (
+          {'Other': _ev}, {}, {'Lap times, delta': 'lab/evidence/holeshot-0.25.0/no-such-file'}, {'Lap times, delta': 'lab/evidence/holeshot-0.24.2/run.sh'},
+          {'Lap times, delta': 'lab/evidence/holeshot-0.25.0/../../../README.md'}, {'Lap times, delta': _src.replace('f61d82ee1484182534e40d2defa3464f3dd78db1', 'main')},
+          {'Lap times, delta': _src.replace('f61d82ee', '00000000')}, {'Lap times, delta': 1}))
+      and not _refused(carded=_two, a={'card': 'holeshot-0.25.0.yaml', 'confirmed': {'Lap times, delta': _src}}))
+check('a tool whose licence forbids analysis has nothing confirmed', _refused(carded=_two, b={'card': 'b-1.yaml', 'confirmed': {'Lap times, delta': _src}}))
 
 print(f'{len(FAILED)} failed' if FAILED else 'all passed')
 sys.exit(1 if FAILED else 0)

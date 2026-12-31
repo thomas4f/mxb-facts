@@ -208,7 +208,7 @@ def write_feed(SITE,CARDS):
     base={'feed_version':FEED_VERSION,'built_at':when,'commit':COMMIT,'rubric':RUBRICV,'rules_version':RULESV,'rules_tag':RULESTAG,'licence':LICENCE}
     note=ai_note()
     out=SITE+'api/v1/'; os.makedirs(out+'cards',exist_ok=True)
-    tools={}; hashes={}; found={'github':{},'mods_post':{},'sha256':{}}
+    tools={}; hashes={}; newest={}; found={'github':{},'mods_post':{},'sha256':{}}
     NAMES={slug:tool_names(slug) for slug in {s for _f,s in CARDS}}
     THREADS=tool_threads(REPO,{n:ns[0] for ns in NAMES.values() for n in ns})  # read from GitHub at build time, so not fixed by the commit
     # Not read (no token, or GitHub didn't answer): a tool with no thread links the Tools list rather than a new thread, so a
@@ -285,6 +285,7 @@ def write_feed(SITE,CARDS):
         t['releases'][len(order)-1-order.index(f)]=rel
         # How many answers are still open, by why, and how many comments are under review: the counts the tools list shows beside the tags.
         counts={k:sum(1 for x in ans if x['state']==k) for k in ('nc','na','held')}|{'under_review':sum(1 for c in raw.get('corrections',[]) if c['status']=='open' and c.get('kind')!='context')}
+        if latest: newest[slug]=(f,'Licence clause' not in h)
         if latest: t.update({'games':games(h),'category':h['Category'],'summary':plain(h['In one line']),'page':page,'latest':{**rel,'result':res,'tags':tags,'badges':badges,'counts':counts}})
         if reg['github']: add(found['github'],reg['github'].lower(),slug)
         for k,_ in SITES.values():
@@ -302,10 +303,10 @@ def write_feed(SITE,CARDS):
         posts={f'{k}:{REG[slug][k]["post"]}' for k,_ in SITES.values() if (REG[slug].get(k) or {}).get('post')}
         shared=set().union(*[hashes.get(o,set()) for o in tools if o!=slug and posts&{f'{k}:{REG[o][k]["post"]}' for k,_ in SITES.values() if (REG[o].get(k) or {}).get('post')}])
         t['newer']=newer_releases({r['version'] for r in t['releases']},hashes.get(slug,set()),max(r['analysed_iso'] for r in t['releases']),src,shared)
-    # What each tool offers (registry/features.yaml): the tool's word, so it sits apart from everything the analysis found. A tool's
+    # What each tool offers (registry/features.yaml): not a finding, so it sits apart from everything the analysis found. A tool's
     # games are those the feature holds for; tools stand in name order.
     pages=[json.load(open(ROOT+f'registry/{k}.json'))['tools'] for k,_ in SITES.values()]
-    groups,same,read=load_features(load_yaml(ROOT+'registry/features.yaml'),set(tools),{s:max((p.get(s) or {}).get('updated') or '' for p in pages) for s in tools})
+    groups,same,read=load_features(load_yaml(ROOT+'registry/features.yaml'),newest,{s:max((p.get(s) or {}).get('updated') or '' for p in pages) for s in tools})
     # The two pages share their categories: a group is a category, in the same order, and a tool's own category holds a feature of it.
     assert [g['name'] for g in groups]==CATS, 'registry/features.yaml: its groups are the categories in rules/card.schema.json, in that order: '+', '.join(CATS)
     ins={}

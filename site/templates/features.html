@@ -3,7 +3,7 @@
 {% block nav %}features{% endblock %}
 {% block title %}Tools by feature · MXB Facts{% endblock %}
 {% block description %}Which MX Bikes and GP Bikes tools do the same thing, and which are open source, closed source or paid.{% endblock %}
-{# Made from the feed's "features" (registry/features.yaml). What a tool offers is its own word, so nothing here looks like a
+{# Made from the feed's "features" (registry/features.yaml). What a tool offers isn't a finding, so nothing here looks like a
    mark: a tile names the tool, whether its source is public (T1, with its tag's words and icon) and what it costs when it isn't
    free (its Money label; cost_of in render.py). Every tile is drawn here; site.js only hides the ones a search or a filter leaves out. #}
 {% macro attrs(t, games) %}
@@ -18,7 +18,7 @@ data-tool="{{ t.id }}" data-name="{{ t.name | lower }}" data-game="{{ games | jo
 {% block main %}
 {% set days = IX.features.read.values() | unique | sort %}
 <h1 class="sec-h">Tools by feature</h1>
-<div class="prose"><p>Find the tools that do the same thing, and what your alternatives are. Features come from each tool's own page or README, read {{ days[0] | day }}{% if days | length > 1 %} to {{ days[-1] | day }}{% endif %}, not from our analysis: open a tool for what was found.</p>
+<div class="prose"><p>Find the tools that do the same thing, and what your alternatives are. Features come from each tool's page, README and release notes, read {{ days[0] | day }}{% if days | length > 1 %} to {{ days[-1] | day }}{% endif %}, and, where its licence allows analysis, from its newest card's evidence. They aren't findings: open a tool for those.</p>
 <p><b>Before you build:</b> look for your idea here first.</p></div>
 <div class="controls" id="fcontrols">
   <input type="search" id="fq" placeholder="Search features and tools" aria-label="Search features and tools">
@@ -31,7 +31,7 @@ data-tool="{{ t.id }}" data-name="{{ t.name | lower }}" data-game="{{ games | jo
 {% set nf = IX.features.groups | map(attribute='features') | map('length') | sum %}
 <div class="cntr"><p class="count" id="fcount" role="status">{{ nf }} features</p><p class="count" id="ffree">Free, unless an icon says otherwise.</p>{# One tool picked (?tool=): its features alone, name and what each is, with no other tool beside them, and the way to its facts (site.js; .one in site.css). #}<p class="count" id="fone" hidden><a href="{{ root }}">Its facts</a></p></div>
 <ul class="fkey" aria-label="What the icons mean">{% for k, w in [('open', 'Open source'), ('closed', 'Closed source'), ('paid', 'Paid'), ('extra', 'Free, paid extras'), ('unk', 'Free, extras not known')] %}<li><span class="fi {{ k }}"></span>{{ w }}</li>{% endfor %}</ul>
-<p class="count measure gnote">No tick means the tool's page or README doesn't name the feature, not that the tool can't do it. The score is the tool's MXB Facts score, not a rating of these features.</p>
+<p class="count measure gnote">No tick means we didn't find the feature, not that the tool can't do it. The score is the tool's MXB Facts score, not a rating of these features.</p>
 <div class="stack tight" id="features">
 {% for g in IX.features.groups %}
 {% call fold(g.name | lower | replace(',', '') | replace(' ', '-'), g.name, open=True, h='h2', note=(g.features | length) ~ ' features') %}
@@ -41,7 +41,7 @@ data-tool="{{ t.id }}" data-name="{{ t.name | lower }}" data-game="{{ games | jo
 {% set rows = {} %}{% for x in g.features %}{% for y in x.tools %}{% set _ = rows.setdefault(y.id, {}).update({x.id: y.games}) %}{% endfor %}{% endfor %}
 <div class="ftable"><div class="tw"><table class="fg t"><thead><tr><th scope="col">Tool</th>{% for x in g.features %}<th scope="col" class="c" data-f="{{ x.id }}" title="{{ x.what }}">{{ x.name }}</th>{% endfor %}<th scope="col">Score</th><th scope="col">Its pages</th></tr></thead><tbody>
 {% for t in IX.tools if t.id in rows %}{% set r = rows[t.id] %}
-<tr {{ attrs(t, t.games) }}><th scope="row">{{ link(t) }}</th>{% for x in g.features %}<td class="c" data-f="{{ x.id }}"{% if x.id in r %} data-game="{{ r[x.id] | join('|') }}"{% endif %}>{% if x.id in r %}<span class="yes"></span><span class="vh">Yes</span>{% else %}<span class="vh">Not named</span>{% endif %}</td>{% endfor %}<td>{% if t.latest.result.kind == 'score' %}<div class="mini"><b class="num">{{ t.latest.result.score }}{{ of100() }}</b>{{ bar(t.latest.result.score) }}</div>{% else %}{{ mark(t.latest.result.kind) }}{% endif %}</td><td>{% if t.mods_sites %}<a href="{{ (t.mods_sites | first).url }}">Mods page</a>{% endif %}{% if t.mods_sites and (t.github or t.homepage) %}<br>{% endif %}{% if t.github %}<a href="https://github.com/{{ t.github }}">GitHub</a>{% elif t.homepage %}<a href="{{ t.homepage }}">Website</a>{% endif %}</td></tr>
+<tr {{ attrs(t, t.games) }}><th scope="row">{{ link(t) }}</th>{% for x in g.features %}<td class="c" data-f="{{ x.id }}"{% if x.id in r %} data-game="{{ r[x.id] | join('|') }}"{% endif %}>{% if x.id in r %}<span class="yes"></span><span class="vh">Listed</span>{% else %}<span class="vh">Not listed</span>{% endif %}</td>{% endfor %}<td>{% if t.latest.result.kind == 'score' %}<div class="mini"><b class="num">{{ t.latest.result.score }}{{ of100() }}</b>{{ bar(t.latest.result.score) }}</div>{% else %}{{ mark(t.latest.result.kind) }}{% endif %}</td><td>{% if t.mods_sites %}<a href="{{ (t.mods_sites | first).url }}">Mods page</a>{% endif %}{% if t.mods_sites and (t.github or t.homepage) %}<br>{% endif %}{% if t.github %}<a href="https://github.com/{{ t.github }}">GitHub</a>{% elif t.homepage %}<a href="{{ t.homepage }}">Website</a>{% endif %}</td></tr>
 {% endfor %}</tbody></table></div></div>
 {% for x in g.features %}
 <section class="feat" id="{{ x.id }}" data-search="{{ (x.name ~ ' ' ~ x.what) | lower }}">

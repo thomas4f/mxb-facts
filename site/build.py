@@ -3,164 +3,18 @@ files and the authors' check).
 
 Usage: python3 -I site/build.py
 The rules live in rules.py, card checks in cards.py, the feed in feed.py, the pages in render.py and templates/, the badges in
-badges.py. This file lists the cards, runs the checks that need all of them (registry, links between cards), writes the site and,
+badges.py. This file runs the checks that need all of them (registry, links between cards), writes the site and,
 unless SET_OUT is set, prints what the change does to each card compared with CHANGES_BASE (default HEAD).
 """
 import datetime, glob, json, os, re, shutil, subprocess, sys, yaml
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))  # rules.py, cards.py, feed.py, render.py and badges.py sit beside this file
 from rules import AREAN, CATS, CONCERN, D, RUBRICV, RULESTAG, RULESV, OUT, ROOT, SC, charges, scored, gtext, load_yaml, sround, stale_refs, tagsof, verdict
-from cards import check_card, glance, sites, JUDGE, MM, pending_versions, REG, SITES, SLUG, strings, VT
+from cards import check_card, glance, sites, card_list, JUDGE, MM, pending_versions, REG, SITES, strings, VT
 from cards import GAMESPY, RULESCOMMIT
 from badges import BADGES, NEWEST, PENDING, badge_json, btitle, ntitle, ptitle
 from feed import SITEURL
-CARDS=[  # (card file, tool in registry/tools.json), alphabetical
-    ('ak-bikes-wheel-fix-1.0.yaml', 'ak-bikes-wheel-fix'),
-    ('akit-studio-1.7.0.yaml', 'akit-studio'),
-    ('akit-studio-pro-1.1.6.yaml', 'akit-studio-pro'),
-    ('audio-follow-1.0.yaml', 'audio-follow'),
-    ('autowheeliemod-2026-12-21.yaml', 'autowheeliemod'),
-    ('autowheeliemod-2026-12-22.yaml', 'autowheeliemod'),
-    ('axtron-0.3.0.yaml', 'axtron'),
-    ('axtron-0.3.1.yaml', 'axtron'),
-    ('coremx-1.0.65.yaml', 'coremx'),
-    ('coremx-1.0.66.yaml', 'coremx'),
-    ('dazteamracing-server-manager-2.4.36.yaml', 'dazteamracing-server-manager'),
-    ('dirt-gear-1.1.1.yaml', 'dirt-gear'),
-    ('dirt-gear-1.2.0.yaml', 'dirt-gear'),
-    ('dirt-gear-1.2.1.yaml', 'dirt-gear'),
-    ('dirt-town-heightmap-converter-3.1-beta.yaml', 'dirt-town-heightmap-converter'),
-    ('drag-n-drop-creator-4.1.yaml', 'drag-n-drop-creator'),
-    ('e10-wheel-fix-2026-11-16.yaml', 'e10-wheel-fix'),
-    ('ezfont-2026-12-25.yaml', 'ezfont'),
-    ('fixxers-rumble-1.0.yaml', 'fixxers-rumble'),
-    ('frost-converter-0.6.9.yaml', 'frost-converter'),
-    ('frost-converter-0.6.10.yaml', 'frost-converter'),
-    ('frost-converter-0.6.12.yaml', 'frost-converter'),
-    ('frost-converter-0.6.13.yaml', 'frost-converter'),
-    ('frost-converter-0.6.15.yaml', 'frost-converter'),
-    ('frost-converter-0.6.16.yaml', 'frost-converter'),
-    ('frosts-studio-0.11.2.yaml', 'frosts-studio'),
-    ('game-integration-0.66.2.yaml', 'game-integration'),
-    ('gamefx-plus-2.4.0.yaml', 'gamefx-plus'),
-    ('gamefx-plus-2.5.0.yaml', 'gamefx-plus'),
-    ('gpb-content-manager-1.0.0.8.yaml', 'gpb-content-manager'),
-    ('graphics-overhaul-2.4.0.yaml', 'graphics-overhaul'),
-    ('graphics-overhaul-2.5.0.yaml', 'graphics-overhaul'),
-    ('heightmap-studio-26.11.7.yaml', 'heightmap-studio'),
-    ('heightmap-studio-26.12.1.yaml', 'heightmap-studio'),
-    ('heightmap-studio-26.12.2.yaml', 'heightmap-studio'),
-    ('heightmap-studio-26.12.3.yaml', 'heightmap-studio'),
-    ('heightmap-studio-26.12.4.yaml', 'heightmap-studio'),
-    ('heightmap-studio-26.12.5.yaml', 'heightmap-studio'),
-    ('holeshot-0.24.0.yaml', 'holeshot'),
-    ('holeshot-0.24.2.yaml', 'holeshot'),
-    ('holeshot-0.25.0.yaml', 'holeshot'),
-    ('insanes-3d-model-converter-0.1.yaml', 'insanes-3d-model-converter'),
-    ('knee-down-0.1.8.yaml', 'knee-down'),
-    ('knee-down-0.1.9.yaml', 'knee-down'),
-    ('knee-down-0.1.10.yaml', 'knee-down'),
-    ('maxhud-2.2.7.yaml', 'maxhud'),
-    ('maxtm-2.7.yaml', 'maxtm'),
-    ('mods-cleaner-1.0.0.0.yaml', 'mods-cleaner'),
-    ('motodash-0.15-beta.yaml', 'motodash'),
-    ('motodash-1.0.yaml', 'motodash'),
-    ('mx-bike-mod-manager-1.0.0.yaml', 'mx-bike-mod-manager'),
-    ('mx-ctrl-2026-06-04.yaml', 'mx-ctrl'),
-    ('mx-dirt-mod-1.7.1.yaml', 'mx-dirt-mod'),
-    ('mx-dirt-mod-1.8.0.yaml', 'mx-dirt-mod'),
-    ('mx-dirt-mod-21g-1.8.0.yaml', 'mx-dirt-mod-21g'),
-    ('mx-dirt-mod-21g-1.9.0.yaml', 'mx-dirt-mod-21g'),
-    ('mx-dirt-mod-alt-1.7.1-alt.1.yaml', 'mx-dirt-mod-alt'),
-    ('mx-flex-0.1.7.yaml', 'mx-flex'),
-    ('mx-inertia-0.0.22.yaml', 'mx-inertia'),
-    ('mx-launch-1.1.yaml', 'mx-launch'),
-    ('mx-perspective-0.0.8.yaml', 'mx-perspective'),
-    ('mx-setup-lab-7.2.yaml', 'mx-setup-lab'),
-    ('mx-setup-lab-8.3.yaml', 'mx-setup-lab'),
-    ('mx-setup-lab-8.4.yaml', 'mx-setup-lab'),
-    ('mx-shift-0.0.7.yaml', 'mx-shift'),
-    ('mx-wind-0.1.0.yaml', 'mx-wind'),
-    ('mxb-app-0.20.18.yaml', 'mxb-app'),
-    ('mxb-app-0.20.35.yaml', 'mxb-app'),
-    ('mxb-coach-0.1.27.yaml', 'mxb-coach'),
-    ('mxb-damage-1.3.0.yaml', 'mxb-damage'),
-    ('mxb-discord-rpc-2024-10-06.yaml', 'mxb-discord-rpc'),
-    ('mxb-dropper-v1.yaml', 'mxb-dropper'),
-    ('mxb-dualsense-1.1.0.yaml', 'mxb-dualsense'),
-    ('mxb-engine-tyre-damage-1.2.3.yaml', 'mxb-engine-tyre-damage'),
-    ('mxb-engine-tyre-damage-1.4.1.yaml', 'mxb-engine-tyre-damage'),
-    ('mxb-engine-tyre-damage-1.5.0.yaml', 'mxb-engine-tyre-damage'),
-    ('mxb-engine-tyre-damage-2.0.1.yaml', 'mxb-engine-tyre-damage'),
-    ('mxb-engine-tyre-damage-2.1.0.yaml', 'mxb-engine-tyre-damage'),
-    ('mxb-engine-tyre-damage-3.0-rc4.yaml', 'mxb-engine-tyre-damage'),
-    ('mxb-engine-tyre-damage-3.0-rc5.yaml', 'mxb-engine-tyre-damage'),
-    ('mxb-engine-tyre-damage-3.1-beta-2.yaml', 'mxb-engine-tyre-damage'),
-    ('mxb-engine-tyre-damage-3.1-beta-2-2026-12-22.yaml', 'mxb-engine-tyre-damage'),
-    ('mxb-exhaust-tuner-1.5.yaml', 'mxb-exhaust-tuner'),
-    ('mxb-exhaust-tuner-1.6.yaml', 'mxb-exhaust-tuner'),
-    ('mxb-fps-booster-v1.yaml', 'mxb-fps-booster'),
-    ('mxb-fpv-drone-1.1.1.yaml', 'mxb-fpv-drone'),
-    ('mxb-fpv-drone-1.2.0.yaml', 'mxb-fpv-drone'),
-    ('mxb-fpv-drone-1.4.1.yaml', 'mxb-fpv-drone'),
-    ('mxb-haptics-ps5-1.0.yaml', 'mxb-haptics-ps5'),
-    ('mxb-paint-0.1-beta.yaml', 'mxb-paint'),
-    ('mxb-paint-1.0.1.yaml', 'mxb-paint'),
-    ('mxb-paint-1.4.0.yaml', 'mxb-paint'),
-    ('mxb-paint-1.6.2.yaml', 'mxb-paint'),
-    ('mxb-ragdoll-1.0.yaml', 'mxb-ragdoll'),
-    ('mxb-server-configurator-0.9a.yaml', 'mxb-server-configurator'),
-    ('mxb-shaders-0.1.4.yaml', 'mxb-shaders'),
-    ('mxb-shaders-0.1.6.yaml', 'mxb-shaders'),
-    ('mxb-shaders-0.1.9.yaml', 'mxb-shaders'),
-    ('mxb-shaders-1.2.0.yaml', 'mxb-shaders'),
-    ('mxb-studio-1.0.0.yaml', 'mxb-studio'),
-    ('mxb-studio-1.0.1.yaml', 'mxb-studio'),
-    ('mxb-studio-1.1.0.yaml', 'mxb-studio'),
-    ('mxb-studio-1.1.1.yaml', 'mxb-studio'),
-    ('mxb-studio-1.1.2.yaml', 'mxb-studio'),
-    ('mxb-studio-1.1.4.yaml', 'mxb-studio'),
-    ('mxb-studio-1.1.5.yaml', 'mxb-studio'),
-    ('mxb-track-finisher-0.1.0.yaml', 'mxb-track-finisher'),
-    ('mxb-tracktalk-1.0.29.yaml', 'mxb-tracktalk'),
-    ('mxb-tracktalk-1.0.31.yaml', 'mxb-tracktalk'),
-    ('mxb-ui-1.2.0.yaml', 'mxb-ui'),
-    ('mxb-ui-1.2.4.yaml', 'mxb-ui'),
-    ('mxb-ui-1.2.30.yaml', 'mxb-ui'),
-    ('mxb-ui-1.2.31.yaml', 'mxb-ui'),
-    ('mxb-vitals-1.0.yaml', 'mxb-vitals'),
-    ('mxb-whiteout-1.0.0.yaml', 'mxb-whiteout'),
-    ('mxb-world-leaderboard-1.0.yaml', 'mxb-world-leaderboard'),
-    ('mxbfix-0.1.8.yaml', 'mxbfix'),
-    ('mxbmrp3-1.35.0.yaml', 'mxbmrp3'),
-    ('mxbmrp3-1.36.0.yaml', 'mxbmrp3'),
-    ('mxbmrp3-1.36.1.yaml', 'mxbmrp3'),
-    ('mxbmrp3-1.37.0.yaml', 'mxbmrp3'),
-    ('mxbmrp3-1.38.0.yaml', 'mxbmrp3'),
-    ('mxbmrp3-1.39.0.yaml', 'mxbmrp3'),
-    ('mxgore-1.0.0.yaml', 'mxgore'),
-    ('mxpulse-0.37.3-alpha.yaml', 'mxpulse'),
-    ('mxrp-ragdoll-3.2.yaml', 'mxrp-ragdoll'),
-    ('mxrp-ragdoll-3.3.yaml', 'mxrp-ragdoll'),
-    ('open-world-0.5.4.yaml', 'open-world'),
-    ('performance-lab-2.9.0.yaml', 'performance-lab'),
-    ('performance-lab-3.0.0.yaml', 'performance-lab'),
-    ('pitbox-3.0.4.yaml', 'pitbox'),
-    ('pitbox-3.0.5.yaml', 'pitbox'),
-    ('pitbox-3.1.0.yaml', 'pitbox'),
-    ('projectgpb2-v2.yaml', 'projectgpb2'),
-    ('rider-pov-plus-2.4.0.yaml', 'rider-pov-plus'),
-    ('rider-pov-plus-2.5.0.yaml', 'rider-pov-plus'),
-    ('rotating-loading-screens-2026-06-09.yaml', 'rotating-loading-screens'),
-    ('rutlight-1.yaml', 'rutlight'),
-    ('setup-duper-0.1.8674.29660.yaml', 'setup-duper'),
-    ('spectra-0.3.2.yaml', 'spectra'),
-    ('spectra-0.3.3.yaml', 'spectra'),
-    ('studio-bw-skin-packer-1.0.yaml', 'studio-bw-skin-packer'),
-    ('suspension-tuner-1.4.1.yaml', 'suspension-tuner'),
-    ('suspension-tuner-2.0.0.yaml', 'suspension-tuner'),
-    ('suspension-tuner-2.0.1.yaml', 'suspension-tuner'),
-    ('trackrelief-1.2.2.yaml', 'trackrelief'),
-]
+# Every card with its tool, from registry/tools.json, the one list of them: tools by slug, each tool's cards oldest first.
+CARDS=card_list(REG,os.listdir(D))
 # The dropdowns of the hand-started workflows (GitHub can only offer a fixed list), written like the rules tables. Both offer
 # the tools in registry/tools.json, never the cards: a new card then never changes a workflow file, which the "Analyse a
 # tool" run couldn't push.
@@ -178,15 +32,16 @@ for _f in sorted(set(glob.glob(ROOT+'*.md')+glob.glob(ROOT+'docs/*.md')+glob.glo
 for _c,_a in CARDS:
     _y=load_yaml(D+_c); _y.pop('history',None)
     _bad=stale_refs(yaml.safe_dump(_y,allow_unicode=True,width=10**6)); assert not _bad, 'cards/'+_c+': names questions that rules/scoring.yaml no longer has: '+', '.join(_bad)
-assert len(SLUG)==sum(len(e['cards']) for e in REG.values()), 'registry/tools.json: a card is listed under two tools'
-assert set(SLUG)=={f for f,_ in CARDS}, 'registry/tools.json: cards must match CARDS ('+', '.join(sorted(set(SLUG)^{f for f,_ in CARDS}))+')'
-assert all(SLUG[f]==t for f,t in CARDS), 'CARDS: each card names its tool in registry/tools.json'
 # The maintainer's own tools (README, "Conflict of interest"): each of their cards shows the notice, and no other card does, so it
 # can't be left off.
 MAINTAINER_TOOLS={'mxbmrp3'}
 for f,t in CARDS: assert bool(load_yaml(D+f).get('by_maintainer'))==(t in MAINTAINER_TOOLS), 'cards/'+f+': by_maintainer: true goes on the cards of '+', '.join(sorted(MAINTAINER_TOOLS))+' and nowhere else'
 for s,e in REG.items():
-    assert all(c.startswith(s+'-') for c in e['cards']), 'registry/tools.json: '+s+' lists a card of another tool'
+    # The registry's name and homepage are the newest card's (registry/README.md), as the feed reads the homepage from there.
+    if e['cards']:
+        _new=load_yaml(D+e['cards'][-1]); _home=_new['header'].get('Homepage','')
+        assert e['name']==_new['tool'], 'registry/tools.json: '+s+' is named "'+e['name']+'", its newest card says "'+_new['tool']+'"'
+        assert (e['homepage'] or '').rstrip('/') in _home and bool(e['homepage'])==('http' in _home), 'registry/tools.json: '+s+' has the homepage '+str(e['homepage'])+', its newest card says "'+_home+'"'
     if e['github']: assert all('github.com/'+e['github']+')' in yaml.safe_load(open(D+c))['header']['GitHub'] for c in e['cards']), 'registry/tools.json: '+s+' GitHub differs from its card'
     # A pinned demo (lab/real-game/README.md, "Which demo"): one games.json lists, with what the tool shows that needs it.
     for g,pin in e.get('game_version',{}).items():
