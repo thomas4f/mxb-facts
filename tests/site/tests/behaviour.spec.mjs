@@ -347,6 +347,10 @@ test('the footer has its two groups of links and the licence line', async ({ pag
   const f = page.locator('footer');
   for (const n of ['Request a tool', 'Suggest a question', 'Discuss the site', 'Source on GitHub', 'Data feed']) await expect(f.getByRole('link', { name: n })).toBeVisible();
   await expect(f).toContainText('Cards and data CC BY 4.0');
+  // Side by side from 760px, who runs the site first (a renamed class once dropped them into one column).
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const tops = await f.locator('.fabout, .flinks').evaluateAll((e) => e.map((x) => Math.round(x.getBoundingClientRect().top)));
+  expect(tops).toHaveLength(3); expect(new Set(tops).size).toBe(1);
 });
 
 test('on a phone the five nav links fold behind the menu button; from 760px they stand on the one row of the header', async ({ page }) => {
