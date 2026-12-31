@@ -150,6 +150,7 @@ import issue_label
 reg = json.load(open(os.path.join(ROOT, 'registry', 'tools.json')))
 check('correction for "HoleShot 0.24.0" is labelled holeshot', issue_label.find('### Card\n\nHoleShot 0.24.0\n\n### The line\n\nD3', reg) == ('correction', 'holeshot'))
 check('request for "MXB App" is labelled mxb-app', issue_label.find('### Tool name\n\nMXB App\n\n### Version\n\n1', reg) == ('analyse', 'mxb-app'))
+check('a tool named with its short form in brackets is found without it', issue_label.find('### Tool name\n\nGP Bikes Content Manager\n', reg) == ('analyse', 'gpb-content-manager'))
 check('an unknown tool gets no tool label', issue_label.find('### Tool name\n\nSomething New\n', reg) == ('analyse', '-'))
 
 # A web page's release files are the ones on its own site; a runtime it links to elsewhere is not the tool's release (issue #27).
@@ -540,6 +541,28 @@ check("the author's context marks no answer under review, even one it names", B[
 # The comment icon fills in the comment form's card and line fields.
 _l = B['correction_link']('HoleShot 0.24.0', 'D3')
 check('the correction link fills in the card and the question', 'template=correction.yml' in _l and 'card=HoleShot+0.24.0' in _l and 'line=D3%3A+' in _l, _l)
+
+# The build's list of cards (cards.card_list): from the registry alone, every card file listed once, under its own tool.
+_reg = {'mod-alt': {'cards': ['mod-alt-1.0.yaml']}, 'mod': {'cards': ['mod-1.9.yaml', 'mod-1.10.yaml']}, 'queued': {'cards': []}}
+_have = ['mod-1.10.yaml', 'mod-1.9.yaml', 'mod-alt-1.0.yaml']
+
+
+def card_list_error(reg, files):
+    try:
+        cards.card_list(reg, files)
+    except AssertionError as e:
+        return str(e)
+    return ''
+
+
+check('cards are listed by tool, each tool\'s in the registry\'s order',
+      cards.card_list(_reg, _have) == [('mod-1.9.yaml', 'mod'), ('mod-1.10.yaml', 'mod'), ('mod-alt-1.0.yaml', 'mod-alt')])
+check('a file in cards/ that is no .yaml (an editor\'s backup) is left alone', not card_list_error(_reg, _have + ['mod-1.9.yaml~', '.DS_Store']))
+check('a card file that isn\'t listed is refused', 'mod-2.0.yaml is in cards/ but not listed' in card_list_error(_reg, _have + ['mod-2.0.yaml']))
+check('a listed card with no file is refused', 'mod-1.9.yaml is listed but not in cards/' in card_list_error(_reg, _have[:1] + _have[2:]))
+check('a card listed twice under one tool is refused', 'listed twice: mod-1.9.yaml' in card_list_error({**_reg, 'mod': {'cards': ['mod-1.9.yaml', 'mod-1.9.yaml', 'mod-1.10.yaml']}}, _have))
+check('a card listed under a tool whose slug its own tool\'s starts with is refused', 'a card of mod-alt' in card_list_error(
+    {'mod': {'cards': _reg['mod']['cards'] + ['mod-alt-1.0.yaml']}, 'mod-alt': {'cards': []}}, _have))
 
 # The corrections check: open correction issues and the cards' open corrections agree.
 import check_corrections

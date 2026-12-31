@@ -392,6 +392,19 @@ def sites(h):
     # The mods sites a card names a row for: each game's own, or for a tool for another game (Other), the ones its header names.
     return [g for g in SITES if g in games(h)] if games(h)!=['Other'] else [g for g,(_k,ms) in SITES.items() if h.get(ms)]
 SLUG={c:s for s,e in REG.items() for c in e['cards']}
+def card_list(reg,files):
+    # Every card with its tool, from registry/tools.json, the one list of them: [(card file, tool)], tools by slug, each tool's
+    # cards in its own order, oldest first. files is what cards/ holds: every .yaml there must be listed, once, under its own tool,
+    # the one with the longest slug its name starts with (mx-dirt-mod-21g-1.9.0.yaml is not mx-dirt-mod's).
+    F='registry/tools.json: '
+    out=[(f,s) for s in sorted(reg) for f in reg[s]['cards']]; listed=[f for f,_s in out]; have={f for f in files if f.endswith('.yaml')}
+    twice=sorted({f for f in listed if listed.count(f)>1}); assert not twice, F+'listed twice: '+', '.join(twice)
+    bad=[f'{f} is in cards/ but not listed' for f in sorted(have-set(listed))]+[f'{f} is listed but not in cards/' for f in sorted(set(listed)-have)]
+    assert not bad, F+'; '.join(bad)
+    for f,s in out:
+        own=max((t for t in reg if f.startswith(t+'-')),key=len,default=None)
+        assert own==s, F+f'{f} is listed under {s}, but its name is '+(f'a card of {own}' if own else 'no tool\'s')
+    return out
 def load_features(raw,carded,changed=None):
     # registry/features.yaml, checked (its header says what it holds): the groups as [{name, features: [{id, name, what, tools:
     # [{id, games}]}]}], games None where the feature holds for every game of the tool; and the day each listed tool's page was

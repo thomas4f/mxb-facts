@@ -9,12 +9,12 @@ unless SET_OUT is set, prints what the change does to each card compared with CH
 import datetime, glob, json, os, re, shutil, subprocess, sys, yaml
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))  # rules.py, cards.py, feed.py, render.py and badges.py sit beside this file
 from rules import AREAN, CATS, CONCERN, D, RUBRICV, RULESTAG, RULESV, OUT, ROOT, SC, charges, scored, gtext, load_yaml, sround, stale_refs, tagsof, verdict
-from cards import check_card, glance, sites, JUDGE, MM, pending_versions, REG, SITES, SLUG, strings, VT
+from cards import check_card, glance, sites, card_list, JUDGE, MM, pending_versions, REG, SITES, strings, VT
 from cards import GAMESPY, RULESCOMMIT
 from badges import BADGES, NEWEST, PENDING, badge_json, btitle, ntitle, ptitle
 from feed import SITEURL
 # Every card with its tool, from registry/tools.json, the one list of them: tools by slug, each tool's cards oldest first.
-CARDS=[(f,s) for s in sorted(REG) for f in REG[s]['cards']]
+CARDS=card_list(REG,os.listdir(D))
 # The dropdowns of the hand-started workflows (GitHub can only offer a fixed list), written like the rules tables. Both offer
 # the tools in registry/tools.json, never the cards: a new card then never changes a workflow file, which the "Analyse a
 # tool" run couldn't push.
@@ -29,18 +29,19 @@ for _wf,_key,_opts in (('virustotal.yml','tools',['all']+_TOOLS),('analyse.yml',
 # Docs, the prompt, the forms, the site's own text and every card except its history name only questions that exist.
 for _f in sorted(set(glob.glob(ROOT+'*.md')+glob.glob(ROOT+'docs/*.md')+glob.glob(ROOT+'prompts/*.md')+glob.glob(ROOT+'rules/*.md')+glob.glob(ROOT+'authors/*/*.md')+glob.glob(ROOT+'.github/ISSUE_TEMPLATE/*.yml')+glob.glob(ROOT+'site/templates/*.html')+[ROOT+'site/content.yaml'])):
     _bad=stale_refs(open(_f).read()); assert not _bad, _f[len(ROOT):]+': names questions that rules/scoring.yaml no longer has: '+', '.join(_bad)
-_files=set(os.listdir(D)); _listed={f for f,_t in CARDS}
-assert _files==_listed, 'registry/tools.json lists every card in cards/, and only those: '+'; '.join([f+' is in cards/ but not listed' for f in sorted(_files-_listed)]+[f+' is listed but not in cards/' for f in sorted(_listed-_files)])
 for _c,_a in CARDS:
     _y=load_yaml(D+_c); _y.pop('history',None)
     _bad=stale_refs(yaml.safe_dump(_y,allow_unicode=True,width=10**6)); assert not _bad, 'cards/'+_c+': names questions that rules/scoring.yaml no longer has: '+', '.join(_bad)
-assert len(SLUG)==sum(len(e['cards']) for e in REG.values()), 'registry/tools.json: a card is listed under two tools'
 # The maintainer's own tools (README, "Conflict of interest"): each of their cards shows the notice, and no other card does, so it
 # can't be left off.
 MAINTAINER_TOOLS={'mxbmrp3'}
 for f,t in CARDS: assert bool(load_yaml(D+f).get('by_maintainer'))==(t in MAINTAINER_TOOLS), 'cards/'+f+': by_maintainer: true goes on the cards of '+', '.join(sorted(MAINTAINER_TOOLS))+' and nowhere else'
 for s,e in REG.items():
-    assert all(c.startswith(s+'-') for c in e['cards']), 'registry/tools.json: '+s+' lists a card of another tool'
+    # The registry's name and homepage are the newest card's (registry/README.md), as the feed reads the homepage from there.
+    if e['cards']:
+        _new=load_yaml(D+e['cards'][-1]); _home=_new['header'].get('Homepage','')
+        assert e['name']==_new['tool'], 'registry/tools.json: '+s+' is named "'+e['name']+'", its newest card says "'+_new['tool']+'"'
+        assert (e['homepage'] or '').rstrip('/') in _home and bool(e['homepage'])==('http' in _home), 'registry/tools.json: '+s+' homepage differs from its newest card'
     if e['github']: assert all('github.com/'+e['github']+')' in yaml.safe_load(open(D+c))['header']['GitHub'] for c in e['cards']), 'registry/tools.json: '+s+' GitHub differs from its card'
     # A pinned demo (lab/real-game/README.md, "Which demo"): one games.json lists, with what the tool shows that needs it.
     for g,pin in e.get('game_version',{}).items():
