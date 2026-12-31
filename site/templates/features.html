@@ -33,19 +33,18 @@ data-name="{{ t.name | lower }}" data-game="{{ games | join('|') }}" data-source
 <div class="stack tight" id="features">
 {% for g in IX.features.groups %}
 {% call fold(g.name | lower | replace(',', '') | replace(' ', '-'), g.name, open=True, h='h2', note=(g.features | length) ~ ' features') %}
-{# The same group as a grid: its tools down the side, its features across. It is a fold of its own, so it works without the
-   script; while it is open the list under it hides (site.css). #}
+{# The group twice, one of them shown (site.css): from 900px a grid, its tools down the side and its features across; under
+   that, where the grid would run off the side, the list of features below it. What a feature is stands under its name in
+   the list; in the grid it is a tip on the heading (site.js; a plain title without the script). #}
 {% set rows = {} %}{% for x in g.features %}{% for y in x.tools %}{% set _ = rows.setdefault(y.id, {}).update({x.id: y.games}) %}{% endfor %}{% endfor %}
-<details class="ftable"><summary><span class="g0">Compare side by side</span><span class="g1">Back to the list</span></summary>
-<p class="count swipe">Swipe sideways for more features and the score.</p>
-<div class="tw"><table class="fg t"><thead><tr><th scope="col">Tool</th>{% for x in g.features %}<th scope="col" class="c" data-f="{{ x.id }}">{{ x.name }}</th>{% endfor %}<th scope="col">Score</th><th scope="col">Its pages</th></tr></thead><tbody>
+<div class="ftable"><div class="tw"><table class="fg t"><thead><tr><th scope="col">Tool</th>{% for x in g.features %}<th scope="col" class="c" data-f="{{ x.id }}"><button type="button" class="tipb" title="{{ x.what }}" aria-describedby="{{ x.id }}-what">{{ x.name }}</button><span class="fnum">{{ x.tools | length }} tool{{ 's' if x.tools | length > 1 }}</span></th>{% endfor %}<th scope="col">Score</th><th scope="col">Its pages</th></tr></thead><tbody>
 {% for t in IX.tools if t.id in rows %}{% set r = rows[t.id] %}
-<tr {{ attrs(t, t.games) }}><th scope="row">{{ link(t, t.games) }}</th>{% for x in g.features %}<td class="c" data-f="{{ x.id }}">{% if x.id in r %}<span class="yes"></span><span class="vh">Yes</span>{% else %}<span class="vh">Not named</span>{% endif %}</td>{% endfor %}<td>{% if t.latest.result.kind == 'score' %}<div class="mini"><b class="num">{{ t.latest.result.score }}{{ of100() }}</b>{{ bar(t.latest.result.score) }}</div>{% else %}{{ mark(t.latest.result.kind) }}{% endif %}</td><td>{% if t.mods_sites %}<a href="{{ (t.mods_sites | first).url }}">Mods page</a>{% endif %}{% if t.mods_sites and (t.github or t.homepage) %}<br>{% endif %}{% if t.github %}<a href="https://github.com/{{ t.github }}">GitHub</a>{% elif t.homepage %}<a href="{{ t.homepage }}">Website</a>{% endif %}</td></tr>
+<tr {{ attrs(t, t.games) }}><th scope="row">{{ link(t, t.games) }}</th>{% for x in g.features %}<td class="c" data-f="{{ x.id }}"{% if x.id in r %} data-game="{{ r[x.id] | join('|') }}"{% endif %}>{% if x.id in r %}<span class="yes"></span><span class="vh">Yes</span>{% else %}<span class="vh">Not named</span>{% endif %}</td>{% endfor %}<td>{% if t.latest.result.kind == 'score' %}<div class="mini"><b class="num">{{ t.latest.result.score }}{{ of100() }}</b>{{ bar(t.latest.result.score) }}</div>{% else %}{{ mark(t.latest.result.kind) }}{% endif %}</td><td>{% if t.mods_sites %}<a href="{{ (t.mods_sites | first).url }}">Mods page</a>{% endif %}{% if t.mods_sites and (t.github or t.homepage) %}<br>{% endif %}{% if t.github %}<a href="https://github.com/{{ t.github }}">GitHub</a>{% elif t.homepage %}<a href="{{ t.homepage }}">Website</a>{% endif %}</td></tr>
 {% endfor %}</tbody></table></div>
-<p class="count measure">A tick is what the tool's own page or README says. No tick means they don't name it, not that the tool can't do it. The score is the tool's MXB Facts score, not a rating of these features.</p></details>
+<p class="count measure">A tick is what the tool's own page or README says. No tick means they don't name it, not that the tool can't do it. The score is the tool's MXB Facts score, not a rating of these features.</p></div>
 {% for x in g.features %}
 <section class="feat" id="{{ x.id }}" data-search="{{ (x.name ~ ' ' ~ x.what) | lower }}">
-  <div class="fx"><h3>{{ x.name }}</h3><span class="fnum">{{ x.tools | length }} tool{{ 's' if x.tools | length > 1 }}</span><p>{{ x.what }}</p></div>
+  <div class="fx"><h3>{{ x.name }}</h3><span class="fnum">{{ x.tools | length }} tool{{ 's' if x.tools | length > 1 }}</span><p id="{{ x.id }}-what">{{ x.what }}</p></div>
   <ul class="ftools">{% for y in x.tools %}<li {{ attrs(tool_by_id[y.id], y.games) }}>{{ link(tool_by_id[y.id], y.games) }}</li>{% endfor %}</ul>
 </section>
 {% endfor %}

@@ -380,10 +380,12 @@ test('without the script the nav links show and the menu button does not', async
   await ctx.close();
 });
 
-test('Tools by feature: the name of a tool shows its features with the alternatives beside it, and the filters narrow them', async ({ page }) => {
+test('Tools by feature: the name of a tool shows its features with the alternatives beside it, and the filters narrow them (the list, on a phone)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('pitbox/');
   await page.getByRole('link', { name: 'Other tools with the same features' }).click();
   await expect(page).toHaveURL(/features\/\?q=Pitbox$/);
+  await expect(page.locator('table.fg:visible')).toHaveCount(0);
   const map = page.locator('#track-map-and-radar');
   await expect(map).toBeVisible();
   await expect(map.locator('li.hit')).toHaveText(/Pitbox/);
@@ -394,6 +396,7 @@ test('Tools by feature: the name of a tool shows its features with the alternati
   await expect(map.locator('li:visible').filter({ hasText: 'Closed source' })).toHaveCount(0);
   await expect(page).toHaveURL(/source=open/);
   await expect(map.locator('.fnum')).toHaveText(new RegExp(`^${await map.locator('li:visible').count()} tools?$`));
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   await page.locator('#fq').fill('zzzz');
   await expect(page.locator('#fnone')).toBeVisible();
   await page.locator('#fclear').click();
@@ -401,30 +404,46 @@ test('Tools by feature: the name of a tool shows its features with the alternati
   await expect(page).toHaveURL(/features\/$/);
 });
 
-test('Tools by feature: a group opens as a grid in place of its list, and the search and the filters narrow it too', async ({ page }) => {
+test('Tools by feature: on a desktop each group is a grid, its counts match its ticks, and the search and the filters narrow it', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('features/');
-  const group = page.locator('#hud'), grid = group.locator('table.fg');
-  await group.evaluate((d) => { d.open = true; }); // folded on a phone
-  await expect(grid).toBeHidden();
-  await group.getByText('Compare side by side').click();
+  const grid = page.locator('#hud table.fg');
   await expect(grid).toBeVisible();
-  await expect(page.locator('#track-map-and-radar')).toBeHidden();
+  await expect(page.locator('.feat:visible')).toHaveCount(0);
+  const wrong = () => page.evaluate(() => [...document.querySelectorAll('table.fg thead th.c')].filter((h) => h.getClientRects().length)
+    .filter((h) => [...h.closest('table').querySelectorAll(`td[data-f="${h.dataset.f}"] .yes`)].filter((y) => y.getClientRects().length).length !== parseInt(h.querySelector('.fnum').textContent, 10))
+    .map((h) => h.textContent));
+  expect(await wrong()).toEqual([]);
   const rows = await grid.locator('tbody tr:visible').count();
+  await page.locator('#fgame').selectOption('GP Bikes');
+  expect(await wrong()).toEqual([]);
   await page.locator('#fsource').selectOption('open');
+  expect(await wrong()).toEqual([]);
   expect(await grid.locator('tbody tr:visible').count()).toBeLessThan(rows);
-  await page.setViewportSize({ width: 390, height: 844 });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   await page.locator('#fclear').click();
   await page.locator('#fq').fill('pit board');
-  await expect(grid.locator('thead th.c:visible')).toHaveText(['Pit board']);
-  await group.getByText('Back to the list').click();
-  await expect(grid).toBeHidden();
-  await expect(page.locator('#pit-board')).toBeVisible();
+  await expect(grid.locator('thead th.c:visible .tipb')).toHaveText(['Pit board']);
 });
 
-test('Tools by feature: a link to a feature opens its group', async ({ page }) => {
+test('Tools by feature: a heading in the grid says what the feature is, on hover and from the keyboard, and Escape closes it', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('features/');
+  const tip = page.locator('.tip'), head = page.locator('#hud .tipb');
+  const what = async (i) => page.locator(`[id="${await head.nth(i).getAttribute('aria-describedby')}"]`).textContent();
+  await head.first().hover();
+  await expect(tip).toHaveText(await what(0));
+  await tip.hover();
+  await expect(tip).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(tip).toBeHidden();
+  await head.nth(1).focus();
+  await expect(tip).toHaveText(await what(1));
+});
+
+test('Tools by feature: a link to a feature opens its group', async ({ page, isMobile }) => {
   await page.goto('features/#rumble');
-  await expect(page.locator('#rumble')).toBeVisible();
+  const group = page.locator('details:has(> * #rumble), details:has(> #rumble)').first();
+  await expect(isMobile ? page.locator('#rumble') : group).toBeInViewport();
 });
 
 // The 404 page as GitHub Pages serves it: under /mxb-facts/, for any address the site doesn't have, with a 404 status.

@@ -229,14 +229,16 @@
         if (named) hit = true;
         if (ok) left++;
       });
-      $('.fnum', f).textContent = left + (left === 1 ? ' tool' : ' tools');
       f.hidden = !left || !(own || hit); if (!f.hidden) n++;
       $$('[data-f="' + f.id + '"]', feats).forEach(function (c) { c.hidden = f.hidden; });
+      [$('.fnum', f), $('th[data-f="' + f.id + '"] .fnum', feats)].forEach(function (c) { c.textContent = left + (left === 1 ? ' tool' : ' tools'); });
     });
-    // The grid of a group follows its list: a tool's row stays while the filters leave it and it offers a feature that shows.
+    // The grid of a group follows its list: a tick stays while the tool has the feature for the game picked, a tool's row
+    // while the filters leave it and it has a tick in a column that shows.
+    $$('td.c[data-game]', feats).forEach(function (c) { c.classList.toggle('off', !!F.game && c.dataset.game.split('|').indexOf(F.game) < 0); });
     $$('.fg tbody tr', feats).forEach(function (r) {
       r.classList.toggle('hit', !!q && r.dataset.name.indexOf(q) >= 0);
-      r.hidden = !fits(r) || !$$('td.c:not([hidden]) .yes', r).length;
+      r.hidden = !fits(r) || !$$('td.c:not([hidden]):not(.off) .yes', r).length;
     });
     var opened = !F.q && !F.game && !F.source && !F.price;
     // A group with nothing left hides, its count says how many are left, and a search or a filter opens the ones that stay.
@@ -265,6 +267,27 @@
       keepFeatures(); showFeatures(); $('#fq').focus();
     });
     showFeatures();
+
+    // What a feature in the grid is: a tip under its heading, for a mouse, the keyboard or a tap. It stays while the pointer is
+    // on it, and Escape closes it. It is drawn over the page, as the grid's own scrolling would cut it off.
+    var tip = document.createElement('div'), tipFor = null, tipEnd;
+    tip.className = 'tip'; tip.hidden = true; tip.setAttribute('aria-hidden', 'true'); document.body.appendChild(tip);
+    var hideTip = function () { clearTimeout(tipEnd); tip.hidden = true; tipFor = null; };
+    var leaveTip = function () { clearTimeout(tipEnd); tipEnd = setTimeout(hideTip, 150); };
+    var showTip = function (b) {
+      clearTimeout(tipEnd); if (tipFor === b) return;
+      tipFor = b; tip.textContent = document.getElementById(b.getAttribute('aria-describedby')).textContent; tip.hidden = false;
+      var r = b.getBoundingClientRect(), w = tip.offsetWidth, edge = document.documentElement.clientWidth - w - 8;
+      tip.style.left = Math.max(8, Math.min(edge, r.left + r.width / 2 - w / 2)) + 'px'; tip.style.top = r.bottom + 4 + 'px';
+    };
+    $$('.tipb', feats).forEach(function (b) {
+      b.removeAttribute('title');
+      ['mouseenter', 'focus', 'click'].forEach(function (n) { b.addEventListener(n, function () { showTip(b); }); });
+      b.addEventListener('mouseleave', leaveTip); b.addEventListener('blur', hideTip);
+    });
+    tip.addEventListener('mouseenter', function () { clearTimeout(tipEnd); }); tip.addEventListener('mouseleave', leaveTip);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hideTip(); });
+    addEventListener('scroll', hideTip, true); addEventListener('resize', hideTip);
   }
 
   // The phone's menu: the button opens and closes the site's links; Escape closes them and goes back to it.
@@ -322,6 +345,8 @@
     }
     for (var d = el.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true;
     if (el.tagName === 'DETAILS') el.open = true;
+    // A feature's own row hides where the grid shows: its group stands in for it.
+    if (el.matches('.feat') && !el.getClientRects().length) el = el.closest('details');
     el.scrollIntoView({ block: 'start' });
   }
 
