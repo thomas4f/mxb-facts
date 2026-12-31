@@ -38,7 +38,7 @@ header:
     Wine 11.23 (not Windows on a real GPU) in a bubblewrap sandbox with no network (`lab/sandbox.sh`), the installer was
     run, the app started twice and uninstalled (`lab/results/ezm-racing-1.0.14/start-wine11/run.sh`), and the app was started
     three more times against a small stand-in website made for this card, to see its sign-in window and its updater at work
-    (`lab/results/ezm-racing-1.0.14/stand-in-site-wine11/run.sh`). VirusTotal couldn't be reached (P1).
+    (`lab/results/ezm-racing-1.0.14/stand-in-site-wine11/run.sh`).
 files:
 - name: EZM-Racing-Setup-1.0.14.exe
   sha256: 7083a4de3547f79b48286b080dbc7319f3ff92d6b021598c24b0e82d4f59bdd4
@@ -69,7 +69,7 @@ files_note: >-
   None of the programs is code-signed (`lab/evidence/ezm-racing-1.0.14/signature.txt`). Every program file in the release,
   with its SHA-256, is in `lab/evidence/ezm-racing-1.0.14/bundled.txt`.
 key:
-  K1: No malware found. The files haven't been looked up on VirusTotal yet (P1).
+  K1: No malware found. No engine flags its installer (P1).
   K2: >-
     Partly. It installs an update only after your click, but checks it only against a hash from the same place as the file.
   K3: No. It saves files only as downloads you start, and leaves other files alone.
@@ -206,9 +206,6 @@ sections:
       - P8
       - D5
       - D11
-    - text: The files weren't looked up on VirusTotal, which couldn't be reached from this session.
-      questions:
-      - P1
     - text: >-
         Nothing in the app's own files names a game; that it is made for MX Bikes comes from EZM Studio's page and code
         on the website.
@@ -220,11 +217,15 @@ sections:
       - T6
 answers:
   P1:
-    verdict: Not checked
+    verdict: 'No'
+    mark: good
     text: >-
-      VirusTotal could not be reached from this session on 31 Dec 2026 (its lookups answered with an error), so no file
-      was looked up. The "VirusTotal lookup" workflow does it when the card goes on a pull request.
-    evidence: '`lab/evidence/ezm-racing-1.0.14/files.txt`.'
+      0 of 64 engines flagged `EZM-Racing-Setup-1.0.14.exe`, the file players download, last scanned 31 Dec 2026. VirusTotal
+      had no record of it, so the "VirusTotal lookup" workflow uploaded it on 31 Dec 2026. 0 of 69 flagged `elevate.exe`,
+      inside it (last scanned 31 Dec 2026); the other listed files inside it are not on VirusTotal on their own.
+    evidence: >-
+      [EZM-Racing-Setup-1.0.14.exe](https://www.virustotal.com/gui/file/7083a4de3547f79b48286b080dbc7319f3ff92d6b021598c24b0e82d4f59bdd4),
+      [elevate.exe](https://www.virustotal.com/gui/file/9b1fbf0c11c520ae714af8aa9af12cfd48503eedecd7398d8992ee94d1b4dc37)
   P2:
     verdict: 'No'
     mark: good
