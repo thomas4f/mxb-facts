@@ -450,7 +450,7 @@ def load_features(raw,newest,changed=None):
         for n,w in ok.items():
             # Its card's own evidence, or the source at a commit the card names (tools/check_links.py checks that the lines are there).
             own=re.match(r'lab/(evidence|results)/([^/]+)/.',str(w)); src=re.match(r'https://(github\.com/[^/]+/[^/]+)/blob/([0-9a-f]{40})/.',str(w))
-            assert (own and own[2]+'.yaml'==c['card'] and '..' not in w and os.path.isfile(ROOT+w)) or (src and src[1] in text and src[2] in text), \
+            assert (own and own[2]+'.yaml'==c['card'] and '..' not in w and (os.path.isfile(ROOT+w) or w in TRACKED)) or (src and src[1] in text and src[2] in text), \
                 F+f"checked, {s}: {n}: name a file of that card's evidence in lab/, or a source link by a commit hash the card names: {w}"
     return out, same, read
 def esc(s): return s.replace('&','&amp;').replace('"','&quot;').replace('<','&lt;')
