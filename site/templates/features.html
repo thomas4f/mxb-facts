@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "macros.html" import bar, fold, of100 %}
+{% block nav %}features{% endblock %}
+{% block title %}Tools by feature · MXB Facts{% endblock %}
+{% block description %}Which MX Bikes and GP Bikes tools do the same thing, and which are open source, closed source or paid.{% endblock %}
+{# Made from the feed's "features" (registry/features.yaml). What a tool offers is its own word, so nothing here looks like a
+   mark: a tile names the tool, whether its source is public (T1, with its tag's words and icon) and what it costs when it isn't
+   free (its Money label; cost_of in render.py). Every tile is drawn here; site.js only hides the ones a search or a filter leaves out. #}
+{% macro attrs(t, games) %}
+data-name="{{ t.name | lower }}" data-game="{{ games | join('|') }}" data-source="{{ 'open' if t.latest.tags | selectattr('label', 'equalto', 'Open source') | list else 'closed' }}" data-price="{{ cost_of[t.id][2] }}"
+{%- endmacro %}
+{# What is said on tile after tile is an icon, with its words for a screen reader and on hover; the key above the list names each. #}
+{% macro fi(kind, words) %}<span class="fi {{ kind }}" title="{{ words }}"><span class="vh">{{ words }}</span></span>{% endmacro %}
+{% macro link(t, games) %}
+{% set open = t.latest.tags | selectattr('label', 'equalto', 'Open source') | list | length > 0 %}
+<a class="ftool" href="{{ root }}{{ t.id }}/"><span><b>{{ t.name }}</b>{% if games != ['MX Bikes'] %}<span class="vh">, </span><span class="gm">{{ 'Another game' if games == ['Other'] else 'Also GP Bikes' if games | length > 1 else games[0] }}</span>{% endif %}</span><span class="vh">, </span><span class="fs">{% if cost_of[t.id][0] %}{{ fi(cost_of[t.id][0], cost_of[t.id][1]) }}<span class="vh">, </span>{% endif %}{{ fi('open', 'Open source') if open else fi('closed', 'Closed source') }}</span></a>
+{%- endmacro %}
+{% block main %}
+{% set days = IX.features.read.values() | unique | sort %}
+<h1 class="sec-h">Tools by feature</h1>
+<div class="prose"><p>Find the tools that do the same thing, and what your alternatives are. Features come from each tool's own page or README, read {{ days[0] | day }}{% if days | length > 1 %} to {{ days[-1] | day }}{% endif %}, not from our analysis: open a tool for what was found.</p>
+<p><b>Before you build:</b> look for your idea here first. The number under a feature is how many tools already offer it.</p></div>
+<div class="controls" id="fcontrols">
+  <input type="search" id="fq" placeholder="Search features and tools" aria-label="Search features and tools">
+  <select id="fgame" aria-label="Game"><option value="">All games</option><option>MX Bikes</option><option>GP Bikes</option><option>Other</option></select>
+  <select id="fsource" aria-label="Source code"><option value="">Open or closed source</option><option value="open">Open source</option><option value="closed">Closed source</option></select>
+  <select id="fprice" aria-label="Price"><option value="">Free or paid</option><option value="free">Free</option><option value="paid">Paid or paid extras</option></select>
+  <button class="btn" type="button" id="fclear" disabled>Clear</button>
+</div>
+{% set nf = IX.features.groups | map(attribute='features') | map('length') | sum %}
+<div class="cntr"><p class="count" id="fcount" role="status">{{ nf }} features</p><p class="count">Free and for MX Bikes, unless it says otherwise.</p></div>
+<ul class="fkey" aria-label="What the icons mean">{% for k, w in [('open', 'Open source'), ('closed', 'Closed source'), ('paid', 'Paid'), ('extra', 'Free, paid extras'), ('unk', 'Free, extras not known')] %}<li><span class="fi {{ k }}"></span>{{ w }}</li>{% endfor %}</ul>
+<div class="stack tight" id="features">
+{% for g in IX.features.groups %}
+{% call fold(g.name | lower | replace(',', '') | replace(' ', '-'), g.name, open=True, h='h2', note=(g.features | length) ~ ' features') %}
+{# The same group as a grid: its tools down the side, its features across. It is a fold of its own, so it works without the
+   script; while it is open the list under it hides (site.css). #}
+{% set rows = {} %}{% for x in g.features %}{% for y in x.tools %}{% set _ = rows.setdefault(y.id, {}).update({x.id: y.games}) %}{% endfor %}{% endfor %}
+<details class="ftable"><summary><span class="g0">Compare side by side</span><span class="g1">Back to the list</span></summary>
+<p class="count swipe">Swipe sideways for more features and the score.</p>
+<div class="tw"><table class="fg t"><thead><tr><th scope="col">Tool</th>{% for x in g.features %}<th scope="col" class="c" data-f="{{ x.id }}">{{ x.name }}</th>{% endfor %}<th scope="col">Score</th><th scope="col">Its pages</th></tr></thead><tbody>
+{% for t in IX.tools if t.id in rows %}{% set r = rows[t.id] %}
+<tr {{ attrs(t, t.games) }}><th scope="row">{{ link(t, t.games) }}</th>{% for x in g.features %}<td class="c" data-f="{{ x.id }}">{% if x.id in r %}<span class="yes"></span><span class="vh">Yes</span>{% else %}<span class="vh">Not named</span>{% endif %}</td>{% endfor %}<td>{% if t.latest.result.kind == 'score' %}<div class="mini"><b class="num">{{ t.latest.result.score }}{{ of100() }}</b>{{ bar(t.latest.result.score) }}</div>{% else %}{{ mark(t.latest.result.kind) }}{% endif %}</td><td>{% if t.mods_sites %}<a href="{{ (t.mods_sites | first).url }}">Mods page</a>{% endif %}{% if t.mods_sites and (t.github or t.homepage) %}<br>{% endif %}{% if t.github %}<a href="https://github.com/{{ t.github }}">GitHub</a>{% elif t.homepage %}<a href="{{ t.homepage }}">Website</a>{% endif %}</td></tr>
+{% endfor %}</tbody></table></div>
+<p class="count measure">A tick is what the tool's own page or README says. No tick means they don't name it, not that the tool can't do it. The score is the tool's MXB Facts score, not a rating of these features.</p></details>
+{% for x in g.features %}
+<section class="feat" id="{{ x.id }}" data-search="{{ (x.name ~ ' ' ~ x.what) | lower }}">
+  <div class="fx"><h3>{{ x.name }}</h3><span class="fnum">{{ x.tools | length }} tool{{ 's' if x.tools | length > 1 }}</span><p>{{ x.what }}</p></div>
+  <ul class="ftools">{% for y in x.tools %}<li {{ attrs(tool_by_id[y.id], y.games) }}>{{ link(tool_by_id[y.id], y.games) }}</li>{% endfor %}</ul>
+</section>
+{% endfor %}
+{% endcall %}
+{% endfor %}
+</div>
+{# On a phone the groups start folded, so the page opens on the list of them; a search, a filter or a link opens what it finds. #}
+<script>if (matchMedia('(max-width: 759px)').matches && !location.search) document.querySelectorAll('#features details').forEach(function (d) { d.open = false })</script>
+<p class="empty" id="fnone" hidden>No feature matches. Clear the search or pick another filter.</p>
+<p class="count measure">Only tools with a card are listed. Something missing or wrong? <a href="{{ SITE.links.discuss_site }}">Say so in a discussion</a>, or <a href="{{ SITE.links.request }}">request a tool</a>. This site's maintainer makes MXBMRP3, listed here by the same rules as every tool (<a href="{{ SITE.links.conflict }}">conflict of interest</a>).</p>
+<h2 class="h2" id="authors">Making a tool?</h2>
+<p class="measure">Once you know what to build, <a href="{{ root }}authors/">For authors</a> shows what earns a Good answer and how to check your tool before you release it.</p>
+{% endblock %}

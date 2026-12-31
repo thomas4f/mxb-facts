@@ -392,4 +392,35 @@ def sites(h):
     # The mods sites a card names a row for: each game's own, or for a tool for another game (Other), the ones its header names.
     return [g for g in SITES if g in games(h)] if games(h)!=['Other'] else [g for g,(_k,ms) in SITES.items() if h.get(ms)]
 SLUG={c:s for s,e in REG.items() for c in e['cards']}
+def load_features(raw,carded,changed=None):
+    # registry/features.yaml, checked (its header says what it holds): the groups as [{name, features: [{id, name, what, tools:
+    # [{id, games}]}]}], games None where the feature holds for every game of the tool; and the day each listed tool's page was
+    # read. A tool with a card must be in a feature, so a new card can't leave the page behind. changed gives the day each tool's
+    # mods-site page last changed: a later one is printed.
+    F='registry/features.yaml: '
+    assert set(raw)=={'read','versions_of','groups'}, F+'it holds read, versions_of and groups'
+    same=raw['versions_of'] or {}; bad=(set(same)|set(same.values()))-set(carded)
+    assert not bad, F+'versions_of names tools with no card: '+', '.join(sorted(bad))
+    ids=set(); listed=set(); out=[]
+    for g in raw['groups']:
+        fs=[]
+        for x in g['features']:
+            assert set(x)=={'name','what','tools'} and x['tools'], F+f'{x.get("name")}: a feature has a name, what, and at least one tool'
+            i=re.sub(r'[^a-z0-9]+','-',x['name'].lower()).strip('-'); assert i not in ids, F+'two features are named '+x['name']; ids.add(i)
+            ts=[]
+            for t in x['tools']:
+                s,gs=next(iter(t.items())) if isinstance(t,dict) else (t,None)
+                assert s in carded, F+f'{x["name"]}: {s} is not a tool with a card in registry/tools.json'
+                assert s not in same, F+f'{x["name"]}: {s} is a version of {same[s]}; list that one'
+                assert s not in [y['id'] for y in ts], F+f'{x["name"]}: {s} is listed twice'
+                ts.append({'id':s,'games':gs}); listed.add(s)
+            fs.append({'id':i,'name':x['name'],'what':x['what'],'tools':ts})
+        out.append({'name':g['name'],'features':fs})
+    own={k:str(v) for k,v in raw['read'].items()}; base=own.pop('all',None)
+    assert base and set(own)<=listed, F+'read holds "all" and listed tools only: '+', '.join(sorted(set(own)-listed))
+    assert all(re.fullmatch(r'\d{4}-\d\d-\d\d',d) for d in (base,*own.values())), F+'a read date is written 2026-12-31'
+    read={s:own.get(s,base) for s in sorted(listed)}; late=[s for s in read if (changed or {}).get(s,'')>read[s]]
+    if late: print('the page changed after it was read for registry/features.yaml: '+', '.join(late))
+    left=sorted(set(carded)-listed-set(same)); assert not left, F+'list each tool with a card under a feature its page names: '+', '.join(left)
+    return out, same, read
 def esc(s): return s.replace('&','&amp;').replace('"','&quot;').replace('<','&lt;')

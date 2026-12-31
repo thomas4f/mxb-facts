@@ -17,7 +17,7 @@ from preview import card_image, site_image, touch_icon
 
 HERE = os.path.dirname(os.path.abspath(__file__)) + '/'
 # The pages a tool's id can't take, since the site uses them for its own folders.
-FOLDERS = {'api', 'assets', 'authors', 'badge', 'cards', 'compare', 'how'}
+FOLDERS = {'api', 'assets', 'authors', 'badge', 'cards', 'compare', 'features', 'how'}
 # A mark's words: a marked answer shows its verdict (Yes, No, Partly ...), every other state its label.
 VERDICT_STATES = ('good', 'note', 'concern', 'major', 'malware')
 # The order How it works lists the marks and states in; it must hold every state in STATES, so a new one can't be left off the page.
@@ -247,8 +247,10 @@ def write_pages(SITE):
     # A newer release with no card yet (.nw): neither a state nor a tag either, since it says nothing about the release analysed.
     css.append(f'.nw::before {{ -webkit-mask-image: {mask_url("refresh-cw")}; mask-image: {mask_url("refresh-cw")} }}')
     css.append(f'.cx::before {{ -webkit-mask-image: {mask_url("message-square-more")}; mask-image: {mask_url("message-square-more")} }}')
-    css += [f'.cpb {{ --i: {mask_url("copy")} }}', f'.cpb.done, .anc.done {{ --i: {mask_url("check")} }}', f'.anc {{ --i: {mask_url("link")} }}',
+    css += [f'.cpb {{ --i: {mask_url("copy")} }}', f'.cpb.done, .anc.done, .yes {{ --i: {mask_url("check")} }}', f'.anc {{ --i: {mask_url("link")} }}',
             f'.ic.cmt {{ --i: {mask_url("pencil")} }}', f'.ic.dsc {{ --i: {mask_url("messages-square")} }}',
+            f'.fi.open {{ --i: {mask_url("code-xml")} }}', f'.fi.closed {{ --i: {mask_url("file-lock")} }}', f'.fi.extra {{ --i: {mask_url("shopping-cart")} }}', f'.fi.paid {{ --i: {mask_url("circle-dollar-sign")} }}', f'.fi.unk {{ --i: {mask_url("circle-help")} }}',
+            f'.menu {{ --i: {mask_url("menu")} }}', f'.menu[aria-expanded="true"] {{ --i: {mask_url("x")} }}',
             f'.theme {{ --i: {mask_url("sun-moon")} }}', f'.theme[data-t="light"] {{ --i: {mask_url("sun")} }}', f'.theme[data-t="dark"] {{ --i: {mask_url("moon")} }}']
     css.append('/*\n' + ICON_LICENCE + '*/')
     icons_css = '\n'.join(css) + '\n'
@@ -388,6 +390,21 @@ def write_pages(SITE):
         return {'places': places, 'missing': missing}
     env.globals['places_of'] = places_of
 
+    # Tools by feature (the feed's "features"): its tools by id, and the tools whose features another tool offers too, whose
+    # pages link to the others.
+    # What a tool costs on Tools by feature: (icon, words, which price filter keeps it). With no Money label that settles it, M1 may
+    # still say it is free to use, and then only its extras are open.
+    def cost_of(t):
+        money = t['latest']['result']['money']
+        if money in ('Free', 'Paid', 'Paid extras'):
+            return {'Free': ('', '', 'free'), 'Paid': ('paid', money, 'paid'), 'Paid extras': ('extra', 'Free, paid extras', 'paid')}[money]
+        free = next(a for a in CARDS[t['latest']['card']]['answers'] if a['id'] == 'M1')['verdict'].lower() == 'no'
+        return ('unk', 'Free, extras not known', 'free') if free else ('unk', 'Price not known', '')
+    env.globals['cost_of'] = {t['id']: cost_of(t) for t in IX['tools']}
+    env.globals['tool_by_id'] = {t['id']: t for t in IX['tools']}
+    env.filters['day'] = lambda d: datetime.date.fromisoformat(d).strftime('%d %b %Y').lstrip('0')
+    env.globals['with_others'] = {y['id'] for g in IX['features']['groups'] for x in g['features'] if len(x['tools']) > 1 for y in x['tools']}
+
     # Where each card lives, so a link to a card file id (an old "#<card>" or "#<tool>" address included) finds its page.
     addr = {cid: card_path(c) for cid, c in CARDS.items()}
     addr.update({t['id']: t['id'] + '/' for t in IX['tools']})
@@ -434,6 +451,7 @@ def write_pages(SITE):
     missing = [u for t in IX['tools'] for u in [t['card_image']] + [r['card_image'] for r in t['releases']] if not os.path.exists(out + u[len(IX['site']):])]
     assert not missing, 'card images the feed names but the site lacks: ' + ', '.join(missing)
     page('compare/index.html', 'compare.html', 1, cards=[CARDS[r['card']] for t in IX['tools'] for r in t['releases']])
+    page('features/index.html', 'features.html', 1)
     page('how/index.html', 'how.html', 1)
     page('authors/index.html', 'authors.html', 1)
     # The page GitHub Pages serves for an address the site doesn't have, at any depth, so its links start at the site's root.
@@ -469,7 +487,7 @@ def write_sitemap_and_atom(out, IX, CARDS, card_path):
     def last(c): return max(h['date_iso'] for h in c['history'])
     cards = sorted(CARDS.values(), key=lambda c: (last(c), c['card']), reverse=True)
     urls = [(site, None)] + [(site + card_path(c), last(c)) for c in sorted(CARDS.values(), key=lambda c: c['card'])]
-    urls += [(site + p, None) for p in ('compare/', 'how/', 'authors/')]
+    urls += [(site + p, None) for p in ('features/', 'compare/', 'how/', 'authors/')]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     sm += [f'  <url><loc>{xesc(u)}</loc>' + (f'<lastmod>{d}</lastmod>' if d else '') + '</url>' for u, d in urls]
     open(out + 'sitemap.xml', 'w').write('\n'.join(sm + ['</urlset>']) + '\n')

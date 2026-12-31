@@ -251,7 +251,8 @@
         "links",
         "money",
         "rubric",
-        "says_question"
+        "says_question",
+        "features"
       ],
       "properties": {
         "tools": {
@@ -450,6 +451,97 @@
         },
         "licence": {
           "$ref": "#/$defs/licence"
+        },
+        "features": {
+          "type": "object",
+          "description": "What each tool offers, from registry/features.yaml: the tool's own word, not a finding, and no part of its marks or score. Since 1.17",
+          "required": [
+            "groups",
+            "versions_of",
+            "read"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "groups": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "features"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "features": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "name",
+                        "what",
+                        "tools"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9-]+$"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "what": {
+                          "type": "string"
+                        },
+                        "tools": {
+                          "type": "array",
+                          "minItems": 1,
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "games"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "pattern": "^[a-z0-9-]+$"
+                              },
+                              "games": {
+                                "$ref": "#/$defs/games"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "versions_of": {
+              "type": "object",
+              "description": "A tool that is another build of a listed one, by id",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "read": {
+              "type": "object",
+              "description": "The day each tool's own page was read for this list, by id",
+              "additionalProperties": {
+                "type": "string",
+                "format": "date"
+              }
+            }
+          }
         }
       }
     },
