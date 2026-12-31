@@ -229,14 +229,15 @@
         if (named) hit = true;
         if (ok) left++;
       });
-      $('.fnum', f).textContent = left + (left === 1 ? ' tool' : ' tools');
       f.hidden = !left || !(own || hit); if (!f.hidden) n++;
       $$('[data-f="' + f.id + '"]', feats).forEach(function (c) { c.hidden = f.hidden; });
     });
-    // The grid of a group follows its list: a tool's row stays while the filters leave it and it offers a feature that shows.
+    // The grid of a group follows its list: a tick stays while the tool has the feature for the game picked, a tool's row
+    // while the filters leave it and it has a tick in a column that shows.
+    $$('td.c[data-game]', feats).forEach(function (c) { c.classList.toggle('off', !!F.game && c.dataset.game.split('|').indexOf(F.game) < 0); });
     $$('.fg tbody tr', feats).forEach(function (r) {
       r.classList.toggle('hit', !!q && r.dataset.name.indexOf(q) >= 0);
-      r.hidden = !fits(r) || !$$('td.c:not([hidden]) .yes', r).length;
+      r.hidden = !fits(r) || !$$('td.c:not([hidden]):not(.off) .yes', r).length;
     });
     var opened = !F.q && !F.game && !F.source && !F.price;
     // A group with nothing left hides, its count says how many are left, and a search or a filter opens the ones that stay.
@@ -322,6 +323,8 @@
     }
     for (var d = el.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true;
     if (el.tagName === 'DETAILS') el.open = true;
+    // A feature's own row hides where the grid shows: its group stands in for it.
+    if (el.matches('.feat') && !el.getClientRects().length) el = el.closest('details');
     el.scrollIntoView({ block: 'start' });
   }
 
