@@ -431,6 +431,15 @@ test('Tools by feature: a link to a feature opens its group', async ({ page, isM
   await expect(isMobile ? page.locator('#rumble') : group).toBeInViewport();
 });
 
+test("The tools list: a row's Features opens that tool's features alone", async ({ page }) => {
+  await page.goto('./');
+  const row = page.locator('#tools-grid > .card').first();
+  const name = await row.locator('h3').textContent();
+  await row.getByRole('link', { name: `Features of ${name}` }).click();
+  await expect(page).toHaveURL(/features\/\?tool=[a-z0-9-]+$/);
+  await expect(page.locator('#fcount')).toHaveText(new RegExp(`^${name}: \\d+ features?$`));
+});
+
 test("Tools by feature: a tool's page opens its features alone, and picking all tools brings the others back", async ({ page }) => {
   await page.goto('features/');
   const listed = await page.locator('.feat').evaluateAll((all) => all.filter((f) => f.querySelector('li[data-tool="pitbox"]')).map((f) => f.id));
