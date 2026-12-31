@@ -65,7 +65,7 @@ flowchart LR
 | `cards/<slug>-<version>.yaml` | One card per tool release: header, answers (verdict, mark, text, evidence), `areas` reasons, limits, corrections | `rules/card.schema.json`, `rules/template.md` |
 | `rules/scoring.yaml` | The one place for every question, mark cell, cost, Money label, tag and threshold | its header comment |
 | `rules/questions.md`, `rules/template.md`, `rules/scores.md` | Reader-facing explanation; their tables are written by the build from `scoring.yaml` | |
-| `site/build.py` | Lists the cards (`CARDS`), runs the checks that need all of them, assembles and writes `_site/` | |
+| `site/build.py` | Runs the checks that need every card (listed in `registry/tools.json`), assembles and writes `_site/` | |
 | `site/rules.py` | Loads and checks `rules/scoring.yaml` and the schema, writes the generated tables, and works out verdicts, marks, costs, scores, tags and the Money label; `STATES` says how each mark, state and result is shown (label, icon, meaning) | |
 | `site/cards.py` | Checks one card (schema, every question it was asked answered, marks, evidence links, held-back rows) and works out what the rules set on it (its answers as lines, their costs, its key answers); loads the registry and `vt/results.json`. It makes no HTML | |
 | `site/feed.py` | The data feed (`api/v1/`): every card with its marks, states, costs and notes worked out, and the site's own text (`site/content.yaml`). Anything another site or app needs comes from here | `docs/FEED.md`, `rules/feed.schema.json` |
@@ -108,7 +108,7 @@ flowchart LR
 1. Take the next tool from `docs/QUEUE.md` (requests first, in order).
 2. Run [`prompts/analyse-tool.md`](../prompts/analyse-tool.md) with the tool's name, version and release link. It covers the licence check, hashes, method, the real-game and test-host runs, card writing and the held-back rule.
 3. Run every `.dlo` in the real game (`lab/real-game/run.sh`, with a bare-demo baseline), then what the real game can't do on cue in the test host, and commit the evidence both gather under `lab/results/`, raw logs included (in "Analyse a tool", the Windows runner's evidence goes there instead). Run the commands the card's lines name from `lab/evidence/<card>/run.sh` and commit their output beside it.
-4. Write `cards/<slug>-<version>.yaml`, add it to `CARDS` in `site/build.py` (alphabetical) and to `registry/tools.json`, and list the tool under its features in `registry/features.yaml`; run `python3 -I tools/mxbmods_fetch.py` if the tool has a mods-site page.
+4. Write `cards/<slug>-<version>.yaml`, add it to its tool's `cards` in `registry/tools.json` (newest last), and list the tool under its features in `registry/features.yaml`; run `python3 -I tools/mxbmods_fetch.py` if the tool has a mods-site page.
 5. Run the checks below until they pass, open a PR; the VirusTotal workflow then runs on it by itself. Pull its commit, and fill P1 from its comment, linking each file's VirusTotal entry.
 
 A newer release gets a new card file; the old one stays and is linked under "Earlier reports". The newest card is the tool's page (in the tools list, Compare and `<site>/<tool>/`); each earlier one keeps a page at `<site>/<tool>/<version>/`, with a line pointing to the newest, its badges and its own link-preview image.
