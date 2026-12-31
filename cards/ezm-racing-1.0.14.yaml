@@ -1,0 +1,578 @@
+tool: EZM Racing
+version: 1.0.14
+asked: v11
+summary: >-
+  A Windows app that shows the EZM Racing website in its own window: a community feed, championships and EZM Studio, a set
+  of paint and model tools that work on files you pick and upload none. Signing in with Discord is optional and happens
+  inside the app's window. Updates install only after a click. No source or licence is public, and it isn't code-signed.
+header:
+  What it is: >-
+    A Windows desktop app built with Electron (a web page in its own window). It opens the EZM Racing website, `ezmracing.vercel.app`,
+    and adds an updater; everything else you see is the site. The site has a community feed with rider profiles, EZM Racing's
+    championships and team pages, and EZM Studio, which turns MX Bikes paints (`.pnt`) into Photoshop files and back, converts
+    PSD and TGA, and shows the models, paints and textures in your mods folder. It is not a game plugin.
+  In one line: The EZM Racing community site and its MX Bikes paint tools, in a Windows app
+  Category: Content creation
+  Author: EZM Racing (EnvyOfficial on GitHub)
+  Game: MX Bikes
+  mxb-mods.com: >-
+    [EZM RACING | EZM STUDIO & COMMUNITY FEED APP & WEBSITE](https://mxb-mods.com/ezm-studio/), published 31 Dec 2026; its
+    download button leads to a Google Drive folder
+  Homepage: '[ezmracing.vercel.app](https://ezmracing.vercel.app/)'
+  GitHub: '[EnvyOfficial/ezmracingapp](https://github.com/EnvyOfficial/ezmracingapp) (a README and the releases)'
+  Version analysed: >-
+    1.0.14: `EZM-Racing-Setup-1.0.14.exe`, downloaded on 31 Dec 2026 from the Google Drive folder its mxb-mods.com page
+    links. Its SHA-512 is the one the app's own update feed gives for 1.0.14 (`lab/evidence/ezm-racing-1.0.14/update.txt`).
+  Source commit: >-
+    None. The tag v1.0.14 points to [0391f7d4](https://github.com/EnvyOfficial/ezmracingapp/tree/0391f7d4ef77b66cde38298cd3c8095268b524e4),
+    which holds only a README (T1).
+  Analysed on: 31 Dec 2026
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-6`, medium effort, from the published prompt (prompts/analyse-tool.md),
+    in a Claude Code cloud session rather than the "Analyse a tool" workflow. No licence was found (none in the release,
+    the repository or on the site), so nothing forbids the analysis; no source is public, so the release files were examined.
+    The installer was unpacked with 7-Zip and the app's own code (`app.asar`) with `lab/evidence/asar.py`: plain JavaScript,
+    359 lines, read in full. The website it shows isn't part of the release, but it is what the app does, so its public
+    pages and scripts were fetched on 31 Dec 2026 and read where the questions ask, each with its SHA-256 (`lab/evidence/ezm-racing-1.0.14/site-files.txt`);
+    nobody signed in, and its database wasn't queried. Every command is in `lab/evidence/ezm-racing-1.0.14/run.sh`. Under
+    Wine 11.23 (not Windows on a real GPU) in a bubblewrap sandbox with no network (`lab/sandbox.sh`), the installer was
+    run, the app started twice and uninstalled (`lab/results/ezm-racing-1.0.14/start-wine11/run.sh`), and the app was started
+    three more times against a small stand-in website made for this card, to see its sign-in window and its updater at work
+    (`lab/results/ezm-racing-1.0.14/stand-in-site-wine11/run.sh`). VirusTotal couldn't be reached (P1).
+files:
+- name: EZM-Racing-Setup-1.0.14.exe
+  sha256: 7083a4de3547f79b48286b080dbc7319f3ff92d6b021598c24b0e82d4f59bdd4
+  note: >-
+    The installer from the Google Drive folder, electron-builder's one-click NSIS installer (PE32), with the app packed
+    inside as `app-64.7z`.
+- name: $PLUGINSDIR\app-64.7z
+  sha256: 61da668988e365087539d604c3bc6476d554aef3fc56bff18d96680379ca7977
+  inside: EZM-Racing-Setup-1.0.14.exe
+  note: The app, as the installer unpacks it.
+- name: Uninstall EZM Racing.exe
+  sha256: ff535097db135b8cba391a5e9f7bd42698c50bcb535dd3cd6383c7c189d518d3
+  inside: EZM-Racing-Setup-1.0.14.exe
+  note: The uninstaller.
+- name: EZM Racing.exe
+  sha256: aed5a61d2e28288cfb394d0f618044f74d46aac485ecd0663ec2bb7016227374
+  inside: EZM-Racing-Setup-1.0.14.exe
+  note: Electron 45.8.2's program, renamed; it runs the app's code in `resources\app.asar`.
+- name: resources\app.asar
+  sha256: f4abc235ede6b6db415936108af57ac1b4d3b33b0cf714b29a7d89c6892df217
+  inside: EZM-Racing-Setup-1.0.14.exe
+  note: The app's own code and its updater library.
+- name: resources\elevate.exe
+  sha256: 9b1fbf0c11c520ae714af8aa9af12cfd48503eedecd7398d8992ee94d1b4dc37
+  inside: EZM-Racing-Setup-1.0.14.exe
+  note: electron-builder's helper for asking for administrator rights (P10).
+files_note: >-
+  None of the programs is code-signed (`lab/evidence/ezm-racing-1.0.14/signature.txt`). Every program file in the release,
+  with its SHA-256, is in `lab/evidence/ezm-racing-1.0.14/bundled.txt`.
+key:
+  K1: No malware found. The files haven't been looked up on VirusTotal yet (P1).
+  K2: >-
+    Partly. It installs an update only after your click, but checks it only against a hash from the same place as the file.
+  K3: No. It saves files only as downloads you start, and leaves other files alone.
+  K4: >-
+    Yes, on request. Each update check sends a random install ID; your Discord identity, email and profile go to the site
+    only if you sign in.
+  K5: No. A separate program that doesn't touch the game.
+  K6: >-
+    Yes, on request. Its paint tools save the textures inside any unprotected paint you open as Photoshop files. It decrypts
+    and uploads none.
+  K7: No. The app's code ships readable, but no source is public.
+  K8: Yes. What its docs say on these questions matches what the app and the site's code do.
+  K9: No. Not code-signed, and no public build to trace it to.
+  K10: Yes. It shows a website, so it needs the internet, and it checks for updates at each start.
+areas:
+  Your PC and files: >-
+    Installs for your user only, with no administrator rights; updates only after a click, checked against a hash from the
+    same place; not code-signed.
+  Your data: >-
+    Loads its website and checks for updates with a random install ID at each start; profile, posts and Discord sign-in,
+    inside the app's window, only if you choose them.
+  Your game: A separate program that doesn't touch the game.
+  Creators' content: Opens the mods you pick and can save a paint's textures as Photoshop files; decrypts and uploads none.
+  Transparency: >-
+    Its code ships readable, with no licence; the repository holds only a README, so there is no source, history or public
+    build.
+  Money: Free; the site links to sponsors' shops.
+sections:
+- title: Your PC and files
+  blocks: []
+- title: Your data
+  blocks:
+  - mark: note
+    text: >-
+      Also found: a page shown in the app's window can use your camera, microphone, location, clipboard and notifications
+      without the question a browser would ask, because the app sets no permission handler and Electron then allows them.
+      In the run, both the stand-in for its site and the one for Discord's page were given all five. Nothing in the site's
+      code asked for them on 31 Dec 2026. `lab/results/ezm-racing-1.0.14/stand-in-site-wine11/no-click.txt`, `lab/evidence/ezm-racing-1.0.14/absent.txt`,
+      `lab/evidence/ezm-racing-1.0.14/site-permissions.txt`.
+- title: Your game
+  blocks: []
+- title: Creators' content
+  blocks: []
+- title: Transparency
+  blocks:
+  - mark: note
+    text: >-
+      Also found: what the app does can change without an update. Everything in its window but the update panel is the website,
+      loaded fresh at each start, so its tools, sign-in and pages are whatever the site serves that day. `lab/evidence/ezm-racing-1.0.14/main.txt`,
+      `lab/evidence/ezm-racing-1.0.14/site-files.txt`.
+- title: Money
+  blocks: []
+- title: What it says vs what it does
+  blocks:
+  - table:
+    - Claim
+    - Verdict
+    - Evidence
+    rows:
+    - Claim: '"All tools process files locally on your PC. Nothing is uploaded." (its mxb-mods.com page, on EZM Studio)'
+      Verdict: Matches
+      Evidence: >-
+        EZM Studio's three scripts have no call that reaches a server (`lab/evidence/ezm-racing-1.0.14/site-studio.txt`).
+    - Claim: '"PNT to PSD: Convert PNT paint files into Photoshop textures." (its mxb-mods.com page)'
+      Verdict: Matches
+      Evidence: It saves each texture in a paint as a `.psd` file (`lab/evidence/ezm-racing-1.0.14/site-studio.txt`).
+      answers:
+      - C2
+    - Claim: >-
+        "Discord sign-in and the site's Supabase features continue to use the existing website." (the README in its app)
+      Verdict: Matches
+      Evidence: >-
+        The window loads the site, and its code lets Discord's and Supabase's pages open there (`lab/evidence/ezm-racing-1.0.14/main.txt`,
+        `lab/results/ezm-racing-1.0.14/stand-in-site-wine11/no-click.txt`).
+      answers:
+      - D11
+    - Claim: >-
+        "Clicking **Update app** downloads the update in the background, then automatically restarts and installs it" (the
+        README in its app)
+      Verdict: Matches
+      Evidence: >-
+        In the run, nothing was downloaded until the button was clicked; then the update was downloaded and started (`lab/results/ezm-racing-1.0.14/stand-in-site-wine11/no-click.txt`,
+        `lab/results/ezm-racing-1.0.14/stand-in-site-wine11/right-hash.txt`).
+    - Claim: '"The installer is not code-signed, so Windows may show a SmartScreen warning." (the README in its app)'
+      Verdict: Matches
+      Evidence: Empty Security Directory (`lab/evidence/ezm-racing-1.0.14/signature.txt`).
+      answers:
+      - P5
+    - Claim: '"The app checks for updates on startup and every six hours" (the README in its app)'
+      Verdict: Matches
+      Evidence: >-
+        A check 1.5 s after the start, then every 6 hours when there is no newer version (`lab/evidence/ezm-racing-1.0.14/main.txt`).
+- title: Limits of this analysis
+  blocks:
+  - limits:
+    - text: >-
+        The website isn't part of the release and isn't pinned: what is said about it holds for the pages and scripts fetched
+        on 31 Dec 2026, and can change at any time without a new version of the app.
+      questions:
+      - P4
+      - P7
+      - P9
+      - P11
+      - D1
+      - D2
+      - D3
+      - D6
+      - D7
+      - D9
+      - D11
+      - C1
+      - C2
+      - C3
+      - C5
+      - C6
+      - M2
+      - M3
+    - text: >-
+        Nobody signed in, so what a signed-in rider sees comes from the site's scripts. What its servers keep, and who can
+        read it there, can't be seen from outside.
+      questions:
+      - D2
+      - D3
+      - D7
+      - D9
+    - text: >-
+        It ran under Wine 11.23 in a sandbox with no network, not on Windows on a real GPU, and never with its real website:
+        the sign-in window and the updater were seen with a stand-in site. For the installer to run, Wine's stand-in `powershell.exe`
+        was taken out first.
+      questions:
+      - P2
+      - P3
+      - P6
+      - P8
+      - D5
+      - D11
+    - text: The files weren't looked up on VirusTotal, which couldn't be reached from this session.
+      questions:
+      - P1
+    - text: >-
+        Nothing in the app's own files names a game; that it is made for MX Bikes comes from EZM Studio's page and code
+        on the website.
+      questions: []
+    - text: >-
+        Its build files (the full `package.json` and any lockfile) aren't public, so how Electron and the rest of the build
+        were pinned can't be seen.
+      questions:
+      - T6
+answers:
+  P1:
+    verdict: Not checked
+    text: >-
+      VirusTotal could not be reached from this session on 31 Dec 2026 (its lookups answered with an error), so no file
+      was looked up. The "VirusTotal lookup" workflow does it when the card goes on a pull request.
+    evidence: '`lab/evidence/ezm-racing-1.0.14/files.txt`.'
+  P2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It checks for a new version 1.5 s after it starts and then every six hours, but downloads nothing by itself (`autoDownload
+      = false`): in the run, with a newer version offered and nothing clicked, no download was asked for. After you click
+      "Download update" (or "Update app" on the home page) it downloads the installer, closes and runs it.
+    evidence: >-
+      `lab/evidence/ezm-racing-1.0.14/main.txt`, `lab/evidence/ezm-racing-1.0.14/preload.txt`, `lab/results/ezm-racing-1.0.14/stand-in-site-wine11/no-click.txt`.
+  P3:
+    verdict: Partly
+    mark: concern
+    text: >-
+      The download must match the SHA-512 in `latest.yml`, which comes from the same place as the installer (`ezmracing.vercel.app/api/desktop-updates/`).
+      In the run, a file that didn't match was refused, and an unsigned test program that matched was started. The updater
+      checks a code signature only when a publisher name is set, and `app-update.yml` sets none.
+    evidence: >-
+      `lab/evidence/ezm-racing-1.0.14/update.txt`, `lab/results/ezm-racing-1.0.14/stand-in-site-wine11/wrong-hash.txt`,
+      `lab/results/ezm-racing-1.0.14/stand-in-site-wine11/right-hash.txt`.
+  P4:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The app's own code opens no files. What it shows is a web page in Chromium's sandbox, which can read only a file or
+      folder you pick (EZM Studio asks for the mods folder as read-only) and saves a file only as a download, after you
+      click a button. Nothing in the app or the site's code deletes or rewrites a file on your PC.
+    evidence: >-
+      `lab/evidence/ezm-racing-1.0.14/main.txt`, `lab/evidence/ezm-racing-1.0.14/absent.txt`, `lab/evidence/ezm-racing-1.0.14/site-studio.txt`.
+  P5:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      Neither the installer, the uninstaller, `EZM Racing.exe` nor `elevate.exe` is code-signed, and they can't be traced
+      to public source.
+    evidence: 'Empty Security Directory for each: `lab/evidence/ezm-racing-1.0.14/signature.txt`.'
+  P6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The installer adds only its own uninstall entry and its own key, both for your user only. The app's code has no registry
+      or Windows-setting call, and its two starts added no key of their own.
+    evidence: '`lab/evidence/ezm-racing-1.0.14/absent.txt`, `lab/results/ezm-racing-1.0.14/start-wine11/registry.txt`.'
+  P7:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It writes nothing into the game's folders. A paint you build is a download, which you move to the paints folder yourself.
+    evidence: >-
+      `lab/evidence/ezm-racing-1.0.14/absent.txt`, `lab/evidence/ezm-racing-1.0.14/site-studio.txt`, `lab/results/ezm-racing-1.0.14/start-wine11/files.txt`.
+  P8:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      Uninstalling removes the program, its shortcuts and its registry keys. Two folders of its own stay: `AppData\Local\ezm-racing-desktop-updater`,
+      with a copy of the installer (121 MB), and `AppData\Roaming\ezm-racing-desktop`, with its window's cache and storage,
+      where the sign-in is kept if you signed in and didn't sign out.
+    evidence: >-
+      `lab/results/ezm-racing-1.0.14/start-wine11/files.txt`, `lab/results/ezm-racing-1.0.14/start-wine11/registry.txt`,
+      `lab/evidence/ezm-racing-1.0.14/site-sign-in.txt`.
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. The app's own code is two short, readable files that open the website and run the updater, as its
+      README says. The site's own scripts are readable too, and do what its pages show.
+    evidence: >-
+      `lab/evidence/ezm-racing-1.0.14/main.txt`, `lab/evidence/ezm-racing-1.0.14/preload.txt`, `lab/evidence/ezm-racing-1.0.14/docs.txt`,
+      `lab/evidence/ezm-racing-1.0.14/site-network.txt`.
+  P10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The installer, the uninstaller and the app request `asInvoker`; it installs for your user only, in `AppData\Local\Programs`.
+      electron-builder's `elevate.exe` ships with it, but the app's own code never starts it. No service or driver is installed.
+    evidence: >-
+      `lab/evidence/ezm-racing-1.0.14/privileges.txt`, `lab/results/ezm-racing-1.0.14/start-wine11/files.txt`, `lab/results/ezm-racing-1.0.14/start-wine11/registry.txt`,
+      `lab/evidence/ezm-racing-1.0.14/absent.txt`.
+  P11:
+    verdict: Doesn't apply
+    text: >-
+      It downloads no mods, programs or models for you, other than its own updates (P3). The site's "Our Mods" page links
+      to MXB Mods and MXB Shop, which open in your browser.
+    evidence: '`lab/evidence/ezm-racing-1.0.14/main.txt`, `lab/evidence/ezm-racing-1.0.14/site-network.txt`.'
+  D1:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      At each start it loads `ezmracing.vercel.app` and asks the same address for updates (again every six hours). The site's
+      pages load posts, events and pictures from its database at Supabase; videos come from `youtube-nocookie.com` and pictures
+      from any address a post or profile names. In the run, the Chromium it is built on also looked up `redirector.gvt1.com`
+      (Google, for a spelling dictionary) and `wpad` (the network's proxy setup).
+    evidence: >-
+      `lab/evidence/ezm-racing-1.0.14/main.txt`, `lab/evidence/ezm-racing-1.0.14/update.txt`, `lab/evidence/ezm-racing-1.0.14/site-network.txt`,
+      `lab/results/ezm-racing-1.0.14/start-wine11/dns.txt`, `lab/results/ezm-racing-1.0.14/stand-in-site-wine11/no-click.txt`.
+  D2:
+    verdict: Yes, on request
+    mark: concern
+    text: >-
+      By default nothing about you is sent beyond a plain page request, whose browser line names the app, its version and
+      Windows. When you sign in with Discord, the site asks Discord for your identity and email address (`identify email`).
+      What you then add to a profile (name, race number, location, website, bio, social links), your posts, pictures, comments,
+      likes, follows and championship applications go to its database at Supabase.
+    evidence: >-
+      `lab/results/ezm-racing-1.0.14/stand-in-site-wine11/no-click.txt`, `lab/evidence/ezm-racing-1.0.14/site-sign-in.txt`,
+      `lab/evidence/ezm-racing-1.0.14/site-profile.txt`, `lab/evidence/ezm-racing-1.0.14/site-network.txt`.
+  D3:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      Each update check sends an install ID, a random one the updater makes itself and keeps in `AppData\Roaming\ezm-racing-desktop\.updaterId`.
+      Once you sign in with Discord, your account ID goes with what you do on the site.
+    evidence: >-
+      `lab/evidence/ezm-racing-1.0.14/update.txt`, `lab/results/ezm-racing-1.0.14/stand-in-site-wine11/no-click.txt`, `lab/results/ezm-racing-1.0.14/start-wine11/updater-id.txt`,
+      `lab/evidence/ezm-racing-1.0.14/site-network.txt`.
+  D4:
+    verdict: 'No'
+    mark: good
+    text: It has no access to the game or its servers, so it holds no data about the riders in your session.
+    evidence: '`lab/evidence/ezm-racing-1.0.14/main.txt`, `lab/evidence/ezm-racing-1.0.14/site-network.txt`.'
+  D5:
+    verdict: 'No'
+    mark: good
+    text: Its code has no server, and in the run it opened no port that listens for connections.
+    evidence: >-
+      `lab/evidence/ezm-racing-1.0.14/absent.txt`, `lab/evidence/ezm-racing-1.0.14/network.txt`, `lab/results/ezm-racing-1.0.14/start-wine11/network.txt`.
+  D6:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      EZM Studio's "Mods folder" lists the models, paints and textures in the folder you pick, also inside `.pkz` files,
+      and shows the one you click. It is opened read-only, and nothing from it is sent.
+    evidence: '`lab/evidence/ezm-racing-1.0.14/site-studio.txt`, `lab/evidence/ezm-racing-1.0.14/page-shot-1.png`.'
+  D7:
+    verdict: Yes, on request
+    mark: concern
+    text: >-
+      Only after you sign in: your profile (name, picture, race number, bio, location, website, follower counts) and your
+      posts are shown on the site, and the home page shows the newest posts to anyone. With the "private" setting on, your
+      profile page hides its posts from riders who don't follow you.
+    evidence: '`lab/evidence/ezm-racing-1.0.14/site-profile.txt`, `lab/evidence/ezm-racing-1.0.14/site-network.txt`.'
+  D8:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      Loading the website and checking for updates can't be switched off, and the update check carries the install ID (D3).
+    evidence: '`lab/evidence/ezm-racing-1.0.14/main.txt`, `lab/evidence/ezm-racing-1.0.14/update.txt`.'
+  D9:
+    verdict: Yes, on request
+    mark: concern
+    text: >-
+      The site's account is made when you choose "Login with Discord". Posting, following, liking and applying for championships
+      need it; EZM Studio's tools and reading the site don't.
+    evidence: >-
+      `lab/evidence/ezm-racing-1.0.14/site-sign-in.txt`, `lab/evidence/ezm-racing-1.0.14/site-network.txt`, `lab/evidence/ezm-racing-1.0.14/site-studio.txt`.
+  D10:
+    verdict: 'No'
+    mark: good
+    text: It has no game data, and shares nothing with other programs.
+    evidence: '`lab/evidence/ezm-racing-1.0.14/absent.txt`, `lab/evidence/ezm-racing-1.0.14/network.txt`.'
+  D11:
+    verdict: Partly
+    mark: concern
+    text: >-
+      "Login with Discord" opens Discord's sign-in page (`discord.com`, by way of the site's Supabase address) in the app's
+      own window, which has no address bar, not in your browser: the app's code names both as pages its window may open,
+      and in the run a stand-in for Discord's page opened there. Nothing in the app reads or changes that page. The login
+      token is kept in the window's storage, in `AppData\Roaming\ezm-racing-desktop`. Links that open a new window go to
+      your browser.
+    evidence: >-
+      `lab/evidence/ezm-racing-1.0.14/main.txt`, `lab/evidence/ezm-racing-1.0.14/site-sign-in.txt`, `lab/results/ezm-racing-1.0.14/stand-in-site-wine11/no-click.txt`,
+      `lab/results/ezm-racing-1.0.14/stand-in-site-wine11/shot-sign-in.png`.
+  G1:
+    verdict: 'No'
+    mark: good
+    text: It doesn't open or write into the game's process.
+    evidence: '`lab/evidence/ezm-racing-1.0.14/absent.txt`, `lab/evidence/ezm-racing-1.0.14/main.txt`.'
+  G2:
+    verdict: 'No'
+    mark: good
+    text: It doesn't touch the game's code or memory.
+    evidence: '`lab/evidence/ezm-racing-1.0.14/absent.txt`, `lab/evidence/ezm-racing-1.0.14/main.txt`.'
+  G3:
+    verdict: 'No'
+    mark: good
+    text: It changes nothing in the game.
+    evidence: '`lab/evidence/ezm-racing-1.0.14/absent.txt`, `lab/evidence/ezm-racing-1.0.14/main.txt`.'
+  G4:
+    verdict: 'No'
+    mark: good
+    text: It reads no game memory.
+    evidence: '`lab/evidence/ezm-racing-1.0.14/absent.txt`, `lab/evidence/ezm-racing-1.0.14/main.txt`.'
+  G5:
+    verdict: 'No'
+    mark: good
+    text: It takes no input outside its own window and presses nothing.
+    evidence: '`lab/evidence/ezm-racing-1.0.14/absent.txt`.'
+  G6:
+    verdict: 'No'
+    mark: good
+    text: It changes no plugin or tool.
+    evidence: '`lab/evidence/ezm-racing-1.0.14/absent.txt`, `lab/results/ezm-racing-1.0.14/start-wine11/files.txt`.'
+  G7:
+    verdict: 'No'
+    mark: good
+    text: It sets no global shortcut and reads no keyboard through Windows.
+    evidence: '`lab/evidence/ezm-racing-1.0.14/absent.txt`.'
+  G8:
+    verdict: 'No'
+    mark: good
+    text: It doesn't run in the game, so it sets no crash handler there.
+    evidence: '`lab/evidence/ezm-racing-1.0.14/file.txt`, `lab/evidence/ezm-racing-1.0.14/absent.txt`.'
+  G9:
+    verdict: 'No'
+    mark: good
+    text: Nothing is added to Windows start-up.
+    evidence: >-
+      `lab/evidence/ezm-racing-1.0.14/absent.txt`, `lab/results/ezm-racing-1.0.14/start-wine11/registry.txt`, `lab/results/ezm-racing-1.0.14/start-wine11/files.txt`.
+  G10:
+    verdict: 'Yes'
+    mark: note
+    text: It is a separate program that you open yourself. It closes when you close its window.
+    evidence: '`lab/evidence/ezm-racing-1.0.14/main.txt`, `lab/evidence/ezm-racing-1.0.14/file.txt`.'
+  G11:
+    verdict: 'No'
+    mark: good
+    text: It ships no plugin and loads nothing into the game.
+    evidence: '`lab/evidence/ezm-racing-1.0.14/bundled.txt`.'
+  G12:
+    verdict: 'No'
+    mark: good
+    text: No check or protection of the game is got around.
+    evidence: '`lab/evidence/ezm-racing-1.0.14/absent.txt`, `lab/evidence/ezm-racing-1.0.14/main.txt`.'
+  C1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It has no code that decrypts anything. EZM Studio reads `.pnt`, `.edf` and `.pkz` files that aren't protected; a file
+      it can't unpack gives an error or isn't shown.
+    evidence: '`lab/evidence/ezm-racing-1.0.14/absent.txt`, `lab/evidence/ezm-racing-1.0.14/site-studio.txt`.'
+  C2:
+    verdict: Yes, on request
+    mark: concern
+    text: >-
+      EZM Studio's "PNT to PSD" and "Mods folder" save the textures inside a paint as Photoshop files, from their buttons.
+      This works for any unprotected paint you open; nothing checks who made it.
+    evidence: '`lab/evidence/ezm-racing-1.0.14/site-studio.txt`, `lab/evidence/ezm-racing-1.0.14/page-shot-2.png`.'
+  C3:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It removes no protection (C1), and nothing you open in EZM Studio is uploaded: its code has no call that reaches a
+      server.
+    evidence: '`lab/evidence/ezm-racing-1.0.14/site-studio.txt`, `lab/evidence/ezm-racing-1.0.14/site-network.txt`.'
+  C4:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      Electron's and Chromium's licences ship beside the program, and 15 of the 16 JavaScript packages in `app.asar` keep
+      their licence file; the other, lazy-val, names MIT in its `package.json`. Its one picture is its own icon.
+    evidence: '`lab/evidence/ezm-racing-1.0.14/thirdparty.txt`, `lab/evidence/ezm-racing-1.0.14/assets.txt`.'
+  C5:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      EZM Studio opens the paints, models, textures and `.pkz` files in the folder you pick, whoever made them, to show
+      them.
+    evidence: '`lab/evidence/ezm-racing-1.0.14/site-studio.txt`, `lab/evidence/ezm-racing-1.0.14/page-shot-1.png`.'
+  C6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The only upload is of pictures (JPG, PNG, WebP or GIF, up to 25 MB) for a post of your own. It has no upload for mods,
+      paints or other files, and "Our Mods" links to the mods sites.
+    evidence: '`lab/evidence/ezm-racing-1.0.14/site-profile.txt`, `lab/evidence/ezm-racing-1.0.14/site-network.txt`.'
+  T1:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      The source isn't public: the repository holds only a README. The app's own code ships readable in `app.asar`, but
+      its build files aren't published. Prebuilt program files: `EZM Racing.exe` (Electron 45.8.2's program, renamed) with
+      `d3dcompiler_47.dll`, `dxcompiler.dll`, `electron_wer.dll`, `ffmpeg.dll`, `vk_swiftshader.dll` and `vulkan-1.dll`
+      (Electron 45.8.2's libraries); `resources\elevate.exe` (electron-builder's helper); the installer and uninstaller
+      (NSIS 3) with the NSIS plugins `SpiderBanner.dll`, `StdUtils.dll`, `System.dll`, `WinShell.dll`, `nsExec.dll` and
+      `nsis7z.dll`. No native modules (`.node`) are in `app.asar`.
+    evidence: >-
+      [The repository at the tag](https://github.com/EnvyOfficial/ezmracingapp/tree/0391f7d4ef77b66cde38298cd3c8095268b524e4)
+      (only README.md); `lab/evidence/ezm-racing-1.0.14/repo.txt`, `lab/evidence/ezm-racing-1.0.14/bundled.txt`, `lab/evidence/ezm-racing-1.0.14/file.txt`,
+      `lab/evidence/ezm-racing-1.0.14/versions.txt`.
+  T2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Nothing its docs say on these questions differs from what the app and the site's code do ("What it says vs what it
+      does").
+    evidence: '`lab/evidence/ezm-racing-1.0.14/docs.txt`, `lab/evidence/ezm-racing-1.0.14/mxb-mods.txt`.'
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      The app's README says a build on every push publishes the release, but from a repository that isn't public. The tag
+      it is published under holds only a README.
+    evidence: >-
+      [The repository at the tag](https://github.com/EnvyOfficial/ezmracingapp/tree/0391f7d4ef77b66cde38298cd3c8095268b524e4);
+      `lab/evidence/ezm-racing-1.0.14/docs.txt`, `lab/evidence/ezm-racing-1.0.14/repo.txt`.
+  T4:
+    verdict: 'No'
+    mark: concern
+    text: There is no public source to rebuild from.
+    evidence: >-
+      [The repository at the tag](https://github.com/EnvyOfficial/ezmracingapp/tree/0391f7d4ef77b66cde38298cd3c8095268b524e4);
+      `lab/evidence/ezm-racing-1.0.14/repo.txt`.
+  T5:
+    verdict: 'No'
+    mark: note
+    text: No development history is public; the repository's three commits change only its README.
+    evidence: '`lab/evidence/ezm-racing-1.0.14/repo.txt`.'
+  T6:
+    verdict: Not checked
+    text: >-
+      The `package.json` it ships names its one dependency at an exact version (electron-updater 6.8.11), but no lockfile
+      ships and its build tools are left out, so how the rest is pinned can't be seen (Limits).
+    evidence: '`lab/evidence/ezm-racing-1.0.14/versions.txt`.'
+  T7:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      Neither the release, the repository nor the app's `package.json` has a licence; the repository's README says "All
+      Rights Reserved".
+    evidence: >-
+      `lab/evidence/ezm-racing-1.0.14/versions.txt`, `lab/evidence/ezm-racing-1.0.14/thirdparty.txt`, `lab/evidence/ezm-racing-1.0.14/repo.txt`.
+  M1:
+    verdict: 'No'
+    mark: good
+    text: Free to download and use.
+    evidence: '`lab/evidence/ezm-racing-1.0.14/mxb-mods.txt`, `lab/evidence/ezm-racing-1.0.14/site-money.txt`.'
+  M2:
+    verdict: 'No'
+    mark: note
+    text: >-
+      It sells nothing itself. The site's "Sponsors" page can link to its sponsors' shops, and "Our Mods" to MXB Shop; both
+      open in your browser.
+    evidence: '`lab/evidence/ezm-racing-1.0.14/site-money.txt`, `lab/evidence/ezm-racing-1.0.14/main.txt`.'
+  M3:
+    verdict: 'No'
+    mark: good
+    text: It asks for no donations.
+    evidence: '`lab/evidence/ezm-racing-1.0.14/money.txt`, `lab/evidence/ezm-racing-1.0.14/site-money.txt`.'
+corrections: []
+history:
+- date: 31 Dec 2026
+  change: First card, for 1.0.14.
