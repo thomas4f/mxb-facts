@@ -41,7 +41,7 @@ for s,e in REG.items():
     if e['cards']:
         _new=load_yaml(D+e['cards'][-1]); _home=_new['header'].get('Homepage','')
         assert e['name']==_new['tool'], 'registry/tools.json: '+s+' is named "'+e['name']+'", its newest card says "'+_new['tool']+'"'
-        assert (e['homepage'] or '').rstrip('/') in _home and bool(e['homepage'])==('http' in _home), 'registry/tools.json: '+s+' homepage differs from its newest card'
+        assert (e['homepage'] or '').rstrip('/') in _home and bool(e['homepage'])==('http' in _home), 'registry/tools.json: '+s+' has the homepage '+str(e['homepage'])+', its newest card says "'+_home+'"'
     if e['github']: assert all('github.com/'+e['github']+')' in yaml.safe_load(open(D+c))['header']['GitHub'] for c in e['cards']), 'registry/tools.json: '+s+' GitHub differs from its card'
     # A pinned demo (lab/real-game/README.md, "Which demo"): one games.json lists, with what the tool shows that needs it.
     for g,pin in e.get('game_version',{}).items():
