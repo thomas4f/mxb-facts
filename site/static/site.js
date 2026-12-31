@@ -216,8 +216,8 @@
   // Tools by feature: a feature shows when its own words or one of its tools hold the search, with every tool the filters leave,
   // so searching a tool's name shows its alternatives beside it (its own tile outlined). The search and the filters live in the
   // address, as the tools list's do.
-  var feats = $('#features'), F = { q: '', game: '', source: '', price: '' };
-  function fits(el) { return (!F.game || el.dataset.game.split('|').indexOf(F.game) >= 0) && (!F.source || el.dataset.source === F.source) && (!F.price || el.dataset.price === F.price); }
+  var feats = $('#features'), F = { q: '', tool: '', game: '', source: '', price: '' };
+  function fits(el) { return (!F.tool || el.dataset.tool === F.tool) && (!F.game || el.dataset.game.split('|').indexOf(F.game) >= 0) && (!F.source || el.dataset.source === F.source) && (!F.price || el.dataset.price === F.price); }
   function showFeatures() {
     var q = F.q.trim().toLowerCase(), n = 0, all = $$('.feat', feats);
     all.forEach(function (f) {
@@ -239,14 +239,20 @@
       r.classList.toggle('hit', !!q && r.dataset.name.indexOf(q) >= 0);
       r.hidden = !fits(r) || !$$('td.c:not([hidden]):not(.off) .yes', r).length;
     });
-    var opened = !F.q && !F.game && !F.source && !F.price;
+    var opened = !F.q && !F.tool && !F.game && !F.source && !F.price;
     // A group with nothing left hides, its count says how many are left, and a search or a filter opens the ones that stay.
     $$('.fw', feats).forEach(function (g) {
       var of = $$('.feat', g).length, left = $$('.feat:not([hidden])', g).length;
       g.hidden = !left; if (!opened) $('details', g).open = true;
-      $('.sumr .muted', g).textContent = (left < of ? left + ' of ' : '') + of + ' features';
+      $('.sumr .muted', g).textContent = F.tool ? left + (left === 1 ? ' feature' : ' features') : (left < of ? left + ' of ' : '') + of + ' features';
     });
-    $('#fcount').textContent = opened ? all.length + ' features' : n + ' of ' + all.length + ' features';
+    // One tool alone: what it offers, group by group, and the way to its facts. Its game, source and price are its own, so
+    // those filters hide, and so does the key, as no icon shows.
+    var one = $('#fone'), tool = F.tool && $('#ftool').selectedOptions[0].textContent;
+    feats.classList.toggle('one', !!F.tool); one.hidden = !F.tool;
+    if (F.tool) { one.firstChild.textContent = 'The facts about ' + tool; one.firstChild.href = root + F.tool + '/'; }
+    $$('#fgame, #fsource, #fprice, #ffree, .fkey, .gnote').forEach(function (e) { e.hidden = !!F.tool; });
+    $('#fcount').textContent = F.tool ? tool + ': ' + n + (n === 1 ? ' feature' : ' features') : opened ? all.length + ' features' : n + ' of ' + all.length + ' features';
     $('#fclear').disabled = opened; $('#fnone').hidden = n > 0;
   }
   function keepFeatures() {
@@ -254,13 +260,15 @@
     Object.keys(F).forEach(function (k) { if (F[k]) P.set(k, F[k]); });
     var q = P.toString(); history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash);
   }
+  function rest() { if (F.tool) ['game', 'source', 'price'].forEach(function (k) { F[k] = ''; $('#f' + k).value = ''; }); }
   if (feats) {
     var FP = new URLSearchParams(location.search);
     Object.keys(F).forEach(function (k) {
       var el = $('#f' + k), v = FP.get(k);
       if (v) { el.value = v; if (el.value === v) F[k] = v; else el.value = ''; }
-      el.addEventListener('input', function () { F[k] = el.value; keepFeatures(); showFeatures(); });
+      el.addEventListener('input', function () { F[k] = el.value; rest(); keepFeatures(); showFeatures(); });
     });
+    rest();
     $('#fclear').addEventListener('click', function () {
       Object.keys(F).forEach(function (k) { F[k] = ''; $('#f' + k).value = ''; });
       keepFeatures(); showFeatures(); $('#fq').focus();
