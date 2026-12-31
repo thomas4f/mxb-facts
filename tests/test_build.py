@@ -860,5 +860,27 @@ check('a skipped or repeated rules version is refused', _rver(_md(('v10.1', 'a')
 check('a rules version newer than the rubric is refused', _rver(_md(('v11.1', 'a'),), 'v10') is None)
 check('the rules version is compared by number, not as text', rules.rv('v10.12') > rules.rv('v10.7') and rules.rv('v11.0') > rules.rv('v10.12'))
 
+# Tools by feature (registry/features.yaml).
+_ft = {'read': {'all': '2026-12-31', 'a': '2026-01-01'}, 'versions_of': {'b-alt': 'b'}, 'groups': [{'name': 'G', 'features': [{'name': 'Lap times, delta', 'what': 'w', 'tools': ['a', {'b': ['MX Bikes']}]}]}]}
+
+
+def _refused(tools, name='Other', carded=('a', 'b', 'b-alt', 'c')):
+    raw = {'read': _ft['read'], 'versions_of': _ft['versions_of'], 'groups': [{'name': 'G', 'features': _ft['groups'][0]['features'] + [{'name': name, 'what': 'w', 'tools': tools}]}]}
+    try:
+        cards.load_features(raw, set(carded))
+    except AssertionError:
+        return True
+    return False
+
+
+_g, _same, _read = cards.load_features(_ft, {'a', 'b', 'b-alt'})
+check('a feature gets its address from its name, and its tools their games', _g[0]['features'][0]['id'] == 'lap-times-delta'
+      and _g[0]['features'][0]['tools'] == [{'id': 'a', 'games': None}, {'id': 'b', 'games': ['MX Bikes']}], _g)
+check('a tool with a card in no feature is refused; another build of a listed one is not', _refused(['a'], name='Third') and not _refused(['c'], name='Third'))
+check('a feature with an unknown tool, none, one twice, or another build of a listed one is refused',
+      _refused(['x']) and _refused([]) and _refused(['a', 'a']) and _refused(['b-alt']) and not _refused(['a'], carded=('a', 'b', 'b-alt')))
+check('a tool has the day its page was read: its own, or the one for all', _read == {'a': '2026-01-01', 'b': '2026-12-31'}, _read)
+check('two features with one address are refused', _refused(['c'], name='Lap times delta'))
+
 print(f'{len(FAILED)} failed' if FAILED else 'all passed')
 sys.exit(1 if FAILED else 0)

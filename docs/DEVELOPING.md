@@ -69,7 +69,7 @@ flowchart LR
 | `site/rules.py` | Loads and checks `rules/scoring.yaml` and the schema, writes the generated tables, and works out verdicts, marks, costs, scores, tags and the Money label; `STATES` says how each mark, state and result is shown (label, icon, meaning) | |
 | `site/cards.py` | Checks one card (schema, every question it was asked answered, marks, evidence links, held-back rows) and works out what the rules set on it (its answers as lines, their costs, its key answers); loads the registry and `vt/results.json`. It makes no HTML | |
 | `site/feed.py` | The data feed (`api/v1/`): every card with its marks, states, costs and notes worked out, and the site's own text (`site/content.yaml`). Anything another site or app needs comes from here | `docs/FEED.md`, `rules/feed.schema.json` |
-| `site/render.py` + `site/templates/` | Every page, made from the feed alone with Jinja templates (autoescaped; Markdown only inside text fields): tools list, `<tool>/` (newest card), `<tool>/<version>/` (an earlier card), Compare, How it works, For authors. Shared pieces (an answer's row, a fold, a bar) are macros in `macros.html`, so a mark is drawn one way everywhere. It decides no mark or score, and refuses a page that leaves out an answer's mark, a claim's mark, an area, a limit, a file or a history row | |
+| `site/render.py` + `site/templates/` | Every page, made from the feed alone with Jinja templates (autoescaped; Markdown only inside text fields): tools list, Tools by feature, `<tool>/` (newest card), `<tool>/<version>/` (an earlier card), Compare, How it works, For authors. Shared pieces (an answer's row, a fold, a bar) are macros in `macros.html`, so a mark is drawn one way everywhere. It decides no mark or score, and refuses a page that leaves out an answer's mark, a claim's mark, an area, a limit, a file or a history row | |
 | `site/static/` | `site.css`, `site.js` (filters, sorts, folds and remembers; never draws a mark) and the self-hosted fonts (OFL), copied to `_site/assets/` | |
 | `site/brand.py` + `site/brand.json` | The MXB Facts identity for everything drawn outside the pages: the pit board's colours (read from `site.css`), and the wordmark and score figures as shapes (`brand.json`, made by `tools/wordmark.py` from the site's fonts), so a badge looks the same on any page | |
 | `site/badges.py` | The score badges (SVG and shields.io JSON), with the wordmark | |
@@ -84,6 +84,7 @@ flowchart LR
 | `registry/` | Every tool and its cards; daily snapshot (and one after a merge that adds a tool or card) of its mxb-mods.com / gpb-mods.com page and its newest release wherever it publishes (`inventory.yml`). Page text is a claim, used only for the says-vs-does questions | `registry/README.md` |
 | `authors/mxb-facts-check/SKILL.md` | The check authors drop into their own repository (prompt steps 1 to 5 at a pinned rules release) | |
 | `tools/rules_release.py` | The rules release for the current rules version (rules/template.md, "Changes to these rules"): notes, a zip of what the authors' check reads, and SHA256SUMS | |
+| `registry/features.yaml` | What each tool offers, by feature, from its own page: the "Tools by feature" page and the feed's `features`. No mark or score comes from it | its header comment |
 | `docs/QUEUE.md` | Requested tools in request order, then the maintainer's picks, then "To revisit" | |
 | `tools/check_links.py`, `check_corrections.py`, `issue_label.py`, `recheck_issues.py` | Pinned links exist; open correction issues are on their card; issues get a tool label; a newer release gets a re-check issue | |
 | `tools/agent_run.py`, `check_plan.py` | Run one prompt with the Agent SDK (spending limit); check the plan for a Windows run before anything runs | |
@@ -107,7 +108,7 @@ flowchart LR
 1. Take the next tool from `docs/QUEUE.md` (requests first, in order).
 2. Run [`prompts/analyse-tool.md`](../prompts/analyse-tool.md) with the tool's name, version and release link. It covers the licence check, hashes, method, the real-game and test-host runs, card writing and the held-back rule.
 3. Run every `.dlo` in the real game (`lab/real-game/run.sh`, with a bare-demo baseline), then what the real game can't do on cue in the test host, and commit the evidence both gather under `lab/results/`, raw logs included (in "Analyse a tool", the Windows runner's evidence goes there instead). Run the commands the card's lines name from `lab/evidence/<card>/run.sh` and commit their output beside it.
-4. Write `cards/<slug>-<version>.yaml`, add it to `CARDS` in `site/build.py` (alphabetical) and to `registry/tools.json`; run `python3 -I tools/mxbmods_fetch.py` if the tool has a mods-site page.
+4. Write `cards/<slug>-<version>.yaml`, add it to `CARDS` in `site/build.py` (alphabetical) and to `registry/tools.json`, and list the tool under its features in `registry/features.yaml`; run `python3 -I tools/mxbmods_fetch.py` if the tool has a mods-site page.
 5. Run the checks below until they pass, open a PR; the VirusTotal workflow then runs on it by itself. Pull its commit, and fill P1 from its comment, linking each file's VirusTotal entry.
 
 A newer release gets a new card file; the old one stays and is linked under "Earlier reports". The newest card is the tool's page (in the tools list, Compare and `<site>/<tool>/`); each earlier one keeps a page at `<site>/<tool>/<version>/`, with a line pointing to the newest, its badges and its own link-preview image.
@@ -150,3 +151,4 @@ Add it to the card's `corrections` list (status `open`, its `kind` from the form
 | Which game demos there are (newest first), and how the run reaches a track | `lab/real-game/games.json`; a tool that needs an older one: `game_version` in `registry/tools.json` |
 | Which tools come next | `docs/QUEUE.md` |
 | A tool's links or its list of cards | `registry/tools.json` |
+| Which features a tool is listed under | `registry/features.yaml` |

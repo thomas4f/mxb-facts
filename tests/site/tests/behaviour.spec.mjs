@@ -349,14 +349,79 @@ test('the footer has its two groups of links and the licence line', async ({ pag
   await expect(f).toContainText('Cards and data CC BY 4.0');
 });
 
-for (const [w, rows] of [[360, 1], [359, 2]]) {
-  test(`the four nav links sit in ${rows} row${rows > 1 ? 's' : ''} on a ${w}px screen`, async ({ page }) => {
-    await page.setViewportSize({ width: w, height: 700 });
-    await page.goto('');
-    const tops = new Set(await page.locator('.nav a').evaluateAll((as) => as.map((a) => Math.round(a.getBoundingClientRect().top))));
-    expect(tops.size).toBe(rows);
-  });
-}
+test('on a phone the five nav links fold behind the menu button; from 760px they stand on the one row of the header', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto('');
+  const menu = page.getByRole('button', { name: 'Menu' }), links = page.locator('.nav a');
+  await expect(links).toHaveCount(5);
+  await expect(links.first()).toBeHidden();
+  await menu.click();
+  await expect(menu).toHaveAttribute('aria-expanded', 'true');
+  for (const a of await links.all()) await expect(a).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(links.first()).toBeHidden();
+  await expect(menu).toBeFocused();
+  await page.setViewportSize({ width: 760, height: 700 });
+  await expect(menu).toBeHidden();
+  const tops = new Set(await links.evaluateAll((as) => as.map((a) => Math.round(a.getBoundingClientRect().top))));
+  expect(tops.size).toBe(1);
+});
+
+test('without the script the nav links show and the menu button does not', async ({ browser }) => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 700 } });
+  const page = await ctx.newPage();
+  await page.goto('http://127.0.0.1:8790/');
+  await expect(page.locator('.nav a').first()).toBeVisible();
+  await expect(page.locator('.menu')).toBeHidden();
+  await ctx.close();
+});
+
+test('Tools by feature: the name of a tool shows its features with the alternatives beside it, and the filters narrow them', async ({ page }) => {
+  await page.goto('pitbox/');
+  await page.getByRole('link', { name: 'Other tools with the same features' }).click();
+  await expect(page).toHaveURL(/features\/\?q=Pitbox$/);
+  const map = page.locator('#track-map-and-radar');
+  await expect(map).toBeVisible();
+  await expect(map.locator('li.hit')).toHaveText(/Pitbox/);
+  expect(await map.locator('li:visible').count()).toBeGreaterThan(1);
+  await expect(page.locator('#adaptive-triggers')).toBeHidden();
+  await page.locator('#fsource').selectOption('open');
+  await expect(map.locator('li:visible').first()).toContainText('Open source');
+  await expect(map.locator('li:visible').filter({ hasText: 'Closed source' })).toHaveCount(0);
+  await expect(page).toHaveURL(/source=open/);
+  await expect(map.locator('.fnum')).toHaveText(new RegExp(`^${await map.locator('li:visible').count()} tools?$`));
+  await page.locator('#fq').fill('zzzz');
+  await expect(page.locator('#fnone')).toBeVisible();
+  await page.locator('#fclear').click();
+  await expect(page.locator('#fcount')).toHaveText(/^\d+ features$/);
+  await expect(page).toHaveURL(/features\/$/);
+});
+
+test('Tools by feature: a group opens as a grid in place of its list, and the search and the filters narrow it too', async ({ page }) => {
+  await page.goto('features/');
+  const group = page.locator('#hud'), grid = group.locator('table.fg');
+  await group.evaluate((d) => { d.open = true; }); // folded on a phone
+  await expect(grid).toBeHidden();
+  await group.getByText('Compare side by side').click();
+  await expect(grid).toBeVisible();
+  await expect(page.locator('#track-map-and-radar')).toBeHidden();
+  const rows = await grid.locator('tbody tr:visible').count();
+  await page.locator('#fsource').selectOption('open');
+  expect(await grid.locator('tbody tr:visible').count()).toBeLessThan(rows);
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await page.locator('#fclear').click();
+  await page.locator('#fq').fill('pit board');
+  await expect(grid.locator('thead th.c:visible')).toHaveText(['Pit board']);
+  await group.getByText('Back to the list').click();
+  await expect(grid).toBeHidden();
+  await expect(page.locator('#pit-board')).toBeVisible();
+});
+
+test('Tools by feature: a link to a feature opens its group', async ({ page }) => {
+  await page.goto('features/#rumble');
+  await expect(page.locator('#rumble')).toBeVisible();
+});
 
 // The 404 page as GitHub Pages serves it: under /mxb-facts/, for any address the site doesn't have, with a 404 status.
 async function pages(page) {

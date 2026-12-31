@@ -7,12 +7,12 @@ Usage: from build.py, write_feed(SITE, CARDS) and write_site(SITE, skill, agents
 import datetime, json, os, re, subprocess, urllib.parse
 from rules import (AREAK, AREAN, CATS, CONCERN, GCOST, GCOVER, GSC, GT, HEADER, HELD, KEYS, MDTXT, MLAB, MLEFT, PMEANS, QCELL, QCHANGE, QCHANGED, QIDS, QS, RUBRICV, RULESTAG, RULESV,
     SC, SCHEMA as CARD_SCHEMA, STATES, ans_md, concern_span, goodwhen, load_yaml, maxcost, money, qcost, scored, sround, state_of, tagsof, verdict, ROOT, D)
-from cards import COMMIT, CORR, DEMO_GAME, CORRFORM, REQFORM, SITEURL, FOLDNAME, LIMS, MM, REG, REPO, SITES, SLUG, check_card, correction_link, validator, files_table, games, sites, newer_releases, pending_versions
+from cards import COMMIT, CORR, DEMO_GAME, CORRFORM, REQFORM, SITEURL, FOLDNAME, LIMS, MM, REG, REPO, SITES, SLUG, check_card, correction_link, validator, files_table, games, sites, load_features, newer_releases, pending_versions
 from badges import BADGES, NEWEST
 from discussions import tool_threads
 
 
-FEED_VERSION='1.16'
+FEED_VERSION='1.17'
 SCHEMA=json.load(open(ROOT+'rules/feed.schema.json'))
 # "What it says vs what it does": each verdict drawn in the style of the mark it reads like (STATES in rules.py), with its own
 # words and meaning, since a verdict isn't a mark and costs nothing; T2 is the answer the score counts. A verdict may add words
@@ -302,6 +302,24 @@ def write_feed(SITE,CARDS):
         posts={f'{k}:{REG[slug][k]["post"]}' for k,_ in SITES.values() if (REG[slug].get(k) or {}).get('post')}
         shared=set().union(*[hashes.get(o,set()) for o in tools if o!=slug and posts&{f'{k}:{REG[o][k]["post"]}' for k,_ in SITES.values() if (REG[o].get(k) or {}).get('post')}])
         t['newer']=newer_releases({r['version'] for r in t['releases']},hashes.get(slug,set()),max(r['analysed_iso'] for r in t['releases']),src,shared)
+    # What each tool offers (registry/features.yaml): the tool's word, so it sits apart from everything the analysis found. A tool's
+    # games are those the feature holds for; tools stand in name order.
+    pages=[json.load(open(ROOT+f'registry/{k}.json'))['tools'] for k,_ in SITES.values()]
+    groups,same,read=load_features(load_yaml(ROOT+'registry/features.yaml'),set(tools),{s:max((p.get(s) or {}).get('updated') or '' for p in pages) for s in tools})
+    # The two pages share their categories: a group is a category, in the same order, and a tool's own category holds a feature of it.
+    assert [g['name'] for g in groups]==CATS, 'registry/features.yaml: its groups are the categories in rules/card.schema.json, in that order: '+', '.join(CATS)
+    ins={}
+    for g in groups:
+        for x in g['features']:
+            for y in x['tools']: ins.setdefault(y['id'],set()).add(g['name'])
+    odd=[f'{s} ({tools[s]["category"]})' for s in sorted(ins) if tools[s]['category'] not in ins[s]]
+    assert not odd, 'registry/features.yaml: no feature in the category their card names: '+', '.join(odd)
+    for g in groups:
+        for x in g['features']:
+            for y in x['tools']:
+                own=tools[y['id']]['games']; assert set(y['games'] or own)<=set(own), f'registry/features.yaml: {x["name"]}: {y["id"]} is not for '+', '.join(set(y['games'] or [])-set(own))
+                y['games']=y['games'] or own
+            x['tools'].sort(key=lambda y:tools[y['id']]['name'].lower())
     index={**base,'site':SITEURL,'ai_note':note,
            'areas':[{'id':AREA_ID[ar],'name':ar,'scored':ar in CONCERN} for ar in AREAN],
            'states':[{'id':k,'label':l,'meaning':m,'icon':i} for k,(l,_c,i,m) in STATES.items()],
@@ -312,6 +330,7 @@ def write_feed(SITE,CARDS):
                    # A Concern tag is drawn as its answer's mark: a Major when it costs the severe tier or more, Signs of malware for P9.
                    **({'major':qcost(x['from'],x['answer'])>=GT['severe'],**({'malware':True} if x['from']==GSC['malware'] else {})} if x['kind']=='Critical' else {})}
                   for x in SC['tags'] if x['kind']!='None'],
+           'features':{'groups':groups,'versions_of':same,'read':read},
            'tools':sorted(tools.values(),key=lambda t:t['name'].lower())}
     check(index,'index')
     json.dump(index,open(out+'index.json','w'),indent=1,ensure_ascii=False)

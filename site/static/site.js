@@ -213,6 +213,66 @@
     var pk = $('#picker'); if (pk && !pk.dataset.seen) { pk.dataset.seen = '1'; if (on.length >= 2) pk.open = false; }
   }
 
+  // Tools by feature: a feature shows when its own words or one of its tools hold the search, with every tool the filters leave,
+  // so searching a tool's name shows its alternatives beside it (its own tile outlined). The search and the filters live in the
+  // address, as the tools list's do.
+  var feats = $('#features'), F = { q: '', game: '', source: '', price: '' };
+  function fits(el) { return (!F.game || el.dataset.game.split('|').indexOf(F.game) >= 0) && (!F.source || el.dataset.source === F.source) && (!F.price || el.dataset.price === F.price); }
+  function showFeatures() {
+    var q = F.q.trim().toLowerCase(), n = 0, all = $$('.feat', feats);
+    all.forEach(function (f) {
+      var own = f.dataset.search.indexOf(q) >= 0, hit = false, left = 0;
+      $$('li', f).forEach(function (li) {
+        var named = q && li.dataset.name.indexOf(q) >= 0;
+        var ok = fits(li);
+        li.hidden = !ok; li.classList.toggle('hit', !!named);
+        if (named) hit = true;
+        if (ok) left++;
+      });
+      $('.fnum', f).textContent = left + (left === 1 ? ' tool' : ' tools');
+      f.hidden = !left || !(own || hit); if (!f.hidden) n++;
+      $$('[data-f="' + f.id + '"]', feats).forEach(function (c) { c.hidden = f.hidden; });
+    });
+    // The grid of a group follows its list: a tool's row stays while the filters leave it and it offers a feature that shows.
+    $$('.fg tbody tr', feats).forEach(function (r) {
+      r.classList.toggle('hit', !!q && r.dataset.name.indexOf(q) >= 0);
+      r.hidden = !fits(r) || !$$('td.c:not([hidden]) .yes', r).length;
+    });
+    var opened = !F.q && !F.game && !F.source && !F.price;
+    // A group with nothing left hides, its count says how many are left, and a search or a filter opens the ones that stay.
+    $$('.fw', feats).forEach(function (g) {
+      var of = $$('.feat', g).length, left = $$('.feat:not([hidden])', g).length;
+      g.hidden = !left; if (!opened) $('details', g).open = true;
+      $('.sumr .muted', g).textContent = (left < of ? left + ' of ' : '') + of + ' features';
+    });
+    $('#fcount').textContent = opened ? all.length + ' features' : n + ' of ' + all.length + ' features';
+    $('#fclear').disabled = opened; $('#fnone').hidden = n > 0;
+  }
+  function keepFeatures() {
+    var P = new URLSearchParams();
+    Object.keys(F).forEach(function (k) { if (F[k]) P.set(k, F[k]); });
+    var q = P.toString(); history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash);
+  }
+  if (feats) {
+    var FP = new URLSearchParams(location.search);
+    Object.keys(F).forEach(function (k) {
+      var el = $('#f' + k), v = FP.get(k);
+      if (v) { el.value = v; if (el.value === v) F[k] = v; else el.value = ''; }
+      el.addEventListener('input', function () { F[k] = el.value; keepFeatures(); showFeatures(); });
+    });
+    $('#fclear').addEventListener('click', function () {
+      Object.keys(F).forEach(function (k) { F[k] = ''; $('#f' + k).value = ''; });
+      keepFeatures(); showFeatures(); $('#fq').focus();
+    });
+    showFeatures();
+  }
+
+  // The phone's menu: the button opens and closes the site's links; Escape closes them and goes back to it.
+  var menu = $('.menu');
+  function setMenu(open) { menu.setAttribute('aria-expanded', String(open)); $('#nav').classList.toggle('open', open); }
+  menu.addEventListener('click', function () { setMenu(menu.getAttribute('aria-expanded') !== 'true'); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') { setMenu(false); menu.focus(); } });
+
   // The 404 page: name the tool or release the address asks for (/<tool>/<version>/, or a badge's /badge/<tool>/<version>.svg).
   var nf = $('#nf-data');
   if (nf) {
@@ -221,7 +281,7 @@
     if (seg[0] === 'badge') seg = [seg[1], (seg[2] || '').replace(/(-flat-square|-for-the-badge|-score|-areas)?\.svg$|\.json$/, '')];
     var own = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k) ? o[k] : null; };
     // The site's own folders aren't tools, and a version is named only when it looks like one: a digit first, or v and a digit.
-    var folders = ['api', 'assets', 'authors', 'badge', 'cards', 'compare', 'how', 'preview'];
+    var folders = ['api', 'assets', 'authors', 'badge', 'cards', 'compare', 'features', 'how', 'preview'];
     var tool = seg[0] && folders.indexOf(seg[0]) < 0 ? own(known, seg[0]) : null;
     var ver = /^[vV]?\d[A-Za-z0-9._+-]{0,40}$/.test(seg[1] || '') ? seg[1] : '';
     var bare = /^[vV]\d/.test(ver) ? ver.slice(1) : ver, has = tool && ver ? own(tool.versions, ver) || own(tool.versions, bare) : null;
