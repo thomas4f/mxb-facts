@@ -1,0 +1,34 @@
+$ cd site && sed -n '/const res = await db.from(.profiles.).update({$/,/eq(.id., id)/p' account.js; grep -n 'is_private' account.js profile.js discover.js | cut -c1-200; echo '== uploads (community.js)'; grep -nE 'acceptedImageTypes|25 \* 1024|\.upload\(' *.js | cut -c1-220; echo '== where posts are read without signing in (index.js)'; grep -nA3 "db.from('posts')" index.js
+    const res = await db.from('profiles').update({
+      avatar_source: source,
+      avatar_url: source === 'custom' ? customUrl : null,
+      avatar
+    }).eq('id', id);
+    const res = await db.from('profiles').update({
+      rider_name: f.rider_name,
+      display_name: f.display_name || null,
+      number: f.number ? Number(f.number) : null,
+      location: f.location || null,
+      website: f.website || null,
+      cover_image: f.cover_image || null,
+      bio: f.bio || null,
+      is_private: form.elements.is_private.checked
+    }).eq('id', id);
+account.js:134:  form.elements.is_private.checked = !!p.is_private;
+account.js:151:      is_private: form.elements.is_private.checked
+profile.js:67:    .select('id,rider_name,display_name,number,bio,avatar,ezm_rider,is_verified,badges,cover_image,location,website,is_private,hidden')
+profile.js:146:      button.textContent = p.is_private ? 'Request to follow' : 'Follow';
+profile.js:296:    p.is_private && !own && !followState.data
+discover.js:31:    .select('id,rider_name,display_name,number,bio,avatar,ezm_rider,is_verified,badges,is_private,hidden')
+discover.js:113:      textContent: member.is_private ? 'Request to follow' : 'Follow'
+== uploads (community.js)
+community.js:13:const acceptedImageTypes = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
+community.js:409:  const invalidFile = files.find(file => !acceptedImageTypes.has(file.type) || file.size > 25 * 1024 * 1024);
+community.js:454:  if (files.some(file => !acceptedImageTypes.has(file.type) || file.size > 25 * 1024 * 1024)) {
+community.js:465:    const { error } = await db.storage.from('community-media').upload(path, file, {
+== where posts are read without signing in (index.js)
+181:  const { data: posts, error } = await db.from('posts')
+182-    .select('id,author_id,body,created_at')
+183-    .order('created_at', { ascending: false })
+184-    .limit(3);
+(exit 0)

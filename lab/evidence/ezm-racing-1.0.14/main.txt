@@ -1,0 +1,179 @@
+$ cat -n asar/desktop/main.cjs
+     1	const path = require('node:path');
+     2	const { app, BrowserWindow, ipcMain, shell } = require('electron');
+     3	const { autoUpdater } = require('electron-updater');
+     4	
+     5	const appUrl = 'https://ezmracing.vercel.app';
+     6	const isPortable = Boolean(process.env.PORTABLE_EXECUTABLE_DIR);
+     7	const updateRetryDelay = 15 * 60 * 1000;
+     8	const updateCheckInterval = 6 * 60 * 60 * 1000;
+     9	const trustedOrigins = new Set([
+    10	  appUrl,
+    11	  'https://wkquhmgddoiuutvjlbfn.supabase.co',
+    12	  'https://discord.com',
+    13	  'https://discordapp.com',
+    14	]);
+    15	let updateStatus = { state: 'idle' };
+    16	let updateRetryTimer;
+    17	
+    18	function isTrustedNavigation(value) {
+    19	  try {
+    20	    const url = new URL(value);
+    21	    return url.protocol === 'https:' && trustedOrigins.has(url.origin);
+    22	  } catch {
+    23	    return false;
+    24	  }
+    25	}
+    26	
+    27	function isAppOrigin(value) {
+    28	  try {
+    29	    return new URL(value).origin === appUrl;
+    30	  } catch {
+    31	    return false;
+    32	  }
+    33	}
+    34	
+    35	async function openExternal(value) {
+    36	  try {
+    37	    const url = new URL(value);
+    38	    if (!['https:', 'http:', 'mailto:'].includes(url.protocol)) return;
+    39	    await shell.openExternal(url.href);
+    40	  } catch (error) {
+    41	    console.error('Could not open external link', error);
+    42	  }
+    43	}
+    44	
+    45	function createWindow() {
+    46	  const window = new BrowserWindow({
+    47	    width: 1280,
+    48	    height: 850,
+    49	    minWidth: 800,
+    50	    minHeight: 600,
+    51	    title: 'EZM Racing',
+    52	    backgroundColor: '#070708',
+    53	    autoHideMenuBar: true,
+    54	    icon: path.join(__dirname, 'ezmracing.ico'),
+    55	    webPreferences: {
+    56	      preload: path.join(__dirname, 'preload.cjs'),
+    57	      contextIsolation: true,
+    58	      nodeIntegration: false,
+    59	      sandbox: true,
+    60	      v8CacheOptions: 'bypassHeatCheck',
+    61	    },
+    62	  });
+    63	
+    64	  window.webContents.setWindowOpenHandler(({ url }) => {
+    65	    void openExternal(url);
+    66	    return { action: 'deny' };
+    67	  });
+    68	  window.webContents.on('will-navigate', (event, url) => {
+    69	    if (isTrustedNavigation(url)) return;
+    70	    event.preventDefault();
+    71	    void openExternal(url);
+    72	  });
+    73	  window.webContents.on('did-finish-load', () => {
+    74	    window.webContents.send('desktop:update-status', updateStatus);
+    75	  });
+    76	  window.loadURL(appUrl);
+    77	}
+    78	
+    79	function publishUpdateStatus(status) {
+    80	  updateStatus = status;
+    81	  for (const window of BrowserWindow.getAllWindows()) {
+    82	    if (!window.isDestroyed()) window.webContents.send('desktop:update-status', status);
+    83	  }
+    84	}
+    85	
+    86	function assertTrustedSender(event) {
+    87	  if (!isAppOrigin(event.senderFrame?.url || '')) {
+    88	    throw new Error('Desktop update requests must come from EZM Racing.');
+    89	  }
+    90	}
+    91	
+    92	async function checkForUpdates() {
+    93	  if (isPortable) {
+    94	    publishUpdateStatus({ state: 'portable' });
+    95	    return;
+    96	  }
+    97	  if (!app.isPackaged) {
+    98	    publishUpdateStatus({ state: 'development' });
+    99	    return;
+   100	  }
+   101	
+   102	  publishUpdateStatus({ state: 'checking' });
+   103	  try {
+   104	    await autoUpdater.checkForUpdates();
+   105	  } catch (error) {
+   106	    console.error('Desktop update check failed', error);
+   107	    publishUpdateStatus({ state: 'error' });
+   108	    scheduleUpdateCheck(updateRetryDelay);
+   109	  }
+   110	}
+   111	
+   112	function scheduleUpdateCheck(delay) {
+   113	  clearTimeout(updateRetryTimer);
+   114	  if (!app.isPackaged || isPortable) return;
+   115	  updateRetryTimer = setTimeout(() => void checkForUpdates(), delay);
+   116	}
+   117	
+   118	autoUpdater.autoDownload = false;
+   119	autoUpdater.autoInstallOnAppQuit = false;
+   120	autoUpdater.allowPrerelease = false;
+   121	autoUpdater.on('checking-for-update', () => publishUpdateStatus({ state: 'checking' }));
+   122	autoUpdater.on('update-available', info => publishUpdateStatus({
+   123	  state: 'available',
+   124	  version: info.version,
+   125	}));
+   126	autoUpdater.on('update-not-available', () => {
+   127	  publishUpdateStatus({ state: 'idle' });
+   128	  scheduleUpdateCheck(updateCheckInterval);
+   129	});
+   130	autoUpdater.on('download-progress', progress => publishUpdateStatus({
+   131	  state: 'downloading',
+   132	  percent: Math.floor(progress.percent),
+   133	}));
+   134	autoUpdater.on('update-downloaded', info => {
+   135	  publishUpdateStatus({ state: 'installing', version: info.version });
+   136	  setTimeout(() => autoUpdater.quitAndInstall(false, true), 1200);
+   137	});
+   138	autoUpdater.on('error', error => {
+   139	  console.error('Desktop updater error', error);
+   140	  publishUpdateStatus({ state: 'error' });
+   141	  scheduleUpdateCheck(updateRetryDelay);
+   142	});
+   143	
+   144	ipcMain.handle('desktop:get-update-status', event => {
+   145	  assertTrustedSender(event);
+   146	  return updateStatus;
+   147	});
+   148	ipcMain.handle('desktop:check-for-updates', async event => {
+   149	  assertTrustedSender(event);
+   150	  await checkForUpdates();
+   151	});
+   152	ipcMain.handle('desktop:download-update', async event => {
+   153	  assertTrustedSender(event);
+   154	  if (isPortable || !app.isPackaged) return checkForUpdates();
+   155	  try {
+   156	    publishUpdateStatus({ state: 'downloading', percent: 0 });
+   157	    await autoUpdater.downloadUpdate();
+   158	  } catch (error) {
+   159	    console.error('Desktop update download failed', error);
+   160	    publishUpdateStatus({ state: 'error' });
+   161	    scheduleUpdateCheck(updateRetryDelay);
+   162	  }
+   163	});
+   164	app.whenReady().then(() => {
+   165	  createWindow();
+   166	  if (app.isPackaged) {
+   167	    if (isPortable) publishUpdateStatus({ state: 'portable' });
+   168	    else setTimeout(() => void checkForUpdates(), 1500);
+   169	  }
+   170	  app.on('activate', () => {
+   171	    if (BrowserWindow.getAllWindows().length === 0) createWindow();
+   172	  });
+   173	});
+   174	
+   175	app.on('window-all-closed', () => {
+   176	  if (process.platform !== 'darwin') app.quit();
+   177	});
+(exit 0)

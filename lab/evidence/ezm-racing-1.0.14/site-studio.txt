@@ -1,0 +1,34 @@
+$ cd site && echo '== anything that reaches a server (none)'; grep -nE 'fetch\(|XMLHttpRequest|WebSocket|sendBeacon|db\.|supabase|upload\(|postMessage|new Worker' studio.js studio-core.js studio-viewer.js; echo '== folder and file access'; grep -nE 'showDirectoryPicker|showSaveFilePicker|createWritable|removeEntry|webkitdirectory|requestPermission' studio.js | cut -c1-160; echo '== what it saves (each from a button)'; sed -n '46,54p' studio.js; grep -nE 'downloadBytes\(' studio.js | cut -c1-190; echo '== decryption, keys, locks (none)'; grep -niE 'decrypt|encrypt|cipher|subtle|passw|aes|locked|guid|steam' studio.js studio-core.js studio-viewer.js | cut -c1-160; echo '== what its page says'; sed 's/<[^>]*>/\n/g' studio.html | grep -E 'Everything runs|unpacks every|flattened picture|downloads to your PC'
+== anything that reaches a server (none)
+== folder and file access
+869:    if (!('showDirectoryPicker' in window)) {
+875:      const handle = await window.showDirectoryPicker({ id: 'ezm-mods', mode: 'read' });
+1241:    if (!('showDirectoryPicker' in window)) {
+1834:    if (!('webkitdirectory' in $('packer-folder-input'))) {
+== what it saves (each from a button)
+  function downloadBytes(bytes, filename, mime = 'application/octet-stream') {
+    const blob = bytes instanceof Blob ? bytes : new Blob([bytes], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename; a.rel = 'noopener';
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+46:  function downloadBytes(bytes, filename, mime = 'application/octet-stream') {
+280:            downloadBytes(psd, `${safeFileName(stripExt(file.name), 'paint')}_${safeFileName(tex.name, 'texture')}.psd`, 'image/vnd.adobe.photoshop');
+318:              downloadBytes(psd, `${safeFileName(stripExt(file.name), 'paint')}_${safeFileName(tex.name, 'texture')}.psd`, 'image/vnd.adobe.photoshop');
+519:      downloadBytes(out, fileName, 'application/octet-stream');
+1147:      downloadBytes(psd, `${safeFileName(stripExt(file.name), 'paint')}_${safeFileName(tex.name, 'texture')}.psd`, 'image/vnd.adobe.photoshop');
+1323:        downloadBytes(bytes, item.outName, 'application/octet-stream');
+1410:        try { downloadBytes(cfg.encode(items[i]), items[i].outName, 'application/octet-stream'); saved++; } catch (error) { setStatus(error.message, true); }
+1850:      downloadBytes(bytes, fileName, 'application/octet-stream');
+== decryption, keys, locks (none)
+== what its page says
+Turn paints into PSD files, pack PSDs back into PNT paints, convert between PSD and TGA, and build PNT paints from TGA textures. You can also look through the models and textures in your mods folder. Everything runs on your PC. No files are uploaded.
+ files. EZM Studio unpacks every texture inside and gives you a Photoshop file for each one.
+EZM Studio uses the flattened picture saved inside the PSD. In Photoshop, set 
+The file downloads to your PC. Move it to the paints folder for that bike or rider mod.
+ files. EZM Studio saves each flattened picture as a 32-bit 
+EZM Studio uses the flattened picture inside the PSD. In Photoshop, set 
+(exit 0)
