@@ -431,6 +431,23 @@ test('Tools by feature: a link to a feature opens its group', async ({ page, isM
   await expect(isMobile ? page.locator('#rumble') : group).toBeInViewport();
 });
 
+test("Tools by feature: a tool's page opens its features alone, and picking all tools brings the others back", async ({ page }) => {
+  await page.goto('features/');
+  const listed = await page.locator('.feat').evaluateAll((all) => all.filter((f) => f.querySelector('li[data-tool="pitbox"]')).map((f) => f.id));
+  await page.goto('pitbox/');
+  await page.getByRole('link', { name: 'What it offers' }).click();
+  await expect(page).toHaveURL(/features\/\?tool=pitbox$/);
+  expect(await page.locator('.feat:visible').evaluateAll((all) => all.map((f) => f.id))).toEqual(listed);
+  await expect(page.locator('.ftool:visible, table.fg:visible')).toHaveCount(0);
+  await expect(page.locator('#fcount')).toHaveText(`Pitbox: ${listed.length} features`);
+  await expect(page.locator('#fgame')).toBeHidden();
+  await expect(page.getByRole('link', { name: 'The facts about Pitbox' })).toHaveAttribute('href', /pitbox\/$/);
+  await page.locator('#ftool').selectOption('');
+  await expect(page).toHaveURL(/features\/$/);
+  await expect(page.locator('#fgame')).toBeVisible();
+  await expect(page.locator('.ftool:visible').nth(1)).toBeVisible();
+});
+
 // The 404 page as GitHub Pages serves it: under /mxb-facts/, for any address the site doesn't have, with a 404 status.
 async function pages(page) {
   const fs = await import('node:fs'), path = await import('node:path');

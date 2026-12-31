@@ -403,6 +403,8 @@ def write_pages(SITE):
     env.globals['cost_of'] = {t['id']: cost_of(t) for t in IX['tools']}
     env.globals['tool_by_id'] = {t['id']: t for t in IX['tools']}
     env.filters['day'] = lambda d: datetime.date.fromisoformat(d).strftime('%d %b %Y').lstrip('0')
+    # The tools Tools by feature can show alone, by their own id; a version of another tool (versions_of) opens that tool's.
+    env.globals['offers'] = {y['id'] for g in IX['features']['groups'] for x in g['features'] for y in x['tools']}
     env.globals['with_others'] = {y['id'] for g in IX['features']['groups'] for x in g['features'] if len(x['tools']) > 1 for y in x['tools']}
 
     # Where each card lives, so a link to a card file id (an old "#<card>" or "#<tool>" address included) finds its page.
