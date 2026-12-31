@@ -3,21 +3,28 @@
 # creator would look for, not a setting inside one tool. The tools under one are real alternatives:
 # two different jobs are two features, however alike their names.
 #
-# What a tool offers is taken from its own page and README, so it is the tool's word, not a finding: the page says so, and
-# nothing here sets a mark, a tag or a score. We don't test whether a tool has a feature; one its card shows it doesn't have is left
-# out. The same rules hold for every tool: list each feature its page names, in our words; tools show in name order, so no order
-# here favours one. A feature only one tool offers is listed when it is that tool's main job, never as one tool's extra.
+# Every analysis goes through every feature here (prompts/analyse-tool.md, step 9): the tool's page, README, release notes and
+# changelog are read for it, and its card's evidence is looked through for it. A tool is listed under each feature they name or
+# show, in our words, whether it is on by default or not; one its card shows it doesn't have, or that is only in its repository and
+# not in the release, is left out. Not listed means we didn't find it, not that the tool can't do it. None of it is a finding: nothing here sets a mark, a
+# tag or a score, and the page says so. The same rules hold for every tool; tools show in name order, so no order here favours
+# one. A feature only one tool offers is listed when it is that tool's main job, never as one tool's extra.
 #
 # groups: the categories of the tools list (rules/card.schema.json), by the same names and in the same order, so the two pages
 #   match; a tool's own category is always one it has a feature in, and it is listed in every other that fits. Each has a name and
 #   its features. A feature has a name (also its address, #lap-times-and-delta), what (one line) and
 #   tools: slugs from registry/tools.json that have a card. "slug: [MX Bikes]" limits a feature to some of the tool's games.
+# checked: for each tool listed, the card its features were last gone through for, and where we saw each feature ourselves
+#   (confirmed): a file of that card's evidence in lab/, or lines of the source it was made from, by full commit hash. A listed
+#   feature that isn't there is the author's word. A tool whose licence forbids analysis has none confirmed (CLAUDE.md, rule 6). The
+#   page doesn't show which is which.
 # read: the day each tool's page was read for this list: "all", and a tool's own date once it is read again. The build names each
 #   tool whose mods-site page changed after that day.
 # versions_of: a tool that is another build of one listed here, so the page names it once. A tool with its own price or
 #   source, such as a paid edition, is listed as itself.
 # The build refuses an unknown tool, one listed twice in a feature, a feature with no tool, and a tool that is in versions_of
-# and in a feature, and a tool with a card that is in none: a new tool is listed here with its first card.
+# and in a feature, a tool with a card that is in none, and one whose "checked" names another card than its newest: a new card
+# means going through the features again.
 read:
   all: 2026-12-31
 versions_of:
@@ -34,13 +41,13 @@ groups:
         tools: [holeshot, maxhud, motodash, mxb-ui, mxbmrp3, mxpulse, pitbox]
       - name: Track map and radar
         what: Where you and the others are on the track
-        tools: [holeshot, maxhud, motodash, mxb-ui, mxbmrp3, mxpulse, pitbox]
+        tools: [holeshot, maxhud, motodash, mxb-ui, mxbmrp3, mxpulse, open-world, pitbox]
       - name: Speed, revs, inputs
         what: Speed, gear, revs, throttle and brake on screen
-        tools: [holeshot, maxhud, motodash, mxbmrp3, mxpulse]
+        tools: [holeshot, maxhud, motodash, mxb-engine-tyre-damage, mxbmrp3, mxpulse, pitbox]
       - name: Pit board
         what: A board with your time and position, or a message from a friend
-        tools: [holeshot, motodash]
+        tools: [holeshot, motodash, mxbmrp3]
       - name: HUD on a stream
         what: A web page with the HUD for OBS and similar
         tools: [holeshot, mxbmrp3]
@@ -51,7 +58,7 @@ groups:
         tools: [akit-studio, akit-studio-pro, holeshot, maxtm, mxb-coach, mxbmrp3, performance-lab, pitbox]
       - name: Compare laps
         what: Shows where on the track one lap is faster than another
-        tools: [holeshot, mxb-coach, mxbmrp3, pitbox]
+        tools: [holeshot, maxtm, mxb-coach, mxbmrp3, pitbox]
       - name: Setup advice
         what: Reads your riding and suggests or writes a setup
         tools: [akit-studio, akit-studio-pro, mx-setup-lab, mxb-coach, mxb-engine-tyre-damage, performance-lab, pitbox, suspension-tuner]
@@ -80,10 +87,10 @@ groups:
         tools: [mxb-engine-tyre-damage]
       - name: Levels, achievements
         what: Something to earn as you ride
-        tools: [mxbmrp3, performance-lab]
+        tools: [mxb-engine-tyre-damage, {mxbmrp3: [MX Bikes]}, performance-lab]
       - name: Launch control
         what: Holds the revs for a start
-        tools: [mx-launch]
+        tools: [autowheeliemod, mx-launch]
       - name: Wheelie help
         what: Lifts, holds and balances a wheelie for you
         tools: [autowheeliemod]
@@ -91,19 +98,19 @@ groups:
     features:
       - name: Lighting and shaders
         what: Redraws the light, shadows and colours of the game
-        tools: [graphics-overhaul, mxb-shaders, projectgpb2, rutlight, spectra]
+        tools: [graphics-overhaul, mxb-app, mxb-shaders, projectgpb2, rutlight, spectra]
       - name: Weather and snow
         what: Rain, snow, fog, seasons
         tools: [graphics-overhaul, mxb-shaders, mxb-whiteout, projectgpb2, spectra]
       - name: Roost, dust, exhaust
         what: Dirt, dust, smoke and flames
-        tools: [gamefx-plus, projectgpb2]
+        tools: [game-integration, gamefx-plus, projectgpb2]
       - name: Moving parts, clothes
         what: Fenders that shake, gear that flutters
         tools: [mx-flex, mx-wind]
       - name: Game menus
         what: Replaces the game's own menus
-        tools: [mxb-ui]
+        tools: [holeshot, mxb-ui]
       - name: Loading screens
         what: Other pictures while the game or a track loads
         tools: [holeshot, rotating-loading-screens]
@@ -111,10 +118,10 @@ groups:
     features:
       - name: Head movement, view
         what: How the first-person camera moves, and how wide it sees
-        tools: [mx-inertia, projectgpb2, rider-pov-plus]
+        tools: [game-integration, mx-inertia, projectgpb2, rider-pov-plus]
       - name: Helmet overlay
         what: The edge of a helmet, visor or goggles on screen
-        tools: [mx-perspective, mxbmrp3]
+        tools: [game-integration, maxhud, mx-perspective, mxbmrp3, rider-pov-plus]
       - name: Free or drone camera
         what: A camera you fly
         tools: [mxb-fpv-drone, mxb-shaders]
@@ -122,7 +129,7 @@ groups:
     features:
       - name: Rumble
         what: Vibration from what the bike does
-        tools: [fixxers-rumble, maxhud, mx-shift, mxb-haptics-ps5, mxb-vitals, mxbmrp3]
+        tools: [fixxers-rumble, maxhud, mx-shift, mxb-engine-tyre-damage, mxb-haptics-ps5, mxb-vitals, mxbmrp3]
       - name: Adaptive triggers
         what: PS5 DualSense triggers that push back
         tools: [mxb-dualsense, mxb-haptics-ps5]
@@ -162,7 +169,7 @@ groups:
         tools: [coremx, mxb-app]
       - name: Session presets
         what: Saves a bike, track and rider to start with
-        tools: [gpb-content-manager, knee-down]
+        tools: [gpb-content-manager, knee-down, mxb-app, pitbox]
   - name: Servers
     features:
       - name: Browse and join servers
@@ -193,7 +200,7 @@ groups:
         tools: [mxb-ui, open-world]
       - name: Records and wins
         what: The fastest laps or most wins of all riders
-        tools: [mxb-world-leaderboard, {mxbmrp3: [MX Bikes]}, pitbox]
+        tools: [coremx, mxb-world-leaderboard, {mxbmrp3: [MX Bikes]}, pitbox]
       - name: MXB-Ranked
         what: Shows mxb-ranked.com inside the tool
         tools: [coremx, holeshot, mxb-app]
@@ -223,3 +230,366 @@ groups:
       - name: Bike sounds
         what: Changes how an engine sounds
         tools: [mxb-exhaust-tuner]
+checked:
+  ak-bikes-wheel-fix:
+    card: ak-bikes-wheel-fix-1.0.yaml
+    confirmed:
+      Repair broken mods: lab/evidence/ak-bikes-wheel-fix-1.0/calls.txt
+  akit-studio:
+    card: akit-studio-1.7.0.yaml
+  akit-studio-pro:
+    card: akit-studio-pro-1.1.6.yaml
+  audio-follow:
+    card: audio-follow-1.0.yaml
+    confirmed:
+      Sound device switching: lab/evidence/audio-follow-1.0/follow.c.txt
+  autowheeliemod:
+    card: autowheeliemod-2026-12-22.yaml
+    confirmed:
+      Launch control: lab/evidence/autowheeliemod-2026-12-22/assists.txt
+      Wheelie help: lab/results/autowheeliemod-2026-12-22/ride-wheelie/shot_key-F7.png
+  axtron:
+    card: axtron-0.3.1.yaml
+  coremx:
+    card: coremx-1.0.66.yaml
+    confirmed:
+      Find and install mods: https://github.com/rare621/Core-MX/blob/02d4012f1d08cf812a9bc390e280a1165e86c547/main.js#L1759
+      Place files you have: https://github.com/rare621/Core-MX/blob/02d4012f1d08cf812a9bc390e280a1165e86c547/main.js#L1785-L1790
+      List and clean up: https://github.com/rare621/Core-MX/blob/02d4012f1d08cf812a9bc390e280a1165e86c547/main.js#L1597-L1598
+      Rider and bike looks: https://github.com/rare621/Core-MX/blob/02d4012f1d08cf812a9bc390e280a1165e86c547/main.js#L2446
+      Browse and join servers: https://github.com/rare621/Core-MX/blob/02d4012f1d08cf812a9bc390e280a1165e86c547/main.js#L2163-L2170
+      Run a server: https://github.com/rare621/Core-MX/blob/02d4012f1d08cf812a9bc390e280a1165e86c547/main.js#L2063-L2066
+      Friends online: https://github.com/rare621/Core-MX/blob/02d4012f1d08cf812a9bc390e280a1165e86c547/main.js#L2171-L2175
+      See each other's paints: https://github.com/rare621/Core-MX/blob/02d4012f1d08cf812a9bc390e280a1165e86c547/src/lib/friend-gear.js#L1-L4
+      Records and wins: https://github.com/rare621/Core-MX/blob/02d4012f1d08cf812a9bc390e280a1165e86c547/src/renderer/ranked.js#L172-L177
+      MXB-Ranked: https://github.com/rare621/Core-MX/blob/02d4012f1d08cf812a9bc390e280a1165e86c547/src/lib/ranked.js#L1-L4
+  dazteamracing-server-manager:
+    card: dazteamracing-server-manager-2.4.36.yaml
+  dirt-gear:
+    card: dirt-gear-1.2.1.yaml
+    confirmed:
+      Design paints: https://github.com/Dirt-Graphic-Studios/Dirt-Gear/blob/3755d76a1fb6441a84acf932da7d96dfb92f29ce/source/static/index.html#L134-L140
+      Pack paints and mods: https://github.com/Dirt-Graphic-Studios/Dirt-Gear/blob/3755d76a1fb6441a84acf932da7d96dfb92f29ce/source/packing.py
+  dirt-town-heightmap-converter:
+    card: dirt-town-heightmap-converter-3.1-beta.yaml
+  drag-n-drop-creator:
+    card: drag-n-drop-creator-4.1.yaml
+    confirmed:
+      Pack paints and mods: lab/evidence/drag-n-drop-creator-4.1/main.txt
+  e10-wheel-fix:
+    card: e10-wheel-fix-2026-11-16.yaml
+    confirmed:
+      Repair broken mods: lab/evidence/e10-wheel-fix-2026-11-16/calls.txt
+  ezfont:
+    card: ezfont-2026-12-25.yaml
+    confirmed:
+      Number fonts: lab/evidence/ezfont-2026-12-25/export.txt
+  fixxers-rumble:
+    card: fixxers-rumble-1.0.yaml
+  frost-converter:
+    card: frost-converter-0.6.16.yaml
+  frosts-studio:
+    card: frosts-studio-0.11.2.yaml
+  game-integration:
+    card: game-integration-0.66.2.yaml
+    confirmed:
+      Roost, dust, exhaust: https://github.com/Frostn1/frostmod/blob/151cf004ad573ec6ffa998d9e8e785aa02d2954e/src/roost.h#L55-L83
+      Head movement, view: https://github.com/Frostn1/frostmod/blob/151cf004ad573ec6ffa998d9e8e785aa02d2954e/src/dyncam.h#L57-L66
+      Helmet overlay: https://github.com/Frostn1/frostmod/blob/151cf004ad573ec6ffa998d9e8e785aa02d2954e/src/frostmod.cpp#L5291
+      Fix game crashes: https://github.com/Frostn1/frostmod/blob/151cf004ad573ec6ffa998d9e8e785aa02d2954e/src/guards.cpp#L919
+      Raise frame rate: https://github.com/Frostn1/frostmod/blob/151cf004ad573ec6ffa998d9e8e785aa02d2954e/src/nvthread.h#L197-L209
+      Load without restart: https://github.com/Frostn1/frostmod/blob/151cf004ad573ec6ffa998d9e8e785aa02d2954e/src/frostmod.cpp#L2458-L2485
+      Hide fake servers: https://github.com/Frostn1/frostmod/blob/151cf004ad573ec6ffa998d9e8e785aa02d2954e/src/serverfilter.h#L2-L12
+  gamefx-plus:
+    card: gamefx-plus-2.5.0.yaml
+    confirmed:
+      Roost, dust, exhaust: lab/results/gamefx-plus-2.5.0/ride-keys-wine/shot_key-F4.png
+  gpb-content-manager:
+    card: gpb-content-manager-1.0.0.8.yaml
+    confirmed:
+      Place files you have: lab/evidence/gpb-content-manager-1.0.0.8/mod-install.txt
+      Session presets: lab/evidence/gpb-content-manager-1.0.0.8/game-settings.txt
+      Browse and join servers: lab/evidence/gpb-content-manager-1.0.0.8/servers.txt
+  graphics-overhaul:
+    card: graphics-overhaul-2.5.0.yaml
+    confirmed:
+      Lighting and shaders: lab/results/graphics-overhaul-2.5.0/ride-keys-wine/shot_key-F5.png
+      Weather and snow: lab/results/graphics-overhaul-2.5.0/ride-keys-wine/shot_key-F5.png
+      Raise frame rate: lab/evidence/graphics-overhaul-2.5.0/shaders-pak.txt
+  heightmap-studio:
+    card: heightmap-studio-26.12.5.yaml
+  holeshot:
+    card: holeshot-0.25.0.yaml
+    confirmed:
+      Lap times and delta: https://github.com/LeadingTrendTechnologies/HoleshotHUD/blob/f61d82ee1484182534e40d2defa3464f3dd78db1/overlay/hud/src/render/delta.rs#L19
+      Standings and gaps: https://github.com/LeadingTrendTechnologies/HoleshotHUD/blob/f61d82ee1484182534e40d2defa3464f3dd78db1/overlay/hud/src/render/standings.rs#L4
+      Track map and radar: https://github.com/LeadingTrendTechnologies/HoleshotHUD/blob/f61d82ee1484182534e40d2defa3464f3dd78db1/overlay/hud/src/render/map.rs#L4
+      Speed, revs, inputs: https://github.com/LeadingTrendTechnologies/HoleshotHUD/blob/f61d82ee1484182534e40d2defa3464f3dd78db1/overlay/hud/src/render/dash.rs#L765
+      Pit board: https://github.com/LeadingTrendTechnologies/HoleshotHUD/blob/f61d82ee1484182534e40d2defa3464f3dd78db1/overlay/hud/src/render/pitboard.rs#L37
+      HUD on a stream: https://github.com/LeadingTrendTechnologies/HoleshotHUD/blob/f61d82ee1484182534e40d2defa3464f3dd78db1/overlay/src/stream/mod.rs#L1533
+      Telemetry graphs: https://github.com/LeadingTrendTechnologies/HoleshotHUD/blob/f61d82ee1484182534e40d2defa3464f3dd78db1/overlay/hud/src/render/telemetry.rs#L23
+      Compare laps: https://github.com/LeadingTrendTechnologies/HoleshotHUD/blob/f61d82ee1484182534e40d2defa3464f3dd78db1/motos-ui/src/paint.rs#L2284
+      Game menus: https://github.com/LeadingTrendTechnologies/HoleshotHUD/blob/f61d82ee1484182534e40d2defa3464f3dd78db1/overlay/src/game_ui/pack.rs#L218
+      Loading screens: https://github.com/LeadingTrendTechnologies/HoleshotHUD/blob/f61d82ee1484182534e40d2defa3464f3dd78db1/overlay/src/game_ui/screens.rs#L47
+      MXB-Ranked: https://github.com/LeadingTrendTechnologies/HoleshotHUD/blob/f61d82ee1484182534e40d2defa3464f3dd78db1/overlay/src/settings/ranked.rs#L537
+  insanes-3d-model-converter:
+    card: insanes-3d-model-converter-0.1.yaml
+    confirmed:
+      Convert 3D models: lab/evidence/insanes-3d-model-converter-0.1/text.txt
+  knee-down:
+    card: knee-down-0.1.10.yaml
+    confirmed:
+      Session presets: lab/evidence/knee-down-0.1.10/launch.txt
+  maxhud:
+    card: maxhud-2.2.7.yaml
+    confirmed:
+      Lap times and delta: lab/results/maxhud-2.2.7/menu-windows/shot_key-Caps_Lock.png
+      Standings and gaps: lab/results/maxhud-2.2.7/menu-windows/shot_key-Caps_Lock.png
+      Track map and radar: lab/results/maxhud-2.2.7/menu-windows/shot_key-Caps_Lock.png
+      Speed, revs, inputs: lab/results/maxhud-2.2.7/menu-windows/shot_key-Caps_Lock.png
+      Helmet overlay: lab/evidence/maxhud-2.2.7/strings-files.txt
+      Rumble: lab/evidence/maxhud-2.2.7/MaxHUD_MXB64.dlo.iat.txt
+  maxtm:
+    card: maxtm-2.7.yaml
+    confirmed:
+      Telemetry graphs: lab/evidence/maxtm-2.7/viewer-strings.txt
+  mods-cleaner:
+    card: mods-cleaner-1.0.0.0.yaml
+    confirmed:
+      List and clean up: lab/results/mods-cleaner-1.0.0.0/app-wine11/shot.png
+  motodash:
+    card: motodash-1.0.yaml
+    confirmed:
+      Lap times and delta: lab/results/motodash-1.0/ride/shot_ride.png
+      Standings and gaps: lab/results/motodash-1.0/ride/shot_ride.png
+      Track map and radar: lab/results/motodash-1.0/ride/shot_ride.png
+      Speed, revs, inputs: lab/results/motodash-1.0/ride/shot_ride.png
+      Pit board: lab/evidence/motodash-1.0/strings-pitboard.txt
+  mx-bike-mod-manager:
+    card: mx-bike-mod-manager-1.0.0.yaml
+    confirmed:
+      Place files you have: lab/results/mx-bike-mod-manager-1.0.0/install-start-uninstall-wine/shot.png
+  mx-ctrl:
+    card: mx-ctrl-2026-06-04.yaml
+    confirmed:
+      Menus by controller: lab/evidence/mx-ctrl-2026-06-04/input.txt
+  mx-dirt-mod:
+    card: mx-dirt-mod-1.8.0.yaml
+    confirmed:
+      Ruts and track wear: https://github.com/kadenball/mx-dirt-mod/blob/c8ba0206fa919a555d042016e1026c95a4bdc6de/src/core/mxb_soil_sim.h#L3-L12
+  mx-flex:
+    card: mx-flex-0.1.7.yaml
+    confirmed:
+      Moving parts, clothes: lab/evidence/mx-flex-0.1.7/dec.flex.txt
+  mx-inertia:
+    card: mx-inertia-0.0.22.yaml
+    confirmed:
+      Heart rate and fatigue: lab/results/mx-inertia-0.0.22/ride-keys/shot_key-F10.png
+      Head movement, view: lab/results/mx-inertia-0.0.22/ride-keys/shot_key-F10.png
+  mx-launch:
+    card: mx-launch-1.1.yaml
+    confirmed:
+      Launch control: lab/evidence/mx-launch-1.1/launch.txt
+  mx-perspective:
+    card: mx-perspective-0.0.8.yaml
+  mx-setup-lab:
+    card: mx-setup-lab-8.4.yaml
+  mx-shift:
+    card: mx-shift-0.0.7.yaml
+    confirmed:
+      Rumble: lab/evidence/mx-shift-0.0.7/dec.worker.txt
+  mx-wind:
+    card: mx-wind-0.1.0.yaml
+    confirmed:
+      Moving parts, clothes: lab/results/mx-wind-0.1.0/wind-on/shot_key-F6.png
+  mxb-app:
+    card: mxb-app-0.20.35.yaml
+  mxb-coach:
+    card: mxb-coach-0.1.27.yaml
+  mxb-damage:
+    card: mxb-damage-1.3.0.yaml
+    confirmed:
+      Bike damage and wear: lab/results/mxb-damage-1.3.0/menu-q-windows/shot_key-q.png
+  mxb-discord-rpc:
+    card: mxb-discord-rpc-2024-10-06.yaml
+    confirmed:
+      Discord status: https://github.com/starsssy/mxb-discord-rpc/blob/92fbd333129d47e96d0aaed10d11e89931824b8a/mxb-plugin/rpc.cpp#L150-L155
+  mxb-dropper:
+    card: mxb-dropper-v1.yaml
+    confirmed:
+      Place files you have: lab/results/mxb-dropper-v1/app-wine/shot.png
+  mxb-dualsense:
+    card: mxb-dualsense-1.1.0.yaml
+    confirmed:
+      Adaptive triggers: lab/evidence/mxb-dualsense-1.1.0/code-mxbds.dsx.txt
+  mxb-engine-tyre-damage:
+    card: mxb-engine-tyre-damage-3.1-beta-2-2026-12-22.yaml
+    confirmed:
+      Speed, revs, inputs: https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/8151647b64b7235a5547bafe9d613de044eab19e/src/casse.cpp#L4163-L4164
+      Setup advice: https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/8151647b64b7235a5547bafe9d613de044eab19e/src/setuppilot/analysis.c
+      Bike damage and wear: lab/results/mxb-engine-tyre-damage-3.1-beta-2-2026-12-22/ride-controller/shot_ride.png
+      Heart rate and fatigue: https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/8151647b64b7235a5547bafe9d613de044eab19e/src/pilote.h
+      Season and team: https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/8151647b64b7235a5547bafe9d613de044eab19e/src/championnat.h
+      Levels, achievements: https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/8151647b64b7235a5547bafe9d613de044eab19e/src/casse.cpp#L5539
+      Rumble: https://github.com/anthony-dupont02/mxb-engine-tyre-damage/blob/8151647b64b7235a5547bafe9d613de044eab19e/src/manette.cpp#L227
+  mxb-exhaust-tuner:
+    card: mxb-exhaust-tuner-1.6.yaml
+    confirmed:
+      Bike sounds: lab/results/mxb-exhaust-tuner-1.6/page-chromium/shot.png
+  mxb-fps-booster:
+    card: mxb-fps-booster-v1.yaml
+    confirmed:
+      Raise frame rate: lab/evidence/mxb-fps-booster-v1/power-plan.txt
+  mxb-fpv-drone:
+    card: mxb-fpv-drone-1.4.1.yaml
+    confirmed:
+      Free or drone camera: https://github.com/dmkrtz/mxb-fpvdrone/blob/23c4cba80032ea572381d2445d4b6c9dee68e01b/camhook.h#L2-L6
+  mxb-haptics-ps5:
+    card: mxb-haptics-ps5-1.0.yaml
+    confirmed:
+      Rumble: lab/evidence/mxb-haptics-ps5-1.0/main.txt
+      Adaptive triggers: lab/evidence/mxb-haptics-ps5-1.0/main.txt
+  mxb-paint:
+    card: mxb-paint-1.6.2.yaml
+    confirmed:
+      Design paints: lab/results/mxb-paint-1.6.2/app-wine11/shot.png
+      Pack paints and mods: lab/evidence/mxb-paint-1.6.2/page-save.txt
+  mxb-ragdoll:
+    card: mxb-ragdoll-1.0.yaml
+  mxb-server-configurator:
+    card: mxb-server-configurator-0.9a.yaml
+    confirmed:
+      Run a server: lab/results/mxb-server-configurator-0.9a/app-wine/shot.png
+  mxb-shaders:
+    card: mxb-shaders-1.2.0.yaml
+    confirmed:
+      Weather and snow: lab/evidence/mxb-shaders-1.2.0/strings-setup.txt
+  mxb-studio:
+    card: mxb-studio-1.1.5.yaml
+  mxb-track-finisher:
+    card: mxb-track-finisher-0.1.0.yaml
+    confirmed:
+      Build and finish tracks: lab/evidence/mxb-track-finisher-0.1.0/writes.txt
+  mxb-tracktalk:
+    card: mxb-tracktalk-1.0.31.yaml
+    confirmed:
+      Voice chat: https://github.com/dmkrtz/mxb-tracktalk/blob/b37af1c805ffba413b819f15ccc049eb81fd434d/web/voice.js#L219-L220
+  mxb-ui:
+    card: mxb-ui-1.2.31.yaml
+    confirmed:
+      Standings and gaps: https://github.com/dmkrtz/mxb-ui/blob/701f9a9542f9c6c5e35643e16b7b037ef0cfc69b/web/players.js#L1-L6
+      Track map and radar: https://github.com/dmkrtz/mxb-ui/blob/701f9a9542f9c6c5e35643e16b7b037ef0cfc69b/web/players.js#L9-L10
+      Game menus: https://github.com/dmkrtz/mxb-ui/blob/701f9a9542f9c6c5e35643e16b7b037ef0cfc69b/web/menus.js
+      Menus by controller: https://github.com/dmkrtz/mxb-ui/blob/701f9a9542f9c6c5e35643e16b7b037ef0cfc69b/web/nav.js#L1-L4
+      Find and install mods: https://github.com/dmkrtz/mxb-ui/blob/701f9a9542f9c6c5e35643e16b7b037ef0cfc69b/src/modsweb.h#L1-L14
+      Browse and join servers: https://github.com/dmkrtz/mxb-ui/blob/701f9a9542f9c6c5e35643e16b7b037ef0cfc69b/web/serverbrowser.js#L1-L7
+      Hide fake servers: https://github.com/dmkrtz/mxb-ui/blob/701f9a9542f9c6c5e35643e16b7b037ef0cfc69b/web/serverbrowser.js#L39
+      Text chat: https://github.com/dmkrtz/mxb-ui/blob/701f9a9542f9c6c5e35643e16b7b037ef0cfc69b/web/quickchat.js#L1-L5
+  mxb-vitals:
+    card: mxb-vitals-1.0.yaml
+    confirmed:
+      Heart rate and fatigue: lab/results/mxb-vitals-1.0/ride/shot_ride.png
+      Rumble: lab/evidence/mxb-vitals-1.0/source-exports.txt
+  mxb-whiteout:
+    card: mxb-whiteout-1.0.0.yaml
+    confirmed:
+      Weather and snow: lab/results/mxb-whiteout-1.0.0/ride-w/shot_key-ctrl+F7.png
+  mxb-world-leaderboard:
+    card: mxb-world-leaderboard-1.0.yaml
+    confirmed:
+      Records and wins: lab/evidence/mxb-world-leaderboard-1.0/dec.stats.txt
+  mxbfix:
+    card: mxbfix-0.1.8.yaml
+    confirmed:
+      Fix game crashes: https://github.com/xAmped/mxbfix/blob/90740b49b5486f64e2b48abccc86dd61d1ace200/src/fixes/fix_ground_nan_guard.c
+  mxbmrp3:
+    card: mxbmrp3-1.39.0.yaml
+    confirmed:
+      Lap times and delta: https://github.com/thomas4f/mxbmrp3/blob/0753d3223ee97d49988cc43d588fc861005bc639/mxbmrp3/hud/timing_hud.cpp#L362
+      Standings and gaps: https://github.com/thomas4f/mxbmrp3/blob/0753d3223ee97d49988cc43d588fc861005bc639/mxbmrp3/hud/standings_hud_build.cpp#L30
+      Track map and radar: https://github.com/thomas4f/mxbmrp3/blob/0753d3223ee97d49988cc43d588fc861005bc639/mxbmrp3/hud/map_hud_rebuild.cpp#L3
+      Speed, revs, inputs: https://github.com/thomas4f/mxbmrp3/blob/0753d3223ee97d49988cc43d588fc861005bc639/mxbmrp3/hud/speedo_widget.cpp#L92
+      Pit board: https://github.com/thomas4f/mxbmrp3/blob/0753d3223ee97d49988cc43d588fc861005bc639/mxbmrp3/hud/pitboard_hud.cpp#L232
+      HUD on a stream: https://github.com/thomas4f/mxbmrp3/blob/0753d3223ee97d49988cc43d588fc861005bc639/mxbmrp3/core/http_server_snapshot.cpp#L3
+      Telemetry graphs: https://github.com/thomas4f/mxbmrp3/blob/0753d3223ee97d49988cc43d588fc861005bc639/mxbmrp3/hud/telemetry_hud.cpp#L88
+      Compare laps: https://github.com/thomas4f/mxbmrp3/blob/0753d3223ee97d49988cc43d588fc861005bc639/mxbmrp3/hud/delta_trace_hud.h#L3-L12
+      Levels, achievements: https://github.com/thomas4f/mxbmrp3/blob/0753d3223ee97d49988cc43d588fc861005bc639/mxbmrp3/core/achievement_manager.cpp#L100
+      Helmet overlay: https://github.com/thomas4f/mxbmrp3/blob/0753d3223ee97d49988cc43d588fc861005bc639/mxbmrp3/hud/helmet_overlay_hud.cpp#L160
+      Rumble: https://github.com/thomas4f/mxbmrp3/blob/0753d3223ee97d49988cc43d588fc861005bc639/mxbmrp3/core/xinput_reader.cpp#L63
+      Friends online: https://github.com/thomas4f/mxbmrp3/blob/0753d3223ee97d49988cc43d588fc861005bc639/mxbmrp3/hud/friends_hud.h#L3-L10
+      Discord status: https://github.com/thomas4f/mxbmrp3/blob/0753d3223ee97d49988cc43d588fc861005bc639/mxbmrp3/core/discord_manager.cpp#L409-L426
+      Records and wins: https://github.com/thomas4f/mxbmrp3/blob/0753d3223ee97d49988cc43d588fc861005bc639/mxbmrp3/hud/records_hud.h#L3
+  mxgore:
+    card: mxgore-1.0.0.yaml
+    confirmed:
+      Gore and broken bones: https://github.com/portylol/mxgore/blob/eea014a8bdfcb55feca4680f2daccb1ca73780de/probe/src/gore_engine.inc
+  mxpulse:
+    card: mxpulse-0.37.3-alpha.yaml
+  mxrp-ragdoll:
+    card: mxrp-ragdoll-3.3.yaml
+  open-world:
+    card: open-world-0.5.4.yaml
+    confirmed:
+      Track map and radar: lab/results/open-world-0.5.4/joined/shot_key-Tab.png
+      Voice chat: lab/evidence/open-world-0.5.4/strings-online.txt
+      Text chat: lab/evidence/open-world-0.5.4/dec.join.txt
+      Ride a shared world: lab/evidence/open-world-0.5.4/dec.join.txt
+  performance-lab:
+    card: performance-lab-3.0.0.yaml
+    confirmed:
+      Setup advice: lab/evidence/performance-lab-3.0.0/stp-export.txt
+      Levels, achievements: lab/evidence/performance-lab-3.0.0/money.txt
+  pitbox:
+    card: pitbox-3.1.0.yaml
+    confirmed:
+      Lap times and delta: lab/results/pitbox-3.1.0/ride-plugins/shot_ride.png
+      Track map and radar: lab/results/pitbox-3.1.0/ride-plugins/shot_ride.png
+      Speed, revs, inputs: lab/results/pitbox-3.1.0/ride-plugins/shot_ride.png
+      Find and install mods: lab/evidence/pitbox-3.1.0/mod-downloads.txt
+      Place files you have: lab/evidence/pitbox-3.1.0/mod-downloads.txt
+      List and clean up: lab/evidence/pitbox-3.1.0/deletes.txt
+      Browse and join servers: lab/evidence/pitbox-3.1.0/probe.txt
+      Run a server: lab/evidence/pitbox-3.1.0/processes.txt
+      Friends online: lab/evidence/pitbox-3.1.0/presence.txt
+      See each other's paints: lab/evidence/pitbox-3.1.0/paints.txt
+      Records and wins: lab/evidence/pitbox-3.1.0/access.txt
+  projectgpb2:
+    card: projectgpb2-v2.yaml
+    confirmed:
+      Lighting and shaders: lab/results/projectgpb2-v2/effects-on-windows/shot_key-F6.png
+      Weather and snow: lab/evidence/projectgpb2-v2/strings-files.txt
+      Roost, dust, exhaust: lab/evidence/projectgpb2-v2/strings-exhaust.txt
+  rider-pov-plus:
+    card: rider-pov-plus-2.5.0.yaml
+    confirmed:
+      Head movement, view: lab/results/rider-pov-plus-2.5.0/ride-keys-wine/shot_key-F6.png
+      Helmet overlay: lab/results/rider-pov-plus-2.5.0/ride-keys-wine/shot_key-F6.png
+  rotating-loading-screens:
+    card: rotating-loading-screens-2026-06-09.yaml
+    confirmed:
+      Loading screens: lab/evidence/rotating-loading-screens-2026-06-09/Launch-MX-Bikes.txt
+  rutlight:
+    card: rutlight-1.yaml
+    confirmed:
+      Lighting and shaders: lab/evidence/rutlight-1/shaders.txt
+  setup-duper:
+    card: setup-duper-0.1.8674.29660.yaml
+    confirmed:
+      Copy or share setups: lab/evidence/setup-duper-0.1.8674.29660/src-files.txt
+  spectra:
+    card: spectra-0.3.3.yaml
+    confirmed:
+      Lighting and shaders: lab/results/spectra-0.3.3/all-modules/shot_key-F11.png
+      Weather and snow: lab/evidence/spectra-0.3.3/settings.txt
+  studio-bw-skin-packer:
+    card: studio-bw-skin-packer-1.0.yaml
+    confirmed:
+      Pack paints and mods: lab/results/studio-bw-skin-packer-1.0/app-wine/shot.png
+  suspension-tuner:
+    card: suspension-tuner-2.0.1.yaml
+    confirmed:
+      Setup advice: lab/evidence/suspension-tuner-2.0.1/consts-__main__.txt
+  trackrelief:
+    card: trackrelief-1.2.2.yaml
+    confirmed:
+      Terrain and heightmaps: lab/evidence/trackrelief-1.2.2/exports.txt

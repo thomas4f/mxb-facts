@@ -884,26 +884,42 @@ check('a rules version newer than the rubric is refused', _rver(_md(('v11.1', 'a
 check('the rules version is compared by number, not as text', rules.rv('v10.12') > rules.rv('v10.7') and rules.rv('v11.0') > rules.rv('v10.12'))
 
 # Tools by feature (registry/features.yaml).
-_ft = {'read': {'all': '2026-12-31', 'a': '2026-01-01'}, 'versions_of': {'b-alt': 'b'}, 'groups': [{'name': 'G', 'features': [{'name': 'Lap times, delta', 'what': 'w', 'tools': ['a', {'b': ['MX Bikes']}]}]}]}
+_ev = 'lab/evidence/holeshot-0.25.0/run.sh'
+_src = 'https://github.com/LeadingTrendTechnologies/HoleshotHUD/blob/f61d82ee1484182534e40d2defa3464f3dd78db1/README.md#L1'
+_new = {'a': ('holeshot-0.25.0.yaml', True), 'b': ('b-1.yaml', False), 'b-alt': ('b-alt-1.yaml', True), 'c': ('c-1.yaml', True)}
+_ft = {'read': {'all': '2026-12-31', 'a': '2026-01-01'}, 'versions_of': {'b-alt': 'b'}, 'groups': [{'name': 'G', 'features': [{'name': 'Lap times, delta', 'what': 'w', 'tools': ['a', {'b': ['MX Bikes']}]}]}],
+       'checked': {'a': {'card': 'holeshot-0.25.0.yaml', 'confirmed': {'Lap times, delta': _ev}}, 'b': {'card': 'b-1.yaml'}}}
 
 
-def _refused(tools, name='Other', carded=('a', 'b', 'b-alt', 'c')):
-    raw = {'read': _ft['read'], 'versions_of': _ft['versions_of'], 'groups': [{'name': 'G', 'features': _ft['groups'][0]['features'] + [{'name': name, 'what': 'w', 'tools': tools}]}]}
+def _refused(tools=None, name='Other', carded=('a', 'b', 'b-alt', 'c'), **checked):
+    # The list above with one more feature and tool c gone through, or with other entries under checked.
+    raw = {**_ft, 'groups': [{'name': 'G', 'features': _ft['groups'][0]['features'] + ([{'name': name, 'what': 'w', 'tools': tools}] if tools is not None else [])}],
+           'checked': {k: v for k, v in {**_ft['checked'], **({'c': {'card': 'c-1.yaml'}} if 'c' in (tools or []) else {}), **checked}.items() if v}}
     try:
-        cards.load_features(raw, set(carded))
+        cards.load_features(raw, {k: _new[k] for k in carded})
     except AssertionError:
         return True
     return False
 
 
-_g, _same, _read = cards.load_features(_ft, {'a', 'b', 'b-alt'})
+_two = ('a', 'b', 'b-alt')
+_g, _same, _read = cards.load_features(_ft, {k: _new[k] for k in _two})
 check('a feature gets its address from its name, and its tools their games', _g[0]['features'][0]['id'] == 'lap-times-delta'
       and _g[0]['features'][0]['tools'] == [{'id': 'a', 'games': None}, {'id': 'b', 'games': ['MX Bikes']}], _g)
 check('a tool with a card in no feature is refused; another build of a listed one is not', _refused(['a'], name='Third') and not _refused(['c'], name='Third'))
 check('a feature with an unknown tool, none, one twice, or another build of a listed one is refused',
-      _refused(['x']) and _refused([]) and _refused(['a', 'a']) and _refused(['b-alt']) and not _refused(['a'], carded=('a', 'b', 'b-alt')))
+      _refused(['x']) and _refused([]) and _refused(['a', 'a']) and _refused(['b-alt']) and not _refused(['a'], carded=_two))
 check('a tool has the day its page was read: its own, or the one for all', _read == {'a': '2026-01-01', 'b': '2026-12-31'}, _read)
 check('two features with one address are refused', _refused(['c'], name='Lap times delta'))
+check('a listed tool must have been gone through for its newest card, and no other tool is under checked',
+      _refused(carded=_two, a={'card': 'holeshot-0.24.2.yaml'}) and _refused(carded=_two, b=None) and _refused(carded=_two, **{'b-alt': {'card': 'b-alt-1.yaml'}}) and not _refused(carded=_two))
+check('a confirmed feature is one the tool is listed in, and shown by its own card\'s evidence or source at a commit it names',
+      all(_refused(carded=_two, a={'card': 'holeshot-0.25.0.yaml', 'confirmed': x}) for x in (
+          {'Other': _ev}, {}, {'Lap times, delta': 'lab/evidence/holeshot-0.25.0/no-such-file'}, {'Lap times, delta': 'lab/evidence/holeshot-0.24.2/run.sh'},
+          {'Lap times, delta': 'lab/evidence/holeshot-0.25.0/../../../README.md'}, {'Lap times, delta': _src.replace('f61d82ee1484182534e40d2defa3464f3dd78db1', 'main')},
+          {'Lap times, delta': _src.replace('f61d82ee', '00000000')}, {'Lap times, delta': 1}))
+      and not _refused(carded=_two, a={'card': 'holeshot-0.25.0.yaml', 'confirmed': {'Lap times, delta': _src}}))
+check('a tool whose licence forbids analysis has nothing confirmed', _refused(carded=_two, b={'card': 'b-1.yaml', 'confirmed': {'Lap times, delta': _src}}))
 
 print(f'{len(FAILED)} failed' if FAILED else 'all passed')
 sys.exit(1 if FAILED else 0)

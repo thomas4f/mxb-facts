@@ -405,14 +405,16 @@ def card_list(reg,files):
         own=max((t for t in reg if f.startswith(t+'-')),key=len,default=None)
         assert own==s, F+f'{f} is listed under {s}, but its name is '+(f'a card of {own}' if own else 'no tool\'s')
     return out
-def load_features(raw,carded,changed=None):
+def load_features(raw,newest,changed=None):
     # registry/features.yaml, checked (its header says what it holds): the groups as [{name, features: [{id, name, what, tools:
     # [{id, games}]}]}], games None where the feature holds for every game of the tool; and the day each listed tool's page was
-    # read. A tool with a card must be in a feature, so a new card can't leave the page behind. changed gives the day each tool's
+    # read. newest gives each tool's newest card, as (file, may it be analysed). A tool with a card must be in a feature, and its
+    # features gone through for that card (checked), so a new card can't leave the page behind. changed gives the day each tool's
     # mods-site page last changed: a later one is printed.
     F='registry/features.yaml: '
-    assert set(raw)=={'read','versions_of','groups'}, F+'it holds read, versions_of and groups'
-    same=raw['versions_of'] or {}; bad=(set(same)|set(same.values()))-set(carded)
+    assert set(raw)=={'read','versions_of','groups','checked'}, F+'it holds read, versions_of, groups and checked'
+    carded=set(newest); names={}
+    same=raw['versions_of'] or {}; bad=(set(same)|set(same.values()))-carded
     assert not bad, F+'versions_of names tools with no card: '+', '.join(sorted(bad))
     ids=set(); listed=set(); out=[]
     for g in raw['groups']:
@@ -426,7 +428,7 @@ def load_features(raw,carded,changed=None):
                 assert s in carded, F+f'{x["name"]}: {s} is not a tool with a card in registry/tools.json'
                 assert s not in same, F+f'{x["name"]}: {s} is a version of {same[s]}; list that one'
                 assert s not in [y['id'] for y in ts], F+f'{x["name"]}: {s} is listed twice'
-                ts.append({'id':s,'games':gs}); listed.add(s)
+                ts.append({'id':s,'games':gs}); listed.add(s); names.setdefault(s,set()).add(x['name'])
             fs.append({'id':i,'name':x['name'],'what':x['what'],'tools':ts})
         out.append({'name':g['name'],'features':fs})
     own={k:str(v) for k,v in raw['read'].items()}; base=own.pop('all',None)
@@ -434,6 +436,21 @@ def load_features(raw,carded,changed=None):
     assert all(re.fullmatch(r'\d{4}-\d\d-\d\d',d) for d in (base,*own.values())), F+'a read date is written 2026-12-31'
     read={s:own.get(s,base) for s in sorted(listed)}; late=[s for s in read if (changed or {}).get(s,'')>read[s]]
     if late: print('the page changed after it was read for registry/features.yaml: '+', '.join(late))
-    left=sorted(set(carded)-listed-set(same)); assert not left, F+'list each tool with a card under a feature its page names: '+', '.join(left)
+    left=sorted(carded-listed-set(same)); assert not left, F+'list each tool with a card under each feature it offers: '+', '.join(left)
+    seen=raw['checked']; odd=set(seen)^listed
+    assert not odd, F+'checked holds every listed tool and no other: '+', '.join(sorted(odd))
+    stale=[s for s in sorted(seen) if seen[s].get('card')!=newest[s][0]]
+    assert not stale, F+'go through every feature for the newest card (prompts/analyse-tool.md, step 9), then name it under checked: '+', '.join(f'{s} ({newest[s][0]})' for s in stale)
+    for s,c in seen.items():
+        assert set(c)<={'card','confirmed'} and c.get('confirmed',True), F+f'checked, {s}: it holds card and, where we saw a feature, confirmed'
+        ok=c.get('confirmed',{}); odd=set(ok)-names[s]
+        assert not odd, F+f'checked, {s}: confirmed under a feature it is not listed in: '+', '.join(sorted(odd))
+        assert newest[s][1] or not ok, F+f'checked, {s}: its licence forbids analysis, so nothing is confirmed (CLAUDE.md, rule 6)'
+        text=open(ROOT+'cards/'+c['card']).read() if ok else ''
+        for n,w in ok.items():
+            # Its card's own evidence, or the source at a commit the card names (tools/check_links.py checks that the lines are there).
+            own=re.match(r'lab/(evidence|results)/([^/]+)/.',str(w)); src=re.match(r'https://(github\.com/[^/]+/[^/]+)/blob/([0-9a-f]{40})/.',str(w))
+            assert (own and own[2]+'.yaml'==c['card'] and '..' not in w and os.path.isfile(ROOT+w)) or (src and src[1] in text and src[2] in text), \
+                F+f"checked, {s}: {n}: name a file of that card's evidence in lab/, or a source link by a commit hash the card names: {w}"
     return out, same, read
 def esc(s): return s.replace('&','&amp;').replace('"','&quot;').replace('<','&lt;')

@@ -1,4 +1,4 @@
-"""Check every pinned GitHub code link in the cards.
+"""Check every pinned GitHub code link in the cards and in registry/features.yaml.
 
 For each https://github.com/<owner>/<repo>/(blob|tree)/<ref>/<path>[#L<a>[-L<b>]] link it
 fetches the repository once (a blobless partial clone under .cache/repos/), and checks
@@ -17,6 +17,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CARDS = os.path.join(ROOT, 'cards')
+FEATURES = os.path.join(ROOT, 'registry', 'features.yaml')
 CACHE = os.environ.get('LINK_CACHE', os.path.join(ROOT, '.cache', 'repos'))
 LINK = re.compile(r'https://github\.com/([^/\s)]+/[^/\s)]+)/(blob|tree)/([0-9a-fA-F]{7,40}|v?[\w.\-]+)/([^)\s#]*)(?:#L(\d+)(?:-L(\d+))?)?')
 
@@ -38,10 +39,10 @@ def repo_dir(repo):
 
 def main():
     bad = n = 0
-    for f in sorted(os.listdir(CARDS) if os.path.isdir(CARDS) else []):
-        if not f.endswith('.yaml'):
-            continue
-        text = open(os.path.join(CARDS, f), encoding='utf-8').read()
+    files = [os.path.join(CARDS, f) for f in sorted(os.listdir(CARDS) if os.path.isdir(CARDS) else []) if f.endswith('.yaml')]
+    for p in [*files, FEATURES]:
+        f = os.path.basename(p)
+        text = open(p, encoding='utf-8').read()
         for m in LINK.finditer(text):
             repo, kind, ref, path, a, b = m.groups()
             if not re.fullmatch(r'[0-9a-f]{40}', ref):
