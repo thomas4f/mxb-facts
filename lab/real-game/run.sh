@@ -1,5 +1,5 @@
 #!/bin/bash
-# usage: run.sh <game> <case> <card-slug> [--game-version <version>] [--ride <seconds>] [--key <second> <key>]... [--click <second> <x> <y>]... [--server <file.py>] [--off <file>]... [--copy <file> <new file>]... [--root <file>]... [--mono] [--relay <dll.function;...>] <plugin file or folder>...
+# usage: run.sh <game> <case> <card-slug> [--game-version <version>] [--ride <seconds>] [--key <second> <key>]... [--click <second> <x> <y>]... [--server <file.py>] [--off <file>]... [--copy <file> <new file>]... [--root <file or folder>]... [--mono] [--relay <dll.function;...>] <plugin file or folder>...
 # Runs the real game (the public demo of mxbikes or gpbikes, games.json: the --game-version named, else the newest) with the plugins under test in its plugins folder:
 # offline, in the sandbox (../sandbox.sh), on a virtual screen (Xvfb), traced by strace and WINEDEBUG=+loaddll. It starts the game in its
 # testing mode (-testing, with the testing.ini games.json gives, which opens on the Testing pit screen with that bike and track) and clicks
@@ -12,7 +12,7 @@
 # lab/results/<card-slug>/<case>/, in the layout of the test host's collect.sh. Each --off names a file of the game's own (a path in
 # its folder, such as plugins/xinput64.dli) to rename to <file>.off before the run, as a tool's README asks for a by-hand install.
 # Each --copy copies a file of the game's own to a new path in its folder (a backup a README asks you to make by hand), before the
-# plugins are added; each --root puts a file in the game's own folder, beside its exe, instead of in plugins. --mono installs the
+# plugins are added; each --root puts a file or folder in the game's own folder, beside its exe, instead of in plugins. --mono installs the
 # Wine Mono the test host's setup pinned (build/wine) into the run's prefix and lets Wine load it, for a plugin written for .NET
 # Framework; without it, .NET stays off, as on every other run. --relay logs each call to the functions it names (Wine's
 # RelayInclude list, such as "opengl32.glFrustum;opengl32.glOrtho") with the address it returns to, into raw/wine.log.gz and
@@ -65,7 +65,7 @@ G="$R/game"; mkdir -p "$G"
 (cd "$C/game" && find . -type d -exec mkdir -p "$G/{}" \; && find . -type f ! -name '*.pkz' ! -name .ok -exec cp {} "$G/{}" \; && find . -type f -name '*.pkz' -exec ln -s "$C/game/{}" "$G/{}" \;)
 for c in "${copies[@]}"; do cp "$G/${c%%:*}" "$G/${c#*:}"; done
 for p in "${plugins[@]}"; do cp -r "$p" "$G/plugins/"; done
-for p in "${roots[@]}"; do cp "$p" "$G/"; done
+for p in "${roots[@]}"; do cp -r "$p" "$G/"; done
 [ -z "$server" ] || cp "$server" "$R/server.py"
 for f in "${off[@]}"; do mv "$G/$f" "$G/$f.off"; done
 # The game's testing mode: its testing.ini goes into the game folder before the file list is taken, the same for the baseline and

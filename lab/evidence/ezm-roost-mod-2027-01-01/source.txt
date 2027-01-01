@@ -1,0 +1,643 @@
+$ cat -n src/ezm_roost.cpp
+     1	// EZM Roost Mod - MX Bikes output plugin (ezm_roost.dlo)
+     2	// Draws an in-game menu with the PiBoSo Draw() callback while riding.
+     3	// F4 toggles the menu. Edits <game>\roost\settings.ini and roost\presets.
+     4	
+     5	#include <windows.h>
+     6	#include <string>
+     7	#include <vector>
+     8	#include <cstdio>
+     9	#include <cstdlib>
+    10	#include <cstring>
+    11	#include <cmath>
+    12	
+    13	struct SPluginQuad_t {
+    14	    float m_aafPos[4][2];
+    15	    int m_iSprite;
+    16	    unsigned long m_ulColor;
+    17	};
+    18	
+    19	struct SPluginString_t {
+    20	    char m_szString[100];
+    21	    float m_afPos[2];
+    22	    int m_iFont;
+    23	    float m_fSize;
+    24	    int m_iJustify;
+    25	    unsigned long m_ulColor;
+    26	};
+    27	
+    28	// PiBoSo SPluginsBikeData_t (MX Bikes, plugin data version 8)
+    29	struct SPluginsBikeData_t {
+    30	    int m_iRPM;
+    31	    float m_fEngineTemperature;
+    32	    float m_fWaterTemperature;
+    33	    int m_iGear;
+    34	    float m_fFuel;
+    35	    float m_fSpeedometer;
+    36	    float m_fPosX, m_fPosY, m_fPosZ;
+    37	    float m_fVelocityX, m_fVelocityY, m_fVelocityZ;
+    38	    float m_fAccelerationX, m_fAccelerationY, m_fAccelerationZ;
+    39	    float m_aafRot[3][3];
+    40	    float m_fYaw, m_fPitch, m_fRoll;
+    41	    float m_fYawVelocity, m_fPitchVelocity, m_fRollVelocity;
+    42	    float m_afSuspLength[2];
+    43	    float m_afSuspVelocity[2];
+    44	    int m_iCrashed;
+    45	    float m_fSteer;
+    46	    float m_fThrottle;
+    47	    float m_fFrontBrake;
+    48	    float m_fRearBrake;
+    49	    float m_fClutch;
+    50	    float m_afWheelSpeed[2];
+    51	    int m_aiWheelMaterial[2];
+    52	    float m_afBrakePressure[2];
+    53	    float m_fSteerTorque;
+    54	};
+    55	
+    56	// ---------------------------------------------------------------------------
+    57	// INI file (comments on top are kept, sections and keys keep their order)
+    58	// ---------------------------------------------------------------------------
+    59	struct IniKey { std::string k, v; };
+    60	struct IniSection { std::string name; std::vector<IniKey> kv; };
+    61	
+    62	static std::vector<std::string>   g_header;
+    63	static std::vector<IniSection>    g_ini;
+    64	static std::vector<std::string>   g_surfaces;
+    65	static std::vector<std::string>   g_presets;
+    66	static std::string g_root;        // <game>
+    67	static std::string g_settingsPath;
+    68	static std::string g_presetDir;
+    69	static std::string g_fontRel = "ezm_roost_data\\roost.fnt";
+    70	static bool g_loaded = false;
+    71	
+    72	static std::string Trim(const std::string& s) {
+    73	    size_t a = s.find_first_not_of(" \t\r\n");
+    74	    if (a == std::string::npos) return "";
+    75	    size_t b = s.find_last_not_of(" \t\r\n");
+    76	    return s.substr(a, b - a + 1);
+    77	}
+    78	
+    79	static std::string ModuleDir() {
+    80	    char buf[MAX_PATH] = {0};
+    81	    HMODULE h = nullptr;
+    82	    GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS |
+    83	                       GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+    84	                       (LPCSTR)&ModuleDir, &h);
+    85	    GetModuleFileNameA(h, buf, MAX_PATH);
+    86	    std::string p(buf);
+    87	    size_t pos = p.find_last_of("\\/");
+    88	    return pos == std::string::npos ? "." : p.substr(0, pos);
+    89	}
+    90	
+    91	static void EnsureDir(const std::string& dir) {
+    92	    CreateDirectoryA(dir.c_str(), nullptr);
+    93	}
+    94	
+    95	static void Log(const char* msg) {
+    96	    std::string path = g_root + "\\roost\\ezm_roost.log";
+    97	    FILE* f = nullptr;
+    98	    if (fopen_s(&f, path.c_str(), "a") == 0 && f) {
+    99	        SYSTEMTIME t; GetLocalTime(&t);
+   100	        fprintf(f, "[%02d:%02d:%02d] %s\n", t.wHour, t.wMinute, t.wSecond, msg);
+   101	        fclose(f);
+   102	    }
+   103	}
+   104	
+   105	static void LoadIni() {
+   106	    g_header.clear();
+   107	    g_ini.clear();
+   108	    FILE* f = nullptr;
+   109	    if (fopen_s(&f, g_settingsPath.c_str(), "rb") != 0 || !f) return;
+   110	    std::string text;
+   111	    fseek(f, 0, SEEK_END);
+   112	    long sz = ftell(f);
+   113	    fseek(f, 0, SEEK_SET);
+   114	    if (sz > 0) {
+   115	        text.resize((size_t)sz);
+   116	        fread(&text[0], 1, (size_t)sz, f);
+   117	    }
+   118	    fclose(f);
+   119	    if (text.size() >= 3 && (unsigned char)text[0] == 0xEF &&
+   120	        (unsigned char)text[1] == 0xBB && (unsigned char)text[2] == 0xBF)
+   121	        text.erase(0, 3);
+   122	
+   123	    size_t i = 0;
+   124	    IniSection* cur = nullptr;
+   125	    while (i <= text.size()) {
+   126	        size_t j = text.find('\n', i);
+   127	        if (j == std::string::npos) j = text.size();
+   128	        std::string raw = text.substr(i, j - i);
+   129	        i = j + 1;
+   130	        std::string line = Trim(raw);
+   131	        if (line.empty() || line[0] == ';') {
+   132	            if (!cur) g_header.push_back(raw);
+   133	            continue;
+   134	        }
+   135	        if (line.front() == '[') {
+   136	            size_t e = line.find(']');
+   137	            if (e != std::string::npos) {
+   138	                IniSection s;
+   139	                s.name = Trim(line.substr(1, e - 1));
+   140	                g_ini.push_back(s);
+   141	                cur = &g_ini.back();
+   142	            }
+   143	            continue;
+   144	        }
+   145	        size_t eq = line.find('=');
+   146	        if (eq != std::string::npos && cur) {
+   147	            IniKey kv;
+   148	            kv.k = Trim(line.substr(0, eq));
+   149	            kv.v = Trim(line.substr(eq + 1));
+   150	            cur->kv.push_back(kv);
+   151	        }
+   152	        if (j == text.size()) break;
+   153	    }
+   154	}
+   155	
+   156	static void SaveIniFile(const std::string& path, const std::vector<IniSection>& ini,
+   157	                        const std::vector<std::string>& header) {
+   158	    std::string out;
+   159	    for (auto& h : header) { out += h; out += "\r\n"; }
+   160	    for (auto& s : ini) {
+   161	        out += "\r\n[";
+   162	        out += s.name;
+   163	        out += "]\r\n";
+   164	        for (auto& kv : s.kv) {
+   165	            out += kv.k;
+   166	            out += "=";
+   167	            out += kv.v;
+   168	            out += "\r\n";
+   169	        }
+   170	    }
+   171	    FILE* f = nullptr;
+   172	    if (fopen_s(&f, path.c_str(), "wb") == 0 && f) {
+   173	        fwrite(out.data(), 1, out.size(), f);
+   174	        fclose(f);
+   175	    }
+   176	}
+   177	
+   178	static void SaveIni() {
+   179	    SaveIniFile(g_settingsPath, g_ini, g_header);
+   180	}
+   181	
+   182	static IniSection* FindSection(const std::string& name) {
+   183	    for (auto& s : g_ini) if (s.name == name) return &s;
+   184	    return nullptr;
+   185	}
+   186	
+   187	static std::string GetVal(const std::string& sec, const std::string& key, const std::string& def = "") {
+   188	    IniSection* s = FindSection(sec);
+   189	    if (!s) return def;
+   190	    for (auto& kv : s->kv) if (kv.k == key) return kv.v;
+   191	    return def;
+   192	}
+   193	
+   194	static void SetVal(const std::string& sec, const std::string& key, const std::string& val) {
+   195	    IniSection* s = FindSection(sec);
+   196	    if (!s) {
+   197	        IniSection n;
+   198	        n.name = sec;
+   199	        g_ini.push_back(n);
+   200	        s = &g_ini.back();
+   201	    }
+   202	    for (auto& kv : s->kv) {
+   203	        if (kv.k == key) { kv.v = val; return; }
+   204	    }
+   205	    IniKey kv; kv.k = key; kv.v = val;
+   206	    s->kv.push_back(kv);
+   207	}
+   208	
+   209	static float GetFloat(const std::string& sec, const std::string& key, float def) {
+   210	    std::string v = GetVal(sec, key, "");
+   211	    if (v.empty()) return def;
+   212	    char* end = nullptr;
+   213	    float f = strtof(v.c_str(), &end);
+   214	    if (end == v.c_str()) return def;
+   215	    return f;
+   216	}
+   217	
+   218	static void SetFloat(const std::string& sec, const std::string& key, float val, int decimals) {
+   219	    char buf[64];
+   220	    snprintf(buf, sizeof(buf), "%.*f", decimals, val);
+   221	    SetVal(sec, key, buf);
+   222	}
+   223	
+   224	static bool GetBool(const std::string& sec, const std::string& key, bool def) {
+   225	    std::string v = GetVal(sec, key, "");
+   226	    if (v.empty()) return def;
+   227	    return v == "1" || v == "true" || v == "on";
+   228	}
+   229	
+   230	static void RefreshLists() {
+   231	    g_surfaces.clear();
+   232	    for (auto& s : g_ini) {
+   233	        if (s.name.compare(0, 8, "Surface.") == 0) g_surfaces.push_back(s.name);
+   234	    }
+   235	    g_presets.clear();
+   236	    EnsureDir(g_presetDir);
+   237	    std::string pat = g_presetDir + "\\*.ini";
+   238	    WIN32_FIND_DATAA fd;
+   239	    HANDLE h = FindFirstFileA(pat.c_str(), &fd);
+   240	    if (h != INVALID_HANDLE_VALUE) {
+   241	        do {
+   242	            std::string n = fd.cFileName;
+   243	            size_t dot = n.find_last_of('.');
+   244	            if (dot != std::string::npos) n = n.substr(0, dot);
+   245	            g_presets.push_back(n);
+   246	        } while (FindNextFileA(h, &fd));
+   247	        FindClose(h);
+   248	    }
+   249	    for (size_t a = 0; a < g_presets.size(); ++a)
+   250	        for (size_t b = a + 1; b < g_presets.size(); ++b)
+   251	            if (g_presets[b] < g_presets[a]) std::swap(g_presets[a], g_presets[b]);
+   252	}
+   253	
+   254	static int g_surfIdx = 0;
+   255	
+   256	static std::string SurfaceName() {
+   257	    if (g_surfaces.empty()) return "";
+   258	    return g_surfaces[g_surfIdx % g_surfaces.size()];
+   259	}
+   260	
+   261	// ---------------------------------------------------------------------------
+   262	// Menu state
+   263	// ---------------------------------------------------------------------------
+   264	static bool g_menuOpen = false;
+   265	static int  g_page = 0;
+   266	static int  g_row[4] = {0, 0, 0, 0};
+   267	static int  g_presetIdx = -1;   // -1 = (new)
+   268	static int  g_rearMat = 0;
+   269	static bool g_keyDown[256] = {false};
+   270	static DWORD g_repeatAt[256] = {0};
+   271	
+   272	enum Page { P_ROOST = 0, P_DIRT = 1, P_SURF = 2, P_PRESET = 3 };
+   273	static const int kRows[4] = {4, 4, 9, 3};
+   274	
+   275	static bool Pressed(int vk) {
+   276	    bool down = (GetAsyncKeyState(vk) & 0x8000) != 0;
+   277	    bool was = g_keyDown[vk & 0xFF];
+   278	    g_keyDown[vk & 0xFF] = down;
+   279	    return down && !was;
+   280	}
+   281	
+   282	static bool Repeat(int vk) {
+   283	    bool down = (GetAsyncKeyState(vk) & 0x8000) != 0;
+   284	    bool was = g_keyDown[vk & 0xFF];
+   285	    g_keyDown[vk & 0xFF] = down;
+   286	    DWORD now = GetTickCount();
+   287	    if (!down) { g_repeatAt[vk & 0xFF] = 0; return false; }
+   288	    if (!was) { g_repeatAt[vk & 0xFF] = now + 380; return true; }
+   289	    if (now >= g_repeatAt[vk & 0xFF]) { g_repeatAt[vk & 0xFF] = now + 70; return true; }
+   290	    return false;
+   291	}
+   292	
+   293	static void HexToRgb(std::string hex, int& r, int& g, int& b) {
+   294	    r = g = b = 0;
+   295	    if (!hex.empty() && hex[0] == '#') hex.erase(0, 1);
+   296	    if (hex.size() >= 6) {
+   297	        r = (int)strtol(hex.substr(0, 2).c_str(), nullptr, 16);
+   298	        g = (int)strtol(hex.substr(2, 2).c_str(), nullptr, 16);
+   299	        b = (int)strtol(hex.substr(4, 2).c_str(), nullptr, 16);
+   300	    }
+   301	}
+   302	
+   303	static std::string RgbToHex(int r, int g, int b) {
+   304	    char buf[16];
+   305	    snprintf(buf, sizeof(buf), "#%02x%02x%02x", r & 255, g & 255, b & 255);
+   306	    return buf;
+   307	}
+   308	
+   309	static void LoadPreset(const std::string& name) {
+   310	    std::string path = g_presetDir + "\\" + name + ".ini";
+   311	    FILE* f = nullptr;
+   312	    if (fopen_s(&f, path.c_str(), "rb") != 0 || !f) return;
+   313	    std::string text;
+   314	    fseek(f, 0, SEEK_END);
+   315	    long sz = ftell(f);
+   316	    fseek(f, 0, SEEK_SET);
+   317	    if (sz > 0) { text.resize((size_t)sz); fread(&text[0], 1, (size_t)sz, f); }
+   318	    fclose(f);
+   319	
+   320	    size_t i = 0;
+   321	    std::string sec;
+   322	    while (i <= text.size()) {
+   323	        size_t j = text.find('\n', i);
+   324	        if (j == std::string::npos) j = text.size();
+   325	        std::string line = Trim(text.substr(i, j - i));
+   326	        i = j + 1;
+   327	        if (line.empty() || line[0] == ';') { if (j == text.size()) break; continue; }
+   328	        if (line.front() == '[') {
+   329	            size_t e = line.find(']');
+   330	            if (e != std::string::npos) sec = Trim(line.substr(1, e - 1));
+   331	        } else {
+   332	            size_t eq = line.find('=');
+   333	            if (eq != std::string::npos && !sec.empty() && sec != "GoggleDirt") {
+   334	                std::string k = Trim(line.substr(0, eq));
+   335	                std::string v = Trim(line.substr(eq + 1));
+   336	                if (k == "key" || k == "preset") continue;
+   337	                SetVal(sec, k, v);
+   338	            } else if (eq != std::string::npos && sec == "GoggleDirt") {
+   339	                std::string k = Trim(line.substr(0, eq));
+   340	                std::string v = Trim(line.substr(eq + 1));
+   341	                if (k == "enabled" || k == "amount" || k == "splat_size" || k == "clear_rate")
+   342	                    SetVal(sec, k, v);
+   343	            }
+   344	        }
+   345	        if (j == text.size()) break;
+   346	    }
+   347	    SetVal("GoggleDirt", "preset", name);
+   348	    SaveIni();
+   349	    RefreshLists();
+   350	}
+   351	
+   352	static void SavePreset() {
+   353	    std::string name;
+   354	    if (g_presetIdx >= 0 && g_presetIdx < (int)g_presets.size()) {
+   355	        name = g_presets[g_presetIdx];
+   356	    } else {
+   357	        for (int n = 1; n < 100; ++n) {
+   358	            char buf[32];
+   359	            snprintf(buf, sizeof(buf), "Custom%d", n);
+   360	            bool used = false;
+   361	            for (auto& p : g_presets) if (p == buf) used = true;
+   362	            if (!used) { name = buf; break; }
+   363	        }
+   364	    }
+   365	    if (name.empty()) return;
+   366	    SetVal("GoggleDirt", "preset", name);
+   367	    SaveIni();
+   368	    SaveIniFile(g_presetDir + "\\" + name + ".ini", g_ini, g_header);
+   369	    RefreshLists();
+   370	    for (size_t p = 0; p < g_presets.size(); ++p) if (g_presets[p] == name) g_presetIdx = (int)p;
+   371	}
+   372	
+   373	static void Adjust(int dir) {
+   374	    int page = g_page, row = g_row[g_page];
+   375	    if (page == P_ROOST) {
+   376	        if (row == 0) SetVal("Roost", "use_track_material", dir > 0 ? "1" : "0");
+   377	        else if (row == 1) SetFloat("Roost", "reach_m", fmaxf(0.5f, fminf(50.f, GetFloat("Roost", "reach_m", 6.f) + dir * 0.5f)), 1);
+   378	        else if (row == 2) SetFloat("Roost", "lookahead_m", fmaxf(0.f, fminf(50.f, GetFloat("Roost", "lookahead_m", 4.f) + dir * 0.5f)), 1);
+   379	        else if (row == 3) SetFloat("Roost", "wheel_spread_m", fmaxf(0.05f, fminf(3.f, GetFloat("Roost", "wheel_spread_m", 0.35f) + dir * 0.05f)), 2);
+   380	    } else if (page == P_DIRT) {
+   381	        if (row == 0) SetVal("GoggleDirt", "enabled", dir > 0 ? "1" : "0");
+   382	        else if (row == 1) SetFloat("GoggleDirt", "amount", fmaxf(0.f, fminf(1.f, GetFloat("GoggleDirt", "amount", 0.5f) + dir * 0.05f)), 2);
+   383	        else if (row == 2) SetFloat("GoggleDirt", "splat_size", fmaxf(0.1f, fminf(5.f, GetFloat("GoggleDirt", "splat_size", 1.f) + dir * 0.1f)), 2);
+   384	        else if (row == 3) SetFloat("GoggleDirt", "clear_rate", fmaxf(0.f, fminf(1.f, GetFloat("GoggleDirt", "clear_rate", 0.2f) + dir * 0.05f)), 2);
+   385	    } else if (page == P_SURF && !g_surfaces.empty()) {
+   386	        std::string sec = SurfaceName();
+   387	        if (row == 0) {
+   388	            int n = (int)g_surfaces.size();
+   389	            g_surfIdx = (g_surfIdx + dir + n) % n;
+   390	        } else if (row >= 1 && row <= 3) {
+   391	            int r, g, b;
+   392	            HexToRgb(GetVal(sec, "dirt_color", "#8a6f4d"), r, g, b);
+   393	            int* ch = (row == 1) ? &r : (row == 2) ? &g : &b;
+   394	            *ch = (*ch + dir * 8) & 255;
+   395	            if (*ch < 0) *ch += 256;
+   396	            SetVal(sec, "dirt_color", RgbToHex(r, g, b));
+   397	        } else if (row == 4) SetFloat(sec, "chunk_count", fmaxf(0.f, fminf(200.f, GetFloat(sec, "chunk_count", 30.f) + dir * 2.f)), 0);
+   398	        else if (row == 5) SetFloat(sec, "chunk_size_m", fmaxf(0.005f, fminf(1.f, GetFloat(sec, "chunk_size_m", 0.035f) + dir * 0.005f)), 3);
+   399	        else if (row == 6) SetFloat(sec, "launch_speed", fmaxf(0.5f, fminf(30.f, GetFloat(sec, "launch_speed", 4.f) + dir * 0.2f)), 1);
+   400	        else if (row == 7) SetFloat(sec, "stickiness", fmaxf(0.f, fminf(1.f, GetFloat(sec, "stickiness", 0.3f) + dir * 0.05f)), 2);
+   401	        else if (row == 8) SetFloat(sec, "dust", fmaxf(0.f, fminf(1.f, GetFloat(sec, "dust", 0.5f) + dir * 0.05f)), 2);
+   402	    } else if (page == P_PRESET) {
+   403	        if (row == 0) {
+   404	            int n = (int)g_presets.size();
+   405	            if (n > 0) {
+   406	                g_presetIdx += dir;
+   407	                if (g_presetIdx < -1) g_presetIdx = n - 1;
+   408	                if (g_presetIdx >= n) g_presetIdx = -1;
+   409	            }
+   410	        }
+   411	    }
+   412	    if (page != P_PRESET || g_row[page] != 0) SaveIni();
+   413	    else if (page == P_PRESET) { /* nothing */ }
+   414	}
+   415	
+   416	static void Enter() {
+   417	    int page = g_page, row = g_row[g_page];
+   418	    if (page == P_ROOST && row == 0) {
+   419	        SetVal("Roost", "use_track_material", GetBool("Roost", "use_track_material", true) ? "0" : "1");
+   420	        SaveIni();
+   421	    } else if (page == P_DIRT && row == 0) {
+   422	        SetVal("GoggleDirt", "enabled", GetBool("GoggleDirt", "enabled", true) ? "0" : "1");
+   423	        SaveIni();
+   424	    } else if (page == P_PRESET) {
+   425	        if (row == 1 && g_presetIdx >= 0 && g_presetIdx < (int)g_presets.size()) {
+   426	            LoadPreset(g_presets[g_presetIdx]);
+   427	        } else if (row == 2) {
+   428	            SavePreset();
+   429	        }
+   430	    }
+   431	}
+   432	
+   433	// ---------------------------------------------------------------------------
+   434	// Draw buffers
+   435	// ---------------------------------------------------------------------------
+   436	static SPluginQuad_t   g_quads[16];
+   437	static SPluginString_t g_strings[48];
+   438	static int g_nq = 0, g_ns = 0;
+   439	
+   440	static void AddQuad(float x0, float y0, float x1, float y1, unsigned long color) {
+   441	    if (g_nq >= 16) return;
+   442	    SPluginQuad_t& q = g_quads[g_nq++];
+   443	    q.m_iSprite = 0;
+   444	    q.m_ulColor = color;
+   445	    // counter-clockwise from top-left
+   446	    q.m_aafPos[0][0] = x0; q.m_aafPos[0][1] = y0;
+   447	    q.m_aafPos[1][0] = x0; q.m_aafPos[1][1] = y1;
+   448	    q.m_aafPos[2][0] = x1; q.m_aafPos[2][1] = y1;
+   449	    q.m_aafPos[3][0] = x1; q.m_aafPos[3][1] = y0;
+   450	}
+   451	
+   452	static void AddText(float x, float y, float size, unsigned long color, int justify, const std::string& text) {
+   453	    if (g_ns >= 48) return;
+   454	    SPluginString_t& s = g_strings[g_ns++];
+   455	    strncpy_s(s.m_szString, sizeof(s.m_szString), text.c_str(), _TRUNCATE);
+   456	    s.m_afPos[0] = x;
+   457	    s.m_afPos[1] = y;
+   458	    s.m_iFont = 1;
+   459	    s.m_fSize = size;
+   460	    s.m_iJustify = justify;
+   461	    s.m_ulColor = color;
+   462	}
+   463	
+   464	// ABGR colors
+   465	static const unsigned long kWhite   = 0xFFFFFFFF;
+   466	static const unsigned long kGrey    = 0xFFB0B0B8;
+   467	static const unsigned long kOrange  = 0xFF1E78EB;
+   468	static const unsigned long kPanel   = 0xE0141210;
+   469	static const unsigned long kBar     = 0xF02A2A34;
+   470	static const unsigned long kSelect  = 0xFF3A2C1E;
+   471	static const unsigned long kValue   = 0xFF8FE0FF;
+   472	
+   473	static const char* kTabNames[4] = {"1 Roost", "2 Goggle Dirt", "3 Surfaces", "4 Presets"};
+   474	
+   475	static void BuildMenu() {
+   476	    g_nq = 0; g_ns = 0;
+   477	    if (!g_menuOpen) return;
+   478	
+   479	    float x0 = 0.02f, x1 = 0.40f, y0 = 0.10f, y1 = 0.66f;
+   480	    AddQuad(x0, y0, x1, y1, kPanel);
+   481	    AddQuad(x0, y0, x1, y0 + 0.030f, kBar);
+   482	
+   483	    float cx = x0 + 0.010f;
+   484	    AddText(cx, y0 + 0.007f, 0.022f, kOrange, 0, "EZM ROOST MENU");
+   485	    AddText(x1 - 0.010f, y0 + 0.008f, 0.017f, kGrey, 2, "F4 close");
+   486	
+   487	    // Tabs
+   488	    float tx = cx;
+   489	    for (int t = 0; t < 4; ++t) {
+   490	        AddText(tx, y0 + 0.040f, 0.018f, t == g_page ? kOrange : kGrey, 0, kTabNames[t]);
+   491	        tx += 0.094f;
+   492	    }
+   493	
+   494	    // Rows
+   495	    std::string sec = SurfaceName();
+   496	    int r, g, b;
+   497	    HexToRgb(GetVal(sec, "dirt_color", "#8a6f4d"), r, g, b);
+   498	
+   499	    std::string labels[9];
+   500	    std::string values[9];
+   501	    int n = kRows[g_page];
+   502	
+   503	    if (g_page == P_ROOST) {
+   504	        labels[0] = "Dirt matches track material"; values[0] = GetBool("Roost", "use_track_material", true) ? "ON" : "OFF";
+   505	        labels[1] = "Roost reach (m)";       values[1] = GetVal("Roost", "reach_m", "6.0");
+   506	        labels[2] = "Rider look-ahead (m)";  values[2] = GetVal("Roost", "lookahead_m", "4.0");
+   507	        labels[3] = "Back wheel width (m)";  values[3] = GetVal("Roost", "wheel_spread_m", "0.35");
+   508	    } else if (g_page == P_DIRT) {
+   509	        labels[0] = "Goggle dirt";   values[0] = GetBool("GoggleDirt", "enabled", true) ? "ON" : "OFF";
+   510	        labels[1] = "Dirt amount";   values[1] = GetVal("GoggleDirt", "amount", "0.50");
+   511	        labels[2] = "Splat size";    values[2] = GetVal("GoggleDirt", "splat_size", "1.00");
+   512	        labels[3] = "Clear rate";    values[3] = GetVal("GoggleDirt", "clear_rate", "0.20");
+   513	    } else if (g_page == P_SURF) {
+   514	        std::string sname = sec;
+   515	        if (sname.compare(0, 8, "Surface.") == 0) sname = sname.substr(8);
+   516	        labels[0] = "Surface";                  values[0] = sname.empty() ? "(none)" : sname;
+   517	        char cb[32];
+   518	        snprintf(cb, sizeof(cb), "%d", r); labels[1] = "Dirt red (0-255)";   values[1] = cb;
+   519	        snprintf(cb, sizeof(cb), "%d", g); labels[2] = "Dirt green (0-255)"; values[2] = cb;
+   520	        snprintf(cb, sizeof(cb), "%d", b); labels[3] = "Dirt blue (0-255)";  values[3] = cb;
+   521	        labels[4] = "Dirt clumps";              values[4] = GetVal(sec, "chunk_count", "30");
+   522	        labels[5] = "Clump size (m)";           values[5] = GetVal(sec, "chunk_size_m", "0.035");
+   523	        labels[6] = "Launch speed (m/s)";       values[6] = GetVal(sec, "launch_speed", "4.0");
+   524	        labels[7] = "Stickiness (0-1)";         values[7] = GetVal(sec, "stickiness", "0.3");
+   525	        labels[8] = "Dust (0-1)";               values[8] = GetVal(sec, "dust", "0.5");
+   526	    } else {
+   527	        std::string pname = "(new preset)";
+   528	        if (g_presetIdx >= 0 && g_presetIdx < (int)g_presets.size()) pname = g_presets[g_presetIdx];
+   529	        labels[0] = "Preset";       values[0] = pname;
+   530	        labels[1] = "Load preset";  values[1] = "Enter";
+   531	        labels[2] = "Save preset";  values[2] = "Enter";
+   532	    }
+   533	
+   534	    float ry = y0 + 0.072f;
+   535	    float rh = 0.031f;
+   536	    for (int i = 0; i < n; ++i) {
+   537	        if (i == g_row[g_page]) AddQuad(x0 + 0.004f, ry - 0.003f, x1 - 0.004f, ry + rh - 0.004f, kSelect);
+   538	        AddText(cx, ry, 0.019f, kWhite, 0, labels[i]);
+   539	        AddText(x1 - 0.012f, ry, 0.019f, kValue, 2, values[i]);
+   540	        ry += rh;
+   541	    }
+   542	
+   543	    // Hints
+   544	    std::string hint = "Up/Down row   Left/Right change   Enter toggle/action   Tab page";
+   545	    if (g_page == P_SURF) {
+   546	        char mb[64];
+   547	        snprintf(mb, sizeof(mb), "Rear wheel material in game: %d", g_rearMat);
+   548	        AddText(cx, y1 - 0.044f, 0.016f, kGrey, 0, mb);
+   549	    }
+   550	    AddText(cx, y1 - 0.024f, 0.016f, kGrey, 0, hint);
+   551	}
+   552	
+   553	static void HandleKeys() {
+   554	    if (Pressed(VK_F4)) {
+   555	        g_menuOpen = !g_menuOpen;
+   556	        return;
+   557	    }
+   558	    if (!g_menuOpen) return;
+   559	
+   560	    if (Pressed('1')) g_page = P_ROOST;
+   561	    if (Pressed('2')) g_page = P_DIRT;
+   562	    if (Pressed('3')) g_page = P_SURF;
+   563	    if (Pressed('4')) g_page = P_PRESET;
+   564	    if (Pressed(VK_TAB)) { g_page = (g_page + 1) % 4; }
+   565	
+   566	    if (Repeat(VK_DOWN)) { g_row[g_page] = (g_row[g_page] + 1) % kRows[g_page]; }
+   567	    if (Repeat(VK_UP))   { g_row[g_page] = (g_row[g_page] + kRows[g_page] - 1) % kRows[g_page]; }
+   568	    if (Repeat(VK_RIGHT)) Adjust(+1);
+   569	    if (Repeat(VK_LEFT))  Adjust(-1);
+   570	    if (Pressed(VK_RETURN) || Pressed(VK_SPACE)) Enter();
+   571	}
+   572	
+   573	// ---------------------------------------------------------------------------
+   574	// Plugin exports
+   575	// ---------------------------------------------------------------------------
+   576	extern "C" {
+   577	
+   578	__declspec(dllexport) const char* GetModID() { return "mxbikes"; }
+   579	__declspec(dllexport) int GetModDataVersion() { return 8; }
+   580	__declspec(dllexport) int GetInterfaceVersion() { return 9; }
+   581	
+   582	__declspec(dllexport) int Startup(char* savePath) {
+   583	    (void)savePath;
+   584	    std::string plugins = ModuleDir();
+   585	    size_t pos = plugins.find_last_of("\\/");
+   586	    g_root = (pos == std::string::npos) ? "." : plugins.substr(0, pos);
+   587	    g_settingsPath = g_root + "\\roost\\settings.ini";
+   588	    g_presetDir = g_root + "\\roost\\presets";
+   589	    LoadIni();
+   590	    RefreshLists();
+   591	    g_loaded = true;
+   592	    Log("startup");
+   593	    return 3;
+   594	}
+   595	
+   596	__declspec(dllexport) void Shutdown() {
+   597	    if (g_loaded) SaveIni();
+   598	    g_loaded = false;
+   599	}
+   600	
+   601	__declspec(dllexport) int DrawInit(int* piNumSprites, char** pszSpriteName, int* piNumFonts, char** pszFontName) {
+   602	    if (piNumSprites) *piNumSprites = 0;
+   603	    (void)pszSpriteName;
+   604	    if (piNumFonts) *piNumFonts = 1;
+   605	    if (pszFontName) *pszFontName = (char*)g_fontRel.c_str();
+   606	    Log("drawinit");
+   607	    return 0;
+   608	}
+   609	
+   610	__declspec(dllexport) void Draw(int iState, int* piNumQuads, void** ppQuad, int* piNumString, void** ppString) {
+   611	    try {
+   612	        if (!g_loaded) return;
+   613	        HandleKeys();
+   614	        BuildMenu();
+   615	        if (piNumQuads) *piNumQuads = g_nq;
+   616	        if (ppQuad) *ppQuad = g_quads;
+   617	        if (piNumString) *piNumString = g_ns;
+   618	        if (ppString) *ppString = g_strings;
+   619	        (void)iState;
+   620	    } catch (...) {
+   621	        if (piNumQuads) *piNumQuads = 0;
+   622	        if (piNumString) *piNumString = 0;
+   623	    }
+   624	}
+   625	
+   626	__declspec(dllexport) void RunInit(void* pData, int iDataSize) {
+   627	    (void)pData; (void)iDataSize;
+   628	    g_rearMat = 0;
+   629	}
+   630	
+   631	__declspec(dllexport) void RunDeinit() { g_rearMat = 0; }
+   632	
+   633	__declspec(dllexport) void RunTelemetry(void* pData, int iDataSize, float fTime, float fPos) {
+   634	    (void)fTime; (void)fPos;
+   635	    if (!pData || iDataSize < (int)sizeof(SPluginsBikeData_t)) return;
+   636	    const SPluginsBikeData_t* d = (const SPluginsBikeData_t*)pData;
+   637	    // index 0 = front wheel, index 1 = rear wheel. 0 = no contact.
+   638	    g_rearMat = d->m_aiWheelMaterial[1];
+   639	}
+   640	
+   641	} // extern "C"
+(exit 0)
