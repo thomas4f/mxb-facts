@@ -1,0 +1,14 @@
+$ echo '== VirtualProtect call sites (objdump -d)'; objdump -d mxbtt.dlo | grep -B10 "# 0x$(iat.py mxbtt.dlo | grep 'VirtualProtect\$' | grep -oE '[0-9a-f]{9}' | head -1)" | grep -E 'lea|fptable|call' | tail -6; echo '== SetUnhandledExceptionFilter argument'; objdump -d mxbtt.dlo | grep -B3 "# 0x$(iat.py mxbtt.dlo | grep 'SetUnhandledExceptionFilter\$' | grep -oE '[0-9a-f]{9}' | head -1)" | tail -4
+== VirtualProtect call sites (objdump -d)
+   180049999:	e8 b2 0c fe ff       	call   0x18002a650
+   1800499c7:	ff 15 f3 09 00 00    	call   *0x9f3(%rip)        # 0x18004a3c0
+   180049a13:	48 8d 1d 36 fe 01 00 	lea    0x1fe36(%rip),%rbx        # 0x180069850
+   180049a2e:	ff 15 1c 07 00 00    	call   *0x71c(%rip)        # 0x18004a150
+   180049a39:	ff 15 81 09 00 00    	call   *0x981(%rip)        # 0x18004a3c0
+   180049a60:	48 8d 0d d9 fd 01 00 	lea    0x1fdd9(%rip),%rcx        # 0x180069840
+== SetUnhandledExceptionFilter argument
+   180049a5d:	cc                   	int3
+   180049a5e:	cc                   	int3
+   180049a5f:	cc                   	int3
+   180049a60:	48 8d 0d d9 fd 01 00 	lea    0x1fdd9(%rip),%rcx        # 0x180069840
+(exit 0)

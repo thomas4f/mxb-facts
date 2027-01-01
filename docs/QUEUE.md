@@ -29,7 +29,6 @@ In the order the maintainer chose (24 Nov 2026): by its weight, the downloads it
 | 6 | Tyre changer Tool (MX Bike Tool) | MX Bikes | Buck3ts41 | [mxb-mods.com](https://mxb-mods.com/tyre-changer-tool/) | MediaFire | 817 | 2024-11-21 | `tyre-changer` | Download gone: MediaFire answers "Invalid or Deleted File" for the page's link (30 Nov 2026), so there is nothing to analyse until it is posted again. |
 | 7 | MX Shortcuts | MX Bikes | itswillyferret | [mxb-mods.com](https://mxb-mods.com/140394-2/) | gofile.io | 347 | 2025-09-20 | `mx-shortcuts` | Download gone: the gofile.io link answers that the file isn't there (30 Nov 2026), so there is nothing to analyse until it is posted again. |
 | 8 | Resolute MXB Server Manager | MX Bikes | Resolute Kraken | [mxb-mods.com](https://mxb-mods.com/resolute-mxb-server-manager/) | MX Bikes forum | 1,348 | 2022-12-30 | `resolute-server-manager` | Waits for a run on the throwaway Windows machine: under Wine its window (WPF) doesn't start, and most of its code is virtualised, so a card made here would answer little |
-| 9 | MXBTT | MX Bikes | DankMaps | [mxb-mods.com](https://mxb-mods.com/mxbtt-com-the-weekly-time-trial-prize-money-racing-platform/) | GitHub ([DankMaps/MXBTT.com-Releases](https://github.com/DankMaps/MXBTT.com-Releases)) | 85 | 2026-08-27 | `mxbtt` | Also its plugin installer from [mxbtt.com](https://mxbtt.com): `MXBTT_Plugin_Setup.exe` on file (SHA-256 `13d0b6e92f4cd165303cdda60cf5bfce8f0e69db81ca21e8db74b00e0eab8047`) |
 
 ## On hold
 

@@ -1,0 +1,505 @@
+tool: MXBTT
+version: 1.0.0
+asked: v12
+notice: >-
+  Security note (rule 9): the way this build signs the lap times it uploads to mxbtt.com can be worked around, so a time
+  on mxbtt.com's public leaderboards can't be taken as proof of a genuine lap. This affects people who read or compete on
+  those leaderboards, not your own PC or files, and there's nothing on your side to switch off. The build analysed still
+  has this and no fixed build has been released, so the details are held back; they will be added if a fix ships.
+summary: >-
+  A closed-source MX Bikes plugin that connects your game to mxbtt.com's time-trial competition. By default, every time a
+  track loads it sends the track, your rider name, your bike class and an identifier to mxbtt.com, and on the site's
+  challenge tracks it uploads every valid lap with its time, bike, top speed and your ghost (`.trn`) file. There is no
+  setting to switch this off. At start-up it also reads your Steam display name from Steam's list of accounts signed in
+  on your PC. F1 opens its dashboard.
+header:
+  What it is: >-
+    A closed-source plugin, `mxbtt.dlo`, with a `mxbtt_data` folder holding its font. Its installer from mxbtt.com puts
+    both in the game's `plugins` folder. The plugin shows a small status box and an F1 dashboard, and reports your laps
+    to mxbtt.com, where time-trial rounds on chosen tracks are run with prizes (MXB A-Kit Studio Pro licences).
+  In one line: Plugin that reports your laps and ghosts to mxbtt.com's online time trials
+  Category: Social
+  Author: DankMaps (the name on its GitHub repository and installer)
+  Game: MX Bikes
+  mxb-mods.com: >-
+    [MXBTT.com — The Weekly Time Trial & Prize Money Racing Platform](https://mxb-mods.com/mxbtt-com-the-weekly-time-trial-prize-money-racing-platform/),
+    posted 27 Aug 2026, taken down 29 Dec 2026
+  Homepage: '[mxbtt.com](https://mxbtt.com)'
+  GitHub: '[DankMaps/MXBTT.com-Releases](https://github.com/DankMaps/MXBTT.com-Releases) (the program file only, no source)'
+  Version analysed: >-
+    1.0.0: `MXBTT_Plugin_Setup.exe` from mxbtt.com's plugin download (https://mxbtt.com/api/download/plugin, no account
+    needed), fetched again on 1 Jan 2027. The installer and the plugin it installs both say 1.0.0; the plugin was built on
+    4 Oct 2026, byte-for-byte the build the first card covered (SHA-256 `7178b003…`). The `mxbtt.dlo` committed in the
+    GitHub repository at its tag V1.0.0 (still live, SHA-256 `89ec4f8c…`) is an older build of the same version, with
+    different texts (no Pro board, an F2 key and an auto-hide). This card covers the installer's build only. MXBTT's
+    mxb-mods.com listing was taken down on 29 Dec 2026; it is now published on mxbtt.com and on GitHub.
+  Source commit: None. No source is public.
+  Analysed on: 1 Jan 2027
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-4-8`, high effort, from the published prompt
+    (prompts/analyse-tool.md), in a Claude Code cloud session rather than the "Analyse a tool" workflow. Closed source.
+    mxbtt.com's terms forbid reverse engineering only of MXB A-Kit Studio (clause 6.3, which names `MXB_AKit_Studio.dlo`),
+    and neither the installer nor the repository carries a licence, so the release files were examined: imports, exports
+    and code-signing entry (`objdump -p`), text (`strings`), the installer's setup header (`innosetup.py`), every call
+    site of the imports that go online, read keys, read the registry and change memory protection (`objdump -d`), and a
+    full decompile (Ghidra 11.4.2). Every command is in `lab/evidence/mxbtt-1.0.0/run.sh`. The release was not rebuilt (no
+    public source). Under Wine 11.23 (not Windows) in a bubblewrap sandbox with no network, the installer and then its
+    uninstaller ran silently (`lab/results/mxbtt-1.0.0/install-uninstall-wine11/run.sh`), and the plugin ran in the
+    plugin-test-host, pressing F1 (`lab/results/mxbtt-1.0.0/host-site/`). VirusTotal: not looked up (see Limits); nothing
+    uploaded.
+files:
+  - name: MXBTT_Plugin_Setup.exe
+    sha256: 13d0b6e92f4cd165303cdda60cf5bfce8f0e69db81ca21e8db74b00e0eab8047
+    note: The installer from mxbtt.com's plugin download (Inno Setup 6.7).
+  - name: mxbtt.dlo
+    sha256: 7178b0038d84cb84172613cb2cae391bf40308df54ea4836f926da2ebd0fec8d
+    inside: MXBTT_Plugin_Setup.exe
+    note: The plugin, installed in `plugins\`.
+  - name: RobotoMono-Regular.fnt
+    sha256: 5b5eb19569f7ea9c771398b7975ee00d7a58bb0877394f4f8632f3eb5f8922df
+    inside: MXBTT_Plugin_Setup.exe
+    note: Its font, installed in `plugins\mxbtt_data\fonts`.
+  - name: MXBTT.ico
+    sha256: 2b8ad2d33455a8f736fc3a8ebf8f0bdea8848ad4c0db48a2833bd0f9cd775932
+    inside: MXBTT_Plugin_Setup.exe
+    note: The uninstaller's icon, installed in `plugins\mxbtt_data`.
+  - name: unins000.exe
+    sha256: feb417fc418fbdaa841e39c80a0cd1b78aab1e58f82754de4d758786fa20d1a8
+    inside: MXBTT_Plugin_Setup.exe
+    note: Inno Setup's uninstaller, installed in `plugins\mxbtt_data`.
+  - name: mxbtt.dlo (GitHub)
+    sha256: 89ec4f8ccdc60ffb15110547c93f34125a2ae48423056683b3f78206961ca24e
+    note: 'The file committed in the GitHub repository at tag V1.0.0, an older build (not covered: see Version analysed).'
+files_note: >-
+  Neither the installer nor either build of the plugin is code-signed (`lab/evidence/mxbtt-1.0.0/signature.txt`). The
+  installer was read with `innosetup.py` and run under Wine, because innoextract 1.9 can't read Inno Setup 6.7; the hashes
+  of what it installed are in `lab/results/mxbtt-1.0.0/install-uninstall-wine11/install-files.txt`.
+key:
+  K1: 'Not checked. No malware found in its files; they weren''t looked up on VirusTotal.'
+  K2: 'No. It has no updater.'
+  K3: 'No. It writes only its own files and log, and deletes nothing.'
+  K4: 'Yes. Your rider name, track, class and an identifier at every track load; laps and ghosts on challenge tracks.'
+  K5: 'No. It reads what the game gives plugins and draws its own boxes; it changes nothing in the game.'
+  K6: 'No. It uploads your own ghost files only.'
+  K7: 'No. Only the program file is published, with no licence.'
+  K8: 'Yes, as far as checked.'
+  K9: 'No. Not code-signed, and there is no public source to trace it to.'
+  K10: 'Yes. To mxbtt.com, at every track load and after laps on its challenge tracks.'
+areas:
+  Your PC and files: >-
+    An installer that puts the plugin and its font in the game's plugins folder with your own rights, and an uninstaller
+    that removes them; the plugin's log stays in your Documents folder; not code-signed.
+  Your data: >-
+    Sends your rider name, track, class and an identifier to mxbtt.com at every track load, and laps with your ghost
+    files on its challenge tracks, which its public leaderboards show; nothing can be switched off.
+  Your game: >-
+    A plugin that reads F1, Esc and the mouse through Windows for its dashboard; it changes nothing in the game.
+  Creators' content: Opens no mods; it uploads your own ghost files. Its font is made from Roboto Mono, which it doesn't credit.
+  Transparency: Closed source with no licence; the GitHub repository holds an older build of the program file, without source.
+  Money: The plugin is free; mxbtt.com runs prize rounds with MXB A-Kit Studio Pro licences, and A-Kit Studio Pro is sold separately.
+sections:
+  - title: Your PC and files
+    blocks: []
+  - title: Your data
+    blocks: []
+  - title: Your game
+    blocks: []
+  - title: Creators' content
+    blocks: []
+  - title: Transparency
+    blocks: []
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: >-
+              "Automatic Ghost / Trainer (.trn) Uploads" and "verified ghost racing" (mxbtt.com)
+            Verdict: Matches
+            Evidence: >-
+              It looks for the game's `.trn` trainer files in your profile's `trainers` folder and sends one, as base64, with
+              the lap or in a later upload to `/api/ghost/` (`lab/evidence/mxbtt-1.0.0/dec.ghost.txt`,
+              `lab/evidence/mxbtt-1.0.0/strings-net.txt`, `lab/evidence/mxbtt-1.0.0/strings-files.txt`).
+          - Claim: >-
+              "100% Free Competition — No Purse & No Entry Fee ... zero token costs" for Season 2 (mxbtt.com/rules)
+            Verdict: Partly
+            Evidence: >-
+              The site now advertises Season 2 as free to enter (`lab/evidence/mxbtt-1.0.0/site-season.txt`), but
+              mxbtt.com/terms still lists a "$1.00 Weekly Entry Fee" tied to your MX Bikes GUID
+              (`lab/evidence/mxbtt-1.0.0/terms-6.3.txt`), and the plugin still builds a "PRO BOARD" or a "FREE BOARD" from a
+              `hasProPass` flag and carries an `entryTier` field (`lab/evidence/mxbtt-1.0.0/strings-ui.txt`,
+              `lab/evidence/mxbtt-1.0.0/strings-net.txt`). Not a point the scored questions ask about.
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              The release files weren't looked up on VirusTotal: this cloud session couldn't reach the VirusTotal API.
+              Nothing was uploaded.
+            questions: [P1]
+          - text: >-
+              The MX Bikes beta21g demo couldn't be downloaded this session (mx-bikes.com reset every request), so the
+              real-game ride the first card did wasn't repeated. The plugin ran instead in the project's plugin-test-host,
+              offline under Wine, which loads it and calls the plugin API but isn't the real game on a GPU; what it sends,
+              reads and changes is read from its decompiled code and texts. No request reached mxbtt.com (the host's name
+              lookups fail), no lap was finished, so no lap or ghost upload was seen, and Steam isn't present, so reading
+              `loginusers.vdf` wasn't seen. A Windows run with the real game online could confirm the requests and the
+              Steam read.
+            questions: [D1, D2, D6]
+          - text: >-
+              Where the plugin takes the identifier it sends as `guid` and `gameGuid` from wasn't traced (it sends
+              `UNKNOWN_GUID` when it has none). mxbtt.com's terms tie entry passes to your "PiBoSo MX Bikes GUID". Whether
+              your Steam display name is sent in place of the game's rider name wasn't traced either.
+            questions: [D2]
+answers:
+  P1:
+    verdict: Partly
+    mark: note
+    text: >-
+      6 of 67 engines flagged `mxbtt.dlo` as committed at the GitHub tag V1.0.0 (Bkav, CrowdStrike, Cynet,
+      DeepInstinct, TrellixENS, TrendMicro-HouseCall, last scanned 10 Oct 2026) — an older build than the one
+      analysed — which is fewer than the one-in-ten we count as a finding; 0 of 62 flagged the uninstaller's icon
+      `MXBTT.ico` (scanned 31 Dec 2026). The build analysed (`mxbtt.dlo` from the mxbtt.com installer), the installer
+      `MXBTT_Plugin_Setup.exe`, the font `RobotoMono-Regular.fnt` and the uninstaller `unins000.exe` aren't on
+      VirusTotal. Nothing was uploaded: no public download of these files was found. Hash lookups on 1 Jan 2027.
+    evidence: >-
+      [mxbtt.dlo (GitHub)](https://www.virustotal.com/gui/file/89ec4f8ccdc60ffb15110547c93f34125a2ae48423056683b3f78206961ca24e),
+      [MXBTT.ico](https://www.virustotal.com/gui/file/2b8ad2d33455a8f736fc3a8ebf8f0bdea8848ad4c0db48a2833bd0f9cd775932),
+      [MXBTT_Plugin_Setup.exe](https://www.virustotal.com/gui/file/13d0b6e92f4cd165303cdda60cf5bfce8f0e69db81ca21e8db74b00e0eab8047),
+      [mxbtt.dlo](https://www.virustotal.com/gui/file/7178b0038d84cb84172613cb2cae391bf40308df54ea4836f926da2ebd0fec8d),
+      [RobotoMono-Regular.fnt](https://www.virustotal.com/gui/file/5b5eb19569f7ea9c771398b7975ee00d7a58bb0877394f4f8632f3eb5f8922df),
+      [unins000.exe](https://www.virustotal.com/gui/file/feb417fc418fbdaa841e39c80a0cd1b78aab1e58f82754de4d758786fa20d1a8);
+      `lab/evidence/mxbtt-1.0.0/files.txt`.
+  P2:
+    verdict: 'No'
+    mark: good
+    text: It has no updater. It never downloads a file; its only requests are its event check and its uploads.
+    evidence: '`lab/evidence/mxbtt-1.0.0/strings-net.txt`, `lab/evidence/mxbtt-1.0.0/imports-absent.txt`.'
+  P3:
+    verdict: Doesn't apply
+    text: There is no updater (P2).
+    evidence: '`lab/evidence/mxbtt-1.0.0/strings-net.txt`.'
+  P4:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The plugin imports no delete, move or rename function, and writes only its log. The installer adds only its own
+      files, and its uninstaller removed them.
+    evidence: >-
+      `lab/evidence/mxbtt-1.0.0/imports-absent.txt`, `lab/evidence/mxbtt-1.0.0/plugin-imports.txt`;
+      `lab/results/mxbtt-1.0.0/install-uninstall-wine11/install-files.txt`,
+      `lab/results/mxbtt-1.0.0/install-uninstall-wine11/after-uninstall.txt`.
+  P5:
+    verdict: 'No'
+    mark: concern
+    text: 'Neither the installer nor the plugin is code-signed, and they can''t be traced to public source.'
+    evidence: 'Empty Security Directory (`lab/evidence/mxbtt-1.0.0/signature.txt`).'
+  P6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The plugin only reads the registry (Steam's install path). The installer writes only its own uninstall entry, under
+      your user, and the uninstaller removed it.
+    evidence: >-
+      `lab/evidence/mxbtt-1.0.0/plugin-imports.txt`, `lab/evidence/mxbtt-1.0.0/steam.txt`;
+      `lab/results/mxbtt-1.0.0/install-uninstall-wine11/install-registry.txt`,
+      `lab/results/mxbtt-1.0.0/install-uninstall-wine11/after-uninstall.txt`.
+  P7:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The installer puts only `mxbtt.dlo` and its own `mxbtt_data` folder (font, icon, uninstaller) in the game's
+      `plugins` folder. The plugin writes only its log, `mxb_regionals_log.txt`, in the game's save folder under
+      Documents.
+    evidence: >-
+      `lab/results/mxbtt-1.0.0/install-uninstall-wine11/install-files.txt`, `lab/evidence/mxbtt-1.0.0/strings-files.txt`,
+      `lab/evidence/mxbtt-1.0.0/dec.startup.txt`; `lab/results/mxbtt-1.0.0/host-site/files.diff` (wrote nothing in the run).
+  P8:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      Its uninstaller removes the plugin, its folder, its Start-menu shortcut and its uninstall entry. The plugin's log,
+      `mxb_regionals_log.txt` in `Documents\PiBoSo\MX Bikes`, stays. Nothing in Windows stays.
+    evidence: >-
+      `lab/results/mxbtt-1.0.0/install-uninstall-wine11/after-uninstall.txt`, `lab/evidence/mxbtt-1.0.0/strings-files.txt`.
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. It imports only file, registry-read, key-state, window and web-request functions. It can't start
+      programs or reach other processes, and what it sends is shown by its dashboard and lap messages.
+    evidence: >-
+      `lab/evidence/mxbtt-1.0.0/plugin-imports.txt`, `lab/evidence/mxbtt-1.0.0/imports-absent.txt`,
+      `lab/evidence/mxbtt-1.0.0/strings-ui.txt`.
+  P10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The installer asks for the lowest rights (PrivilegesRequired "lowest", manifest `asInvoker`) and installs with your
+      own rights under your user. The plugin runs inside the game. Nothing installs a service or driver.
+    evidence: '`lab/evidence/mxbtt-1.0.0/installer.txt`, `lab/evidence/mxbtt-1.0.0/privileges.txt`; `lab/results/mxbtt-1.0.0/install-uninstall-wine11/setup-log.txt`.'
+  P11:
+    verdict: Doesn't apply
+    text: It downloads no mods, programs or models.
+    evidence: '`lab/evidence/mxbtt-1.0.0/strings-net.txt`, `lab/evidence/mxbtt-1.0.0/imports-absent.txt`.'
+  D1:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It connects to mxbtt.com over WinINet, in three places, each on a thread of its own: an event check when a track
+      loads, a lap upload when a lap ends on a challenge track, and a ghost upload.
+    evidence: >-
+      `lab/evidence/mxbtt-1.0.0/net-callsites.txt`, `lab/evidence/mxbtt-1.0.0/imports-network.txt`,
+      `lab/evidence/mxbtt-1.0.0/exports.txt`.
+  D2:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      By default, every time a track loads (EventInit and RunInit), it asks `/api/events/check` with the track, your rider
+      name, your bike class and an identifier. On a track the site names as a challenge track, every valid lap is posted
+      to `/api/laptimes` with that identifier, the track, the time, your class, your rider name, the bike, your top speed,
+      a signature and your ghost file, the game's `.trn` record of that lap.
+    evidence: >-
+      `lab/evidence/mxbtt-1.0.0/strings-net.txt`, `lab/evidence/mxbtt-1.0.0/net-callsites.txt`,
+      `lab/evidence/mxbtt-1.0.0/dec.runlap.txt`.
+  D3:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      An identifier goes with every event check (`guid`) and every lap (`gameGuid`). mxbtt.com's terms tie entry passes
+      to your MX Bikes GUID.
+    evidence: '`lab/evidence/mxbtt-1.0.0/strings-net.txt`, `lab/evidence/mxbtt-1.0.0/terms-6.3.txt`.'
+  D4:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It takes no other riders' data from the game: it has no race callbacks, only your own run's. The class leader's
+      name it shows comes from mxbtt.com.
+    evidence: '`lab/evidence/mxbtt-1.0.0/exports.txt`, `lab/evidence/mxbtt-1.0.0/strings-net.txt`.'
+  D5:
+    verdict: 'No'
+    mark: good
+    text: It opens no port; it only makes requests.
+    evidence: '`lab/evidence/mxbtt-1.0.0/plugin-imports.txt`, `lab/evidence/mxbtt-1.0.0/imports-absent.txt`.'
+  D6:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      At start-up it reads Steam's install path from the registry and Steam's `loginusers.vdf`, the list of Steam
+      accounts signed in on your PC, keeping the first "PersonaName" (display name) in it. It also reads the game's
+      `global.ini` and `profile.ini`, and your profile's `.trn` trainer files.
+    evidence: >-
+      `lab/evidence/mxbtt-1.0.0/steam.txt`, `lab/evidence/mxbtt-1.0.0/dec.steam.txt`,
+      `lab/evidence/mxbtt-1.0.0/strings-files.txt`.
+  D7:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      mxbtt.com's leaderboards list riders by name, with their points on each challenge track.
+    evidence: '`lab/evidence/mxbtt-1.0.0/leaderboards.txt` (riders'' names left out).'
+  D8:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      It has no settings at all: the event check at every track load and the lap uploads on challenge tracks can't be
+      switched off. You can only remove the plugin.
+    evidence: '`lab/evidence/mxbtt-1.0.0/strings-files.txt`, `lab/evidence/mxbtt-1.0.0/net-callsites.txt`.'
+  D9:
+    verdict: Yes, not by default
+    mark: concern
+    text: >-
+      The plugin itself needs no account. Entering mxbtt.com's prize rounds means signing in on the site with Steam,
+      which the site ties to your MX Bikes GUID.
+    evidence: '`lab/evidence/mxbtt-1.0.0/leaderboards.txt` ("Sign in with Steam"), `lab/evidence/mxbtt-1.0.0/terms-6.3.txt`.'
+  D10:
+    verdict: 'No'
+    mark: good
+    text: It shares no game data with other programs on your PC; its log is a file in your Documents folder.
+    evidence: '`lab/evidence/mxbtt-1.0.0/plugin-imports.txt`, `lab/evidence/mxbtt-1.0.0/imports-absent.txt`.'
+  D11:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It shows no website inside the game. Its dashboard is drawn boxes and text that point you to mxbtt.com; it imports no
+      embedded browser and no function to open one (no `ShellExecute`), so signing in and any payment happen on mxbtt.com
+      in your own browser.
+    evidence: '`lab/evidence/mxbtt-1.0.0/imports-network.txt`, `lab/evidence/mxbtt-1.0.0/imports-absent.txt`, `lab/evidence/mxbtt-1.0.0/strings-ui.txt`.'
+  G1:
+    verdict: 'No'
+    mark: good
+    text: It loads as a plugin through the game's own plugin interface; nothing is injected from another program.
+    evidence: '`lab/evidence/mxbtt-1.0.0/imports-absent.txt`.'
+  G2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It doesn't change the game's code or memory. Its only VirtualProtect calls are on its own
+      `.fptable` section, the C runtime's floating-point table.
+    evidence: '`lab/evidence/mxbtt-1.0.0/memory.txt`, `lab/evidence/mxbtt-1.0.0/imports-absent.txt`.'
+  G3:
+    verdict: 'No'
+    mark: good
+    text: It only reads the run data the game passes to plugins and draws its own boxes; it changes nothing in the game.
+    evidence: '`lab/evidence/mxbtt-1.0.0/exports.txt`, `lab/evidence/mxbtt-1.0.0/imports-absent.txt`.'
+  G4:
+    verdict: 'No'
+    mark: good
+    text: It doesn't read the game's memory; it gets its data through the plugin interface.
+    evidence: '`lab/evidence/mxbtt-1.0.0/imports-absent.txt`.'
+  G5:
+    verdict: 'No'
+    mark: good
+    text: It presses no keys; it only reads the keys it uses for its dashboard (G7).
+    evidence: '`lab/evidence/mxbtt-1.0.0/imports-absent.txt`, `lab/evidence/mxbtt-1.0.0/dec.draw.txt`.'
+  G6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It changes no other plugin or tool. If its own font is missing, it draws with the copy that MXB A-Kit Studio
+      installs, reading it only.
+    evidence: '`lab/results/mxbtt-1.0.0/install-uninstall-wine11/install-files.txt`, `lab/evidence/mxbtt-1.0.0/github-diff.txt`.'
+  G7:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      Each time the game draws a frame, it reads F1, Esc and the left mouse button with GetAsyncKeyState, without
+      checking which window is in front. F1 opens and closes its dashboard, Esc closes it, and the mouse clicks its
+      buttons (the cursor is read only while the game window is in front). These are its only key reads.
+    evidence: >-
+      `lab/evidence/mxbtt-1.0.0/dec.draw.txt`, `lab/evidence/mxbtt-1.0.0/imports-network.txt`;
+      the host run: `lab/results/mxbtt-1.0.0/host-site/host.log` ("MXBTT // TIME TRIAL DASHBOARD" after F1),
+      `lab/results/mxbtt-1.0.0/host-site/shot_0320.png`.
+  G8:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Its one SetUnhandledExceptionFilter call passes 0, in the C runtime's fail-fast code; it sets no handler of its own.
+    evidence: '`lab/evidence/mxbtt-1.0.0/memory.txt`, `lab/evidence/mxbtt-1.0.0/imports-network.txt`.'
+  G9:
+    verdict: 'No'
+    mark: good
+    text: Nothing is added to Windows start-up.
+    evidence: '`lab/results/mxbtt-1.0.0/install-uninstall-wine11/install-registry.txt`.'
+  G10:
+    verdict: 'No'
+    mark: good
+    text: It runs no separate program; the plugin starts none, and the installer runs nothing after installing.
+    evidence: '`lab/evidence/mxbtt-1.0.0/imports-absent.txt`, `lab/results/mxbtt-1.0.0/install-uninstall-wine11/setup-log.txt`.'
+  G11:
+    verdict: 'Yes'
+    mark: note
+    text: '`mxbtt.dlo` is a game plugin, loaded by the game from `plugins`.'
+    evidence: >-
+      Exports Startup, EventInit, RunInit, RunLap, RunTelemetry, Draw and the other plugin functions
+      (`lab/evidence/mxbtt-1.0.0/exports.txt`); loaded in `lab/results/mxbtt-1.0.0/host-site/loaded.txt`.
+  G12:
+    verdict: 'No'
+    mark: good
+    text: No integrity, version, licence or anti-cheat check of the game is got around.
+    evidence: '`lab/evidence/mxbtt-1.0.0/imports-absent.txt`.'
+  C1:
+    verdict: 'No'
+    mark: good
+    text: It decrypts nothing and opens no mod files.
+    evidence: '`lab/evidence/mxbtt-1.0.0/strings-files.txt`, `lab/evidence/mxbtt-1.0.0/imports-absent.txt`.'
+  C2:
+    verdict: 'No'
+    mark: good
+    text: It saves no model or texture.
+    evidence: '`lab/evidence/mxbtt-1.0.0/strings-files.txt`.'
+  C3:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It shares no one else's content. The ghost files it uploads are the game's records of your own laps, and the site
+      offers them to other riders.
+    evidence: '`lab/evidence/mxbtt-1.0.0/dec.ghost.txt`, `lab/evidence/mxbtt-1.0.0/strings-net.txt`.'
+  C4:
+    verdict: 'No'
+    mark: note
+    text: >-
+      Its font, `RobotoMono-Regular.fnt`, is made from Roboto Mono, which neither the installer nor the plugin names or
+      licenses. No other third-party code or asset is shipped.
+    evidence: '`lab/evidence/mxbtt-1.0.0/assets.txt`, `lab/evidence/mxbtt-1.0.0/installer.txt`, `lab/evidence/mxbtt-1.0.0/file.txt`.'
+  C5:
+    verdict: 'No'
+    mark: good
+    text: It opens no mods, paints, tracks or models; it reads your own ghost (`.trn`) files.
+    evidence: '`lab/evidence/mxbtt-1.0.0/strings-files.txt`.'
+  C6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It uploads only your own ghost (`.trn`) files to mxbtt.com, where the site offers them back. It uploads no one
+      else's mods, paints or files.
+    evidence: '`lab/evidence/mxbtt-1.0.0/dec.ghost.txt`, `lab/evidence/mxbtt-1.0.0/strings-net.txt`.'
+  T1:
+    verdict: 'No'
+    mark: concern
+    text: The source isn't public. The plugin is a prebuilt 64-bit DLL, and the installer is built with Inno Setup.
+    evidence: '`lab/evidence/mxbtt-1.0.0/file.txt`, `lab/evidence/mxbtt-1.0.0/github-repo.txt`.'
+  T2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No claim on a point these questions ask about reads "Doesn't match". The Season 2 "free entry" wording is partly at
+      odds with the site's own terms and the plugin's Pro-board machinery, but no scored question asks about it ("What it
+      says vs what it does"). The mxb-mods.com listing that made an F2/auto-hide claim the installer build doesn't match
+      has been taken down.
+    evidence: '`lab/evidence/mxbtt-1.0.0/site-season.txt`, `lab/evidence/mxbtt-1.0.0/github-diff.txt`, `lab/evidence/mxbtt-1.0.0/mxb-mods.txt`.'
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      The installer is served by mxbtt.com, and the GitHub repository holds only an older program file in one commit;
+      there is no public source or build.
+    evidence: '`lab/evidence/mxbtt-1.0.0/github-repo.txt`, `lab/evidence/mxbtt-1.0.0/versions.txt`.'
+  T4:
+    verdict: 'No'
+    mark: concern
+    text: There is no public source to rebuild from.
+    evidence: '`lab/evidence/mxbtt-1.0.0/github-repo.txt`.'
+  T5:
+    verdict: 'No'
+    mark: note
+    text: No code history is public; the repository has one commit, holding the program file.
+    evidence: '`lab/evidence/mxbtt-1.0.0/github-repo.txt`.'
+  T6:
+    verdict: Not checked
+    text: No source or build files are public, so how its dependencies are pinned can't be read.
+    evidence: '`lab/evidence/mxbtt-1.0.0/github-repo.txt`.'
+  T7:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      No licence for the plugin was found in the installer, the repository or on its mxbtt.com pages. mxbtt.com's
+      terms cover the competition and A-Kit Studio.
+    evidence: '`lab/evidence/mxbtt-1.0.0/installer.txt`, `lab/evidence/mxbtt-1.0.0/github-repo.txt`, `lab/evidence/mxbtt-1.0.0/terms-6.3.txt`.'
+  M1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The plugin is free to download and use, and laps on other tracks stay local. The site advertises Season 2 as free
+      to enter, though its terms still list a weekly entry fee (M2).
+    evidence: '`lab/evidence/mxbtt-1.0.0/site-season.txt`, `lab/evidence/mxbtt-1.0.0/terms-6.3.txt`, `lab/evidence/mxbtt-1.0.0/strings-ui.txt`.'
+  M2:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      The prizes in mxbtt.com's rounds are licences to MXB A-Kit Studio Pro, a separate paid product by the same author.
+      The plugin posts laps to a "Pro" or a "Free" board by a `hasProPass` flag and carries an `entryTier` field, and
+      mxbtt.com/terms still lists a "$1.00 Weekly Entry Fee", though the site now advertises Season 2 as free to enter.
+    evidence: '`lab/evidence/mxbtt-1.0.0/site-season.txt`, `lab/evidence/mxbtt-1.0.0/terms-6.3.txt`, `lab/evidence/mxbtt-1.0.0/leaderboards.txt`, `lab/evidence/mxbtt-1.0.0/strings-net.txt`.'
+  M3:
+    verdict: 'No'
+    mark: good
+    text: It asks for no donations.
+    evidence: '`lab/evidence/mxbtt-1.0.0/strings-money.txt`.'
+corrections: []
+history:
+  - date: 1 Jan 2027
+    change: >-
+      First published card for 1.0.0, at rubric v12. The installer build is byte-for-byte the one first analysed on
+      30 Nov 2026. A security note (rule 9) covers an issue the analysed build still has, with no fixed build released;
+      its details are held until a fix ships. MXBTT's mxb-mods.com listing was taken down on 29 Dec 2026, so the card is
+      sourced from mxbtt.com and GitHub.
