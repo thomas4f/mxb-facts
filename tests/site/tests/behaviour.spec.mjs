@@ -493,7 +493,7 @@ test("Tools by feature: a tool's page opens its features alone, and picking all 
   await page.goto('features/');
   const listed = await page.locator('.feat').evaluateAll((all) => all.filter((f) => f.querySelector('li[data-tool="pitbox"]')).map((f) => f.id));
   await page.goto('pitbox/');
-  await page.getByRole('link', { name: 'What it offers' }).click();
+  await page.getByRole('link', { name: 'Features ›', exact: true }).click();
   await expect(page).toHaveURL(/features\/\?tool=pitbox$/);
   expect(await page.locator('.feat:visible').evaluateAll((all) => all.map((f) => f.id))).toEqual(listed);
   await expect(page.locator('.ftool:visible, table.fg:visible')).toHaveCount(0);
