@@ -1,0 +1,167 @@
+$ for f in FUN_180008920; do awk -v n="$f" '/^\/\/ ==== /{p=($3==n)} p' $W/dec-frostreplay.dll.c; done
+// ==== FUN_180008920 @ 180008920
+
+void FUN_180008920(undefined8 param_1,undefined8 param_2,undefined8 param_3,undefined8 param_4)
+
+{
+  char cVar1;
+  DWORD DVar2;
+  int iVar3;
+  uint uVar4;
+  char *pcVar5;
+  undefined8 uVar6;
+  HMODULE pHVar7;
+  FARPROC pFVar8;
+  char *pcVar9;
+  HMODULE pHVar10;
+  ulonglong uVar11;
+  undefined1 auStack_148 [32];
+  CHAR local_128 [272];
+  ulonglong local_18;
+  
+  cVar1 = DAT_18001fbe4;
+  local_18 = DAT_18001f980 ^ (ulonglong)auStack_148;
+  LOCK();
+  DAT_18001fbe4 = 1;
+  UNLOCK();
+  if (cVar1 != '\0') goto LAB_180008cc0;
+  FUN_180009cf0("=============== MXB Replay v1.0.3 ===============",param_2,param_3,param_4);
+  memset(local_128,0,0x104);
+  pcVar9 = (char *)0x104;
+  DVar2 = GetModuleFileNameA((HMODULE)0x0,local_128,0x104);
+  if (DVar2 != 0) {
+    pcVar5 = strrchr(local_128,0x5c);
+    if (pcVar5 == (char *)0x0) {
+      pcVar5 = local_128;
+    }
+    else {
+      pcVar5 = pcVar5 + 1;
+    }
+    iVar3 = _stricmp(pcVar5,"mxbikes.exe");
+    DAT_18001fbe5 = iVar3 == 0;
+    DAT_18001fcf8 = GetModuleHandleA((LPCSTR)0x0);
+    if (DAT_18001fbe5 == '\0') {
+      pcVar9 = "mxbikes.exe";
+      FUN_180009cf0("[host] running inside \'%s\', not %s - the camera stays off.",pcVar5,
+                    "mxbikes.exe",param_4);
+      if (DAT_18001fbe5 == '\0') goto LAB_180008ca5;
+    }
+    if (DAT_18001fcf8 != (HMODULE)0x0) {
+      pcVar9 = "MX Bikes";
+      pHVar10 = DAT_18001fcf8;
+      FUN_180009cf0("[init] %s base %p","MX Bikes",DAT_18001fcf8,param_4);
+      FUN_1800095a0();
+      uVar6 = FUN_180012100();
+      if ((int)uVar6 != 0) {
+        FUN_180009cf0("[init] MinHook failed to initialise.",pcVar9,pHVar10,param_4);
+        goto LAB_180008cc0;
+      }
+      pHVar7 = GetModuleHandleA("opengl32.dll");
+      if (pHVar7 == (HMODULE)0x0) {
+        FUN_180009cf0("[init] opengl32.dll not loaded yet - the camera has no tick.",pcVar9,pHVar10,
+                      param_4);
+      }
+      else {
+        pFVar8 = GetProcAddress(pHVar7,"wglSwapBuffers");
+        if (pFVar8 == (FARPROC)0x0) {
+          pcVar9 = "[hook] %s: no target";
+LAB_180008ad5:
+          FUN_180009cf0(pcVar9,"wglSwapBuffers",pHVar10,param_4);
+        }
+        else {
+          pHVar10 = (HMODULE)&DAT_180025c68;
+          uVar4 = FUN_180011ea0((undefined8 *)pFVar8,FUN_180011060,&DAT_180025c68);
+          if (uVar4 == 0) {
+            iVar3 = FUN_1800120f0((longlong)pFVar8);
+            pcVar9 = "[hook] %s: enable failed";
+            if (iVar3 == 0) {
+              pcVar9 = "[hook] %s installed";
+            }
+            goto LAB_180008ad5;
+          }
+          pHVar10 = (HMODULE)(ulonglong)uVar4;
+          FUN_180009cf0("[hook] %s: create failed (%d)","wglSwapBuffers",pHVar10,param_4);
+        }
+        pFVar8 = GetProcAddress(pHVar7,"glMatrixMode");
+        if (pFVar8 == (FARPROC)0x0) {
+          pcVar9 = "[hook] %s: no target";
+LAB_180008b4e:
+          FUN_180009cf0(pcVar9,"glMatrixMode",pHVar10,param_4);
+        }
+        else {
+          pHVar10 = (HMODULE)&DAT_18001fe28;
+          uVar4 = FUN_180011ea0((undefined8 *)pFVar8,&LAB_180011030,(undefined8 *)&DAT_18001fe28);
+          if (uVar4 == 0) {
+            iVar3 = FUN_1800120f0((longlong)pFVar8);
+            pcVar9 = "[hook] %s: enable failed";
+            if (iVar3 == 0) {
+              pcVar9 = "[hook] %s installed";
+            }
+            goto LAB_180008b4e;
+          }
+          pHVar10 = (HMODULE)(ulonglong)uVar4;
+          FUN_180009cf0("[hook] %s: create failed (%d)","glMatrixMode",pHVar10,param_4);
+        }
+        pFVar8 = GetProcAddress(pHVar7,"glLoadMatrixf");
+        if (pFVar8 == (FARPROC)0x0) {
+          pcVar9 = "glLoadMatrixf";
+          FUN_180009cf0("[hook] %s: no target","glLoadMatrixf",pHVar10,param_4);
+        }
+        else {
+          pHVar10 = (HMODULE)&DAT_18001fe30;
+          uVar4 = FUN_180011ea0((undefined8 *)pFVar8,FUN_180010c40,(undefined8 *)&DAT_18001fe30);
+          if (uVar4 == 0) {
+            iVar3 = FUN_1800120f0((longlong)pFVar8);
+            pcVar9 = "glLoadMatrixf";
+            if (iVar3 == 0) {
+              FUN_180009cf0("[hook] %s installed","glLoadMatrixf",pHVar10,param_4);
+            }
+            else {
+              FUN_180009cf0("[hook] %s: enable failed","glLoadMatrixf",pHVar10,param_4);
+            }
+          }
+          else {
+            pHVar10 = (HMODULE)(ulonglong)uVar4;
+            pcVar9 = "glLoadMatrixf";
+            FUN_180009cf0("[hook] %s: create failed (%d)","glLoadMatrixf",pHVar10,param_4);
+          }
+        }
+      }
+      pHVar7 = GetModuleHandleA("gdi32.dll");
+      if (pHVar7 != (HMODULE)0x0) {
+        pFVar8 = GetProcAddress(pHVar7,"SwapBuffers");
+        if (pFVar8 == (FARPROC)0x0) {
+          pcVar5 = "[hook] %s: no target";
+        }
+        else {
+          pHVar10 = (HMODULE)&DAT_180025c60;
+          uVar4 = FUN_180011ea0((undefined8 *)pFVar8,FUN_180011040,&DAT_180025c60);
+          if (uVar4 != 0) {
+            uVar11 = (ulonglong)uVar4;
+            pcVar9 = "SwapBuffers";
+            FUN_180009cf0("[hook] %s: create failed (%d)","SwapBuffers",uVar11,param_4);
+            FUN_180009cf0("[init] ready. F8 opens the editor.",pcVar9,uVar11,param_4);
+            goto LAB_180008cc0;
+          }
+          iVar3 = FUN_1800120f0((longlong)pFVar8);
+          pcVar5 = "[hook] %s: enable failed";
+          if (iVar3 == 0) {
+            pcVar5 = "[hook] %s installed";
+          }
+        }
+        pcVar9 = "SwapBuffers";
+        FUN_180009cf0(pcVar5,"SwapBuffers",pHVar10,param_4);
+      }
+      FUN_180009cf0("[init] ready. F8 opens the editor.",pcVar9,pHVar10,param_4);
+      goto LAB_180008cc0;
+    }
+  }
+LAB_180008ca5:
+  FUN_180009cf0("[init] not running inside %s - nothing installed.","mxbikes.exe",pcVar9,param_4);
+LAB_180008cc0:
+  FUN_180014b40(local_18 ^ (ulonglong)auStack_148);
+  return;
+}
+
+
+(exit 0)

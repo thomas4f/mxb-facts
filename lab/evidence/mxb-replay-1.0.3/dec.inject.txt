@@ -1,0 +1,77 @@
+$ for f in FUN_140001920; do awk -v n="$f" '/^\/\/ ==== /{p=($3==n)} p' $W/dec-frostreplay.exe.c; done
+// ==== FUN_140001920 @ 140001920
+
+ulonglong FUN_140001920(uint param_1,char *param_2,undefined8 param_3,undefined8 param_4)
+
+{
+  SIZE_T dwSize;
+  DWORD DVar1;
+  BOOL BVar2;
+  HANDLE hProcess;
+  ulonglong uVar3;
+  size_t sVar4;
+  LPVOID lpBaseAddress;
+  undefined4 extraout_var;
+  HMODULE hModule;
+  LPTHREAD_START_ROUTINE lpStartAddress;
+  HANDLE hHandle;
+  LPDWORD lpExitCode;
+  SIZE_T SVar5;
+  undefined8 uVar6;
+  bool bVar7;
+  DWORD local_res18 [4];
+  
+  uVar3 = (ulonglong)param_1;
+  hProcess = OpenProcess(0x43a,0,param_1);
+  if (hProcess == (HANDLE)0x0) {
+    DVar1 = GetLastError();
+    uVar3 = FUN_140002530("  ! could not open the game process (error %lu). Run this as the same user as the game."
+                          ,(ulonglong)DVar1,uVar3,param_4);
+    return uVar3 & 0xffffffffffffff00;
+  }
+  sVar4 = strlen(param_2);
+  uVar6 = 0x3000;
+  dwSize = sVar4 + 1;
+  SVar5 = dwSize;
+  lpBaseAddress = VirtualAllocEx(hProcess,(LPVOID)0x0,dwSize,0x3000,4);
+  if (lpBaseAddress == (LPVOID)0x0) {
+    DVar1 = GetLastError();
+    FUN_140002530("  ! could not allocate in the game process (error %lu).",(ulonglong)DVar1,SVar5,
+                  uVar6);
+    BVar2 = CloseHandle(hProcess);
+    return CONCAT44(extraout_var,BVar2) & 0xffffffffffffff00;
+  }
+  BVar2 = WriteProcessMemory(hProcess,lpBaseAddress,param_2,dwSize,(SIZE_T *)0x0);
+  bVar7 = BVar2 != 0;
+  if (BVar2 != 0) {
+    hModule = GetModuleHandleA("kernel32.dll");
+    lpStartAddress = (LPTHREAD_START_ROUTINE)GetProcAddress(hModule,"LoadLibraryA");
+    uVar6 = 0;
+    hHandle = CreateRemoteThread(hProcess,(LPSECURITY_ATTRIBUTES)0x0,0,lpStartAddress,lpBaseAddress,
+                                 0,(LPDWORD)0x0);
+    if (hHandle == (HANDLE)0x0) {
+      DVar1 = GetLastError();
+      FUN_140002530("  ! could not start the remote thread (error %lu).",(ulonglong)DVar1,uVar6,
+                    lpStartAddress);
+      bVar7 = false;
+    }
+    else {
+      WaitForSingleObject(hHandle,10000);
+      lpExitCode = local_res18;
+      local_res18[0] = 0;
+      GetExitCodeThread(hHandle,lpExitCode);
+      bVar7 = local_res18[0] != 0;
+      if (local_res18[0] == 0) {
+        FUN_140002530("  ! the game refused to load the dll. Is it the same architecture (x64)?",
+                      lpExitCode,uVar6,lpStartAddress);
+      }
+      CloseHandle(hHandle);
+    }
+  }
+  VirtualFreeEx(hProcess,lpBaseAddress,0,0x8000);
+  CloseHandle(hProcess);
+  return (ulonglong)bVar7;
+}
+
+
+(exit 0)

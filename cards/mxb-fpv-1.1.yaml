@@ -1,0 +1,554 @@
+tool: MXB FPV
+version: '1.1'
+asked: v11
+summary: >-
+  A plugin that lets you fly a drone in MX Bikes: F8 leaves your bike, parked with its brakes on, and F8 brings you back.
+  It works by changing the game's code, and only in one version of the game. Online it uses the game's own connection to
+  tell other players with the plugin your race number and where your drone is, by default. The source is public; the
+  release is neither signed nor built in public.
+header:
+  What it is: >-
+    A plugin for MX Bikes, `plugins\mxb_fpv.dlo`, with an installer, `MXB-FPV-1.1-Setup.exe`. It adds a drone you fly
+    with a radio, gamepad or keyboard, its sound, a map, a settings page (F9), and the drones of other players who have
+    it.
+  In one line: Fly an FPV drone around the track, also online, and see other pilots
+  Category: Camera
+  Author: 'Moonie the Great (GitHub user [mooniethegreat](https://github.com/mooniethegreat))'
+  Game: MX Bikes
+  mxb-mods.com: None found
+  Homepage: None found
+  GitHub: '[mooniethegreat/mxb-fpv-releases](https://github.com/mooniethegreat/mxb-fpv-releases)'
+  Version analysed: >-
+    1.1: the installer and the zip, downloaded on 1 Jan 2027. It is made for MX Bikes beta 21e (Steam build 23566986).
+  Source commit: '`399632df4165602cb550101fab177a06dc5164e6` (release tag v1.1)'
+  Analysed on: 1 Jan 2027
+  Tested in: >-
+    MX Bikes beta21g (demo), installer SHA-256 `757d0c5ebfcbfe0d1a82784df93d93760d86a7f5ab6181662e698a81b20c4972`
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-6`, low effort, from the published prompt
+    (prompts/analyse-tool.md), in a Claude Code cloud session rather than the "Analyse a tool" workflow. No licence for
+    the tool itself was found, so nothing forbids the analysis. The source of the plugin and its installer was read at
+    the release tag, and the release's two programs were compared with it by their text, imports and contents; they
+    weren't rebuilt (T4). Every command is in `lab/evidence/mxb-fpv-1.1/run.sh`. Under Wine 11.23 in a bubblewrap
+    sandbox with no network (`lab/sandbox.sh`), not Windows, with Mesa's software OpenGL: the bare MX Bikes demo
+    (beta21g) as baseline and a ride with the plugin, pressing F9 and F8 (`lab/real-game/`). The demo isn't the version
+    the plugin supports, so it stayed off there.
+files:
+  - name: MXB-FPV-1.1-Setup.exe
+    sha256: 45afab852f404cd01dbc6bb621011d5650ec30983dc3e764a1458b1a555e6355
+    note: The installer, unsigned.
+  - name: MXB-FPV-1.1.zip
+    sha256: 86b5c2746aeeb9ac927ba702efa993d8df580c6d77b6f3a9774c9d9ee77c2cf2
+    note: The same installer, the plugin on its own and the licences.
+  - name: mxb_fpv.dlo
+    inside: MXB-FPV-1.1.zip
+    sha256: 28d70f52ad1afc3826dafb25c0285dd69e3dff66ec5aad07294a4c0ebcfe51e8
+    note: The plugin, unsigned; the installer holds the same file.
+  - name: MXB-FPV-1.1-Source.zip
+    sha256: 5111683b1cde7b22584c7eeee8730df8e3918c27e14dc4f56a7675421e7432d2
+    note: The source, the same as at the release tag.
+files_note: >-
+  The zip also holds settings, a README and licence texts; every file and its SHA-256 is in
+  `lab/evidence/mxb-fpv-1.1/files.txt`.
+key:
+  K1: No malware found. A few antivirus engines flag the downloads (P1).
+  K2: No. It offers a new version in its settings; you download it with a click and run it yourself.
+  K3: No. It replaces and removes only its own files, and keeps the version before.
+  K4: 'Yes. Online, it sends your race number and your drone''s position to other players by default.'
+  K5: >-
+    Yes. It changes the game's code, and online it adds messages of its own to the game's connection.
+  K6: No. It opens the track only as the game holds it in memory, and saves nothing.
+  K7: In part. The source is public, but without a licence.
+  K8: Yes, as far as checked.
+  K9: No. Its programs have no code signature.
+  K10: Yes. Sharing with other players and the update check each have a switch.
+areas:
+  Your PC and files: >-
+    Unsigned; the installer touches only its own files and refuses another game version; updates are downloaded on a
+    click and checked against a hash from the same place.
+  Your data: >-
+    Online, other players get your race number and drone position by default; checks GitHub for updates; both have a
+    switch.
+  Your game: >-
+    Hooks the game's camera, sound, bike, network and input code in one game version, and MaxHUD's drawing when that is
+    there; the bike stands braked while you fly.
+  Creators' content: >-
+    Reads the track and riders from the game's memory and saves nothing; names where its sounds and code come from.
+  Transparency: Source public, no licence, no public build, not rebuilt here.
+  Money: Free; no payments or donation links.
+sections:
+  - title: Your PC and files
+    blocks: []
+  - title: Your data
+    blocks: []
+  - title: Your game
+    blocks: []
+  - title: Creators' content
+    blocks: []
+  - title: Transparency
+    blocks: []
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: '"Nothing installs automatically while you play." (README)'
+            Verdict: Matches
+            Evidence: >-
+              [updater.cpp lines
+              136-144](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/src/updater.cpp#L136-L144)
+          - Claim: '"The checker verifies file size, SHA-256 and game-build compatibility." (README)'
+            Verdict: Matches
+            answers: [P3]
+            Evidence: >-
+              The hash it checks against comes from the same repository as the file. [updater.cpp lines
+              60-120](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/src/updater.cpp#L60-L120),
+              [updater.cpp lines
+              136-144](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/src/updater.cpp#L136-L144)
+          - Claim: '"Automatic sharing uses the existing game connection." (README)'
+            Verdict: Matches
+            answers: [D2]
+            Evidence: >-
+              [peer_sync.cpp lines
+              14-58](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/src/peer_sync.cpp#L14-L58)
+          - Claim: '"the server needs no modification or extra relay" (README)'
+            Verdict: Matches, as far as checked
+            Evidence: >-
+              No server was joined. [peer_sync.cpp lines
+              14-58](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/src/peer_sync.cpp#L14-L58)
+          - Claim: '"Private game hooks are tied to the supported executable" (README)'
+            Verdict: Matches
+            answers: [G2]
+            Evidence: >-
+              In the demo, another version, it changed nothing.
+              `lab/results/mxb-fpv-1.1/fpv-ride/mxb_fpv.log`, [plugin.cpp lines
+              608-622](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/src/plugin.cpp#L608-L622)
+          - Claim: >-
+              "To remove the mod, close the game and choose Uninstall in Setup. Your settings and logs are
+              kept. Other mods and the game executable are left alone." (README)
+            Verdict: Matches
+            Evidence: >-
+              [installer.cpp lines
+              97-106](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/src/installer.cpp#L97-L106)
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              The plugin only works in MX Bikes beta 21e, and the demo in this setup is beta21g. There it
+              loaded, said so in its log and changed nothing. So nothing it does in flight, to the picture,
+              the bike or the connection, was seen; those answers come from the source.
+            questions: [G2, G3, G4, G5, G6]
+          - text: >-
+              It ran under Wine with software OpenGL, not on Windows with a real GPU, offline and alone. No
+              server was joined.
+            questions: [G3, G11, D2]
+          - text: >-
+              The release wasn't rebuilt: it is built with Microsoft's compiler on Windows, which isn't in
+              this setup. Its texts, imports and contents fit the source, but that doesn't prove it is the
+              same code.
+            questions: [T1, T4]
+          - text: >-
+              What a server does with the changed viewpoint it is sent while you fly can't be seen here.
+            questions: [G3]
+          - text: >-
+              Whether the makers of the original drone sounds allow them to be used here can't be seen; its
+              notes say they keep their rights.
+            questions: [C4]
+answers:
+  P1:
+    verdict: Partly
+    mark: note
+    text: >-
+      6 of 67 engines flagged `MXB-FPV-1.1-Setup.exe` (APEX, Bkav, CrowdStrike, Ikarus, Symantec, Trapmine), 3 of 66
+      `MXB-FPV-1.1.zip` (Bkav, Google, Ikarus) and 0 of 65 `MXB-FPV-1.1-Source.zip`, on 1 Jan 2027. VirusTotal had no
+      record of the three files, so each was uploaded for this card that day. The plugin inside, `mxb_fpv.dlo`, isn't
+      on VirusTotal by itself.
+    evidence: >-
+      [MXB-FPV-1.1-Setup.exe](https://www.virustotal.com/gui/file/45afab852f404cd01dbc6bb621011d5650ec30983dc3e764a1458b1a555e6355),
+      [MXB-FPV-1.1.zip](https://www.virustotal.com/gui/file/86b5c2746aeeb9ac927ba702efa993d8df580c6d77b6f3a9774c9d9ee77c2cf2),
+      [MXB-FPV-1.1-Source.zip](https://www.virustotal.com/gui/file/5111683b1cde7b22584c7eeee8730df8e3918c27e14dc4f56a7675421e7432d2)
+  P2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It compares its version with a list on GitHub and shows the result in its settings. A download starts only on a
+      click, and you run the installer yourself.
+    evidence: >-
+      [updater.cpp lines
+      122-161](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/src/updater.cpp#L122-L161)
+  P3:
+    verdict: Partly
+    mark: concern
+    text: >-
+      The downloaded installer must have the size and SHA-256 that `update.json` gives. That file comes from the same
+      GitHub repository as the installer, and neither is signed.
+    evidence: >-
+      [updater.cpp lines
+      136-155](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/src/updater.cpp#L136-L155)
+  P4:
+    verdict: 'No'
+    mark: good
+    text: >-
+      The installer replaces or removes `mxb_fpv.dlo` only when it recognises it as its own, keeps the version before
+      in `plugins\mxb_fpv\previous`, and leaves your settings.
+    evidence: >-
+      [installer.cpp lines
+      63-106](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/src/installer.cpp#L63-L106)
+  P5:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      Neither program has a code signature, and they weren't built in public or rebuilt here (T3, T4).
+    evidence: '`lab/evidence/mxb-fpv-1.1/signature.txt`'
+  P6:
+    verdict: 'No'
+    mark: good
+    text: The installer only reads where Steam is from the registry.
+    evidence: >-
+      [installer.cpp lines
+      107-112](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/src/installer.cpp#L107-L112),
+      `lab/evidence/mxb-fpv-1.1/keys.txt`
+  P7:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It writes its plugin, its settings, its log and its own folder `mxb_fpv` in `plugins`, and nothing else in the
+      game's folders.
+    evidence: >-
+      [installer.cpp lines
+      63-82](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/src/installer.cpp#L63-L82),
+      `lab/results/mxb-fpv-1.1/fpv-ride/files.diff`
+  P8:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      "Uninstall" leaves its settings and log in `plugins`, as its README says, the copy of the version before, and
+      the update files in `%LOCALAPPDATA%\MXB-FPV`.
+    evidence: >-
+      [installer.cpp lines
+      97-106](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/src/installer.cpp#L97-L106),
+      [updater.cpp lines
+      75-95](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/src/updater.cpp#L75-L95)
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. The source was read, and the release's programs hold no address or import that it doesn't
+      explain.
+    evidence: >-
+      `lab/evidence/mxb-fpv-1.1/urls.txt`, `lab/evidence/mxb-fpv-1.1/imports.txt`,
+      `lab/evidence/mxb-fpv-1.1/source-compare.txt`
+  P10:
+    verdict: 'No'
+    mark: good
+    text: The installer asks for no administrator rights.
+    evidence: '`lab/evidence/mxb-fpv-1.1/privileges.txt`'
+  P11:
+    verdict: 'Doesn''t apply'
+    text: It downloads only its own updates (P3).
+    evidence: '`lab/evidence/mxb-fpv-1.1/urls.txt`'
+  D1:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      At game start, at most every six hours, it reads `update.json` from `raw.githubusercontent.com`. On a server it
+      sends its messages through the game's own connection to the players there. A direct connection to an address you
+      type in is off by default.
+    evidence: >-
+      [updater.cpp lines
+      146-156](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/src/updater.cpp#L146-L156),
+      [peer_sync.cpp lines
+      14-58](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/src/peer_sync.cpp#L14-L58),
+      [mxb_fpv.ini lines
+      76-91](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/mxb_fpv.ini#L76-L91)
+  D2:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      By default, on a server, it first asks each player there whether they have the plugin; those who do get your
+      race number, whether you fly, and your drone's place, speed, type and motor state.
+    evidence: >-
+      [peer_sync.cpp lines
+      16-40](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/src/peer_sync.cpp#L16-L40),
+      [mxb_fpv.ini lines
+      76-91](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/mxb_fpv.ini#L76-L91)
+  D3:
+    verdict: 'Yes'
+    mark: note
+    text: Its messages carry a number it makes up anew for each session, next to your race number.
+    evidence: >-
+      [peer_sync.cpp line
+      31](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/src/peer_sync.cpp#L31)
+  D4:
+    verdict: Yes, not by default
+    mark: concern
+    text: >-
+      When you host the direct connection (off by default), it passes each pilot's messages on to the others. By
+      default it sends nothing about other riders.
+    evidence: >-
+      [peer_sync.cpp lines
+      78-102](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/src/peer_sync.cpp#L78-L102)
+  D5:
+    verdict: Yes, not by default
+    mark: concern
+    text: >-
+      With the direct connection set up and "host" on, it opens a UDP port that other pilots connect to; they need the
+      same room name. By default it opens none.
+    evidence: >-
+      [peer_sync.cpp lines
+      60-102](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/src/peer_sync.cpp#L60-L102),
+      [mxb_fpv.ini lines
+      76-91](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/mxb_fpv.ini#L76-L91)
+  D6:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It reads MaxHUD's settings file, to place its drone icons on that plugin's map; the installer reads Steam's
+      install path to find the game.
+    evidence: >-
+      [plugin.cpp line
+      616](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/src/plugin.cpp#L616),
+      [map_hud.cpp](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/src/map_hud.cpp)
+  D7:
+    verdict: 'No'
+    mark: good
+    text: What it sends goes to the players on your server with the plugin, and is published nowhere.
+    evidence: >-
+      [peer_sync.cpp lines
+      14-58](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/src/peer_sync.cpp#L14-L58)
+  D8:
+    verdict: 'Yes'
+    mark: good
+    text: '`Automatic` under `[Multiplayer]` and `[Updates]`, also in its settings (F9), turn both off.'
+    evidence: >-
+      [mxb_fpv.ini lines
+      76-92](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/mxb_fpv.ini#L76-L92)
+  D9:
+    verdict: 'No'
+    mark: good
+    text: No account.
+    evidence: '`lab/evidence/mxb-fpv-1.1/urls.txt`'
+  D10:
+    verdict: 'No'
+    mark: good
+    text: It shares no game data with other programs on your PC.
+    evidence: '`lab/evidence/mxb-fpv-1.1/imports.txt`'
+  D11:
+    verdict: 'No'
+    mark: good
+    text: 'It shows no website; "View GitHub releases" opens your own browser.'
+    evidence: >-
+      [settings_ui.inl line
+      148](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/src/settings_ui.inl#L148)
+  G1:
+    verdict: 'No'
+    mark: good
+    text: The game loads the plugin itself.
+    evidence: '`lab/results/mxb-fpv-1.1/fpv-ride/loaded.txt`'
+  G2:
+    verdict: Partly
+    mark: concern
+    text: >-
+      It hooks the game's code for the camera, riders, sound, bike, dashboard, text and network, and the calls for
+      drawing, mouse and controllers. It works only when the game's program is exactly the one it knows (by its
+      SHA-256), and it checks the bytes at most of its places in the game before changing them. In the demo it changed
+      nothing.
+    evidence: >-
+      [plugin.cpp lines
+      306-372](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/src/plugin.cpp#L306-L372),
+      [plugin.cpp lines
+      608-622](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/src/plugin.cpp#L608-L622),
+      `lab/results/mxb-fpv-1.1/fpv-ride/mxb_fpv.log`
+  G3:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      By default it sends messages of its own over the game's connection (D2). While you fly, which you start
+      yourself, it also tells the server that you watch from the drone, so that it sends you the riders near it, and
+      holds your bike still with full brakes and the clutch in; the bike isn't moved.
+    evidence: >-
+      [peer_sync.cpp lines
+      14-58](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/src/peer_sync.cpp#L14-L58),
+      [plugin.cpp lines
+      190-202](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/src/plugin.cpp#L190-L202),
+      [plugin.cpp lines
+      222-233](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/src/plugin.cpp#L222-L233)
+  G4:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It reads the players on the server, the riders, the track's ground and the camera from the game's memory.
+    evidence: >-
+      [peer_sync.cpp lines
+      42-52](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/src/peer_sync.cpp#L42-L52),
+      [terrain.cpp](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/src/terrain.cpp),
+      [rider_view.cpp](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/src/rider_view.cpp)
+  G5:
+    verdict: Yes, on request
+    mark: concern
+    text: >-
+      While you fly or have its settings open, it keeps the controller, mouse and keyboard from the game, and sets the
+      bike's own controls to "stand still". F8, Escape or losing the window gives them back.
+    evidence: >-
+      [plugin.cpp lines
+      255-297](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/src/plugin.cpp#L255-L297),
+      [plugin.cpp lines
+      222-233](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/src/plugin.cpp#L222-L233)
+  G6:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      When MaxHUD is running, it hooks that plugin's drawing by default: while you fly it changes what MaxHUD draws,
+      and it adds its drones to MaxHUD's map. It changes none of its files.
+    evidence: >-
+      [plugin.cpp lines
+      339-347](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/src/plugin.cpp#L339-L347),
+      [plugin.cpp lines
+      240-246](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/src/plugin.cpp#L240-L246),
+      [map_hud.cpp lines
+      115-170](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/src/map_hud.cpp#L115-L170)
+  G7:
+    verdict: 'No'
+    mark: good
+    text: 'It reads its keys through Windows, and only while the game''s window is in front.'
+    evidence: >-
+      [plugin.cpp lines
+      418-440](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/src/plugin.cpp#L418-L440)
+  G8:
+    verdict: 'No'
+    mark: good
+    text: It sets no crash handler.
+    evidence: '`lab/evidence/mxb-fpv-1.1/keys.txt`'
+  G9:
+    verdict: 'No'
+    mark: good
+    text: It runs only inside the game.
+    evidence: '`lab/evidence/mxb-fpv-1.1/keys.txt`'
+  G10:
+    verdict: 'No'
+    mark: good
+    text: It starts no program.
+    evidence: '`lab/evidence/mxb-fpv-1.1/keys.txt`'
+  G11:
+    verdict: 'Yes'
+    mark: note
+    text: It is a game plugin.
+    evidence: '`lab/results/mxb-fpv-1.1/fpv-ride/loaded.txt`'
+  G12:
+    verdict: 'No'
+    mark: good
+    text: It gets around no check.
+    evidence: >-
+      [plugin.cpp lines
+      306-372](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/src/plugin.cpp#L306-L372)
+  C1:
+    verdict: 'No'
+    mark: good
+    text: It opens no protected mods.
+    evidence: >-
+      `lab/evidence/mxb-fpv-1.1/imports.txt`,
+      [terrain.cpp](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/src/terrain.cpp)
+  C2:
+    verdict: 'No'
+    mark: good
+    text: It saves no model, texture or track.
+    evidence: >-
+      [plugin.cpp lines
+      136-140](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/src/plugin.cpp#L136-L140),
+      [updater.cpp lines
+      80-95](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/src/updater.cpp#L80-L95)
+  C3:
+    verdict: 'No'
+    mark: good
+    text: 'It shares no players'' or creators'' mods. The sounds it ships are answered under C4.'
+    evidence: >-
+      [peer_sync.cpp lines
+      16-40](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/src/peer_sync.cpp#L16-L40)
+  C4:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      The README and the notices in the release name MinHook, Dear ImGui, FrostMod, and Kino for the drone sounds. Its
+      notes say the makers of those sounds keep their rights, and name no licence for them.
+    evidence: >-
+      [README.md](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/README.md),
+      [THIRD-PARTY-NOTICES.txt](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/THIRD-PARTY-NOTICES.txt)
+  C5:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It reads the track's ground and the riders' models as the game has them in memory, other creators' included.
+    evidence: >-
+      [terrain.cpp](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/src/terrain.cpp),
+      [rider_visuals.cpp](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/src/rider_visuals.cpp)
+  C6:
+    verdict: 'No'
+    mark: good
+    text: It uploads no files.
+    evidence: '`lab/evidence/mxb-fpv-1.1/urls.txt`'
+  T1:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      The source of the plugin and the installer is public at the release tag, and the source zip in the release is
+      the same.
+    evidence: '`lab/evidence/mxb-fpv-1.1/source-same.txt`, `lab/evidence/mxb-fpv-1.1/source-compare.txt`'
+  T2:
+    verdict: 'No'
+    mark: good
+    text: 'No claim on a point these questions ask about reads "Doesn''t match".'
+    evidence: >-
+      [README.md](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/README.md)
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      There is no public build: its release notes for itself describe building and uploading by hand.
+    evidence: >-
+      [RELEASING.md](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/RELEASING.md),
+      `lab/evidence/mxb-fpv-1.1/history.txt`
+  T4:
+    verdict: Not checked
+    text: 'It wasn''t rebuilt: it needs Microsoft''s compiler on Windows, which this setup doesn''t have.'
+    evidence: >-
+      [build.ps1](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/build.ps1)
+  T5:
+    verdict: 'No'
+    mark: note
+    text: The repository holds one commit per release, seven in all, from 2 and 3 Nov 2026.
+    evidence: '`lab/evidence/mxb-fpv-1.1/history.txt`'
+  T6:
+    verdict: Partly
+    mark: note
+    text: >-
+      Its libraries, MinHook and Dear ImGui, are in the repository. The build script takes whichever version of
+      Microsoft's compiler is installed.
+    evidence: >-
+      [build.ps1](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/build.ps1),
+      [THIRD-PARTY-NOTICES.txt](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/mod/THIRD-PARTY-NOTICES.txt)
+  T7:
+    verdict: 'No'
+    mark: concern
+    text: No licence for the tool itself was found; the licences in it are those of its libraries.
+    evidence: '`lab/evidence/mxb-fpv-1.1/history.txt`'
+  M1:
+    verdict: 'No'
+    mark: good
+    text: It is free.
+    evidence: >-
+      [README.md](https://github.com/mooniethegreat/mxb-fpv-releases/blob/399632df4165602cb550101fab177a06dc5164e6/README.md)
+  M2:
+    verdict: 'No'
+    mark: good
+    text: No shop or paid part.
+    evidence: '`lab/evidence/mxb-fpv-1.1/urls.txt`'
+  M3:
+    verdict: 'No'
+    mark: good
+    text: No donation link was found.
+    evidence: '`lab/evidence/mxb-fpv-1.1/urls.txt`'
+corrections: []
+history:
+  - date: 1 Jan 2027
+    change: First card, for MXB FPV 1.1.

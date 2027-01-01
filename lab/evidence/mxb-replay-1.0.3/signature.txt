@@ -1,0 +1,32 @@
+$ curl -sSL -A mxb-facts-fetch/1.0 -o $W/root.crt 'http://www.microsoft.com/pkiops/certs/Microsoft%20Identity%20Verification%20Root%20Certificate%20Authority%202020.crt' && openssl x509 -inform DER -in $W/root.crt -out $W/root.pem; cd $W/p; for f in *.exe *.dll; do echo "== $f"; osslsigncode verify -CAfile $W/root.pem -TSA-CAfile $W/root.pem -in $f 2>&1 | grep -iE 'Subject: .*Creste|Timestamp time|Signature verification|Succeeded|digest'; done
+== frostreplay.exe
+Message digest algorithm  : SHA256
+Current message digest    : 12C4C5402438A378C71AE515DFE6A88A057FF5494B1F9826CBE35AF59EA54914 
+Calculated message digest : 12C4C5402438A378C71AE515DFE6A88A057FF5494B1F9826CBE35AF59EA54914 
+		Subject: /C=US/ST=Washington/L=Sammamish/O=Creste LLC/CN=Creste LLC
+Message digest algorithm: SHA256
+	Message digest: A5508280874A7AF4B1D7AF62A626A92CE152367E2F33AC40DC52FB06244CFEE0 
+	Timestamp time: Nov 25 03:44:16 2026 GMT
+Timestamp Server Signature verification: ok
+Signature verification time: Nov 25 03:44:16 2026 GMT
+		Subject: /C=US/ST=Washington/L=Sammamish/O=Creste LLC/CN=Creste LLC
+		Subject: /C=US/ST=Washington/L=Sammamish/O=Creste LLC/CN=Creste LLC
+		Subject: /C=US/ST=Washington/L=Sammamish/O=Creste LLC/CN=Creste LLC
+Signature verification: ok
+Succeeded
+== frostreplay.dll
+Message digest algorithm  : SHA256
+Current message digest    : EDA5EE606D278C1B1BAEC53A4C7CBF23E7A9270E031C3ECF99B96E793E4A8806 
+Calculated message digest : EDA5EE606D278C1B1BAEC53A4C7CBF23E7A9270E031C3ECF99B96E793E4A8806 
+		Subject: /C=US/ST=Washington/L=Sammamish/O=Creste LLC/CN=Creste LLC
+Message digest algorithm: SHA256
+	Message digest: EB01C1F9C6F6BE4957D66CA81CC52992634081D85BDDAC6AAAF97480227E3047 
+	Timestamp time: Nov 25 03:44:12 2026 GMT
+Timestamp Server Signature verification: ok
+Signature verification time: Nov 25 03:44:12 2026 GMT
+		Subject: /C=US/ST=Washington/L=Sammamish/O=Creste LLC/CN=Creste LLC
+		Subject: /C=US/ST=Washington/L=Sammamish/O=Creste LLC/CN=Creste LLC
+		Subject: /C=US/ST=Washington/L=Sammamish/O=Creste LLC/CN=Creste LLC
+Signature verification: ok
+Succeeded
+(exit 0)

@@ -1,0 +1,473 @@
+tool: Track Filter
+version: '1.0.1'
+asked: v11
+summary: >-
+  A plugin for MX Bikes that adds your track folders to the Category list on the Testing and Host screens. Its installer
+  also edits two screens inside the game's `ui.pkz` and keeps one copy of that file; after a game update that copy is out
+  of date, and uninstalling then puts the older file back. It makes no connection, and the release matches its public
+  source.
+header:
+  What it is: >-
+    A plugin for MX Bikes, `plugins\trackfilter.dlo`, and two scripts, `Install.bat` and `Uninstall.bat`. In the game it
+    adds each folder under the game's own tracks and under `mods\tracks` to the Category list. The installer also moves
+    that list on the screen, by editing two files inside the game's `ui.pkz`.
+  In one line: Adds your track folders to the Category list on the Testing and Host screens
+  Category: Mod managers
+  Author: 'CarterWilliamson08 (GitHub user [CarterWilliamson08](https://github.com/CarterWilliamson08))'
+  Game: MX Bikes
+  mxb-mods.com: None found
+  Homepage: None found
+  GitHub: '[CarterWilliamson08/mxb-track-filter](https://github.com/CarterWilliamson08/mxb-track-filter)'
+  Version analysed: '1.0.1: `mxb-track-filter.zip`, downloaded on 1 Jan 2027.'
+  Source commit: '`2ea5b283fd3fb3641c20b9e1946ce419c6589bf9` (release tag v1.0.1)'
+  Analysed on: 1 Jan 2027
+  Tested in: >-
+    MX Bikes beta21g (demo), installer SHA-256 `757d0c5ebfcbfe0d1a82784df93d93760d86a7f5ab6181662e698a81b20c4972`
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-6`, low effort, from the published prompt
+    (prompts/analyse-tool.md), in a Claude Code cloud session rather than the "Analyse a tool" workflow. No licence was
+    found, so nothing forbids the analysis. The source and both scripts were read in full at the release tag, and the
+    plugin was rebuilt with the compiler the release names, and matches (T4). Every command is in
+    `lab/evidence/track-filter-1.0.1/run.sh`. In a bubblewrap sandbox with no network (`lab/sandbox.sh`): the installer
+    and the restore step of the uninstaller, with PowerShell 7.5.4 for Linux, on a stand-in game folder that held the
+    demo's `ui.pkz` (`lab/results/track-filter-1.0.1/install-test.sh`); and, under Wine 11.23, not Windows, with Mesa's
+    software OpenGL, the bare MX Bikes demo (beta21g) as baseline and a ride with the plugin (`lab/real-game/`).
+files:
+  - name: mxb-track-filter.zip
+    sha256: 48a86d4a8a7d90b9291c70f6306c2364a6bf2c14692a03787561fa34e5c88759
+    note: The release download.
+  - name: trackfilter.dlo
+    inside: mxb-track-filter.zip
+    sha256: 7d3aef5b7886046e9cfec2d8fede10992f657e7339d4e87f62cd7716e976feb0
+    note: The plugin, unsigned.
+  - name: install.ps1
+    inside: mxb-track-filter.zip
+    sha256: e8647519ae7d4bfb0fc8d1801f3c066eb372264e76bc8b5564ecb7d9352f9dfa
+    note: 'The installer, started by `Install.bat`.'
+  - name: Install.bat
+    inside: mxb-track-filter.zip
+    sha256: b6777e1545fc4bf95f0bf6797490f243b88f5534562b01e291ca7b53716c6251
+  - name: Uninstall.bat
+    inside: mxb-track-filter.zip
+    sha256: 9097a67953dda756cf937ffc5654822a12a0d54e27ab73f181d4ca4041ea952b
+files_note: >-
+  The zip also holds a README. The scripts and the README are the same files as in the source
+  (`lab/evidence/track-filter-1.0.1/files.txt`).
+key:
+  K1: No malware found. 1 of 66 antivirus engines flags the download (P1).
+  K2: No. It has no updater.
+  K3: >-
+    Yes. Its installer edits the game's `ui.pkz`, and the copy it keeps isn't renewed after a game update.
+  K4: No. It makes no connection.
+  K5: >-
+    In part. It changes the game's code for the Category list, only where it finds the bytes it knows; online it does
+    nothing.
+  K6: No. It reads only the names of your track folders.
+  K7: In part. The source is public, but without a licence.
+  K8: Yes, as far as checked.
+  K9: Yes. It matches its public source; it has no code signature.
+  K10: No. It makes no connection.
+areas:
+  Your PC and files: >-
+    Unsigned, but matches its public source; the installer edits the game's `ui.pkz` and keeps one copy, which a game
+    update makes out of date.
+  Your data: Makes no connection.
+  Your game: >-
+    Hooks the game's code for the Category list, after checking the bytes there; where they differ it leaves the game
+    alone.
+  Creators' content: >-
+    Reads only the names of your track folders; the disassembler it holds is credited only in its source.
+  Transparency: Source public and rebuilt to match; no licence, no public build.
+  Money: Free; no payments or donation links.
+sections:
+  - title: Your PC and files
+    blocks: []
+  - title: Your data
+    blocks: []
+  - title: Your game
+    blocks: []
+  - title: Creators' content
+    blocks: []
+  - title: Transparency
+    blocks: []
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: >-
+              "Adds every folder under stock tracks and your mods tracks to the Category dropdown on Testing
+              and Host." (README)
+            Verdict: Matches, as far as checked
+            Evidence: >-
+              The source does this. In the demo it found other code than it knows and added nothing.
+              [categories.cpp lines
+              160-304](https://github.com/CarterWilliamson08/mxb-track-filter/blob/2ea5b283fd3fb3641c20b9e1946ce419c6589bf9/src/categories.cpp#L160-L304),
+              `lab/results/track-filter-1.0.1/tf-ride/trackfilter.log`
+          - Claim: '"it backs up ui.pkz first" (README)'
+            Verdict: Partly
+            Evidence: >-
+              The first time, yes. Installing again after a game update makes no new copy, and uninstalling
+              then puts the older file back. `lab/results/track-filter-1.0.1/install-test.txt`
+          - Claim: >-
+              "If it says the hook was not installed, the stock category list is left alone" (README)
+            Verdict: Matches
+            answers: [G2]
+            Evidence: >-
+              `lab/results/track-filter-1.0.1/tf-ride/trackfilter.log`, [hook.cpp lines
+              66-68](https://github.com/CarterWilliamson08/mxb-track-filter/blob/2ea5b283fd3fb3641c20b9e1946ce419c6589bf9/src/hook.cpp#L66-L68),
+              [hook.cpp lines
+              374-390](https://github.com/CarterWilliamson08/mxb-track-filter/blob/2ea5b283fd3fb3641c20b9e1946ce419c6589bf9/src/hook.cpp#L374-L390)
+          - Claim: '"Other players do not need the plugin" (README)'
+            Verdict: Matches
+            Evidence: >-
+              [hook.cpp lines
+              189-234](https://github.com/CarterWilliamson08/mxb-track-filter/blob/2ea5b283fd3fb3641c20b9e1946ce419c6589bf9/src/hook.cpp#L189-L234)
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              It ran under Wine with software OpenGL in the MX Bikes beta21g demo, not on Windows with a real
+              GPU, offline and alone: a Windows run could change what the runs show for G11. The plugin found
+              other code there than it knows and changed nothing, so what it does to the list comes from its
+              source.
+            questions: [G2, G11]
+          - text: >-
+              The installer ran in PowerShell for Linux on a stand-in folder, not in Windows PowerShell on a
+              real install.
+            questions: [P4, P7, P8]
+answers:
+  P1:
+    verdict: Partly
+    mark: note
+    text: >-
+      1 of 66 engines flagged `mxb-track-filter.zip` on 1 Jan 2027 (Bkav). VirusTotal had no record of it, so it was
+      uploaded for this card that day. The files inside it aren't on VirusTotal by themselves.
+    evidence: >-
+      [mxb-track-filter.zip](https://www.virustotal.com/gui/file/48a86d4a8a7d90b9291c70f6306c2364a6bf2c14692a03787561fa34e5c88759)
+  P2:
+    verdict: 'No'
+    mark: good
+    text: It has no updater.
+    evidence: '`lab/evidence/track-filter-1.0.1/imports.txt`, `lab/evidence/track-filter-1.0.1/calls.txt`'
+  P3:
+    verdict: 'Doesn''t apply'
+    text: It has no updater.
+    evidence: '`lab/evidence/track-filter-1.0.1/imports.txt`'
+  P4:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      The installer rewrites two screens (`ui/testsetup.mnu`, `ui/hostsetup.mnu`) inside the game's `ui.pkz`. It
+      copies the file to `ui.pkz.trackfilter.bak` first, but only when that copy isn't there yet. So when a game
+      update has brought a newer `ui.pkz` and you install again, no copy of it is kept, and `Uninstall.bat` then
+      replaces it with the one from before the update. Steam's "Verify integrity of game files" brings the right one
+      back.
+    evidence: >-
+      [install.ps1 lines
+      97-134](https://github.com/CarterWilliamson08/mxb-track-filter/blob/2ea5b283fd3fb3641c20b9e1946ce419c6589bf9/install.ps1#L97-L134),
+      [Uninstall.bat lines
+      14-16](https://github.com/CarterWilliamson08/mxb-track-filter/blob/2ea5b283fd3fb3641c20b9e1946ce419c6589bf9/Uninstall.bat#L14-L16),
+      run on a stand-in folder: `lab/results/track-filter-1.0.1/install-test.txt`
+  P5:
+    verdict: 'No'
+    mark: note
+    text: The plugin has no code signature, but it matches its public source (T4).
+    evidence: >-
+      `lab/evidence/track-filter-1.0.1/signature.txt`, `lab/evidence/track-filter-1.0.1/rebuild.txt`
+  P6:
+    verdict: 'No'
+    mark: good
+    text: The scripts only read where Steam is from the registry.
+    evidence: >-
+      [install.ps1 lines
+      20-40](https://github.com/CarterWilliamson08/mxb-track-filter/blob/2ea5b283fd3fb3641c20b9e1946ce419c6589bf9/install.ps1#L20-L40),
+      `lab/evidence/track-filter-1.0.1/imports.txt`
+  P7:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It edits two screens inside the game's `ui.pkz` and leaves its copy, `ui.pkz.trackfilter.bak`, in the game's
+      folder. The README says so.
+    evidence: >-
+      `lab/results/track-filter-1.0.1/install-test.txt`, [README.md line
+      23](https://github.com/CarterWilliamson08/mxb-track-filter/blob/2ea5b283fd3fb3641c20b9e1946ce419c6589bf9/README.md#L23)
+  P8:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      After a game update, uninstalling leaves the older `ui.pkz` in place of the game's (P4). Without one it puts the
+      game's own file back, and only its log stays in Documents.
+    evidence: >-
+      `lab/results/track-filter-1.0.1/install-test.txt`, [Uninstall.bat lines
+      14-16](https://github.com/CarterWilliamson08/mxb-track-filter/blob/2ea5b283fd3fb3641c20b9e1946ce419c6589bf9/Uninstall.bat#L14-L16)
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. The source and the scripts were read in full, and the plugin matches the source.
+    evidence: '`lab/evidence/track-filter-1.0.1/calls.txt`, `lab/evidence/track-filter-1.0.1/rebuild.txt`'
+  P10:
+    verdict: 'No'
+    mark: good
+    text: The scripts ask for no administrator rights.
+    evidence: >-
+      [Install.bat](https://github.com/CarterWilliamson08/mxb-track-filter/blob/2ea5b283fd3fb3641c20b9e1946ce419c6589bf9/Install.bat),
+      [install.ps1](https://github.com/CarterWilliamson08/mxb-track-filter/blob/2ea5b283fd3fb3641c20b9e1946ce419c6589bf9/install.ps1),
+      [Uninstall.bat](https://github.com/CarterWilliamson08/mxb-track-filter/blob/2ea5b283fd3fb3641c20b9e1946ce419c6589bf9/Uninstall.bat)
+  P11:
+    verdict: 'Doesn''t apply'
+    text: It downloads nothing.
+    evidence: '`lab/evidence/track-filter-1.0.1/imports.txt`'
+  D1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It makes no connection: it imports no network library, and the ride opened no connection that the bare demo
+      didn't.
+    evidence: >-
+      `lab/evidence/track-filter-1.0.1/imports.txt`, `lab/results/track-filter-1.0.1/tf-ride/network.txt` against
+      `lab/results/track-filter-1.0.1/baseline/network.txt`
+  D2:
+    verdict: 'No'
+    mark: good
+    text: It sends nothing.
+    evidence: '`lab/evidence/track-filter-1.0.1/imports.txt`'
+  D3:
+    verdict: 'No'
+    mark: good
+    text: It sends nothing.
+    evidence: '`lab/evidence/track-filter-1.0.1/imports.txt`'
+  D4:
+    verdict: 'No'
+    mark: good
+    text: It sends nothing.
+    evidence: '`lab/evidence/track-filter-1.0.1/imports.txt`'
+  D5:
+    verdict: 'No'
+    mark: good
+    text: It opens no port.
+    evidence: '`lab/evidence/track-filter-1.0.1/imports.txt`'
+  D6:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      To find the game, the installer reads Steam's install path from the registry and its `libraryfolders.vdf`. The
+      plugin reads the game's own settings and the names of your track folders.
+    evidence: >-
+      [categories.cpp lines
+      59-140](https://github.com/CarterWilliamson08/mxb-track-filter/blob/2ea5b283fd3fb3641c20b9e1946ce419c6589bf9/src/categories.cpp#L59-L140),
+      [install.ps1 lines
+      20-40](https://github.com/CarterWilliamson08/mxb-track-filter/blob/2ea5b283fd3fb3641c20b9e1946ce419c6589bf9/install.ps1#L20-L40)
+  D7:
+    verdict: 'No'
+    mark: good
+    text: It sends nothing.
+    evidence: '`lab/evidence/track-filter-1.0.1/imports.txt`'
+  D8:
+    verdict: 'Yes'
+    mark: good
+    text: It makes no connection, so there is nothing to switch off.
+    evidence: '`lab/evidence/track-filter-1.0.1/imports.txt`'
+  D9:
+    verdict: 'No'
+    mark: good
+    text: No account.
+    evidence: '`lab/evidence/track-filter-1.0.1/imports.txt`'
+  D10:
+    verdict: 'No'
+    mark: good
+    text: It shares nothing with other programs.
+    evidence: '`lab/evidence/track-filter-1.0.1/calls.txt`'
+  D11:
+    verdict: 'No'
+    mark: good
+    text: It shows no website.
+    evidence: '`lab/evidence/track-filter-1.0.1/imports.txt`'
+  G1:
+    verdict: 'No'
+    mark: good
+    text: The game loads the plugin itself.
+    evidence: '`lab/results/track-filter-1.0.1/tf-ride/loaded.txt`'
+  G2:
+    verdict: Partly
+    mark: concern
+    text: >-
+      It puts three jumps into the game's code, where the Category list is made and shown, and calls the game's own
+      function that adds a category. Before each it checks that the game's bytes at that place are the ones it knows,
+      and where they differ, as in the demo, it changes nothing. It takes the jumps out when the game closes.
+    evidence: >-
+      [hook.cpp lines
+      17-30](https://github.com/CarterWilliamson08/mxb-track-filter/blob/2ea5b283fd3fb3641c20b9e1946ce419c6589bf9/src/hook.cpp#L17-L30),
+      [hook.cpp lines
+      66-68](https://github.com/CarterWilliamson08/mxb-track-filter/blob/2ea5b283fd3fb3641c20b9e1946ce419c6589bf9/src/hook.cpp#L66-L68),
+      [hook.cpp lines
+      374-439](https://github.com/CarterWilliamson08/mxb-track-filter/blob/2ea5b283fd3fb3641c20b9e1946ce419c6589bf9/src/hook.cpp#L374-L439),
+      `lab/results/track-filter-1.0.1/tf-ride/trackfilter.log`
+  G3:
+    verdict: 'No'
+    mark: good
+    text: >-
+      What it changes is used only on the Testing and Host screens, to fill your own list; on a server it does
+      nothing.
+    evidence: >-
+      [hook.cpp lines
+      189-234](https://github.com/CarterWilliamson08/mxb-track-filter/blob/2ea5b283fd3fb3641c20b9e1946ce419c6589bf9/src/hook.cpp#L189-L234)
+  G4:
+    verdict: 'Yes'
+    mark: note
+    text: 'It reads the game''s list of categories, to see what is already in it.'
+    evidence: >-
+      [hook.cpp lines
+      189-230](https://github.com/CarterWilliamson08/mxb-track-filter/blob/2ea5b283fd3fb3641c20b9e1946ce419c6589bf9/src/hook.cpp#L189-L230)
+  G5:
+    verdict: 'No'
+    mark: good
+    text: It reads and presses no keys.
+    evidence: '`lab/evidence/track-filter-1.0.1/calls.txt`'
+  G6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It changes no other plugin. Another tool's changes to `ui.pkz` made after the first install are lost when you
+      uninstall (P4).
+    evidence: >-
+      `lab/evidence/track-filter-1.0.1/calls.txt`, [Uninstall.bat lines
+      14-16](https://github.com/CarterWilliamson08/mxb-track-filter/blob/2ea5b283fd3fb3641c20b9e1946ce419c6589bf9/Uninstall.bat#L14-L16)
+  G7:
+    verdict: 'No'
+    mark: good
+    text: 'It doesn''t read the keyboard.'
+    evidence: '`lab/evidence/track-filter-1.0.1/calls.txt`, `lab/evidence/track-filter-1.0.1/imports.txt`'
+  G8:
+    verdict: 'No'
+    mark: good
+    text: It sets no crash handler.
+    evidence: '`lab/evidence/track-filter-1.0.1/calls.txt`'
+  G9:
+    verdict: 'No'
+    mark: good
+    text: It runs only inside the game; the scripts end when they are done.
+    evidence: >-
+      [install.ps1](https://github.com/CarterWilliamson08/mxb-track-filter/blob/2ea5b283fd3fb3641c20b9e1946ce419c6589bf9/install.ps1)
+  G10:
+    verdict: 'No'
+    mark: good
+    text: It starts no program.
+    evidence: '`lab/evidence/track-filter-1.0.1/calls.txt`'
+  G11:
+    verdict: 'Yes'
+    mark: note
+    text: It is a game plugin.
+    evidence: '`lab/results/track-filter-1.0.1/tf-ride/loaded.txt`'
+  G12:
+    verdict: 'No'
+    mark: good
+    text: It gets around no check.
+    evidence: '`lab/evidence/track-filter-1.0.1/calls.txt`'
+  C1:
+    verdict: 'No'
+    mark: good
+    text: It opens no protected content.
+    evidence: '`lab/evidence/track-filter-1.0.1/calls.txt`'
+  C2:
+    verdict: 'No'
+    mark: good
+    text: It saves no model, texture or track.
+    evidence: '`lab/evidence/track-filter-1.0.1/calls.txt`'
+  C3:
+    verdict: 'No'
+    mark: good
+    text: It shares no content.
+    evidence: '`lab/evidence/track-filter-1.0.1/imports.txt`'
+  C4:
+    verdict: Partly
+    mark: note
+    text: >-
+      It holds Hacker Disassembler Engine 64 by Vyacheslav Patkov. The source keeps its copyright lines; the release
+      and the README's text don't name its author.
+    evidence: >-
+      [hde64.c lines
+      1-6](https://github.com/CarterWilliamson08/mxb-track-filter/blob/2ea5b283fd3fb3641c20b9e1946ce419c6589bf9/third_party/hde/hde64.c#L1-L6),
+      [README.md](https://github.com/CarterWilliamson08/mxb-track-filter/blob/2ea5b283fd3fb3641c20b9e1946ce419c6589bf9/README.md)
+  C5:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It lists the names of the folders in `mods\tracks` and in the game's own `tracks.pkz`, and opens no mod.
+    evidence: >-
+      [categories.cpp lines
+      160-304](https://github.com/CarterWilliamson08/mxb-track-filter/blob/2ea5b283fd3fb3641c20b9e1946ce419c6589bf9/src/categories.cpp#L160-L304)
+  C6:
+    verdict: 'No'
+    mark: good
+    text: It uploads nothing.
+    evidence: '`lab/evidence/track-filter-1.0.1/imports.txt`'
+  T1:
+    verdict: 'Yes'
+    mark: good
+    text: The source at the release tag is complete, and the release matches it.
+    evidence: '`lab/evidence/track-filter-1.0.1/rebuild.txt`, `lab/evidence/track-filter-1.0.1/files.txt`'
+  T2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No claim on a point these questions ask about reads "Doesn't match". That a backup is made holds for the first
+      install only ("What it says vs what it does").
+    evidence: >-
+      [README.md line
+      23](https://github.com/CarterWilliamson08/mxb-track-filter/blob/2ea5b283fd3fb3641c20b9e1946ce419c6589bf9/README.md#L23)
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: There is no public build; the release was built and uploaded by hand.
+    evidence: '`lab/evidence/track-filter-1.0.1/history.txt`'
+  T4:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      Rebuilt with the README's command and the compiler the release names, MinGW-Builds GCC 15.2.0, it is the same
+      file but for 10 of its 654,699 bytes: the time it was linked, in two places, and the checksum that follows from
+      it.
+    evidence: '`lab/evidence/track-filter-1.0.1/rebuild.txt`'
+  T5:
+    verdict: 'No'
+    mark: note
+    text: The repository has two commits, both from 8 Nov 2026.
+    evidence: '`lab/evidence/track-filter-1.0.1/history.txt`'
+  T6:
+    verdict: Partly
+    mark: note
+    text: >-
+      The one third-party library is in the repository. The README names the compiler but not its version, which the
+      release's file does.
+    evidence: >-
+      [README.md lines
+      59-67](https://github.com/CarterWilliamson08/mxb-track-filter/blob/2ea5b283fd3fb3641c20b9e1946ce419c6589bf9/README.md#L59-L67),
+      `lab/evidence/track-filter-1.0.1/rebuild.txt`
+  T7:
+    verdict: 'No'
+    mark: concern
+    text: No licence was found, so the source can be read but not reused.
+    evidence: '`lab/evidence/track-filter-1.0.1/history.txt`'
+  M1:
+    verdict: 'No'
+    mark: good
+    text: It is free.
+    evidence: >-
+      [README.md](https://github.com/CarterWilliamson08/mxb-track-filter/blob/2ea5b283fd3fb3641c20b9e1946ce419c6589bf9/README.md)
+  M2:
+    verdict: 'No'
+    mark: good
+    text: No shop or paid part.
+    evidence: '`lab/evidence/track-filter-1.0.1/money.txt`'
+  M3:
+    verdict: 'No'
+    mark: good
+    text: No donation link was found.
+    evidence: '`lab/evidence/track-filter-1.0.1/money.txt`'
+corrections: []
+history:
+  - date: 1 Jan 2027
+    change: First card, for Track Filter 1.0.1.

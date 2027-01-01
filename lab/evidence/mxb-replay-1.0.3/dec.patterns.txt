@@ -1,0 +1,129 @@
+$ for f in FUN_18000c4b0; do awk -v n="$f" '/^\/\/ ==== /{p=($3==n)} p' $W/dec-frostreplay.dll.c; done
+// ==== FUN_18000c4b0 @ 18000c4b0
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+void FUN_18000c4b0(void)
+
+{
+  longlong lVar1;
+  short *psVar2;
+  int *piVar3;
+  char *pcVar4;
+  undefined8 uVar5;
+  char *pcVar6;
+  char *pcVar7;
+  int iVar8;
+  undefined *puVar9;
+  char *pcVar10;
+  
+  if (DAT_18001fd79 == '\0') {
+    DAT_18001fd79 = '\x01';
+    if (DAT_18001fcf8 == (short *)0x0) {
+      strcpy_s(s_not_tried_yet_18001f110,0x80,"the game module is not resolved yet");
+      DAT_18001fd79 = 0;
+      return;
+    }
+    if (DAT_18001fbe5 == '\0') {
+                    /* WARNING: Could not recover jumptable at 0x00018000c519. Too many branches */
+                    /* WARNING: Treating indirect jump as call */
+      strcpy_s(s_not_tried_yet_18001f110,0x80,"MX Bikes only - these signatures do not cross titles"
+              );
+      return;
+    }
+    if (((DAT_18001fcf8 != (short *)0x0) && (*DAT_18001fcf8 == 0x5a4d)) &&
+       (piVar3 = (int *)((longlong)*(int *)(DAT_18001fcf8 + 0x1e) + (longlong)DAT_18001fcf8),
+       *piVar3 == 0x4550)) {
+      pcVar7 = (char *)0x0;
+      lVar1 = (ulonglong)*(ushort *)(piVar3 + 5) + 0x18 + (longlong)piVar3;
+      pcVar6 = (char *)0x0;
+      iVar8 = 0;
+      if (*(ushort *)((longlong)piVar3 + 6) != 0) {
+        do {
+          if ((*(uint *)(lVar1 + 0x24) & 0x20000000) != 0) {
+            pcVar4 = (char *)((ulonglong)*(uint *)(lVar1 + 0xc) + (longlong)DAT_18001fcf8);
+            if ((pcVar7 == (char *)0x0) || (pcVar4 < pcVar7)) {
+              pcVar7 = pcVar4;
+            }
+            if ((pcVar6 == (char *)0x0) || (pcVar6 < pcVar4 + *(uint *)(lVar1 + 8))) {
+              pcVar6 = pcVar4 + *(uint *)(lVar1 + 8);
+            }
+          }
+          iVar8 = iVar8 + 1;
+          lVar1 = lVar1 + 0x28;
+        } while (iVar8 < (int)(uint)*(ushort *)((longlong)piVar3 + 6));
+        if ((pcVar7 != (char *)0x0) && (pcVar6 != (char *)0x0)) {
+          DAT_180020430 =
+               FUN_18000c960(pcVar7,(longlong)pcVar6,&DAT_1800165d8,"xx????xx????xxxxx????xxxxxxx",
+                             (int *)&DAT_180016618,"onboard camera count");
+          DAT_180020428 =
+               FUN_18000c960(pcVar7,(longlong)pcVar6,&DAT_1800165d8,"xx????xx????xxxxx????xxxxxxx",
+                             (int *)&DAT_180016628,"active camera");
+          DAT_180020410 =
+               FUN_18000c960(pcVar7,(longlong)pcVar6,&DAT_180016638,"xxxx????xxxxxxxxxxxxxxx",
+                             (int *)&DAT_180016668,"camera yaw");
+          DAT_180020418 =
+               FUN_18000c960(pcVar7,(longlong)pcVar6,&DAT_1800166a8,"xxxx????xxxxxxxxx",
+                             (int *)&DAT_1800166d8,"camera fov");
+          DAT_180020420 =
+               FUN_18000c960(pcVar7,(longlong)pcVar6,&DAT_1800166e8,"xx????xxxxxxxxx",
+                             (int *)&DAT_180016708,"fly speed level");
+          DAT_180020408 =
+               FUN_18000c960(pcVar7,(longlong)pcVar6,&DAT_180016718,"xxxx????xxxxxxxxxxxxxxxxxxx",
+                             (int *)&DAT_180016758,"camera position");
+          DAT_180020438 =
+               FUN_18000c960(pcVar7,(longlong)pcVar6,&DAT_180016768,"xx????xxx????xxxxx????xx????xx"
+                             ,(int *)&DAT_1800167c8,"replay clock");
+          _DAT_180020440 =
+               FUN_18000c960(pcVar7,(longlong)pcVar6,&DAT_180016768,"xx????xxx????xxxxx????xx????xx"
+                             ,(int *)&DAT_1800167b8,"replay speed");
+          _DAT_180020448 =
+               FUN_18000c960(pcVar7,(longlong)pcVar6,&DAT_180016768,"xx????xxx????xxxxx????xx????xx"
+                             ,(int *)&DAT_1800167a8,"replay slow-motion flag");
+          pcVar10 = "xxxx????xxxxxxx";
+          pcVar4 = &DAT_180016678;
+          psVar2 = FUN_18000c960(pcVar7,(longlong)pcVar6,&DAT_180016678,"xxxx????xxxxxxx",
+                                 (int *)&DAT_180016698,"camera pitch");
+          if ((DAT_180020410 != (short *)0x0) &&
+             (pcVar4 = (char *)(DAT_180020410 + 2), psVar2 != (short *)pcVar4)) {
+            FUN_180009cf0("[rcam] pitch is at %p but yaw+4 is %p - the angle triple is not contiguous in this build. Refusing to write angles."
+                          ,psVar2,pcVar4,pcVar10);
+            pcVar4 = "the angle globals are not laid out as this build expects";
+            strcpy_s(s_not_tried_yet_18001f110,0x80,
+                     "the angle globals are not laid out as this build expects");
+            DAT_180020410 = (short *)0x0;
+          }
+          if (((((DAT_180020408 != (short *)0x0) && (DAT_180020410 != (short *)0x0)) &&
+               (DAT_180020418 != (short *)0x0)) &&
+              ((DAT_180020428 != (short *)0x0 && (DAT_180020430 != (short *)0x0)))) &&
+             (DAT_180020438 != (short *)0x0)) {
+            DAT_180020450 = DAT_180020438 + 6;
+            uVar5 = 0x80;
+            puVar9 = &DAT_180016b68;
+            DAT_180020458 = DAT_180020438 + -10;
+            DAT_180020460 = DAT_180020438 + -2;
+            LOCK();
+            DAT_18001fcf7 = 1;
+            UNLOCK();
+            strcpy_s(s_not_tried_yet_18001f110,0x80,"");
+            FUN_180009cf0("[rcam] replay keyframe camera ready.",uVar5,puVar9,pcVar10);
+            return;
+          }
+          iVar8 = strcmp(s_not_tried_yet_18001f110,"not tried yet");
+          if (iVar8 == 0) {
+            pcVar4 = "the game\'s camera globals did not resolve in this build";
+            strcpy_s(s_not_tried_yet_18001f110,0x80,
+                     "the game\'s camera globals did not resolve in this build");
+          }
+          FUN_180009cf0("[rcam] unavailable: %s",s_not_tried_yet_18001f110,pcVar4,pcVar10);
+          return;
+        }
+      }
+    }
+    strcpy_s(s_not_tried_yet_18001f110,0x80,"could not read the game\'s section headers");
+  }
+  return;
+}
+
+
+(exit 0)

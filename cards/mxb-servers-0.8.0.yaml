@@ -1,0 +1,432 @@
+tool: MXB Servers
+version: '0.8.0'
+asked: v11
+summary: >-
+  A manager for people who run MX Bikes servers: it shows a server's riders, runs its races, changes its settings and
+  uploads tracks to it, for the official dedicated server and for the author's own server program, mxbserver. It talks to
+  your servers over SSH or their admin ports. On request it publishes a race series on mxbsecure.com, riders' names and
+  GUIDs included.
+header:
+  What it is: >-
+    A Windows app (Tauri) you install for your own Windows account. On request it installs a helper, mxb-agent, as a
+    service on the machine the server runs on, which can be this PC.
+  In one line: 'Runs your MX Bikes servers: riders, races, settings, tracks and series'
+  Category: Servers
+  Author: 'Frost (GitHub user [Frostn1](https://github.com/Frostn1)); signed by Creste LLC'
+  Game: MX Bikes
+  mxb-mods.com: None found
+  Homepage: None found
+  GitHub: >-
+    [Frostn1/mxbserver-releases](https://github.com/Frostn1/mxbserver-releases) (the releases and how they are built, no
+    source)
+  Version analysed: >-
+    0.8.0: `MXB-Servers-0.8.0-x64.exe`, downloaded on 1 Jan 2027. mxbserver and mxb-agent, which have releases of their
+    own in the same place, aren't part of this card.
+  Source commit: >-
+    None: the source isn't public. Release tag msm-v0.8.0; the repository was read at
+    `f0bb1b20f46edc4fff71d94f724abea8e102692c`.
+  Analysed on: 1 Jan 2027
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-6`, low effort, from the published prompt
+    (prompts/analyse-tool.md), in a Claude Code cloud session rather than the "Analyse a tool" workflow. No licence came
+    with it, so nothing forbids analysis. Its window's code is readable JavaScript inside the program and was read; of
+    the program itself, the text, imports, code signature and update signature were. Every command is in
+    `lab/evidence/mxb-servers-0.8.0/run.sh`. Its installer and uninstaller ran under Wine in a bubblewrap sandbox with
+    no network (`lab/sandbox.sh`, `lab/results/mxb-servers-0.8.0/run-test.sh`).
+files:
+  - name: MXB-Servers-0.8.0-x64.exe
+    sha256: a2de92aff023610e34d47a425718328f279ad47a73884aeed4c6b251657fbf39
+    note: The installer players download.
+key:
+  K1: No malware found. No antivirus engine flags the installer (P1).
+  K2: No. It looks for updates, but installs one only when you click; updates are signed.
+  K3: 'On request. It changes your server''s settings, and keeps a backup.'
+  K4: On request. What you publish or upload, and your sign-in for hosted servers.
+  K5: >-
+    On request. It can put a fix in the official server that gets around its setup check; the game you play isn't
+    touched.
+  K6: No. It reads track files you upload, and refuses protected ones.
+  K7: 'No. The source isn''t public; a public workflow builds the release.'
+  K8: Yes, as far as checked.
+  K9: Yes. Signed by Creste LLC.
+  K10: Yes. It needs your servers, and looks for its updates at each start.
+areas:
+  Your PC and files: >-
+    Signed; updates are signed and installed on a click; backs up settings it changes; the helper it can install is
+    checked only against a list from the same place.
+  Your data: >-
+    Connects to your own servers; sends your results, riders' names and GUIDs to mxbsecure.com only when you publish a
+    series.
+  Your game: >-
+    Manages servers and never touches the game you play; on request it puts a fix in the official server that gets
+    around its setup check.
+  Creators' content: 'Refuses protected tracks; doesn''t credit most of the code and fonts it ships.'
+  Transparency: Closed source and no licence, but built and signed by a public workflow.
+  Money: Free; no payments or donation links in the program.
+sections:
+  - title: Your PC and files
+    blocks: []
+  - title: Your data
+    blocks: []
+  - title: Your game
+    blocks: []
+  - title: Creators' content
+    blocks: []
+  - title: Transparency
+    blocks: []
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: '"every MSM release carries a signed `latest.json`" (README)'
+            Verdict: Matches
+            Evidence: >-
+              The signature fits this release and the key inside the program.
+              `lab/evidence/mxb-servers-0.8.0/updater.txt`
+          - Claim: '"betas only when the user turns them on" (README)'
+            Verdict: Matches
+            Evidence: '`lab/evidence/mxb-servers-0.8.0/updater.txt`'
+          - Claim: >-
+              "listening on 127.0.0.1 only. Windows asks for permission once." (its window, on the helper for
+              this PC)
+            Verdict: Matches
+            answers: [D5]
+            Evidence: '`lab/evidence/mxb-servers-0.8.0/agent.txt`'
+          - Claim: '"Tokens and passwords stay in Windows Credential Manager." (its window)'
+            Verdict: Matches
+            Evidence: >-
+              The program uses it to store and read them. `lab/evidence/mxb-servers-0.8.0/config.txt`,
+              `lab/evidence/mxb-servers-0.8.0/imports.txt`
+          - Claim: '"Off unless you turn it on." (its window, on the FrostServer setup fix)'
+            Verdict: Matches
+            answers: [G12]
+            Evidence: '`lab/evidence/mxb-servers-0.8.0/frostserver.txt`'
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              Its window didn't run: it needs Microsoft's WebView2, which the lab doesn't have. Only the
+              installer and uninstaller did; the rest comes from its code and text.
+            questions: [P2, P4, P10, D1, D2, D4, G6, G12]
+          - text: >-
+              The program itself is compiled Rust: its text, imports and its window's code were read, not
+              every function.
+            questions: [P9, D1, D2]
+          - text: 'mxb-agent, mxbserver and FrostServer are separate programs and weren''t analysed here.'
+            questions: [P10, P11, D5, G12]
+          - text: 'What mxbsecure.com does with what it gets can''t be seen from here.'
+            questions: [D4, D7]
+answers:
+  P1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      0 of 68 engines flagged `MXB-Servers-0.8.0-x64.exe` on 1 Jan 2027. VirusTotal had no record of it, so it was
+      uploaded for this card that day.
+    evidence: >-
+      [MXB-Servers-0.8.0-x64.exe](https://www.virustotal.com/gui/file/a2de92aff023610e34d47a425718328f279ad47a73884aeed4c6b251657fbf39)
+  P2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It looks for a newer version at each start and every 6 hours, and installs it only when you click. Betas are off
+      until you turn them on.
+    evidence: '`lab/evidence/mxb-servers-0.8.0/updater.txt`'
+  P3:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      Each update is signed, and the program checks it against a key it carries. This release's signature fits that
+      key.
+    evidence: '`lab/evidence/mxb-servers-0.8.0/updater.txt`'
+  P4:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      It changes your server's settings file when you save there, keeps a backup, and puts the old file back when the
+      server doesn't accept the new one.
+    evidence: '`lab/evidence/mxb-servers-0.8.0/config.txt`'
+  P5:
+    verdict: 'Yes'
+    mark: good
+    text: The installer and the program are signed by Creste LLC, and the signatures check out.
+    evidence: '`lab/evidence/mxb-servers-0.8.0/signature.txt`'
+  P6:
+    verdict: 'No'
+    mark: good
+    text: 'It adds only its own entries, among them its own `mxbservers://` links.'
+    evidence: '`lab/results/mxb-servers-0.8.0/run-test.txt`'
+  P7:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      For an official server it can put tracks in the server's game folder and the FrostServer fix next to its
+      `mxbikes.exe`, when you ask for that.
+    evidence: >-
+      `lab/evidence/mxb-servers-0.8.0/frostserver.txt`, `lab/evidence/mxb-servers-0.8.0/commands.txt`
+  P8:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      The uninstaller leaves one registry entry of its own. A helper service you let it install (P10) isn't the
+      uninstaller's to remove.
+    evidence: '`lab/results/mxb-servers-0.8.0/run-test.txt`, `lab/evidence/mxb-servers-0.8.0/agent.txt`'
+  P9:
+    verdict: 'No'
+    mark: good
+    text: 'No malware found in its window''s code, its text and its imports.'
+    evidence: >-
+      `lab/evidence/mxb-servers-0.8.0/commands.txt`, `lab/evidence/mxb-servers-0.8.0/imports.txt`,
+      `lab/evidence/mxb-servers-0.8.0/urls.txt`
+  P10:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      Installing the helper mxb-agent on this PC adds a Windows service, and Windows asks for permission. The program
+      itself needs no administrator rights.
+    evidence: '`lab/evidence/mxb-servers-0.8.0/agent.txt`, `lab/evidence/mxb-servers-0.8.0/privileges.txt`'
+  P11:
+    verdict: Partly
+    mark: concern
+    text: >-
+      It checks the helper mxb-agent it downloads against the release's `SHA256SUMS`, which comes from the same place
+      as the file.
+    evidence: '`lab/evidence/mxb-servers-0.8.0/agent.txt`'
+  D1:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It connects to GitHub to look for updates, to the servers you add, and, when you use them, to mxbsecure.com and
+      its hosted servers.
+    evidence: >-
+      `lab/evidence/mxb-servers-0.8.0/urls.txt`, `lab/evidence/mxb-servers-0.8.0/updater.txt`,
+      `lab/evidence/mxb-servers-0.8.0/ssh.txt`
+  D2:
+    verdict: Yes, on request
+    mark: concern
+    text: >-
+      When you publish a series, it sends its rounds, results and standings to mxbsecure.com, and again after each
+      change until you turn that off. For hosted servers it sends the settings and tracks you choose.
+    evidence: '`lab/evidence/mxb-servers-0.8.0/publish.txt`, `lab/evidence/mxb-servers-0.8.0/hosted.txt`'
+  D3:
+    verdict: Yes, on request
+    mark: concern
+    text: After you sign in with Steam for hosted servers, its requests there carry your sign-in.
+    evidence: '`lab/evidence/mxb-servers-0.8.0/hosted.txt`'
+  D4:
+    verdict: Yes, on request
+    mark: concern
+    text: >-
+      A series you publish sends each rider's name, GUID, race number, places and best laps to mxbsecure.com.
+    evidence: '`lab/evidence/mxb-servers-0.8.0/publish.txt`'
+  D5:
+    verdict: Yes, on request
+    mark: concern
+    text: >-
+      The helper it installs on a server's own machine accepts connections from the network, with encryption and a
+      token. Installed on this PC, it listens only to this PC.
+    evidence: '`lab/evidence/mxb-servers-0.8.0/agent.txt`'
+  D6:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      To find servers on this PC, it reads the command lines of running servers; it reads their settings and logs. For
+      SSH it uses the keys you name, or your own SSH setup.
+    evidence: '`lab/evidence/mxb-servers-0.8.0/config.txt`, `lab/evidence/mxb-servers-0.8.0/ssh.txt`'
+  D7:
+    verdict: 'No'
+    mark: good
+    text: It publishes nothing about you; what a series shows about its riders is under D4.
+    evidence: '`lab/evidence/mxb-servers-0.8.0/publish.txt`'
+  D8:
+    verdict: 'No'
+    mark: note
+    text: >-
+      The update check has no switch. It asks GitHub for the list of releases and carries nothing about you.
+    evidence: '`lab/evidence/mxb-servers-0.8.0/updater.txt`, `lab/evidence/mxb-servers-0.8.0/urls.txt`'
+  D9:
+    verdict: Yes, on request
+    mark: concern
+    text: >-
+      Only for servers hosted by mxbsecure.com, which you reach by signing in with Steam, and for publishing a series
+      there.
+    evidence: '`lab/evidence/mxb-servers-0.8.0/hosted.txt`, `lab/evidence/mxb-servers-0.8.0/publish.txt`'
+  D10:
+    verdict: 'No'
+    mark: good
+    text: It shares nothing with other programs on your PC.
+    evidence: '`lab/evidence/mxb-servers-0.8.0/commands.txt`'
+  D11:
+    verdict: 'No'
+    mark: good
+    text: Signing in with Steam opens in your own browser.
+    evidence: '`lab/evidence/mxb-servers-0.8.0/hosted.txt`, `lab/evidence/mxb-servers-0.8.0/commands.txt`'
+  G1:
+    verdict: 'No'
+    mark: good
+    text: 'It doesn''t touch the game you play.'
+    evidence: '`lab/evidence/mxb-servers-0.8.0/imports.txt`'
+  G2:
+    verdict: 'No'
+    mark: good
+    text: 'It doesn''t touch the game you play. For the official server, see G12.'
+    evidence: >-
+      `lab/evidence/mxb-servers-0.8.0/imports.txt`, `lab/evidence/mxb-servers-0.8.0/frostserver.txt`
+  G3:
+    verdict: 'No'
+    mark: good
+    text: 'It doesn''t touch the game you play.'
+    evidence: '`lab/evidence/mxb-servers-0.8.0/imports.txt`'
+  G4:
+    verdict: 'No'
+    mark: good
+    text: It asks servers over their own ports.
+    evidence: '`lab/evidence/mxb-servers-0.8.0/imports.txt`, `lab/evidence/mxb-servers-0.8.0/commands.txt`'
+  G5:
+    verdict: 'No'
+    mark: good
+    text: It reads only what you do in its own window.
+    evidence: '`lab/evidence/mxb-servers-0.8.0/imports.txt`, `lab/evidence/mxb-servers-0.8.0/commands.txt`'
+  G6:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      Turning on the FrostServer fix puts its `dinput8.dll` next to the server's `mxbikes.exe`. One that is there
+      already stays in place until you agree; it is then kept aside and put back when you turn the fix off.
+    evidence: '`lab/evidence/mxb-servers-0.8.0/frostserver.txt`'
+  G7:
+    verdict: 'No'
+    mark: good
+    text: It reads only what you do in its own window.
+    evidence: '`lab/evidence/mxb-servers-0.8.0/commands.txt`'
+  G8:
+    verdict: 'No'
+    mark: good
+    text: 'It doesn''t run in the game.'
+    evidence: '`lab/evidence/mxb-servers-0.8.0/imports.txt`'
+  G9:
+    verdict: Yes, on request
+    mark: concern
+    text: >-
+      The helper service, if you let it install it on this PC, starts with Windows. The program itself doesn't.
+    evidence: '`lab/evidence/mxb-servers-0.8.0/agent.txt`, `lab/results/mxb-servers-0.8.0/run-test.txt`'
+  G10:
+    verdict: 'Yes'
+    mark: note
+    text: The tool is a separate program you open yourself.
+    evidence: '`lab/evidence/mxb-servers-0.8.0/commands.txt`'
+  G11:
+    verdict: 'No'
+    mark: good
+    text: 'It doesn''t run in the game.'
+    evidence: '`lab/evidence/mxb-servers-0.8.0/imports.txt`'
+  G12:
+    verdict: Yes, on request
+    mark: concern
+    text: >-
+      On an official server you run, the FrostServer fix stops the server's own setup check from banning riders in the
+      cases it covers. It is off until you turn it on.
+    evidence: '`lab/evidence/mxb-servers-0.8.0/frostserver.txt`'
+  C1:
+    verdict: 'No'
+    mark: good
+    text: It refuses protected track files.
+    evidence: '`lab/evidence/mxb-servers-0.8.0/tracks.txt`'
+  C2:
+    verdict: 'No'
+    mark: good
+    text: 'It saves no one''s models or textures.'
+    evidence: '`lab/evidence/mxb-servers-0.8.0/commands.txt`'
+  C3:
+    verdict: 'No'
+    mark: good
+    text: It refuses protected track files and removes no protection.
+    evidence: '`lab/evidence/mxb-servers-0.8.0/tracks.txt`'
+  C4:
+    verdict: Partly
+    mark: note
+    text: >-
+      The window's code names React and Lucide with their licences. The font Geist Mono and the libraries in the
+      compiled program aren't credited.
+    evidence: '`lab/evidence/mxb-servers-0.8.0/notices.txt`'
+  C5:
+    verdict: 'Yes'
+    mark: note
+    text: It opens the track files you choose, to check them before it uploads them.
+    evidence: '`lab/evidence/mxb-servers-0.8.0/tracks.txt`'
+  C6:
+    verdict: 'No'
+    mark: good
+    text: The tracks you upload go to your own server to run there, not to other players.
+    evidence: '`lab/evidence/mxb-servers-0.8.0/tracks.txt`, `lab/evidence/mxb-servers-0.8.0/hosted.txt`'
+  T1:
+    verdict: 'No'
+    mark: concern
+    text: 'The source isn''t public.'
+    evidence: >-
+      [README.md lines
+      1-6](https://github.com/Frostn1/mxbserver-releases/blob/f0bb1b20f46edc4fff71d94f724abea8e102692c/README.md#L1-L6)
+  T2:
+    verdict: 'No'
+    mark: good
+    text: 'No claim on a point these questions ask about reads "Doesn''t match".'
+    evidence: >-
+      [README.md](https://github.com/Frostn1/mxbserver-releases/blob/f0bb1b20f46edc4fff71d94f724abea8e102692c/README.md)
+  T3:
+    verdict: Partly
+    mark: note
+    text: >-
+      A public GitHub workflow builds, signs and uploads the release when its tag is pushed, but from a private
+      source.
+    evidence: >-
+      [release.yml lines
+      1-50](https://github.com/Frostn1/mxbserver-releases/blob/f0bb1b20f46edc4fff71d94f724abea8e102692c/.github/workflows/release.yml#L1-L50)
+  T4:
+    verdict: 'No'
+    mark: concern
+    text: 'The source isn''t public, so the release can''t be rebuilt.'
+    evidence: >-
+      [README.md lines
+      1-6](https://github.com/Frostn1/mxbserver-releases/blob/f0bb1b20f46edc4fff71d94f724abea8e102692c/README.md#L1-L6)
+  T5:
+    verdict: 'No'
+    mark: note
+    text: The public repository shows only the release workflow and docs.
+    evidence: >-
+      [README.md lines
+      1-6](https://github.com/Frostn1/mxbserver-releases/blob/f0bb1b20f46edc4fff71d94f724abea8e102692c/README.md#L1-L6)
+  T6:
+    verdict: Not checked
+    text: 'The source isn''t public, so its libraries'' versions can''t be seen.'
+    evidence: >-
+      [README.md lines
+      1-6](https://github.com/Frostn1/mxbserver-releases/blob/f0bb1b20f46edc4fff71d94f724abea8e102692c/README.md#L1-L6)
+  T7:
+    verdict: 'No'
+    mark: concern
+    text: No licence was found in the release or the repository.
+    evidence: >-
+      `lab/evidence/mxb-servers-0.8.0/files.txt`,
+      [README.md](https://github.com/Frostn1/mxbserver-releases/blob/f0bb1b20f46edc4fff71d94f724abea8e102692c/README.md)
+  M1:
+    verdict: 'No'
+    mark: good
+    text: It is free.
+    evidence: >-
+      [README.md](https://github.com/Frostn1/mxbserver-releases/blob/f0bb1b20f46edc4fff71d94f724abea8e102692c/README.md)
+  M2:
+    verdict: 'No'
+    mark: good
+    text: The program has no shop or paid part.
+    evidence: '`lab/evidence/mxb-servers-0.8.0/money.txt`'
+  M3:
+    verdict: 'No'
+    mark: good
+    text: No donation link was found.
+    evidence: '`lab/evidence/mxb-servers-0.8.0/money.txt`'
+corrections: []
+history:
+  - date: 1 Jan 2027
+    change: First card, for MXB Servers 0.8.0.

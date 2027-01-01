@@ -1,0 +1,481 @@
+tool: Pitboardz
+version: '0.0.3'
+asked: v11
+summary: >-
+  A HUD plugin for MX Bikes: leaderboard, stopwatch, speed and gear, fuel and suspension, moved around with the mouse. Its
+  installer also replaces the game's audio library, `soft_oal.dll`, with a newer build of the same one and keeps no copy
+  of the old file. Most of its source is public, but not the installer's or that of the part that handles the sound
+  device.
+header:
+  What it is: >-
+    A plugin for MX Bikes, `plugins\pitboardz.dlo`, installed by `pitboardz.exe`, which also swaps the game's
+    `soft_oal.dll` for OpenAL Soft 1.25.2. In the game it draws its panels; Tab opens a menu to switch, move and resize
+    them.
+  In one line: HUD with leaderboard, stopwatch, speed, fuel and suspension, arranged with the mouse
+  Category: HUD
+  Author: 'Maximus True (GitHub user [MaximusTrue](https://github.com/MaximusTrue))'
+  Game: MX Bikes
+  mxb-mods.com: None found
+  Homepage: None found
+  GitHub: '[MaximusTrue/Pitboardz-Public](https://github.com/MaximusTrue/Pitboardz-Public)'
+  Version analysed: >-
+    0.0.3 (the release tag); the program and the plugin call themselves PitBoardz 1.0.2. Downloaded on 1 Jan 2027.
+  Source commit: >-
+    `c4ca763628dc704ca76648fc35f9d5af2281f988`, the release tag. The release's files were built from another revision,
+    which isn't public (T1).
+  Analysed on: 1 Jan 2027
+  Tested in: >-
+    MX Bikes beta21g (demo), installer SHA-256 `757d0c5ebfcbfe0d1a82784df93d93760d86a7f5ab6181662e698a81b20c4972`
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-6`, low effort, from the published prompt
+    (prompts/analyse-tool.md), in a Claude Code cloud session rather than the "Analyse a tool" workflow. MIT licence.
+    The public source was read in full. The release's two programs, which hold more than that source, were compared with
+    it by their build information, function names and text, and their sound part was read as disassembly (`objdump -d`).
+    Every command is in `lab/evidence/pitboardz-0.0.3/run.sh`. Under Wine 11.23 in a bubblewrap sandbox with no network
+    (`lab/sandbox.sh`), not Windows, with Mesa's software OpenGL: the installer on a stand-in game folder that held the
+    game's own audio library (`lab/results/pitboardz-0.0.3/install-test.sh`), the bare MX Bikes demo (beta21g) as
+    baseline, and a ride with the plugin in which its menu was opened with Tab (`lab/real-game/`).
+files:
+  - name: pitboardz.exe
+    sha256: d06690bb0a850148f925de7fa15dab1cbf400e94eb57c6a22589d080a3d7ff89
+    note: 'The release download: the installer, unsigned.'
+  - name: pitboardz.dlo
+    inside: pitboardz.exe
+    sha256: 3f4b8ed411ac66dbe303dfcf7dade297b23d6d8b4ff9df5b8f65f3c68b6e5af7
+    note: The plugin, unsigned.
+  - name: soft_oal.dll
+    inside: pitboardz.exe
+    sha256: 3963b06e319180700be0bcc0d027336664bb3a4975876b4a5442f10746fab5b4
+    note: 'OpenAL Soft 1.25.2, the same file as in OpenAL Soft''s own download; it replaces the game''s.'
+files_note: >-
+  The installer also writes `FontFix_CqMono.fnt`, `pointer.tga`, `pointer_shadow.tga` and OpenAL Soft's licence
+  (`lab/results/pitboardz-0.0.3/install-test.txt`). The repository itself holds an older `pitboardz.dlo` (SHA-256
+  `1104cc5b...`), which wasn't analysed.
+key:
+  K1: No malware found. 2 of 71 antivirus engines flag the program (P1).
+  K2: 'No. It offers a new version in its menu, and a click installs it; the download isn''t checked.'
+  K3: 'Yes. Its installer replaces the game''s audio library and keeps no copy of the old one.'
+  K4: No. It only asks GitHub for the newest version.
+  K5: 'No. It shows the game''s own data and sends nothing to the server.'
+  K6: 'No. It doesn''t open other creators'' files.'
+  K7: >-
+    In part. Most of the plugin's source is public; its sound part and the installer's source aren't.
+  K8: Yes, as far as checked.
+  K9: No. Its programs have no code signature.
+  K10: Yes. Only GitHub, to look for a newer version and, on a click, to get it.
+areas:
+  Your PC and files: >-
+    Unsigned; the installer replaces the game's `soft_oal.dll` without a copy and without a word in its guide; updates
+    only on a click, not checked before they run; no uninstaller.
+  Your data: Asks GitHub for its newest version at each game start, with no switch; sends nothing about you.
+  Your game: 'Plugin interface only; its mouse and key reads stop when the game isn''t in front.'
+  Creators' content: 'Opens no mods; the code it says it matches isn''t credited in the README.'
+  Transparency: >-
+    MIT; most of the source is public, but the release was built from a private repository that holds more.
+  Money: Free; no payments or donation links.
+sections:
+  - title: Your PC and files
+    blocks: []
+  - title: Your data
+    blocks: []
+  - title: Your game
+    blocks: []
+  - title: Creators' content
+    blocks: []
+  - title: Transparency
+    blocks: []
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: >-
+              "The source is public so other developers can learn from it or use it as a starting point for
+              their own plugins." (README)
+            Verdict: Partly
+            Evidence: >-
+              The public source lacks the plugin's sound part and the installer, and the files that say which
+              libraries to build with. `lab/evidence/pitboardz-0.0.3/source-compare.txt`,
+              `lab/evidence/pitboardz-0.0.3/buildinfo.txt`
+          - Claim: >-
+              "Time gaps come directly from the game and display to the thousandth of a second." (README)
+            Verdict: Matches
+            Evidence: >-
+              [panel_leaderboard.go](https://github.com/MaximusTrue/Pitboardz-Public/blob/c4ca763628dc704ca76648fc35f9d5af2281f988/src/ui/panel_leaderboard.go)
+          - Claim: >-
+              "Each HUD element can be enabled, disabled, resized, and repositioned in `pitboardz.ini`."
+              (README)
+            Verdict: Matches
+            Evidence: >-
+              Also with the mouse, in the menu Tab opens.
+              `lab/results/pitboardz-0.0.3/pit-ride/shot_key-Tab.png`,
+              [config.go](https://github.com/MaximusTrue/Pitboardz-Public/blob/c4ca763628dc704ca76648fc35f9d5af2281f988/src/config/config.go)
+          - Claim: >-
+              "Click on the GREEN 'Code' button and download the ZIP ... move the two files
+              (FontFix_CqMono.fnt & pitboardz.dlo) to the plugins folder" (install guide)
+            Verdict: Partly
+            Evidence: >-
+              That installs the older plugin kept in the repository. The release is one program that installs
+              by itself and also replaces the game's audio library, which the guide doesn't name.
+              `lab/evidence/pitboardz-0.0.3/files.txt`, `lab/results/pitboardz-0.0.3/install-test.txt`
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              It ran under Wine with software OpenGL in the MX Bikes beta21g demo, not on Windows with a real
+              GPU, offline and alone: a Windows run could change what the runs show for G5 and G11. Its look
+              and speed weren't judged.
+            questions: [G5, G11]
+          - text: >-
+              The release was built from a private revision. What the public source doesn't show was read from
+              the programs: their functions' names and text, and the sound part's instructions, not every
+              function.
+            questions: [P9, T1]
+          - text: 'Switching to another sound device wasn''t seen: there is none in the sandbox.'
+            questions: [G2]
+          - text: >-
+              The update button wasn't pressed, as there is no network in the sandbox; what it does comes from
+              the source.
+            questions: [P2, P3]
+answers:
+  P1:
+    verdict: Partly
+    mark: note
+    text: >-
+      2 of 71 engines flagged `pitboardz.exe` (Bkav, Trapmine) and 0 of 69 `soft_oal.dll`, on the hash lookup of 1 Jan
+      2027. Both were already on VirusTotal and nothing was uploaded. The plugin inside the program, `pitboardz.dlo`,
+      isn't on VirusTotal by itself.
+    evidence: >-
+      [pitboardz.exe](https://www.virustotal.com/gui/file/d06690bb0a850148f925de7fa15dab1cbf400e94eb57c6a22589d080a3d7ff89),
+      [soft_oal.dll](https://www.virustotal.com/gui/file/3963b06e319180700be0bcc0d027336664bb3a4975876b4a5442f10746fab5b4)
+  P2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It compares the newest release on GitHub with its own version at each game start and, when they differ, shows a
+      button in its menu; only a click downloads and starts the installer. That click also closes the game at once. As
+      the release is tagged 0.0.3 and calls itself 1.0.2, the button shows with the newest version too.
+    evidence: >-
+      [update.go lines
+      69-138](https://github.com/MaximusTrue/Pitboardz-Public/blob/c4ca763628dc704ca76648fc35f9d5af2281f988/src/plugin/update.go#L69-L138),
+      [state.go lines
+      180-197](https://github.com/MaximusTrue/Pitboardz-Public/blob/c4ca763628dc704ca76648fc35f9d5af2281f988/src/plugin/state.go#L180-L197),
+      [edit_mode.go line
+      310](https://github.com/MaximusTrue/Pitboardz-Public/blob/c4ca763628dc704ca76648fc35f9d5af2281f988/src/ui/edit_mode.go#L310)
+  P3:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      The installer it downloads comes over HTTPS from GitHub and is run without a check of a hash or signature; only
+      the address and the file's name are checked.
+    evidence: >-
+      [update.go lines
+      140-215](https://github.com/MaximusTrue/Pitboardz-Public/blob/c4ca763628dc704ca76648fc35f9d5af2281f988/src/plugin/update.go#L140-L215)
+  P4:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      Run without options, the installer overwrites the game's `soft_oal.dll` (OpenAL Soft 1.21.1 in the demo) with
+      OpenAL Soft 1.25.2, without asking and without keeping the old file. Steam's "Verify integrity of game files"
+      brings the game's own back.
+    evidence: '`lab/results/pitboardz-0.0.3/install-test.txt`, `lab/evidence/pitboardz-0.0.3/openal.txt`'
+  P5:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      Neither the installer nor the plugin has a code signature, and they can't be traced to public source (T3, T4).
+    evidence: '`lab/evidence/pitboardz-0.0.3/signature.txt`'
+  P6:
+    verdict: 'No'
+    mark: good
+    text: It writes nothing to the registry; the installer only reads where Steam is.
+    evidence: '`lab/evidence/pitboardz-0.0.3/installer.txt`, `lab/results/pitboardz-0.0.3/install-test.txt`'
+  P7:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      Besides its own files in `plugins` and its settings and log in `Documents\PiBoSo\MX Bikes`, the installer puts
+      OpenAL Soft's `soft_oal.dll` and its licence in the game's main folder, by default and without naming them in
+      its guide.
+    evidence: >-
+      `lab/results/pitboardz-0.0.3/install-test.txt`, `lab/results/pitboardz-0.0.3/pit-ride/files.diff`,
+      [Pitboardz-Install-Instructions.pdf](https://github.com/MaximusTrue/Pitboardz-Public/blob/c4ca763628dc704ca76648fc35f9d5af2281f988/Pitboardz-Install-Instructions.pdf)
+  P8:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      There is no uninstaller. Deleting the plugin leaves the replaced `soft_oal.dll`, and its settings, log and
+      database in Documents.
+    evidence: >-
+      `lab/results/pitboardz-0.0.3/install-test.txt`, `lab/results/pitboardz-0.0.3/pit-ride/files.diff`
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. The programs aren't packed and keep their function names; the only address of their own is the
+      GitHub release list. Not every function was read.
+    evidence: >-
+      `lab/evidence/pitboardz-0.0.3/urls.txt`, `lab/evidence/pitboardz-0.0.3/source-compare.txt`,
+      `lab/evidence/pitboardz-0.0.3/imports.txt`
+  P10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Neither program asks for administrator rights. In a game folder that your account can't write to, it would stop.
+    evidence: '`lab/evidence/pitboardz-0.0.3/installer.txt`, `lab/results/pitboardz-0.0.3/install-test.txt`'
+  P11:
+    verdict: 'Doesn''t apply'
+    text: It downloads only its own updates (P3).
+    evidence: '`lab/evidence/pitboardz-0.0.3/urls.txt`'
+  D1:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      At each game start it asks `api.github.com` for its list of releases, and downloads the installer from GitHub
+      when you click.
+    evidence: >-
+      [sdk.go lines
+      480-487](https://github.com/MaximusTrue/Pitboardz-Public/blob/c4ca763628dc704ca76648fc35f9d5af2281f988/src/sdk.go#L480-L487),
+      [update.go lines
+      16-18](https://github.com/MaximusTrue/Pitboardz-Public/blob/c4ca763628dc704ca76648fc35f9d5af2281f988/src/plugin/update.go#L16-L18);
+      offline it tried: `lab/results/pitboardz-0.0.3/pit-ride/PitBoardz.log`,
+      `lab/results/pitboardz-0.0.3/pit-ride/network.txt` against `lab/results/pitboardz-0.0.3/baseline/network.txt`
+  D2:
+    verdict: 'No'
+    mark: good
+    text: The request names only the plugin and its version.
+    evidence: >-
+      [update.go lines
+      69-79](https://github.com/MaximusTrue/Pitboardz-Public/blob/c4ca763628dc704ca76648fc35f9d5af2281f988/src/plugin/update.go#L69-L79)
+  D3:
+    verdict: 'No'
+    mark: good
+    text: It sends no identifier.
+    evidence: >-
+      [update.go lines
+      69-79](https://github.com/MaximusTrue/Pitboardz-Public/blob/c4ca763628dc704ca76648fc35f9d5af2281f988/src/plugin/update.go#L69-L79)
+  D4:
+    verdict: 'No'
+    mark: good
+    text: It sends nothing about other riders.
+    evidence: '`lab/evidence/pitboardz-0.0.3/urls.txt`'
+  D5:
+    verdict: 'No'
+    mark: good
+    text: It opens no port.
+    evidence: '`lab/evidence/pitboardz-0.0.3/urls.txt`'
+  D6:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      To find the game, the installer reads Steam's install path from the registry and its `libraryfolders.vdf`. The
+      plugin reads only its own files.
+    evidence: '`lab/evidence/pitboardz-0.0.3/installer.txt`, `lab/evidence/pitboardz-0.0.3/writes.txt`'
+  D7:
+    verdict: 'No'
+    mark: good
+    text: It sends nothing about its users.
+    evidence: '`lab/evidence/pitboardz-0.0.3/urls.txt`'
+  D8:
+    verdict: 'No'
+    mark: note
+    text: The update check has no switch. It carries nothing about you (D2).
+    evidence: >-
+      [sdk.go lines
+      480-487](https://github.com/MaximusTrue/Pitboardz-Public/blob/c4ca763628dc704ca76648fc35f9d5af2281f988/src/sdk.go#L480-L487),
+      [config.go](https://github.com/MaximusTrue/Pitboardz-Public/blob/c4ca763628dc704ca76648fc35f9d5af2281f988/src/config/config.go)
+  D9:
+    verdict: 'No'
+    mark: good
+    text: No account.
+    evidence: '`lab/evidence/pitboardz-0.0.3/urls.txt`'
+  D10:
+    verdict: 'No'
+    mark: good
+    text: It shares no game data with other programs.
+    evidence: '`lab/evidence/pitboardz-0.0.3/urls.txt`, `lab/evidence/pitboardz-0.0.3/imports.txt`'
+  D11:
+    verdict: 'No'
+    mark: good
+    text: It shows no website.
+    evidence: '`lab/evidence/pitboardz-0.0.3/urls.txt`'
+  G1:
+    verdict: 'No'
+    mark: good
+    text: The game loads the plugin itself.
+    evidence: '`lab/results/pitboardz-0.0.3/pit-ride/loaded.txt`'
+  G2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It changes nothing in the game's memory. Its sound part calls the audio library's own public functions, to hear
+      of a new default device and move the game's sound there. The library file it replaces is counted under P4.
+    evidence: '`lab/evidence/pitboardz-0.0.3/keys.txt`, `lab/evidence/pitboardz-0.0.3/audio.txt`'
+  G3:
+    verdict: 'No'
+    mark: good
+    text: It draws on your own screen and changes nothing in the game.
+    evidence: >-
+      [sdk.go](https://github.com/MaximusTrue/Pitboardz-Public/blob/c4ca763628dc704ca76648fc35f9d5af2281f988/src/sdk.go),
+      `lab/evidence/pitboardz-0.0.3/keys.txt`
+  G4:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It reads no game memory: its data comes from the plugin interface, and its sound part asks the audio library,
+      through its public functions, which output is open.
+    evidence: >-
+      [sdk.go](https://github.com/MaximusTrue/Pitboardz-Public/blob/c4ca763628dc704ca76648fc35f9d5af2281f988/src/sdk.go),
+      `lab/evidence/pitboardz-0.0.3/audio.txt`
+  G5:
+    verdict: 'No'
+    mark: good
+    text: It reads the mouse and keys for its menu and presses or blocks none.
+    evidence: >-
+      [input_windows.go lines
+      60-72](https://github.com/MaximusTrue/Pitboardz-Public/blob/c4ca763628dc704ca76648fc35f9d5af2281f988/src/input/input_windows.go#L60-L72)
+  G6:
+    verdict: 'No'
+    mark: good
+    text: It touches no other plugin.
+    evidence: '`lab/evidence/pitboardz-0.0.3/writes.txt`'
+  G7:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It reads the Tab key and the mouse buttons through Windows, and only while a window of the game is in front.
+    evidence: >-
+      [input_windows.go lines
+      119-155](https://github.com/MaximusTrue/Pitboardz-Public/blob/c4ca763628dc704ca76648fc35f9d5af2281f988/src/input/input_windows.go#L119-L155),
+      [input_windows.go lines
+      228-240](https://github.com/MaximusTrue/Pitboardz-Public/blob/c4ca763628dc704ca76648fc35f9d5af2281f988/src/input/input_windows.go#L228-L240)
+  G8:
+    verdict: 'No'
+    mark: good
+    text: It sets no crash handler of its own; the Go runtime it is built with has the usual one.
+    evidence: '`lab/evidence/pitboardz-0.0.3/keys.txt`'
+  G9:
+    verdict: 'No'
+    mark: good
+    text: It runs only inside the game; the installer ends when it is done.
+    evidence: '`lab/results/pitboardz-0.0.3/install-test.txt`, `lab/evidence/pitboardz-0.0.3/urls.txt`'
+  G10:
+    verdict: 'No'
+    mark: good
+    text: It starts another program only when you click the update (P2).
+    evidence: >-
+      [update.go line
+      193](https://github.com/MaximusTrue/Pitboardz-Public/blob/c4ca763628dc704ca76648fc35f9d5af2281f988/src/plugin/update.go#L193)
+  G11:
+    verdict: 'Yes'
+    mark: note
+    text: It is a game plugin.
+    evidence: '`lab/results/pitboardz-0.0.3/pit-ride/loaded.txt`'
+  G12:
+    verdict: 'No'
+    mark: good
+    text: It gets around no check.
+    evidence: '`lab/evidence/pitboardz-0.0.3/keys.txt`, `lab/evidence/pitboardz-0.0.3/imports.txt`'
+  C1:
+    verdict: 'No'
+    mark: good
+    text: 'It doesn''t open mods.'
+    evidence: '`lab/evidence/pitboardz-0.0.3/writes.txt`, `lab/evidence/pitboardz-0.0.3/keys.txt`'
+  C2:
+    verdict: 'No'
+    mark: good
+    text: It saves no model, texture or track.
+    evidence: '`lab/evidence/pitboardz-0.0.3/writes.txt`'
+  C3:
+    verdict: 'No'
+    mark: good
+    text: It shares no content.
+    evidence: '`lab/evidence/pitboardz-0.0.3/urls.txt`'
+  C4:
+    verdict: Partly
+    mark: note
+    text: >-
+      OpenAL Soft's licence is installed beside it. The SQLite and ini libraries aren't named, and three comments in
+      the source say its input code matches that of MXBMRP3 (MIT), which the README doesn't name.
+    evidence: >-
+      `lab/results/pitboardz-0.0.3/install-test.txt`, `lab/evidence/pitboardz-0.0.3/credits.txt`,
+      `lab/evidence/pitboardz-0.0.3/buildinfo.txt`
+  C5:
+    verdict: 'No'
+    mark: good
+    text: 'It reads no other creators'' files.'
+    evidence: '`lab/evidence/pitboardz-0.0.3/writes.txt`'
+  C6:
+    verdict: 'No'
+    mark: good
+    text: It uploads no files.
+    evidence: '`lab/evidence/pitboardz-0.0.3/urls.txt`'
+  T1:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      The release's programs name the repository and revision they were built from, `fd1f2263e3c3`, which isn't
+      public. They hold parts that the public source lacks: the plugin's sound part (`src/audio`) and the whole
+      installer.
+    evidence: >-
+      `lab/evidence/pitboardz-0.0.3/buildinfo.txt`, `lab/evidence/pitboardz-0.0.3/source-compare.txt`
+  T2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No claim on a point these questions ask about reads "Doesn't match". The install guide leaves out that the audio
+      library is replaced ("What it says vs what it does").
+    evidence: >-
+      [README.md](https://github.com/MaximusTrue/Pitboardz-Public/blob/c4ca763628dc704ca76648fc35f9d5af2281f988/README.md),
+      [Pitboardz-Install-Instructions.pdf](https://github.com/MaximusTrue/Pitboardz-Public/blob/c4ca763628dc704ca76648fc35f9d5af2281f988/Pitboardz-Install-Instructions.pdf)
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: 'There is no public build; the programs were built on the author''s computer.'
+    evidence: '`lab/evidence/pitboardz-0.0.3/buildinfo.txt`'
+  T4:
+    verdict: 'No'
+    mark: concern
+    text: 'The release can''t be rebuilt from the public source, which lacks parts of it (T1).'
+    evidence: '`lab/evidence/pitboardz-0.0.3/source-compare.txt`'
+  T5:
+    verdict: Partly
+    mark: note
+    text: >-
+      The repository has 15 commits since November 2025, some of them named only "update open sourced code": copies
+      from the private one.
+    evidence: '`lab/evidence/pitboardz-0.0.3/buildinfo.txt`'
+  T6:
+    verdict: Partly
+    mark: note
+    text: >-
+      The programs name the exact versions of the two libraries they were built with, and OpenAL Soft is its official
+      1.25.2 build; the public source has no list of versions.
+    evidence: '`lab/evidence/pitboardz-0.0.3/buildinfo.txt`'
+  T7:
+    verdict: 'Yes'
+    mark: good
+    text: MIT.
+    evidence: >-
+      [LICENSE](https://github.com/MaximusTrue/Pitboardz-Public/blob/c4ca763628dc704ca76648fc35f9d5af2281f988/LICENSE)
+  M1:
+    verdict: 'No'
+    mark: good
+    text: It is free.
+    evidence: >-
+      [README.md](https://github.com/MaximusTrue/Pitboardz-Public/blob/c4ca763628dc704ca76648fc35f9d5af2281f988/README.md)
+  M2:
+    verdict: 'No'
+    mark: good
+    text: No shop or paid part.
+    evidence: '`lab/evidence/pitboardz-0.0.3/strings-money.txt`'
+  M3:
+    verdict: 'No'
+    mark: good
+    text: No donation link was found.
+    evidence: '`lab/evidence/pitboardz-0.0.3/strings-money.txt`'
+corrections: []
+history:
+  - date: 1 Jan 2027
+    change: First card, for Pitboardz 0.0.3.
