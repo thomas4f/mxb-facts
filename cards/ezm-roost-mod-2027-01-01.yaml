@@ -30,7 +30,7 @@ header:
     not rebuilt (T4). Every command is in `lab/evidence/ezm-roost-mod-2027-01-01/run.sh`. Under Wine 11.23 in a bubblewrap sandbox with no network (`lab/sandbox.sh`), with
     Mesa's software OpenGL, not Windows on a real GPU: the bare MX Bikes demo (beta21g) as baseline, and a ride with the plugin and its
     settings in place, pressing its keys (`lab/real-game/`); and the plugin test host (`lab/plugin-test-host/`). The install script ran in the
-    same sandbox against a stand-in game folder, with PowerShell 7.4.6 for Linux. VirusTotal couldn't be reached from the session (P1).
+    same sandbox against a stand-in game folder, with PowerShell 7.4.6 for Linux. VirusTotal was looked up by the workflow on this card's pull request (P1).
 files:
   - name: pack/plugins/ezm_roost.dlo
     sha256: 63e77f5cd21b29026c215116c04cb8c022946cfd4f8c4e89cdd9e87ad73e8bb3
@@ -67,7 +67,7 @@ files:
 files_note: >-
   Names are as in the folder `roost mod` on Google Drive, which players download as it is.
 key:
-  K1: 'No malware found; its source was read whole. Antivirus engines: not checked yet (P1).'
+  K1: 'No malware found; its source was read whole. 2 of 69 antivirus engines flag the plugin (P1).'
   K2: 'No. It has no updater.'
   K3: 'No. Setup adds only its own files, and keeps a copy of any file it replaces.'
   K4: 'No. It makes no connection.'
@@ -144,8 +144,6 @@ sections:
   - title: Limits of this analysis
     blocks:
       - limits:
-          - text: VirusTotal couldn't be reached from the session, so its files weren't looked up.
-            questions: [P1]
           - text: >-
               The plugin wasn't rebuilt from its source: it was built with Microsoft's C++ compiler, which this setup doesn't have. That it is this
               source rests on its exports, all 70 texts of the source and the decompiled code of its exports.
@@ -161,9 +159,13 @@ sections:
             questions: []
 answers:
   P1:
-    verdict: 'Not checked'
-    text: 'VirusTotal couldn''t be reached from the session on 1 Jan 2027, so none of its files was looked up yet.'
-    evidence: '`lab/evidence/ezm-roost-mod-2027-01-01/files.txt`.'
+    verdict: 'Partly'
+    mark: note
+    text: >-
+      2 of 69 engines flagged the plugin, `ezm_roost.dlo`, on 1 Jan 2027 (CrowdStrike, Cynet). VirusTotal had no record of it, so it was
+      uploaded for this card that day. The other files, the install scripts included, aren't on VirusTotal and weren't uploaded; they are
+      plain text and a font, and the scripts were read whole (P9).
+    evidence: '[VirusTotal](https://www.virustotal.com/gui/file/63e77f5cd21b29026c215116c04cb8c022946cfd4f8c4e89cdd9e87ad73e8bb3); `lab/evidence/ezm-roost-mod-2027-01-01/files.txt`.'
   P2:
     verdict: 'No'
     mark: good
