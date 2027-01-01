@@ -30,7 +30,8 @@ header:
     `lab/evidence/baffle-0.4.0/run.sh`. In a bubblewrap sandbox with no network (`lab/sandbox.sh`), the Linux app was started twice
     on Ubuntu 24.04 with a made-up Steam library, game folder and downloads, with nothing clicked (`lab/results/baffle-0.4.0/app-linux/run.sh`),
     and the Windows installer, app and uninstaller ran under Wine 11.23, which isn''t Windows (`lab/results/baffle-0.4.0/setup-wine11/run.sh`).
-    It has no game plugin, so it wasn''t run with the game. VirusTotal: not looked up yet (P1).'
+    It has no game plugin, so it wasn''t run with the game. VirusTotal: hash lookups by the "VirusTotal lookup" workflow on 1 Jan 2027, which
+    uploaded the release's files (P1).'
 files:
 - name: Baffle_0.4.0_x64-setup.exe
   sha256: 2fcd9cc1678170784d44169c2a60f6d1961f5a3e5c25c846b8b2b212af33e78f
@@ -63,7 +64,7 @@ files:
   note: The Linux app's own program.
 files_note: None of the program files is code-signed (P5). The hashes of the installer's plugins are in `lab/evidence/baffle-0.4.0/files.txt`.
 key:
-  K1: No malware found. VirusTotal hasn't been looked up yet.
+  K1: No malware found. A few antivirus engines flag the Windows installer (5 of 69) and the Linux app (1 of 64).
   K2: No. It shows a button when there is a new version, and installs it only when you click, after checking its signature.
   K3: Partly; it keeps them. Mods you remove or replace go to the trash; game files a mod replaces are kept and can be put back.
   K4: Not by default. If you connect a second device, the two send each other their computer names, mod lists and mods.
@@ -156,14 +157,24 @@ sections:
       questions:
       - T3
       - T4
-    - text: VirusTotal couldn't be reached from this session.
-      questions:
-      - P1
 answers:
   P1:
-    verdict: Not checked
-    text: The VirusTotal lookup couldn't be made from this session; it runs on the card's pull request.
-    evidence: '`lab/evidence/baffle-0.4.0/files.txt`.'
+    verdict: Partly
+    mark: note
+    text: '5 of 69 engines flagged `Baffle_0.4.0_x64-setup.exe`, the Windows installer, on 1 Jan 2027 (APEX, Cylance, DeepInstinct, Microsoft
+      and Trapmine), and 1 of 64 `Baffle_0.4.0_amd64.AppImage`, the Linux app (Microsoft). That is under the 1 in 10 that counts as a
+      Concern. None flagged the two Steam Deck files, `latest.json` or the two `.sig` files. VirusTotal had no record of these seven
+      files, so the "VirusTotal lookup" workflow uploaded them that day. `baffle.exe` and `usr/bin/baffle`, inside the two, are not on
+      VirusTotal on their own (hash lookup on 1 Jan 2027).'
+    evidence: '[Baffle_0.4.0_x64-setup.exe](https://www.virustotal.com/gui/file/2fcd9cc1678170784d44169c2a60f6d1961f5a3e5c25c846b8b2b212af33e78f);
+      [Baffle_0.4.0_amd64.AppImage](https://www.virustotal.com/gui/file/67a5f8847c6daf31137e898d432aa595e86b36d720164990ba3c03d6a2d5e3b5);
+      [Baffle-Steam-Deck-Installer.desktop](https://www.virustotal.com/gui/file/c4008e556aa56c15d08e3bac15d29736b6ea3af7f2e2d370c4c89c4e644397ac);
+      [install-steam-deck.sh](https://www.virustotal.com/gui/file/f96a25cb3fdf0b85622f284240633d06471035f1a1abfdb28805490cf486b473);
+      [latest.json](https://www.virustotal.com/gui/file/47cd0cf06ee05e28cdc03ef432f992b851852049585f32445dcaa68caa3a997c);
+      [Baffle_0.4.0_x64-setup.exe.sig](https://www.virustotal.com/gui/file/df715f66edf7a7a25c0dcc9e393a5e21fff13e22c8f7416f45d79e6e823175f9);
+      [Baffle_0.4.0_amd64.AppImage.sig](https://www.virustotal.com/gui/file/764e001a1d8707cdb38b821035e8d2f6e1eeea22c4d5d9ab58732071cdbd972f);
+      [baffle.exe](https://www.virustotal.com/gui/file/c7f5ab38ca7b39b565f98a4d0b94ab5ea3e5bcbfa86f6bdfcd6a9862307ebef5);
+      [usr/bin/baffle](https://www.virustotal.com/gui/file/9cf60a2094b6a95906c8531e371b2d5e47b7b081c5d0777868501aad07370f20).'
   P2:
     verdict: 'No'
     mark: good
