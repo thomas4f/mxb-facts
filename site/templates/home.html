@@ -60,12 +60,13 @@
   <div class="tags">
     {% if newer_of(t.id) %}{{ newer_chip(newer_of(t.id)) }}{% endif %}
     {% if t.latest.counts.under_review %}<a class="tag rv" href="{{ root }}{{ t.id }}/#corrections">{{ t.latest.counts.under_review }} under review</a>{% endif %}
+    {% if r.security_problem %}{{ mark('held', 'Security problem reported', tip='Reported to its author; the details aren\'t public yet and the score doesn\'t count it', href=root ~ t.id ~ '/') }}{% endif %}
     {# The counts link to the answers they count, as the tags below do: the first one, and the hover names up to five. #}
     {% for k, words in [('held', r.held_back['items'] ~ ' held back'), ('nc', t.latest.counts.nc ~ ' not checked'), ('na', 'Licence forbids analysis')] %}
     {% set qs = open_answers(t.latest.card, k) %}
     {% if (r.held_back['items'] if k == 'held' else t.latest.counts[k]) %}{{ mark(k, words, tip=STATES[k].label ~ ': ' ~ qs | join(', ') if 0 < qs | length <= 5 else none, href=root ~ t.id ~ '/#q-' ~ qs[0] if qs else none) }}{% endif %}
     {% endfor %}
-    {% if not (tg | selectattr('kind', 'equalto', 'concern') | list) and not r.held_back['items'] and not t.latest.counts.nc and not t.latest.counts.na %}{{ mark('good', 'No critical findings') }}{% endif %}
+    {% if not (tg | selectattr('kind', 'equalto', 'concern') | list) and not r.held_back['items'] and not r.security_problem and not t.latest.counts.nc and not t.latest.counts.na %}{{ mark('good', 'No critical findings') }}{% endif %}
     {% set ordered = (tg | selectattr('kind', 'equalto', 'concern') | list) + (tg | selectattr('kind', 'equalto', 'positive') | list) + (tg | selectattr('kind', 'equalto', 'off_by_default') | list) %}
     {% for x in ordered %}{{ tag(x, loop.index > shown, root ~ t.id ~ '/') }}{% endfor %}
     {% if ordered | length > shown %}<button type="button" class="tag more" data-more aria-expanded="false" data-label="+{{ ordered | length - shown }} more">+{{ ordered | length - shown }} more<span class="vh"> tags for {{ t.name }}</span></button>{% endif %}

@@ -35,6 +35,7 @@
 {% if c.by_maintainer %}<p class="notice maint">{{ SITE.maintainer_notice | mdi }}</p>{% endif %}
 {% for w in r.why %}<p class="notice">{{ w }}.</p>{% endfor %}
 {% if r.held_back['items'] %}<p class="notice held"><b>Held back (rule 9):</b> {{ r.held_back['items'] }} item{{ 's' if r.held_back['items'] > 1 }} touching {{ r.held_back.questions | join(', ') }}, reported privately to the author first. Those answers count at their highest cost until published.</p>{% endif %}
+{% for h in c.header if h.label == 'Security problem' %}<p class="notice held"><b>Security problem reported.</b> {{ h.text }} <a href="{{ root }}how/#rules">Why</a></p>{% endfor %}
 
 <div class="areas">
 {% for a in AREAS %}
@@ -137,7 +138,7 @@
 
 {% call fold('release', 'The release analysed', note='' ~ c.files | length ~ ' file' ~ ('s' if c.files | length != 1 else '') ~ '', h='h3') %}
 <div>
-  <dl class="facts">{% for h in c.header %}<dt>{{ h.label }}</dt><dd>{{ h.text | mdi }}</dd>{% endfor %}</dl>
+  <dl class="facts">{% for h in c.header if h.label != 'Security problem' %}<dt>{{ h.label }}</dt><dd>{{ h.text | mdi }}</dd>{% endfor %}</dl>
   <div class="tw"><table class="t files"><thead><tr><th scope="col">File</th><th scope="col">SHA-256</th><th scope="col">VirusTotal</th><th scope="col">Note</th></tr></thead><tbody>
   {% for f in c.files %}<tr><td><code>{{ f.name }}</code>{% if f.inside %}<span class="sm">inside <code>{{ f.inside }}</code></span>{% endif %}</td><td><code class="hash">{{ f.sha256 }}</code></td><td>{{ f.virustotal | mdi }}</td><td>{{ f.note | mdi }}</td></tr>{% endfor %}
   </tbody></table></div>

@@ -477,6 +477,28 @@ def held_refused(publish):
 check('a held card is refused when publishing', 'held' in held_refused('1').lower() and 'rule 9' in held_refused('1'), held_refused('1'))
 check('a held card is not refused for its hold in a local build', 'until the hold ends' not in held_refused(''), held_refused(''))
 
+# Rule 9: a card with the "Security problem" row is published, with one text only, and nothing else on it may hint at the problem.
+def problem_refused(text=None, summary=None, **rows):
+    d = made_up_card()
+    d['header'].update({'Security problem': text or B['SCHEMA']['properties']['header']['properties']['Security problem']['const'], **rows})
+    if summary: d['summary'] = summary
+    old = os.environ.get('PUBLISH')
+    os.environ['PUBLISH'] = '1'
+    try:
+        B['check_card']('t.yaml', d)
+        return ''
+    except Exception as e:
+        return str(e)
+    finally:
+        if old is None: os.environ.pop('PUBLISH')
+        else: os.environ['PUBLISH'] = old
+
+
+check('a card with the Security problem row is not refused for it', 'rule 9' not in problem_refused() and 'const' not in problem_refused(), problem_refused())
+check('the Security problem row takes no other text', 'was expected' in problem_refused('Some other words.'), problem_refused('Some other words.'))
+check('a card never has both rule 9 rows', 'never both' in problem_refused(**{'Held back': '1 item (rule 9): D2'}))
+check('nothing else on the card hints at the problem', 'hints at the problem' in problem_refused(summary='A tool. One item is held back.'), problem_refused(summary='A tool. One item is held back.'))
+
 
 # Every answer links its evidence, and a line that names a command links its output.
 def evidence_refused(ev):

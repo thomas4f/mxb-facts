@@ -12,7 +12,7 @@ from badges import BADGES, NEWEST
 from discussions import tool_threads
 
 
-FEED_VERSION='1.17'
+FEED_VERSION='1.18'
 SCHEMA=json.load(open(ROOT+'rules/feed.schema.json'))
 # "What it says vs what it does": each verdict drawn in the style of the mark it reads like (STATES in rules.py), with its own
 # words and meaning, since a verdict isn't a mark and costs nothing; T2 is the answer the score counts. A verdict may add words
@@ -86,15 +86,17 @@ def key_state(k):
     if mk: return {'+':'good','~':'note'}[mk]
     return 'held' if ans.startswith('Held back') else 'na' if ans.startswith('Not allowed') else 'nc'
 
-def result(G,A,held,hb):
+def result(G,A,held,hb,problem):
     # The score block: kind, number, every area by id, the Money label, open answers and what is held back (rule 9: the number
-    # of items and the questions, as the card's "Held back" row gives them, nothing more).
+    # of items and the questions, as the card's "Held back" row gives them, nothing more). security_problem says only that the
+    # card has the "Security problem" row, whose text is the same on every card.
     num=G['kind']=='score'; m=re.match(HELD,hb) if hb else None
     return {'kind':G['kind'],'score':sround(G['score']) if num else None,
             'label':{'malware':'Signs of malware','notscored':'Not scored'}.get(G['kind'],f'{sround(G["score"])} / 100'),
             'areas':{AREA_ID[ar]:(G['areas'][ar][0] if num else None) for ar in CONCERN},
             'money':money(A,held),'open_questions':G['open'],'why':G['why'],
-            'held_back':{'items':int(m.group(1)) if m else 0,'questions':sorted(held)}}
+            'held_back':{'items':int(m.group(1)) if m else 0,'questions':sorted(held)},
+            'security_problem':problem}
 
 # The header rows a tool's page shows at its top (facts()); the rest are its "Release and method" table.
 TOP=('In one line','What it is','Category','Author','Game','mxb-mods.com','gpb-mods.com','Homepage','GitHub','Version analysed','Analysed on','Earlier reports')
@@ -223,7 +225,7 @@ def write_feed(SITE,CARDS):
         # The newest card's page is the tool's own address; an earlier card's is a page of its own under it, named by its version.
         page=f'{SITEURL}{slug}/' if latest else f'{SITEURL}{slug}/{C["ver"]}/'
         assert re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]*',C['ver']), f+': the version must be usable as a folder name for its page'
-        res=result(G,A,held,h.get('Held back'))
+        res=result(G,A,held,h.get('Held back'),'Security problem' in h)
         # Claims from its docs that Match and name an answer (cards.py): by answer, each claim's number, as the card page numbers
         # them, and its words.
         named={}; _n=0
