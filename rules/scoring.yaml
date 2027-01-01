@@ -271,9 +271,12 @@ questions:
     partly: never
   T1:
     text: Is the full source of the analysed release public?
+    changed: v12
+    change: added Partly, for a tool whose own plugin or app has public source while another part of it doesn't, and no longer counts a vendor's own unchanged library, such as Discord's SDK
     yes_mark: Good
     no_mark: Concern
-    partly: never
+    partly: concern
+    partly_means: the source of the plugin or app itself is public at that exact version, in a repository or as readable files in the download (code taken out of a built program doesn't count), and another part of the release or repository, named in the answer, has no public source
   T2:
     text: Do its docs say something its code doesn't do, on a point these questions ask about?
     yes_mark: Concern; Note if each such line describes riskier behaviour than the code has
@@ -371,13 +374,14 @@ tags:
   - {from: C2, answer: "Yes", tag: Copies others' content, kind: Critical, icon: copy, means: "It saves copies of other creators' models or textures as files on your PC."}
   - {from: C3, answer: "Yes", tag: Shares unprotected content, kind: Critical, icon: lock-open, means: "It shares other creators' content with its protection removed."}
   - {from: C6, answer: "Yes", tag: Re-uploads others' content, kind: Critical, icon: cloud-upload, means: "It uploads other people's mods, paints or files for other players to download, instead of pointing them to where the creator offers them; nothing asks the creator."}
-  - {from: T7, answer: "No", tag: No open-source licence, kind: Critical, icon: scale, unless: [T1 no], means: "There is no open-source licence, so others may not be allowed to fix, fork or keep it alive if the author stops."}
-  - {from: T1, answer: "No", tag: Closed source, kind: Critical, icon: file-lock, means: "The source isn't public, so nobody outside can read it; the card relies on what the release files show."}
+  - {from: T7, answer: "No", tag: No open-source licence, kind: Critical, icon: scale, unless: [T1 no, T1 partly], means: "There is no open-source licence, so others may not be allowed to fix, fork or keep it alive if the author stops."}
+  - {from: T1, answer: "No", tag: Closed source, kind: Critical, icon: file-lock, means: "The source of this release isn't public, so nobody outside can read it; the card relies on what the release files show."}
+  - {from: T1, answer: "Partly", tag: Partly closed source, kind: Critical, icon: file-code, means: "The source of the plugin or app itself is public, but another part it comes with has no public source, so nobody outside can read that part."}
   - {from: T2, answer: "Yes", tag: Docs contradict code, kind: Critical, icon: book-x, means: "Its docs describe something its code doesn't do, on a point these questions ask about, so the docs aren't a reliable guide there."}
-  - {from: T3, answer: "No", tag: Not traced to source, kind: Critical, icon: route-off, unless: [T1 no, T4 yes], means: "The release wasn't built in public from tagged source, so the files can't be tied to the source that is public."}
+  - {from: T3, answer: "No", tag: Not traced to source, kind: Critical, icon: route-off, unless: [T1 no, T1 partly, T4 yes], means: "The release wasn't built in public from tagged source, so the files can't be tied to the source that is public."}
   - {from: T4, answer: "No", tag: "Covered by \"Not traced to source\", \"Not signed or traceable\" or \"Closed source\": the answer is also No when there is no public source to rebuild from", kind: None}
   - {from: T6, answer: "No", tag: Dependencies not pinned, kind: Critical, icon: pin-off, means: "Its dependencies aren't pinned to exact versions, so a rebuild can pull in different code than the release used."}
-  - {from: T1, answer: "Yes", tag: Open source, kind: Positive, icon: code-xml, means: "Anyone can read the full source of this release."}
+  - {from: T1, answer: "Yes", tag: Open source, kind: Positive, icon: code-xml, means: "Anyone can read the full source of this tool's own code; a standard library from its vendor, named in the answer, may still be closed."}
   - {from: T3, answer: "Yes", tag: Built from public source, kind: Positive, icon: workflow, means: "The release was built in public from tagged source, so the files can be tied to that source."}
   - {from: T4, answer: "Yes", tag: Rebuild matches source, kind: Positive, icon: git-compare, means: "The release was rebuilt from its source and gave the same files."}
   - {from: P5, answer: "Yes", tag: Code-signed, kind: Positive, icon: badge-check, means: "The files are code-signed, so you can confirm who published them and that they weren't changed since."}
@@ -388,7 +392,7 @@ tags:
 # in a group counts. A change to any number here is a new version: it rescores every card at once, and rules/scores.md,
 # "Changes to this rubric", gets a row.
 scores:
-  version: v11
+  version: v12
   # The tiers, set first; every cost below is one of them.
   tiers: {small: 5, low: 10, medium: 15, large: 25, severe: 40, malware: 100}
   # What a Concern by default costs, by question (by verdict where it differs). Every question that can be a Concern has one.
@@ -437,7 +441,7 @@ scores:
     T4: [T3]
     P5: [T3, T4]
   # A cost that isn't charged while one of these answers is a Concern by default, because that answer already says it: a tool
-  # whose source isn't public has no CI build to pin and no licence to name, so closed source is counted once (T1).
+  # whose source isn't all public is charged for that once (T1), not again for its CI build or its licence.
   covered:
     T6: [T1]
     T7: [T1]
