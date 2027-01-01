@@ -280,8 +280,14 @@ def check_card(f,raw):
     # claim leaves it No, the same on every card.
     says=[r['Verdict'] for s in raw['sections'] if s['title']=='What it says vs what it does' for b in s['blocks'] for r in b.get('rows',[])]
     assert raw['answers']['T2']['verdict']!='Yes' or any(v.startswith("Doesn't match") for v in says), f+': T2 is Yes, so a claim under "What it says vs what it does" reads "Doesn\'t match"'
-    # Rule 9: a card with a held item stays private until the hold ends, since its "Held back" row names the questions a held
-    # item touches. With PUBLISH=1, as in Check cards on every pull request and in the Pages build, it is refused, so it
+    # Rule 9: a published card whose release has a problem that isn't public yet says so in one row, whose one text the schema
+    # fixes. Nothing else on the card may hint at it, in the words the private card used for it. ("Details withheld (rule 9)."
+    # is about protected content and stays.)
+    if 'Security problem' in raw['header']:
+        assert 'Held back' not in raw['header'], f+': a card has a "Security problem" row or a "Held back" row, never both (rule 9)'
+        hint=re.search(r'held[ -]back|on hold|security (?:problem|issue|flaw|hole)|vulnerab|exploit',json.dumps({k:v for k,v in raw.items() if k!='header'}|{'header':{k:v for k,v in raw['header'].items() if k!='Security problem'}}),re.I)
+        assert not hint, f+': "'+hint.group(0)+'" hints at the problem; only the "Security problem" row mentions it (rule 9)'
+    # Rule 9: a card that waits as a whole stays private, since its "Held back" row names the questions a held item touches. With PUBLISH=1, as in Check cards on every pull request and in the Pages build, it is refused, so it
     # never reaches main; a local build still checks it.
     assert not (raw['header'].get('Held back') and os.environ.get('PUBLISH')=='1'), f+': it has a "Held back" row, so it isn\'t published until the hold ends (rule 9)'
     assert not set(raw['header'])-set(HEADER), f+': unknown header rows '+', '.join(set(raw['header'])-set(HEADER))

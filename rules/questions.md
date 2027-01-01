@@ -130,7 +130,7 @@ The front page shows each tool as a row of tags instead of its ten answers, so a
 - A tag marked "not when" is left out when any of those answers holds, because another tag or answer already says it (a closed-source tool shows "Closed source", not also "Not traced to source"; a release that a matching rebuild traces isn't "Not traced to source" either).
 - No gaps: every answer the mark table can make a Concern has a row here. A row of kind **None** shows no tag and says which tag covers it. The build refuses a table with a gap.
 - A **positive** tag shows when the answer has the verdict in the Answer column and a Good mark.
-- Three tags come from the card itself: "<n> held back" (the Held back row), "<n> not checked" (answers "Not checked", not counting those held back) and "Licence forbids analysis" (any answer "Not allowed"). A tool shows "No critical findings" only when it has no critical tag, every question is answered and nothing is held back.
+- Four tags come from the card itself: "Security problem reported" (the Security problem row), "<n> held back" (the Held back row), "<n> not checked" (answers "Not checked", not counting those held back) and "Licence forbids analysis" (any answer "Not allowed"). A tool shows "No critical findings" only when it has no critical tag, every question is answered and nothing is held back. A card with a "Security problem" row (rule 9) shows "Security problem reported" instead, in the same words on every tool; it is no finding about any question, and costs nothing.
 
 <!-- rules/scoring.yaml: tags. Edit that file, not this table: the build writes it. -->
 | From | Answer | Tag | Kind | Icon | What it means |
