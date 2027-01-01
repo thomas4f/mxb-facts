@@ -1,11 +1,6 @@
 # Analysis queue
 
-Which tools get a card:
-
-- every tool someone requests (an issue), in the order requested: that part is a rule;
-- beyond requests, every other tool on mxb-mods.com and gpb-mods.com that runs on a player's PC (a plugin, an app, an installer), in the order the maintainer picks: that part is a choice, and this file shows it.
-
-Which cards are published: [CLAUDE.md](../CLAUDE.md), first paragraph.
+Which tools get a card, and in what order: [rules/template.md](../rules/template.md#which-tools-get-a-card). This file shows the requests and the maintainer's pick.
 
 Every tool here has an entry in `registry/tools.json` (its slug is the Registry column), so the daily "Update inventory" run follows its page and its newest release, and "Analyse a tool" offers it. Authors aren't told before their tool's card is published, except about a security problem (rule 9). They can send a correction afterwards, like anyone else.
 
@@ -22,7 +17,7 @@ A card asked an older rubric than the current one (its `asked` field) shows the 
 
 ## To analyse
 
-In the order the maintainer chose (24 Nov 2026): by its weight, the downloads its mods-site page shows, halved for each full year since the page was last updated, so a popular tool comes first and one nobody has updated in years drops back. **Next** overrides the order. Counts and dates read 24 Nov 2026; the licence is read when the tool is analysed. Remove a line when its card is published.
+In the order the maintainer chose (24 Nov 2026): by its weight, the downloads its mods-site page shows, halved for each full year since the page was last updated, so a popular tool comes first and one nobody has updated in years drops back. A tool that isn't on a mods site is weighed by the downloads its own release page shows, where it shows any. **Next** overrides the order. Counts and dates read 24 Nov 2026; the licence is read when the tool is analysed. Remove a line when its card is published.
 
 | # | Tool | Game | Author | Page | Hosted on | Downloads | Page updated | Registry | Note |
 |---|---|---|---|---|---|---|---|---|---|
@@ -54,7 +49,7 @@ Tools whose licence or terms forbid reverse engineering, decompiling or AI analy
 | MXB A-Kit Studio | MX Bikes | DankMaps | [mxb-mods.com](https://mxb-mods.com/mxb-a-kit-studio/) | `akit-studio` | [mxbtt.com/terms](https://mxbtt.com/terms), clause 6.3, forbids reverse engineering and decompiling (read 23 Nov 2026) |
 | MXB A-Kit Studio PRO | MX Bikes | DankMaps | [mxb-mods.com](https://mxb-mods.com/mxb-a-kit-studio/) | `akit-studio` | The same terms cover its plugin; the PRO release on that page will get its own card, from public facts only; not made yet |
 
-Not listed: logo sheets, templates, guides, setups and other files that don't run, and web apps that run only in a browser (MXB Toolbox, Bodyshop). Dropped from the list on 30 Nov 2026, as neither runs on its own on a player's PC: Simhub Dash 2.0 (a dashboard file for SimHub) and Libpnt (a code library for the paint file format, with no release). Plugins published only on the PiBoSo forum haven't been searched.
+Not listed: logo sheets, templates, guides, setups and other files that don't run, and web apps that run only in a browser (MXB Toolbox, Bodyshop). Dropped from the list on 30 Nov 2026, as neither runs on its own on a player's PC: Simhub Dash 2.0 (a dashboard file for SimHub) and Libpnt (a code library for the paint file format, with no release). Tools published only on the PiBoSo forum can get a card, but the forum hasn't been searched yet.
 
 ## To revisit
 

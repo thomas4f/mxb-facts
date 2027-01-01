@@ -5,6 +5,17 @@
 - **Who does the work.** Every card is written by Claude, Anthropic's AI model, running in [Claude Code](https://claude.com/claude-code) with this repository checked out, in a session or in the "Analyse a tool" run on GitHub. Thomas directs the work, in chat as well as through these rules. The "Analyse a tool" run makes a card from the prompt alone; whatever is asked about a card's answers in chat afterwards is written in its pull request.
 - **The prompt.** Every analysis starts from the same prompt, [`prompts/analyse-tool.md`](https://github.com/thomas4f/mxb-facts/blob/main/prompts/analyse-tool.md), shown in full below. It names the model and effort we use, says what else the AI reads, and explains why two runs can give different cards. Anyone can run it, a tool's author included.
 
+## Which tools get a card
+
+**Any tool for MX Bikes or GP Bikes that runs code on your computer and has a release players can download, wherever its author publishes it.** It has to stay within what the game, its online servers and content creators intend. It doesn't have to be on a mods site, and its size or who made it doesn't matter.
+
+- **A release** is a finished file the author offers players: on a mods site, GitHub, their own site or a forum. A beta counts when it is what the author offers players as the download. Source code alone, or a test build GitHub marks as a pre-release, waits.
+- **A tool that shows signs of malware (P9) still gets its card,** because its players need that card most.
+- **Tools for another game, or for none,** get a card when a mods site (mxb-mods.com or gpb-mods.com) offers them, with "Other" in the Game row.
+- **Not tools:** files that don't run (setups, paints, sounds, templates) and web apps that run only in a browser.
+
+Requested tools that fit come first, in the order requested. After those the maintainer picks, the tools most people use first; that part is a choice, and [`docs/QUEUE.md`](https://github.com/thomas4f/mxb-facts/blob/main/docs/QUEUE.md) shows it. Whether a tool gets a card never changes what a card says or scores.
+
 ## Rules
 
 The ten rules every card follows. The AI's instructions, [`CLAUDE.md`](https://github.com/thomas4f/mxb-facts/blob/main/CLAUDE.md), list the same rules under the same numbers.
@@ -158,3 +169,4 @@ How we work changes here; a change to scores is recorded in [scores.md](scores.m
 | v11.1 | 31 Dec 2026 | Tools by feature: a page lists which tools offer the same feature, from `registry/features.yaml`. Features come from each tool's own page and the page says so; they set no mark, tag or score, and one the card shows the tool doesn't have is left out. A feature only one tool offers is listed when it is that tool's main job. Its groups are the tools list's categories, now eleven: "Gameplay and visuals" became Bike and riding, Visuals and Camera, and Servers left Social. The build refuses a tool with a card and no feature, so each is listed when its first card is made, and read again with each new card; the build names tools whose page changed since. |
 | v11.2 | 31 Dec 2026 | A new card is listed in one place: under its tool in `registry/tools.json`, oldest first. The build takes its list of cards from there, instead of from a second list in `site/build.py` that had to match it, and refuses a card file that isn't listed or a listed card with no file. A tool's name and homepage there must be its newest card's. No card, mark or score changes. |
 | v11.3 | 31 Dec 2026 | Every analysis goes through every feature of the Tools by feature page, not only those the tool's page names: its README, release notes and changelog are read and its card's evidence looked through as well. `registry/features.yaml` names the card each tool was last gone through for, and where we saw each feature ourselves; the others are the author's word. The build refuses a tool whose newest card its features weren't gone through for. Features still set no mark, tag or score. No card changes. |
+| v11.4 | 1 Jan 2027 | Scope: any tool for MX Bikes or GP Bikes that runs code and has a release players can download gets a card, wherever its author publishes it, instead of only requested tools and those on mxb-mods.com and gpb-mods.com. As before, it has to stay within what the game, its online servers and content creators intend. "Which tools get a card" above is the one place that says so. Tools for another game still need a mods site that offers them. No card, mark or score changes. |
