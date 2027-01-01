@@ -1,0 +1,28 @@
+$ for i in InternetOpenA InternetConnectA HttpOpenRequestA HttpSendRequestA; do echo "== $i"; objdump -d mxbtt.dlo | grep -B12 "# 0x$(iat.py mxbtt.dlo | grep "$i\$" | grep -oE '[0-9a-f]{9}' | head -1)" | grep -E 'lea .*# 0x|call' | tail -4; done 2>/dev/null; echo; echo '== host'; strings -n 5 mxbtt.dlo | grep -n 'mxbtt.com'
+== InternetOpenA
+   1800131de:	e8 ed d4 ff ff       	call   0x1800106d0
+   1800131eb:	e8 50 47 00 00       	call   0x180017940
+   1800131fc:	48 8d 0d 5d 7e 03 00 	lea    0x37e5d(%rip),%rcx        # 0x18004b060
+   180013203:	ff 15 97 71 03 00    	call   *0x37197(%rip)        # 0x18004a3a0
+== InternetConnectA
+   18000ba8a:	ff 15 d8 e8 03 00    	call   *0x3e8d8(%rip)        # 0x18004a368
+   180011df8:	ff 15 6a 85 03 00    	call   *0x3856a(%rip)        # 0x18004a368
+   18001338b:	ff 15 d7 6f 03 00    	call   *0x36fd7(%rip)        # 0x18004a368
+== HttpOpenRequestA
+   180011f30:	ff 15 52 84 03 00    	call   *0x38452(%rip)        # 0x18004a388
+   1800133c1:	4c 8d 05 b8 7f 03 00 	lea    0x37fb8(%rip),%r8        # 0x18004b380
+   1800133c8:	48 8d 15 c1 7f 03 00 	lea    0x37fc1(%rip),%rdx        # 0x18004b390
+   1800133d2:	ff 15 b0 6f 03 00    	call   *0x36fb0(%rip)        # 0x18004a388
+== HttpSendRequestA
+   18000c0fe:	ff 15 84 e2 03 00    	call   *0x3e284(%rip)        # 0x18004a388
+   18000c11c:	ff 15 6e e2 03 00    	call   *0x3e26e(%rip)        # 0x18004a390
+   180012371:	ff 15 19 80 03 00    	call   *0x38019(%rip)        # 0x18004a390
+   1800147e5:	ff 15 a5 5b 03 00    	call   *0x35ba5(%rip)        # 0x18004a390
+
+== host
+1157:mxbtt.com
+1284:Entry Required (mxbtt.com)
+1324:mxbtt.com [ONLINE]
+1328:Mode: Casual Track   |   Challenge Tracks: mxbtt.com
+1345:Press [F1] or [Esc] to Close  |  Live Leaderboards: mxbtt.com
+(exit 0)
