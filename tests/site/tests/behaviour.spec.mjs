@@ -482,7 +482,7 @@ test('Tools by feature: a link to a feature opens its group', async ({ page, isM
 
 test("The tools list: a row's Features opens that tool's features alone", async ({ page }) => {
   await page.goto('./');
-  const row = page.locator('#tools-grid > .card').first();
+  const row = page.locator('#tools-grid > .card', { has: page.getByRole('link', { name: /^Features of / }) }).first();  // a tool may offer none
   const name = await row.locator('h3').textContent();
   await row.getByRole('link', { name: `Features of ${name}` }).click();
   await expect(page).toHaveURL(/features\/\?tool=[a-z0-9-]+$/);

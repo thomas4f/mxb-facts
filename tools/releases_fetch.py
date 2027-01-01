@@ -7,7 +7,7 @@ Reads registry/tools.json. Every tool is looked up in each place it publishes re
 - mxb-mods / gpb-mods
              its tied post: the newest file attached to it (public WordPress API, as in
              tools/mxbmods_fetch.py), or, when the download button points at Mega, MediaFire or
-             Google Drive, that file read as below (for a Google Drive folder, every file it lists); and the
+             Google Drive, that file read as below (for a Google Drive folder, every file in it and its subfolders); and the
              post's last update. The page is only read again when tools/mods_changes.py's listing shows
              the post changed since its last read, on its day of the week, or with MODS_FULL=1; otherwise
              every button that points off the site is read again where it points, and the files on the
@@ -302,14 +302,21 @@ def from_gdrive(url):
 
 
 def from_gdrive_folder(url):
-    """Every file a public Google Drive folder lists itself (not what its subfolders hold), read from Drive's plain
-    listing of the folder; each is hashed past the virus-scan page, like a single Drive file."""
-    fid = GDRIVE_FOLDER.search(url).group(1)
-    t = get_text('https://drive.google.com/embeddedfolderview?id=' + fid)
-    files = []
-    for f, name in re.findall(r'href="https://drive\.google\.com/file/d/([\w-]+)/[^"]*".*?class="flip-entry-title">([^<]*)<', t, re.S):
-        direct = 'https://drive.usercontent.google.com/download?' + urllib.parse.urlencode({'id': f, 'export': 'download', 'confirm': 't'})
-        files.append({'name': html.unescape(name).strip() or None, 'size': None, 'sha256': None, 'url': direct})
+    """Every file a public Google Drive folder holds, its subfolders' files too, read from Drive's plain listing of each
+    folder; each is hashed past the virus-scan page, like a single Drive file."""
+    todo, seen, files = [GDRIVE_FOLDER.search(url).group(1)], set(), []
+    while todo:
+        fid = todo.pop(0)
+        if fid in seen:
+            continue
+        seen.add(fid)
+        t = get_text('https://drive.google.com/embeddedfolderview?id=' + fid)
+        for kind, f, name in re.findall(r'href="https://drive\.google\.com/(file/d|drive/folders)/([\w-]+)[^"]*".*?class="flip-entry-title">([^<]*)<', t, re.S):
+            if kind == 'drive/folders':
+                todo.append(f)
+                continue
+            direct = 'https://drive.usercontent.google.com/download?' + urllib.parse.urlencode({'id': f, 'export': 'download', 'confirm': 't'})
+            files.append({'name': html.unescape(name).strip() or None, 'size': None, 'sha256': None, 'url': direct})
     return {'source': 'drive.google.com', 'version': None, 'date': None, 'url': url, 'files': files}
 
 

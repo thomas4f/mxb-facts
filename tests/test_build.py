@@ -919,6 +919,9 @@ check('a confirmed feature is one the tool is listed in, and shown by its own ca
           {'Lap times, delta': 'lab/evidence/holeshot-0.25.0/../../../README.md'}, {'Lap times, delta': _src.replace('f61d82ee1484182534e40d2defa3464f3dd78db1', 'main')},
           {'Lap times, delta': _src.replace('f61d82ee', '00000000')}, {'Lap times, delta': 1}))
       and not _refused(carded=_two, a={'card': 'holeshot-0.25.0.yaml', 'confirmed': {'Lap times, delta': _src}}))
+check('a tool its card shows does none of these jobs stands under checked alone, with why', not _refused(c={'card': 'c-1.yaml', 'none': 'why'})
+      and _refused(c={'card': 'c-1.yaml', 'none': ''}) and _refused(c={'card': 'c-1.yaml'}) and _refused(['c'], c={'card': 'c-1.yaml', 'none': 'why'})
+      and _refused(c={'card': 'c-0.yaml', 'none': 'why'}))
 check('a tool whose licence forbids analysis has nothing confirmed', _refused(carded=_two, b={'card': 'b-1.yaml', 'confirmed': {'Lap times, delta': _src}}))
 
 print(f'{len(FAILED)} failed' if FAILED else 'all passed')

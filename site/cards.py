@@ -436,14 +436,17 @@ def load_features(raw,newest,changed=None):
     assert all(re.fullmatch(r'\d{4}-\d\d-\d\d',d) for d in (base,*own.values())), F+'a read date is written 2026-12-31'
     read={s:own.get(s,base) for s in sorted(listed)}; late=[s for s in read if (changed or {}).get(s,'')>read[s]]
     if late: print('the page changed after it was read for registry/features.yaml: '+', '.join(late))
-    left=sorted(carded-listed-set(same)); assert not left, F+'list each tool with a card under each feature it offers: '+', '.join(left)
-    seen=raw['checked']; odd=set(seen)^listed
-    assert not odd, F+'checked holds every listed tool and no other: '+', '.join(sorted(odd))
+    # A tool whose newest card shows it does none of these jobs stands under checked alone, with none: why.
+    seen=raw['checked']; empty={s for s in seen if 'none' in seen[s]}; bad=sorted(s for s in empty if s in listed or s in same or s not in carded or set(seen[s])!={'card','none'} or not str(seen[s]['none'] or '').strip())
+    assert not bad, F+'checked: none says why a tool with a card offers no feature here, for one listed in none: '+', '.join(bad)
+    left=sorted(carded-listed-set(same)-empty); assert not left, F+'list each tool with a card under each feature it offers: '+', '.join(left)
+    odd=set(seen)^(listed|empty)
+    assert not odd, F+'checked holds every listed tool, and one with none, and no other: '+', '.join(sorted(odd))
     stale=[s for s in sorted(seen) if seen[s].get('card')!=newest[s][0]]
     assert not stale, F+'go through every feature for the newest card (prompts/analyse-tool.md, step 9), then name it under checked: '+', '.join(f'{s} ({newest[s][0]})' for s in stale)
     for s,c in seen.items():
-        assert set(c)<={'card','confirmed'} and c.get('confirmed',True), F+f'checked, {s}: it holds card and, where we saw a feature, confirmed'
-        ok=c.get('confirmed',{}); odd=set(ok)-names[s]
+        assert set(c)<={'card','confirmed','none'} and c.get('confirmed',True), F+f'checked, {s}: it holds card and, where we saw a feature, confirmed'
+        ok=c.get('confirmed',{}); odd=set(ok)-names.get(s,set())
         assert not odd, F+f'checked, {s}: confirmed under a feature it is not listed in: '+', '.join(sorted(odd))
         assert newest[s][1] or not ok, F+f'checked, {s}: its licence forbids analysis, so nothing is confirmed (CLAUDE.md, rule 6)'
         text=open(ROOT+'cards/'+c['card']).read() if ok else ''

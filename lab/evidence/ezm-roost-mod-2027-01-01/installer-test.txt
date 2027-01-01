@@ -1,0 +1,50 @@
+$ bash $HERE/installer-test.sh . $PWSH 2>&1 | sed 's|/tmp/tmp\.[A-Za-z0-9]*|<run>|g'
+1. Setup on the release as downloaded (it holds .install/manifest.txt)
+
+> roost.ps1 -Action Install -GamePath <run>/MX Bikes
+Exception: <run>/roost mod/roost.ps1:61
+Line |
+  61 |  … Manifest) { throw "$ModName is already installed. Run Uninstall.cmd f …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | EZM Roost Mod is already installed. Run Uninstall.cmd first.
+  game folder:
+    ./mxbikes.exe
+    ./plugins
+  release's .install folder:
+    .install
+    .install/backup
+    .install/manifest.txt
+
+2. Setup once .install is gone
+
+> roost.ps1 -Action Install -GamePath <run>/MX Bikes
+Game folder: <run>/MX Bikes
+EZM Roost Mod installed. 4 file(s) copied.
+On track, press F4 to open the EZM Roost menu.
+  game folder:
+    ./mxbikes.exe
+    ./plugins
+    ./plugins/ezm_roost.dlo
+    ./plugins/ezm_roost_data
+    ./plugins/ezm_roost_data/roost.fnt
+    ./roost
+    ./roost/presets
+    ./roost/presets/Default.ini
+    ./roost/settings.ini
+  release's .install folder:
+    .install
+    .install/backup
+    .install/manifest.txt
+
+3. Uninstall, after the plugin wrote its log and you saved a preset (both files added by hand here)
+
+> roost.ps1 -Action Uninstall
+EZM Roost Mod uninstalled. 4 file(s) removed.
+  game folder:
+    ./mxbikes.exe
+    ./roost
+    ./roost/ezm_roost.log
+    ./roost/presets
+    ./roost/presets/Custom1.ini
+  release's .install folder:
+(exit 0)

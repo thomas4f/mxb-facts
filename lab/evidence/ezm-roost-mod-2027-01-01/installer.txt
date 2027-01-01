@@ -1,0 +1,154 @@
+$ for f in Setup.cmd Uninstall.cmd roost.ps1; do echo "==== $f"; cat -n "$f"; done
+==== Setup.cmd
+     1	@echo off
+     2	powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0roost.ps1" -Action Install %*
+     3	if errorlevel 1 pause
+==== Uninstall.cmd
+     1	@echo off
+     2	powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0roost.ps1" -Action Uninstall %*
+     3	if errorlevel 1 pause
+==== roost.ps1
+     1	# EZM Roost Mod installer / uninstaller for MX Bikes.
+     2	# Install:   .\Setup.cmd
+     3	# Uninstall: .\Uninstall.cmd
+     4	# Optional:  -GamePath "D:\SteamLibrary\steamapps\common\MX Bikes"
+     5	
+     6	param(
+     7	    [ValidateSet("Install", "Uninstall")]
+     8	    [string]$Action = "Install",
+     9	    [string]$GamePath = ""
+    10	)
+    11	
+    12	$ErrorActionPreference = "Stop"
+    13	$Root     = Split-Path -Parent $MyInvocation.MyCommand.Path
+    14	$Pack     = Join-Path $Root "pack"
+    15	$StateDir = Join-Path $Root ".install"
+    16	$Manifest = Join-Path $StateDir "manifest.txt"
+    17	$Backup   = Join-Path $StateDir "backup"
+    18	$ModName  = "EZM Roost Mod"
+    19	
+    20	function Find-Exe {
+    21	    param([string]$Dir)
+    22	    if (-not $Dir) { return $null }
+    23	    if (-not (Test-Path -LiteralPath $Dir)) { return $null }
+    24	    $hit = Get-ChildItem -LiteralPath $Dir -Filter "mxbikes.exe" -File -ErrorAction SilentlyContinue | Select-Object -First 1
+    25	    if ($hit) { return $hit.FullName }
+    26	    return $null
+    27	}
+    28	
+    29	function Find-GamePath {
+    30	    param([string]$Given)
+    31	    if ($Given) {
+    32	        if (Find-Exe $Given) { return $Given }
+    33	        throw "MX Bikes not found at: $Given"
+    34	    }
+    35	    if ($env:MXBIKES_PATH -and (Find-Exe $env:MXBIKES_PATH)) { return $env:MXBIKES_PATH }
+    36	
+    37	    $candidates = @(
+    38	        "C:\Program Files (x86)\Steam\steamapps\common\MX Bikes",
+    39	        "C:\Program Files\Steam\steamapps\common\MX Bikes",
+    40	        "D:\SteamLibrary\steamapps\common\MX Bikes",
+    41	        "E:\SteamLibrary\steamapps\common\MX Bikes"
+    42	    )
+    43	
+    44	    $vdf = "C:\Program Files (x86)\Steam\steamapps\libraryfolders.vdf"
+    45	    if (Test-Path -LiteralPath $vdf) {
+    46	        $text = Get-Content -LiteralPath $vdf -Raw
+    47	        foreach ($m in [regex]::Matches($text, '"path"\s+"([^"]+)"')) {
+    48	            $lib = $m.Groups[1].Value.Replace("\\", "\")
+    49	            $candidates += (Join-Path (Join-Path $lib "steamapps\common") "MX Bikes")
+    50	        }
+    51	    }
+    52	
+    53	    foreach ($c in $candidates) {
+    54	        if (Find-Exe $c) { return $c }
+    55	    }
+    56	    throw "Could not find MX Bikes. Run Setup.cmd with your game folder, for example:`n  Setup.cmd -GamePath `"D:\SteamLibrary\steamapps\common\MX Bikes`""
+    57	}
+    58	
+    59	function Install-Mod {
+    60	    if (-not (Test-Path -LiteralPath $Pack)) { throw "Missing pack folder: $Pack" }
+    61	    if (Test-Path -LiteralPath $Manifest) { throw "$ModName is already installed. Run Uninstall.cmd first." }
+    62	
+    63	    $game = Find-GamePath $GamePath
+    64	    Write-Host "Game folder: $game"
+    65	    New-Item -ItemType Directory -Path $Backup -Force | Out-Null
+    66	
+    67	    $lines = New-Object System.Collections.Generic.List[string]
+    68	    $count = 0
+    69	    foreach ($file in Get-ChildItem -LiteralPath $Pack -Recurse -File) {
+    70	        $rel = $file.FullName.Substring($Pack.Length).TrimStart('\')
+    71	        $target = Join-Path $game $rel
+    72	        $parent = Split-Path -Parent $target
+    73	        if (-not (Test-Path -LiteralPath $parent)) {
+    74	            New-Item -ItemType Directory -Path $parent -Force | Out-Null
+    75	        }
+    76	        if (Test-Path -LiteralPath $target) {
+    77	            $bak = Join-Path $Backup $rel
+    78	            New-Item -ItemType Directory -Path (Split-Path -Parent $bak) -Force | Out-Null
+    79	            Copy-Item -LiteralPath $target -Destination $bak -Force
+    80	            $lines.Add("B`t$rel")
+    81	        } else {
+    82	            $lines.Add("N`t$rel")
+    83	        }
+    84	        Copy-Item -LiteralPath $file.FullName -Destination $target -Force
+    85	        $count++
+    86	    }
+    87	
+    88	    $lines.Add("G`t$game")
+    89	    [System.IO.File]::WriteAllLines($Manifest, $lines, (New-Object System.Text.UTF8Encoding($false)))
+    90	    Write-Host "$ModName installed. $count file(s) copied."
+    91	    Write-Host "On track, press F4 to open the EZM Roost menu."
+    92	}
+    93	
+    94	function Uninstall-Mod {
+    95	    if (-not (Test-Path -LiteralPath $Manifest)) {
+    96	        Write-Host "$ModName is not installed."
+    97	        return
+    98	    }
+    99	
+   100	    $game = ""
+   101	    $removed = 0
+   102	    $entries = @()
+   103	    foreach ($raw in Get-Content -LiteralPath $Manifest) {
+   104	        $line = $raw.TrimEnd("`r")
+   105	        if (-not $line) { continue }
+   106	        $parts = $line -split "`t", 2
+   107	        if ($parts[0] -eq "G") { $game = $parts[1] } else { $entries += ,@($parts[0], $parts[1]) }
+   108	    }
+   109	    if (-not $game) { throw "Install manifest has no game folder." }
+   110	
+   111	    foreach ($entry in $entries) {
+   112	        $kind = $entry[0]
+   113	        $rel = $entry[1]
+   114	        $target = Join-Path $game $rel
+   115	        if ($kind -eq "B") {
+   116	            $bak = Join-Path $Backup $rel
+   117	            if (Test-Path -LiteralPath $bak) {
+   118	                Copy-Item -LiteralPath $bak -Destination $target -Force
+   119	                Remove-Item -LiteralPath $bak -Force
+   120	                $removed++
+   121	            }
+   122	        } elseif ($kind -eq "N") {
+   123	            if (Test-Path -LiteralPath $target) {
+   124	                Remove-Item -LiteralPath $target -Force
+   125	                $removed++
+   126	            }
+   127	            # Remove folders we created, but only if they are now empty.
+   128	            $dir = Split-Path -Parent $target
+   129	            while ($dir -and $dir.Length -gt $game.Length -and $dir.StartsWith($game, [System.StringComparison]::OrdinalIgnoreCase)) {
+   130	                $items = @(Get-ChildItem -LiteralPath $dir -Force -ErrorAction SilentlyContinue)
+   131	                if ($items.Count -eq 0) {
+   132	                    Remove-Item -LiteralPath $dir -Force -ErrorAction SilentlyContinue
+   133	                    $dir = Split-Path -Parent $dir
+   134	                } else { break }
+   135	            }
+   136	        }
+   137	    }
+   138	
+   139	    Remove-Item -LiteralPath $StateDir -Recurse -Force -ErrorAction SilentlyContinue
+   140	    Write-Host "$ModName uninstalled. $removed file(s) removed."
+   141	}
+   142	
+   143	if ($Action -eq "Install") { Install-Mod } else { Uninstall-Mod }
+(exit 0)

@@ -1,0 +1,36 @@
+$ grep -nE 'reach_m|lookahead_m|wheel_spread_m|use_track_material|splat_size|clear_rate|"amount"|dirt_color|chunk_count|chunk_size_m|launch_speed|stickiness|"dust"|g_rearMat' src/ezm_roost.cpp
+268:static int  g_rearMat = 0;
+341:                if (k == "enabled" || k == "amount" || k == "splat_size" || k == "clear_rate")
+376:        if (row == 0) SetVal("Roost", "use_track_material", dir > 0 ? "1" : "0");
+377:        else if (row == 1) SetFloat("Roost", "reach_m", fmaxf(0.5f, fminf(50.f, GetFloat("Roost", "reach_m", 6.f) + dir * 0.5f)), 1);
+378:        else if (row == 2) SetFloat("Roost", "lookahead_m", fmaxf(0.f, fminf(50.f, GetFloat("Roost", "lookahead_m", 4.f) + dir * 0.5f)), 1);
+379:        else if (row == 3) SetFloat("Roost", "wheel_spread_m", fmaxf(0.05f, fminf(3.f, GetFloat("Roost", "wheel_spread_m", 0.35f) + dir * 0.05f)), 2);
+382:        else if (row == 1) SetFloat("GoggleDirt", "amount", fmaxf(0.f, fminf(1.f, GetFloat("GoggleDirt", "amount", 0.5f) + dir * 0.05f)), 2);
+383:        else if (row == 2) SetFloat("GoggleDirt", "splat_size", fmaxf(0.1f, fminf(5.f, GetFloat("GoggleDirt", "splat_size", 1.f) + dir * 0.1f)), 2);
+384:        else if (row == 3) SetFloat("GoggleDirt", "clear_rate", fmaxf(0.f, fminf(1.f, GetFloat("GoggleDirt", "clear_rate", 0.2f) + dir * 0.05f)), 2);
+392:            HexToRgb(GetVal(sec, "dirt_color", "#8a6f4d"), r, g, b);
+396:            SetVal(sec, "dirt_color", RgbToHex(r, g, b));
+397:        } else if (row == 4) SetFloat(sec, "chunk_count", fmaxf(0.f, fminf(200.f, GetFloat(sec, "chunk_count", 30.f) + dir * 2.f)), 0);
+398:        else if (row == 5) SetFloat(sec, "chunk_size_m", fmaxf(0.005f, fminf(1.f, GetFloat(sec, "chunk_size_m", 0.035f) + dir * 0.005f)), 3);
+399:        else if (row == 6) SetFloat(sec, "launch_speed", fmaxf(0.5f, fminf(30.f, GetFloat(sec, "launch_speed", 4.f) + dir * 0.2f)), 1);
+400:        else if (row == 7) SetFloat(sec, "stickiness", fmaxf(0.f, fminf(1.f, GetFloat(sec, "stickiness", 0.3f) + dir * 0.05f)), 2);
+401:        else if (row == 8) SetFloat(sec, "dust", fmaxf(0.f, fminf(1.f, GetFloat(sec, "dust", 0.5f) + dir * 0.05f)), 2);
+419:        SetVal("Roost", "use_track_material", GetBool("Roost", "use_track_material", true) ? "0" : "1");
+497:    HexToRgb(GetVal(sec, "dirt_color", "#8a6f4d"), r, g, b);
+504:        labels[0] = "Dirt matches track material"; values[0] = GetBool("Roost", "use_track_material", true) ? "ON" : "OFF";
+505:        labels[1] = "Roost reach (m)";       values[1] = GetVal("Roost", "reach_m", "6.0");
+506:        labels[2] = "Rider look-ahead (m)";  values[2] = GetVal("Roost", "lookahead_m", "4.0");
+507:        labels[3] = "Back wheel width (m)";  values[3] = GetVal("Roost", "wheel_spread_m", "0.35");
+510:        labels[1] = "Dirt amount";   values[1] = GetVal("GoggleDirt", "amount", "0.50");
+511:        labels[2] = "Splat size";    values[2] = GetVal("GoggleDirt", "splat_size", "1.00");
+512:        labels[3] = "Clear rate";    values[3] = GetVal("GoggleDirt", "clear_rate", "0.20");
+521:        labels[4] = "Dirt clumps";              values[4] = GetVal(sec, "chunk_count", "30");
+522:        labels[5] = "Clump size (m)";           values[5] = GetVal(sec, "chunk_size_m", "0.035");
+523:        labels[6] = "Launch speed (m/s)";       values[6] = GetVal(sec, "launch_speed", "4.0");
+524:        labels[7] = "Stickiness (0-1)";         values[7] = GetVal(sec, "stickiness", "0.3");
+525:        labels[8] = "Dust (0-1)";               values[8] = GetVal(sec, "dust", "0.5");
+547:        snprintf(mb, sizeof(mb), "Rear wheel material in game: %d", g_rearMat);
+628:    g_rearMat = 0;
+631:__declspec(dllexport) void RunDeinit() { g_rearMat = 0; }
+638:    g_rearMat = d->m_aiWheelMaterial[1];
+(exit 0)

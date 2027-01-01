@@ -1,0 +1,198 @@
+$ for f in README.md NOTICE.md pack/roost/settings.ini .install/manifest.txt; do echo "==== $f"; tr -d '\r' < "$f"; done
+==== README.md
+# EZM Roost Mod
+
+Roost immersion mod for MX Bikes.
+
+- Roost comes from the back wheel
+- Dirt matches the track material under the back wheel
+- Goggle dirt you can tune in game with F4
+- Roost reach, look-ahead and back wheel width settings
+- Presets that save every surface at once
+- In-game menu drawn over the game (F4)
+- One Setup installs everything, one Uninstall takes it all out
+
+## Install
+
+Double-click `Setup.cmd`.
+
+Setup finds MX Bikes in your Steam folders. If it cannot find the game,
+open a terminal in this folder and run:
+
+```
+Setup.cmd -GamePath "D:\SteamLibrary\steamapps\common\MX Bikes"
+```
+
+Setup copies everything in `pack/` into the game folder.
+If a game file gets replaced, Setup keeps a backup.
+
+## Uninstall
+
+Double-click `Uninstall.cmd`.
+
+Uninstall removes every file Setup added and puts back any file Setup replaced.
+
+## In-game menu
+
+Setup installs `plugins/ezm_roost.dlo`. MX Bikes loads it at startup.
+The menu draws on screen while you ride.
+
+Keys on track:
+- **F4** – open or close the menu.
+- **1 / 2 / 3 / 4** or **Tab** – switch page (Roost, Goggle Dirt, Surfaces, Presets).
+- **Up / Down** – pick a row.
+- **Left / Right** – change the value.
+- **Enter / Space** – toggle on/off, or run the preset action.
+
+The menu is fixed at the top-left of the screen. The game has no mouse
+cursor on track, so you move it with the keys.
+
+Pages:
+- Roost: roost reach, rider look-ahead, back wheel width, track material on/off.
+- Goggle Dirt: dirt on/off, dirt amount, splat size, clear rate.
+- Surfaces: pick a track material and set its dirt color (red, green, blue),
+  clump count, clump size, launch speed, stickiness and dust. It also shows
+  the rear wheel material number the game reports.
+- Presets: pick a preset, load it, or save the current values to a preset.
+  A preset saves every surface at once.
+
+The menu writes to `roost/settings.ini` in the game folder as you change values.
+The menu only draws on track, in spectate and in replay.
+
+The menu does not use the game's tear-off. Tear-off stays on its own
+Options > Controls button.
+
+## What to set in game
+
+- Riding style: any style works. Plain Motocross is fine.
+- Mod works best in first person.
+- On track, press F4 to tune the goggle dirt.
+- Hold right-click on the top of the menu and drag to move it.
+- On the Roost page, set how far away roost reaches you and how far ahead
+  the rider count looks.
+- Saving a preset keeps your settings for every surface at once.
+
+## Settings file
+
+`pack/roost/settings.ini` holds the starting values.
+`pack/roost/presets/Default.ini` is the starting preset.
+
+Roost settings:
+- `source=rear_wheel` – roost leaves the back wheel.
+- `reach_m` – how far away roost reaches you.
+- `lookahead_m` – how far ahead the rider count looks.
+- `wheel_spread_m` – how wide the roost leaves the back tire.
+- `use_track_material=1` – dirt matches the track material.
+
+Material settings (one section per surface: hardpack, dry, wet, mud, sand):
+- `dirt_color` – color of the dirt that kicks up.
+- `chunk_count` – how many dirt clumps a full spin kicks up.
+- `chunk_size_m` – size of one clump in metres.
+- `launch_speed` – how fast the dirt leaves the back wheel.
+- `stickiness` – how much dirt sticks instead of flying (0 to 1).
+- `dust` – how much dust comes with the dirt (0 to 1).
+
+The surface names must match the material names the track uses in game.
+
+## What is not in this pack yet
+
+These are texture and effect files. They need art files and the PiBoSo
+tools (PaintEd):
+
+- Roost and goggle dirt textures
+- The particle code that reads the material settings and kicks up the dirt
+
+Put them in `pack/` in the same relative folders they belong to in the
+game, then run `Setup.cmd`. The folder paths inside `pack/` may need to
+change to match your game version.
+
+The in-game menu can only draw boxes and text. It cannot move the mouse
+cursor or draw a custom background image.
+==== NOTICE.md
+# Notices
+
+EZM Roost Mod in-game menu font (`src/font/roost.fnt`,
+installed as `plugins/ezm_roost_data/roost.fnt`):
+
+Roboto Mono, rasterised into PiBoSo's .fnt bitmap-font format.
+Copyright 2015 The Roboto Mono Project Authors
+(https://github.com/googlefonts/robotomono)
+Licensed under the SIL Open Font License, Version 1.1
+(https://openfontlicense.org). It is redistributed here in rasterised form.
+
+The .fnt file was taken from the FrostMod project (MIT License), which
+rasterised it with MXBMRP3's fontgen (MIT License).
+==== pack/roost/settings.ini
+; EZM Roost Mod settings
+; Tuned in game with F4. Hold right-click on the menu top to drag it.
+
+[Roost]
+source=rear_wheel
+reach_m=6.0
+lookahead_m=4.0
+wheel_spread_m=0.35
+use_track_material=1
+
+; Each section is one track material.
+; The game reads the material under the back wheel and uses that section.
+; dirt_color    = RGB color of the dirt that kicks up (hex)
+; chunk_count   = how many dirt clumps a full spin kicks up
+; chunk_size_m  = size of one dirt clump in metres
+; launch_speed  = how fast the dirt leaves the back wheel (m/s)
+; stickiness    = how much dirt sticks instead of flying (0 to 1)
+; dust          = how much dust cloud comes with the dirt (0 to 1)
+
+[GoggleDirt]
+enabled=1
+key=F4
+amount=0.50
+splat_size=1.0
+clear_rate=0.20
+preset=Default
+
+[Surface.hardpack]
+dirt_color=#9b8f7a
+chunk_count=18
+chunk_size_m=0.020
+launch_speed=3.0
+stickiness=0.15
+dust=0.30
+
+[Surface.dry]
+dirt_color=#8a6f4d
+chunk_count=36
+chunk_size_m=0.035
+launch_speed=4.2
+stickiness=0.25
+dust=0.60
+
+[Surface.wet]
+dirt_color=#4e3a28
+chunk_count=30
+chunk_size_m=0.045
+launch_speed=3.4
+stickiness=0.65
+dust=0.20
+
+[Surface.mud]
+dirt_color=#3a2a1c
+chunk_count=44
+chunk_size_m=0.060
+launch_speed=3.0
+stickiness=0.85
+dust=0.10
+
+[Surface.sand]
+dirt_color=#c9b78e
+chunk_count=40
+chunk_size_m=0.030
+launch_speed=3.8
+stickiness=0.10
+dust=0.80
+==== .install/manifest.txt
+N	plugins\ezm_roost.dlo
+N	plugins\ezm_roost_data\roost.fnt
+N	roost\settings.ini
+N	roost\presets\Default.ini
+G	C:\Program Files (x86)\Steam\steamapps\common\MX Bikes
+(exit 0)
