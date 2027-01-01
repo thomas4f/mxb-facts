@@ -1,0 +1,18 @@
+$ cd "$SRC" && grep -rnE 'Command::new|system_command\(|open_url|open_path|reveal_item|launch\(' src | grep -v 'tests.rs'
+src/devices.rs:190:        let mut child = crate::mods::system_command(std::path::Path::new(ADD_TO_STEAM)).arg(image).spawn()
+src/main.rs:350:        "play" => launch(&app, &format!("steam://rungameid/{}", g.appid)),
+src/main.rs:351:        "store" => launch(&app, &format!("steam://install/{}", g.appid)),
+src/main.rs:352:        "site" => launch(&app, g.site),
+src/main.rs:353:        "keyboard" => launch(&app, "steam://open/keyboard"),
+src/main.rs:357:            launch(&app, &dir.to_string_lossy())
+src/main.rs:359:        "game folder" => launch(&app, &need_game(&app, game)?.to_string_lossy()),
+src/main.rs:362:            app.opener().reveal_item_in_dir(path).map_err(|e| e.to_string())
+src/main.rs:366:            app.opener().reveal_item_in_dir(path).map_err(|e| e.to_string())
+src/main.rs:373:fn launch(_app: &AppHandle, target: &str) -> R<()> {
+src/main.rs:375:    let mut child = mods::system_command(Path::new("xdg-open")).arg(target).spawn().map_err(|e| format!("Couldn't run xdg-open: {e}"))?;
+src/main.rs:381:fn launch(app: &AppHandle, target: &str) -> R<()> {
+src/main.rs:382:    if target.contains("://") { app.opener().open_url(target, None::<&str>) } else { app.opener().open_path(target, None::<&str>) }
+src/mods.rs:830:pub fn system_command(exe: &Path) -> Command {
+src/mods.rs:831:    let mut cmd = Command::new(exe);
+src/mods.rs:862:    let mut cmd = system_command(&exe);
+(exit 0)

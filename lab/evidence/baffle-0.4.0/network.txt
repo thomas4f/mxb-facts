@@ -1,0 +1,14 @@
+$ cd "$SRC" && grep -nE 'TcpListener|TcpStream::connect|UdpSocket::bind|\.updater\(\)|reqwest|fetch\(|XMLHttpRequest|WebSocket|sendBeacon|curl ' -r src ui/app.js steam-deck | grep -v 'tests.rs'
+src/main.rs:394:    app.updater().map_err(|e| e.to_string())?.check().await.map_err(|e| format!("Couldn't check for updates: {e}"))
+src/link.rs:19:use std::net::{Ipv4Addr, SocketAddr, TcpListener, TcpStream, ToSocketAddrs, UdpSocket};
+src/link.rs:389:    let socket = UdpSocket::bind((Ipv4Addr::UNSPECIFIED, 0))?;
+src/link.rs:411:    let socket = UdpSocket::bind((Ipv4Addr::UNSPECIFIED, 0)).ok()?;
+src/link.rs:421:    let stream = TcpStream::connect_timeout(&to, Duration::from_secs(3)).map_err(unreachable)?;
+src/link.rs:735:        let listener = TcpListener::bind((Ipv4Addr::UNSPECIFIED, port)).map_err(failed)?;
+src/link.rs:737:        let finder = UdpSocket::bind((Ipv4Addr::UNSPECIFIED, port)).map_err(failed)?;
+src/link.rs:782:        let _ = TcpStream::connect(me);
+src/link.rs:783:        let _ = UdpSocket::bind((Ipv4Addr::LOCALHOST, 0)).and_then(|s| s.send_to(b"", me));
+steam-deck/Baffle-Steam-Deck-Installer.desktop:7:Exec=bash -c "set -o pipefail; curl -fsSL https://github.com/viik2k/Baffle/releases/latest/download/install-steam-deck.sh | bash || echo 'Baffle was not installed. Is the Deck online?'; echo; read -n 1 -rsp 'Press any key to close this window.'"
+steam-deck/install-steam-deck.sh:22:  latest=$(curl -fsSL -o /dev/null -w '%{url_effective}' "$repo/releases/latest") || fail "Can't reach GitHub. Is the Deck online?"
+steam-deck/install-steam-deck.sh:34:  curl -fL --retry 3 --progress-bar -o "$part" "$repo/releases/download/v$version/Baffle_${version}_amd64.AppImage" \
+(exit 0)

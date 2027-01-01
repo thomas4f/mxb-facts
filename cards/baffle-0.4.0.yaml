@@ -1,0 +1,510 @@
+tool: Baffle
+version: 0.4.0
+asked: v11
+summary: 'A free, open-source mod manager for MX Bikes and GP Bikes on Linux, Steam Deck and Windows: it installs, imports, switches
+  off and removes mods, and can copy them between two of your devices over your own network. It checks GitHub for updates at start and
+  installs one only when you click. Its Windows installer downloads and runs Microsoft''s WebView2 setup unchecked on a PC that lacks
+  it.'
+header:
+  What it is: A desktop app (Rust and Tauri, with a web page for its window) that sorts a mod you drop on it into the right folder,
+    in the mods folder or the folder the game is installed in, and lists what you have with a switch for each. It can import mods from
+    other managers and other copies of the game, and sync them with a second device. On Linux it is one AppImage file, with a script
+    that installs it on a Steam Deck; on Windows an installer. It is not a plugin.
+  In one line: App that installs, switches off and syncs MX Bikes and GP Bikes mods
+  Category: Mod managers
+  Author: viik2k (GitHub name)
+  Game: MX Bikes; GP Bikes
+  mxb-mods.com: None found
+  gpb-mods.com: None found
+  Homepage: None found
+  GitHub: '[viik2k/Baffle](https://github.com/viik2k/Baffle)'
+  Version analysed: '0.4.0: the GitHub release [v0.4.0](https://github.com/viik2k/Baffle/releases/tag/v0.4.0) (27 Dec 2026), the newest
+    when this analysis was made.'
+  Source commit: '[c83dd36d09920b116f8ee139da91b160013f8caa](https://github.com/viik2k/Baffle/tree/c83dd36d09920b116f8ee139da91b160013f8caa)
+    ("Release 0.4.0 (#20)", 27 Dec 2026), the commit tag `v0.4.0` points to.'
+  Analysed on: 27 Dec 2026
+  Method: '100% AI-assisted: Claude Code with `claude-opus-5-6`, medium effort, from the published prompt (prompts/analyse-tool.md),
+    in a Claude Code cloud session rather than the "Analyse a tool" workflow. The licence (GPL-3.0-or-later) allows the analysis. The
+    app''s source was read at the commit. The installer was unpacked with 7-Zip and the AppImage with unsquashfs, without running them,
+    and the page code inside both programs was compared with the source; the compiled code wasn''t rebuilt (T4). Every command is in
+    `lab/evidence/baffle-0.4.0/run.sh`. In a bubblewrap sandbox with no network (`lab/sandbox.sh`), the Linux app was started twice
+    on Ubuntu 24.04 with a made-up Steam library, game folder and downloads, with nothing clicked (`lab/results/baffle-0.4.0/app-linux/run.sh`),
+    and the Windows installer, app and uninstaller ran under Wine 11.23, which isn''t Windows (`lab/results/baffle-0.4.0/setup-wine11/run.sh`).
+    It has no game plugin, so it wasn''t run with the game. VirusTotal: hash lookups by the "VirusTotal lookup" workflow on 1 Jan 2027, which
+    uploaded the release''s files (P1).'
+files:
+- name: Baffle_0.4.0_x64-setup.exe
+  sha256: 2fcd9cc1678170784d44169c2a60f6d1961f5a3e5c25c846b8b2b212af33e78f
+  note: The Windows installer (NSIS 3, made by Tauri).
+- name: Baffle_0.4.0_amd64.AppImage
+  sha256: 67a5f8847c6daf31137e898d432aa595e86b36d720164990ba3c03d6a2d5e3b5
+  note: The Linux app, as one file.
+- name: Baffle-Steam-Deck-Installer.desktop
+  sha256: c4008e556aa56c15d08e3bac15d29736b6ea3af7f2e2d370c4c89c4e644397ac
+  note: A launcher that downloads and runs `install-steam-deck.sh` from the latest release.
+- name: install-steam-deck.sh
+  sha256: f96a25cb3fdf0b85622f284240633d06471035f1a1abfdb28805490cf486b473
+  note: Downloads the newest AppImage, adds it to Steam and starts it.
+- name: latest.json
+  sha256: 47cd0cf06ee05e28cdc03ef432f992b851852049585f32445dcaa68caa3a997c
+  note: The updater's feed, with the update signatures.
+- name: Baffle_0.4.0_x64-setup.exe.sig
+  sha256: df715f66edf7a7a25c0dcc9e393a5e21fff13e22c8f7416f45d79e6e823175f9
+  note: The installer's update signature.
+- name: Baffle_0.4.0_amd64.AppImage.sig
+  sha256: 764e001a1d8707cdb38b821035e8d2f6e1eeea22c4d5d9ab58732071cdbd972f
+  note: The AppImage's update signature.
+- name: baffle.exe
+  sha256: c7f5ab38ca7b39b565f98a4d0b94ab5ea3e5bcbfa86f6bdfcd6a9862307ebef5
+  inside: Baffle_0.4.0_x64-setup.exe
+  note: The Windows app.
+- name: usr/bin/baffle
+  sha256: 9cf60a2094b6a95906c8531e371b2d5e47b7b081c5d0777868501aad07370f20
+  inside: Baffle_0.4.0_amd64.AppImage
+  note: The Linux app's own program.
+files_note: None of the program files is code-signed (P5). The hashes of the installer's plugins are in `lab/evidence/baffle-0.4.0/files.txt`.
+key:
+  K1: No malware found. A few antivirus engines flag the Windows installer (5 of 69) and the Linux app (1 of 64).
+  K2: No. It shows a button when there is a new version, and installs it only when you click, after checking its signature.
+  K3: Partly; it keeps them. Mods you remove or replace go to the trash; game files a mod replaces are kept and can be put back.
+  K4: Not by default. If you connect a second device, the two send each other their computer names, mod lists and mods.
+  K5: No. It is a separate program that puts mods in the game's folders.
+  K6: No. It unlocks nothing and uploads nothing; it can copy your mods to a second device you connect.
+  K7: Yes. The full source is public under the GPL.
+  K8: Yes. Two README lines on its connections leave something out (below).
+  K9: Yes. Not code-signed, but GitHub's machines built it from the public source, and its page code matches.
+  K10: Yes. It asks GitHub for a newer version at every start.
+areas:
+  Your PC and files: Installs for your account only and updates only when you click; what it removes goes to the trash. On a PC without
+    WebView2, its Windows installer runs Microsoft's setup unchecked.
+  Your data: One update check at start, carrying nothing about you; syncing with a second device is off until you set it up.
+  Your game: A separate program that puts the mods you pick in the game's folders and keeps the game files they replace.
+  Creators' content: Opens unencrypted mods to sort and show them; decrypts and uploads nothing.
+  Transparency: Full source under the GPL, built by GitHub Actions from the tag; page code in the release matches it.
+  Money: Free; no shop or donation link.
+sections:
+- title: Your PC and files
+  blocks: []
+- title: Your data
+  blocks: []
+- title: Your game
+  blocks: []
+- title: Creators' content
+  blocks: []
+- title: Transparency
+  blocks: []
+- title: Money
+  blocks: []
+- title: What it says vs what it does
+  blocks:
+  - table:
+    - Claim
+    - Verdict
+    - Evidence
+    rows:
+    - Claim: '"On start, Baffle asks GitHub whether there is a newer release. Apart from syncing with a device you connected, it makes
+        no other connections of its own." (README)'
+      Verdict: Partly
+      Evidence: True of the app's own code, and in the runs GitHub was the only name it looked up. The Windows installer also fetches
+        Microsoft's WebView2 when it is missing (`lab/evidence/baffle-0.4.0/network.txt`, `lab/results/baffle-0.4.0/app-linux/network.txt`,
+        `lab/results/baffle-0.4.0/setup-wine11/webview2.txt`).
+    - Claim: '"Everything is encrypted, and only devices you said yes to get in." (README, on syncing)'
+      Verdict: Partly
+      Evidence: What two connected devices exchange is encrypted, and mods go only to a device both sides accepted. The host's answer
+        to a search on the network, its computer name and key, isn't encrypted and goes to any device that asks ([link.rs L147-186](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/src/link.rs#L147-L186),
+        [link.rs L742-754](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/src/link.rs#L742-L754)).
+    - Claim: '"Install a mod on the PC and it''s on the Steam Deck too, straight over your own network." (README)'
+      Verdict: Matches
+      Evidence: The two devices connect to each other directly; no service is in between ([link.rs L416-425](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/src/link.rs#L416-L425)).
+      answers:
+      - D2
+      - D5
+    - Claim: '"Replaced and removed mods go there [the trash]" (README)'
+      Verdict: Matches
+      Evidence: See P4 ([mods.rs L386-392](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/src/mods.rs#L386-L392),
+        [mods.rs L672-681](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/src/mods.rs#L672-L681)).
+    - Claim: '"the game''s own files they replaced come back" (README, on switching off mods in the game''s folder)'
+      Verdict: Matches
+      Evidence: They are kept in `.baffle/originals` and moved back, unless a game update has put a newer file there, which then stays
+        ([game.rs L199-213](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/src/mods/game.rs#L199-L213)).
+    - Claim: '"When there''s a new release, a button shows up in the title bar." (README)'
+      Verdict: Matches
+      Evidence: And nothing is downloaded before you click it (P2; [app.js L1107-1133](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/ui/app.js#L1107-L1133)).
+    - Claim: '"It isn''t code-signed, so SmartScreen will warn you." (README, on the Windows installer)'
+      Verdict: Matches
+      Evidence: No signature on it or on `baffle.exe` (`lab/evidence/baffle-0.4.0/signature.txt`).
+    - Claim: '"It needs no password." (README, on the Steam Deck installer)'
+      Verdict: Matches
+      Evidence: The script stops if run as root and writes only in the home folder ([install-steam-deck.sh L18-39](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/steam-deck/install-steam-deck.sh#L18-L39)).
+- title: Limits of this analysis
+  blocks:
+  - limits:
+    - text: 'The Windows app''s window never opened: Wine has no WebView2, which draws it. The installer and uninstaller ran under Wine,
+        not Windows, so what a real uninstall leaves, the shortcuts included, could differ, and WebView2''s own connections to Microsoft
+        weren''t seen.'
+      questions:
+      - P8
+      - D1
+      - D8
+    - text: In the Linux runs nothing was clicked, so what it does when you install, replace, import or sync mods comes from its code,
+        which was read, not from a run. No two devices were connected.
+      questions:
+      - P4
+      - D2
+      - D5
+      - G6
+    - text: The programs weren't rebuilt from the source, and the build's log on GitHub wasn't seen; only the page code was compared.
+      questions:
+      - T3
+      - T4
+answers:
+  P1:
+    verdict: Partly
+    mark: note
+    text: '5 of 69 engines flagged `Baffle_0.4.0_x64-setup.exe`, the Windows installer, on 1 Jan 2027 (APEX, Cylance, DeepInstinct, Microsoft
+      and Trapmine), and 1 of 64 `Baffle_0.4.0_amd64.AppImage`, the Linux app (Microsoft). That is under the 1 in 10 that counts as a
+      Concern. None flagged the two Steam Deck files, `latest.json` or the two `.sig` files. VirusTotal had no record of these seven
+      files, so the "VirusTotal lookup" workflow uploaded them that day. `baffle.exe` and `usr/bin/baffle`, inside the two, are not on
+      VirusTotal on their own (hash lookup on 1 Jan 2027).'
+    evidence: '[Baffle_0.4.0_x64-setup.exe](https://www.virustotal.com/gui/file/2fcd9cc1678170784d44169c2a60f6d1961f5a3e5c25c846b8b2b212af33e78f);
+      [Baffle_0.4.0_amd64.AppImage](https://www.virustotal.com/gui/file/67a5f8847c6daf31137e898d432aa595e86b36d720164990ba3c03d6a2d5e3b5);
+      [Baffle-Steam-Deck-Installer.desktop](https://www.virustotal.com/gui/file/c4008e556aa56c15d08e3bac15d29736b6ea3af7f2e2d370c4c89c4e644397ac);
+      [install-steam-deck.sh](https://www.virustotal.com/gui/file/f96a25cb3fdf0b85622f284240633d06471035f1a1abfdb28805490cf486b473);
+      [latest.json](https://www.virustotal.com/gui/file/47cd0cf06ee05e28cdc03ef432f992b851852049585f32445dcaa68caa3a997c);
+      [Baffle_0.4.0_x64-setup.exe.sig](https://www.virustotal.com/gui/file/df715f66edf7a7a25c0dcc9e393a5e21fff13e22c8f7416f45d79e6e823175f9);
+      [Baffle_0.4.0_amd64.AppImage.sig](https://www.virustotal.com/gui/file/764e001a1d8707cdb38b821035e8d2f6e1eeea22c4d5d9ab58732071cdbd972f);
+      [baffle.exe](https://www.virustotal.com/gui/file/c7f5ab38ca7b39b565f98a4d0b94ab5ea3e5bcbfa86f6bdfcd6a9862307ebef5);
+      [usr/bin/baffle](https://www.virustotal.com/gui/file/9cf60a2094b6a95906c8531e371b2d5e47b7b081c5d0777868501aad07370f20).'
+  P2:
+    verdict: 'No'
+    mark: good
+    text: It looks for a newer release at every start and shows an "Update to" button; it downloads and installs one only when you click
+      it.
+    evidence: '[app.js L1107-1133](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/ui/app.js#L1107-L1133);
+      [main.rs L388-420](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/src/main.rs#L388-L420).'
+  P3:
+    verdict: 'Yes'
+    mark: good
+    text: 'The updater accepts only a file signed with the author''s update key, whose public half is in the program; both 0.4.0 downloads
+      verify with it. The Steam Deck installer script, when you run it again to update, checks no signature: it relies on HTTPS from
+      GitHub.'
+    evidence: '[tauri.conf.json L43-53](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/tauri.conf.json#L43-L53);
+      [main.rs L388-420](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/src/main.rs#L388-L420); `lab/evidence/baffle-0.4.0/update-signature.txt`;
+      [install-steam-deck.sh L32-39](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/steam-deck/install-steam-deck.sh#L32-L39).'
+  P4:
+    verdict: Partly
+    mark: note
+    text: Mods you remove or replace go to the system's trash, in a folder named for what replaced them, and it asks before replacing
+      one. Files of the game that a mod you install replaces are moved to `.baffle/originals` in the game's folder without asking first
+      (a message says so afterwards) and come back when you switch the mod off or remove it. If something can't go to the trash, it
+      stays where it was, or in a folder the message names. It won't replace a program (`.exe`) of the game. Once you connect two devices,
+      a mod deleted on one goes to the trash on the other.
+    evidence: '[mods.rs L386-392](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/src/mods.rs#L386-L392);
+      [mods.rs L600-602](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/src/mods.rs#L600-L602); [mods.rs
+      L654-691](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/src/mods.rs#L654-L691); [game.rs L182-213](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/src/mods/game.rs#L182-L213);
+      [detect.rs L275-278](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/src/mods/detect.rs#L275-L278);
+      [sync.rs L271-305](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/src/mods/sync.rs#L271-L305);
+      `lab/evidence/baffle-0.4.0/trash-crate.txt`.'
+  P5:
+    verdict: 'No'
+    mark: note
+    text: No file is code-signed (its README says so for Windows), but the release is tied to its public source (T3). The `.sig` files
+      are update signatures, not code signing.
+    evidence: '`lab/evidence/baffle-0.4.0/signature.txt`; [README.md L26](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/README.md#L26).'
+  P6:
+    verdict: 'No'
+    mark: good
+    text: The installer writes its own entry in Installed apps and a key of its own, `HKCU\Software\github\Baffle`; the app's code has
+      no registry call. On Linux the app adds its own menu entry, its icon and, on the first start, a desktop icon.
+    evidence: '`lab/results/baffle-0.4.0/setup-wine11/registry.txt`; `lab/results/baffle-0.4.0/app-linux/files.txt`; [shortcuts.rs L13-37](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/src/shortcuts.rs#L13-L37);
+      `lab/evidence/baffle-0.4.0/absent.txt`.'
+  P7:
+    verdict: 'Yes'
+    mark: note
+    text: It puts the mods you add into the mods folder and, for plugins, ReShade and changed menus or sounds, into the folder the game
+      is installed in, with its own records in `.baffle` there. Mods you switch off move to `mods.disabled`, next to `mods`. It adds
+      nothing you didn't pick.
+    evidence: '[mods.rs L604-626](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/src/mods.rs#L604-L626);
+      [game.rs L236-289](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/src/mods/game.rs#L236-L289);
+      [mods.rs L78-87](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/src/mods.rs#L78-L87).'
+  P8:
+    verdict: 'Yes'
+    mark: note
+    text: On Windows its settings and its own key `HKCU\Software\github\Baffle`, which names the install folder, stay. On Linux, deleting
+      the AppImage leaves its menu entry (hidden once the file is gone), its icons and its settings. The mods it installed stay too,
+      with `.baffle` in the game's folder; game files a mod replaced come back only if you switch that mod off or remove it first. Under
+      Wine the silent uninstall also left the two shortcuts; whether Windows does the same wasn't seen.
+    evidence: '`lab/results/baffle-0.4.0/setup-wine11/registry.txt`; `lab/results/baffle-0.4.0/setup-wine11/files.txt`; `lab/results/baffle-0.4.0/app-linux/files.txt`;
+      [shortcuts.rs L13-37](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/src/shortcuts.rs#L13-L37).'
+  P9:
+    verdict: 'No'
+    mark: good
+    text: No malware found. The source, read in full at the commit, does what its window shows, and the page code in both programs is
+      the source's. It has no code that hides, loads code from the internet, starts with the system or reaches into other programs.
+      The programs it starts are the system's archive tool, file manager, browser, Steam and SteamOS's add-to-Steam script.
+    evidence: '`lab/evidence/baffle-0.4.0/absent.txt`; `lab/evidence/baffle-0.4.0/programs-started.txt`; `lab/evidence/baffle-0.4.0/same-as-source.txt`;
+      `lab/results/baffle-0.4.0/app-linux/log.txt`.'
+  P10:
+    verdict: 'No'
+    mark: good
+    text: The installer asks for no administrator rights (`asInvoker`) and installs for your Windows account only; nothing installs
+      a service or driver. The Steam Deck script refuses to run as root.
+    evidence: '`lab/evidence/baffle-0.4.0/privileges.txt`; `lab/results/baffle-0.4.0/setup-wine11/files.txt`; [install-steam-deck.sh
+      L18-20](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/steam-deck/install-steam-deck.sh#L18-L20).'
+  P11:
+    verdict: 'No'
+    mark: concern
+    text: 'It downloads no mods. On a PC without Microsoft''s WebView2 (Windows 11 has it), its Windows installer downloads Microsoft''s
+      WebView2 setup and runs it without asking or checking it. The address in the installer is `https`, but the download part it uses,
+      NSIS''s own `NSISdl`, ignores that and connects unencrypted: in a run with the answer replaced by a harmless stand-in program,
+      the installer ran the stand-in. This is the default installer of Tauri, the kit it is built with. The Linux app isn''t affected.'
+    evidence: '`lab/results/baffle-0.4.0/setup-wine11/webview2.txt`; `lab/results/baffle-0.4.0/setup-wine11/run.sh`; `lab/evidence/baffle-0.4.0/webview2.txt`.'
+  D1:
+    verdict: 'Yes'
+    mark: note
+    text: At every start it asks GitHub for the newest release (`latest.json`), and downloads an update from there when you click. Syncing
+      goes straight to your other device over your own network, not the internet. The Windows installer fetches Microsoft's WebView2
+      if it is missing (P11). Links to the mods sites open in your browser.
+    evidence: '[tauri.conf.json L43-47](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/tauri.conf.json#L43-L47);
+      [app.js L1194](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/ui/app.js#L1194); `lab/results/baffle-0.4.0/app-linux/network.txt`;
+      `lab/evidence/baffle-0.4.0/network.txt`; `lab/evidence/baffle-0.4.0/addresses.txt`.'
+  D2:
+    verdict: Yes, not by default
+    mark: concern
+    text: Nothing by default. Once you connect two devices, each sends the other its computer name, its list of mods and the mod files
+      the other lacks. While a device is the host, it also tells any device on the network that asks its computer name and its key.
+    evidence: '[link.rs L95-114](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/src/link.rs#L95-L114);
+      [link.rs L742-754](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/src/link.rs#L742-L754); [devices.rs
+      L163-174](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/src/devices.rs#L163-L174).'
+  D3:
+    verdict: Yes, not by default
+    mark: note
+    text: 'Only when syncing: a random key it makes itself on the first start, by which your two devices know each other. The update
+      check carries none.'
+    evidence: '[devices.rs L57-71](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/src/devices.rs#L57-L71);
+      [link.rs L51-64](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/src/link.rs#L51-L64); [main.rs
+      L388-395](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/src/main.rs#L388-L395).'
+  D4:
+    verdict: 'No'
+    mark: good
+    text: It has no other players' data.
+    evidence: '`lab/evidence/baffle-0.4.0/network.txt`.'
+  D5:
+    verdict: Yes, not by default
+    mark: concern
+    text: Off until you turn on "Make this PC the host". Then it listens on port 47829 (TCP and UDP) on every network interface, also
+      at later starts, until you turn it off. Any device can connect and ask to pair; mods are shared only with one you accepted, after
+      both screens show the same six-digit code. In the runs, with it off, the app listened on nothing.
+    evidence: '[devices.rs L69-86](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/src/devices.rs#L69-L86);
+      [link.rs L732-800](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/src/link.rs#L732-L800); [link.rs
+      L287-375](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/src/link.rs#L287-L375); `lab/results/baffle-0.4.0/app-linux/network.txt`.'
+  D6:
+    verdict: 'Yes'
+    mark: note
+    text: It reads Steam's library files and its artwork for the two games to find and show them, and at each start and whenever its
+      window comes to the front lists the archives in Downloads and on the desktop to find new mods. On the first start, and when you
+      choose Import mods, it looks for PiBoSo folders in your home folder, on every drive and in the folders of Wine, Heroic, Lutris,
+      Bottles and similar programs. It sends none of this anywhere.
+    evidence: '[main.rs L43-88](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/src/main.rs#L43-L88);
+      [main.rs L241-249](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/src/main.rs#L241-L249); [mods.rs
+      L750-769](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/src/mods.rs#L750-L769); [import.rs L248-297](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/src/mods/import.rs#L248-L297);
+      `lab/results/baffle-0.4.0/app-linux/file-calls.txt`.'
+  D7:
+    verdict: 'No'
+    mark: good
+    text: It publishes nothing.
+    evidence: '`lab/evidence/baffle-0.4.0/network.txt`.'
+  D8:
+    verdict: 'No'
+    mark: note
+    text: The update check at start has no switch; it carries nothing about you. Syncing is off until you set it up and can be switched
+      off again.
+    evidence: '[app.js L1107-1112](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/ui/app.js#L1107-L1112);
+      [app.js L1194](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/ui/app.js#L1194); [app.js L862-870](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/ui/app.js#L862-L870);
+      [main.rs L388-395](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/src/main.rs#L388-L395).'
+  D9:
+    verdict: 'No'
+    mark: good
+    text: No account.
+    evidence: '`lab/evidence/baffle-0.4.0/addresses.txt`.'
+  D10:
+    verdict: 'No'
+    mark: good
+    text: It gives no game data to other programs on your PC.
+    evidence: '`lab/evidence/baffle-0.4.0/network.txt`.'
+  D11:
+    verdict: 'No'
+    mark: good
+    text: 'It shows no other website: the two mods sites'' links open in your browser, and its window loads only its own page.'
+    evidence: '[main.rs L345-384](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/src/main.rs#L345-L384);
+      [tauri.conf.json L21-23](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/tauri.conf.json#L21-L23);
+      `lab/evidence/baffle-0.4.0/addresses.txt`.'
+  G1:
+    verdict: 'No'
+    mark: good
+    text: It is a separate program and opens no other process.
+    evidence: '`lab/evidence/baffle-0.4.0/absent.txt`.'
+  G2:
+    verdict: 'No'
+    mark: good
+    text: It has no code that touches the running game. Plugins you install with it do what they do.
+    evidence: '`lab/evidence/baffle-0.4.0/absent.txt`.'
+  G3:
+    verdict: 'No'
+    mark: good
+    text: It changes nothing in the running game (G2).
+    evidence: '`lab/evidence/baffle-0.4.0/absent.txt`.'
+  G4:
+    verdict: 'No'
+    mark: good
+    text: It reads files, not the memory of the game.
+    evidence: '`lab/evidence/baffle-0.4.0/absent.txt`.'
+  G5:
+    verdict: 'No'
+    mark: good
+    text: It presses no keys and takes no input outside its own window.
+    evidence: '`lab/evidence/baffle-0.4.0/absent.txt`; [app.js L1064-1092](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/ui/app.js#L1064-L1092).'
+  G6:
+    verdict: Partly
+    mark: note
+    text: Only when you ask. Installing a newer version of a plugin sends the old one to the trash; switching a plugin off moves it
+      to `.baffle/off` in the game's folder. Importing moves mods and plugins that CoreMX or another manager had switched off, or that
+      were renamed to `.disabled` or `.off`, to where Baffle keeps switched-off mods. The files themselves aren't changed.
+    evidence: '[game.rs L236-357](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/src/mods/game.rs#L236-L357);
+      [import.rs L202-259](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/src/mods/import.rs#L202-L259);
+      [import.rs L124-127](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/src/mods/import.rs#L124-L127).'
+  G7:
+    verdict: 'No'
+    mark: good
+    text: Its keys and controller buttons work only while its own window is in front.
+    evidence: '[app.js L1064-1092](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/ui/app.js#L1064-L1092);
+      `lab/evidence/baffle-0.4.0/absent.txt`.'
+  G8:
+    verdict: 'No'
+    mark: good
+    text: It installs none; it runs outside the game.
+    evidence: '`lab/evidence/baffle-0.4.0/absent.txt`.'
+  G9:
+    verdict: 'No'
+    mark: good
+    text: Neither its installer nor the app adds a start-up entry.
+    evidence: '`lab/results/baffle-0.4.0/setup-wine11/registry.txt`; `lab/results/baffle-0.4.0/app-linux/files.txt`; `lab/evidence/baffle-0.4.0/absent.txt`.'
+  G10:
+    verdict: 'Yes'
+    mark: note
+    text: It is a separate program, and stays open next to the game if you leave it open.
+    evidence: '[main.rs L345-384](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/src/main.rs#L345-L384).'
+  G11:
+    verdict: 'No'
+    mark: good
+    text: It is not a plugin and loads nothing into the game itself.
+    evidence: '`lab/evidence/baffle-0.4.0/programs.txt`.'
+  G12:
+    verdict: 'No'
+    mark: good
+    text: Play starts the game through Steam; it touches none of the checks in the game.
+    evidence: '[main.rs L345-355](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/src/main.rs#L345-L355);
+      `lab/evidence/baffle-0.4.0/absent.txt`.'
+  C1:
+    verdict: 'No'
+    mark: good
+    text: 'It decrypts nothing: it opens unencrypted `.pkz` files as the ZIP files they are and skips encrypted ones, and of a `.pnt`
+      it reads only the unencrypted first 140 bytes, for the name that tells where it belongs.'
+    evidence: '[detect.rs L349-367](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/src/mods/detect.rs#L349-L367);
+      [mods.rs L209-215](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/src/mods.rs#L209-L215); `lab/evidence/baffle-0.4.0/absent.txt`.'
+  C2:
+    verdict: 'No'
+    mark: good
+    text: It takes no model or texture out of a mod; it installs, imports and syncs whole mod files. A track's own preview picture is
+      only shown.
+    evidence: '[mods.rs L258-268](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/src/mods.rs#L258-L268);
+      [import.rs L186-200](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/src/mods/import.rs#L186-L200).'
+  C3:
+    verdict: 'No'
+    mark: good
+    text: It removes no protection (C1).
+    evidence: '`lab/evidence/baffle-0.4.0/absent.txt`.'
+  C4:
+    verdict: Partly
+    mark: note
+    text: Its README names its two fonts and their licences, whose texts are in the app, and the Ubuntu libraries in the AppImage come
+      with their copyright files. The Rust packages compiled into it are named in the source's `Cargo.lock`, but neither the release
+      nor the source lists their licences.
+    evidence: '`lab/evidence/baffle-0.4.0/thirdparty.txt`; `lab/evidence/baffle-0.4.0/appimage-packages.txt`; `lab/evidence/baffle-0.4.0/assets.txt`.'
+  C5:
+    verdict: 'Yes'
+    mark: note
+    text: It opens the archives you add, and unencrypted `.pkz` mods, to sort them and show their name, author and picture.
+    evidence: '[mods.rs L209-268](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/src/mods.rs#L209-L268);
+      [detect.rs L349-367](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/src/mods/detect.rs#L349-L367).'
+  C6:
+    verdict: 'No'
+    mark: good
+    text: It uploads nothing to any service. Syncing copies your mod files, whole and unchanged, straight to another device on which
+      both sides accepted the connection; nothing in it checks that the other device is yours, and it doesn't pass mods on to anyone
+      else.
+    evidence: '[link.rs L588-600](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/src/link.rs#L588-L600);
+      [link.rs L287-375](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/src/link.rs#L287-L375); `lab/evidence/baffle-0.4.0/network.txt`.'
+  T1:
+    verdict: 'Yes'
+    mark: good
+    text: 'The full source is public at the commit, and the repository holds no prebuilt program. Prebuilt program files in the release:
+      the Windows installer carries NSIS''s plugins (`NSISdl.dll`, `StartMenu.dll`, `System.dll`, `nsDialogs.dll`) and Tauri''s `nsis_tauri_utils.dll`;
+      the AppImage carries WebKitGTK, GTK and the libraries they need from Ubuntu 22.04, and AppImage''s own loader. All are named open-source
+      projects.'
+    evidence: '[Source](https://github.com/viik2k/Baffle/tree/c83dd36d09920b116f8ee139da91b160013f8caa); `lab/evidence/baffle-0.4.0/programs.txt`;
+      `lab/evidence/baffle-0.4.0/appimage-packages.txt`.'
+  T2:
+    verdict: 'No'
+    mark: good
+    text: No line of its README is contradicted by the code on these points; two are only partly so (below).
+    evidence: '[README.md L9-83](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/README.md#L9-L83).'
+  T3:
+    verdict: 'Yes'
+    mark: good
+    text: 'GitHub Actions builds the Windows and Linux files when a `v*` tag is pushed, into a draft the author then publishes. The
+      files show it: both programs carry the build paths of GitHub''s machines, the page code in both is the source''s at the tag, and
+      the Steam Deck files are the source''s byte for byte. The run''s own log wasn''t seen.'
+    evidence: '[release.yml L5-55](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/.github/workflows/release.yml#L5-L55);
+      `lab/evidence/baffle-0.4.0/build-paths.txt`; `lab/evidence/baffle-0.4.0/same-as-source.txt`.'
+  T4:
+    verdict: Partly
+    mark: note
+    text: 'Not rebuilt, but matched in part: the nine page files (code, style, fonts) inside both programs are the source''s, on Windows
+      with Windows line ends, and the two Steam Deck files are identical. The compiled Rust code wasn''t compared.'
+    evidence: '`lab/evidence/baffle-0.4.0/same-as-source.txt`.'
+  T5:
+    verdict: 'Yes'
+    mark: good
+    text: Its commits are public from the first one, on 22 Dec 2026, with every release tagged.
+    evidence: '`lab/evidence/baffle-0.4.0/history.txt`; [commits](https://github.com/viik2k/Baffle/commits/c83dd36d09920b116f8ee139da91b160013f8caa).'
+  T6:
+    verdict: 'Yes'
+    mark: good
+    text: '`Cargo.lock` pins every Rust package to an exact version with a hash. The Rust compiler and the Ubuntu packages are the newest
+      at build time.'
+    evidence: '[Cargo.lock](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/Cargo.lock); [release.yml
+      L25-36](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/.github/workflows/release.yml#L25-L36).'
+  T7:
+    verdict: 'Yes'
+    mark: good
+    text: GPL-3.0-or-later.
+    evidence: '[LICENSE](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/LICENSE); `lab/evidence/baffle-0.4.0/licence.txt`.'
+  M1:
+    verdict: 'No'
+    mark: good
+    text: It is free.
+    evidence: '`lab/evidence/baffle-0.4.0/absent.txt`; [README.md L20-28](https://github.com/viik2k/Baffle/blob/c83dd36d09920b116f8ee139da91b160013f8caa/README.md#L20-L28).'
+  M2:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sold.
+    evidence: '`lab/evidence/baffle-0.4.0/absent.txt`; `lab/evidence/baffle-0.4.0/addresses.txt`.'
+  M3:
+    verdict: 'No'
+    mark: good
+    text: It asks for none.
+    evidence: '`lab/evidence/baffle-0.4.0/absent.txt`; `lab/evidence/baffle-0.4.0/addresses.txt`.'
+history:
+- date: 27 Dec 2026
+  change: First card, for 0.4.0.
