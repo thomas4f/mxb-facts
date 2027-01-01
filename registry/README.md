@@ -7,6 +7,7 @@
 | `name` | The tool's name, as on its newest card. A tool keeps its slug when it is renamed, so its addresses, feed ids and badges keep working; each card keeps the name its release came out under, and the site names the tool by its newest card |
 | `author` | The name the author publishes as (GitHub name, the name on a licence or a page), or `null` when none is found. Nothing more (CLAUDE.md, rule 10) |
 | `github` | `owner/repo`, or `null` |
+| `github_tags` | Optional: how the tool's release tags start (`msm-v`), when its repository holds the releases of more than one program, so the release check looks only at those |
 | `homepage` | A URL, as on its newest card, or `null` |
 | `cards` | Its card files in `cards/`, oldest first; empty while the tool waits in `docs/QUEUE.md` |
 | `downloads` | Optional: other places the author publishes its files (a Mega, MediaFire or Google Drive link, a forum topic, a homepage download), for the release check. GitHub and the mods-site page are looked at anyway |

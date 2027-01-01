@@ -1,0 +1,412 @@
+tool: MXB Replay
+version: '1.0.3'
+asked: v11
+summary: >-
+  A camera for MX Bikes replays: you place camera keys along a replay, and it flies a smooth path between them, with cuts,
+  shake and aiming at a rider. It makes no connection. Started by a double-click it loads itself into the running game;
+  installed as a plugin, which its README recommends, the game loads it.
+header:
+  What it is: >-
+    A program, `frostreplay.exe`, and the plugin it loads or installs, `frostreplay.dll` (installed as
+    `frostreplay.dlo`), with a font. The plugin runs inside the game and opens with F8.
+  In one line: Keyframed camera paths for MX Bikes replays
+  Category: Camera
+  Author: 'Frost (GitHub user [Frostn1](https://github.com/Frostn1)); signed by Creste LLC'
+  Game: MX Bikes
+  mxb-mods.com: None found
+  Homepage: None found
+  GitHub: >-
+    [Frostn1/mxb-replay-releases](https://github.com/Frostn1/mxb-replay-releases) (the releases and a README, no source)
+  Version analysed: '1.0.3: `mxb-replay-v1.0.3.zip`, downloaded on 1 Jan 2027.'
+  Source commit: >-
+    None: the source isn't public. Release tag v1.0.3 is at `17f9df8c0754ba8301a1285cc840a99f766c0e4f`, which holds a
+    README.
+  Analysed on: 1 Jan 2027
+  Tested in: >-
+    MX Bikes beta21g (demo), installer SHA-256 `757d0c5ebfcbfe0d1a82784df93d93760d86a7f5ab6181662e698a81b20c4972`
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-6`, low effort, from the published prompt
+    (prompts/analyse-tool.md), in a Claude Code cloud session rather than the "Analyse a tool" workflow. No licence came
+    with it, so nothing forbids analysis. Imports, text and the code signature were read, and both programs were
+    decompiled with Ghidra. Every command is in `lab/evidence/mxb-replay-1.0.3/run.sh`. The plugin then ran in the real
+    game with `lab/real-game/` (the public MX Bikes demo, offline, under Wine in a bubblewrap sandbox), beside a run of
+    the bare demo, and the program installed and removed it in a stand-in game folder
+    (`lab/results/mxb-replay-1.0.3/install-test.sh`).
+files:
+  - name: mxb-replay-v1.0.3.zip
+    sha256: 41b6fa4a7872fadcf0f101b5ccccce6fd70c116a4dbbc7eeacfa85224f70eff7
+    note: The release download.
+  - name: frostreplay.exe
+    inside: mxb-replay-v1.0.3.zip
+    sha256: 07056c6628f9131251adb136811b95416c26a2ad4fce1347b3f82d45e699837c
+    note: Loads the plugin into the running game, or installs and removes it.
+  - name: frostreplay.dll
+    inside: mxb-replay-v1.0.3.zip
+    sha256: 9017cb3fdcdf8d457e9d6624657b2a96cc030c27daf098febe105cf149f61ec1
+    note: The plugin.
+  - name: frostreplay.fnt
+    inside: mxb-replay-v1.0.3.zip
+    sha256: df94296375c452bf54ce349536a68493f430263f15bb8e5a3215df6ba6b815f3
+    note: Its font.
+  - name: README.txt
+    inside: mxb-replay-v1.0.3.zip
+    sha256: 88c460dcad0fa9b533cb8d265049c19415ce527c063158fa4362f6bd084191e5
+    note: The guide.
+key:
+  K1: 'Not checked yet. No malware was found in the analysis; VirusTotal wasn''t asked.'
+  K2: No. It has no updater.
+  K3: No. It writes and removes only its own files.
+  K4: No. It makes no connection.
+  K5: >-
+    Yes. It hooks the game's drawing, can load itself into the running game, and moves the camera in replays.
+  K6: 'No. It opens no one else''s content.'
+  K7: 'No. The source isn''t public.'
+  K8: Yes, as far as checked.
+  K9: Yes. Signed by Creste LLC.
+  K10: No. It makes no connection.
+areas:
+  Your PC and files: Signed; no updater; writes only its own files and removes them again.
+  Your data: Makes no connection.
+  Your game: >-
+    Started by a double-click it loads itself into the game; it hooks drawing functions without checking them first and
+    moves the camera in replays only.
+  Creators' content: 'Opens no one''s content; doesn''t name the hooking library it uses.'
+  Transparency: Closed source and no licence; its README matches its code.
+  Money: Free; no payments or donation links.
+sections:
+  - title: Your PC and files
+    blocks: []
+  - title: Your data
+    blocks: []
+  - title: Your game
+    blocks: []
+  - title: Creators' content
+    blocks: []
+  - title: Transparency
+    blocks: []
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: '"refuses to run rather than guess" (README, when it can''t find the game''s camera)'
+            Verdict: Matches
+            Evidence: >-
+              In the demo it didn't find all of it, and kept the camera off.
+              `lab/results/mxb-replay-1.0.3/rp-ride/frostreplay.log`,
+              `lab/evidence/mxb-replay-1.0.3/dec.patterns.txt`
+          - Claim: '"copies the mod and its font into the plugins folder" (README, on `--install`)'
+            Verdict: Matches
+            Evidence: '`lab/results/mxb-replay-1.0.3/install-test.txt`'
+          - Claim: '"there is simply no rider data" (README, on loading it into the running game instead)'
+            Verdict: Matches
+            answers: [G1]
+            Evidence: >-
+              Rider positions come from the game's plugin calls.
+              `lab/evidence/mxb-replay-1.0.3/dec.inject.txt`,
+              `lab/evidence/mxb-replay-1.0.3/dec.positions.txt`
+          - Claim: '"Paths saved by the older FrostMod build still load from where they were." (README)'
+            Verdict: Matches
+            Evidence: '`lab/evidence/mxb-replay-1.0.3/dec.slots.txt`'
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              In the demo it couldn't find the game's camera and kept it off, so flying a path wasn't seen;
+              what it writes then comes from its code.
+            questions: [G2, G3, G4]
+          - text: >-
+              Loading it into the running game by double-click wasn't tried; it comes from its code and text.
+            questions: [G1]
+          - text: 'It ran under Wine, which isn''t Windows on a real PC or graphics card.'
+            questions: [G2, G8]
+          - text: 'VirusTotal wasn''t asked: its lookups don''t work from this session.'
+            questions: [P1]
+answers:
+  P1:
+    verdict: Not checked
+    text: 'The files weren''t looked up on VirusTotal yet.'
+    evidence: '`lab/evidence/mxb-replay-1.0.3/files.txt`'
+  P2:
+    verdict: 'No'
+    mark: good
+    text: It has no updater; you download a newer release yourself.
+    evidence: '`lab/evidence/mxb-replay-1.0.3/imports.txt`'
+  P3:
+    verdict: 'Doesn''t apply'
+    text: It has no updater.
+    evidence: '`lab/evidence/mxb-replay-1.0.3/imports.txt`'
+  P4:
+    verdict: 'No'
+    mark: good
+    text: It writes, replaces and removes only its own files.
+    evidence: >-
+      `lab/results/mxb-replay-1.0.3/install-test.txt`, `lab/evidence/mxb-replay-1.0.3/dec.install.txt`
+  P5:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      `frostreplay.exe` and `frostreplay.dll` are signed by Creste LLC, and the signatures check out.
+    evidence: '`lab/evidence/mxb-replay-1.0.3/signature.txt`'
+  P6:
+    verdict: 'No'
+    mark: good
+    text: 'It only reads Steam''s folder from the registry.'
+    evidence: '`lab/evidence/mxb-replay-1.0.3/imports.txt`'
+  P7:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It puts its plugin and font, and later its settings and log, in the game's `plugins` folder, and nothing else.
+    evidence: >-
+      `lab/results/mxb-replay-1.0.3/install-test.txt`, `lab/results/mxb-replay-1.0.3/rp-ride/files.diff`
+  P8:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      `--uninstall` removes the plugin and its font. Its log and settings in `plugins`, and your saved paths in
+      `Documents\PiBoSo\MX Bikes\FrostReplay`, stay.
+    evidence: >-
+      `lab/results/mxb-replay-1.0.3/install-test.txt`, `lab/results/mxb-replay-1.0.3/rp-ride/files.diff`
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. The functions its imports point to were read decompiled, and the run showed nothing it doesn't
+      describe.
+    evidence: >-
+      `lab/evidence/mxb-replay-1.0.3/imports.txt`, `lab/evidence/mxb-replay-1.0.3/decompile.txt`,
+      `lab/evidence/mxb-replay-1.0.3/dec.hooks.txt`, `lab/evidence/mxb-replay-1.0.3/dec.inject.txt`,
+      `lab/results/mxb-replay-1.0.3/rp-ride/files.diff`
+  P10:
+    verdict: 'No'
+    mark: good
+    text: It asks for no administrator rights.
+    evidence: '`lab/evidence/mxb-replay-1.0.3/privileges.txt`'
+  P11:
+    verdict: 'Doesn''t apply'
+    text: It downloads nothing.
+    evidence: '`lab/evidence/mxb-replay-1.0.3/imports.txt`'
+  D1:
+    verdict: 'No'
+    mark: good
+    text: 'It has no code to connect, and the run showed no connection beyond the bare demo''s.'
+    evidence: >-
+      `lab/evidence/mxb-replay-1.0.3/imports.txt`, `lab/results/mxb-replay-1.0.3/rp-ride/network.txt`,
+      `lab/results/mxb-replay-1.0.3/baseline/network.txt`
+  D2:
+    verdict: 'No'
+    mark: good
+    text: It makes no connection.
+    evidence: '`lab/evidence/mxb-replay-1.0.3/imports.txt`'
+  D3:
+    verdict: 'No'
+    mark: good
+    text: It makes no connection.
+    evidence: '`lab/evidence/mxb-replay-1.0.3/imports.txt`'
+  D4:
+    verdict: 'No'
+    mark: good
+    text: It makes no connection.
+    evidence: '`lab/evidence/mxb-replay-1.0.3/imports.txt`'
+  D5:
+    verdict: 'No'
+    mark: good
+    text: It opens no port.
+    evidence: '`lab/evidence/mxb-replay-1.0.3/imports.txt`'
+  D6:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      To find the game, it reads Steam's folder from the registry and Steam's library list. It also loads camera paths
+      that the mod FrostMod saved.
+    evidence: >-
+      `lab/evidence/mxb-replay-1.0.3/imports.txt`, `lab/evidence/mxb-replay-1.0.3/strings.txt`,
+      `lab/evidence/mxb-replay-1.0.3/dec.slots.txt`
+  D7:
+    verdict: 'No'
+    mark: good
+    text: It makes no connection.
+    evidence: '`lab/evidence/mxb-replay-1.0.3/imports.txt`'
+  D8:
+    verdict: 'Yes'
+    mark: good
+    text: It makes no connection, so there is nothing to switch off.
+    evidence: '`lab/evidence/mxb-replay-1.0.3/imports.txt`'
+  D9:
+    verdict: 'No'
+    mark: good
+    text: No account.
+    evidence: '`lab/evidence/mxb-replay-1.0.3/imports.txt`'
+  D10:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It keeps a small file, `take.json`, in its Documents folder that says whether a replay or your path is playing,
+      and since when. Its places for the track and the rider are empty. The README doesn't name the file.
+    evidence: >-
+      `lab/evidence/mxb-replay-1.0.3/dec.take.txt`, `lab/results/mxb-replay-1.0.3/rp-ride/files.diff`
+  D11:
+    verdict: 'No'
+    mark: good
+    text: It shows no website.
+    evidence: '`lab/evidence/mxb-replay-1.0.3/imports.txt`'
+  G1:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      Started by a double-click, `frostreplay.exe` waits for the game and loads its plugin into it from outside.
+      Installed with `--install`, as the README recommends, the game loads it itself.
+    evidence: '`lab/evidence/mxb-replay-1.0.3/dec.inject.txt`, `lab/evidence/mxb-replay-1.0.3/readme.txt`'
+  G2:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      It puts jumps at the start of four drawing functions in the game's process (`wglSwapBuffers`, `glMatrixMode`,
+      `glLoadMatrixf`, `SwapBuffers`) with the MinHook library, without checking what is there first. While a replay
+      plays your path, it writes the game's camera and replay clock; those places it finds by byte patterns that must
+      agree, and it stays off when one doesn't.
+    evidence: >-
+      `lab/evidence/mxb-replay-1.0.3/dec.hooks.txt`, `lab/evidence/mxb-replay-1.0.3/dec.patterns.txt`,
+      `lab/results/mxb-replay-1.0.3/rp-ride/frostreplay.log`
+  G3:
+    verdict: 'No'
+    mark: good
+    text: It moves the camera only in replays. Online its hooks pass every call on.
+    evidence: >-
+      `lab/evidence/mxb-replay-1.0.3/dec.hooks.txt`, `lab/evidence/mxb-replay-1.0.3/dec.patterns.txt`
+  G4:
+    verdict: 'Yes'
+    mark: note
+    text: 'It reads the game''s camera and replay clock from its memory.'
+    evidence: >-
+      `lab/evidence/mxb-replay-1.0.3/dec.patterns.txt`, `lab/results/mxb-replay-1.0.3/rp-ride/frostreplay.log`
+  G5:
+    verdict: 'No'
+    mark: good
+    text: It reads keys but takes none from the game and presses none.
+    evidence: '`lab/evidence/mxb-replay-1.0.3/dec.keys.txt`, `lab/evidence/mxb-replay-1.0.3/imports.txt`'
+  G6:
+    verdict: 'No'
+    mark: good
+    text: It changes no other plugin.
+    evidence: '`lab/evidence/mxb-replay-1.0.3/strings.txt`, `lab/results/mxb-replay-1.0.3/install-test.txt`'
+  G7:
+    verdict: 'Yes'
+    mark: note
+    text: It asks Windows for its own keys, also while another window is in front.
+    evidence: '`lab/evidence/mxb-replay-1.0.3/dec.keys.txt`, `lab/evidence/mxb-replay-1.0.3/imports.txt`'
+  G8:
+    verdict: 'No'
+    mark: good
+    text: It installs no crash handler.
+    evidence: '`lab/evidence/mxb-replay-1.0.3/imports.txt`'
+  G9:
+    verdict: 'No'
+    mark: good
+    text: 'It doesn''t start with Windows.'
+    evidence: '`lab/results/mxb-replay-1.0.3/install-test.txt`'
+  G10:
+    verdict: Yes, not by default
+    mark: note
+    text: >-
+      Installed as a plugin, no other program runs. Loading it into the running game needs `frostreplay.exe`, which
+      then shows the log in its window.
+    evidence: '`lab/evidence/mxb-replay-1.0.3/readme.txt`'
+  G11:
+    verdict: 'Yes'
+    mark: note
+    text: It runs inside the game, as a plugin or loaded into it.
+    evidence: >-
+      `lab/results/mxb-replay-1.0.3/rp-ride/loaded.txt`, `lab/evidence/mxb-replay-1.0.3/dec.inject.txt`
+  G12:
+    verdict: 'No'
+    mark: good
+    text: It gets around no check.
+    evidence: >-
+      `lab/evidence/mxb-replay-1.0.3/dec.hooks.txt`, `lab/evidence/mxb-replay-1.0.3/dec.patterns.txt`
+  C1:
+    verdict: 'No'
+    mark: good
+    text: It opens no mods.
+    evidence: '`lab/evidence/mxb-replay-1.0.3/strings.txt`'
+  C2:
+    verdict: 'No'
+    mark: good
+    text: It saves only your camera paths.
+    evidence: >-
+      `lab/evidence/mxb-replay-1.0.3/dec.slots.txt`, `lab/results/mxb-replay-1.0.3/rp-ride/files.diff`
+  C3:
+    verdict: 'No'
+    mark: good
+    text: It shares nothing.
+    evidence: '`lab/evidence/mxb-replay-1.0.3/imports.txt`'
+  C4:
+    verdict: 'No'
+    mark: note
+    text: It contains the MinHook library, which neither its README nor another file names.
+    evidence: '`lab/evidence/mxb-replay-1.0.3/strings.txt`'
+  C5:
+    verdict: 'No'
+    mark: good
+    text: It opens no mods.
+    evidence: '`lab/evidence/mxb-replay-1.0.3/strings.txt`'
+  C6:
+    verdict: 'No'
+    mark: good
+    text: It uploads nothing.
+    evidence: '`lab/evidence/mxb-replay-1.0.3/imports.txt`'
+  T1:
+    verdict: 'No'
+    mark: concern
+    text: 'The source isn''t public. The repository holds a README.'
+    evidence: '`lab/evidence/mxb-replay-1.0.3/repo.txt`'
+  T2:
+    verdict: 'No'
+    mark: good
+    text: 'No claim on a point these questions ask about reads "Doesn''t match".'
+    evidence: '`lab/evidence/mxb-replay-1.0.3/readme.txt`'
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: Nothing shows where or how the release was built.
+    evidence: '`lab/evidence/mxb-replay-1.0.3/repo.txt`'
+  T4:
+    verdict: 'No'
+    mark: concern
+    text: 'The source isn''t public, so the release can''t be rebuilt.'
+    evidence: '`lab/evidence/mxb-replay-1.0.3/repo.txt`'
+  T5:
+    verdict: 'No'
+    mark: note
+    text: The repository has one commit, of the README.
+    evidence: '`lab/evidence/mxb-replay-1.0.3/repo.txt`'
+  T6:
+    verdict: Not checked
+    text: 'The source isn''t public, so its libraries'' versions can''t be seen.'
+    evidence: '`lab/evidence/mxb-replay-1.0.3/repo.txt`'
+  T7:
+    verdict: 'No'
+    mark: concern
+    text: No licence was found in the release or the repository.
+    evidence: '`lab/evidence/mxb-replay-1.0.3/files.txt`, `lab/evidence/mxb-replay-1.0.3/repo.txt`'
+  M1:
+    verdict: 'No'
+    mark: good
+    text: It is free.
+    evidence: '`lab/evidence/mxb-replay-1.0.3/readme.txt`'
+  M2:
+    verdict: 'No'
+    mark: good
+    text: No shop or paid part.
+    evidence: '`lab/evidence/mxb-replay-1.0.3/money.txt`'
+  M3:
+    verdict: 'No'
+    mark: good
+    text: No donation link was found.
+    evidence: '`lab/evidence/mxb-replay-1.0.3/money.txt`'
+corrections: []
+history:
+  - date: 1 Jan 2027
+    change: First card, for MXB Replay 1.0.3.

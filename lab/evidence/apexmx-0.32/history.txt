@@ -1,0 +1,20 @@
+$ cd $SRC && git log --format='%ad %s' --date=short; git ls-files | grep -iE 'licen[cs]e|workflows|sln|vcxproj'; echo '== build.cmd'; cat build.cmd
+2026-12-20 Publish ApexMX 0.32 HUD, build script, tests and guides
+2026-12-20 Record archived binary release 0.31
+2026-12-20 Record archived binary release 0.30
+2026-12-20 Record archived binary release 0.29
+== build.cmd
+@echo off
+setlocal
+cd /d "%~dp0"
+where cl >nul 2>nul || call "%ProgramFiles(x86)%\Microsoft Visual Studio\2022\BuildTools\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
+if not exist build mkdir build
+cd build
+cl /nologo /std:c11 /O2 /MT /LD ..\hud.c user32.lib /link /out:ApexMX.dlo || exit /b 1
+if /I not "%1"=="test" exit /b 0
+copy /y ..\track.csv . >nul
+for %%t in (ui-test motion-test race-test event-test session-test reset-test autotest map-test) do (
+ cl /nologo /std:c11 /O2 /MT ..\%%t.c user32.lib || exit /b 1
+ %%t.exe || exit /b 1
+)
+(exit 0)

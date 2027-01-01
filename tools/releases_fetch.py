@@ -130,12 +130,19 @@ def name_of(url):
 # Each reader returns a release: {"source", "version", "date", "url", "files": [{"name", "size", "sha256", "url"}]},
 # or None when the place has nothing yet.
 
-def from_github(repo):
+def from_github(repo, tags=None):
+    # tags: how the tool's release tags start, for a repo that holds the releases of more than one program (registry/README.md).
     h = {'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28'}
     if os.environ.get('GITHUB_TOKEN'):
         h['Authorization'] = 'Bearer ' + os.environ['GITHUB_TOKEN']
     try:
-        r = get_json('https://api.github.com/repos/%s/releases/latest' % repo, h)
+        if tags:
+            r = next((x for x in get_json('https://api.github.com/repos/%s/releases?per_page=100' % repo, h)
+                      if x['tag_name'].startswith(tags) and not x['draft'] and not x['prerelease']), None)
+            if r is None:
+                return None
+        else:
+            r = get_json('https://api.github.com/repos/%s/releases/latest' % repo, h)
     except urllib.error.HTTPError as e:
         if e.code == 404:
             return None  # no published release (a repo that ships from its main branch, or holds only a README)
@@ -528,7 +535,7 @@ def main():
             if key in e and e[key]['post'] and (e[key].get('tied_by') or not e.get('downloads')):
                 places.append((key, lambda key=key, slug=slug: read_mods_place(slug, key, reg, listings[key], old.get(slug, {}).get(key))))
         if e.get('github'):
-            places.append(('github', lambda e=e: from_github(e['github'])))
+            places.append(('github', lambda e=e: from_github(e['github'], e.get('github_tags'))))
         for url in e.get('downloads', []):
             places.append((url, lambda url=url: read_link(url)))
         seen = {}
@@ -653,7 +660,7 @@ def latest(slug):
     e = json.load(open(REG)).get(slug)
     if e is None:
         sys.exit('not in registry/tools.json: ' + slug)
-    rel = from_github(e['github']) if e.get('github') else None
+    rel = from_github(e['github'], e.get('github_tags')) if e.get('github') else None
     if rel is None:
         return 'version=\nrelease=\nsource=registry\n'
     return 'version=%s\nrelease=%s\nsource=github\n' % (rel['version'], rel['url'])

@@ -1,0 +1,77 @@
+$ for f in FUN_180010510; do awk -v n="$f" '/^\/\/ ==== /{p=($3==n)} p' $W/dec-frostreplay.dll.c; done
+// ==== FUN_180010510 @ 180010510
+
+void FUN_180010510(int param_1,undefined8 param_2,undefined8 param_3,undefined8 param_4)
+
+{
+  uint uVar1;
+  FILE *_File;
+  DWORD DVar2;
+  errno_t eVar3;
+  size_t sVar4;
+  char *pcVar5;
+  undefined1 auStack_598 [32];
+  undefined8 local_578;
+  ulonglong local_570;
+  FILE *local_568;
+  _FILETIME local_560;
+  char local_558 [272];
+  CHAR local_448 [272];
+  char local_338 [256];
+  char local_238 [272];
+  CHAR local_128 [272];
+  ulonglong local_18;
+  
+  local_18 = DAT_18001f980 ^ (ulonglong)auStack_598;
+  local_558[0] = '\0';
+  if (DAT_18001fbf0 == '\0') {
+    if (((DAT_18001fbe8 != (HMODULE)0x0) &&
+        (DVar2 = GetModuleFileNameA(DAT_18001fbe8,local_558,0x104), DVar2 != 0)) &&
+       (pcVar5 = strrchr(local_558,0x5c), pcVar5 != (char *)0x0)) {
+      *pcVar5 = '\0';
+    }
+  }
+  else {
+    strcpy_s(local_558,0x104,&DAT_18001fbf0);
+  }
+  for (sVar4 = strlen(local_558); (sVar4 != 0 && (local_558[sVar4 - 1] == '\\')); sVar4 = sVar4 - 1)
+  {
+    local_558[sVar4 - 1] = '\0';
+  }
+  if (local_558[0] != '\0') {
+    FUN_180002a90(local_448,"%s\\FrostReplay",local_558,param_4);
+    CreateDirectoryA(local_448,(LPSECURITY_ATTRIBUTES)0x0);
+    FUN_180002a90(local_238,"%s\\take.json.tmp",local_448,param_4);
+    FUN_180002a90(local_128,"%s\\take.json",local_448,param_4);
+    uVar1 = DAT_18001f064;
+    GetSystemTimeAsFileTime(&local_560);
+    local_570 = ((longlong)local_560 + 0xfe624e212ac18000U) / 10000;
+    if (param_1 == 1) {
+      pcVar5 = "replay";
+    }
+    else if (param_1 == 2) {
+      pcVar5 = "playing";
+    }
+    else {
+      pcVar5 = "idle";
+    }
+    local_578 = param_2;
+    FUN_180002a30(local_338,
+                  "{\"v\":1,\"state\":\"%s\",\"slot\":%d,\"track\":\"\",\"rider\":\"\",\"startedAt\":%llu,\"beatAt\":%llu,\"durationMs\":0}\n"
+                  ,pcVar5,(ulonglong)uVar1);
+    local_568 = (FILE *)0x0;
+    eVar3 = fopen_s(&local_568,local_238,"wb");
+    _File = local_568;
+    if ((eVar3 == 0) && (local_568 != (FILE *)0x0)) {
+      sVar4 = strlen(local_338);
+      fwrite(local_338,1,sVar4,_File);
+      fclose(local_568);
+      MoveFileExA(local_238,local_128,1);
+    }
+  }
+  FUN_180014b40(local_18 ^ (ulonglong)auStack_598);
+  return;
+}
+
+
+(exit 0)

@@ -1,0 +1,15 @@
+$ privileges.py MXB-Servers-0.8.0-x64.exe
+MXB-Servers-0.8.0-x64.exe
+  manifest: requestedExecutionLevel asInvoker
+MXB-Servers-0.8.0-x64.exe > MXB Servers.exe
+  manifest: one, with no requestedExecutionLevel (asInvoker)
+  text: # Fill MODE, BIN, WD, ARGS (array), RUNAS, PID.
+  text: RUNAS="$(id -un)"
+  text: RUNAS="$(systemctl show -p User --value mxbserver 2>/dev/null)"
+  text: [[ "$MODE" == systemd ]] && OWNER="$RUNAS"
+  text: [[ -n "$RUNAS" ]] || RUNAS=root
+  text: all="$(pgrep -u "$RUNAS" -x mxbserver 2>/dev/null)"
+  text: if [[ "$MODE" == systemd && "$RUNAS" != "$(id -un)" ]]; then sudo -n -u "$RUNAS" "$@"; else "$@"; fi
+  text: { -Verb RunAs -Wait -PassThru -WindowStyle Hidden; exit $p.ExitCode } catch { Write-Output $_.Exception.Message; exit 1223 }
+8 files read
+(exit 0)

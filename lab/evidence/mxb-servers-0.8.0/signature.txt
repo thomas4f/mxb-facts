@@ -1,0 +1,32 @@
+$ curl -sSL -A mxb-facts-fetch/1.0 -o $W/root.crt 'http://www.microsoft.com/pkiops/certs/Microsoft%20Identity%20Verification%20Root%20Certificate%20Authority%202020.crt' && openssl x509 -inform DER -in $W/root.crt -out $W/root.pem; for f in MXB-Servers-0.8.0-x64.exe "$W/p/MXB Servers.exe"; do echo "== $(basename "$f")"; osslsigncode verify -CAfile $W/root.pem -TSA-CAfile $W/root.pem -in "$f" 2>&1 | grep -iE 'Subject: .*Creste|Timestamp time|Signature verification|Succeeded|digest'; done
+== MXB-Servers-0.8.0-x64.exe
+Message digest algorithm  : SHA256
+Current message digest    : 0D0D58F910C0FBD91A679EAA088585CCDB18C28B08666B4A46417C019E245880 
+Calculated message digest : 0D0D58F910C0FBD91A679EAA088585CCDB18C28B08666B4A46417C019E245880 
+		Subject: /C=US/ST=Washington/L=Sammamish/O=Creste LLC/CN=Creste LLC
+Message digest algorithm: SHA256
+	Message digest: 379C9FD5EF59713EFD2C8E7AC32C3E8F6D4089A2B4D72153302E509E7AB3565B 
+	Timestamp time: Nov 27 00:48:00 2026 GMT
+Timestamp Server Signature verification: ok
+Signature verification time: Nov 27 00:48:00 2026 GMT
+		Subject: /C=US/ST=Washington/L=Sammamish/O=Creste LLC/CN=Creste LLC
+		Subject: /C=US/ST=Washington/L=Sammamish/O=Creste LLC/CN=Creste LLC
+		Subject: /C=US/ST=Washington/L=Sammamish/O=Creste LLC/CN=Creste LLC
+Signature verification: ok
+Succeeded
+== MXB Servers.exe
+Message digest algorithm  : SHA256
+Current message digest    : B6E30484E2C100984ABE4463FC23D327F5E4FA8FD6731064D88EC7DB54EB3842 
+Calculated message digest : B6E30484E2C100984ABE4463FC23D327F5E4FA8FD6731064D88EC7DB54EB3842 
+		Subject: /C=US/ST=Washington/L=Sammamish/O=Creste LLC/CN=Creste LLC
+Message digest algorithm: SHA256
+	Message digest: 9E407FAED44C15FAA59EAA6E6DCF38075D123C6B25E6EB38B9E2A019BD5AC502 
+	Timestamp time: Nov 27 00:47:17 2026 GMT
+Timestamp Server Signature verification: ok
+Signature verification time: Nov 27 00:47:17 2026 GMT
+		Subject: /C=US/ST=Washington/L=Sammamish/O=Creste LLC/CN=Creste LLC
+		Subject: /C=US/ST=Washington/L=Sammamish/O=Creste LLC/CN=Creste LLC
+		Subject: /C=US/ST=Washington/L=Sammamish/O=Creste LLC/CN=Creste LLC
+Signature verification: ok
+Succeeded
+(exit 0)

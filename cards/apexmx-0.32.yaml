@@ -1,0 +1,429 @@
+tool: ApexMX
+version: '0.32'
+asked: v11
+summary: >-
+  A HUD plugin for MX Bikes: a speed and gear dial, a moving map with the riders near you, race timing, flags and frame
+  rate. It uses only the game's plugin interface and makes no connection. Its settings page shows inside MXB-UI, a
+  separate plugin; without that it runs with its defaults. The source is public; the release isn't signed and wasn't
+  rebuilt here.
+header:
+  What it is: >-
+    A plugin for MX Bikes, `plugins\ApexMX.dlo`. It draws its HUD on the track and, when the plugin MXB-UI is installed,
+    adds a settings page to it (F8 on the track).
+  In one line: HUD with a speed dial, moving map, nearby riders and race timing
+  Category: HUD
+  Author: 'avare795 (GitHub user [avare795](https://github.com/avare795))'
+  Game: MX Bikes
+  mxb-mods.com: None found
+  Homepage: None found
+  GitHub: '[avare795/ApexMX](https://github.com/avare795/ApexMX)'
+  Version analysed: '0.32 Public Beta: `ApexMX-0.32-Public-Beta.zip`, downloaded on 1 Jan 2027.'
+  Source commit: '`8a2220b6c19d60b2ce254393c73311bef152085e` (release tag v0.32)'
+  Analysed on: 1 Jan 2027
+  Tested in: >-
+    MX Bikes beta21g (demo), installer SHA-256 `757d0c5ebfcbfe0d1a82784df93d93760d86a7f5ab6181662e698a81b20c4972`
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-6`, low effort, from the published prompt
+    (prompts/analyse-tool.md), in a Claude Code cloud session rather than the "Analyse a tool" workflow. No licence was
+    found, so nothing forbids the analysis. The plugin's source was read in full at the release tag, and the release's
+    plugin was compared with it by its imports, exports and text; it wasn't rebuilt (T4). Every command is in
+    `lab/evidence/apexmx-0.32/run.sh`. Under Wine 11.23 in a bubblewrap sandbox with no network (`lab/sandbox.sh`), not
+    Windows, with Mesa's software OpenGL: the bare MX Bikes demo (beta21g) as baseline and a ride with the plugin,
+    without MXB-UI (`lab/real-game/`).
+files:
+  - name: ApexMX-0.32-Public-Beta.zip
+    sha256: 3233df04cb97dd58cc89ac909188829dd20ba64af5439a38a6a99e40e787067e
+    note: The release download.
+  - name: plugins/ApexMX.dlo
+    inside: ApexMX-0.32-Public-Beta.zip
+    sha256: 7b1d0f5e84b4512168acb8ef9a9f8c46ae105b1e716c66975c13bd8edce58454
+    note: The plugin, unsigned.
+files_note: >-
+  The zip also holds a preview picture and guides in four languages (`lab/evidence/apexmx-0.32/files.txt`).
+key:
+  K1: 'Not checked yet. No malware was found in the analysis; VirusTotal wasn''t asked.'
+  K2: No. It has no updater.
+  K3: No. It writes only its own settings file.
+  K4: No. It makes no connection.
+  K5: No. It only draws on your own screen, from the plugin interface.
+  K6: 'No. It doesn''t open other creators'' files.'
+  K7: In part. The source is public, but without a licence.
+  K8: Yes, as far as checked.
+  K9: No. It has no code signature.
+  K10: No. It makes no connection.
+areas:
+  Your PC and files: Unsigned; writes one settings file beside itself; no updater; removing it leaves that file.
+  Your data: 'Makes no connection; reads the game''s own settings for its language and your sit control.'
+  Your game: Plugin interface only; reads your controller and, while its settings are open, the mouse.
+  Creators' content: Opens no mods; credits MXB-UI for the one file it uses from it.
+  Transparency: >-
+    The source of the release is public, all published on one day; no licence, no public build, not rebuilt here.
+  Money: Free; no payments or donation links.
+sections:
+  - title: Your PC and files
+    blocks: []
+  - title: Your data
+    blocks: []
+  - title: Your game
+    blocks: []
+  - title: Creators' content
+    blocks: []
+  - title: Transparency
+    blocks: []
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: >-
+              "ApexMX displays speed, gear, RPM, a moving map, nearby riders, FPS and race timing." (README)
+            Verdict: Matches, as far as checked
+            Evidence: >-
+              The ride shows speed, gear, map and FPS; there were no other riders in it, so the rest comes
+              from the source. `lab/results/apexmx-0.32/apex-ride/shot_ride.png`,
+              [nearby.h](https://github.com/avare795/ApexMX/blob/8a2220b6c19d60b2ce254393c73311bef152085e/nearby.h),
+              [race.h](https://github.com/avare795/ApexMX/blob/8a2220b6c19d60b2ce254393c73311bef152085e/race.h)
+          - Claim: '"The HUD works without it [MXB-UI] using saved values or defaults." (guide)'
+            Verdict: Matches
+            Evidence: '`lab/results/apexmx-0.32/apex-ride/shot_ride.png`'
+          - Claim: >-
+              "Settings are stored in plugins/ApexMX.ini. If missing, an older file in %LOCALAPPDATA% is
+              imported automatically." (README)
+            Verdict: Matches
+            Evidence: >-
+              [menu.h lines
+              9-60](https://github.com/avare795/ApexMX/blob/8a2220b6c19d60b2ce254393c73311bef152085e/menu.h#L9-L60)
+          - Claim: '"Reset hints monitor a D-pad binding and cannot perform or confirm a reset." (README)'
+            Verdict: Matches
+            Evidence: >-
+              [resetinput.h lines
+              39-51](https://github.com/avare795/ApexMX/blob/8a2220b6c19d60b2ce254393c73311bef152085e/resetinput.h#L39-L51),
+              `lab/evidence/apexmx-0.32/calls.txt`
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              It ran under Wine with software OpenGL in the MX Bikes beta21g demo, not on Windows with a real
+              GPU, offline and alone: a Windows run could change what the runs show for G11. Its look and
+              speed weren't judged, and riders near you weren't seen.
+            questions: [G11]
+          - text: >-
+              Its settings page wasn't opened, as it needs MXB-UI, another plugin with its own card questions;
+              what it does there comes from the source.
+            questions: [D10, G5]
+          - text: >-
+              The release wasn't rebuilt: it is built with Microsoft's compiler on Windows, which isn't in
+              this setup. Its texts, imports and exports fit the source, but that doesn't prove it is the same
+              code.
+            questions: [T1, T4]
+          - text: 'VirusTotal wasn''t asked: its lookups don''t work from this session.'
+            questions: [P1]
+answers:
+  P1:
+    verdict: Not checked
+    text: 'The files weren''t looked up on VirusTotal yet.'
+    evidence: '`lab/evidence/apexmx-0.32/files.txt`'
+  P2:
+    verdict: 'No'
+    mark: good
+    text: 'It has no updater, and doesn''t use the one MXB-UI offers other plugins.'
+    evidence: '`lab/evidence/apexmx-0.32/urls.txt`, `lab/evidence/apexmx-0.32/ApexMX.dlo.imports.txt`'
+  P3:
+    verdict: 'Doesn''t apply'
+    text: It has no updater.
+    evidence: '`lab/evidence/apexmx-0.32/urls.txt`'
+  P4:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It writes only its own `plugins\ApexMX.ini`; when that is missing, it copies an older settings file of its own
+      from `%LOCALAPPDATA%` and never over an existing one.
+    evidence: >-
+      [menu.h lines
+      9-60](https://github.com/avare795/ApexMX/blob/8a2220b6c19d60b2ce254393c73311bef152085e/menu.h#L9-L60),
+      `lab/evidence/apexmx-0.32/calls.txt`
+  P5:
+    verdict: 'No'
+    mark: concern
+    text: 'The plugin has no code signature, and wasn''t built in public or rebuilt here (T3, T4).'
+    evidence: '`lab/evidence/apexmx-0.32/signature.txt`'
+  P6:
+    verdict: 'No'
+    mark: good
+    text: It imports no registry function.
+    evidence: '`lab/evidence/apexmx-0.32/ApexMX.dlo.imports.txt`'
+  P7:
+    verdict: 'No'
+    mark: good
+    text: It writes only its settings file, beside the plugin.
+    evidence: >-
+      [menu.h lines
+      9-60](https://github.com/avare795/ApexMX/blob/8a2220b6c19d60b2ce254393c73311bef152085e/menu.h#L9-L60),
+      `lab/results/apexmx-0.32/apex-ride/files.diff`
+  P8:
+    verdict: 'Yes'
+    mark: note
+    text: 'Its settings file stays in `plugins` after you delete the plugin; the guide names it.'
+    evidence: >-
+      [menu.h lines
+      9-60](https://github.com/avare795/ApexMX/blob/8a2220b6c19d60b2ce254393c73311bef152085e/menu.h#L9-L60)
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. The source was read in full, and the release's plugin imports and holds nothing that the
+      source doesn't explain.
+    evidence: >-
+      `lab/evidence/apexmx-0.32/calls.txt`, `lab/evidence/apexmx-0.32/ApexMX.dlo.imports.txt`,
+      `lab/evidence/apexmx-0.32/source-compare.txt`
+  P10:
+    verdict: 'No'
+    mark: good
+    text: It is a plugin you copy by hand; it asks for no rights and installs nothing.
+    evidence: '`lab/evidence/apexmx-0.32/files.txt`, `lab/evidence/apexmx-0.32/ApexMX.dlo.imports.txt`'
+  P11:
+    verdict: 'Doesn''t apply'
+    text: It downloads nothing.
+    evidence: '`lab/evidence/apexmx-0.32/urls.txt`'
+  D1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It makes no connection: it imports no network library, and the ride opened no connection that the bare demo
+      didn't.
+    evidence: >-
+      `lab/evidence/apexmx-0.32/ApexMX.dlo.imports.txt`, `lab/evidence/apexmx-0.32/urls.txt`,
+      `lab/results/apexmx-0.32/apex-ride/network.txt` against `lab/results/apexmx-0.32/baseline/network.txt`
+  D2:
+    verdict: 'No'
+    mark: good
+    text: It sends nothing.
+    evidence: '`lab/evidence/apexmx-0.32/ApexMX.dlo.imports.txt`'
+  D3:
+    verdict: 'No'
+    mark: good
+    text: It sends nothing.
+    evidence: '`lab/evidence/apexmx-0.32/ApexMX.dlo.imports.txt`'
+  D4:
+    verdict: 'No'
+    mark: good
+    text: It sends nothing.
+    evidence: '`lab/evidence/apexmx-0.32/ApexMX.dlo.imports.txt`'
+  D5:
+    verdict: 'No'
+    mark: good
+    text: It opens no port.
+    evidence: '`lab/evidence/apexmx-0.32/ApexMX.dlo.imports.txt`'
+  D6:
+    verdict: 'No'
+    mark: good
+    text: 'It reads only the game''s own settings, for your language and your sit control.'
+    evidence: >-
+      [autolang.h lines
+      18-25](https://github.com/avare795/ApexMX/blob/8a2220b6c19d60b2ce254393c73311bef152085e/autolang.h#L18-L25),
+      [autopose.h lines
+      17-46](https://github.com/avare795/ApexMX/blob/8a2220b6c19d60b2ce254393c73311bef152085e/autopose.h#L17-L46)
+  D7:
+    verdict: 'No'
+    mark: good
+    text: It sends nothing.
+    evidence: '`lab/evidence/apexmx-0.32/ApexMX.dlo.imports.txt`'
+  D8:
+    verdict: 'Yes'
+    mark: good
+    text: It makes no connection, so there is nothing to switch off.
+    evidence: '`lab/evidence/apexmx-0.32/ApexMX.dlo.imports.txt`'
+  D9:
+    verdict: 'No'
+    mark: good
+    text: No account.
+    evidence: '`lab/evidence/apexmx-0.32/urls.txt`'
+  D10:
+    verdict: 'No'
+    mark: good
+    text: It hands MXB-UI only its settings, to show them; no game data goes to another program.
+    evidence: >-
+      [apexui.h lines
+      205-235](https://github.com/avare795/ApexMX/blob/8a2220b6c19d60b2ce254393c73311bef152085e/apexui.h#L205-L235)
+  D11:
+    verdict: 'No'
+    mark: good
+    text: It shows no website.
+    evidence: '`lab/evidence/apexmx-0.32/urls.txt`'
+  G1:
+    verdict: 'No'
+    mark: good
+    text: The game loads the plugin itself.
+    evidence: '`lab/results/apexmx-0.32/apex-ride/loaded.txt`'
+  G2:
+    verdict: 'No'
+    mark: good
+    text: 'It changes nothing in the game''s memory.'
+    evidence: '`lab/evidence/apexmx-0.32/calls.txt`'
+  G3:
+    verdict: 'No'
+    mark: good
+    text: It draws on your own screen and changes nothing in the game.
+    evidence: '`lab/evidence/apexmx-0.32/calls.txt`'
+  G4:
+    verdict: 'No'
+    mark: good
+    text: Its data comes from the plugin interface.
+    evidence: >-
+      [hud.c](https://github.com/avare795/ApexMX/blob/8a2220b6c19d60b2ce254393c73311bef152085e/hud.c),
+      `lab/evidence/apexmx-0.32/calls.txt`
+  G5:
+    verdict: 'No'
+    mark: good
+    text: It reads your controller and the mouse, and presses or blocks nothing.
+    evidence: >-
+      [poseinput.h lines
+      18-34](https://github.com/avare795/ApexMX/blob/8a2220b6c19d60b2ce254393c73311bef152085e/poseinput.h#L18-L34),
+      [cursor.h lines
+      1-8](https://github.com/avare795/ApexMX/blob/8a2220b6c19d60b2ce254393c73311bef152085e/cursor.h#L1-L8)
+  G6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      When MXB-UI is there, it adds its own settings page through that plugin's public interface; it changes no other
+      plugin.
+    evidence: >-
+      [mxbui_plugin_api.h lines
+      226-235](https://github.com/avare795/ApexMX/blob/8a2220b6c19d60b2ce254393c73311bef152085e/mxbui_plugin_api.h#L226-L235),
+      [apexui.h lines
+      205-235](https://github.com/avare795/ApexMX/blob/8a2220b6c19d60b2ce254393c73311bef152085e/apexui.h#L205-L235)
+  G7:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It doesn't read the keyboard. It reads the left mouse button only while the game's window is in front.
+    evidence: >-
+      [cursor.h lines
+      1-8](https://github.com/avare795/ApexMX/blob/8a2220b6c19d60b2ce254393c73311bef152085e/cursor.h#L1-L8)
+  G8:
+    verdict: 'No'
+    mark: good
+    text: It sets no crash handler.
+    evidence: '`lab/evidence/apexmx-0.32/calls.txt`'
+  G9:
+    verdict: 'No'
+    mark: good
+    text: It runs only inside the game.
+    evidence: '`lab/evidence/apexmx-0.32/calls.txt`'
+  G10:
+    verdict: 'No'
+    mark: good
+    text: It starts no program.
+    evidence: '`lab/evidence/apexmx-0.32/calls.txt`'
+  G11:
+    verdict: 'Yes'
+    mark: note
+    text: It is a game plugin.
+    evidence: '`lab/results/apexmx-0.32/apex-ride/loaded.txt`'
+  G12:
+    verdict: 'No'
+    mark: good
+    text: It gets around no check.
+    evidence: '`lab/evidence/apexmx-0.32/calls.txt`'
+  C1:
+    verdict: 'No'
+    mark: good
+    text: It opens no mods.
+    evidence: '`lab/evidence/apexmx-0.32/calls.txt`'
+  C2:
+    verdict: 'No'
+    mark: good
+    text: It saves no model, texture or track.
+    evidence: '`lab/evidence/apexmx-0.32/calls.txt`'
+  C3:
+    verdict: 'No'
+    mark: good
+    text: It shares no content.
+    evidence: '`lab/evidence/apexmx-0.32/ApexMX.dlo.imports.txt`'
+  C4:
+    verdict: 'Yes'
+    mark: good
+    text: The README credits MXB-UI for the one file it uses from it, the interface header.
+    evidence: >-
+      [README.md line
+      34](https://github.com/avare795/ApexMX/blob/8a2220b6c19d60b2ce254393c73311bef152085e/README.md#L34)
+  C5:
+    verdict: 'No'
+    mark: good
+    text: 'It opens no mods; the track''s shape comes from the plugin interface.'
+    evidence: '`lab/evidence/apexmx-0.32/calls.txt`'
+  C6:
+    verdict: 'No'
+    mark: good
+    text: It uploads nothing.
+    evidence: '`lab/evidence/apexmx-0.32/ApexMX.dlo.imports.txt`'
+  T1:
+    verdict: 'Yes'
+    mark: good
+    text: The source at the release tag is complete, with the command that builds it.
+    evidence: >-
+      [hud.c](https://github.com/avare795/ApexMX/blob/8a2220b6c19d60b2ce254393c73311bef152085e/hud.c),
+      [build.cmd](https://github.com/avare795/ApexMX/blob/8a2220b6c19d60b2ce254393c73311bef152085e/build.cmd),
+      `lab/evidence/apexmx-0.32/source-compare.txt`
+  T2:
+    verdict: 'No'
+    mark: good
+    text: 'No claim on a point these questions ask about reads "Doesn''t match".'
+    evidence: >-
+      [README.md](https://github.com/avare795/ApexMX/blob/8a2220b6c19d60b2ce254393c73311bef152085e/README.md)
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      There is no public build: the repository holds a script to build it yourself, and the release was uploaded by
+      hand.
+    evidence: '`lab/evidence/apexmx-0.32/history.txt`'
+  T4:
+    verdict: Not checked
+    text: >-
+      It wasn't rebuilt: it needs Microsoft's compiler on Windows, and the repository doesn't say which version made
+      the release.
+    evidence: >-
+      [build.cmd](https://github.com/avare795/ApexMX/blob/8a2220b6c19d60b2ce254393c73311bef152085e/build.cmd)
+  T5:
+    verdict: 'No'
+    mark: note
+    text: >-
+      The repository's four commits are all from 20 Dec 2026; the source of earlier versions isn't there, as its
+      README says.
+    evidence: '`lab/evidence/apexmx-0.32/history.txt`'
+  T6:
+    verdict: Partly
+    mark: note
+    text: >-
+      It uses no third-party library; the one file from MXB-UI is in the repository. The build script takes whichever
+      compiler version is installed.
+    evidence: >-
+      [build.cmd](https://github.com/avare795/ApexMX/blob/8a2220b6c19d60b2ce254393c73311bef152085e/build.cmd),
+      [mxbui_plugin_api.h](https://github.com/avare795/ApexMX/blob/8a2220b6c19d60b2ce254393c73311bef152085e/mxbui_plugin_api.h)
+  T7:
+    verdict: 'No'
+    mark: concern
+    text: No licence was found, so the source can be read but not reused.
+    evidence: '`lab/evidence/apexmx-0.32/history.txt`'
+  M1:
+    verdict: 'No'
+    mark: good
+    text: It is free.
+    evidence: >-
+      [README.md](https://github.com/avare795/ApexMX/blob/8a2220b6c19d60b2ce254393c73311bef152085e/README.md)
+  M2:
+    verdict: 'No'
+    mark: good
+    text: No shop or paid part.
+    evidence: '`lab/evidence/apexmx-0.32/urls.txt`'
+  M3:
+    verdict: 'No'
+    mark: good
+    text: No donation link was found.
+    evidence: '`lab/evidence/apexmx-0.32/urls.txt`'
+corrections: []
+history:
+  - date: 1 Jan 2027
+    change: First card, for ApexMX 0.32.

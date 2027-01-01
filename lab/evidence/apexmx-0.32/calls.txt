@@ -1,0 +1,27 @@
+$ cd $SRC && grep -nE 'fopen|CreateFile|CopyFile|DeleteFile|MoveFile|WritePrivate|GetPrivate|GetAsyncKeyState|GetForegroundWindow|XInputGetState|joyGetPosEx|LoadLibrary|MXBUI_Load|CreateProcess|ShellExecute|VirtualProtect|WriteProcessMemory|SetUnhandledExceptionFilter|AddVectored|SetWindowsHookEx|SendInput|socket|WinHttp' hud.c $(git ls-files '*.h' | grep -v mxbui_plugin_api.h) | cut -c1-200; echo '== MXB-UI header'; grep -nE 'LoadLibrary|GetModuleHandle' mxbui_plugin_api.h
+apexui.h:171: if(ap.enabled){WritePrivateProfileStringW(ap.section,L"Input",NULL,ini);ap.id=ap.key=-1;}
+apexui.h:216: bridge=MXBUI_Load();
+autolang.h:20: if(!GetPrivateProfileStringW(L"ui",L"language",L"",name,160,file))return -1;
+autolang.h:29: languageOption=ini[0]?(int)GetPrivateProfileIntW(L"HUD",L"Language",LANG_AUTO_APEX,ini):LANG_AUTO_APEX;
+autopose.h:22: if(!GetPrivateProfileStringW(L"profile",L"lastprofile",L"",name,100,path)||wcspbrk(name,L"\\/:"))return;
+autopose.h:24: ap.direct=GetPrivateProfileIntW(L"input",L"sit_direct",0,path)==1;
+autopose.h:26: FILE *file=NULL;if(_wfopen_s(&file,path,L"r"))return;
+autopose.h:38: int code=(int)GetPrivateProfileIntW(ap.section,L"Input",0,ini)-1;
+autopose.h:73: if(ini[0]&&ap.section[0])failed=!WritePrivateProfileStringW(ap.section,L"Input",val,ini);
+cursor.h:2: HWND h=GetForegroundWindow();DWORD pid=0;if(h)h=GetAncestor(h,GA_ROOT);GetWindowThreadProcessId(h,&pid);
+cursor.h:7: pointerInput(p.x*1080.f/r.bottom,p.y*1080.f/r.bottom,(GetAsyncKeyState(VK_LBUTTON)&0x8000)!=0);
+menu.h:26:     if(!CopyFileW(legacy,ini,TRUE)){
+menu.h:36: int previousHUD=ini[0]&&GetPrivateProfileIntW(L"HUD",L"Compteur",99,ini)<=1;
+menu.h:37: displayMode=ini[0]?GetPrivateProfileIntW(L"HUD",L"Mode",0,ini):0;if(displayMode<0||displayMode>2)displayMode=0;
+menu.h:42: int fallback=i==90&&ini[0]?GetPrivateProfileIntW(L"HUD",L"BandeauCarte",0,ini)==0:defaults[i];
+menu.h:43: int v=ini[0]?(int)GetPrivateProfileIntW(L"HUD",key,fallback,ini):fallback;
+menu.h:45: if(previousHUD&&GetPrivateProfileIntW(L"HUD",L"SourcePosture",99,ini)==99&&GetPrivateProfileIntW(L"HUD",L"PostureR3",99,ini)==2)cfg[83]=2;
+menu.h:51: p+=swprintf_s(buf+p,4096-p,L"Mode=%d",displayMode)+1;buf[p]=0;failed=!ini[0]||!WritePrivateProfileSectionW(L"HUD",buf,ini);
+poseinput.h:22: if(XInputGetState(id,&s)==ERROR_SUCCESS){*bits=xboxKeys(s.Gamepad);return 1;}
+poseinput.h:25: if(joyGetPosEx(id-4,&j)==JOYERR_NOERROR){*bits=joyKeys(j.dwButtons,j.dwPOV);return 1;}
+resetinput.h:43: DWORD pid=0;GetWindowThreadProcessId(GetForegroundWindow(),&pid);
+== MXB-UI header
+227:    HMODULE m = GetModuleHandleA("mxb_htmlui.dlo");
+228:    if (!m && GetFileAttributesA("plugins\\mxb_htmlui.dlo") != INVALID_FILE_ATTRIBUTES) m = LoadLibraryA("plugins\\mxb_htmlui.dlo");
+249:    if (!GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCSTR)(void*)&MXBUI_DataDir, &self)) return NULL;
+(exit 0)

@@ -160,6 +160,13 @@ page = ('<a href="https://aka.ms/vs/16/release/vc_redist.x64.exe">VC++</a> <a hr
 check('a web page keeps only its own files and file-host links', releases_fetch.page_links('https://forum.example/topic?t=1', page)
       == (['https://forum.example/files/Tool-1.2.zip'], ['https://mega.nz/file/abc#key']), releases_fetch.page_links('https://forum.example/topic?t=1', page))
 check('a page linking only to a runtime elsewhere has no release files', releases_fetch.page_links('https://forum.example/t', page.split(' <a href="/files')[0]) == ([], []))
+_gj = releases_fetch.get_json
+releases_fetch.get_json = lambda u, h=None: [
+    {'tag_name': n, 'draft': False, 'prerelease': b, 'published_at': '2026-12-01T00:00:00Z', 'html_url': 'u/' + n, 'assets': []}
+    for n, b in (('server-v2', False), ('app-v1.1-beta', True), ('app-v1.0', False))] if 'per_page' in u else None
+check('a repository that holds several programs is read by the start of the tool\'s own tags, without pre-releases',
+      releases_fetch.from_github('o/r', 'app-v')['version'] == 'app-v1.0' and releases_fetch.from_github('o/r', 'x-') is None)
+releases_fetch.get_json = _gj
 
 # The same file on GitHub and on the mods-site page is one newer release, under GitHub's version (issues #125 and #126).
 rel_file = [{'name': 'Tool-1.8.0.zip', 'size': 1, 'sha256': 'ab' * 32, 'url': 'u'}]

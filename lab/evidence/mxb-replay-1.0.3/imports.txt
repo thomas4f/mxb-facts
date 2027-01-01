@@ -1,0 +1,44 @@
+$ cd $W/p; for f in *.exe *.dll; do echo "== $f: libraries"; objdump -p $f | grep 'DLL Name'; echo '== calls that reach the network, other programs, the registry, the keyboard or windows'; iat.py $f | grep -iE 'CreateRemoteThread|ProcessMemory|OpenProcess|OpenThread|SuspendThread|VirtualProtect|VirtualAlloc|CreateProcess|ShellExec|WinHttp|Internet|ws2_32|socket|Reg(Set|Create|Delete|Open|Get|Query)|GetAsyncKeyState|GetForegroundWindow|SendInput|keybd|SetWindowsHook|FileMapping|NamedPipe|DeleteFile|CopyFile|MoveFile'; done
+== frostreplay.exe: libraries
+	DLL Name: SHELL32.dll
+	DLL Name: ADVAPI32.dll
+	DLL Name: KERNEL32.dll
+	DLL Name: MSVCP140.dll
+	DLL Name: VCRUNTIME140.dll
+	DLL Name: VCRUNTIME140_1.dll
+	DLL Name: api-ms-win-crt-string-l1-1-0.dll
+	DLL Name: api-ms-win-crt-stdio-l1-1-0.dll
+	DLL Name: api-ms-win-crt-runtime-l1-1-0.dll
+	DLL Name: api-ms-win-crt-heap-l1-1-0.dll
+	DLL Name: api-ms-win-crt-math-l1-1-0.dll
+	DLL Name: api-ms-win-crt-locale-l1-1-0.dll
+== calls that reach the network, other programs, the registry, the keyboard or windows
+0x140006000  ADVAPI32.dll!RegGetValueA
+0x140006020  KERNEL32.dll!DeleteFileA
+0x140006050  KERNEL32.dll!CreateRemoteThread
+0x140006060  KERNEL32.dll!OpenProcess
+0x140006068  KERNEL32.dll!VirtualAllocEx
+0x140006070  KERNEL32.dll!WriteProcessMemory
+0x1400060a0  KERNEL32.dll!CopyFileA
+== frostreplay.dll: libraries
+	DLL Name: GDI32.dll
+	DLL Name: USER32.dll
+	DLL Name: OPENGL32.dll
+	DLL Name: KERNEL32.dll
+	DLL Name: MSVCP140.dll
+	DLL Name: VCRUNTIME140.dll
+	DLL Name: VCRUNTIME140_1.dll
+	DLL Name: api-ms-win-crt-string-l1-1-0.dll
+	DLL Name: api-ms-win-crt-convert-l1-1-0.dll
+	DLL Name: api-ms-win-crt-stdio-l1-1-0.dll
+	DLL Name: api-ms-win-crt-math-l1-1-0.dll
+	DLL Name: api-ms-win-crt-heap-l1-1-0.dll
+	DLL Name: api-ms-win-crt-runtime-l1-1-0.dll
+== calls that reach the network, other programs, the registry, the keyboard or windows
+0x180016260  USER32.dll!GetAsyncKeyState
+0x180016060  KERNEL32.dll!VirtualAlloc
+0x180016088  KERNEL32.dll!VirtualProtect
+0x1800160b0  KERNEL32.dll!SuspendThread
+0x1800160b8  KERNEL32.dll!OpenThread
+0x180016128  KERNEL32.dll!MoveFileExA
+(exit 0)
