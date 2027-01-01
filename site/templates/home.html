@@ -33,8 +33,8 @@
 </div>
 {# How many tools the filters show, and how to read their scores, on one line above the list. #}
 <div class="cntr"><p class="count" id="count" role="status">{{ IX.tools | length }} tools</p><p class="count">A score sums up what was found and what could be checked; with closed source, the most is {{ SITE.closed_cap }}.</p></div>
-{# The list opens as one list, newest analysis first (the tools come by name, and a stable sort keeps that order for one
-   date), each card naming its category beside its game (.flat .incat); so it reads the same without the script. "All, by
+{# The list opens as one list, newest analysis first and, for one day, the card published last first (render.py,
+   ADDED; the tools come by name, and a stable sort keeps that order for cards published together), each card naming its category beside its game (.flat .incat); so it reads the same without the script. "All, by
    category" or one category puts the tools under the label the Compare picker uses: the script then moves each card under
    its label (data-cat), the category with the newest card first under "Newest analysis", the others in the category
    filter's order (data-i). #}
@@ -44,11 +44,11 @@
 {% set gid = c | lower | replace(' ', '-') | replace('\'', '') %}<p class="cat ghead" id="{{ gid }}" data-cat="{{ c }}" data-i="{{ loop.index0 }}" hidden>{{ c }}<a class="anc" href="#{{ gid }}" title="Copy a link to this section"><span class="vh">Link to {{ c }}</span></a></p>
 {% endfor %}
 <p class="cat fhead" id="found-in" hidden>Also found in what the cards say</p>
-{% for t in IX.tools | sort(attribute='latest.analysed_iso', reverse=true) %}
+{% for t in newest_first %}
 {% set r = t.latest.result %}
 {% set tg = t.latest.tags %}
 {% set shown = 3 %}
-<article class="card" data-id="{{ t.id }}" data-name="{{ t.name | lower }}" data-score="{{ r.score if r.kind == 'score' else '' }}" data-date="{{ t.latest.analysed_iso }}" data-cat="{{ t.category }}" data-game="{{ t.games | join('|') }}"
+<article class="card" data-id="{{ t.id }}" data-name="{{ t.name | lower }}" data-score="{{ r.score if r.kind == 'score' else '' }}" data-date="{{ t.latest.analysed_iso }}" data-added="{{ added[t.latest.card] }}" data-cat="{{ t.category }}" data-game="{{ t.games | join('|') }}"
   data-search="{{ ([t.name, t.author, t.summary, t.category] + t.games + tg | map(attribute='label') | list) | join(' ') | lower }}">
   <div class="lsc">{% if r.kind == 'score' %}<span class="score num">{{ r.score }}{{ of100() }}</span>{{ bar(r.score, SITE.closed_cap if tg | selectattr('question', 'equalto', 'T1') | rejectattr('kind', 'equalto', 'positive') | list else none) }}{% else %}<span class="score word">{{ mark(r.kind) }}</span>{% endif %}</div>
   <div class="lmain">

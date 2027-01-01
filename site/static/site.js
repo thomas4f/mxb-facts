@@ -140,12 +140,14 @@
       c.dataset.found = ok && hits.length ? '1' : '';
       c.hidden = !ok; if (ok) n++; if (ok && hits.length) nf++;
     });
+    // The day a tool's newest card was analysed, then, for one day, when that card was published.
+    var when = function (c) { return c.dataset.date + ' ' + c.dataset.added; };
     var num = function (c) { return c.dataset.score === '' ? -1 : +c.dataset.score; };
     var by = {
       name: function (a, b) { return a.dataset.name.localeCompare(b.dataset.name); },
       score: function (a, b) { return num(b) - num(a) || by.name(a, b); },
       'score-lo': function (a, b) { return (num(a) < 0) - (num(b) < 0) || num(a) - num(b) || by.name(a, b); },
-      date: function (a, b) { return b.dataset.date.localeCompare(a.dataset.date) || by.name(a, b); }
+      date: function (a, b) { return when(b).localeCompare(when(a)) || by.name(a, b); }
     };
     // Each category keeps its label; the sort orders the tools under it, and a label with none shown hides. The categories
     // keep the category filter's order (data-i), except under "Newest analysis", which puts the one with the newest card first.
@@ -160,7 +162,7 @@
       // name or a tag reads as it always did.
       var g = cards.filter(function (c) { return !h || c.dataset.cat === h.dataset.cat; })
         .sort(function (a, b) { return (a.dataset.found === '1') - (b.dataset.found === '1') || by[S.sort](a, b); });
-      return { h: h, g: g, newest: g.reduce(function (m, c) { return c.dataset.date > m ? c.dataset.date : m; }, '') };
+      return { h: h, g: g, newest: g.reduce(function (m, c) { return when(c) > m ? when(c) : m; }, '') };
     }).sort(function (a, b) {
       return (S.sort === 'date' ? b.newest.localeCompare(a.newest) : 0) || a.h.dataset.i - b.h.dataset.i;
     });

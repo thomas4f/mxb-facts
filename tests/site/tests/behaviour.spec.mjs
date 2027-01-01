@@ -53,7 +53,8 @@ test('the tools list opens as one list, newest analysis first, each card naming 
     const late = await page.locator('#tools-grid > .card').evaluateAll(els => {
       for (let i = 1; i < els.length; i++) {
         const a = els[i - 1].dataset, b = els[i].dataset;
-        if (a.date < b.date || a.date === b.date && a.name > b.name) return b.name;
+        const x = a.date + ' ' + a.added, y = b.date + ' ' + b.added;
+        if (x < y || x === y && a.name > b.name) return b.name;
       }
       return null;
     });
@@ -99,14 +100,15 @@ test('"All, by category" puts the category with the newest analysis first, and e
   await expect(page.locator('#cat')).toHaveValue('grouped');
   await expect(page.locator('.incat:visible')).toHaveCount(0);
   const late = await page.locator('#tools-grid > :visible').evaluateAll(els => {
-    const newest = h => els.filter(e => !e.classList.contains('ghead') && e.dataset.cat === h.dataset.cat).map(e => e.dataset.date).sort().pop();
+    const when = e => e.dataset.date + ' ' + e.dataset.added;
+    const newest = h => els.filter(e => !e.classList.contains('ghead') && e.dataset.cat === h.dataset.cat).map(when).sort().pop();
     let cat = null, prev = null, last = null;
     for (const e of els) {
       if (e.classList.contains('ghead')) {
         if (last !== null && newest(e) > last) return 'category ' + e.dataset.cat + ' after an older one';
         cat = e.dataset.cat; last = newest(e); prev = null; continue;
       }
-      if (prev && (prev.dataset.date < e.dataset.date || prev.dataset.date === e.dataset.date && prev.dataset.name > e.dataset.name)) return e.dataset.name + ' in ' + cat;
+      if (prev && (when(prev) < when(e) || when(prev) === when(e) && prev.dataset.name > e.dataset.name)) return e.dataset.name + ' in ' + cat;
       prev = e;
     }
     return null;

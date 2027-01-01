@@ -11,7 +11,7 @@ import markdown
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
 from markupsafe import Markup, escape
 from icons import LICENCE as ICON_LICENCE, mask_url
-from cards import button_links, link_state, place_state
+from cards import ADDED, button_links, link_state, place_state
 from brand import DARK, favicon, hero_html, wordmark_html
 from preview import card_image, site_image, touch_icon
 
@@ -428,7 +428,8 @@ def write_pages(SITE):
             for spelt in {v, v[1:] if v[:1] in 'vV' and v[1:2].isdigit() else v}:  # as published and without its v, as the badges
                 image(f'badge/{t["id"]}/{spelt}-card.png', card_image(newest, IX, SITEJ, pending=spelt))
 
-    page('index.html', 'home.html', 0, addresses=addr)
+    page('index.html', 'home.html', 0, addresses=addr, added=ADDED,
+         newest_first=sorted(IX['tools'], key=lambda t: (t['latest']['analysed_iso'], ADDED[t['latest']['card']]), reverse=True))
     # What the tools list's search reads inside the cards (site.js, findings): each tool's answers in plain words, its newest
     # card first, then its earlier ones, so a reader who remembers what a tool did (not which tool) finds it. Only the words the
     # cards already publish (the feed's text_plain); the script fetches it on the first search, so the list loads as before.

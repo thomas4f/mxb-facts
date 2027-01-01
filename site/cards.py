@@ -379,6 +379,16 @@ def tested_in(f):
 _ls=subprocess.run(['git','-C',ROOT,'ls-files','-z'],capture_output=True,text=True)
 TRACKED=set(_ls.stdout.split('\0'))-{''} if _ls.returncode==0 else set()
 TRACKED_DIRS={x.rsplit('/',i)[0] for x in TRACKED for i in range(1,x.count('/')+1)}
+# When each card's file came into the repository (seconds since 1970): which of the cards analysed on one day was published last. By card
+# id, from git. A file moved or renamed counts as new, and a card not committed yet as the newest of all.
+def cards_added(log,ids):
+    when={}; at=0
+    for x in log.splitlines():  # newest commit first, so the last time a card is named is its first commit
+        if x.startswith('@'): at=int(x[1:])
+        elif x.startswith('cards/') and x.endswith('.yaml'): when[x[len('cards/'):-len('.yaml')]]=at
+    return {i:when.get(i,max(when.values(),default=0)+1) for i in ids}
+_al=subprocess.run(['git','-C',ROOT,'log','--no-renames','--diff-filter=A','--format=@%ct','--name-only','--','cards/'],capture_output=True,text=True)
+ADDED=cards_added(_al.stdout if _al.returncode==0 else '',[x[:-len('.yaml')] for x in os.listdir(ROOT+'cards') if x.endswith('.yaml')])
 def lablinks(f,t):
     # Evidence from the test host is named by its path in this repository; the build checks it exists and links it at
     # the commit the site is built from, so the link keeps showing that file as it was.
