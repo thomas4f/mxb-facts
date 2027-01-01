@@ -1,0 +1,27 @@
+$ grep -n '' lc_output.c | sed -n '/static void off/,/^[0-9]*:}$/p'
+36:static void off(void){ tcCut=0; if(sh){ sh->armed=0; sh->cut=0; sh->stopped=0; } }
+37:EXPORT void RunDeinit(){ off(); menu=0; }
+38:EXPORT void RunStop(){ tcCut=0; if(sh) sh->cut=0; }
+39:EXPORT void RunTelemetry(void *data,int size,float t,float pos){
+40:  if(!sh||size<(int)sizeof(Data)) return;
+41:  Data *d=(Data*)data; float cut=0;
+42:  sh->stopped=d->speed<2; sh->rpm=d->rpm;
+43:  if(d->gear>=offGear||d->crashed) sh->armed=0;       /* gear is also the backup */
+44:  if(!sh->armed) pulled=0;
+45:  else if(byClutch){                                   /* d->clutch: 0 = engaged, 1 = pulled in */
+46:    if(d->clutch>0.7f) pulled=1; else if(pulled&&d->clutch<0.3f){ sh->armed=0; pulled=0; }
+47:  }
+48:  if(sh->armed){ cut=(d->rpm-(rpmLim-600))/600.0f; if(cut<0) cut=0; if(cut>1) cut=1; }
+49:  float target=0; int l=sh->tc;                        /* traction control */
+50:  if((l==1||l==2)&&d->gear>0&&!d->crashed&&d->material[1]){
+51:    float ground=d->material[0]?d->wheel[0]:d->speed;
+52:    float slip=(d->wheel[1]-ground)/(ground>4?ground:4);
+53:    float lim=l==1?0.25f:0.12f, gain=l==1?0.48f:1.43f, most=l==1?0.18f:0.47f;
+54:    if(slip>lim) target=(slip-lim)*gain;
+55:    if(target>most) target=most;
+56:  }
+57:  tcCut+=(target-tcCut)*(target>tcCut?0.4f:0.1f);
+58:  float want=cut>tcCut?cut:tcCut;
+59:  sh->cut=want; sh->stamp=GetTickCount();
+60:}
+(exit 0)

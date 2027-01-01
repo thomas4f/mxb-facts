@@ -1,0 +1,23 @@
+$ grep -n '' lc_output.c | sed -n '/static void load/,/static void put/p'; grep -nE 'put\(|savedSoft|savedTc' lc_output.c
+10:static void load(void){
+11:  HMODULE m; GetModuleHandleExA(6,(LPCSTR)load,&m); GetModuleFileNameA(m,ini,MAX_PATH);
+12:  char *s=strrchr(ini,'\\'); if(s) strcpy(s+1,"mxb_launch.ini");
+13:  rpmLim=GetPrivateProfileIntA("Launch","RPM",8000,ini);
+14:  offGear=GetPrivateProfileIntA("Launch","OffGear",3,ini);
+15:  byClutch=GetPrivateProfileIntA("Launch","ClutchRelease",1,ini);
+16:  savedSoft=GetPrivateProfileIntA("Launch","Mild",0,ini)!=0; if(sh) sh->soft=savedSoft;
+17:  savedTc=GetPrivateProfileIntA("Launch","TC",0,ini)%3; if(sh) sh->tc=savedTc;
+18:  hud=GetPrivateProfileIntA("Launch","HUD",1,ini);
+19:}
+20:static void put(const char *k,int v){ char b[16]; wsprintfA(b,"%d",v); WritePrivateProfileStringA("Launch",k,b,ini); }
+8:static char ini[MAX_PATH]; static int rpmLim=8000, offGear=3, hud=1, menu, row, byClutch=1, pulled, savedSoft, savedTc; static float tcCut;
+16:  savedSoft=GetPrivateProfileIntA("Launch","Mild",0,ini)!=0; if(sh) sh->soft=savedSoft;
+17:  savedTc=GetPrivateProfileIntA("Launch","TC",0,ini)%3; if(sh) sh->tc=savedTc;
+20:static void put(const char *k,int v){ char b[16]; wsprintfA(b,"%d",v); WritePrivateProfileStringA("Launch",k,b,ini); }
+79:  if(sh->soft!=savedSoft){ savedSoft=sh->soft; put("Mild",savedSoft); }
+80:  if(sh->tc!=savedTc){ savedTc=sh->tc; put("TC",savedTc); }
+99:      if(row==0){ rpmLim+=step*250; if(rpmLim<3000) rpmLim=3000; if(rpmLim>14000) rpmLim=14000; put("RPM",rpmLim); }
+100:      if(row==1){ byClutch=!byClutch; put("ClutchRelease",byClutch); }
+101:      if(row==2){ offGear+=step; if(offGear<2) offGear=2; if(offGear>5) offGear=5; put("OffGear",offGear); }
+102:      if(row==3){ hud=!hud; put("HUD",hud); }
+(exit 0)

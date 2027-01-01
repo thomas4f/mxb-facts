@@ -1,0 +1,13 @@
+$ grep -n '' lc_input.c | sed -n '/static void logit/,/^[0-9]*:}$/p'; grep -n 'logit(' lc_input.c
+10:static void logit(const char *msg,int v){
+11:  static int n; if(n>=60) return; n++;
+12:  char f[MAX_PATH]; HMODULE m; GetModuleHandleExA(6,(LPCSTR)logit,&m); GetModuleFileNameA(m,f,MAX_PATH);
+13:  char *s=strrchr(f,'\\'); if(s) strcpy(s+1,"mxb_launch_log.txt");
+14:  FILE *o=fopen(f,"a"); if(o){ fprintf(o,"%s %d\n",msg,v); fclose(o); }
+15:}
+10:static void logit(const char *msg,int v){
+18:EXPORT int Startup(){ shOpen(); logit("Startup, shared ok:",sh!=0); return sh?0:-1; }
+22:EXPORT int GetNumControllers(){ XINPUT_STATE s; int n=pad(&s); static int last=-1; if(n!=last){ last=n; logit("GetNumControllers:",n); } return n; }
+24:  logit("GetControllerInfo index:",idx);
+34:  XINPUT_STATE s; static int seen; if(!seen){ seen=1; logit("GetControllerData id:",id); }
+(exit 0)

@@ -1,0 +1,473 @@
+tool: MXB Launch Control
+version: v9
+asked: v12
+summary: >-
+  An MX Bikes plugin pair that adds launch control, traction control and a softer throttle curve for Xbox-type controllers.
+  It gives the game a controller of its own, Launch Pad, and lowers the throttle on it when the revs or the rear wheel's spin
+  pass a limit. All three are off until you switch them on; once on, they work the same on a server as offline, and traction
+  control stays on for later sessions. Its source is in the zip and rebuilds the release; it makes no internet connection.
+header:
+  What it is: >-
+    Two plugins for MX Bikes: `mxb_launch.dli`, a controller plugin that offers the game a controller named Launch Pad with
+    your Xbox-type controller's sticks, triggers and buttons, and `mxb_launch.dlo`, which reads your bike's data, works out
+    how much throttle to take away and draws a handlebar switch and an F7 menu. You bind the throttle to Launch Pad in the game's
+    settings (holding F8). They come with a settings file, 23 pictures and their two C source files.
+  In one line: Plugin that adds launch control and traction control by lowering your throttle
+  Category: Bike and riding
+  Author: Gavin_918 (the name on its mxb-mods.com page)
+  Game: MX Bikes
+  mxb-mods.com: >-
+    [Launch Control + Traction Control](https://mxb-mods.com/launch-control-traction-control-26-kx450/), published 29 Dec 2026
+  Homepage: None found
+  GitHub: None found
+  Version analysed: >-
+    v9: `1798516539-mxb-launch-v9.zip`, the file its mxb-mods.com page offers, downloaded on 29 Dec 2026. The number is only
+    in the file's name; the README calls it a "test build".
+  Source commit: None. The source is in the zip; there is no public repository.
+  Analysed on: 29 Dec 2026
+  Tested in: MX Bikes beta21g (demo), installer SHA-256 `757d0c5ebfcbfe0d1a82784df93d93760d86a7f5ab6181662e698a81b20c4972`
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-6`, medium effort, from the published prompt (prompts/analyse-tool.md),
+    in a Claude Code cloud session rather than the "Analyse a tool" workflow. No licence was found (none in the zip or on its
+    page), so nothing forbids the analysis. The source in the zip was read in full (about 200 lines) and rebuilt (T4). Every
+    command is in `lab/evidence/mxb-launch-control-v9/run.sh`. Under Wine 11.23 in a bubblewrap sandbox with no network (`lab/sandbox.sh`),
+    with Mesa's software OpenGL, not Windows on a real GPU: the bare MX Bikes demo (beta21g) as baseline, a 40 s ride with the
+    release's files as they come, pressing F7, Down, Right, F7 and F8, and a 40 s ride with `TC=2` in its settings file and
+    a small plugin of ours beside it that writes down the cut it works out (`probe.c`); and, as there was no controller, the
+    release's own two plugins run outside the game with a pretend controller and pretend bike data (`rig.c`). VirusTotal: not
+    looked up (P1).
+files:
+- name: 1798516539-mxb-launch-v9.zip
+  sha256: 798746d292dadcc01802befde6c448545cc1b080a20127b8c7f9b6a4d36f709f
+  note: The release download, the file its mxb-mods.com page offers, holding the folder `MXB_Launch`.
+- name: MXB_Launch/mxb_launch.dlo
+  inside: 1798516539-mxb-launch-v9.zip
+  sha256: 44626949b23b45a9a44e2c947e7a39e950ffa13b1f0d8e9ad1e2a90938cc8b39
+  note: 'The game plugin: bike data in, the throttle cut out, the switch and the menu (64-bit DLL, not code-signed).'
+- name: MXB_Launch/mxb_launch.dli
+  inside: 1798516539-mxb-launch-v9.zip
+  sha256: ec64113a1c8ba3f2f07bb4a945f2b96ce006ef4b641e705c83e6ad0f6a16877c
+  note: The controller plugin, Launch Pad (64-bit DLL, not code-signed).
+files_note: >-
+  The zip also holds the source (`lc_input.c`, `lc_output.c`, `lc_common.h`), `README.txt`, `mxb_launch.ini` and 23 pictures;
+  every file and its SHA-256 is in `lab/evidence/mxb-launch-control-v9/files.txt`.
+key:
+  K1: >-
+    No malware found; its source was read in full and rebuilds the release. Its files haven't been looked up on VirusTotal yet.
+  K2: No. It has no updater and makes no internet connection.
+  K3: No. It writes only its own settings and log.
+  K4: No. It sends nothing.
+  K5: >-
+    Yes, not by default. Switched on, its traction control, launch control and Mild curve change the throttle the game gets,
+    also on a server; it works through the game's plugin interfaces only.
+  K6: No. It opens no one else's content.
+  K7: Yes. The full source is in the zip, without a licence.
+  K8: Yes, as far as checked.
+  K9: Yes. It isn't code-signed, but the source in the zip rebuilds both plugins.
+  K10: No. It makes no internet connection.
+areas:
+  Your PC and files: >-
+    Files copied into `plugins` by hand; it writes only its settings and a short log there; not code-signed, but the source
+    rebuilds it.
+  Your data: >-
+    Makes no connection and sends nothing; its two halves share your bike's revs and the throttle cut in shared memory on your
+    PC.
+  Your game: >-
+    Through the game's plugin interfaces only; once you switch them on, traction control, launch control and a softer curve
+    lower your throttle, on servers too.
+  Creators' content: Opens no one else's content; doesn't name the runtime code built into it.
+  Transparency: The full source is in the zip and rebuilds both plugins; no licence, no public history.
+  Money: Free; no shop or donation link.
+sections:
+- title: Your PC and files
+  blocks: []
+- title: Your data
+  blocks: []
+- title: Your game
+  blocks: []
+- title: Creators' content
+  blocks: []
+- title: Transparency
+  blocks: []
+- title: Money
+  blocks: []
+- title: What it says vs what it does
+  blocks:
+  - table:
+    - Claim
+    - Verdict
+    - Evidence
+    rows:
+    - Claim: '"Launch control with adjustable RPM limit, releases when you let the clutch out" (its mxb-mods.com page)'
+      Verdict: Matches
+      answers:
+      - G3
+      - G5
+      Evidence: >-
+        Armed with the clutch in, the throttle the game gets falls from full at 600 rpm under the limit to none at it, and comes
+        back in full once the clutch is let out (`lab/evidence/mxb-launch-control-v9/rig.txt`, `lab/evidence/mxb-launch-control-v9/source-telemetry.txt`).
+    - Claim: '"Traction control: Off, TC1 (light), TC2 (stronger)" (its mxb-mods.com page)'
+      Verdict: Matches
+      answers:
+      - G3
+      - G5
+      Evidence: >-
+        With the rear wheel turning twice as fast as the front, TC1 leaves 209 of 255 of a full trigger and TC2 135; off, all
+        of it (`lab/evidence/mxb-launch-control-v9/rig.txt`).
+    - Claim: '"Standard and Mild throttle response" (its mxb-mods.com page)'
+      Verdict: Matches
+      answers:
+      - G3
+      - G5
+      Evidence: >-
+        Mild gives the game less of a half-pressed trigger (85 instead of 128) and the same at full (`lab/evidence/mxb-launch-control-v9/rig.txt`).
+    - Claim: >-
+        "This is a riding aid, so check a server's rules before using it online." (its mxb-mods.com page; the README says the
+        same)
+      Verdict: Matches
+      answers:
+      - G3
+      Evidence: >-
+        Nothing in it tells offline from online, so it works the same on a server (`lab/evidence/mxb-launch-control-v9/online.txt`).
+- title: Limits of this analysis
+  blocks:
+  - limits:
+    - text: >-
+        The lab has no controller. In the real game the plugin's own throttle cut was measured while the bike was ridden from
+        the keyboard, and what reaches the game through Launch Pad was measured outside the game, with a pretend controller;
+        the two were never seen together. The demo has no online play either, so what it does on a server comes from its source.
+      questions:
+      - G3
+      - G5
+    - text: 'Its files haven''t been looked up on VirusTotal: the lookup service didn''t answer on 29 Dec 2026.'
+      questions:
+      - P1
+    - text: It ran under Wine 11.23 with software OpenGL (Mesa llvmpipe), offline, not Windows on a real GPU.
+      questions: []
+answers:
+  P1:
+    verdict: Not checked
+    text: The hash lookups on 29 Dec 2026 got no answer from VirusTotal; nothing was uploaded.
+    evidence: >-
+      [1798516539-mxb-launch-v9.zip](https://www.virustotal.com/gui/file/798746d292dadcc01802befde6c448545cc1b080a20127b8c7f9b6a4d36f709f),
+      [mxb_launch.dlo](https://www.virustotal.com/gui/file/44626949b23b45a9a44e2c947e7a39e950ffa13b1f0d8e9ad1e2a90938cc8b39),
+      [mxb_launch.dli](https://www.virustotal.com/gui/file/ec64113a1c8ba3f2f07bb4a945f2b96ce006ef4b641e705c83e6ad0f6a16877c)
+  P2:
+    verdict: 'No'
+    mark: good
+    text: It has no updater and makes no internet connection.
+    evidence: >-
+      `lab/evidence/mxb-launch-control-v9/imports-absent.txt`, `lab/evidence/mxb-launch-control-v9/source-absent.txt`.
+  P3:
+    verdict: Doesn't apply
+    text: There is no updater (P2).
+    evidence: >-
+      `lab/evidence/mxb-launch-control-v9/imports-absent.txt`, `lab/evidence/mxb-launch-control-v9/source-absent.txt`.
+  P4:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It writes two files, both its own: `mxb_launch.ini` (its settings) and `mxb_launch_log.txt`. There is no installer.
+    evidence: >-
+      `lab/evidence/mxb-launch-control-v9/source-settings.txt`, `lab/evidence/mxb-launch-control-v9/source-log.txt`, `lab/evidence/mxb-launch-control-v9/source-absent.txt`.
+  P5:
+    verdict: 'No'
+    mark: note
+    text: Neither plugin is code-signed; the source in the zip rebuilds both (T4).
+    evidence: >-
+      Empty Security Directory on each (`lab/evidence/mxb-launch-control-v9/signature.txt`); `lab/evidence/mxb-launch-control-v9/rebuild.txt`.
+  P6:
+    verdict: 'No'
+    mark: good
+    text: Nothing in it writes the registry or Windows settings.
+    evidence: >-
+      `lab/evidence/mxb-launch-control-v9/imports-absent.txt`, `lab/evidence/mxb-launch-control-v9/source-absent.txt`.
+  P7:
+    verdict: 'No'
+    mark: good
+    text: It writes only its own settings and log, in `plugins` beside its own files; the ride added no other file.
+    evidence: >-
+      `lab/evidence/mxb-launch-control-v9/source-settings.txt`, `lab/evidence/mxb-launch-control-v9/source-log.txt`, `lab/evidence/mxb-launch-control-v9/runs.txt`.
+  P8:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      There is no uninstaller: you delete its files from `plugins`, its log included. The throttle you bound to Launch Pad stays
+      bound to it in the game's settings, so it has to be bound to your own controller again.
+    evidence: >-
+      `lab/evidence/mxb-launch-control-v9/docs.txt`, `lab/evidence/mxb-launch-control-v9/mxb-mods.txt`, `lab/evidence/mxb-launch-control-v9/source-log.txt`.
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. Its source, read in full, does what its page describes: read the controller and the bike's data, lower
+      the throttle, draw a switch and a menu, keep its settings and a short log. The release is built from that source (T4).
+    evidence: >-
+      `lab/evidence/mxb-launch-control-v9/source-controller.txt`, `lab/evidence/mxb-launch-control-v9/source-telemetry.txt`,
+      `lab/evidence/mxb-launch-control-v9/imports-absent.txt`, `lab/evidence/mxb-launch-control-v9/rebuild.txt`.
+  P10:
+    verdict: 'No'
+    mark: good
+    text: Nothing in it asks for administrator rights, and it installs no service or driver.
+    evidence: '`lab/evidence/mxb-launch-control-v9/privileges.txt`, `lab/evidence/mxb-launch-control-v9/imports-absent.txt`.'
+  P11:
+    verdict: Doesn't apply
+    text: It downloads nothing.
+    evidence: >-
+      `lab/evidence/mxb-launch-control-v9/imports-absent.txt`, `lab/evidence/mxb-launch-control-v9/source-absent.txt`.
+  D1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It makes no internet connection: neither plugin has network code. In the rides, the only connection attempts were the
+      demo's own, the same as in the bare demo.
+    evidence: >-
+      `lab/evidence/mxb-launch-control-v9/imports-absent.txt`, `lab/evidence/mxb-launch-control-v9/source-absent.txt`, `lab/evidence/mxb-launch-control-v9/runs.txt`.
+  D2:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sent.
+    evidence: >-
+      `lab/evidence/mxb-launch-control-v9/imports-absent.txt`, `lab/evidence/mxb-launch-control-v9/source-absent.txt`.
+  D3:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sent.
+    evidence: >-
+      `lab/evidence/mxb-launch-control-v9/imports-absent.txt`, `lab/evidence/mxb-launch-control-v9/source-absent.txt`.
+  D4:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sent; it reads only your own bike's data.
+    evidence: >-
+      `lab/evidence/mxb-launch-control-v9/imports-absent.txt`, `lab/evidence/mxb-launch-control-v9/source-absent.txt`.
+  D5:
+    verdict: 'No'
+    mark: good
+    text: It opens no port.
+    evidence: >-
+      `lab/evidence/mxb-launch-control-v9/imports-absent.txt`, `lab/evidence/mxb-launch-control-v9/source-absent.txt`.
+  D6:
+    verdict: 'No'
+    mark: good
+    text: It opens no other program's files.
+    evidence: >-
+      `lab/evidence/mxb-launch-control-v9/source-absent.txt`, `lab/evidence/mxb-launch-control-v9/source-settings.txt`.
+  D7:
+    verdict: 'No'
+    mark: good
+    text: It publishes nothing.
+    evidence: >-
+      `lab/evidence/mxb-launch-control-v9/imports-absent.txt`, `lab/evidence/mxb-launch-control-v9/source-absent.txt`.
+  D8:
+    verdict: 'Yes'
+    mark: good
+    text: It makes no connection, so there is nothing to switch off.
+    evidence: >-
+      `lab/evidence/mxb-launch-control-v9/imports-absent.txt`, `lab/evidence/mxb-launch-control-v9/source-absent.txt`.
+  D9:
+    verdict: 'No'
+    mark: good
+    text: No account.
+    evidence: >-
+      `lab/evidence/mxb-launch-control-v9/imports-absent.txt`, `lab/evidence/mxb-launch-control-v9/source-absent.txt`.
+  D10:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      Its two plugins share a named memory block, `Local\MXB_LAUNCH`, which other programs in your Windows session can open
+      and change. It holds your revs, trigger, whether you're nearly standing still, the throttle cut and its settings: no identifier
+      and no other rider's data.
+    evidence: >-
+      `lab/evidence/mxb-launch-control-v9/source-shared.txt`, `lab/evidence/mxb-launch-control-v9/source-controller.txt`.
+  D11:
+    verdict: 'No'
+    mark: good
+    text: It shows no web page at all.
+    evidence: >-
+      `lab/evidence/mxb-launch-control-v9/imports-absent.txt`, `lab/evidence/mxb-launch-control-v9/source-absent.txt`.
+  G1:
+    verdict: 'No'
+    mark: good
+    text: It doesn't open or write into the game's process from outside; the game loads it.
+    evidence: >-
+      `lab/evidence/mxb-launch-control-v9/imports-absent.txt`, `lab/evidence/mxb-launch-control-v9/source-absent.txt`.
+  G2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It doesn't touch the game's code or memory: one half is a game plugin, the other a controller plugin of the game's own
+      kind.
+    evidence: >-
+      `lab/evidence/mxb-launch-control-v9/mxb_launch.dlo.objdump-p.txt`, `lab/evidence/mxb-launch-control-v9/mxb_launch.dli.objdump-p.txt`,
+      `lab/evidence/mxb-launch-control-v9/source-absent.txt`.
+  G3:
+    verdict: Yes, not by default
+    mark: concern
+    text: >-
+      Nothing in it tells offline from online, so all three aids work on a server as they do offline: it has none of the functions
+      through which the game tells a plugin about the event or server. Traction control (TC1 or TC2: the View button held 0.6
+      s, or the F7 menu) takes away throttle while the rear wheel spins faster than the front, up to 18% on TC1 and 47% on TC2,
+      and stays on in later sessions until you switch it off. Launch control (left stick click below 7 km/h) cuts the throttle
+      around an RPM limit until you let the clutch out or reach third gear, and is armed again for each start. Mild softens
+      the first part of the trigger. In the demo, with TC2 on, it asked for up to 47% less throttle in the first second of wheel
+      spin.
+    evidence: >-
+      `lab/evidence/mxb-launch-control-v9/online.txt`, `lab/evidence/mxb-launch-control-v9/source-telemetry.txt`, `lab/evidence/mxb-launch-control-v9/source-controller.txt`,
+      `lab/evidence/mxb-launch-control-v9/source-settings.txt`, `lab/evidence/mxb-launch-control-v9/rig.txt`, `lab/results/mxb-launch-control-v9/tc2-probe/probe.log`.
+  G4:
+    verdict: 'No'
+    mark: good
+    text: It reads the game only through the plugin interface (your bike's data) and gets the controller from Windows.
+    evidence: >-
+      `lab/evidence/mxb-launch-control-v9/imports-absent.txt`, `lab/evidence/mxb-launch-control-v9/source-telemetry.txt`, `lab/evidence/mxb-launch-control-v9/source-controller.txt`.
+  G5:
+    verdict: Yes, not by default
+    mark: concern
+    text: >-
+      Its Launch Pad controller passes your sticks, triggers and buttons on unchanged until an aid is on (G3); then the throttle
+      the game gets is lower than the one you press. It never adds throttle, except while you hold F8, when Launch Pad reports
+      full throttle so that you can bind it. It sends no keys to Windows, and the F7 menu's keys also reach the game.
+    evidence: >-
+      `lab/evidence/mxb-launch-control-v9/source-controller.txt`, `lab/evidence/mxb-launch-control-v9/rig.txt`, `lab/evidence/mxb-launch-control-v9/source-keys.txt`.
+  G6:
+    verdict: 'No'
+    mark: good
+    text: It changes no other plugin or tool; the game's own controller plugin stays in place beside it.
+    evidence: '`lab/evidence/mxb-launch-control-v9/source-absent.txt`, `lab/results/mxb-launch-control-v9/ride/loaded.txt`.'
+  G7:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It reads F8 through Windows whichever window is in front: held, it makes Launch Pad report full throttle. F7 and the arrow
+      keys act only while the game's window is in front.
+    evidence: >-
+      `lab/evidence/mxb-launch-control-v9/source-keys.txt`, `lab/evidence/mxb-launch-control-v9/source-settings.txt`.
+  G8:
+    verdict: 'No'
+    mark: good
+    text: It sets no crash handler.
+    evidence: '`lab/evidence/mxb-launch-control-v9/imports-absent.txt`.'
+  G9:
+    verdict: 'No'
+    mark: good
+    text: Nothing is added to Windows start-up.
+    evidence: >-
+      `lab/evidence/mxb-launch-control-v9/imports-absent.txt`, `lab/evidence/mxb-launch-control-v9/source-absent.txt`.
+  G10:
+    verdict: 'No'
+    mark: good
+    text: Nothing runs beside the game.
+    evidence: '`lab/evidence/mxb-launch-control-v9/file.txt`, `lab/evidence/mxb-launch-control-v9/imports-absent.txt`.'
+  G11:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It runs inside the game as a plugin (`mxb_launch.dlo`) and a controller plugin (`mxb_launch.dli`); in the ride, the game
+      loaded both, and the switch and the F7 menu were drawn.
+    evidence: >-
+      `lab/results/mxb-launch-control-v9/ride/loaded.txt`, `lab/results/mxb-launch-control-v9/ride/shot_key-Right.png`.
+  G12:
+    verdict: 'No'
+    mark: good
+    text: No integrity, version, licence or anti-cheat check of the game is got around.
+    evidence: >-
+      `lab/evidence/mxb-launch-control-v9/imports-absent.txt`, `lab/evidence/mxb-launch-control-v9/source-absent.txt`.
+  C1:
+    verdict: 'No'
+    mark: good
+    text: It decrypts nothing; it never opens mod files.
+    evidence: >-
+      `lab/evidence/mxb-launch-control-v9/source-absent.txt`, `lab/evidence/mxb-launch-control-v9/source-settings.txt`.
+  C2:
+    verdict: 'No'
+    mark: good
+    text: It saves no model or texture.
+    evidence: '`lab/evidence/mxb-launch-control-v9/source-absent.txt`.'
+  C3:
+    verdict: 'No'
+    mark: good
+    text: It shares nothing.
+    evidence: >-
+      `lab/evidence/mxb-launch-control-v9/imports-absent.txt`, `lab/evidence/mxb-launch-control-v9/source-absent.txt`.
+  C4:
+    verdict: 'No'
+    mark: note
+    text: >-
+      Nothing in the zip credits third-party code. Its source has none, but both plugins carry Zig's MinGW-w64 C runtime, built
+      in, which isn't named. Its 23 pictures name no maker.
+    evidence: >-
+      `lab/evidence/mxb-launch-control-v9/docs.txt`, `lab/evidence/mxb-launch-control-v9/rebuild.txt`, `lab/evidence/mxb-launch-control-v9/assets.txt`.
+  C5:
+    verdict: 'No'
+    mark: good
+    text: It opens no mod, paint, track or model.
+    evidence: >-
+      `lab/evidence/mxb-launch-control-v9/source-absent.txt`, `lab/evidence/mxb-launch-control-v9/source-settings.txt`.
+  C6:
+    verdict: 'No'
+    mark: good
+    text: It uploads nothing.
+    evidence: >-
+      `lab/evidence/mxb-launch-control-v9/imports-absent.txt`, `lab/evidence/mxb-launch-control-v9/source-absent.txt`.
+  T1:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      The whole C source of both plugins is in the zip; the prebuilt program files, `mxb_launch.dlo` and `mxb_launch.dli`, are
+      what it rebuilds (T4).
+    evidence: '`lab/evidence/mxb-launch-control-v9/file.txt`, `lab/evidence/mxb-launch-control-v9/rebuild.txt`.'
+  T2:
+    verdict: 'No'
+    mark: good
+    text: No claim on a point these questions ask about reads "Doesn't match" ("What it says vs what it does").
+    evidence: >-
+      `lab/evidence/mxb-launch-control-v9/docs.txt`, `lab/evidence/mxb-launch-control-v9/mxb-mods.txt`, `lab/evidence/mxb-launch-control-v9/rig.txt`.
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: The release is a zip on its mxb-mods.com page; nothing shows how or where it was built.
+    evidence: '`lab/evidence/mxb-launch-control-v9/mxb-mods.txt`.'
+  T4:
+    verdict: 'Yes'
+    mark: good
+    text: >-
+      Rebuilt from the zip's source with Zig 0.17.1 at `-O2`: both plugins are the same as the release's, byte for byte, but
+      for the build ID and the build stamp taken from it, which change with the build folder. The zip doesn't say how it was
+      built; the compiler and its settings were found by trying.
+    evidence: '`lab/evidence/mxb-launch-control-v9/rebuild.txt`.'
+  T5:
+    verdict: 'No'
+    mark: note
+    text: No development history is public; its page offers only this zip.
+    evidence: '`lab/evidence/mxb-launch-control-v9/mxb-mods.txt`.'
+  T6:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      It uses no library but Windows' own, but the compiler whose runtime is built into both plugins isn't named, nor its version;
+      the release matches Zig 0.17.1 (T4).
+    evidence: '`lab/evidence/mxb-launch-control-v9/docs.txt`, `lab/evidence/mxb-launch-control-v9/rebuild.txt`.'
+  T7:
+    verdict: 'No'
+    mark: concern
+    text: Neither the zip nor its page has a licence.
+    evidence: '`lab/evidence/mxb-launch-control-v9/files.txt`, `lab/evidence/mxb-launch-control-v9/mxb-mods.txt`.'
+  M1:
+    verdict: 'No'
+    mark: good
+    text: Free to download and use; no payment or key is asked for.
+    evidence: '`lab/evidence/mxb-launch-control-v9/mxb-mods.txt`, `lab/evidence/mxb-launch-control-v9/strings-money.txt`.'
+  M2:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sold or unlocked.
+    evidence: '`lab/evidence/mxb-launch-control-v9/strings-money.txt`, `lab/evidence/mxb-launch-control-v9/mxb-mods.txt`.'
+  M3:
+    verdict: 'No'
+    mark: good
+    text: It asks for no donations.
+    evidence: '`lab/evidence/mxb-launch-control-v9/strings-money.txt`, `lab/evidence/mxb-launch-control-v9/mxb-mods.txt`.'
+history:
+- date: 29 Dec 2026
+  change: First card, for v9.

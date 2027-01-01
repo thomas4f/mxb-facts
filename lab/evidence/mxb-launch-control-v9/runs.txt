@@ -1,0 +1,37 @@
+$ cd "$RES" && for r in baseline ride tc2-probe; do echo "== $r: steps"; grep -E 'to-track|key-|ride' "$r/host.log"; done; for r in ride tc2-probe; do echo "== files $r added, against the baseline"; diff <(sed -E 's/textures\/[0-9a-z]{8}$/textures\/<id>/' baseline/files.diff | sort -u) <(sed -E 's/textures\/[0-9a-z]{8}$/textures\/<id>/' $r/files.diff | sort -u) | grep '^[<>]'; done; echo '== network: remote addresses'; for r in baseline ride tc2-probe; do echo "-- $r"; grep -oE 'inet_addr\("[0-9.]+"\)|inet_pton\([^)]*\)|No internet.*' $r/network.txt | sort | uniq -c; done; echo '== loaded'; grep -iE 'mxb_launch|xinput' ride/loaded.txt
+== baseline: steps
+1798537499 to-track
+1798537540 ride
+== ride: steps
+1798537851 to-track
+1798537862 key-F7
+1798537867 key-Down
+1798537872 key-Right
+1798537877 key-F7
+1798537882 key-F8
+1798537897 ride
+== tc2-probe: steps
+1798538110 to-track
+1798538151 ride
+== files ride added, against the baseline
+> > ./plugins/mxb_launch_log.txt
+== files tc2-probe added, against the baseline
+> > ./plugins/mxb_launch_log.txt
+> > ./plugins/probe.log
+== network: remote addresses
+-- baseline
+      3 inet_addr("10.255.255.53")
+      3 inet_addr("203.0.113.53")
+-- ride
+      3 inet_addr("10.255.255.53")
+      3 inet_addr("203.0.113.53")
+-- tc2-probe
+      3 inet_addr("10.255.255.53")
+      3 inet_addr("203.0.113.53")
+== loaded
+Loaded L"C:\windows\system32\XINPUT1_4.dll"
+Loaded L"C:\windows\system32\XINPUT9_1_0.dll"
+Loaded L"Z:\home\user\mxb-facts\lab\real-game\build\ride\game\plugins\mxb_launch.dli"
+Loaded L"Z:\home\user\mxb-facts\lab\real-game\build\ride\game\plugins\mxb_launch.dlo"
+Loaded L"Z:\home\user\mxb-facts\lab\real-game\build\ride\game\plugins\xinput64.dli"
+(exit 0)
