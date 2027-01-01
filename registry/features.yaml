@@ -8,7 +8,8 @@
 # show, in our words, whether it is on by default or not; one its card shows it doesn't have, or that is only in its repository and
 # not in the release, is left out. Not listed means we didn't find it, not that the tool can't do it. None of it is a finding: nothing here sets a mark, a
 # tag or a score, and the page says so. The same rules hold for every tool; tools show in name order, so no order here favours
-# one. A feature only one tool offers is listed when it is that tool's main job, never as one tool's extra.
+# one. A feature only one tool offers is listed when it is that tool's main job, never as one tool's extra. An extra is listed
+# once two tools offer it for the same job.
 #
 # groups: the categories of the tools list (rules/card.schema.json), by the same names and in the same order, so the two pages
 #   match; a tool's own category is always one it has a feature in, and it is listed in every other that fits. Each has a name and
@@ -52,6 +53,15 @@ groups:
       - name: HUD on a stream
         what: A web page with the HUD for OBS and similar
         tools: [holeshot, mxbmrp3]
+      - name: Fuel left
+        what: Fuel in the tank, or how many laps it lasts
+        tools: [holeshot, maxhud, motodash, mxbmrp3, mxpulse]
+      - name: Flags and warnings
+        what: Blue and yellow flags, or a rider down ahead
+        tools: [holeshot, motodash, mxbmrp3]
+      - name: Music in the game
+        what: Shows the song that plays, or plays your music
+        tools: [gamefx-plus, graphics-overhaul, mxb-ui, mxbmrp3, rider-pov-plus, spectra]
   - name: Setup and coaching
     features:
       - name: Telemetry graphs
@@ -66,6 +76,9 @@ groups:
       - name: Copy or share setups
         what: Moves a saved setup to other tracks or other riders
         tools: [pitbox, setup-duper]
+      - name: Your riding stats
+        what: Your laps, crashes and race results, added up over time
+        tools: [holeshot, mxbmrp3]
   - name: Bike and riding
     features:
       - name: Bike damage and wear
@@ -95,6 +108,9 @@ groups:
       - name: Wheelie help
         what: Lifts, holds and balances a wheelie for you
         tools: [autowheeliemod]
+      - name: Wheelie, trick scores
+        what: Points and records for wheelies or tricks
+        tools: [autowheeliemod, mxbmrp3]
   - name: Visuals
     features:
       - name: Lighting and shaders
@@ -171,6 +187,12 @@ groups:
       - name: Session presets
         what: Saves a bike, track and rider to start with
         tools: [gpb-content-manager, knee-down, mxb-app, pitbox]
+      - name: See mods in 3D
+        what: Turn a bike, gear or paint around before you ride with it
+        tools: [coremx, dirt-gear, ezm-racing, frosts-studio, knee-down, mxb-app]
+      - name: Game settings
+        what: Changes the game's graphics or other settings from outside it
+        tools: [coremx, gpb-content-manager, mxb-app, pitbox]
   - name: Servers
     features:
       - name: Browse and join servers
@@ -179,9 +201,15 @@ groups:
       - name: Hide fake servers
         what: Takes ad and spam servers off the list
         tools: [game-integration, mxb-app, mxb-ui]
+      - name: Get a server's track
+        what: Finds and installs the track you need to join
+        tools: [coremx, mxb-app, pitbox]
       - name: Run a server
         what: Sets up or starts your own server
         tools: [coremx, dazteamracing-server-manager, gpb-content-manager, mxb-server-configurator, pitbox]
+      - name: Race results
+        what: Shows or exports the results of races
+        tools: [dazteamracing-server-manager, gpb-content-manager]
   - name: Social
     features:
       - name: Friends online
@@ -249,6 +277,7 @@ checked:
     confirmed:
       Launch control: lab/evidence/autowheeliemod-2026-12-22/assists.txt
       Wheelie help: lab/results/autowheeliemod-2026-12-22/ride-wheelie/shot_key-F7.png
+      Wheelie, trick scores: lab/evidence/autowheeliemod-2026-12-22/plugin-files.txt
   axtron:
     card: axtron-0.3.1.yaml
   coremx:
@@ -258,7 +287,10 @@ checked:
       Place files you have: https://github.com/rare621/Core-MX/blob/02d4012f1d08cf812a9bc390e280a1165e86c547/main.js#L1785-L1790
       List and clean up: https://github.com/rare621/Core-MX/blob/02d4012f1d08cf812a9bc390e280a1165e86c547/main.js#L1597-L1598
       Rider and bike looks: https://github.com/rare621/Core-MX/blob/02d4012f1d08cf812a9bc390e280a1165e86c547/main.js#L2446
+      See mods in 3D: https://github.com/rare621/Core-MX/blob/02d4012f1d08cf812a9bc390e280a1165e86c547/src/renderer/viewer3d.js#L1-L3
+      Game settings: https://github.com/rare621/Core-MX/blob/02d4012f1d08cf812a9bc390e280a1165e86c547/src/renderer/gamepanel.js#L146-L153
       Browse and join servers: https://github.com/rare621/Core-MX/blob/02d4012f1d08cf812a9bc390e280a1165e86c547/main.js#L2163-L2170
+      Get a server's track: https://github.com/rare621/Core-MX/blob/02d4012f1d08cf812a9bc390e280a1165e86c547/main.js#L1769-L1775
       Run a server: https://github.com/rare621/Core-MX/blob/02d4012f1d08cf812a9bc390e280a1165e86c547/main.js#L2063-L2066
       Friends online: https://github.com/rare621/Core-MX/blob/02d4012f1d08cf812a9bc390e280a1165e86c547/main.js#L2171-L2175
       See each other's paints: https://github.com/rare621/Core-MX/blob/02d4012f1d08cf812a9bc390e280a1165e86c547/src/lib/friend-gear.js#L1-L4
@@ -266,9 +298,12 @@ checked:
       MXB-Ranked: https://github.com/rare621/Core-MX/blob/02d4012f1d08cf812a9bc390e280a1165e86c547/src/lib/ranked.js#L1-L4
   dazteamracing-server-manager:
     card: dazteamracing-server-manager-2.4.36.yaml
+    confirmed:
+      Race results: lab/evidence/dazteamracing-server-manager-2.4.36/file-calls.txt
   dirt-gear:
     card: dirt-gear-1.2.1.yaml
     confirmed:
+      See mods in 3D: https://github.com/Dirt-Graphic-Studios/Dirt-Gear/blob/3755d76a1fb6441a84acf932da7d96dfb92f29ce/source/static/index.html#L149
       Design paints: https://github.com/Dirt-Graphic-Studios/Dirt-Gear/blob/3755d76a1fb6441a84acf932da7d96dfb92f29ce/source/static/index.html#L134-L140
       Pack paints and mods: https://github.com/Dirt-Graphic-Studios/Dirt-Gear/blob/3755d76a1fb6441a84acf932da7d96dfb92f29ce/source/packing.py
   dirt-town-heightmap-converter:
@@ -288,6 +323,7 @@ checked:
   ezm-racing:
     card: ezm-racing-1.0.14.yaml
     confirmed:
+      See mods in 3D: lab/evidence/ezm-racing-1.0.14/site-studio.txt
       Pack paints and mods: lab/evidence/ezm-racing-1.0.14/site-studio.txt
   ezm-roost-mod:
     card: ezm-roost-mod-2027-01-01.yaml
@@ -311,16 +347,20 @@ checked:
   gamefx-plus:
     card: gamefx-plus-2.5.0.yaml
     confirmed:
+      Music in the game: lab/evidence/gamefx-plus-2.5.0/strings-spotify.txt
       Roost, dust, exhaust: lab/results/gamefx-plus-2.5.0/ride-keys-wine/shot_key-F4.png
   gpb-content-manager:
     card: gpb-content-manager-1.0.0.8.yaml
     confirmed:
       Place files you have: lab/evidence/gpb-content-manager-1.0.0.8/mod-install.txt
       Session presets: lab/evidence/gpb-content-manager-1.0.0.8/game-settings.txt
+      Game settings: lab/evidence/gpb-content-manager-1.0.0.8/game-settings.txt
       Browse and join servers: lab/evidence/gpb-content-manager-1.0.0.8/servers.txt
+      Race results: lab/evidence/gpb-content-manager-1.0.0.8/file-calls.txt
   graphics-overhaul:
     card: graphics-overhaul-2.5.0.yaml
     confirmed:
+      Music in the game: lab/evidence/graphics-overhaul-2.5.0/strings-money.txt
       Lighting and shaders: lab/results/graphics-overhaul-2.5.0/ride-keys-wine/shot_key-F5.png
       Weather and snow: lab/results/graphics-overhaul-2.5.0/ride-keys-wine/shot_key-F5.png
       Raise frame rate: lab/evidence/graphics-overhaul-2.5.0/shaders-pak.txt
@@ -335,8 +375,11 @@ checked:
       Speed, revs, inputs: https://github.com/LeadingTrendTechnologies/HoleshotHUD/blob/f61d82ee1484182534e40d2defa3464f3dd78db1/overlay/hud/src/render/dash.rs#L765
       Pit board: https://github.com/LeadingTrendTechnologies/HoleshotHUD/blob/f61d82ee1484182534e40d2defa3464f3dd78db1/overlay/hud/src/render/pitboard.rs#L37
       HUD on a stream: https://github.com/LeadingTrendTechnologies/HoleshotHUD/blob/f61d82ee1484182534e40d2defa3464f3dd78db1/overlay/src/stream/mod.rs#L1533
+      Fuel left: https://github.com/LeadingTrendTechnologies/HoleshotHUD/blob/f61d82ee1484182534e40d2defa3464f3dd78db1/overlay/hud/src/pitboard.rs#L307-L308
+      Flags and warnings: https://github.com/LeadingTrendTechnologies/HoleshotHUD/blob/f61d82ee1484182534e40d2defa3464f3dd78db1/overlay/hud/src/render/flag.rs#L89
       Telemetry graphs: https://github.com/LeadingTrendTechnologies/HoleshotHUD/blob/f61d82ee1484182534e40d2defa3464f3dd78db1/overlay/hud/src/render/telemetry.rs#L23
       Compare laps: https://github.com/LeadingTrendTechnologies/HoleshotHUD/blob/f61d82ee1484182534e40d2defa3464f3dd78db1/motos-ui/src/paint.rs#L2284
+      Your riding stats: https://github.com/LeadingTrendTechnologies/HoleshotHUD/blob/f61d82ee1484182534e40d2defa3464f3dd78db1/overlay/src/settings/profile.rs#L151
       Game menus: https://github.com/LeadingTrendTechnologies/HoleshotHUD/blob/f61d82ee1484182534e40d2defa3464f3dd78db1/overlay/src/game_ui/pack.rs#L218
       Loading screens: https://github.com/LeadingTrendTechnologies/HoleshotHUD/blob/f61d82ee1484182534e40d2defa3464f3dd78db1/overlay/src/game_ui/screens.rs#L47
       MXB-Ranked: https://github.com/LeadingTrendTechnologies/HoleshotHUD/blob/f61d82ee1484182534e40d2defa3464f3dd78db1/overlay/src/settings/ranked.rs#L537
@@ -355,6 +398,7 @@ checked:
       Standings and gaps: lab/results/maxhud-2.2.7/menu-windows/shot_key-Caps_Lock.png
       Track map and radar: lab/results/maxhud-2.2.7/menu-windows/shot_key-Caps_Lock.png
       Speed, revs, inputs: lab/results/maxhud-2.2.7/menu-windows/shot_key-Caps_Lock.png
+      Fuel left: lab/results/maxhud-2.2.7/menu-windows/shot_key-Caps_Lock.png
       Helmet overlay: lab/evidence/maxhud-2.2.7/strings-files.txt
       Rumble: lab/evidence/maxhud-2.2.7/MaxHUD_MXB64.dlo.iat.txt
   maxtm:
@@ -373,6 +417,7 @@ checked:
       Track map and radar: lab/results/motodash-1.0/ride/shot_ride.png
       Speed, revs, inputs: lab/results/motodash-1.0/ride/shot_ride.png
       Pit board: lab/evidence/motodash-1.0/strings-pitboard.txt
+      Fuel left: lab/results/motodash-1.0/ride/shot_ride.png
   mx-bike-mod-manager:
     card: mx-bike-mod-manager-1.0.0.yaml
     confirmed:
@@ -487,6 +532,7 @@ checked:
     confirmed:
       Standings and gaps: https://github.com/dmkrtz/mxb-ui/blob/701f9a9542f9c6c5e35643e16b7b037ef0cfc69b/web/players.js#L1-L6
       Track map and radar: https://github.com/dmkrtz/mxb-ui/blob/701f9a9542f9c6c5e35643e16b7b037ef0cfc69b/web/players.js#L9-L10
+      Music in the game: https://github.com/dmkrtz/mxb-ui/blob/701f9a9542f9c6c5e35643e16b7b037ef0cfc69b/web/music.js#L1-L10
       Game menus: https://github.com/dmkrtz/mxb-ui/blob/701f9a9542f9c6c5e35643e16b7b037ef0cfc69b/web/menus.js
       Menus by controller: https://github.com/dmkrtz/mxb-ui/blob/701f9a9542f9c6c5e35643e16b7b037ef0cfc69b/web/nav.js#L1-L4
       Find and install mods: https://github.com/dmkrtz/mxb-ui/blob/701f9a9542f9c6c5e35643e16b7b037ef0cfc69b/src/modsweb.h#L1-L14
@@ -519,9 +565,14 @@ checked:
       Speed, revs, inputs: https://github.com/thomas4f/mxbmrp3/blob/0753d3223ee97d49988cc43d588fc861005bc639/mxbmrp3/hud/speedo_widget.cpp#L92
       Pit board: https://github.com/thomas4f/mxbmrp3/blob/0753d3223ee97d49988cc43d588fc861005bc639/mxbmrp3/hud/pitboard_hud.cpp#L232
       HUD on a stream: https://github.com/thomas4f/mxbmrp3/blob/0753d3223ee97d49988cc43d588fc861005bc639/mxbmrp3/core/http_server_snapshot.cpp#L3
+      Fuel left: https://github.com/thomas4f/mxbmrp3/blob/0753d3223ee97d49988cc43d588fc861005bc639/mxbmrp3/hud/fuel_widget.h#L3
+      Flags and warnings: https://github.com/thomas4f/mxbmrp3/blob/0753d3223ee97d49988cc43d588fc861005bc639/mxbmrp3/hud/rider_flag_icons.h#L3-L14
+      Music in the game: https://github.com/thomas4f/mxbmrp3/blob/0753d3223ee97d49988cc43d588fc861005bc639/mxbmrp3/hud/now_playing_widget.h#L3-L7
       Telemetry graphs: https://github.com/thomas4f/mxbmrp3/blob/0753d3223ee97d49988cc43d588fc861005bc639/mxbmrp3/hud/telemetry_hud.cpp#L88
       Compare laps: https://github.com/thomas4f/mxbmrp3/blob/0753d3223ee97d49988cc43d588fc861005bc639/mxbmrp3/hud/delta_trace_hud.h#L3-L12
+      Your riding stats: https://github.com/thomas4f/mxbmrp3/blob/0753d3223ee97d49988cc43d588fc861005bc639/mxbmrp3/core/stats_manager.h#L25-L45
       Levels, achievements: https://github.com/thomas4f/mxbmrp3/blob/0753d3223ee97d49988cc43d588fc861005bc639/mxbmrp3/core/achievement_manager.cpp#L100
+      Wheelie, trick scores: https://github.com/thomas4f/mxbmrp3/blob/0753d3223ee97d49988cc43d588fc861005bc639/mxbmrp3/hud/fmx_hud.h#L3
       Helmet overlay: https://github.com/thomas4f/mxbmrp3/blob/0753d3223ee97d49988cc43d588fc861005bc639/mxbmrp3/hud/helmet_overlay_hud.cpp#L160
       Rumble: https://github.com/thomas4f/mxbmrp3/blob/0753d3223ee97d49988cc43d588fc861005bc639/mxbmrp3/core/xinput_reader.cpp#L63
       Friends online: https://github.com/thomas4f/mxbmrp3/blob/0753d3223ee97d49988cc43d588fc861005bc639/mxbmrp3/hud/friends_hud.h#L3-L10
@@ -556,6 +607,7 @@ checked:
       Find and install mods: lab/evidence/pitbox-3.1.0/mod-downloads.txt
       Place files you have: lab/evidence/pitbox-3.1.0/mod-downloads.txt
       List and clean up: lab/evidence/pitbox-3.1.0/deletes.txt
+      Game settings: lab/evidence/pitbox-3.1.0/graphics.txt
       Browse and join servers: lab/evidence/pitbox-3.1.0/probe.txt
       Run a server: lab/evidence/pitbox-3.1.0/processes.txt
       Friends online: lab/evidence/pitbox-3.1.0/presence.txt
@@ -570,6 +622,7 @@ checked:
   rider-pov-plus:
     card: rider-pov-plus-2.5.0.yaml
     confirmed:
+      Music in the game: lab/evidence/rider-pov-plus-2.5.0/strings-spotify.txt
       Head movement, view: lab/results/rider-pov-plus-2.5.0/ride-keys-wine/shot_key-F6.png
       Helmet overlay: lab/results/rider-pov-plus-2.5.0/ride-keys-wine/shot_key-F6.png
   rotating-loading-screens:
@@ -587,6 +640,7 @@ checked:
   spectra:
     card: spectra-0.3.3.yaml
     confirmed:
+      Music in the game: lab/evidence/spectra-0.3.3/settings.txt
       Lighting and shaders: lab/results/spectra-0.3.3/all-modules/shot_key-F11.png
       Weather and snow: lab/evidence/spectra-0.3.3/settings.txt
   studio-bw-skin-packer:
