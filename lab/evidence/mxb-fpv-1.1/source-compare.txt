@@ -1,0 +1,19 @@
+$ cat $SRC/mod/src/*.cpp $SRC/mod/src/*.inl | grep -oE 'L?"[A-Za-z][A-Za-z0-9 =,.%_-]{11,70}"' | sed -E 's/^L?"//;s/"$//' | sort -u > $W/src.txt; { strings -n 6 zip/mxb_fpv.dlo; strings -el -n 6 zip/mxb_fpv.dlo; strings -n 6 MXB-FPV-1.1-Setup.exe; strings -el -n 6 MXB-FPV-1.1-Setup.exe; } > $W/bin.txt; echo "texts in the source: $(wc -l < $W/src.txt); not found in the release:"; while IFS= read -r l; do grep -qF -- "$l" $W/bin.txt || echo "  $l"; done < $W/src.txt
+texts in the source: 228; not found in the release:
+  Connecting...
+  Controls saved. Restart MX Bikes to use this mapping.
+  Input backend
+  MXB FPV - Controller setup
+  MXB FPV controller setup
+  MXBFPVControls
+  Native comparison requires an aligned eight-byte value
+  Native drone protocol v1 layout changed
+  Preview mapping
+  controller.h
+  drone_audio.h
+  native_view.h
+  rider_view.h
+  rider_visuals.h
+  settings_ui.inl
+  traffic_collision.h
+(exit 0)
