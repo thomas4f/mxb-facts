@@ -67,7 +67,7 @@ key:
   K4: 'Yes, to Discord; it hands your track, bike, session, lap and play time to the Discord app, which shows them in your status, with no switch in the plugin.'
   K5: No. It uses only the game's plugin interface and draws nothing.
   K6: No. It reads only the bike and track names the game gives plugins.
-  K7: 'No, partly; the plugin''s own source is public, but Discord''s Game SDK library it ships is closed.'
+  K7: 'Yes. The plugin''s source is public; the one closed file is Discord''s own Game SDK library, unchanged.'
   K8: 'Yes, as far as checked; its readme and page match the code and the runs.'
   K9: 'Partly; Discord''s library is code-signed and matches Discord''s download, but the plugin is neither signed nor rebuilt.'
   K10: Yes, through Discord; it gives your status to the Discord app on your PC, which shows it on Discord.
@@ -378,13 +378,13 @@ answers:
     text: It opens no mods, paints, tracks or models; it reads only the bike and track names the game gives plugins.
     evidence: '[main.cpp lines 65-77](https://github.com/starsssy/mxb-discord-rpc/blob/92fbd333129d47e96d0aaed10d11e89931824b8a/mxb-plugin/main.cpp#L65-L77); `lab/evidence/mxb-discord-rpc-2024-10-06/imports-absent.txt`.'
   T1:
-    verdict: 'No'
-    mark: concern
+    verdict: 'Yes'
+    mark: good
     text: >-
-      The plugin's source is public, but not all of the release's: prebuilt files are `discord-rpc.dlo` (PE32+ x86-64, its source
-      in the repository, built with the debug console line off), `discord_game_sdk.dll` (PE32+ x86-64, in the release and the
-      repository: Discord's Game SDK 3.2.1, whose source isn't public) and, in the repository, `discord_game_sdk.dll.lib`
-      (Discord's import library from the same SDK).
+      The plugin's full source is public. Prebuilt files: `discord-rpc.dlo` (PE32+ x86-64, its source in the repository, built with
+      the debug console line off); and Discord's Game SDK 3.2.1, which Discord publishes for other programs to ship and whose own
+      source isn't public: `discord_game_sdk.dll` (PE32+ x86-64, in the release and the repository) and its import library
+      `discord_game_sdk.dll.lib` (in the repository), both with the same SHA-256 as in Discord's own download.
     evidence: '`lab/evidence/mxb-discord-rpc-2024-10-06/file.txt`, `lab/evidence/mxb-discord-rpc-2024-10-06/repo-files.txt`, `lab/evidence/mxb-discord-rpc-2024-10-06/sdk-dll.txt`, `lab/evidence/mxb-discord-rpc-2024-10-06/sdk-src.txt`, `lab/evidence/mxb-discord-rpc-2024-10-06/console.txt`.'
   T2:
     verdict: 'No'
@@ -446,3 +446,7 @@ history:
   - date: 29 Nov 2026
     change: >-
       C4 re-answered for rubric v5, which asks it more widely, from this card's evidence: Partly, Note. No score change.
+  - date: 1 Jan 2027
+    change: >-
+      T1 answered for rubric v12, from this card's evidence: Yes, Good, was No, Concern. The plugin's source is public, and the closed
+      library it ships is Discord's own, unchanged. Its tag is now "Open source", was "Closed source". Score 71 → 72, from T1.

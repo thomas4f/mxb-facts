@@ -249,7 +249,7 @@ def write_pages(SITE):
     css.append(f'.cx::before {{ -webkit-mask-image: {mask_url("message-square-more")}; mask-image: {mask_url("message-square-more")} }}')
     css += [f'.cpb {{ --i: {mask_url("copy")} }}', f'.cpb.done, .anc.done, .yes {{ --i: {mask_url("check")} }}', f'.anc {{ --i: {mask_url("link")} }}',
             f'.ic.cmt {{ --i: {mask_url("pencil")} }}', f'.ic.dsc {{ --i: {mask_url("messages-square")} }}',
-            f'.fi.open {{ --i: {mask_url("code-xml")} }}', f'.fi.closed {{ --i: {mask_url("file-lock")} }}', f'.fi.extra {{ --i: {mask_url("shopping-cart")} }}', f'.fi.paid {{ --i: {mask_url("circle-dollar-sign")} }}', f'.fi.unk {{ --i: {mask_url("circle-help")} }}',
+            f'.fi.open {{ --i: {mask_url("code-xml")} }}', f'.fi.partly {{ --i: {mask_url("file-code")} }}', f'.fi.closed {{ --i: {mask_url("file-lock")} }}', f'.fi.extra {{ --i: {mask_url("shopping-cart")} }}', f'.fi.paid {{ --i: {mask_url("circle-dollar-sign")} }}', f'.fi.unk {{ --i: {mask_url("circle-help")} }}',
             f'.menu {{ --i: {mask_url("menu")} }}', f'.menu[aria-expanded="true"] {{ --i: {mask_url("x")} }}',
             f'.theme {{ --i: {mask_url("sun-moon")} }}', f'.theme[data-t="light"] {{ --i: {mask_url("sun")} }}', f'.theme[data-t="dark"] {{ --i: {mask_url("moon")} }}']
     css.append('/*\n' + ICON_LICENCE + '*/')

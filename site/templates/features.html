@@ -6,14 +6,17 @@
 {# Made from the feed's "features" (registry/features.yaml). What a tool offers isn't a finding, so nothing here looks like a
    mark: a tile names the tool, whether its source is public (T1, with its tag's words and icon) and what it costs when it isn't
    free (its Money label; cost_of in render.py). Every tile is drawn here; site.js only hides the ones a search or a filter leaves out. #}
+{# Whether a tool's source is public, from T1's tag: open, partly or closed. #}
+{% set source_words = {'open': 'Open source', 'partly': 'Partly closed source', 'closed': 'Closed source'} %}
+{% macro source(t) %}{% set tags = t.latest.tags | map(attribute='label') | list %}{{ 'open' if source_words.open in tags else 'partly' if source_words.partly in tags else 'closed' }}{% endmacro %}
 {% macro attrs(t, games) %}
-data-tool="{{ t.id }}" data-name="{{ t.name | lower }}" data-game="{{ games | join('|') }}" data-source="{{ 'open' if t.latest.tags | selectattr('label', 'equalto', 'Open source') | list else 'closed' }}" data-price="{{ cost_of[t.id][2] }}"
+data-tool="{{ t.id }}" data-name="{{ t.name | lower }}" data-game="{{ games | join('|') }}" data-source="{{ source(t) }}" data-price="{{ cost_of[t.id][2] }}"
 {%- endmacro %}
 {# What is said on tile after tile is an icon, with its words for a screen reader and on hover; the key above the list names each. #}
 {% macro fi(kind, words) %}<span class="fi {{ kind }}" title="{{ words }}"><span class="vh">{{ words }}</span></span>{% endmacro %}
 {% macro link(t) %}
-{% set open = t.latest.tags | selectattr('label', 'equalto', 'Open source') | list | length > 0 %}
-<a class="ftool" href="{{ root }}{{ t.id }}/"><b>{{ t.name }}</b><span class="vh">, </span><span class="fs">{% if cost_of[t.id][0] %}{{ fi(cost_of[t.id][0], cost_of[t.id][1]) }}<span class="vh">, </span>{% endif %}{{ fi('open', 'Open source') if open else fi('closed', 'Closed source') }}</span></a>
+{% set src = source(t) | string %}
+<a class="ftool" href="{{ root }}{{ t.id }}/"><b>{{ t.name }}</b><span class="vh">, </span><span class="fs">{% if cost_of[t.id][0] %}{{ fi(cost_of[t.id][0], cost_of[t.id][1]) }}<span class="vh">, </span>{% endif %}{{ fi(src, source_words[src]) }}</span></a>
 {%- endmacro %}
 {% macro count(of, word) %}{{ of | length }} {{ word }}{{ '' if of | length == 1 else 's' }}{% endmacro %}
 {% block main %}
@@ -25,13 +28,13 @@ data-tool="{{ t.id }}" data-name="{{ t.name | lower }}" data-game="{{ games | jo
   <input type="search" id="fq" placeholder="Search features and tools" aria-label="Search features and tools">
   <select id="ftool" aria-label="Tool"><option value="">All tools</option>{% for t in IX.tools | sort(attribute='name', case_sensitive=False) if t.id in offers %}<option value="{{ t.id }}">{{ t.name }}</option>{% endfor %}</select>
   <select id="fgame" aria-label="Game"><option value="">All games</option><option>MX Bikes</option><option>GP Bikes</option><option>Other</option></select>
-  <select id="fsource" aria-label="Source code"><option value="">Open or closed</option><option value="open">Open source</option><option value="closed">Closed source</option></select>
+  <select id="fsource" aria-label="Source code"><option value="">Open or closed</option><option value="open">Open source</option><option value="partly">Partly closed</option><option value="closed">Closed source</option></select>
   <select id="fprice" aria-label="Price"><option value="">Free or paid</option><option value="free">Free</option><option value="paid">Paid or paid extras</option></select>
   <button class="btn" type="button" id="fclear" disabled>Clear</button>
 </div>
 {% set nf = IX.features.groups | map(attribute='features') | map('length') | sum %}
 <div class="cntr"><p class="count" id="fcount" role="status">{{ nf }} features</p><p class="count" id="ffree">Free, unless an icon says otherwise.</p>{# One tool picked (?tool=): its features alone, name and what each is, with no other tool beside them, and the way to its facts (site.js; .one in site.css). #}<p class="count" id="fone" hidden><a href="{{ root }}">Its facts</a></p></div>
-<ul class="fkey" aria-label="What the icons mean">{% for k, w in [('open', 'Open source'), ('closed', 'Closed source'), ('paid', 'Paid'), ('extra', 'Free, paid extras'), ('unk', 'Free, extras not known')] %}<li><span class="fi {{ k }}"></span>{{ w }}</li>{% endfor %}</ul>
+<ul class="fkey" aria-label="What the icons mean">{% for k, w in [('open', 'Open source'), ('partly', 'Partly closed source'), ('closed', 'Closed source'), ('paid', 'Paid'), ('extra', 'Free, paid extras'), ('unk', 'Free, extras not known')] %}<li><span class="fi {{ k }}"></span>{{ w }}</li>{% endfor %}</ul>
 <p class="count measure gnote">No tick means we didn't find the feature, not that the tool can't do it. The score is the tool's MXB Facts score, not a rating of these features.</p>
 <div class="stack tight" id="features">
 {% for g in IX.features.groups %}
