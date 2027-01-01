@@ -1,0 +1,34 @@
+$ cd "$OUTD/../../results/vmx-lock-0.4.1" && for r in baseline ride server; do echo "== $r: steps"; grep -E 'event|to-track|ride' "$r/host.log"; done; for r in ride server; do echo "== files $r added, against the baseline"; diff <(sed -E 's/textures\/[0-9a-z]{8}$/textures\/<id>/' baseline/files.diff | sort -u) <(sed -E 's/textures\/[0-9a-z]{8}$/textures\/<id>/' $r/files.diff | sort -u) | grep '^[<>]'; done; echo '== network: remote addresses'; for r in baseline ride server; do echo "-- $r"; grep -oE 'sin_port=htons\([0-9]+\), sin_addr=inet_addr\("[0-9.]+"\)|No internet.*' $r/network.txt | sort | uniq -c; done; echo '== loaded'; grep -iE 'vmx|dinput8|winhttp' ride/loaded.txt
+== baseline: steps
+1798838370 event
+1798838389 to-track
+1798838452 ride
+== ride: steps
+1798838468 event
+1798838485 to-track
+1798838548 ride
+== server: steps
+1798838582 event
+1798838599 to-track
+1798838661 ride
+== files ride added, against the baseline
+> > users/root/Documents/PiBoSo/MX Bikes/vmx-lock/vmx-lock.log
+== files server added, against the baseline
+> > users/root/Documents/PiBoSo/MX Bikes/vmx-lock/vmx-lock.log
+== network: remote addresses
+-- baseline
+      3 sin_port=htons(53), sin_addr=inet_addr("10.255.255.53")
+      3 sin_port=htons(53), sin_addr=inet_addr("203.0.113.53")
+-- ride
+      9 sin_port=htons(53), sin_addr=inet_addr("10.255.255.53")
+      9 sin_port=htons(53), sin_addr=inet_addr("203.0.113.53")
+-- server
+      1 sin_port=htons(47811), sin_addr=inet_addr("127.0.0.1")
+      3 sin_port=htons(53), sin_addr=inet_addr("10.255.255.53")
+      3 sin_port=htons(53), sin_addr=inet_addr("203.0.113.53")
+== loaded
+Loaded L"C:\windows\system32\WINHTTP.dll"
+Loaded L"C:\windows\system32\dinput8.dll"
+Loaded L"Z:\home\user\mxb-facts\lab\real-game\build\ride\game\DINPUT8.dll"
+Loaded L"Z:\home\user\mxb-facts\lab\real-game\build\ride\game\plugins\vmxl.dlo"
+(exit 0)

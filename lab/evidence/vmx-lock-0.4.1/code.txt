@@ -1,0 +1,67 @@
+$ code.py $W
+== find-game (vmxl-setup.exe)
+The installer reads Steam's folder from the registry, then Steam's library list and its file on MX Bikes, to find mxbikes.exe.
+   FUN_140002e60: 660 lines, SHA-256 828f3597b9d6f06093751fb0d474027d1d1da5231ac697bb96e67855726dd689
+== install (vmxl-setup.exe)
+Install writes dinput8.dll and plugins\vmxl.dlo. A dinput8.dll that isn't its own goes to vmxl_other first; one already there is kept beside it under a numbered name. Uninstall deletes its own files and moves the newest one back.
+   FUN_140003d00: 467 lines, SHA-256 a8e10725d014d0811dfcd64464c7d0ff3fed5a095e5adf0e41ffa9296e9a0023
+   FUN_140005c20: 102 lines, SHA-256 6898ea857204bcf26ffd7bb8115c5e69df8e01a68f698ca55eea1cc8cbd61c43
+== runas (vmxl-setup.exe)
+The installer starts itself again with the Windows verb "runas", only after Windows refused it access to the game folder.
+   FUN_140002ad0: 149 lines, SHA-256 92ca5cb5e5dd59a7a587406ab920280c6ba573b99d3feb0dad9ae926e025cf93
+== sharing-box (vmxl-setup.exe)
+The box for swap sharing shows enabled under [sharing] in swaps.ini, and is ticked when the file says nothing; the choice is written back there.
+   FUN_1400053f0: 62 lines, SHA-256 f4f6c640c495486029f429dbfb645ebf0de9db8b146f9637316cd97c38b597d6
+   FUN_140004f60: 115 lines, SHA-256 f174079067ecce9e27e80cb41d5321a39594c361e998c026cbb561b0068d7853
+== loader (dinput8.dll)
+It loads vmxl_other\dinput8.dll when there is one, else the one in Windows' system folder, and passes the game's call on to it.
+   FUN_180001120: 22 lines, SHA-256 4f96a469cfc2b9753ef6f03aab0784fe3efffeb86988144439dfb377d1a9b83d
+   FUN_1800011a0: 41 lines, SHA-256 67fe295b97bf8d65897b23be870c8482d31c0500029027b826f2329ad925dc13
+   DirectInput8Create: 21 lines, SHA-256 fc9caa0efece752b685f8c4b160b6738f16a46af469c1e53150482946d1099e0
+== startup (vmxl.dlo)
+It reads swaps.ini: enabled under [updates], [settings] and [sharing], each 1 when not set. A 0 skips the update check, everything to do with swaps, or the sharing of them.
+   Startup: 365 lines, SHA-256 3da516fcd4109d8c934da8a4a0f4ef9d5d3ead3722e314fc9aa39551f42a108c
+== update (vmxl.dlo)
+One request for the newest version's number, compared with its own; then a message with a button that opens the download page in the browser. Nothing is downloaded or started.
+   FUN_1800488a0: 383 lines, SHA-256 a56e0cddbd8ec762f87f5e6bfe39743c6f485b71ed4ce5c30795e0718a25e43d
+   FUN_18000ec30: 352 lines, SHA-256 f94e1a027d1f9fe5cb5200c4887642813779a202891e6efb34eaaca9cbc91623
+   FUN_180001760: 17 lines, SHA-256 a06906be6efd9e6f06047e70547aaacc8acb6eaffd8513ab736815bf89a11475
+== sharing (vmxl.dlo)
+Only in an event on a server that has a name. Two codes, both SHA-256 hashes: one of the server's name and the track, one of that, the race number and the rider's name. Sent: your own code, your bike and the name of your swap. Received: the same for others, at most 200 riders; names that could lead out of the swaps folder are refused.
+   EventInit: 105 lines, SHA-256 47ed8a50e1ecc74ff6b6d38bb36cd0e1c63e377a0b228068d9af96dd03f974ce
+   EventDeinit: 87 lines, SHA-256 429fddaa104acf5d2f5d4e6ea2edc11ee8215af7c712da1206ce1af37c629358
+   FUN_18002baa0: 222 lines, SHA-256 739970f61bd4748876bff1e8a19d3636276980e921941b4272516fb4b3b0e3ca
+   FUN_18002b660: 188 lines, SHA-256 7c7d366000b97760438a391b61546be0c43bae1a11e64218189c281e62ba2b83
+   FUN_18002e150: 123 lines, SHA-256 6279d12e41f3d609e5c44e4faff22196ffccf7ee2fcf8aadc36615366a02317a
+   FUN_1800298b0: 184 lines, SHA-256 1988425c88bcc9b0f83aa4cb3c01d65f68f3c5e2912194c3314ae650f76aeb00
+   FUN_18001fc40: 93 lines, SHA-256 c98ca0c07d0c5b1e17480ce9903da66095a4eb1118f24ec7b0c0eaac69ef4fb1
+   FUN_180029f90: 109 lines, SHA-256 f7380ce88972b70e35bd7bb884e6edc4ef7de6149ff82ef667a3813fc3c45c4b
+== sharing-riders (vmxl.dlo)
+What is handed over for sending is taken for your own race number only. The others' codes are worked out on your PC from the game's list of riders, and compared with the ones received.
+   FUN_18000c4b0: 408 lines, SHA-256 10c10c88761333d340f6be9b510b60ae12488a00baa3666ccd2865c4221a22fc
+   FUN_180012240: 442 lines, SHA-256 78bde51cdb8ce02743023b8f9b945a548574d54619d536021a5090c6bdc49c8c
+== game-checks (vmxl.dlo)
+Before it changes anything for swaps: the game's build must be one in its list, and each place must hold the bytes, size and position it expects, once. Any difference leaves swaps off and writes why to the log.
+   FUN_180024620: 511 lines, SHA-256 09b6e647f84d3a1d46314fc698f5d577ffbdf7cff14c60919b2b4b1f6089f0c4
+   FUN_1800243d0: 41 lines, SHA-256 0639109855a6657d30c29860f521c06e907ae1f94ea575dd200d711f6e3741ff
+   FUN_180024330: 37 lines, SHA-256 80cb8eccf0b24d91937753059d353e8ab57d06aa64c21a925d1fd8494a549d8b
+== game-changes (vmxl.dlo)
+The changes: the game's functions that load a bike and open a file, the one that puts a folder's name together, the one that shows a frame (to draw its messages), and the messages of the game's window.
+   FUN_180008680: 196 lines, SHA-256 3626c6fc1ae13f24559dcfc5a502f4911664b88da056314efe1acf1d1161d4de
+   FUN_180006670: 37 lines, SHA-256 2037940a53452be455945a417553f68cc508afe001ca2ad9e81e0bf52879669d
+   FUN_180012b80: 23 lines, SHA-256 c3e1c81dd860468d362c9c205688509eaeb16daefcefdc7e2f426faddf84049e
+   FUN_1800085a0: 40 lines, SHA-256 b7142edba84effa5494ffad0759b868760143c5085a33e3847dd3c609db476ff
+   FUN_180035a60: 42 lines, SHA-256 05d3a9fa59a74631cdb1c53aeadc4dc09eebf7cff18ca6f7dfc57a8649e6744e
+== swap (vmxl.dlo)
+While the game loads a bike, the folder's name it puts together becomes the swap's. A file the swap doesn't have comes from the normal bike. Nothing is written.
+   FUN_180016870: 28 lines, SHA-256 231f68363a6acd85fbe15fe6c658a1cb921f0259653f078139f7c5d217cff0a9
+   FUN_1800159f0: 670 lines, SHA-256 d294713f87d5355a1d9702f28662d7ef2e6741b2ca508402832ccc48a0a9b3cf
+== input (vmxl.dlo)
+The mouse reaches it only while one of its own messages is shown; otherwise everything goes on to the game.
+   FUN_180044080: 468 lines, SHA-256 e19f7a57f4c7c12d63a8655be402dbd1db8f45a5a8916b049c6950f1e3c7cf48
+== link (vmxl.dlo)
+When you choose to link your PC: it listens on 127.0.0.1 only, for at most 10 minutes, and opens its site's link page in the default browser. Your PC's name is in that page's address. Your Steam ID comes back from its server after you sign in there; the plugin keeps it and shows it as your GUID.
+   FUN_18005b100: 1326 lines, SHA-256 d3cb01a81a24419764dd016daefa3b4ad8c6d3141b47e81676e7bbcf66ac99be
+   FUN_18005aa90: 20 lines, SHA-256 50d1f0269e200b505f504c2933a7dea0e74f588497e292e29b373daaab10d42b
+   FUN_180035170: 182 lines, SHA-256 9f7456cdee3d9e1dd15e180f0a9b512e0bffff822270e9c4783bbee35f2f7cfa
+(exit 0)

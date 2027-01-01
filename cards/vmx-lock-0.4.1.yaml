@@ -1,0 +1,509 @@
+tool: vmx-lock
+version: 0.4.1
+asked: v12
+summary: >-
+  A plugin for MX Bikes that gives a bike another model from a swap file, shows the swaps of other riders on the same server,
+  and opens locked mods for the Steam account that owns them. It works by changing the game while it runs, and checks the game
+  first. By default it sends your bike and swap to lock.mxbikes-shop.com while you are on a server; linking your PC to your
+  Steam account happens only when you ask for it. The source isn't public.
+header:
+  What it is: >-
+    A plugin for MX Bikes, `vmxl.dlo`, and a `dinput8.dll` beside `mxbikes.exe` that starts it before the game lists its mods.
+    It adds a Swap list to the game's bike page, where a bike gets the model, paint and sounds of a swap file you have put in
+    its folder; shows the swaps of other riders; and opens locked mods. It comes as an installer or as a zip with the same two
+    files.
+  In one line: Plugin that swaps bike models and opens the locked mods you own
+  Category: Visuals
+  Author: Virtual MX Studios (the name on its download page)
+  Game: MX Bikes
+  mxb-mods.com: None found
+  Homepage: https://lock.mxbikes-shop.com/
+  GitHub: None found
+  Version analysed: >-
+    0.4.1: `vmxl-setup.exe` and `vmx-lock.zip`, the two files its download page offers, downloaded on 1 Jan 2027. Their SHA-256
+    values are the ones the page gives.
+  Source commit: None. The source isn't public.
+  Analysed on: 1 Jan 2027
+  Tested in: MX Bikes beta21g (demo), installer SHA-256 `757d0c5ebfcbfe0d1a82784df93d93760d86a7f5ab6181662e698a81b20c4972`
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-6`, medium effort, from the published prompt (prompts/analyse-tool.md),
+    in a Claude Code cloud session rather than the "Analyse a tool" workflow. Its site refuses automated requests, so the maintainer
+    downloaded both files in a browser and passed on the download page's text. No licence or terms were found in the files or
+    on that page, so nothing forbids the analysis. Read from the program files: imports, text, and code decompiled with Ghidra
+    11.3.2. Every command is in `lab/evidence/vmx-lock-0.4.1/run.sh`.
+    What the code does is described in words, with the functions it was read in; the code itself isn't shown. Under Wine 11.23 in a bubblewrap sandbox with no network
+    (`lab/sandbox.sh`), with Mesa's software OpenGL, not Windows on a real GPU: the installer's install, update and uninstall
+    on a made-up game folder, the bare MX Bikes demo (beta21g) as baseline, a ride with the plugin as it comes, and a run with
+    its server address set to a small server of ours that writes down what it is asked (`stand-in-server.py`).
+    VirusTotal: hash lookups by the "VirusTotal lookup" workflow on 1 Jan 2027; nothing uploaded (P1).
+files:
+- name: vmxl-setup.exe
+  sha256: 01bcf7cc9a71cc0c7da5d79af49a3193e1f1a5a5e5b33b363c3734fefb6d69b5
+  note: The installer from its download page, holding the same `dinput8.dll` and `vmxl.dlo` as the zip (64-bit, not code-signed).
+- name: vmx-lock.zip
+  sha256: e71ddbeea9b9b0bef1ab7b986a4854c69340ec15e1507b475dc06f163878e785
+  note: The zip from its download page, to install by hand. It also holds `README.txt`.
+- name: plugins/vmxl.dlo
+  inside: vmx-lock.zip
+  sha256: 10554c19234795110c0541dfd3a9643cd5fefca6e953c7b390b53180d9a4664f
+  note: The game plugin (64-bit DLL, not code-signed).
+- name: dinput8.dll
+  inside: vmx-lock.zip
+  sha256: ade4c5d3b1885cec63a17e8db7d4694d00da97c8957e649c360d7fc844ad2bc7
+  note: Starts the plugin early and passes the game's calls on to Windows' own `dinput8.dll`, or another mod's (64-bit DLL, not code-signed).
+files_note: Every file in the zip and its SHA-256 is in `lab/evidence/vmx-lock-0.4.1/files.txt`.
+key:
+  K1: No malware found. The release files aren't on VirusTotal, so no engine there has scanned them.
+  K2: No. It tells you about a new version and opens its download page; it installs nothing itself.
+  K3: >-
+    Partly. The installer moves another mod's `dinput8.dll` into the folder `vmxl_other`, where it keeps working, and puts it
+    back when you uninstall. It adds its own files to the game folder.
+  K4: >-
+    Yes. On a server it sends your bike, your swap and a code made from your name and race number, by default; a box in the installer
+    turns that off. Linking your PC to your Steam account, for locked mods, happens only when you ask, and also sends your PC's
+    name.
+  K5: >-
+    Partly. It changes the running game to show swaps and its own messages, and checks the game first; on a game version it doesn't
+    know, swaps stay off. Swaps change only what you see and hear.
+  K6: Partly. It opens locked mods in the game's memory only, for the Steam account they belong to; it saves and shares no unlocked copy.
+  K7: No. The source isn't public.
+  K8: Yes, as far as checked.
+  K9: No. The files aren't code-signed and can't be traced to public source; the download page does give their SHA-256 values.
+  K10: Yes. For an update check, sharing swaps on a server and, once you link your PC, unlocking mods.
+areas:
+  Your PC and files: >-
+    Adds `dinput8.dll` and a plugin to the game folder and keeps another mod's `dinput8.dll` working; asks for administrator
+    rights only when Windows refuses the install; not code-signed.
+  Your data: >-
+    On a server it sends your bike, your swap and a code made from your name and race number, by default. Your Steam account
+    is linked only when you ask.
+  Your game: >-
+    Changes the running game to show other bike models and its own messages, after checking that the game is the one it knows;
+    nothing in the bike's physics.
+  Creators' content: Opens locked mods in memory for the account that owns them; saves and shares no unlocked copy.
+  Transparency: Closed source, without a licence or a public history.
+  Money: Free; its page links to MX Bikes Shop.
+sections:
+- title: Your PC and files
+  blocks: []
+- title: Your data
+  blocks: []
+- title: Your game
+  blocks: []
+- title: Creators' content
+  blocks: []
+- title: Transparency
+  blocks: []
+- title: Money
+  blocks: []
+- title: What it says vs what it does
+  blocks:
+  - table:
+    - Claim
+    - Verdict
+    - Evidence
+    rows:
+    - Claim: '"Give your bike another model without replacing any files" (its download page)'
+      Verdict: Matches
+      answers:
+      - G2
+      - G3
+      Evidence: >-
+        The plugin writes nothing in a bike's folder: while the game loads the bike, the folder it reads from becomes the swap's
+        (`lab/evidence/vmx-lock-0.4.1/code.txt` ("swap")).
+    - Claim: '"see the swaps other riders use" (its download page)'
+      Verdict: Matches, as far as checked
+      answers:
+      - D2
+      - G3
+      Evidence: >-
+        The code for it is there and on by default (`lab/evidence/vmx-lock-0.4.1/code.txt` ("sharing")); it wasn't seen working, as the
+        demo has no online play.
+    - Claim: >-
+        "Your bike and swap while you play online, if you let other players see your swap, and what is needed to unlock mods if
+        you link your PC." (its download page, on what it sends)
+      Verdict: Partly
+      Evidence: >-
+        True of the plugin as far as it goes. Its box is ticked beforehand, and with the bike and swap go two codes: one made from
+        the server's name and the track, one from that, your race number and your name (`lab/evidence/vmx-lock-0.4.1/code.txt` ("sharing"), `lab/evidence/vmx-lock-0.4.1/setup.png`).
+        The page says its player guide lists everything; the guide wasn't read.
+    - Claim: '"It finds the game by itself." (its download page, on the installer)'
+      Verdict: Matches
+      Evidence: >-
+        It looks up Steam's folder in the registry and the game in Steam's own library files (`lab/evidence/vmx-lock-0.4.1/code.txt` ("find-game")).
+    - Claim: >-
+        "If it belongs to another mod, first create a folder called vmxl_other in the game folder and move that file into it. Both
+        mods then keep working." (its download page, on another `dinput8.dll`)
+      Verdict: Matches, as far as checked
+      Evidence: >-
+        Its `dinput8.dll` loads the one in `vmxl_other` when there is one, and the game's call goes to it (`lab/evidence/vmx-lock-0.4.1/code.txt` ("loader")).
+        The installer moves it there by itself (`lab/evidence/vmx-lock-0.4.1/install-test.txt`). No other mod was run beside it.
+    - Claim: '"the same files the installer uses" (its download page, on the zip)'
+      Verdict: Matches
+      Evidence: >-
+        Both files from the zip are in the installer, byte for byte (`lab/evidence/vmx-lock-0.4.1/setup-payload.txt`).
+    - Claim: '"Open the installer again and click Uninstall. Your mods stay where they are." (its download page)'
+      Verdict: Matches
+      Evidence: >-
+        Uninstalling took away its own two files, left the `mods` folder alone and put the other mod's `dinput8.dll` back (`lab/evidence/vmx-lock-0.4.1/install-test.txt`).
+    - Claim: '"VMX-Lock is an independent plugin by Virtual MX Studios. It is not made by PiBoSo, the makers of MX Bikes, but its use is officially approved." (its download page)'
+      Verdict: Not checked
+      Evidence: The page doesn't say who approved it, and nothing in the files shows it.
+- title: Limits of this analysis
+  blocks:
+  - limits:
+    - text: >-
+        The plugin knows two game versions, the beta21 demo and beta21g on Steam. The demo we ride in is beta21g, which it doesn't
+        know, so it left its swaps, the sharing of them and its re-reading of mods off there. What those do comes from its code;
+        they were never seen working. The message about a new version didn't show in the run with our stand-in server either.
+      questions:
+      - D2
+      - D3
+      - D4
+      - G2
+      - G3
+      - G5
+    - text: >-
+        Linking a PC and unlocking mods need its server, a Steam account and a locked mod, so they weren't tried. What its server
+        checks and keeps can't be seen from here.
+      questions:
+      - C1
+      - D3
+      - D7
+      - D9
+    - text: How it opens locked mods is withheld (rule 9).
+      questions: []
+    - text: >-
+        Its player guide and the rest of its site weren't read: the site refuses automated requests, and only the download page's
+        text was passed on.
+      questions:
+      - T2
+      - T7
+    - text: It ran under Wine 11.23 with software OpenGL (Mesa llvmpipe), offline, not Windows on a real GPU.
+      questions: []
+answers:
+  P1:
+    verdict: 'No'
+    mark: note
+    text: >-
+      Not on VirusTotal: `vmxl-setup.exe`, `vmx-lock.zip`, `vmxl.dlo` and `dinput8.dll`, so no engine there has scanned them. Hash
+      lookups on 1 Jan 2027; nothing uploaded, as the "VirusTotal lookup" workflow can't fetch the files from a site that refuses
+      automated requests.
+    evidence: >-
+      [vmxl-setup.exe](https://www.virustotal.com/gui/file/01bcf7cc9a71cc0c7da5d79af49a3193e1f1a5a5e5b33b363c3734fefb6d69b5),
+      [vmx-lock.zip](https://www.virustotal.com/gui/file/e71ddbeea9b9b0bef1ab7b986a4854c69340ec15e1507b475dc06f163878e785),
+      [dinput8.dll](https://www.virustotal.com/gui/file/ade4c5d3b1885cec63a17e8db7d4694d00da97c8957e649c360d7fc844ad2bc7),
+      [vmxl.dlo](https://www.virustotal.com/gui/file/10554c19234795110c0541dfd3a9643cd5fefca6e953c7b390b53180d9a4664f)
+  P2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      At the game's start it asks its server for the newest version number. When there is a newer one, it shows a message in the
+      game with a button that opens the download page in your browser. It downloads and installs nothing itself.
+    evidence: >-
+      `lab/evidence/vmx-lock-0.4.1/code.txt` ("update"), `lab/evidence/vmx-lock-0.4.1/strings-messages.txt`.
+  P3:
+    verdict: Doesn't apply
+    text: It never installs an update itself (P2).
+    evidence: '`lab/evidence/vmx-lock-0.4.1/code.txt` ("update").'
+  P4:
+    verdict: Partly
+    mark: note
+    text: >-
+      When the game folder holds another mod's `dinput8.dll`, the installer moves it to the folder `vmxl_other`; when a newer one
+      turns up later, it moves that there too and keeps the older one beside it as `dinput8.old1.dll`. Uninstalling puts the newest
+      one back. It deletes only its own files.
+    evidence: >-
+      `lab/evidence/vmx-lock-0.4.1/install-test.txt`, `lab/evidence/vmx-lock-0.4.1/code.txt` ("install").
+  P5:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      Neither the installer, the plugin nor `dinput8.dll` is code-signed, and there is no public source to trace them to. The download
+      page says the installer isn't signed yet, and gives the SHA-256 of both downloads.
+    evidence: Empty Security Directory on each (`lab/evidence/vmx-lock-0.4.1/signature.txt`).
+  P6:
+    verdict: 'No'
+    mark: good
+    text: It writes nothing to the registry; the installer only reads where Steam is.
+    evidence: >-
+      `lab/evidence/vmx-lock-0.4.1/imports-absent.txt`, `lab/evidence/vmx-lock-0.4.1/strings-setup.txt`.
+  P7:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      Beside its plugin it puts `dinput8.dll` in the game's main folder, and the folder `vmxl_other` when another mod had that file
+      (P4). Its settings and log go to `Documents\PiBoSo\MX Bikes\vmx-lock`.
+    evidence: >-
+      `lab/evidence/vmx-lock-0.4.1/install-test.txt`, `lab/evidence/vmx-lock-0.4.1/runs.txt`.
+  P8:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      Uninstalling removes its two files and puts another mod's `dinput8.dll` back. Its folder in `Documents\PiBoSo\MX Bikes\vmx-lock`
+      stays, and so does an older `dinput8.old1.dll` in `vmxl_other`, if there is one.
+    evidence: '`lab/evidence/vmx-lock-0.4.1/install-test.txt`, `lab/evidence/vmx-lock-0.4.1/code.txt` ("install").'
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found in what we read and ran. The connections, files and game changes we found are the ones its features need:
+      swaps, sharing them, locked mods and an update check.
+    evidence: >-
+      `lab/evidence/vmx-lock-0.4.1/imports-absent.txt`, `lab/evidence/vmx-lock-0.4.1/strings-urls.txt`, `lab/evidence/vmx-lock-0.4.1/runs.txt`.
+  P10:
+    verdict: Partly
+    mark: note
+    text: >-
+      The installer starts without administrator rights. Only when Windows refuses a change to the game folder does it start itself
+      again and ask for them, to install or uninstall. The plugin never asks, and there is no service or driver.
+    evidence: >-
+      `lab/evidence/vmx-lock-0.4.1/code.txt` ("runas"), `lab/evidence/vmx-lock-0.4.1/privileges.txt`, `lab/evidence/vmx-lock-0.4.1/imports-absent.txt`.
+  P11:
+    verdict: Doesn't apply
+    text: It downloads no mods, programs or models; you put locked mods and swap files in place yourself.
+    evidence: '`lab/evidence/vmx-lock-0.4.1/strings-urls.txt`, `lab/evidence/vmx-lock-0.4.1/code.txt` ("update").'
+  D1:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      To lock.mxbikes-shop.com only: an update check at each start, the sharing of swaps while you are on a server, and, once you
+      ask to link your PC, the linking and unlocking of mods. In the run with our stand-in server, the update check was the only
+      request.
+    evidence: >-
+      `lab/evidence/vmx-lock-0.4.1/strings-urls.txt`, `lab/results/vmx-lock-0.4.1/server/server.log`.
+  D2:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      On a server it sends, by default, which bike you ride and which swap you use, with one code made from the server's name and
+      the track, and one from that, your race number and your name (D3). The installer's box for it, "Let other players see my swap,
+      and see theirs", is ticked beforehand, and sharing is on after an install by hand too. Offline it sends nothing but the update check. When you ask to link your PC, your PC's
+      name is sent too, in the address of the page it opens.
+    evidence: >-
+      `lab/evidence/vmx-lock-0.4.1/code.txt` ("sharing"), `lab/evidence/vmx-lock-0.4.1/setup.png`, `lab/evidence/vmx-lock-0.4.1/code.txt` ("link").
+  D3:
+    verdict: Yes, on request
+    mark: concern
+    text: >-
+      When you link your PC, you sign in with Steam on its site, and its later requests to unlock mods are tied to that account; its server
+      sends your Steam ID back, and the plugin keeps it and shows it as your GUID. Your PC's name is sent once, when you link.
+      By default no Steam ID, GUID or install ID is sent: with your swap goes a code made from your race number and name, a different
+      one for each server and track.
+    evidence: >-
+      `lab/evidence/vmx-lock-0.4.1/strings-messages.txt`, `lab/evidence/vmx-lock-0.4.1/code.txt` ("sharing"), `lab/results/vmx-lock-0.4.1/server/server.log`.
+  D4:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It sends only your own. It works out the other riders' codes on your PC, to match them to the swaps its server lists, and
+      doesn't send them.
+    evidence: '`lab/evidence/vmx-lock-0.4.1/code.txt` ("sharing-riders"), `lab/evidence/vmx-lock-0.4.1/code.txt` ("sharing").'
+  D5:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Nothing outside your PC can connect to it. Only while you link your PC, for at most 10 minutes, does it listen on `127.0.0.1`,
+      for your browser to hand back the result.
+    evidence: '`lab/evidence/vmx-lock-0.4.1/code.txt` ("link"), `lab/evidence/vmx-lock-0.4.1/runs.txt`.'
+  D6:
+    verdict: 'Yes'
+    mark: note
+    text: To find the game, the installer reads where Steam is from the registry, and Steam's library list and its file on MX Bikes.
+    evidence: '`lab/evidence/vmx-lock-0.4.1/code.txt` ("find-game"), `lab/evidence/vmx-lock-0.4.1/strings-setup.txt`.'
+  D7:
+    verdict: 'No'
+    mark: good
+    text: >-
+      Your bike and swap reach the players with the plugin on the same server and track, under the code from D3, not your name. No
+      public list or page was found in its files.
+    evidence: '`lab/evidence/vmx-lock-0.4.1/code.txt` ("sharing"), `lab/evidence/vmx-lock-0.4.1/strings-urls.txt`.'
+  D8:
+    verdict: Partly
+    mark: note
+    text: >-
+      What it does by default can be switched off: sharing with the installer's box, or `enabled=0` under `[sharing]` in `swaps.ini`,
+      and the update check with `enabled=0` under `[updates]`. Linking happens only when you ask, but once your PC is linked we
+      found no switch for the requests that unlock your mods.
+    evidence: >-
+      `lab/evidence/vmx-lock-0.4.1/code.txt` ("startup"), `lab/evidence/vmx-lock-0.4.1/strings-settings.txt`, `lab/evidence/vmx-lock-0.4.1/code.txt` ("sharing-box").
+  D9:
+    verdict: Yes, on request
+    mark: concern
+    text: Only for locked mods, which need your PC linked to your Steam account once. Swaps work without one.
+    evidence: '`lab/evidence/vmx-lock-0.4.1/strings-messages.txt`, `lab/evidence/vmx-lock-0.4.1/code.txt` ("startup").'
+  D10:
+    verdict: 'No'
+    mark: good
+    text: It shares no memory or pipe with other programs, and sends nothing to one on your PC.
+    evidence: '`lab/evidence/vmx-lock-0.4.1/imports-absent.txt`, `lab/evidence/vmx-lock-0.4.1/strings-urls.txt`.'
+  D11:
+    verdict: 'No'
+    mark: good
+    text: You sign in with Steam on its site, in your own browser; the plugin shows no web page.
+    evidence: '`lab/evidence/vmx-lock-0.4.1/code.txt` ("link"), `lab/evidence/vmx-lock-0.4.1/strings-messages.txt`.'
+  G1:
+    verdict: 'No'
+    mark: good
+    text: It doesn't open or write into the game's process from outside; the game loads it.
+    evidence: '`lab/evidence/vmx-lock-0.4.1/imports-absent.txt`, `lab/results/vmx-lock-0.4.1/ride/loaded.txt`.'
+  G2:
+    verdict: Partly
+    mark: concern
+    text: >-
+      It changes the running game: how it loads a bike, opens files, lists mods and draws a frame, and its bike page. Before each
+      change it checks the game: its version, and that the code or pointer is the one it expects and where it expects it. In our demo,
+      a version it doesn't know, it left swaps and the lists of mods alone and wrote so in its log.
+    evidence: >-
+      `lab/evidence/vmx-lock-0.4.1/code.txt` ("game-checks"), `lab/evidence/vmx-lock-0.4.1/strings-checks.txt`, `lab/results/vmx-lock-0.4.1/ride/vmx-lock.log`.
+  G3:
+    verdict: Partly
+    mark: concern
+    text: >-
+      On a server too, your bike and the bikes of riders who use a swap you also have are shown with the swap's model, paint and
+      sounds, on your own PC. The part of the game it does this in reads no physics file, and nothing in the swap code changes physics,
+      timing or what the game sends.
+    evidence: >-
+      `lab/evidence/vmx-lock-0.4.1/code.txt` ("swap"), `lab/evidence/vmx-lock-0.4.1/loadbike.txt`, `lab/evidence/vmx-lock-0.4.1/code.txt` ("sharing-riders").
+  G4:
+    verdict: 'Yes'
+    mark: note
+    text: It reads the game's tables of bikes, tracks and riders, and its bike page, in memory.
+    evidence: '`lab/evidence/vmx-lock-0.4.1/strings-checks.txt`, `lab/evidence/vmx-lock-0.4.1/code.txt` ("sharing-riders").'
+  G5:
+    verdict: 'Yes'
+    mark: note
+    text: Only while one of its own messages is on screen does it take the mouse, for that message's buttons. It presses no keys for you.
+    evidence: '`lab/evidence/vmx-lock-0.4.1/code.txt` ("input"), `lab/evidence/vmx-lock-0.4.1/imports-absent.txt`.'
+  G6:
+    verdict: Partly
+    mark: note
+    text: >-
+      The installer moves another mod's `dinput8.dll` to `vmxl_other`, from where vmx-lock loads it, and puts it back on uninstall
+      (P4). A change another plugin already made in the same place of the game is left as it is, and the part that needed it stays
+      off.
+    evidence: >-
+      `lab/evidence/vmx-lock-0.4.1/install-test.txt`, `lab/evidence/vmx-lock-0.4.1/strings-checks.txt`, `lab/evidence/vmx-lock-0.4.1/code.txt` ("loader").
+  G7:
+    verdict: 'No'
+    mark: good
+    text: It doesn't read the keyboard through Windows.
+    evidence: '`lab/evidence/vmx-lock-0.4.1/imports-absent.txt`.'
+  G8:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It sets no crash handler for the game: the only function of that kind it imports is the one Microsoft's C runtime uses when
+      it ends the program itself.
+    evidence: '`lab/evidence/vmx-lock-0.4.1/imports-absent.txt`.'
+  G9:
+    verdict: 'No'
+    mark: good
+    text: Nothing is added to Windows start-up.
+    evidence: '`lab/evidence/vmx-lock-0.4.1/imports-absent.txt`, `lab/evidence/vmx-lock-0.4.1/strings-setup.txt`.'
+  G10:
+    verdict: 'No'
+    mark: good
+    text: Nothing runs beside the game.
+    evidence: '`lab/evidence/vmx-lock-0.4.1/file.txt`, `lab/evidence/vmx-lock-0.4.1/imports-absent.txt`.'
+  G11:
+    verdict: 'Yes'
+    mark: note
+    text: The game loads both its files, `dinput8.dll` from its main folder and then the plugin.
+    evidence: '`lab/results/vmx-lock-0.4.1/ride/loaded.txt`.'
+  G12:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No integrity, version, licence or anti-cheat check of the game is got around; on a game version it doesn't know, it leaves
+      swaps off instead.
+    evidence: >-
+      `lab/evidence/vmx-lock-0.4.1/strings-checks.txt`, `lab/evidence/vmx-lock-0.4.1/code.txt` ("game-checks").
+  C1:
+    verdict: Partly
+    mark: note
+    text: >-
+      It opens mods locked with the same maker's protection, in the game's memory only, once its server confirms that the Steam account
+      your PC is linked to owns them. It writes no unlocked copy and sends none. Details withheld (rule 9).
+    evidence: Withheld (rule 9).
+  C2:
+    verdict: 'No'
+    mark: good
+    text: It saves no model or texture; the rides added only its own log to the game's files.
+    evidence: '`lab/evidence/vmx-lock-0.4.1/runs.txt`, `lab/evidence/vmx-lock-0.4.1/imports-absent.txt`.'
+  C3:
+    verdict: 'No'
+    mark: good
+    text: It shares only the name of your swap, never a file. A rider without that swap sees your normal bike.
+    evidence: '`lab/evidence/vmx-lock-0.4.1/code.txt` ("sharing").'
+  C4:
+    verdict: 'Yes'
+    mark: good
+    text: We found no third-party code or assets in its files but Microsoft's C runtime, so there is nothing else to credit.
+    evidence: '`lab/evidence/vmx-lock-0.4.1/strings-thirdparty.txt`, `lab/evidence/vmx-lock-0.4.1/assets.txt`.'
+  C5:
+    verdict: 'Yes'
+    mark: note
+    text: It lists and opens the swap files and locked mods in your `mods` folder, so the game can show them.
+    evidence: '`lab/evidence/vmx-lock-0.4.1/code.txt` ("swap"), `lab/evidence/vmx-lock-0.4.1/strings-messages.txt`.'
+  C6:
+    verdict: 'No'
+    mark: good
+    text: It uploads no files.
+    evidence: '`lab/evidence/vmx-lock-0.4.1/code.txt` ("sharing"), `lab/evidence/vmx-lock-0.4.1/strings-urls.txt`.'
+  T1:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      The source isn't public. Prebuilt program files: `vmxl-setup.exe`, `vmxl.dlo` and `dinput8.dll`, its own, with no public
+      source.
+    evidence: '`lab/evidence/vmx-lock-0.4.1/file.txt`, `lab/evidence/vmx-lock-0.4.1/docs.txt`.'
+  T2:
+    verdict: 'No'
+    mark: good
+    text: No claim on a point these questions ask about reads "Doesn't match" ("What it says vs what it does").
+    evidence: '`lab/evidence/vmx-lock-0.4.1/docs.txt`, `lab/evidence/vmx-lock-0.4.1/strings-setup.txt`.'
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: The release is an installer and a zip on its download page; there is no public source or build.
+    evidence: '`lab/evidence/vmx-lock-0.4.1/files.txt`.'
+  T4:
+    verdict: 'No'
+    mark: concern
+    text: There is no public source to rebuild from.
+    evidence: '`lab/evidence/vmx-lock-0.4.1/file.txt`.'
+  T5:
+    verdict: 'No'
+    mark: note
+    text: No development history was found.
+    evidence: '`lab/evidence/vmx-lock-0.4.1/docs.txt`.'
+  T6:
+    verdict: Not checked
+    text: No source or build files are public, so how its dependencies are pinned can't be read; no third-party library was found in it.
+    evidence: '`lab/evidence/vmx-lock-0.4.1/strings-thirdparty.txt`.'
+  T7:
+    verdict: 'No'
+    mark: concern
+    text: No licence was found in its files or on its download page.
+    evidence: '`lab/evidence/vmx-lock-0.4.1/files.txt`, `lab/evidence/vmx-lock-0.4.1/docs.txt`, `lab/evidence/vmx-lock-0.4.1/strings-thirdparty.txt`.'
+  M1:
+    verdict: 'No'
+    mark: good
+    text: Free to download and use; no payment or key is asked for.
+    evidence: '`lab/evidence/vmx-lock-0.4.1/strings-money.txt`, `lab/evidence/vmx-lock-0.4.1/docs.txt`.'
+  M2:
+    verdict: 'No'
+    mark: note
+    text: >-
+      No part of the plugin is sold separately. Its download page links to MX Bikes Shop, and some of the mods it opens are bought
+      there or elsewhere; the plugin itself links to no shop page.
+    evidence: '`lab/evidence/vmx-lock-0.4.1/strings-money.txt`.'
+  M3:
+    verdict: 'No'
+    mark: good
+    text: It asks for no donations.
+    evidence: '`lab/evidence/vmx-lock-0.4.1/strings-money.txt`.'
+history:
+- date: 1 Jan 2027
+  change: First card, for 0.4.1.
