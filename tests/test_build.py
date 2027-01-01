@@ -957,5 +957,10 @@ check('a tool its card shows does none of these jobs stands under checked alone,
       and _refused(c={'card': 'c-0.yaml', 'none': 'why'}))
 check('a tool whose licence forbids analysis has nothing confirmed', _refused(carded=_two, b={'card': 'b-1.yaml', 'confirmed': {'Lap times, delta': _src}}))
 
+# The tools list puts the card published last first among those analysed on one day.
+_log = '@300\n\ncards/b-1.yaml\n@200\n\ncards/a-1.yaml\ncards/b-1.yaml\n'
+check('a card is dated by the commit that first added it, and one not committed yet is the newest',
+      B['cards_added'](_log, ['a-1', 'b-1', 'c-1']) == {'a-1': 200, 'b-1': 200, 'c-1': 201}, B['cards_added'](_log, ['a-1', 'b-1', 'c-1']))
+
 print(f'{len(FAILED)} failed' if FAILED else 'all passed')
 sys.exit(1 if FAILED else 0)
