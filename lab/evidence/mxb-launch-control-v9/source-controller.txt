@@ -1,0 +1,30 @@
+$ grep -n '' lc_input.c | sed -n '/GetControllerData(int/,$p'
+33:EXPORT int GetControllerData(int id,SControllerData_t *p){
+34:  XINPUT_STATE s; static int seen; if(!seen){ seen=1; logit("GetControllerData id:",id); }
+35:  if(id!=7002||!pad(&s)) return -1;
+36:  memset(p,0,sizeof(*p));
+37:  XINPUT_GAMEPAD *g=&s.Gamepad; WORD b=g->wButtons, out=b;
+38:  if(sh && (b&~prev&XINPUT_GAMEPAD_LEFT_THUMB)){   /* L3 arms / disarms */
+39:    if(sh->armed) sh->armed=0; else if(sh->stopped) sh->armed=1;
+40:  }
+41:  static DWORD since; static int held;               /* View: tap = map, hold = TC */
+42:  if(sh){
+43:    if(b&XINPUT_GAMEPAD_BACK){
+44:      if(!(prev&XINPUT_GAMEPAD_BACK)){ since=GetTickCount(); held=0; }
+45:      else if(!held&&GetTickCount()-since>=600){ held=1; sh->tc=(sh->tc+1)%3; }
+46:    } else if((prev&XINPUT_GAMEPAD_BACK)&&!held) sh->soft=!sh->soft;
+47:    sh->thr=g->bRightTrigger;
+48:  }
+49:  prev=b; if(sh) sh->polled=GetTickCount();
+50:  float cut=0;
+51:  if(sh && GetTickCount()-sh->stamp<200) cut=sh->cut;   /* stale data: no cut */
+52:  p->m_aiAxis[0]=g->sThumbLX; p->m_aiAxis[1]=g->sThumbLY; p->m_aiAxis[2]=g->sThumbRX; p->m_aiAxis[3]=g->sThumbRY;
+53:  p->m_aiAxis[4]=g->bLeftTrigger;
+54:  float t=g->bRightTrigger/255.0f;
+55:  if(sh && sh->soft) t=powf(t,1.6f);              /* standard: softer early, same full throttle */
+56:  p->m_aiAxis[5]=(short)(t*255.0f*(1.0f-cut)+0.5f);  /* right trigger = throttle */
+57:  if(GetAsyncKeyState(VK_F8)&0x8000) p->m_aiAxis[5]=255;   /* for binding: moves only Launch Pad */
+58:  for(int i=0;i<16;i++) p->m_aiButton[i]=(out>>i)&1;
+59:  return 0;
+60:}
+(exit 0)
