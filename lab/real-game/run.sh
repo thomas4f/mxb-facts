@@ -1,5 +1,5 @@
 #!/bin/bash
-# usage: run.sh <game> <case> <card-slug> [--game-version <version>] [--ride <seconds>] [--key <second> <key>]... [--click <second> <x> <y>]... [--server <file.py>] [--off <file>]... [--copy <file> <new file>]... [--root <file or folder>]... [--mono] [--relay <dll.function;...>] <plugin file or folder>...
+# usage: run.sh <game> <case> <card-slug> [--game-version <version>] [--ride <seconds>] [--key <second> <key>]... [--click <second> <x> <y>]... [--server <file.py>] [--off <file>]... [--copy <file> <new file>]... [--root <file or folder>]... [--docs <folder>] [--mono] [--relay <dll.function;...>] <plugin file or folder>...
 # Runs the real game (the public demo of mxbikes or gpbikes, games.json: the --game-version named, else the newest) with the plugins under test in its plugins folder:
 # offline, in the sandbox (../sandbox.sh), on a virtual screen (Xvfb), traced by strace and WINEDEBUG=+loaddll. It starts the game in its
 # testing mode (-testing, with the testing.ini games.json gives, which opens on the Testing pit screen with that bike and track) and clicks
@@ -12,7 +12,8 @@
 # lab/results/<card-slug>/<case>/, in the layout of the test host's collect.sh. Each --off names a file of the game's own (a path in
 # its folder, such as plugins/xinput64.dli) to rename to <file>.off before the run, as a tool's README asks for a by-hand install.
 # Each --copy copies a file of the game's own to a new path in its folder (a backup a README asks you to make by hand), before the
-# plugins are added; each --root puts a file or folder in the game's own folder, beside its exe, instead of in plugins. --mono installs the
+# plugins are added; each --root puts a file or folder in the game's own folder, beside its exe, instead of in plugins. --docs copies what
+# a folder holds into the player's Documents folder before the run (a plugin's settings, a mod it needs). --mono installs the
 # Wine Mono the test host's setup pinned (build/wine) into the run's prefix and lets Wine load it, for a plugin written for .NET
 # Framework; without it, .NET stays off, as on every other run. --relay logs each call to the functions it names (Wine's
 # RelayInclude list, such as "opengl32.glFrustum;opengl32.glOrtho") with the address it returns to, into raw/wine.log.gz and
@@ -22,7 +23,7 @@
 set -euo pipefail
 H="$(cd "$(dirname "$0")" && pwd)"; ROOT="$(cd "$H/../.." && pwd)"; PT="$ROOT/lab/plugin-test-host"
 game=$1 case=$2 slug=$3; shift 3
-ride=30; keys=(); server=; plugins=(); gver=; off=(); copies=(); roots=(); mono=; relay=
+ride=30; keys=(); server=; plugins=(); gver=; off=(); copies=(); roots=(); docs=; mono=; relay=
 while [ $# -gt 0 ]; do
   case $1 in
     --game-version) gver=$2; shift 2;;
@@ -33,6 +34,7 @@ while [ $# -gt 0 ]; do
     --off) off+=("$2"); shift 2;;
     --copy) copies+=("$2:$3"); shift 3;;
     --root) roots+=("$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"); shift 2;;
+    --docs) docs="$(cd "$2" && pwd)"; shift 2;;
     --mono) mono=1; shift;;
     --relay) relay=$2; shift 2;;
     *) plugins+=("$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"); shift;;
@@ -73,6 +75,7 @@ for f in "${off[@]}"; do mv "$G/$f" "$G/$f.off"; done
 args=; ini=$(python3 -I "$H/games.py" ini "$game" $gver)
 [ -n "$ini" ] && { printf '%s\n' "$ini" > "$G/testing.ini"; args=-testing; }
 cp -a "$PT/build/wpfx" "$R/wpfx"
+[ -z "$docs" ] || cp -r "$docs/." "$R/wpfx/drive_c/users/$(id -un)/Documents/"
 # .NET Framework plugins: the pinned Wine Mono, installed into this run's prefix before the file list is taken.
 dlls="mscoree,mshtml="
 if [ -n "$mono" ]; then
