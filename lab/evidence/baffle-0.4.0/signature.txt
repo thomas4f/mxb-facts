@@ -1,0 +1,13 @@
+$ for f in "$I" nsis/baffle.exe; do echo "$f"; objdump -p "$f" | grep -E 'file format|Security Directory'; done; echo '== the AppImage: size of its signature sections, and whether they hold anything'; for s in .sha256_sig .sig_key; do objdump -h "$A" | grep -E " $s "; objcopy -O binary --only-section=$s "$A" /dev/stdout 2>/dev/null | tr -d '\0' | wc -c; done
+Baffle_0.4.0_x64-setup.exe
+Baffle_0.4.0_x64-setup.exe:     file format pei-i386
+Entry 4 00000000 00000000 Security Directory
+nsis/baffle.exe
+nsis/baffle.exe:     file format pei-x86-64
+Entry 4 0000000000000000 00000000 Security Directory
+== the AppImage: size of its signature sections, and whether they hold anything
+ 23 .sha256_sig   00000400  00000000000e3d10  00000000000e3d10  000e3d10  2**0
+0
+ 24 .sig_key      00002000  00000000000e4110  00000000000e4110  000e4110  2**0
+0
+(exit 0)

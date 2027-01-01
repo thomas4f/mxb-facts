@@ -1,0 +1,73 @@
+# stage 1: the installer (/S), no WebView2, no network
+## user.reg: lines added
+> "pv"="999.0.0.0"
+> 
+## user.reg: lines removed
+## system.reg: lines added
+> "HardwareInformation.MemorySize"=dword:001d6a21
+> "HardwareInformation.qwMemorySize"=hex(b):21,6a,1d,00,00,00,00,00
+> "ClassGUID"="{4D36E96E-E325-11CE-BFC1-08002BE10318}"
+> @=hex(ffff1003):00,00,00,00,00,00,00,00,00,05,00,00,20,03,00,00
+> "ClassGUID"="{4D36E968-E325-11CE-BFC1-08002BE10318}"
+## system.reg: lines removed
+< 
+< "HardwareInformation.MemorySize"=dword:001af22b
+< "HardwareInformation.qwMemorySize"=hex(b):2b,f2,1a,00,00,00,00,00
+< "ClassGUID"="{4d36e96e-e325-11ce-bfc1-08002be10318}"
+< @=hex(ffff1003):00,00,00,00,00,00,00,00,00,04,00,00,00,03,00,00
+< "ClassGUID"="{4d36e968-e325-11ce-bfc1-08002be10318}"
+
+# stage 2: the installer (/S) again, WebView2's registry value set by this script
+## user.reg: lines added
+> @="C:\\users\\<you>\\AppData\\Local\\Baffle"
+> 
+> "DisplayIcon"="\"C:\\users\\<you>\\AppData\\Local\\Baffle\\baffle.exe\""
+> "DisplayName"="Baffle"
+> "DisplayVersion"="0.4.0"
+> "EstimatedSize"=dword:0000438d
+> "InstallLocation"="\"C:\\users\\<you>\\AppData\\Local\\Baffle\""
+> "MainBinaryName"="baffle.exe"
+> "NoModify"=dword:00000001
+> "NoRepair"=dword:00000001
+> "Publisher"="github"
+> "UninstallString"="\"C:\\users\\<you>\\AppData\\Local\\Baffle\\uninstall.exe\""
+> 
+## user.reg: lines removed
+## system.reg: lines added
+> "HardwareInformation.MemorySize"=dword:00169e5f
+> "HardwareInformation.qwMemorySize"=hex(b):5f,9e,16,00,00,00,00,00
+## system.reg: lines removed
+< "HardwareInformation.MemorySize"=dword:001d6a21
+< "HardwareInformation.qwMemorySize"=hex(b):21,6a,1d,00,00,00,00,00
+
+# stage 3: the installed app, started once
+## user.reg: lines added
+## user.reg: lines removed
+## system.reg: lines added
+> "HardwareInformation.MemorySize"=dword:001b6683
+> "HardwareInformation.qwMemorySize"=hex(b):83,66,1b,00,00,00,00,00
+## system.reg: lines removed
+< "HardwareInformation.MemorySize"=dword:00169e5f
+< "HardwareInformation.qwMemorySize"=hex(b):5f,9e,16,00,00,00,00,00
+
+# stage 4: the uninstaller (/S)
+## user.reg: lines added
+## user.reg: lines removed
+< "DisplayIcon"="\"C:\\users\\<you>\\AppData\\Local\\Baffle\\baffle.exe\""
+< "DisplayName"="Baffle"
+< "DisplayVersion"="0.4.0"
+< "EstimatedSize"=dword:0000438d
+< "InstallLocation"="\"C:\\users\\<you>\\AppData\\Local\\Baffle\""
+< "MainBinaryName"="baffle.exe"
+< "NoModify"=dword:00000001
+< "NoRepair"=dword:00000001
+< "Publisher"="github"
+< "UninstallString"="\"C:\\users\\<you>\\AppData\\Local\\Baffle\\uninstall.exe\""
+## system.reg: lines added
+> "HardwareInformation.MemorySize"=dword:00197119
+> "HardwareInformation.qwMemorySize"=hex(b):19,71,19,00,00,00,00,00
+> "PendingFileRenameOperations"=str(7):"\\??\\C:\\users\\<you>\\AppData\\Local\\Temp\\~nsu1.tmp\0\0\\??\\C:\\users\\<you>\\AppData\\Local\\Temp\\~nsu1.tmp\\Un.exe\0\0"
+## system.reg: lines removed
+< "HardwareInformation.MemorySize"=dword:001b6683
+< "HardwareInformation.qwMemorySize"=hex(b):83,66,1b,00,00,00,00,00
+
