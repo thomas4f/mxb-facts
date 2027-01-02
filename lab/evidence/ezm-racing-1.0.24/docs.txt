@@ -1,0 +1,31 @@
+$ echo '==== asar/desktop/README.md'; cat asar/desktop/README.md
+==== asar/desktop/README.md
+# EZM Racing for Windows
+
+The desktop app opens the live EZM Racing website in an isolated Electron window. An internet connection is required; Discord sign-in and the site's Supabase features continue to use the existing website. Release metadata and installers are fetched from the public `EnvyOfficial/ezmracingapp` GitHub repository through a Vercel endpoint.
+
+## Build locally
+
+From the repository root, with Node.js 22 installed:
+
+```powershell
+npm ci
+npm start
+npm run dist
+```
+
+The Windows installer is created in `dist` as `EZM-Racing-Setup-1.0.0.exe`.
+
+## Download a release
+
+Every push to `main` builds the desktop app, increments the patch version from the latest release, and publishes a tagged release with the installer and update metadata to `EnvyOfficial/ezmracingapp`. A pushed `v*` tag can still be used to publish a specific version. The app checks for updates on startup and every six hours, retries failed checks after 15 minutes, and displays an update prompt on the homepage when a release is available. Clicking **Update app** downloads the update in the background, then automatically restarts and installs it; users do not need to find or run a separate installer.
+
+The GitHub Actions secret `DESKTOP_RELEASE_TOKEN` in this repository must have **Contents: read and write** access to `EnvyOfficial/ezmracingapp`.
+
+Users on an older build that was configured to check GitHub directly need to download and install this new NSIS release manually once. Later releases can be installed in-app. The existing portable executable cannot update itself.
+
+The installer is not code-signed, so Windows may show a SmartScreen warning. Signing requires a code-signing certificate.
+
+
+git tag v1.0.1
+git push origin v1.0.1(exit 0)

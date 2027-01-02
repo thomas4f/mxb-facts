@@ -1,0 +1,32 @@
+$ cd site && cat -n login.js; echo '== the login page'; sed 's/<[^>]*>/\n/g' login.html | grep -iE 'discord|username'; echo '== remember.js: where the session is kept'; sed -n '1,/^}/p;' remember.js | grep -n '' | sed -n '9,24p'; grep -n 'provider_token' *.js; echo '== every sign-in field in the pages'; grep -oE '<input[^>]*type=.(password|email).[^>]*>' *.html
+     1	$('msg').textContent = new URLSearchParams(location.hash.slice(1) || location.search).get('error_description') || '';
+     2	$('go').onclick = async () => {
+     3	  if (location.protocol !== 'http:' && location.protocol !== 'https:') {
+     4	    $('msg').textContent = 'Sign in requires opening EZM Racing through its website or a local web server.';
+     5	    return;
+     6	  }
+     7	  if ($('remember').checked) localStorage.removeItem('ezm-forget');
+     8	  else localStorage.setItem('ezm-forget', '1');
+     9	  const { error } = await db.auth.signInWithOAuth({
+    10	    provider: 'discord',
+    11	    options: {
+    12	      scopes: 'identify email',
+    13	      redirectTo: location.origin + '/account.html'
+    14	    }
+    15	  });
+    16	  if (error) $('msg').textContent = error.message;
+    17	};
+== the login page
+Sign in with Discord, then pick your username. Discord server membership is checked separately; if you haven't joined, your account page will show the server invite.
+Continue with Discord
+== remember.js: where the session is kept
+9:  setItem(k, v) {
+10:    const forget = localStorage.getItem('ezm-forget');
+11:    (forget ? sessionStorage : localStorage).setItem(k, v);
+12:    (forget ? localStorage : sessionStorage).removeItem(k);
+13:  },
+14:  removeItem(k) { sessionStorage.removeItem(k); localStorage.removeItem(k); }
+15:};
+remember.js:31:    window.ezmDiscordProviderToken = session?.provider_token || '';
+== every sign-in field in the pages
+(exit 1)
