@@ -1,0 +1,497 @@
+tool: MXB Leaderboard
+version: 0.9.3
+asked: v12
+summary: A closed-source MX Bikes plugin, installed by a small setup app, that connects your game to the author's world-ranking
+  website. By default, every time a track loads it sends your rider name, bike class, track and a random ID to the author's
+  server, offline too, and on track it sends your best laps and ghosts and brings the top riders' ghosts into the game's Trainer
+  list. Ctrl+Shift+O now turns on an offline mode that stops every connection, and a one-click in-app update checks its signature
+  before it installs.
+header:
+  What it is: A plugin for MX Bikes, `mxbleaderboard.dlo`, put in the game's `plugins` folder by the setup app `MXB-Leaderboard-Setup.exe`.
+    On track it draws a panel with your world-ranking position, live gap, target position, the rider ahead and the world record,
+    fetched from the author's server; it sends your best laps and ghosts there on its own, and downloads the top riders' ghosts
+    so they appear in the game's Trainer list. Ctrl+Shift+O turns on an offline mode that stops every connection, and a one-click
+    update installs a new version only when you click it, after checking its signature. Only OEM-pack bikes count.
+  In one line: Plugin that sends your laps and ghosts to a world ranking and syncs rivals' ghosts
+  Category: Social
+  Author: Vinke Swedish (the name on its mxb-mods.com page)
+  Game: MX Bikes
+  mxb-mods.com: '[MXB Leaderboard](https://mxb-mods.com/mxb-leaderboard/), published 1 Jan 2027'
+  Homepage: '[www.mxb-leaderboard.workers.dev](https://www.mxb-leaderboard.workers.dev/), the world-ranking site its plugin
+    connects to'
+  GitHub: None found
+  Earlier reports: '[0.8.1](https://thomas4f.github.io/mxb-facts/mxb-leaderboard/0.8.1/) (1 Jan 2027)'
+  Version analysed: '0.9.3: `1798847658-mxb-leaderboard-0.9.3.zip`, the file its mxb-mods.com page''s download button offers,
+    downloaded on 2 Jan 2027. The installer, the plugin and the site''s `/api/version` all report 0.9.3.'
+  Source commit: None. No source is public.
+  Analysed on: 2 Jan 2027
+  Tested in: MX Bikes beta21g (demo), installer SHA-256 `757d0c5ebfcbfe0d1a82784df93d93760d86a7f5ab6181662e698a81b20c4972`
+  Method: '100% AI-assisted: Claude Code with `claude-opus-4-8`, medium effort, from the published prompt (prompts/analyse-tool.md),
+    in a Claude Code cloud session rather than the "Analyse a tool" workflow. No licence for the tool was found (none in the
+    zip, the installer, the plugin or its pages), so nothing forbids the analysis; closed source, so the release files were
+    examined: the installer''s and plugin''s headers, imports and code-signing entry (`objdump -p`), their text (`strings`),
+    the installer''s resources, and a full decompile of both (Ghidra 11.4.2, `lab/evidence/DecompileAll.java`); the functions
+    behind the installer''s file copies and the plugin''s requests, keys, files, update check and plugin calls were read. Every
+    command is in `lab/evidence/mxb-leaderboard-0.9.3/run.sh`. The release was not rebuilt (no public source). Under Wine 11.23
+    in a bubblewrap sandbox with no network (`lab/sandbox.sh`), with Mesa''s software OpenGL, not Windows on a real GPU: the
+    installer was run headless to install the plugin, then the bare MX Bikes beta21g demo ran as a baseline and two solo rides
+    ran with `mxbleaderboard.dlo` in `plugins` (`lab/real-game/`), one of them pressing Ctrl+Shift+O. The demo is offline and
+    solo, so its requests were read from the decompiled code, not seen completing; the solo rides did show the plugin trying
+    to reach its server. VirusTotal: hashes looked up (P1); nothing uploaded in this session.'
+files:
+- name: 1798847658-mxb-leaderboard-0.9.3.zip
+  sha256: 5d02cb8277e8a2d89d919ee72ae56c6e2bce6078a419ee0d5116a9e379c36217
+  note: The release download, the file its mxb-mods.com page offers.
+- name: MXB-Leaderboard-Setup.exe
+  inside: 1798847658-mxb-leaderboard-0.9.3.zip
+  sha256: af9a454c89491e2f2df78fbc0f8bb25072277ca2563294875e31f743b3768909
+  note: The setup app that installs the plugin (64-bit native, not code-signed).
+- name: README.txt
+  inside: 1798847658-mxb-leaderboard-0.9.3.zip
+  sha256: 7945e7f34fd84223c4f715eaf5266c430d1e25facdd8d7940ca67d3ea5d83438
+  note: Install steps and controls.
+- name: mxbleaderboard.dlo
+  inside: 1798847658-mxb-leaderboard-0.9.3.zip
+  sha256: c1c4b61a3063ba40f70339b85074a8351ea571b53bab7af7336e80e60f0b099a
+  note: The plugin the game loads, installed in `plugins\` (64-bit native DLL, not code-signed).
+- name: mxbleaderboard.fnt
+  inside: 1798847658-mxb-leaderboard-0.9.3.zip
+  sha256: afae23ab30d420005e43b9a4e5cf305df0d325bee2bd7a7832af871e465e3152
+  note: Its panel font, installed in `plugins\`; the plugin also writes it there on first run if missing.
+- name: mxbleaderboard_font_license.txt
+  inside: 1798847658-mxb-leaderboard-0.9.3.zip
+  sha256: 4a7dce906b23880bf9653e4ea863a14f48c3f7dbaa08c83fc6c3178822aeb70a
+  note: The SIL Open Font License for the font.
+files_note: '`MXB-Leaderboard-Setup.exe` carries the plugin and its font as resources and installs them in the game''s `plugins`
+  folder; the plugin also writes its font there on first run if it is missing. Every file and its SHA-256 is in `lab/evidence/mxb-leaderboard-0.9.3/files.txt`.'
+key:
+  K1: No malware found; its decompiled code was read where it connects, reads keys, checks its update and writes. Its files
+    were looked up on VirusTotal (P1).
+  K2: No. Its one-click update installs only when you click it, and the plugin checks the update's signature against a key
+    built into it and refuses a wrong one.
+  K3: Yes. On first run the plugin writes its own font into the game's `plugins` folder, and by default it downloads other
+    riders' ghost files into your game's Trainer folder.
+  K4: Yes. Your rider name, bike class, track and a random ID at every track load (offline too), and your lap times and ghosts.
+    Ctrl+Shift+O now stops it.
+  K5: No. It works through the plugin interface only and changes nothing in the game.
+  K6: No. It sends your own ghosts and downloads other riders' published ghosts; it unlocks, copies or shares no protected
+    content.
+  K7: No. Only the compiled setup app and plugin are published, with no licence.
+  K8: Yes, as far as checked.
+  K9: No. Not code-signed, and there is no public source to trace it to.
+  K10: Yes. To the author's world-ranking server, as installed; Ctrl+Shift+O (offline mode) now turns every connection off.
+areas:
+  Your PC and files: A setup app puts the plugin and its font in the game's `plugins` folder with your own rights; by default
+    the plugin then downloads other riders' ghost files into your Trainer folder; a one-click in-app update replaces the plugin
+    with a new version you download, after checking its signature; not code-signed.
+  Your data: Sends your rider name, class, track and a random ID to the author's server at every track load, offline too,
+    plus your laps and ghosts; its site publishes a world ranking of riders by name; Ctrl+Shift+O (offline mode) stops every
+    connection.
+  Your game: A plugin that reads the plugin interface only and draws a panel; it changes nothing in the game and reads its
+    keys only while the game is in front.
+  Creators' content: Opens no one's mods; it sends your own ghosts and brings other riders' ghosts into your game; its font
+    is credited, the compiler's runtime isn't.
+  Transparency: Closed source with no licence and no public development history.
+  Money: Free; no shop or donation link (its page mentions possible future prize contests).
+answers:
+  P1:
+    verdict: Not checked
+    text: Its files' VirusTotal records hadn't been filled in on the card yet when it was written; the "VirusTotal lookup"
+      workflow fills this in on the card's pull request.
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/files.txt`'
+  P2:
+    verdict: 'No'
+    mark: good
+    text: It now has a one-click in-app update, but nothing installs without your click. When a new version is out the panel
+      shows "Update available" and a yellow Update button (also in a window when the game starts); only when you click it does
+      the plugin download and install the new version. Its README says "Nothing is installed without your click."
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/strings-controls.txt`, `lab/evidence/mxb-leaderboard-0.9.3/docs.txt`'
+  P3:
+    verdict: 'Yes'
+    mark: good
+    text: The one-click update is downloaded from `/api/update` and its signature is checked before it is installed. The plugin
+      verifies it with an ECC public key built into the plugin (`BCryptImportKeyPair` on an `ECCPUBLICBLOB`, then `BCryptVerifySignature`)
+      and refuses a wrong one, logging that the update was ignored because its signature was wrong. The trust key is inside
+      the plugin you already run, not served with the update.
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/strings-controls.txt`, `lab/evidence/mxb-leaderboard-0.9.3/callers.txt`,
+      `lab/evidence/mxb-leaderboard-0.9.3/plugin-imports.txt`, `lab/evidence/mxb-leaderboard-0.9.3/decompile.txt`'
+  P4:
+    verdict: 'No'
+    mark: good
+    text: The setup app writes only its own files (the plugin, its font and licence) and deletes only those on removal. The
+      plugin deletes only files in its own cache folder and replaces its own plugin file on an update; it overwrites no file
+      of the game's, Windows's or another tool's.
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/callers.txt`, `lab/evidence/mxb-leaderboard-0.9.3/installer.txt`; the ride
+      overwrote no existing file (`lab/results/mxb-leaderboard-0.9.3/ride/files.diff` against `lab/results/mxb-leaderboard-0.9.3/baseline/files.diff`).'
+  P5:
+    verdict: 'No'
+    mark: concern
+    text: Neither the setup app nor the plugin is code-signed, and there is no public source to trace them to.
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/signature.txt`'
+  P6:
+    verdict: 'No'
+    mark: good
+    text: The setup app reads Steam's install path from the registry (read only) and writes no registry value or uninstall
+      entry; the plugin reads no registry.
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/installer.txt`, `lab/evidence/mxb-leaderboard-0.9.3/callers.txt`, `lab/evidence/mxb-leaderboard-0.9.3/installer-imports.txt`'
+  P7:
+    verdict: 'Yes'
+    mark: concern
+    text: On first run the plugin writes its own font and font licence into the game's `plugins` folder, and by default it
+      downloads other riders' ghost (`.trn`) files into your profile's Trainer folder so they appear in Trainer > Add — content
+      you didn't pick. Its own data (a random ID, a log, the panel layout and the offline flag) goes in a folder
+      of its own under your Documents.
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/strings-files.txt`, `lab/evidence/mxb-leaderboard-0.9.3/callers.txt`; `lab/results/mxb-leaderboard-0.9.3/ride/files.diff`.'
+  P8:
+    verdict: 'Yes'
+    mark: note
+    text: Running the setup app again removes the plugin, its font and licence. Its own folder under `Documents\PiBoSo\MX
+      Bikes\mxbleaderboard` (the random ID, log, panel layout and offline flag) and any ghost files it downloaded
+      into your Trainer folder stay. Nothing in Windows stays.
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/installer.txt`; `lab/results/mxb-leaderboard-0.9.3/ride/files.diff`.'
+  P9:
+    verdict: 'No'
+    mark: good
+    text: 'No malware found. The plugin and the setup app keep their function names, and their decompiled code does what the
+      page describes: the app finds the game and copies the plugin; the plugin reads the race through the plugin interface,
+      reports it, draws its panel, downloads ghosts and installs a signature-checked update when you click. Neither reaches
+      another process or writes memory outside itself; `VirtualProtect` is called only by the MinGW-w64 runtime built into them.'
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/decompile.txt`, `lab/evidence/mxb-leaderboard-0.9.3/callers.txt`, `lab/evidence/mxb-leaderboard-0.9.3/plugin-imports.txt`,
+      `lab/evidence/mxb-leaderboard-0.9.3/imports-absent.txt`'
+  P10:
+    verdict: Partly
+    mark: note
+    text: The setup app's manifest asks for the lowest rights (`asInvoker`). Only if copying the plugin fails because the
+      `plugins` folder isn't writable does it ask Windows to run the copy as administrator (the `runas` verb), and only its
+      setup app, while it installs or removes the plugin. The plugin runs inside the game and asks for nothing; nothing installs
+      a service or driver.
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/installer.txt`, `lab/evidence/mxb-leaderboard-0.9.3/privileges.txt`, `lab/evidence/mxb-leaderboard-0.9.3/imports-absent.txt`'
+  P11:
+    verdict: 'Yes'
+    mark: good
+    text: The only program it downloads is its own update, and it checks that update's signature before installing it (P3).
+      The other files it downloads are other riders' ghost lap files and the ranking data, not programs or models.
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/strings-controls.txt`, `lab/evidence/mxb-leaderboard-0.9.3/strings-online.txt`,
+      `lab/evidence/mxb-leaderboard-0.9.3/callers.txt`'
+  D1:
+    verdict: 'Yes'
+    mark: note
+    text: 'It connects over HTTPS (WinHTTP, user agent `MXBLeaderboard/0.9.3`) to the server in its `server.txt`, `https://www.mxb-leaderboard.workers.dev`
+      as installed: it registers the install (`/api/join`), fetches the panel (`/api/near`), uploads laps and ghosts (`/api/laps`,
+      `/api/ghost`), checks the version (`/api/version`, `/api/plugin`) and fetches its update (`/api/update`). In the offline
+      solo ride it tried to reach its server (78 resolver attempts against the bare demo''s 6).'
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/strings-online.txt`, `lab/evidence/mxb-leaderboard-0.9.3/callers.txt`;
+      `lab/results/mxb-leaderboard-0.9.3/ride/network.txt` against `lab/results/mxb-leaderboard-0.9.3/baseline/network.txt`.'
+  D2:
+    verdict: 'Yes'
+    mark: concern
+    text: By default, every time a track loads it asks `/api/near` with the track, your bike class and, in its headers, your
+      rider name and a random ID. On track it uploads your valid laps to `/api/laps` and your ghost (the game's `.trn` record
+      of your lap) to `/api/ghost`, with your name and the same ID. The solo ride showed it reaching out offline. Ctrl+Shift+O
+      (offline mode) stops all of it (D8).
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/strings-online.txt`, `lab/evidence/mxb-leaderboard-0.9.3/callers.txt`;
+      `lab/results/mxb-leaderboard-0.9.3/ride/network.txt`.'
+  D3:
+    verdict: 'Yes'
+    mark: note
+    text: The only identifier it makes is a random ID, 64 hex characters it creates on your PC with `BCryptGenRandom` and
+      keeps in `id.txt` (the page calls it "a random ID created on your PC to recognise you"). It sends no Steam ID, machine
+      ID or game GUID; riders are named by the name they ride under.
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/callers.txt`, `lab/evidence/mxb-leaderboard-0.9.3/strings-online.txt`;
+      `lab/results/mxb-leaderboard-0.9.3/ride/files.diff` (`id.txt`, 64 characters).'
+  D4:
+    verdict: 'No'
+    mark: good
+    text: 'It has no race callbacks: it receives only your own run (RunInit, RunLap, RunTelemetry), not other riders'' laps
+      or results. The riders it shows in the panel come back from the server, not from your session.'
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/decompile.txt`, `lab/evidence/mxb-leaderboard-0.9.3/strings-online.txt`'
+  D5:
+    verdict: 'No'
+    mark: good
+    text: It opens no port; WinHTTP is used only to make requests.
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/plugin-imports.txt`, `lab/evidence/mxb-leaderboard-0.9.3/imports-absent.txt`'
+  D6:
+    verdict: 'Yes'
+    mark: note
+    text: The plugin reads the game's own files — your profile (your rider name), records and your `.trn` trainer files. The
+      setup app reads Steam's install path from the registry to find the game. It reads no other program's data.
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/strings-files.txt`, `lab/evidence/mxb-leaderboard-0.9.3/callers.txt`, `lab/evidence/mxb-leaderboard-0.9.3/installer.txt`'
+  D7:
+    verdict: 'Yes'
+    mark: concern
+    text: Its website publishes a world ranking of riders by name, with their records and a page per rider and per track,
+      built from what the plugins report.
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/site.txt`, `lab/evidence/mxb-leaderboard-0.9.3/mxb-mods.txt`'
+  D8:
+    verdict: 'Yes'
+    mark: good
+    text: Ctrl+Shift+O turns on an offline mode that stops every connection. The plugin writes the state to `offline.txt`
+      and checks it before each request, so nothing is sent until you turn it off again; it is remembered across restarts.
+      Hiding the panel (Ctrl+L) doesn't stop the sends, but offline mode does.
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/strings-controls.txt`, `lab/evidence/mxb-leaderboard-0.9.3/docs.txt`, `lab/evidence/mxb-leaderboard-0.9.3/decompile.txt`;
+      `lab/results/mxb-leaderboard-0.9.3/offline/files.diff` (`offline.txt`).'
+  D9:
+    verdict: 'No'
+    mark: good
+    text: It needs no account or password (its README says so); it names you by your rider name and the random ID.
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/docs.txt`, `lab/evidence/mxb-leaderboard-0.9.3/strings-online.txt`'
+  D10:
+    verdict: 'No'
+    mark: good
+    text: It shares nothing with other programs on your PC (no shared memory, no port); its data are files in your Documents
+      folder.
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/imports-absent.txt`'
+  D11:
+    verdict: 'No'
+    mark: good
+    text: It shows no sign-in or payment page. The setup app's buttons open the website and Steam in your default browser
+      (`ShellExecuteW`); the plugin opens nothing.
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/installer.txt`, `lab/evidence/mxb-leaderboard-0.9.3/imports-absent.txt`'
+  G1:
+    verdict: 'No'
+    mark: good
+    text: The game loads it as a plugin; nothing is injected from another program.
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/imports-absent.txt`'
+  G2:
+    verdict: 'No'
+    mark: good
+    text: It changes no game code or memory; `VirtualProtect` is called only by the runtime's start-up code on the plugin's
+      own image.
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/callers.txt`, `lab/evidence/mxb-leaderboard-0.9.3/imports-absent.txt`'
+  G3:
+    verdict: 'No'
+    mark: good
+    text: Online it only reads the race through the plugin interface and draws its panel; it changes nothing in the game.
+      The ghosts it brings in are local Trainer aids.
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/decompile.txt`, `lab/evidence/mxb-leaderboard-0.9.3/callers.txt`'
+  G4:
+    verdict: 'No'
+    mark: good
+    text: It reads only what the plugin calls hand it; no read of the game's memory was found.
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/decompile.txt`, `lab/evidence/mxb-leaderboard-0.9.3/imports-absent.txt`'
+  G5:
+    verdict: 'No'
+    mark: good
+    text: It presses no keys and doesn't touch the game's input; it only reads its own keys (G7).
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/callers.txt`, `lab/evidence/mxb-leaderboard-0.9.3/imports-absent.txt`'
+  G6:
+    verdict: 'No'
+    mark: good
+    text: It changes no other plugin. It reads whether `mxbmrp3.dlo` is loaded (a read-only presence check) to lay out its
+      own panel, but doesn't touch it.
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/callers.txt`'
+  G7:
+    verdict: 'No'
+    mark: good
+    text: It reads its keys (Ctrl+L, Ctrl+O, Ctrl+Shift+O and the mouse) with `GetAsyncKeyState` in each frame it draws, but
+      acts only while the window in front belongs to the game (it checks `GetForegroundWindow`).
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/callers.txt`'
+  G8:
+    verdict: 'No'
+    mark: good
+    text: It sets no crash handler; `AddVectoredExceptionHandler` is the runtime's, not its own.
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/callers.txt`, `lab/evidence/mxb-leaderboard-0.9.3/plugin-imports.txt`'
+  G9:
+    verdict: 'No'
+    mark: good
+    text: Nothing is added to Windows start-up.
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/installer.txt`, `lab/evidence/mxb-leaderboard-0.9.3/imports-absent.txt`'
+  G10:
+    verdict: 'No'
+    mark: good
+    text: Nothing runs beside the game; the setup app is a one-time installer and the plugin starts no program.
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/imports-absent.txt`, `lab/evidence/mxb-leaderboard-0.9.3/callers.txt`'
+  G11:
+    verdict: 'Yes'
+    mark: note
+    text: '`mxbleaderboard.dlo` is a game plugin, loaded by the game from `plugins`. In the ride the game loaded it and it
+      drew its panel.'
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/decompile.txt`; `lab/results/mxb-leaderboard-0.9.3/ride/loaded.txt`, `lab/results/mxb-leaderboard-0.9.3/ride/shot_ride.png`.'
+  G12:
+    verdict: 'No'
+    mark: good
+    text: No integrity, version, licence or anti-cheat check of the game is got around.
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/decompile.txt`, `lab/evidence/mxb-leaderboard-0.9.3/imports-absent.txt`'
+  C1:
+    verdict: 'No'
+    mark: good
+    text: It decrypts nothing; it opens no protected mod files.
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/callers.txt`, `lab/evidence/mxb-leaderboard-0.9.3/strings-files.txt`'
+  C2:
+    verdict: 'No'
+    mark: good
+    text: It saves no model or texture.
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/callers.txt`, `lab/evidence/mxb-leaderboard-0.9.3/strings-files.txt`'
+  C3:
+    verdict: 'No'
+    mark: good
+    text: It shares no one's content with protection removed.
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/strings-online.txt`'
+  C4:
+    verdict: Partly
+    mark: note
+    text: The panel font is made from Chakra Petch, credited under the SIL Open Font License in `mxbleaderboard_font_license.txt`.
+      The MinGW-w64 runtime built into the plugin and the setup app (its C runtime, libstdc++ and winpthreads) isn't named.
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/assets.txt`, `lab/evidence/mxb-leaderboard-0.9.3/docs.txt`, `lab/evidence/mxb-leaderboard-0.9.3/strings-thirdparty.txt`'
+  C5:
+    verdict: 'No'
+    mark: good
+    text: It opens no one's mods, paints, tracks or models. The ghost (`.trn`) files it sends and receives are recordings
+      of laps, not that content, and it uses only the track name the game passes it.
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/strings-files.txt`, `lab/evidence/mxb-leaderboard-0.9.3/callers.txt`'
+  C6:
+    verdict: 'No'
+    mark: good
+    text: It uploads your own ghost (`.trn`) files, not other people's. The other riders' ghosts it brings in are downloaded
+      from the service, which offers them; it re-uploads no one's files.
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/strings-online.txt`, `lab/evidence/mxb-leaderboard-0.9.3/callers.txt`'
+  T1:
+    verdict: 'No'
+    mark: concern
+    text: 'The source isn''t public. Prebuilt program files: `MXB-Leaderboard-Setup.exe` and `mxbleaderboard.dlo`, both the
+      tool''s own, with no public source.'
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/file.txt`'
+  T2:
+    verdict: 'No'
+    mark: good
+    text: No claim on a point these questions ask about reads "Doesn't match" ("What it says vs what it does").
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/mxb-mods.txt`, `lab/evidence/mxb-leaderboard-0.9.3/docs.txt`'
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: The release is a zip served from its mxb-mods.com page; there is no public source or build.
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/mxb-mods.txt`'
+  T4:
+    verdict: 'No'
+    mark: concern
+    text: There is no public source to rebuild from.
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/file.txt`'
+  T5:
+    verdict: 'No'
+    mark: note
+    text: No development history is public; its page offers only this zip.
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/mxb-mods.txt`'
+  T6:
+    verdict: Not checked
+    text: No source or build files are public, so how its dependencies are pinned can't be read.
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/strings-thirdparty.txt`'
+  T7:
+    verdict: 'No'
+    mark: concern
+    text: No licence for the tool was found in the zip, the installer, the plugin or its pages; the font licence covers only
+      the font.
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/files.txt`, `lab/evidence/mxb-leaderboard-0.9.3/docs.txt`, `lab/evidence/mxb-leaderboard-0.9.3/mxb-mods.txt`'
+  M1:
+    verdict: 'No'
+    mark: good
+    text: Free to download and use; no payment or key is asked for.
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/strings-money.txt`, `lab/evidence/mxb-leaderboard-0.9.3/docs.txt`'
+  M2:
+    verdict: 'No'
+    mark: good
+    text: Nothing is sold or unlocked now. Its page says prize contests "with prizes from our future partners" may come later.
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/strings-money.txt`, `lab/evidence/mxb-leaderboard-0.9.3/mxb-mods.txt`'
+  M3:
+    verdict: 'No'
+    mark: good
+    text: It asks for no donations; its page has no donation link.
+    evidence: '`lab/evidence/mxb-leaderboard-0.9.3/strings-money.txt`, `lab/evidence/mxb-leaderboard-0.9.3/mxb-mods.txt`'
+sections:
+- title: Your PC and files
+  blocks: []
+- title: Your data
+  blocks:
+  - table:
+    - What
+    - Where to
+    - When
+    - Switch
+    rows:
+    - What: '`/api/near`: the track, your bike class, and in its headers your rider name and a random ID, for the panel'
+      Where to: '`www.mxb-leaderboard.workers.dev` (the `server` in `server.txt`), over HTTPS'
+      When: Every time a track loads and while you are on it; offline too
+      Switch: Ctrl+Shift+O (offline mode)
+    - What: '`/api/laps`: your valid lap times, with your rider name, class, track and the random ID'
+      Where to: The same server
+      When: On track, as you set laps
+      Switch: Ctrl+Shift+O (offline mode)
+    - What: '`/api/ghost`: your ghost, the game''s `.trn` recording of your lap'
+      Where to: The same server
+      When: After a qualifying lap
+      Switch: Ctrl+Shift+O (offline mode)
+- title: Your game
+  blocks:
+  - text: 'Also found: the plugin reads whether `mxbmrp3.dlo` is loaded in the game (a read-only `GetModuleHandleW` check)
+      and uses the answer only to lay out its own panel; it doesn''t change that plugin (`lab/evidence/mxb-leaderboard-0.9.3/callers.txt`).'
+    mark: note
+- title: Creators' content
+  blocks: []
+- title: Transparency
+  blocks: []
+- title: Money
+  blocks: []
+- title: What it says vs what it does
+  blocks:
+  - table:
+    - Claim
+    - Verdict
+    - Evidence
+    rows:
+    - Claim: '"Best laps sent on their own, solo and online" (mxb-mods.com page)'
+      Verdict: Matches
+      answers:
+      - D2
+      Evidence: It uploads your laps and ghosts, and in the offline solo ride it reached out to its server (`lab/evidence/mxb-leaderboard-0.9.3/strings-online.txt`;
+        `lab/results/mxb-leaderboard-0.9.3/ride/network.txt`).
+    - Claim: '"Ghosts synced on their own ... the other riders'' ghosts show up in your game" (mxb-mods.com page)'
+      Verdict: Matches
+      answers:
+      - P7
+      Evidence: It downloads other riders' ghosts and writes them into your Trainer folder (`lab/evidence/mxb-leaderboard-0.9.3/strings-online.txt`,
+        `lab/evidence/mxb-leaderboard-0.9.3/strings-files.txt`).
+    - Claim: '"World ranking for every track and every bike class" (mxb-mods.com page)'
+      Verdict: Matches
+      answers:
+      - D7
+      Evidence: Its site publishes a world ranking of riders by name (`lab/evidence/mxb-leaderboard-0.9.3/site.txt`).
+    - Claim: '"What is sent: rider name, lap times, bike, track, ghosts, and a random ID ... Nothing else." (README)'
+      Verdict: Matches
+      answers:
+      - D2
+      Evidence: The requests carry your rider name, class, track, a random ID, laps and ghosts; no other personal data was
+        found in them (`lab/evidence/mxb-leaderboard-0.9.3/strings-online.txt`, `lab/evidence/mxb-leaderboard-0.9.3/callers.txt`).
+    - Claim: '"No account, no password" (README)'
+      Verdict: Matches
+      Evidence: The plugin needs no account; it names you by your rider name (`lab/evidence/mxb-leaderboard-0.9.3/docs.txt`).
+    - Claim: '"Ctrl+Shift+O: offline mode. The plugin stops every connection until you press it again." (README)'
+      Verdict: Matches
+      Evidence: Ctrl+Shift+O writes `offline.txt`, and the plugin checks that flag before every request (`lab/evidence/mxb-leaderboard-0.9.3/strings-controls.txt`;
+        `lab/results/mxb-leaderboard-0.9.3/offline/files.diff`).
+    - Claim: '"The plugin only accepts files signed by MXB Leaderboard." (README, on updates)'
+      Verdict: Matches
+      Evidence: The one-click update's signature is verified with an ECC public key built into the plugin, and a wrong one
+        is refused (`lab/evidence/mxb-leaderboard-0.9.3/strings-controls.txt`, `lab/evidence/mxb-leaderboard-0.9.3/callers.txt`).
+    - Claim: '"A time gets a rank once its ghost passes the server checks (speed, gravity in the jumps, teleports, full lap).
+        Other times stay visible, marked Unverified. No check is perfect." (README)'
+      Verdict: Not checked
+      Evidence: The plugin uploads the ghost and does a local trace comparison, but whether and how the server then checks
+        it runs on the author's server, which can't be seen from here (`lab/evidence/mxb-leaderboard-0.9.3/site.txt`).
+- title: Limits of this analysis
+  blocks:
+  - limits:
+    - text: The demo is offline and solo, so the lap, ghost, panel and update requests were read from the decompiled code,
+        not seen completing; the solo rides showed the plugin trying to reach its server but the sandbox has no network.
+      questions:
+      - D2
+      - D7
+      - P3
+    - text: What the author's server keeps, for how long, who can read it, and how it checks a ghost for a rank can't be seen
+        from here; its site's front page and version endpoint were read once.
+      questions:
+      - D7
+    - text: It ran under Wine 11.23 with software OpenGL, offline, not Windows on a real GPU.
+      questions: []
+corrections: []
+history:
+- date: 2 Jan 2027
+  change: First card, for 0.9.3.
