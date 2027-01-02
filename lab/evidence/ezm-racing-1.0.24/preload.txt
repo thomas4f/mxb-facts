@@ -1,0 +1,184 @@
+$ cat -n asar/desktop/preload.cjs
+     1	const { contextBridge, ipcRenderer } = require('electron');
+     2	
+     3	if (location.origin === 'https://ezmracing.vercel.app') {
+     4	  contextBridge.exposeInMainWorld('ezmDesktopApp', true);
+     5	}
+     6	
+     7	let state = 'idle';
+     8	let panel;
+     9	let button;
+    10	let message;
+    11	let progress;
+    12	let progressFill;
+    13	let homePromo;
+    14	let homePromoTitle;
+    15	let homePromoMessage;
+    16	let homePromoButton;
+    17	
+    18	function renderHomePromo(status) {
+    19	  state = status.state;
+    20	  const visibleStates = ['available', 'downloading', 'installing'];
+    21	  homePromo.hidden = !visibleStates.includes(state);
+    22	  if (homePromo.hidden) return;
+    23	
+    24	  homePromoTitle.textContent = ['downloading', 'installing'].includes(state) ? 'Updating EZM Racing' : 'EZM Racing update';
+    25	  if (state === 'available') {
+    26	    homePromoMessage.textContent = `Version ${status.version} is available.`;
+    27	    homePromoButton.textContent = 'Update app';
+    28	  } else if (state === 'downloading') {
+    29	    const percent = Math.max(0, Math.min(100, status.percent ?? 0));
+    30	    homePromoMessage.textContent = `Downloading update · ${percent}%`;
+    31	    homePromoButton.textContent = 'Downloading…';
+    32	  } else if (state === 'installing') {
+    33	    homePromoMessage.textContent = `Version ${status.version} downloaded. Restarting to install…`;
+    34	    homePromoButton.textContent = 'Restarting…';
+    35	    homePromoButton.disabled = true;
+    36	  }
+    37	}
+    38	
+    39	function render(status) {
+    40	  state = status.state;
+    41	  if (homePromo) {
+    42	    renderHomePromo(status);
+    43	    return;
+    44	  }
+    45	
+    46	  panel.hidden = !['available', 'downloading', 'installing'].includes(state);
+    47	  progress.hidden = state !== 'downloading';
+    48	
+    49	  if (state === 'available') {
+    50	    message.textContent = `Version ${status.version} is available`;
+    51	    button.textContent = 'Download update';
+    52	    button.disabled = false;
+    53	  } else if (state === 'downloading') {
+    54	    const percent = Math.max(0, Math.min(100, status.percent ?? 0));
+    55	    message.textContent = `Downloading update · ${percent}%`;
+    56	    progressFill.style.width = `${percent}%`;
+    57	    progress.setAttribute('aria-valuenow', String(percent));
+    58	    button.textContent = 'Downloading…';
+    59	    button.disabled = true;
+    60	  } else if (state === 'installing') {
+    61	    message.textContent = `Version ${status.version} downloaded. Restarting to install…`;
+    62	    button.textContent = 'Restarting…';
+    63	    button.disabled = true;
+    64	  }
+    65	}
+    66	
+    67	async function activateButton() {
+    68	  if (state === 'available') {
+    69	    await ipcRenderer.invoke('desktop:download-update');
+    70	  }
+    71	}
+    72	
+    73	function addUpdateControl() {
+    74	  if (location.origin !== 'https://ezmracing.vercel.app') return;
+    75	  if (document.getElementById('ezm-desktop-update')) return;
+    76	
+    77	  homePromo = document.getElementById('home-app-promo');
+    78	  if (homePromo) {
+    79	    homePromoTitle = document.getElementById('home-app-promo-title');
+    80	    homePromoMessage = document.getElementById('home-app-promo-description');
+    81	    homePromoButton = document.getElementById('home-app-promo-button');
+    82	    if (homePromoTitle && homePromoMessage && homePromoButton) {
+    83	      homePromoButton.removeAttribute('href');
+    84	      homePromoButton.addEventListener('click', event => {
+    85	        event.preventDefault();
+    86	        if (['downloading', 'installing'].includes(state)) return;
+    87	        void activateButton().catch(error => {
+    88	          console.error('Could not update the EZM Racing desktop app.', error);
+    89	          render({ state: 'error' });
+    90	        });
+    91	      });
+    92	      ipcRenderer.on('desktop:update-status', (_event, status) => render(status));
+    93	      ipcRenderer.invoke('desktop:get-update-status').then(render).catch(error => {
+    94	        console.error('Could not read the desktop app update status.', error);
+    95	        render({ state: 'error' });
+    96	      });
+    97	      return;
+    98	    }
+    99	    homePromo = null;
+   100	  }
+   101	
+   102	  panel = document.createElement('aside');
+   103	  panel.id = 'ezm-desktop-update';
+   104	  panel.setAttribute('aria-label', 'Desktop app update');
+   105	  panel.hidden = true;
+   106	  panel.style.cssText = [
+   107	    'position:fixed',
+   108	    'right:24px',
+   109	    'bottom:24px',
+   110	    'z-index:2147483647',
+   111	    'box-sizing:border-box',
+   112	    'width:min(360px,calc(100vw - 32px))',
+   113	    'padding:18px',
+   114	    'border:1px solid #34343b',
+   115	    'border-radius:16px',
+   116	    'background:linear-gradient(145deg,#19191e,#0c0c0f)',
+   117	    'color:#f5f5f7',
+   118	    'font:14px/1.45 Arial,sans-serif',
+   119	    'box-shadow:0 16px 48px #000a',
+   120	  ].join(';');
+   121	
+   122	  const heading = document.createElement('div');
+   123	  heading.style.cssText = 'display:flex;align-items:center;gap:12px;margin-bottom:12px';
+   124	  const mark = document.createElement('span');
+   125	  mark.textContent = '↻';
+   126	  mark.setAttribute('aria-hidden', 'true');
+   127	  mark.style.cssText = 'display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#d8242f;color:white;font-size:22px';
+   128	  const headingText = document.createElement('div');
+   129	  const title = document.createElement('strong');
+   130	  title.textContent = 'EZM Racing update';
+   131	  title.style.cssText = 'display:block;font-size:15px';
+   132	  message = document.createElement('span');
+   133	  message.style.cssText = 'display:block;color:#a6a6af;font-size:12px;margin-top:2px';
+   134	  headingText.append(title, message);
+   135	  heading.append(mark, headingText);
+   136	
+   137	  progress = document.createElement('div');
+   138	  progress.setAttribute('role', 'progressbar');
+   139	  progress.setAttribute('aria-label', 'Update download progress');
+   140	  progress.setAttribute('aria-valuemin', '0');
+   141	  progress.setAttribute('aria-valuemax', '100');
+   142	  progress.style.cssText = 'height:5px;margin:0 0 14px;border-radius:9px;background:#33333b;overflow:hidden';
+   143	  progressFill = document.createElement('div');
+   144	  progressFill.style.cssText = 'height:100%;width:0;background:#e32936;transition:width .2s ease';
+   145	  progress.append(progressFill);
+   146	
+   147	  button = document.createElement('button');
+   148	  button.type = 'button';
+   149	  button.style.cssText = [
+   150	    'width:100%',
+   151	    'padding:11px 14px',
+   152	    'border:0',
+   153	    'border-radius:10px',
+   154	    'background:#e32936',
+   155	    'color:white',
+   156	    'font:600 13px Arial,sans-serif',
+   157	    'cursor:pointer',
+   158	    'transition:background .15s ease,opacity .15s ease',
+   159	  ].join(';');
+   160	  button.addEventListener('click', () => {
+   161	    button.disabled = true;
+   162	    void activateButton().catch(() => render({ state: 'error' }));
+   163	  });
+   164	  button.addEventListener('mouseenter', () => {
+   165	    if (!button.disabled) button.style.background = '#c91e2b';
+   166	  });
+   167	  button.addEventListener('mouseleave', () => {
+   168	    button.style.background = '#e32936';
+   169	  });
+   170	  panel.append(heading, progress, button);
+   171	  document.body.append(panel);
+   172	  render({ state: 'idle' });
+   173	
+   174	  ipcRenderer.on('desktop:update-status', (_event, status) => render(status));
+   175	  ipcRenderer.invoke('desktop:get-update-status')
+   176	    .then(render)
+   177	    .catch(() => {
+   178	      panel.hidden = true;
+   179	    });
+   180	}
+   181	
+   182	window.addEventListener('DOMContentLoaded', addUpdateControl, { once: true });
+(exit 0)

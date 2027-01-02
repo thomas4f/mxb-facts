@@ -1,0 +1,49 @@
+$ cd site && grep -ohE 'https?://[A-Za-z0-9./_-]+' *.html *.js | sort | uniq -c; echo '== calls outside Supabase'; grep -nE 'fetch\(|XMLHttpRequest|WebSocket|sendBeacon|serviceWorker|importScripts' *.js *.html; echo '== Supabase calls that write or send something'; grep -nE 'insert\(|update\(|upsert\(|delete\(|upload\(|remove\(|rpc\(|functions\.invoke|signIn|linkIdentity' *.js | grep -v 'imageViewer\|localStorage\|\.remove()' | cut -c1-190; echo '== tracking or analytics'; grep -niE 'analytics|gtag|posthog|plausible|sentry|insights' *.html *.js | cut -c1-160
+      1 https://discord.gg/yeafZkdyJk
+      1 https://example.com/me.jpg
+      1 https://ezmracing.vercel.app/api/desktop-updates/windows-installer
+     18 https://wkquhmgddoiuutvjlbfn.supabase.co
+      1 https://www.youtube-nocookie.com/embed/
+== calls outside Supabase
+== Supabase calls that write or send something
+account.js:21:    const check = await db.functions.invoke('discord-check', { body: {} });
+account.js:46:    const res = await db.from('profiles').update({ socials }).eq('id', id);
+account.js:58:    const res = await db.auth.linkIdentity({
+account.js:67:  $('staff').hidden = !(await db.rpc('has_perm', { perm: 'staff' })).data;
+account.js:116:    const res = await db.from('profiles').update({
+account.js:143:    const res = await db.from('profiles').update({
+championship.js:69:            ? await db.from('event_reminders').delete().eq('event_id', event.id).eq('user_id', session.user.id)
+championship.js:70:            : await db.from('event_reminders').insert({ event_id: event.id, user_id: session.user.id });
+championship.js:182:        const res = await db.rpc('apply_for_championship', {
+community.js:35:    const { data: canManagePosts, error: permissionError } = await db.rpc('has_perm', { perm: 'staff' });
+community.js:265:    likeButton.onclick = () => requireLogin(() => db.rpc('toggle_post_like', { post: post.id }).then(() => load()));
+community.js:266:    repostButton.onclick = () => requireLogin(() => db.rpc('toggle_post_repost', { post: post.id }).then(() => load()));
+community.js:267:    bookmarkButton.onclick = () => requireLogin(() => db.rpc('toggle_post_bookmark', { post: post.id }).then(() => load()));
+community.js:271:      const res = await db.from('post_reports').insert({ post_id: post.id, reporter_id: session.user.id, reason: reason.trim() });
+community.js:292:        const result = await db.from('posts').delete().eq('id', post.id).select('id').maybeSingle();
+community.js:315:      const res = await db.rpc('create_post_comment', { post: post.id, comment: commentInput.value, parent: replyParentId });
+community.js:465:    const { error } = await db.storage.from('community-media').upload(path, file, {
+community.js:472:        ? await db.storage.from('community-media').remove(uploadedPaths)
+community.js:486:  const res = await db.from('posts').insert({
+community.js:495:      ? await db.storage.from('community-media').remove(uploadedPaths)
+config.js:21:  const results = await Promise.all(permissions.map(perm => db.rpc('has_perm', { perm })));
+discover.js:118:      const { data, error } = await db.rpc('follow_user', { target: member.id });
+login.js:9:  const { error } = await db.auth.signInWithOAuth({
+notifications.js:16:        await db.rpc('approve_follow_request', { request_id: r.id });
+notifications.js:20:        await db.rpc('reject_follow_request', { request_id: r.id });
+notifications.js:46:  await db.rpc('mark_notifications_read');
+profile.js:85:    own ? db.rpc('has_perm', { perm: 'staff' }) : Promise.resolve({ data: false, error: null })
+profile.js:104:    db.rpc('get_profile_race_rankings', { target: p.id })
+profile.js:134:        const res = await db.rpc('unfollow_user', { target: p.id });
+profile.js:141:        const res = await db.rpc('unfollow_user', { target: p.id });
+profile.js:148:        const res = await db.rpc('follow_user', { target: p.id });
+studio-paintkit.js:718:      target.addEventListener('dragleave', () => target.classList.remove('is-dragover'));
+studio-paintkit.js:720:        target.classList.remove('is-dragover');
+studio-viewer.js:157:        canvas.classList.remove('is-dragging');
+studio-viewer.js:199:      this.canvas.classList.remove('has-model');
+studio.js:186:      dropEl.addEventListener(type, () => dropEl.classList.remove('is-dragover'));
+studio.js:190:      dropEl.classList.remove('is-dragover');
+studio.js:891:      if (prev) prev.classList.remove('is-active');
+updates.js:1:db.functions.invoke('announcements').then(({ data, error }) => {
+== tracking or analytics
+(exit 0)

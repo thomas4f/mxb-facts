@@ -1,0 +1,470 @@
+tool: Patifaria MX Launcher
+version: '1.2.11'
+asked: v12
+summary: >-
+  A launcher, in Portuguese, English or Spanish, for the Brazilian league Patifaria MX: it installs the league's tracks, skins and setups with a
+  click, puts the other riders' skins in your game for a race and takes them out afterwards. You sign in with the league's
+  website. It updates itself when it starts, and while you are signed in it sends your best lap times to the league's
+  ranking unless you leave it.
+header:
+  What it is: >-
+    A Windows app (Electron) you install for your own Windows account. It reads the game's folders and changes files in
+    them while the game is closed. It doesn't run in the game.
+  In one line: 'Installs a league''s tracks, skins and setups, and the other riders'' skins for a race'
+  Category: Mod managers
+  Author: 'Patifaria MX (GitHub user [jeanvictorbr](https://github.com/jeanvictorbr))'
+  Game: MX Bikes
+  mxb-mods.com: None found
+  Homepage: '[patifariamx.com.br](https://patifariamx.com.br/launcher)'
+  GitHub: >-
+    [jeanvictorbr/patifaria-launcher](https://github.com/jeanvictorbr/patifaria-launcher) (the releases and a README, no
+    source)
+  Version analysed: '1.2.11: `Patifaria-MX-Instalador.exe`, downloaded on 2 Jan 2027.'
+  Source commit: >-
+    None: the source isn't public. Release tag v1.2.11 is at `a0e3cd75850ec097f2db450983efa86be2437618`, which holds a
+    README.
+  Analysed on: 2 Jan 2027
+  Earlier reports: '[1.2.7](https://thomas4f.github.io/mxb-facts/patifaria-mx-launcher/1.2.7/) (1 Jan 2027)'
+  Method: >-
+    100% AI-assisted: Claude Code with `claude-opus-5-6`, low effort, from the published prompt
+    (prompts/analyse-tool.md), in a Claude Code cloud session rather than the "Analyse a tool" workflow. No licence came
+    with it, and the league's terms don't forbid analysis. Its code is readable JavaScript inside the installer: it was
+    unpacked and compared with 1.2.7, and every line that changed was read. Every command is in `lab/evidence/patifaria-mx-launcher-1.2.11/run.sh`. It
+    was installed, started for a minute and uninstalled under Wine in a bubblewrap sandbox with no network
+    (`lab/sandbox.sh`, `lab/results/patifaria-mx-launcher-1.2.11/run-test.sh`), without an account.
+files:
+  - name: Patifaria-MX-Instalador.exe
+    sha256: 29591431b2f326bcbec29eb692019f3d9a3a473abf42f1111e9837462c0d6ba9
+    note: The installer players download.
+  - name: latest.yml
+    sha256: cf8c420185dc450765adfe5ba8135a669774d54cce81ac0659abfa5d1b429c10
+    note: 'The file its updater reads: the newest version and its hash.'
+key:
+  K1: No malware found. No antivirus engine flags the installer (P1).
+  K2: >-
+    Yes. At each start it installs a newer version by itself, checked only against a hash from the same place.
+  K3: >-
+    Not by default. Installing one of its tracks replaces a track folder with the same name; files you added there stay.
+  K4: >-
+    Yes. Signed in, it sends your best lap times with your account, and the league shows them to its users until you
+    leave the ranking.
+  K5: 'No. It doesn''t run in the game.'
+  K6: >-
+    On request. Smaller copies of the grid's skins go between the riders of a race; locked skins are refused.
+  K7: 'No. The source isn''t public; its code can be read in the download.'
+  K8: Yes, mostly. The privacy page names the skins and lap times it sends; its help window leaves out three small details.
+  K9: No. It has no code signature, and its site says so.
+  K10: 'Yes. It needs the league''s website for nearly everything.'
+areas:
+  Your PC and files: >-
+    Unsigned; it updates itself at each start from GitHub, checked only against a hash from the same place; installs
+    without administrator rights.
+  Your data: >-
+    Needs an account; while you are signed in, your best lap times go to the league's ranking unless you leave it.
+  Your game: >-
+    A separate program: it changes files while the game is closed and never touches the running game.
+  Creators' content: >-
+    Smaller copies of riders' skins go to the riders of the same race, after you agree; locked skins are refused.
+  Transparency: >-
+    Closed source and no licence; its site names the missing signature and the skins and lap times it sends.
+  Money: Free; no payments or donation links in the program.
+sections:
+  - title: Your PC and files
+    blocks: []
+  - title: Your data
+    blocks: []
+  - title: Your game
+    blocks: []
+  - title: Creators' content
+    blocks: []
+  - title: Transparency
+    blocks: []
+  - title: Money
+    blocks: []
+  - title: What it says vs what it does
+    blocks:
+      - table: [Claim, Verdict, Evidence]
+        rows:
+          - Claim: >-
+              "O launcher se atualiza sozinho quando abre." (README: it updates itself when it opens)
+            Verdict: Matches
+            answers: [P2]
+            Evidence: >-
+              `lab/evidence/patifaria-mx-launcher-1.2.11/js-update.txt`,
+              `lab/evidence/patifaria-mx-launcher-1.2.11/repo.txt`
+          - Claim: >-
+              "O launcher não envia outros arquivos do seu PC." (privacy page: it sends no other files than
+              the skins)
+            Verdict: Matches
+            Evidence: >-
+              No other file is sent. The best lap times it reads from the game's `records.ini` are, and the same page now
+              names them. `lab/evidence/patifaria-mx-launcher-1.2.11/site.txt`,
+              `lab/evidence/patifaria-mx-launcher-1.2.11/js-times.txt`
+          - Claim: >-
+              "Isto é tudo o que vai para a Patifaria." (its help window, above the list: this is all that is sent)
+            Verdict: Partly
+            Evidence: >-
+              The list leaves out three things the report holds: which screen was open, whether it had searched your drives
+              and how many folders it looked in. `lab/evidence/patifaria-mx-launcher-1.2.11/js-help.txt`
+          - Claim: >-
+              "O arquivo original fica só no seu PC." (launcher page: the original skin stays on your PC)
+            Verdict: Matches
+            Evidence: '`lab/evidence/patifaria-mx-launcher-1.2.11/js-skins-send.txt`'
+          - Claim: >-
+              "As skins dos outros saem do seu PC." (launcher page: the others' skins leave your PC)
+            Verdict: Matches
+            answers: [C2]
+            Evidence: >-
+              `lab/evidence/patifaria-mx-launcher-1.2.11/js-skins-place.txt`,
+              `lab/evidence/patifaria-mx-launcher-1.2.11/js-login.txt`
+          - Claim: '"ainda não tem assinatura paga" (launcher page: no paid signature yet)'
+            Verdict: Matches
+            answers: [P5]
+            Evidence: >-
+              `lab/evidence/patifaria-mx-launcher-1.2.11/site.txt`,
+              `lab/evidence/patifaria-mx-launcher-1.2.11/signature.txt`
+  - title: Limits of this analysis
+    blocks:
+      - limits:
+          - text: >-
+              It ran without an account, the game or a network, so signing in, installing and a race weren't
+              tried: those answers come from its code.
+            questions: [P4, P7, D1, D2, D3, D6, D7, C2, C6, G9]
+          - text: >-
+              What the league's server does with what it gets can't be seen from here; what riders see is as
+              the program's own text says.
+            questions: [D7]
+          - text: 'It ran under Wine, which isn''t Windows on a real PC.'
+            questions: [P6, P8, P10]
+answers:
+  P1:
+    verdict: 'No'
+    mark: good
+    text: >-
+      0 of 67 engines flagged `Patifaria-MX-Instalador.exe` and 0 of 61 `latest.yml` on 2 Jan 2027. VirusTotal had no
+      record of either, so both were uploaded for this card that day.
+    evidence: >-
+      [Patifaria-MX-Instalador.exe](https://www.virustotal.com/gui/file/29591431b2f326bcbec29eb692019f3d9a3a473abf42f1111e9837462c0d6ba9),
+      [latest.yml](https://www.virustotal.com/gui/file/cf8c420185dc450765adfe5ba8135a669774d54cce81ac0659abfa5d1b429c10)
+  P2:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      At each start, with the game closed, it looks for a newer version, downloads it and installs it by itself. The
+      program has no switch for this.
+    evidence: '`lab/evidence/patifaria-mx-launcher-1.2.11/js-update.txt`'
+  P3:
+    verdict: Partly
+    mark: concern
+    text: >-
+      Its updater checks the download against a hash, but the hash comes from the same place as the file, and neither
+      is signed.
+    evidence: >-
+      `lab/evidence/patifaria-mx-launcher-1.2.11/js-update.txt`, `lab/evidence/patifaria-mx-launcher-1.2.11/files.txt`,
+      `lab/evidence/patifaria-mx-launcher-1.2.11/signature.txt`
+  P4:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      When you install one of its tracks, a track folder with the same name is replaced; files you added to that
+      folder stay. Skins and setups never replace yours.
+    evidence: '`lab/evidence/patifaria-mx-launcher-1.2.11/js-replaces.txt`'
+  P5:
+    verdict: 'No'
+    mark: concern
+    text: The installer and the program have no code signature.
+    evidence: '`lab/evidence/patifaria-mx-launcher-1.2.11/signature.txt`'
+  P6:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It installs for your own Windows account and removes its entries when uninstalled; it changes no Windows
+      setting.
+    evidence: >-
+      `lab/results/patifaria-mx-launcher-1.2.11/run-test.txt`, `lab/evidence/patifaria-mx-launcher-1.2.11/js-login.txt`
+  P7:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      It puts the tracks, skins and setups you click on in the game's folders, and the other riders' skins when you
+      click to enter a race. On its own it only makes the game's empty `mods` folder when there is none.
+    evidence: >-
+      `lab/evidence/patifaria-mx-launcher-1.2.11/js-skins-place.txt`, `lab/evidence/patifaria-mx-launcher-1.2.11/js-downloads.txt`,
+      `lab/evidence/patifaria-mx-launcher-1.2.11/js-search.txt`
+  P8:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      The uninstaller leaves a copy of the installer in `AppData\Local\patifaria-launcher-updater`, and its settings.
+    evidence: '`lab/results/patifaria-mx-launcher-1.2.11/run-test.txt`'
+  P9:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No malware found. All of its own code was read, and the run showed nothing it doesn't describe.
+    evidence: >-
+      `lab/evidence/patifaria-mx-launcher-1.2.11/js-starts.txt`,
+      `lab/evidence/patifaria-mx-launcher-1.2.11/js-connects.txt`,
+      `lab/evidence/patifaria-mx-launcher-1.2.11/js-replaces.txt`,
+      `lab/results/patifaria-mx-launcher-1.2.11/run-test.txt`
+  P10:
+    verdict: 'No'
+    mark: good
+    text: It installs and runs without administrator rights.
+    evidence: '`lab/results/patifaria-mx-launcher-1.2.11/run-test.txt`'
+  P11:
+    verdict: Partly
+    mark: concern
+    text: >-
+      The league's tracks, skins and setups are checked against a SHA-256 from the same site. A race's track that its
+      page links directly is saved without a check.
+    evidence: '`lab/evidence/patifaria-mx-launcher-1.2.11/js-downloads.txt`'
+  D1:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      It connects to GitHub for its updates and to the league's site for everything else; its Electron parts also look
+      up a Google address.
+    evidence: >-
+      `lab/evidence/patifaria-mx-launcher-1.2.11/js-connects.txt`,
+      `lab/evidence/patifaria-mx-launcher-1.2.11/js-update.txt`, `lab/results/patifaria-mx-launcher-1.2.11/run-test.txt`
+  D2:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      While you are signed in, it sends your best lap time for each bike on the league's tracks, as the game saved them,
+      with the date. You can switch this off with "Sair do ranking" (leave the ranking). If you ask for help, it shows you
+      a report (Windows version, drives, free space, the game's folders, the error) and sends it when you click.
+    evidence: '`lab/evidence/patifaria-mx-launcher-1.2.11/js-times.txt`, `lab/evidence/patifaria-mx-launcher-1.2.11/js-help.txt`'
+  D3:
+    verdict: 'Yes'
+    mark: concern
+    text: 'Each request to the league''s site carries your account''s key.'
+    evidence: '`lab/evidence/patifaria-mx-launcher-1.2.11/js-account.txt`'
+  D4:
+    verdict: 'No'
+    mark: good
+    text: It sends nothing about other riders.
+    evidence: >-
+      `lab/evidence/patifaria-mx-launcher-1.2.11/js-connects.txt`,
+      `lab/evidence/patifaria-mx-launcher-1.2.11/js-times.txt`,
+      `lab/evidence/patifaria-mx-launcher-1.2.11/js-skins-send.txt`
+  D5:
+    verdict: 'No'
+    mark: good
+    text: It opens no port.
+    evidence: '`lab/evidence/patifaria-mx-launcher-1.2.11/js-connects.txt`'
+  D6:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      To find the game, it reads Steam's folder from the registry and Steam's library list. When it doesn't find the game's
+      folder in Documents, it goes through the folders on all your drives, USB drives included, for up to 25 seconds. It
+      reads only names.
+    evidence: '`lab/evidence/patifaria-mx-launcher-1.2.11/js-search.txt`, `lab/evidence/patifaria-mx-launcher-1.2.11/js-starts.txt`'
+  D7:
+    verdict: 'Yes'
+    mark: concern
+    text: >-
+      The league's ranking shows your rider name, bike and best times to everyone who uses the launcher, until you
+      leave it.
+    evidence: '`lab/evidence/patifaria-mx-launcher-1.2.11/js-times.txt`'
+  D8:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      Leaving the ranking stops the lap times, but the update check and the league's site can't be switched off.
+    evidence: >-
+      `lab/evidence/patifaria-mx-launcher-1.2.11/js-update.txt`,
+      `lab/evidence/patifaria-mx-launcher-1.2.11/js-times.txt`
+  D9:
+    verdict: 'Yes'
+    mark: concern
+    text: 'You need an account on the league''s site, made with Google, to use it.'
+    evidence: >-
+      `lab/evidence/patifaria-mx-launcher-1.2.11/js-account.txt`, `lab/evidence/patifaria-mx-launcher-1.2.11/site.txt`
+  D10:
+    verdict: 'No'
+    mark: good
+    text: >-
+      It shares nothing with other programs. After installing, it can tell the mod FrostMod to reload the game's mods.
+    evidence: '`lab/evidence/patifaria-mx-launcher-1.2.11/js-starts.txt`'
+  D11:
+    verdict: 'No'
+    mark: good
+    text: 'You sign in on the league''s site in your own browser; the program''s window opens no website.'
+    evidence: >-
+      `lab/evidence/patifaria-mx-launcher-1.2.11/js-window.txt`,
+      `lab/evidence/patifaria-mx-launcher-1.2.11/js-starts.txt`
+  G1:
+    verdict: 'No'
+    mark: good
+    text: 'It doesn''t touch the running game.'
+    evidence: >-
+      `lab/evidence/patifaria-mx-launcher-1.2.11/js-starts.txt`, `lab/evidence/patifaria-mx-launcher-1.2.11/input.txt`
+  G2:
+    verdict: 'No'
+    mark: good
+    text: 'It doesn''t touch the running game.'
+    evidence: >-
+      `lab/evidence/patifaria-mx-launcher-1.2.11/js-starts.txt`, `lab/evidence/patifaria-mx-launcher-1.2.11/input.txt`
+  G3:
+    verdict: 'No'
+    mark: good
+    text: 'It doesn''t touch the running game.'
+    evidence: >-
+      `lab/evidence/patifaria-mx-launcher-1.2.11/js-starts.txt`, `lab/evidence/patifaria-mx-launcher-1.2.11/input.txt`
+  G4:
+    verdict: 'No'
+    mark: good
+    text: It only looks whether the game is running and from which folder, and reads its files.
+    evidence: >-
+      `lab/evidence/patifaria-mx-launcher-1.2.11/js-starts.txt`, `lab/evidence/patifaria-mx-launcher-1.2.11/js-search.txt`,
+      `lab/evidence/patifaria-mx-launcher-1.2.11/input.txt`
+  G5:
+    verdict: 'No'
+    mark: good
+    text: It presses no keys or buttons.
+    evidence: '`lab/evidence/patifaria-mx-launcher-1.2.11/input.txt`'
+  G6:
+    verdict: 'No'
+    mark: good
+    text: It changes no other tool.
+    evidence: '`lab/evidence/patifaria-mx-launcher-1.2.11/js-replaces.txt`'
+  G7:
+    verdict: 'No'
+    mark: good
+    text: It reads only what you do in its own window.
+    evidence: '`lab/evidence/patifaria-mx-launcher-1.2.11/input.txt`'
+  G8:
+    verdict: 'No'
+    mark: good
+    text: 'It doesn''t run in the game.'
+    evidence: '`lab/evidence/patifaria-mx-launcher-1.2.11/js-starts.txt`'
+  G9:
+    verdict: Partly
+    mark: note
+    text: >-
+      It starts with Windows only while other riders' skins are still in your game, to take them out, and removes that
+      entry once they are.
+    evidence: >-
+      `lab/evidence/patifaria-mx-launcher-1.2.11/js-login.txt`,
+      `lab/evidence/patifaria-mx-launcher-1.2.11/js-skins-place.txt`
+  G10:
+    verdict: 'Yes'
+    mark: note
+    text: >-
+      The tool is a separate program you open yourself; it starts the game through Steam, or directly when the game isn't
+      from Steam.
+    evidence: '`lab/evidence/patifaria-mx-launcher-1.2.11/js-starts.txt`'
+  G11:
+    verdict: 'No'
+    mark: good
+    text: 'It doesn''t run in the game.'
+    evidence: '`lab/evidence/patifaria-mx-launcher-1.2.11/js-starts.txt`'
+  G12:
+    verdict: 'No'
+    mark: good
+    text: It gets around no check.
+    evidence: >-
+      `lab/evidence/patifaria-mx-launcher-1.2.11/js-starts.txt`,
+      `lab/evidence/patifaria-mx-launcher-1.2.11/js-replaces.txt`
+  C1:
+    verdict: 'No'
+    mark: good
+    text: It refuses skins their maker locked.
+    evidence: '`lab/evidence/patifaria-mx-launcher-1.2.11/js-skins-place.txt`'
+  C2:
+    verdict: Yes, on request
+    mark: concern
+    text: >-
+      When you enter a race, it saves the other riders' skins in your mods folder, each marked with your account, and
+      takes them out after the game closes.
+    evidence: >-
+      `lab/evidence/patifaria-mx-launcher-1.2.11/js-skins-place.txt`,
+      `lab/evidence/patifaria-mx-launcher-1.2.11/js-skins-send.txt`
+  C3:
+    verdict: 'No'
+    mark: good
+    text: 'It offers no one''s work as its own; a skin goes only to the riders of the same race (C6).'
+    evidence: '`lab/evidence/patifaria-mx-launcher-1.2.11/js-skins-send.txt`'
+  C4:
+    verdict: 'Yes'
+    mark: good
+    text: The licences of Electron, Chromium, its libraries and its font are in the program.
+    evidence: >-
+      `lab/evidence/patifaria-mx-launcher-1.2.11/files.txt`, `lab/evidence/patifaria-mx-launcher-1.2.11/libraries.txt`
+  C5:
+    verdict: 'Yes'
+    mark: note
+    text: It opens the skins you use, to show them and make the smaller copy.
+    evidence: >-
+      `lab/evidence/patifaria-mx-launcher-1.2.11/js-skins-send.txt`,
+      `lab/evidence/patifaria-mx-launcher-1.2.11/js-skins-place.txt`
+  C6:
+    verdict: Yes, on request
+    mark: note
+    text: >-
+      After you confirm you will race and agree, it uploads a smaller, encrypted copy of the skins you use, whoever
+      made them, for the riders of that race. For later races it does so once you confirm. Its text asks you to send
+      only skins you may use.
+    evidence: '`lab/evidence/patifaria-mx-launcher-1.2.11/js-skins-send.txt`'
+  T1:
+    verdict: 'No'
+    mark: concern
+    text: >-
+      The source isn't public. The repository holds a README; the program's JavaScript can be read after unpacking it.
+    evidence: >-
+      `lab/evidence/patifaria-mx-launcher-1.2.11/repo.txt`, `lab/evidence/patifaria-mx-launcher-1.2.11/files.txt`
+  T2:
+    verdict: 'No'
+    mark: good
+    text: >-
+      No claim on a point these questions ask about reads "Doesn't match".
+    evidence: '`lab/evidence/patifaria-mx-launcher-1.2.11/site.txt`'
+  T3:
+    verdict: 'No'
+    mark: concern
+    text: Nothing shows where or how the release was built.
+    evidence: '`lab/evidence/patifaria-mx-launcher-1.2.11/repo.txt`'
+  T4:
+    verdict: 'No'
+    mark: concern
+    text: 'The source isn''t public, so the release can''t be rebuilt.'
+    evidence: '`lab/evidence/patifaria-mx-launcher-1.2.11/repo.txt`'
+  T5:
+    verdict: 'No'
+    mark: note
+    text: The repository has two commits, both of the README.
+    evidence: '`lab/evidence/patifaria-mx-launcher-1.2.11/repo.txt`'
+  T6:
+    verdict: Not checked
+    text: >-
+      The source and its lock file aren't public. Its package file asks for its one direct library, electron-updater,
+      as 6.8.11 or newer.
+    evidence: '`lab/evidence/patifaria-mx-launcher-1.2.11/libraries.txt`'
+  T7:
+    verdict: 'No'
+    mark: concern
+    text: No licence was found in the repository, the program or the site.
+    evidence: >-
+      `lab/evidence/patifaria-mx-launcher-1.2.11/repo.txt`, `lab/evidence/patifaria-mx-launcher-1.2.11/files.txt`
+  M1:
+    verdict: 'No'
+    mark: good
+    text: It is free.
+    evidence: '`lab/evidence/patifaria-mx-launcher-1.2.11/site.txt`'
+  M2:
+    verdict: 'No'
+    mark: good
+    text: The program has no shop or paid part.
+    evidence: '`lab/evidence/patifaria-mx-launcher-1.2.11/js-money.txt`'
+  M3:
+    verdict: 'No'
+    mark: good
+    text: No donation link was found.
+    evidence: '`lab/evidence/patifaria-mx-launcher-1.2.11/js-money.txt`'
+corrections: []
+history:
+  - date: 2 Jan 2027
+    change: First card, for Patifaria MX Launcher 1.2.11.
